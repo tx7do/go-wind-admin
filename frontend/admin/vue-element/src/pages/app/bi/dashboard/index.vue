@@ -1,10 +1,31 @@
 <template>
   <div ref="rootRef" class="bi-dashboard-page">
-    <!-- 工具栏：主题切换 + 数据集刷新 -->
+    <!-- 工具栏：切换仪表盘 + 编辑 + 全屏 -->
     <div class="bi-dashboard-page__toolbar">
       <span class="bi-dashboard-page__title">{{ $t("pages.biDashboard.dashboardTitle") }}</span>
+      <ElSelect
+        class="bi-dashboard-page__picker"
+        size="small"
+        :model-value="dashboardId ?? DRAFT_SENTINEL"
+        :placeholder="$t('pages.biDashboard.selectDashboard')"
+        @change="onPickerChange"
+      >
+        <ElOptionGroup
+          v-for="group in pickerGroups"
+          :key="group.label"
+          :label="group.label"
+        >
+          <ElOption
+            v-for="opt in group.options"
+            :key="opt.value"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </ElOptionGroup>
+        <ElOption :label="$t('pages.biDashboard.localDraft')" :value="DRAFT_SENTINEL" />
+      </ElSelect>
       <span class="bi-dashboard-page__spacer"></span>
-      <ElButton v-if="dashboardId" size="small" @click="goDesigner">
+      <ElButton v-if="realDashboardId" size="small" @click="goDesigner">
         {{ $t("common.button.edit") }}
       </ElButton>
       <ElTooltip :content="$t('pages.curd.toolbar.fullscreen')" placement="top">
@@ -31,30 +52,93 @@
  * BI 仪表盘页面：@go-wind/bi-vue 渲染器消费。
  * schema 落 localStorage（MVP 存储；后续接后端 dashboard CRUD）。
  */
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElButton, ElTooltip } from "element-plus";
+import { ElButton, ElOption, ElOptionGroup, ElSelect, ElTooltip } from "element-plus";
 import { useFullscreen } from "@vueuse/core";
 import { BiDashboard, provideBiEnv, setBiLocale } from "@go-wind/bi-vue";
 import "@go-wind/bi-vue/style.css";
 import { layoutCharts } from "@go-wind/bi-core";
 import type { BiDashboardSchema } from "@go-wind/bi-core";
-import { fetchBiDashboard } from "@/api/composables/bi_dashboard";
+import {
+  fetchBiDashboard,
+  fetchListBiDashboards,
+} from "@/api/composables/bi_dashboard";
+import { PaginationQuery } from "@go-wind/admin-core";
 import { useI18n } from "@go-wind/admin-element";
+import { biDraftStorageKey } from "../biDraft";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 
 
 defineOptions({ name: "BiDashboardPage" });
 
+/** 草稿视图哨兵：?id=draft 显式看本地草稿（无 id 会被「自动加载默认大屏」接管），与 /bi/designer 草稿键共用 */
+const DRAFT_SENTINEL = "draft";
+/** 选择器选项数量上限：单租户仪表盘数量级小，一页拉全 */
+const PICKER_PAGE_SIZE = 200;
+
 const route = useRoute();
 const router = useRouter();
 const { t, locale } = useI18n();
 
-// 仪表盘 ID 已是字符串（uint64 → protojson 字符串），路由 query 直接透传
+// 仪表盘 ID 已是字符串（uint64 → protojson 字符串），路由 query 直接透传；
+// 'draft' 是哨兵值（显式看本地草稿），不是真实 id
 const dashboardId = computed(() => {
   const id = route.query.id;
   return typeof id === "string" && id !== "" && id !== "0" ? id : undefined;
 });
+const realDashboardId = computed(() =>
+  dashboardId.value === DRAFT_SENTINEL ? undefined : dashboardId.value,
+);
+
+/** 选择器候选：启用中的仪表盘/大屏（kind≠TEMPLATE），按 sortOrder 升序 */
+const dashboardOptions = ref<any[]>([]);
+
+function loadDashboardOptions(): Promise<any[]> {
+  return fetchListBiDashboards(
+    new PaginationQuery({ paging: { page: 1, pageSize: PICKER_PAGE_SIZE } })
+  ).then((resp: any) => {
+    const rows = (resp.items ?? []).filter(
+      (row: any) => row.isEnabled !== false && row.kind !== "TEMPLATE"
+    );
+    rows.sort(
+      (a: any, b: any) =>
+        (a.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+          (b.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
+        (a.name ?? "").localeCompare(b.name ?? "")
+    );
+    dashboardOptions.value = rows;
+    return rows;
+  });
+}
+
+/** 选择器分组：仪表盘/大屏两组（kind 无行则不出现），末尾模板里另有「本地草稿」项 */
+const pickerGroups = computed(() => {
+  const groups: { label: string; options: { label: string; value: string }[] }[] = [];
+  for (const meta of [
+    { kind: "DASHBOARD", label: t("pages.biDashboard.kindDashboard") },
+    { kind: "SCREEN", label: t("pages.biDashboard.kindScreen") },
+  ]) {
+    const rows = dashboardOptions.value.filter(
+      (row) => (row.kind ?? "DASHBOARD") === meta.kind
+    );
+    if (rows.length > 0) {
+      groups.push({
+        label: meta.label,
+        options: rows.map((row) => ({
+          label: row.name || row.code || `#${row.id}`,
+          value: String(row.id),
+        })),
+      });
+    }
+  }
+  return groups;
+});
+
+function onPickerChange(value: string) {
+  // draft 哨兵保持显式 ?id=draft：与「无 id 自动加载默认大屏」互不侵占
+  void router.replace({ query: { ...route.query, id: value } });
+}
 
 // 全屏：进入时补页面底色（fullscreen 元素透出 UA 黑底）
 const rootRef = ref<HTMLElement | null>(null);
@@ -84,17 +168,15 @@ onMounted(() => {
   loadSchema();
 });
 
-// schema：从 localStorage 读设计器保存的仪表盘（或用内置演示）
+// schema：渲染器响应式消费 ref，query 驱动加载
 const schema = ref<Partial<BiDashboardSchema>>({});
 
-onMounted(() => {
-  loadSchema();
-});
-
-// schema 来源优先级：?id= 后端行 > localStorage 草稿 > 内置演示
+// schema 来源优先级：?id=N 后端行 > ?id=draft 本地草稿 > 内置演示；
+// 无 id（菜单默认进入）自动加载 sortOrder 最小的启用仪表盘（replace ?id=N），
+// 没有启用行时回落本地草稿/演示；工具条选择器可在各仪表盘/大屏/草稿间切换
 async function loadSchema() {
   const id = dashboardId.value;
-  if (id) {
+  if (id && id !== DRAFT_SENTINEL) {
     try {
       const row = await fetchBiDashboard(id);
       if (row.payload) {
@@ -103,21 +185,43 @@ async function loadSchema() {
         return;
       }
     } catch (error) {
-      console.error("[bi-dashboard] 拉取仪表盘失败，改用演示 schema", error);
+      console.error("[bi-dashboard] 拉取仪表盘失败，改用草稿/演示 schema", error);
     }
   }
-  const saved = localStorage.getItem(`bi:schema:${route.query.id ?? "default"}`);
+  if (id === undefined) {
+    try {
+      const rows = await loadDashboardOptions();
+      const first = rows[0];
+      if (first?.id !== undefined) {
+        void router.replace({ query: { ...route.query, id: String(first.id) } });
+        return; // dashboardId 变化由下方 watch 接力加载
+      }
+    } catch (error) {
+      console.error("[bi-dashboard] 拉取仪表盘列表失败，改用本地草稿", error);
+    }
+  }
+  loadDraft();
+  syncDesignWidth();
+}
+
+/** 读本地草稿（与设计器共用隔离键），无稿/脏数据回落演示 schema */
+function loadDraft() {
+  const saved = localStorage.getItem(biDraftStorageKey());
   if (saved) {
     try {
       schema.value = JSON.parse(saved);
-    } catch {
-      schema.value = DEMO_SCHEMA;
+      return;
+    } catch (error) {
+      console.error("[bi-dashboard] 本地草稿解析失败，改用演示 schema", error);
     }
-  } else {
-    schema.value = DEMO_SCHEMA;
   }
-  syncDesignWidth();
+  schema.value = DEMO_SCHEMA;
 }
+
+// 选择器/URL 替换驱动的 id 变化都要重新加载（挂载由 onMounted 调一次，不 immediate 防重复）
+watch(dashboardId, () => {
+  void loadSchema();
+});
 
 function refresh() {
   void dashboardRef.value?.refresh();
@@ -256,6 +360,11 @@ const DEMO_SCHEMA: Partial<BiDashboardSchema> = {
     font-size: 15px;
     font-weight: 600;
     color: var(--el-text-color-primary);
+  }
+
+  &__picker {
+    width: 220px;
+    max-width: 320px;
   }
 
   &:fullscreen {

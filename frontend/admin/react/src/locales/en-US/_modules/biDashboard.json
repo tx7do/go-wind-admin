@@ -41,6 +41,7 @@
   "designerNotReady": "Designer not ready",
   "preview": "Preview",
   "localDraft": "Local Draft",
+  "selectDashboard": "Switch Dashboard",
   "statusSaving": "Saving…",
   "statusSaved": "Saved",
   "statusConflict": "Save conflict, version refreshed",

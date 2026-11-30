@@ -31,6 +31,7 @@
   "designerNotReady": "设计器尚未就绪，请稍候重试",
   "preview": "预览",
   "localDraft": "本地草稿",
+  "selectDashboard": "切换仪表盘",
   "statusSaving": "保存中…",
   "statusSaved": "已保存",
   "statusConflict": "保存冲突，已刷新版本",

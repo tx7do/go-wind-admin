@@ -4,7 +4,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h, ref } from 'vue';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
-import { LucideCopy, LucidePencil, LucideTrash2 , LucideHistory } from '@vben/icons';
+import { LucideCopy, LucidePencil, LucideTrash2 , LucideHistory, LucideEye } from '@vben/icons';
 
 import { notification } from 'ant-design-vue';
 
@@ -122,8 +122,8 @@ const gridOptions: VxeGridProps<BiDashboard> = {
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      // 设计+版本历史+复制 三钮 + 图标「更多」触发，实测需 236px，190 会截断
-      width: 240,
+      // 预览+设计+版本历史+复制 四钮 + 图标「更多」触发，按三钮 236px 估算四钮需 ~306，240 会截断
+      width: 310,
     },
   ],
 };
@@ -180,9 +180,16 @@ async function handleDelete(row: any) {
   }
 }
 
-/* 操作列描述符：设计/复制行内、删除 Popconfirm 确认（内置行剔除） */
+/* 操作列描述符：预览新开渲染页、设计/复制行内、删除 Popconfirm 确认（内置行剔除） */
 function buildRowActions(): TableAction[] {
   return [
+    {
+      key: 'preview',
+      label: $t('page.bi.preview'),
+      icon: h(LucideEye),
+      // 渲染态新开标签页：不丢管理页列表状态，也方便投墙展示
+      onClick: (row: any) => window.open(`/bi/dashboard?id=${row.id}`, '_blank'),
+    },
     {
       key: 'design',
       label: $t('page.bi.openDesigner'),

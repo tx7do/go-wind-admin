@@ -149,10 +149,11 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "action",
         label: $t("common.table.action"),
         fixed: "right",
-        // 设计+版本历史+复制 三钮 + 图标「更多」触发，实测需 218px，210 会截断
-        width: 230,
+        // 预览+设计+版本历史+复制 四钮 + 图标「更多」触发，按三钮 218px 估算四钮需 ~290，230 会截断
+        width: 300,
         cellType: "tool",
         buttons: [
+          { name: "preview", label: $t("pages.biDashboard.preview"), icon: "lucide:eye" },
           { name: "design", label: $t("pages.biDashboard.openDesigner"), icon: "lucide:pencil-ruler" },
           { name: "revisions", label: $t("pages.biDashboard.revisionHistory"), icon: "lucide:history" },
           { name: "copy", label: $t("common.button.copy"), icon: "lucide:copy" },
@@ -179,6 +180,10 @@ function handleEdit(row: any) {
 
 /** ProPage 对未登记的 tool 按钮名走 operate 透传 */
 function handleOperate(data: { name: string; row: any }) {
+  // 渲染态新开标签页：不丢管理页列表状态，也方便投墙展示
+  if (data.name === "preview" && data.row?.id) {
+    window.open(`/bi/dashboard?id=${data.row.id}`, "_blank");
+  }
   if (data.name === "copy" && data.row?.id) {
     copyDashboard({ id: data.row.id }).then(() => {
       pageRef.value?.refresh();

@@ -9,6 +9,7 @@ import {
   CopyOutlined,
   PlusOutlined,
   BgColorsOutlined,
+  EyeOutlined,
   HistoryOutlined,
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -162,13 +163,19 @@ const BiDashboardManagement = () => {
     {
       title: t('action'),
       valueType: 'option',
-      // 设计+版本历史+复制 三钮 239px + 图标「更多」触发 30px，实测需 269px，220 会截断
-      width: 280,
+      // 预览+设计+版本历史+复制 四钮 + 图标「更多」触发，按三钮 269px 估算四钮需 ~350，280 会截断
+      width: 350,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
           actions={[
+            {
+              key: 'preview',
+              label: t('preview'),
+              icon: <EyeOutlined />,
+              onClick: () => window.open(`/bi/dashboard?id=${record.id}`, '_blank'),
+            },
             {
               key: 'design',
               label: t('openDesigner'),
