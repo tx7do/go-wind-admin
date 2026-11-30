@@ -3,11 +3,11 @@
     <!-- 页级工具条：编辑目标 + 保存状态 + 预览/全屏 -->
     <div class="bi-designer-page__bar">
       <span class="bi-designer-page__target">{{ targetLabel }}</span>
-      <span v-if="dashboardId" class="bi-designer-page__status" :class="`is-${saveStatus}`">
+      <span v-if="realDashboardId" class="bi-designer-page__status" :class="`is-${saveStatus}`">
         {{ statusText }}
       </span>
       <span class="bi-designer-page__spacer"></span>
-      <a-button v-if="dashboardId" size="small" @click="goPreview">
+      <a-button v-if="realDashboardId" size="small" @click="goPreview">
         {{ $t('page.bi.preview') }}
       </a-button>
       <VbenTooltip side="bottom">
@@ -58,8 +58,9 @@
 /**
  * BI 独立设计器页（vben 端）：
  * - ?id=N：加载库中仪表盘，画布改动防抖自动保存回写（version 乐观锁，409 后自动刷新版本）；
- *   「预览」跳仪表盘渲染页
- * - 无 id：本地草稿（localStorage），保存落草稿，不进服务端
+ *   「预览」跳仪表盘渲染页；加载失败真切到草稿模式（URL 换 ?id=draft，绝不用草稿内容回写服务端）
+ * - 无 id / ?id=draft：本地草稿（localStorage，按租户+用户隔离键），保存落草稿，不进服务端
+ * - 防抖尾窗在换目标 / 站内卸载时 flush；关页场景仅草稿可同步落盘（服务端尾窗放弃）
  * - 全屏：@vueuse/core useFullscreen，进入时把页面底色刷成布局底色（fullscreen 元素透出黑底）
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -80,13 +81,23 @@ import { usePreferences } from '@vben/preferences';
 import { $t } from '#/locales';
 import { VbenIconButton, VbenTooltip } from '@vben-core/shadcn-ui';
 import { Maximize } from '@vben/icons';
+import { biDraftStorageKey } from '../bi-draft';
 
 defineOptions({ name: 'BiDesignerPage' });
 
-/** 本地草稿键（无 id 模式），与仪表盘页共用 */
-const DRAFT_KEY = 'bi:schema:default';
+/** 本地草稿视图哨兵（与仪表盘页同语义） */
+const DRAFT_SENTINEL = 'draft';
 /** 自动保存防抖 */
 const SAVE_DEBOUNCE_MS = 1200;
+
+/** 防抖挂起的待保存内容（flush 用；mode 决定落草稿还是服务端） */
+interface PendingSave {
+  mode: 'draft' | 'server';
+  /** server 模式的目标 id（换目标 flush 时必须用记录里的 id，不能用当前路由的） */
+  id?: string;
+  schema: BiDashboardSchema;
+  payloadStr: string;
+}
 
 const route = useRoute();
 const router = useRouter();
@@ -101,12 +112,18 @@ provideBiEnv({});
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);
 
-// 路由 id 本就是字符串（uint64 ID → proto3 JSON 为字符串）；空/0 视为无 id（本地草稿模式）
-const rawId = route.query.id;
-const dashboardId =
-  typeof rawId === 'string' && rawId !== '' && rawId !== '0'
-    ? rawId
+// 路由 id 本就是字符串（uint64 ID → proto3 JSON 为字符串）；空/0 视为无 id，
+// 'draft' 是哨兵（显式草稿模式），不是真实 id。
+// computed + watch：同路由不同 query 导航复用组件实例，非响应式取值会停在旧目标上
+const dashboardId = computed(() => {
+  const raw = route.query.id;
+  return typeof raw === 'string' && raw !== '' && raw !== '0'
+    ? raw
     : undefined;
+});
+const realDashboardId = computed(() =>
+  dashboardId.value === DRAFT_SENTINEL ? undefined : dashboardId.value,
+);
 
 const initialSchema = ref<Partial<BiDashboardSchema> | undefined>(undefined);
 const targetName = ref('');
@@ -118,11 +135,17 @@ const versionRef = ref(1);
 const saveStatus = ref<'idle' | 'saving' | 'saved' | 'conflict'>('idle');
 /** 取数完成前不挂画布（见模板注释） */
 const ready = ref(false);
+/** 防抖挂起的待保存内容（flush 用） */
+const pendingSave = ref<PendingSave | null>(null);
+/** 串行化守卫：快速连切目标时丢弃过期加载结果 */
+let loadToken = 0;
 
-const canvasKey = computed(() => `${dashboardId ?? 'draft'}`);
+const canvasKey = computed(() => `${realDashboardId.value ?? 'draft'}`);
 
 const targetLabel = computed(() =>
-  dashboardId ? targetName.value || `#${dashboardId}` : $t('page.bi.localDraft'),
+  realDashboardId.value
+    ? targetName.value || `#${realDashboardId.value}`
+    : $t('page.bi.localDraft'),
 );
 
 const statusText = computed(() => {
@@ -146,17 +169,24 @@ function toggleFullscreen() {
 }
 
 // ============ 加载 ============
-onMounted(async () => {
-  setBiLocale(biLocale.value);
-  void loadSchema();
-});
-
-watch(biLocale, (locale) => setBiLocale(locale));
-
+// 目标切换：先 flush 上一目标尾窗，再重置加载门/内容/基线/版本/冲突状态
+// （initialSchema 是挂载快照，画布 key 随目标变化重挂载，必须等新内容就绪再放行）
 async function loadSchema() {
-  if (dashboardId) {
+  const token = ++loadToken;
+  flushPendingSave();
+  ready.value = false;
+  initialSchema.value = undefined;
+  targetName.value = '';
+  baselinePayload.value = null;
+  versionRef.value = 1;
+  conflictToasted = false;
+  saveStatus.value = 'idle';
+
+  const id = realDashboardId.value;
+  if (id) {
     try {
-      const row = await fetchBiDashboard(dashboardId);
+      const row = await fetchBiDashboard(id);
+      if (token !== loadToken) return;
       targetName.value = row.name || '';
       versionRef.value = row.version ?? 1;
       if (row.payload) {
@@ -165,17 +195,20 @@ async function loadSchema() {
     } catch (error) {
       console.error('[bi-designer] 加载仪表盘失败，切换为本地草稿', error);
       notification.error({ message: $t('page.bi.loadFailed') });
-      loadDraft();
+      // 真切到草稿模式：URL 换哨兵触发 watch 重跑走草稿分支（ready 保持 false 等放行）
+      void router.replace({ query: { ...route.query, id: DRAFT_SENTINEL } });
+      return;
     }
+    if (token !== loadToken) return;
     ready.value = true;
-  } else {
-    loadDraft();
-    ready.value = true;
+    return;
   }
+  loadDraft();
+  ready.value = true;
 }
 
 function loadDraft() {
-  const saved = localStorage.getItem(DRAFT_KEY);
+  const saved = localStorage.getItem(biDraftStorageKey());
   if (saved) {
     try {
       initialSchema.value = JSON.parse(saved);
@@ -186,14 +219,56 @@ function loadDraft() {
   }
 }
 
+onMounted(() => {
+  setBiLocale(biLocale.value);
+  // 关页/刷新：只有草稿能同步落盘（服务端尾窗放弃；站内导航由 onBeforeUnmount flush 兜住）
+  window.addEventListener('pagehide', onPageHide);
+  void loadSchema();
+});
+
+watch(biLocale, (locale) => setBiLocale(locale));
+
+// 选择器/URL 驱动的目标变化都要重新加载（挂载由 onMounted 调一次，不 immediate 防重复）
+watch(dashboardId, () => {
+  void loadSchema();
+});
+
 // ============ 自动保存 ============
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let conflictToasted = false;
 
+/** 防抖到期：按挂起记录分流（草稿同步落盘 / 服务端异步保存） */
+function firePendingSave() {
+  const pending = pendingSave.value;
+  saveTimer = null;
+  pendingSave.value = null;
+  if (!pending) return;
+  if (pending.mode === 'draft') {
+    localStorage.setItem(biDraftStorageKey(), pending.payloadStr);
+  } else if (pending.id) {
+    void saveToServer(pending.id, pending.schema, pending.payloadStr);
+  }
+}
+
+/** 立即清掉防抖尾窗（切目标 / 卸载时调用，尾部编辑不丢） */
+function flushPendingSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  if (pendingSave.value) {
+    firePendingSave();
+  }
+}
+
+function onPageHide() {
+  if (pendingSave.value?.mode === 'draft') flushPendingSave();
+}
+
 function onSchemaChange(schema: BiDashboardSchema) {
   const payloadStr = JSON.stringify(schema);
 
-  if (dashboardId) {
+  if (realDashboardId.value) {
     // 首帧 emit = 加载内容的规范化形态，定为基线（原文与规范化串字符串永不相等，不能当基线）
     if (baselinePayload.value === null) {
       baselinePayload.value = payloadStr;
@@ -201,20 +276,20 @@ function onSchemaChange(schema: BiDashboardSchema) {
     }
     if (payloadStr === baselinePayload.value) return;
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => void saveToServer(schema, payloadStr), SAVE_DEBOUNCE_MS);
+    pendingSave.value = { mode: 'server', id: realDashboardId.value, schema, payloadStr };
+    saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
   } else {
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, payloadStr);
-    }, SAVE_DEBOUNCE_MS);
+    pendingSave.value = { mode: 'draft', schema, payloadStr };
+    saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
   }
 }
 
-async function saveToServer(schema: BiDashboardSchema, payloadStr: string) {
+async function saveToServer(targetId: string, schema: BiDashboardSchema, payloadStr: string) {
   saveStatus.value = 'saving';
   try {
     await savePayload({
-      id: dashboardId!,
+      id: targetId,
       version: versionRef.value,
       payload: payloadStr,
       chartCount: schema.charts?.length ?? 0,
@@ -233,7 +308,7 @@ async function saveToServer(schema: BiDashboardSchema, payloadStr: string) {
         notification.warning({ message: $t('page.bi.saveConflict') });
       }
       try {
-        const row = await fetchBiDashboard(dashboardId!);
+        const row = await fetchBiDashboard(targetId);
         versionRef.value = row.version ?? versionRef.value;
         saveStatus.value = 'idle';
       } catch (refreshError) {
@@ -247,12 +322,13 @@ async function saveToServer(schema: BiDashboardSchema, payloadStr: string) {
 }
 
 function goPreview() {
-  void router.push({ path: '/bi/dashboard', query: { id: String(dashboardId) } });
+  if (!realDashboardId.value) return;
+  void router.push({ path: '/bi/dashboard', query: { id: String(realDashboardId.value) } });
 }
 
 onBeforeUnmount(() => {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = null;
+  window.removeEventListener('pagehide', onPageHide);
+  flushPendingSave();
 });
 </script>
 

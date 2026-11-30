@@ -15,25 +15,40 @@ import type { BiDashboardSchema } from "@go-wind/bi-core";
 import { fetchBiDashboard, useSaveBiDashboardPayload } from '@/api/hooks/bi-dashboard';
 import { useI18n } from '@go-wind/admin-react';
 import { usePageFullscreen } from '@go-wind/admin-react';
+import { biDraftStorageKey } from '@/utils/bi-draft';
 
-/** 本地草稿键（无 id 模式），与仪表盘页共用 */
-const DRAFT_KEY = "bi:schema:default";
+/** 本地草稿视图哨兵：?id=draft 显式进草稿模式（与仪表盘页草稿视图同语义） */
+const DRAFT_SENTINEL = "draft";
 /** 自动保存防抖 */
 const SAVE_DEBOUNCE_MS = 1200;
 
 type SaveStatus = "idle" | "saving" | "saved" | "conflict";
 
+/** 防抖挂起的待保存内容（flush 用；mode 决定落草稿还是服务端） */
+interface PendingSave {
+  mode: "draft" | "server";
+  /** server 模式的目标 id（换目标 flush 时必须用记录里的 id，不能用当前路由的） */
+  id?: string;
+  schema: BiDashboardSchema;
+  payloadStr: string;
+}
+
 /**
  * BI 独立设计器页（React 端）：
  * - ?id=N：加载库中仪表盘，画布改动防抖自动保存回写（version 乐观锁，409 后自动刷新版本）；
- * - 无 id：本地草稿（localStorage），保存落草稿，不进服务端
+ *   加载失败真切到草稿模式（URL 换 ?id=draft，绝不用草稿内容回写服务端）
+ * - 无 id / ?id=draft：本地草稿（localStorage，按租户+用户隔离键），保存落草稿，不进服务端
+ * - 防抖尾窗在换目标 / 站内卸载时 flush；关页场景仅草稿可同步落盘（服务端尾窗放弃）
  */
 export default function BiDesignerPage() {
-  const { t, i18n } = useI18n();
-  const [searchParams] = useSearchParams();
+  // 命名空间必须显式指定：useI18n() 默认落 common，本页 7 个文案键全在 biDashboard 命名空间
+  const { t, i18n } = useI18n('biDashboard');
+  const [searchParams, setSearchParams] = useSearchParams();
   const idParam = searchParams.get('id');
-  // id 为 uint64（proto3 JSON 下是字符串），路由参数本就是字符串，空串/缺省视为未指定
+  // id 为 uint64（proto3 JSON 下是字符串），路由参数本就是字符串，空串/缺省/0 视为未指定；
+  // 'draft' 是哨兵（显式草稿模式），不是真实 id
   const dashboardId = idParam && idParam !== '' && idParam !== '0' ? idParam : undefined;
+  const realDashboardId = dashboardId === DRAFT_SENTINEL ? undefined : dashboardId;
   const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
   const { rootRef, isFullscreen, toggle } = usePageFullscreen<HTMLDivElement>();
 
@@ -49,15 +64,30 @@ export default function BiDesignerPage() {
   /** 乐观锁本地持有版本：保存成功后 +1，409 后从服务端刷新 */
   const versionRef = useRef(1);
   const conflictToasted = useRef(false);
+  /** 防抖挂起的待保存内容（flush 用；mode 决定落草稿还是服务端） */
+  const pendingRef = useRef<PendingSave | null>(null);
 
   useEffect(() => {
     setBiLocale((i18n.language ?? "zh-CN").startsWith("zh") ? "zh-CN" : "en-US");
   }, [i18n.language]);
 
   useEffect(() => {
-    if (dashboardId) {
-      fetchBiDashboard(dashboardId)
+    // 目标切换：先把上一目标的防抖尾部编辑落盘，再重置加载门/内容/基线/版本/冲突状态
+    // （initialSchema 是挂载快照，画布 key 随目标变化重挂载，必须等新内容就绪再放行）
+    flushPendingSave();
+    setReady(false);
+    setInitialSchema(undefined);
+    setTargetName("");
+    baselineRef.current = null;
+    versionRef.current = 1;
+    conflictToasted.current = false;
+    setSaveStatus("idle");
+
+    if (realDashboardId) {
+      let loaded = false;
+      fetchBiDashboard(realDashboardId)
         .then((row) => {
+          loaded = true;
           setTargetName(row.name || "");
           versionRef.current = row.version ?? 1;
           if (row.payload) {
@@ -66,9 +96,14 @@ export default function BiDesignerPage() {
         })
         .catch((error: unknown) => {
           console.error("[bi-designer] 加载仪表盘失败，切换为本地草稿", error);
-          loadDraft();
+          // 真切到草稿模式：URL 换哨兵触发本 effect 重跑走草稿分支。
+          // 原实现只把草稿内容灌进画布、dashboardId 原样保留——编辑会被
+          // 自动保存（version 还是本地 stale 值）覆盖回 N 号仪表盘。
+          setSearchParams({ id: DRAFT_SENTINEL }, { replace: true });
         })
-        .finally(() => setReady(true));
+        .finally(() => {
+          if (loaded) setReady(true);
+        });
       return;
     }
     loadDraft();
@@ -77,7 +112,7 @@ export default function BiDesignerPage() {
   }, [dashboardId]);
 
   function loadDraft() {
-    const saved = localStorage.getItem(DRAFT_KEY);
+    const saved = localStorage.getItem(biDraftStorageKey());
     if (saved) {
       try {
         setInitialSchema(JSON.parse(saved));
@@ -95,11 +130,35 @@ export default function BiDesignerPage() {
     saveTimer.current = null;
   };
 
+  /** 防抖到期：按挂起记录分流（草稿同步落盘 / 服务端异步保存） */
+  function firePendingSave() {
+    const pending = pendingRef.current;
+    saveTimer.current = null;
+    pendingRef.current = null;
+    if (!pending) return;
+    if (pending.mode === "draft") {
+      localStorage.setItem(biDraftStorageKey(), pending.payloadStr);
+    } else if (pending.id) {
+      void saveToServer(pending.id, pending.schema, pending.payloadStr);
+    }
+  }
+
+  /** 立即清掉防抖尾窗（切目标 / 卸载时调用，尾部编辑不丢） */
+  function flushPendingSave() {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    if (pendingRef.current) {
+      firePendingSave();
+    }
+  }
+
   const saveToServer = useCallback(
-    (schema: BiDashboardSchema, payloadStr: string) => {
+    (targetId: string, schema: BiDashboardSchema, payloadStr: string) => {
       setSaveStatus("saving");
       savePayload({
-        id: dashboardId!,
+        id: targetId,
         version: versionRef.current,
         payload: payloadStr,
         chartCount: schema.charts?.length ?? 0,
@@ -122,7 +181,7 @@ export default function BiDesignerPage() {
               conflictToasted.current = true;
               // message 弹层由 hook 的 options 里没有 App 上下文，这里用 alert-free 方案：状态条已示警
             }
-            fetchBiDashboard(dashboardId!)
+            fetchBiDashboard(targetId)
               .then((row) => {
                 versionRef.current = row.version ?? versionRef.current;
                 setSaveStatus("idle");
@@ -136,13 +195,13 @@ export default function BiDesignerPage() {
           }
         });
     },
-    [dashboardId, savePayload],
+    [savePayload],
   );
 
   const onSchemaChange = useCallback(
     (schema: BiDashboardSchema) => {
       const payloadStr = JSON.stringify(schema);
-      if (dashboardId) {
+      if (realDashboardId) {
         // 首帧 emit = 加载内容的规范化形态，定为基线（原文与规范化串字符串永不相等，不能当基线）
         if (baselineRef.current === null) {
           baselineRef.current = payloadStr;
@@ -150,29 +209,33 @@ export default function BiDesignerPage() {
         }
         if (payloadStr === baselineRef.current) return;
         clearTimer();
-        saveTimer.current = setTimeout(
-          () => saveToServer(schema, payloadStr),
-          SAVE_DEBOUNCE_MS,
-        );
+        pendingRef.current = { mode: "server", id: realDashboardId, schema, payloadStr };
+        saveTimer.current = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
       } else {
         clearTimer();
-        saveTimer.current = setTimeout(() => {
-          localStorage.setItem(DRAFT_KEY, payloadStr);
-        }, SAVE_DEBOUNCE_MS);
+        pendingRef.current = { mode: "draft", schema, payloadStr };
+        saveTimer.current = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
       }
     },
-    [dashboardId, saveToServer],
+    [realDashboardId],
   );
 
-  useEffect(
-    () => () => {
-      clearTimer();
-    },
-    [],
-  );
+  useEffect(() => {
+    // 关页/刷新：只有草稿能同步落盘；服务端自动保存的 1.2s 尾窗在关页场景放弃
+    // （在站内导航 / 换目标由 unmount 与目标切换 effect 的 flush 兜住）
+    const onPageHide = () => {
+      if (pendingRef.current?.mode === "draft") flushPendingSave();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      flushPendingSave();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const statusNode =
-    dashboardId && saveStatus !== "idle" ? (
+    realDashboardId && saveStatus !== "idle" ? (
       <span
         style={{
           fontSize: 12,
@@ -190,8 +253,8 @@ export default function BiDesignerPage() {
       </span>
     ) : null;
 
-  const targetLabel = dashboardId
-    ? targetName || `#${dashboardId}`
+  const targetLabel = realDashboardId
+    ? targetName || `#${realDashboardId}`
     : t("localDraft");
 
   return (
@@ -217,12 +280,12 @@ export default function BiDesignerPage() {
         <span style={{ fontSize: 15, fontWeight: 600 }}>{targetLabel}</span>
         {statusNode}
         <span style={{ flex: 1 }} />
-        {dashboardId && (
+        {realDashboardId && (
           <Button
             size="small"
             icon={<ReloadOutlined />}
             onClick={() => {
-              window.location.href = `/bi/dashboard?id=${dashboardId}`;
+              window.location.href = `/bi/dashboard?id=${realDashboardId}`;
             }}
           >
             {t("preview")}
@@ -241,7 +304,7 @@ export default function BiDesignerPage() {
         {ready && (
           <BiDesignerReact
             // key 带数据源：换目标强制重挂载（initialSchema 是挂载快照，不回灌）
-            key={`${dashboardId ?? "draft"}`}
+            key={`${realDashboardId ?? "draft"}`}
             demo={!initialSchema}
             initialSchema={initialSchema}
             onChange={onSchemaChange}

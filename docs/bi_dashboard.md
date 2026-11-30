@@ -55,9 +55,9 @@ BI 分析能力：可视化设计器编排图表（柱状/折线/饼图/仪表�
 
 | 页面 | 路由 | 说明 |
 |---|---|---|
-| 仪表盘 | `/bi/dashboard` | 渲染态：无 id 读本地草稿/演示；`?id=N` 渲染库中仪表盘 |
-| 设计器 | `/bi/designer` | 无 id：本地草稿（`bi:schema:default`）；`?id=N`：加载库中仪表盘，画布改动防抖自动保存回写（乐观锁），「预览」↔ 仪表盘互跳 |
-| 仪表盘管理 | `/bi/manage` | 列表（搜索/分页/启用/内置标记/图表数/主题）+ 全屏设计器抽屉 + 复制/删除 |
+| 仪表盘 | `/bi/dashboard` | 渲染态。无 id 自动加载 `sortOrder` 最小的启用仪表盘（replace 落 `?id=N`，零启用行回落草稿/演示）；`?id=N` 渲染库中行；`?id=draft` 显式草稿视图；工具条选择器在启用仪表盘/大屏（kind≠TEMPLATE）间切换，管理页「预览」新开标签进本页 |
+| 设计器 | `/bi/designer` | 无 id / `?id=draft`：本地草稿（`bi:schema:draft:{tenant}:{user}` 隔离键）；`?id=N`：加载库中仪表盘，画布改动防抖自动保存回写（乐观锁），「预览」↔ 仪表盘互跳；加载失败真切到草稿模式（URL 换哨兵），防抖尾窗在换目标/站内卸载时 flush（关页仅草稿可同步落盘） |
+| 仪表盘管理 | `/bi/manage` | 列表（搜索/分页/启用/内置标记/图表数/主题）+ 行内「预览」（新开渲染页）/全屏设计器抽屉 + 版本历史 + 复制/删除 |
 
 菜单：三端统一「BI 分析 → 仪表盘 / 设计器 / 仪表盘管理」。BI 路由为三端**前端路由自带**，
 不走后端种子菜单；权限 code：`sys:platform_admin` / `sys:tenant_manager`（与 ele 一致）。
@@ -100,7 +100,9 @@ ele 圆形 SVG 图标钮 / vben 框架 `VbenIconButton` + Maximize/Minimize 图�
 
 ## 已知边界 / 后续
 
-- 独立设计器无 id 时仍是 localStorage 草稿（`bi:schema:default`），换设备/换人不可见；
+- 独立设计器无 id / `?id=draft` 时仍是 localStorage 草稿——键按「生效租户+当前用户」隔离
+  （`bi:schema:draft:{tenant}:{user}`，设计器与仪表盘页共用；2026-11-30 起废除裸键
+  `bi:schema:default`，跨账号/租户互串修复，旧键不迁移直接作废），换设备/换人不可见；
   若草稿模式要彻底退场，把默认入口改为 `/bi/manage` 的“新建”即可。
 - 缩略图列预留未实现（设计器导出 PNG 上传后即可挂列表预览）。
 - ~~版本历史未做~~ → **已落地（2026-11-07，后端 + react）**：`sys_bi_dashboard_revisions` 快照表（每次成功保存把**保存前**的 payload/name/version 留一行，(dashboard_id,version) 唯一、随主表级联删除、租户隔离并已入 CleanupTenantData 清单）；`ListRevisions`/`RestoreRevision` 两个 RPC——恢复 = 快照 payload/name 写回主表并 version+1，**恢复动作本身先以 RESTORE 来源留底当前版本（可逆）**。三端接入：管理页行内「版本历史」弹窗（版本/名称/来源/时间 + 恢复）——react 先行，ele（ElDialog 版 `revisions-dialog.vue`）与 vben（antd Modal 版 `revisions-drawer.vue`）同批移植。功能回归 `bi_dashboard_revision_sqlite_test.go`。
