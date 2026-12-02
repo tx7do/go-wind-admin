@@ -2,10 +2,12 @@ import {useMemo} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {Button} from 'antd';
 import {ArrowLeftOutlined, ReloadOutlined} from '@ant-design/icons';
+import {useTranslation} from 'react-i18next';
 
 import type {FallbackProps} from './fallback';
 import {useI18n} from '@go-wind/admin-react';
 import {usePreferencesStore} from '@go-wind/admin-react';
+import {useTenantImpersonateStore} from '@/stores/tenant-impersonate';
 
 // 导入图标组件
 import {Icon401} from './icons/Icon401';
@@ -29,7 +31,12 @@ const Fallback = ({
     title = '',
 }: FallbackProps) => {
     const {t} = useI18n('common');
+    const {t: tTenant} = useTranslation('tenant-switcher');
     const navigate = useNavigate();
+    // 代租户态下若当前路由不在目标租户的菜单里（切换后整页重载会落到 404），
+    // 错误页必须留一个出口：否则顶部切换器随布局一起消失，用户无法回到全域视图。
+    const tenantId = useTenantImpersonateStore((state) => state.tenantId);
+    const clearTenant = useTenantImpersonateStore((state) => state.clearTenant);
     // 全局动效开关（设计语言 §2.7）：关闭时不播进场/悬浮动画
     const transitionEnabled = usePreferencesStore((state) => state.preferences.transition.enable);
 
@@ -145,6 +152,20 @@ const Fallback = ({
                         onClick={handleRefresh}
                     >
                         {t('refresh')}
+                    </Button>
+                )}
+                {tenantId && (
+                    <Button
+                        type="primary"
+                        danger
+                        size="large"
+                        onClick={() => {
+                            clearTenant();
+                            // 回到应用根，让路由按平台全域的菜单重建
+                            window.location.assign(import.meta.env.BASE_URL);
+                        }}
+                    >
+                        {tTenant('exitImpersonation')}
                     </Button>
                 )}
             </div>

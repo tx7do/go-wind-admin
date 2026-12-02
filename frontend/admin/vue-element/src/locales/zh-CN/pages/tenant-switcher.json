@@ -1,3 +1,4 @@
 {
-  "allTenants": "平台全域（默认）"
+  "allTenants": "平台全域（默认）",
+  "exitImpersonation": "退出代租户"
 }

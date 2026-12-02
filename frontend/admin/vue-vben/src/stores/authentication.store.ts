@@ -17,6 +17,7 @@ import { queryClient } from '#/plugins/vue-query';
 import { router } from '#/router';
 import { setCaptchaHeaders } from '@go-wind/admin-core';
 import { globalSSEClient } from '@go-wind/admin-core';
+import { clearImpersonatedTenant } from '#/utils/tenant-impersonate';
 
 type RefreshTokenFunc = () => Promise<string> | string;
 
@@ -259,6 +260,10 @@ export const useAuthStore = defineStore('auth', () => {
    * @param redirect 是否重定向到登录页
    */
   async function _doLogout(redirect: boolean = true) {
+
+    // 登出/会话失效即退出代租户态：否则同一浏览器里下一个平台账号登录会静默
+    // 继承上一个管理员的租户选择。
+    clearImpersonatedTenant();
 
     // 停止定时刷新
     _stopRefreshTimer();

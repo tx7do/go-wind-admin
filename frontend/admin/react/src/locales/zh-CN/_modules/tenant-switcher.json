@@ -1,4 +1,5 @@
 {
   "allTenants": "平台全域（默认）",
-  "label": "生效租户"
+  "label": "生效租户",
+  "exitImpersonation": "退出代租户"
 }

@@ -31,6 +31,7 @@ import { router, setupRouter } from "@/router";
 import { localesMap } from "@/locales";
 import { login as authLogin, logout as authLogout, generateCaptcha as authGenerateCaptcha, getMyPermissionCode, getMe, verifyMfaMutation, refreshToken as refreshTokenService } from "@/api/composables";
 import { apiClient } from "@/api/client";
+import { clearImpersonatedTenant } from "@/utils/tenant-impersonate";
 
 import App from "./App.vue";
 import { setupVueQuery } from "@/plugins/vue-query";
@@ -109,6 +110,19 @@ async function bootstrap(namespace: string) {
     onReAuthenticate: logoutToLoginPage,
     onError: (msg) => console.error("[RequestClient]", msg),
     getErrorMsg: createI18nGetErrorMsg(),
+  });
+
+  // 登出/会话失效（access token 被清空）即退出代租户态：否则同一浏览器里下一个
+  // 平台账号登录会静默继承上一个管理员的租户选择。必须比较前后值：启动/静默恢复
+  // 期间 access store 会有其他 mutation（如 isAccessChecked），此刻 token 本就是
+  // null，不能据此清掉持久化的代租户选择。
+  let lastAccessToken = accessStore.accessToken ?? null;
+  accessStore.$subscribe((_mutation, state) => {
+    const token = state.accessToken ?? null;
+    if (lastAccessToken && !token) {
+      clearImpersonatedTenant();
+    }
+    lastAccessToken = token;
   });
 
   // 页面刷新后的会话恢复：

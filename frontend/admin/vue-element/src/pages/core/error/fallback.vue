@@ -20,6 +20,15 @@
         <el-icon><Refresh /></el-icon>
         {{ t("common.button.refresh") }}
       </el-button>
+      <el-button
+        v-if="impersonated"
+        type="warning"
+        size="large"
+        class="fallback-impersonation-exit"
+        @click="exitImpersonation"
+      >
+        {{ t("pages.tenant-switcher.exitImpersonation") }}
+      </el-button>
     </div>
   </div>
 </template>
@@ -34,6 +43,10 @@ import { useI18n } from "vue-i18n";
 import { ArrowLeft, Refresh } from "@element-plus/icons-vue";
 
 import { preferencesManager } from '@go-wind/admin-element';
+import {
+  getImpersonatedTenant,
+  clearImpersonatedTenant,
+} from "@/utils/tenant-impersonate";
 
 defineOptions({
   name: "Fallback",
@@ -49,6 +62,15 @@ const props = withDefaults(defineProps<FallbackProps>(), {
 });
 
 const { t } = useI18n();
+
+// 代租户态下若当前路由不在目标租户的菜单里（切换后整页重载会落到 404），
+// 错误页必须留一个出口：否则顶部切换器随布局一起消失，用户无法回到全域视图。
+const impersonated = getImpersonatedTenant();
+function exitImpersonation() {
+  clearImpersonatedTenant();
+  // 回到应用根，让路由按平台全域的菜单重建
+  window.location.assign(import.meta.env.BASE_URL);
+}
 
 // 全局动效开关（设计语言 §2.7）：关闭时不播进场/悬浮动画
 const transitionEnabled = computed(
@@ -348,5 +370,9 @@ function refresh() {
   .fallback-container :deep(.el-button) {
     animation: none;
   }
+}
+
+.fallback-impersonation-exit {
+  margin-top: 12px;
 }
 </style>

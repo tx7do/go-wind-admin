@@ -86,6 +86,12 @@
 
 1. 取 Bearer token → `accessTokenChecker.IsValidAccessToken`（JWT 验签 + 过期 + **Redis 缓存吊销核对**，
    见 [authentication.md](./authentication.md) 第 3 章）→ 失败即 401；
+1.5 **代租户操作（`X-Tenant-Id`，仅平台管理员）**：token 校验通过后，若 payload 的 tid==0
+   且角色含 `platform:admin`，请求头 `X-Tenant-Id`（正整数）会**克隆** payload 并把生效 tid
+   覆写为该值（原 token 与 checker 缓存的共享 payload 不动）；后续步骤全部按生效 tid 行事。
+   头缺失/0/负数/非数字/空白一律忽略（宽松失败，回到平台全域视图）；租户用户与非平台管理员
+   的该头一律忽略——租户身份只由 token 决定。三端 `TenantSwitcher` 负责选择与持久化，
+   切换后整页重载以重建菜单/路由与查询缓存；
 2. `NewContext(ctx, tokenPayload)`：业务层经 `auth.FromContext` 取 operator（`created_by` 注入源）；
 3. `viewer.WithContext(ctx, viewer.NewUserContext(uid, tid, ouid, traceID, appViewer.BuildDataScopes(...)))`：
    **隔离层判定依据**在此构建——标准用户上下文由库 `go-crud/viewer` 提供（`UserContext`），
@@ -113,7 +119,11 @@ UNSPECIFIED 剔除、空集不兜底（交库规则 fail-closed），语义见 d
 
 认证中间件内联调用（`auth.go` 尾段）：
 
-- **仅 tid>0 触发**；平台管理员（tid==0）直接放行——所以"平台管理员测通"不等于"租户测通"；
+- **仅生效 tid>0 触发**；平台管理员（tid==0、未代租户）直接放行——所以"平台管理员测通"不等于"租户测通"。
+  **平台管理员代租户时生效 tid>0，同样进入闸门**：目标租户的状态/到期策略/套餐白名单/API_CALL
+  配额全部适用，请求也计入目标租户配额（这是刻意语义——代租户 = 在目标租户的套餐约束内操作）。
+  因此目标套餐白名单不含 `TENANT` 模块时，切换器自身的租户列表请求也会 403；选择器会保留
+  已选租户的缓存显示，清除即可回到平台全域；
 - 匹配键是 **`htr.PathTemplate()`（路由模板）+ HTTP method**，不是原始 path——
   Api 表存的是 OpenAPI 文档里的路由模板（如 `/admin/v1/users/{id}`），带路径参数的请求按模板命中。
 
@@ -230,11 +240,15 @@ repo 的查询/变更构造上，而不是指望调用方传对——三端各�
 
 按序核对（全部可在管理页/库里直接查证）：
 
-1. 令牌 tid 是否>0（平台管理员不走闸门）；
+1. **生效 tid**（代租户时看 `X-Tenant-Id` 覆写后的值）是否>0（平台管理员且未代租户不走闸门）；
 2. Api 表是否有该 (路由模板, method) 行——没有=该实例没跑「接口同步」；
 3. 该行 `business_module` 是否 UNSPECIFIED——是=服务未在 `module_mapping.go` 登记；
 4. 租户是否挂套餐、套餐白名单是否含该模块；
 5. 租户 `status` 是否 ON；`expired_at` 是否已过且套餐 READONLY（只读降级会让写操作 403）。
+
+代租户专属：平台管理员在目标租户上下文里访问平台级页面（租户/套餐/接口/菜单同步等）同样受
+目标套餐白名单与 API_CALL 配额约束；`TenantService` 属 `Module_TENANT`，套餐不含该模块时
+切换器列表会 403（已选租户仍保留缓存显示）。需要平台级操作时先清除代租户回到全域视图。
 
 ### 7.3 守卫测试范式
 

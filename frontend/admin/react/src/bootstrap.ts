@@ -124,6 +124,15 @@ async function _initI18n() {
     },
   });
 
+  // 登出/会话失效（access token 被清空）即退出代租户态：否则同一浏览器里下一个
+  // 平台账号登录会静默继承上一个管理员的租户选择。只在"已登录 → 未登录"时清，
+  // 避免启动期 accessToken 尚为 null 或刷新令牌时误清。
+  useAuthStore.subscribe((state, prevState) => {
+    if (prevState.accessToken && !state.accessToken) {
+      useTenantImpersonateStore.getState().clearTenant();
+    }
+  });
+
   // SSE 基础地址由宿主从自身 env 解析后传入（包内零 env 直读），
   // 后续 token 刷新的重连会复用该地址
   const sseBaseUrl = import.meta.env.VITE_SSE_URL ?? '/api/sse';

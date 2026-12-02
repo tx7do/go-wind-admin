@@ -1,4 +1,5 @@
 {
   "allTenants": "All tenants (default)",
-  "label": "Effective tenant"
+  "label": "Effective tenant",
+  "exitImpersonation": "Exit tenant impersonation"
 }

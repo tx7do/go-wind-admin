@@ -1,3 +1,4 @@
 {
-  "allTenants": "All tenants (default)"
+  "allTenants": "All tenants (default)",
+  "exitImpersonation": "Exit tenant impersonation"
 }
