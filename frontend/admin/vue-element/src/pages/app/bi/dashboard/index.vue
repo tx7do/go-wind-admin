@@ -166,6 +166,13 @@ provideBiEnv({});
 onMounted(() => {
   setBiLocale(locale.value.startsWith("zh") ? "zh-CN" : "en-US");
   loadSchema();
+  // 带真实 id 直进（预览链接/分享 URL）时不会走 loadSchema 的「无 id」分支，
+  // 这里补拉选择器候选；否则下拉只剩「本地草稿」，已选值因无匹配 option 显示为裸 id
+  if (realDashboardId.value) {
+    loadDashboardOptions().catch((error) => {
+      console.error("[bi-dashboard] 拉取仪表盘列表失败", error);
+    });
+  }
 });
 
 // schema：渲染器响应式消费 ref，query 驱动加载
