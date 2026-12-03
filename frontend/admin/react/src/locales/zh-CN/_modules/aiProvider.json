@@ -13,7 +13,7 @@
   "baseUrl": "API 地址",
   "baseUrlPlaceholder": "如 https://api.deepseek.com/v1",
   "requiredBaseUrl": "云端模型必须填写 API 地址",
-  "organization": "Organization",
+  "organization": "组织",
   "apiKey": "API Key",
   "apiKeyPlaceholder": "输入 API Key（写入后不再回显）",
   "apiKeyHint": "API Key",
@@ -40,6 +40,7 @@
   "deleteSuccess": "删除成功",
   "fetchFailed": "获取数据失败",
   "statusMap": { "ON": "启用", "OFF": "禁用" },
-  "localEndpoint": "本地端点",
-  "cloudEndpoint": "云端端点"
+  "yes": "是",
+  "no": "否",
+  "endpoint": "端点"
 }

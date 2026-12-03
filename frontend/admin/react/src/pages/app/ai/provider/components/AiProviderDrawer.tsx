@@ -172,8 +172,8 @@ export default function AiProviderDrawer({ open, mode, data, onClose, onSuccess 
         name="isDefault"
         label={t('isDefault')}
         options={[
-          { label: 'Yes', value: true },
-          { label: 'No', value: false },
+          { label: t('yes'), value: true },
+          { label: t('no'), value: false },
         ]}
         tooltip={t('isDefaultTooltip')}
       />

@@ -40,6 +40,7 @@
   "deleteSuccess": "Deleted",
   "fetchFailed": "Failed to load data",
   "statusMap": { "ON": "Enabled", "OFF": "Disabled" },
-  "localEndpoint": "Local endpoint",
-  "cloudEndpoint": "Cloud endpoint"
+  "yes": "Yes",
+  "no": "No",
+  "endpoint": "Endpoint"
 }

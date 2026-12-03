@@ -62,6 +62,14 @@ export default function AiProviderPage() {
       title: t('modelType'),
       dataIndex: 'modelType',
       width: 110,
+      // 搜索区用下拉；值保持字符串，PaginationQuery 会转成 modelType__contains（枚举列 LIKE 等价匹配）
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('modelTypeCloud'), value: 'CLOUD' },
+          { label: t('modelTypeLocal'), value: 'LOCAL' },
+        ],
+      },
       render: (_, record) =>
         record.modelType === 'CLOUD' ? (
           <Tag color="blue">{t('modelTypeCloud')}</Tag>
@@ -74,6 +82,15 @@ export default function AiProviderPage() {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
       width: 90,
+      // 布尔值必须保持 boolean（不能走 valueEnum 的字符串键）：PaginationQuery
+      // 只对字符串追加 __contains，布尔保持 EQ——对 bool 列做 LIKE 在 PostgreSQL 会 500
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('statusMap.ON'), value: true },
+          { label: t('statusMap.OFF'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? (
           <Tag color="success">{t('statusMap.ON')}</Tag>
@@ -82,7 +99,7 @@ export default function AiProviderPage() {
         ),
     },
     {
-      title: 'Endpoint',
+      title: t('endpoint'),
       dataIndex: 'baseUrl',
       ellipsis: true,
       render: (_, record) =>

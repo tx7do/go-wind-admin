@@ -31,6 +31,33 @@ const formOptions = {
       label: $t('page.aiProvider.name'),
       componentProps: { allowClear: true },
     },
+    {
+      component: 'Select',
+      fieldName: 'modelType',
+      label: $t('page.aiProvider.modelType'),
+      componentProps: {
+        options: [
+          { label: $t('page.aiProvider.modelTypeCloud'), value: 'CLOUD' },
+          { label: $t('page.aiProvider.modelTypeLocal'), value: 'LOCAL' },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.aiProvider.isEnabled'),
+      componentProps: {
+        // 布尔值保持 boolean：PaginationQuery 对字符串追加 __contains，布尔走 EQ（bool 列 LIKE 会 500）
+        options: [
+          { label: $t('page.aiProvider.enabledOn'), value: true },
+          { label: $t('page.aiProvider.enabledOff'), value: false },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+      },
+    },
   ],
 };
 
@@ -46,10 +73,12 @@ const gridOptions: VxeGridProps<AiProvider> = {
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      // 第二参 formValues 必须显式接收：此前查询完全忽略搜索区，name 搜索是死的
+      query: async ({ page }, formValues) => {
         return await fetchListAiProviders(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
+            formValues,
           }),
         );
       },

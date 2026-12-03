@@ -12,7 +12,7 @@
   "baseUrl": "API 地址",
   "baseUrlPlaceholder": "如 https://api.deepseek.com/v1",
   "requiredBaseUrl": "云端模型必须填写 API 地址",
-  "organization": "Organization",
+  "organization": "组织",
   "apiKey": "API Key",
   "apiKeyPlaceholder": "输入 API Key（写入后不再回显）",
   "apiKeyKeepExisting": "留空表示不修改已保存的 Key",

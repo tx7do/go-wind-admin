@@ -6,7 +6,7 @@
   "modelTypeCloud": "云端模型",
   "modelName": "模型名称",
   "baseUrl": "API 地址",
-  "organization": "Organization",
+  "organization": "组织",
   "apiKey": "API Key",
   "apiKeyKeepExisting": "留空表示不修改已保存的 Key",
   "localHost": "主机",
