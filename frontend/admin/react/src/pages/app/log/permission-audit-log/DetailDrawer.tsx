@@ -69,7 +69,7 @@ const PermissionAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerPro
         <Descriptions.Item label={t('operatorName')}>
           {data?.operatorName || '-'}
         </Descriptions.Item>
-        <Descriptions.Item label={t('operatorId')}>
+        <Descriptions.Item label={t('operatorId')} span={2}>
           {data?.operatorId ?? '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('reason')} span={2}>
@@ -95,7 +95,7 @@ const PermissionAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerPro
         <Descriptions.Item label={t('tenantId')}>
           {data?.tenantId ?? '-'}
         </Descriptions.Item>
-        <Descriptions.Item label={t('requestId')}>
+        <Descriptions.Item label={t('requestId')} span={2}>
           {data?.requestId || '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('logHash')} span={2}>

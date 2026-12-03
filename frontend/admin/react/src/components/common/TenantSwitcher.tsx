@@ -73,7 +73,7 @@ export const TenantSwitcher = () => {
       value={tenantId || undefined}
       status={tenantId ? 'warning' : undefined}
       style={{ minWidth: 160 }}
-      placeholder={t('tenantSwitcher.allTenants')}
+      placeholder={t('allTenants')}
       options={options}
       filterOption={(input, option) =>
         String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
@@ -88,7 +88,7 @@ export const TenantSwitcher = () => {
         // 整页重载：让菜单/路由、query cache 与后续请求全部按新生效租户重建。
         window.location.reload();
       }}
-      onDropdownVisibleChange={(open: boolean) => {
+      onOpenChange={(open: boolean) => {
         // 只有列表完整可用时才对齐缓存（租户改名/删除）：列表被截断或请求失败时
         // 保持既有选择，不能把"没拉到"误当成"已删除"。
         if (!open || !data || !listComplete || !tenantId) return;

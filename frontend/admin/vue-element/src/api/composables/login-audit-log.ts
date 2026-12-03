@@ -150,3 +150,28 @@ export const loginAuditLogRiskLevelList = computed(() => [
   { value: "LOW", label: t("enum.loginAuditLog.riskLevel.LOW") },
   { value: "MEDIUM", label: t("enum.loginAuditLog.riskLevel.MEDIUM") },
 ]);
+
+const LOGIN_AUDIT_LOG_RISK_FACTOR_KEYS: Record<string, string> = {
+  FAILED_LOGIN: "enum.loginAuditLog.riskFactor.FAILED_LOGIN",
+  UNKNOWN_USER: "enum.loginAuditLog.riskFactor.UNKNOWN_USER",
+  ANONYMOUS_LOGIN: "enum.loginAuditLog.riskFactor.ANONYMOUS_LOGIN",
+  UNKNOWN_DEVICE: "enum.loginAuditLog.riskFactor.UNKNOWN_DEVICE",
+  MFA_FAILED: "enum.loginAuditLog.riskFactor.MFA_FAILED",
+  MFA_UNVERIFIED: "enum.loginAuditLog.riskFactor.MFA_UNVERIFIED",
+  IP_MISSING: "enum.loginAuditLog.riskFactor.IP_MISSING",
+  INTERNAL_IP: "enum.loginAuditLog.riskFactor.INTERNAL_IP",
+  EXTERNAL_IP: "enum.loginAuditLog.riskFactor.EXTERNAL_IP",
+  PASSWORD_FAILURE: "enum.loginAuditLog.riskFactor.PASSWORD_FAILURE",
+  MFA_FAILURE_REASON: "enum.loginAuditLog.riskFactor.MFA_FAILURE_REASON",
+  NO_SESSION: "enum.loginAuditLog.riskFactor.NO_SESSION",
+  NO_REQUEST_ID: "enum.loginAuditLog.riskFactor.NO_REQUEST_ID",
+  HIGH_RISK_SCORE: "enum.loginAuditLog.riskFactor.HIGH_RISK_SCORE",
+  MEDIUM_RISK_SCORE: "enum.loginAuditLog.riskFactor.MEDIUM_RISK_SCORE",
+  LOW_RISK_SCORE: "enum.loginAuditLog.riskFactor.LOW_RISK_SCORE",
+};
+
+/** 风险因素枚举值转文案；未知值原样返回，避免丢信息 */
+export function loginAuditLogRiskFactorToName(factor: string) {
+  const key = LOGIN_AUDIT_LOG_RISK_FACTOR_KEYS[factor];
+  return key ? t(key) : factor;
+}

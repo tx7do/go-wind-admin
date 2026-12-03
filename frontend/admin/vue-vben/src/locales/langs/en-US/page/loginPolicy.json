@@ -1,11 +1,12 @@
 {
   "moduleName": "Login Policy",
-  "targetId": "Target User ID",
+  "targetId": "Target ID",
   "type": "Restriction Type",
   "method": "Restriction Method",
   "value": "Restriction Value",
-  "reason": "Restriction Reason",
+  "reason": "Reason",
   "button": {
-    "create": "Create Policy"
+    "create": "Create Policy",
+    "update": "Update Policy"
   }
 }

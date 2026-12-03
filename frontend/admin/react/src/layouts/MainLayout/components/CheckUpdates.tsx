@@ -115,7 +115,7 @@ export const CheckUpdates = () => {
       // 与 vben 一致：更新提示不可经 X / ESC / 遮罩绕过，只允许「取消」或「刷新」
       closable={false}
       keyboard={false}
-      maskClosable={false}
+      mask={{ closable: false }}
       cancelText={t('button.cancel', { ns: 'common' })}
       okText={t('refresh', { ns: 'common' })}
       onOk={() => {

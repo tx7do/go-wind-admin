@@ -1,13 +1,13 @@
 {
   "moduleName": "登录策略",
-  "targetId": "目标ID",
-  "type": "策略类型",
-  "method": "策略方法",
-  "value": "策略值",
+  "targetId": "目标标识",
+  "type": "限制类型",
+  "method": "限制方式",
+  "value": "限制值",
   "reason": "原因",
   "createdAt": "创建时间",
   "button": {
-    "create": "创建登录策略",
-    "update": "更新登录策略"
+    "create": "创建策略",
+    "update": "更新策略"
   }
 }

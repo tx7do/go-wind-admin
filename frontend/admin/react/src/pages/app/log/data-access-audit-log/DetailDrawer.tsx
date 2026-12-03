@@ -142,7 +142,7 @@ const DataAccessAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerPro
 
       <Divider titlePlacement="left">{t('sectionOther')}</Divider>
       <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('requestId')}>
+        <Descriptions.Item label={t('requestId')} span={2}>
           {data?.requestId || '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('logHash')} span={2}>

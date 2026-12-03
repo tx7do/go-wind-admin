@@ -108,7 +108,7 @@
             round
             class="tag-item"
           >
-            {{ factor }}
+            {{ loginAuditLogRiskFactorToName(factor) }}
           </ElTag>
           <span v-if="!data?.riskFactors?.length">-</span>
         </ElDescriptionsItem>
@@ -142,6 +142,7 @@ import {
   loginAuditLogStatusToName,
   loginAuditLogActionTypeToName,
   loginAuditLogRiskLevelToName,
+  loginAuditLogRiskFactorToName,
 } from "@/api/composables";
 import type { auditservicev1_LoginAuditLog } from "@/api/generated/admin/service/v1";
 

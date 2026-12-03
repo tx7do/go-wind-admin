@@ -150,6 +150,24 @@
       "LOW": "低风险",
       "MEDIUM": "中风险",
       "HIGH": "高风险"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "登录失败",
+      "UNKNOWN_USER": "未知用户",
+      "ANONYMOUS_LOGIN": "匿名登录",
+      "UNKNOWN_DEVICE": "未知设备",
+      "MFA_FAILED": "MFA 验证失败",
+      "MFA_UNVERIFIED": "MFA 未验证",
+      "IP_MISSING": "缺少 IP",
+      "INTERNAL_IP": "内网 IP",
+      "EXTERNAL_IP": "外网 IP",
+      "PASSWORD_FAILURE": "密码错误",
+      "MFA_FAILURE_REASON": "MFA 失败原因",
+      "NO_SESSION": "无会话",
+      "NO_REQUEST_ID": "缺少请求 ID",
+      "HIGH_RISK_SCORE": "高风险评分",
+      "MEDIUM_RISK_SCORE": "中风险评分",
+      "LOW_RISK_SCORE": "低风险评分"
     }
   },
   "operationAuditLog": {

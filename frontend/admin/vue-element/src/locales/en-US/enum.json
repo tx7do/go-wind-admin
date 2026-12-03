@@ -150,6 +150,24 @@
       "LOW": "Low Risk",
       "MEDIUM": "Medium Risk",
       "HIGH": "High Risk"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Failed Login",
+      "UNKNOWN_USER": "Unknown User",
+      "ANONYMOUS_LOGIN": "Anonymous Login",
+      "UNKNOWN_DEVICE": "Unknown Device",
+      "MFA_FAILED": "MFA Failed",
+      "MFA_UNVERIFIED": "MFA Unverified",
+      "IP_MISSING": "Missing IP",
+      "INTERNAL_IP": "Internal IP",
+      "EXTERNAL_IP": "External IP",
+      "PASSWORD_FAILURE": "Password Failure",
+      "MFA_FAILURE_REASON": "MFA Failure Reason",
+      "NO_SESSION": "No Session",
+      "NO_REQUEST_ID": "Missing Request ID",
+      "HIGH_RISK_SCORE": "High Risk Score",
+      "MEDIUM_RISK_SCORE": "Medium Risk Score",
+      "LOW_RISK_SCORE": "Low Risk Score"
     }
   },
   "operationAuditLog": {

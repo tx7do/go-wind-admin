@@ -5,6 +5,7 @@
   "resourceKey": "绑定资源",
   "paperSize": "纸张尺寸",
   "orientation": "纸张方向",
+  "sortOrder": "排序",
   "isEnabled": "启用",
   "enabledTag": "启用",
   "disabledTag": "停用",

@@ -290,8 +290,8 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
               <Form.Item name="orientation" label={t('orientation')}>
                 <Select
                   options={[
-                    { value: 'portrait', label: t('orientation.portrait') },
-                    { value: 'landscape', label: t('orientation.landscape') },
+                    { value: 'portrait', label: t('portrait') },
+                    { value: 'landscape', label: t('landscape') },
                   ]}
                 />
               </Form.Item>

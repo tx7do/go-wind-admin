@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import type { access_keyservicev1_AccessKey as AccessKey } from '@/api/generated/admin/service/v1';
 import { useCreateAccessKey, useUpdateAccessKey } from '@/api/hooks/access-key';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
+import { toProtoTimestamp } from '@/utils/datetime';
 
 interface AccessKeyDrawerProps {
   open: boolean;
@@ -78,7 +79,7 @@ export default function AccessKeyDrawer({
         const resp = await createMutation.mutateAsync({
           data: {
             name: values.name,
-            expiresAt: values.expiresAt ?? undefined,
+            expiresAt: toProtoTimestamp(values.expiresAt),
           },
         } as any);
         queryClient.invalidateQueries({ queryKey: ['listAccessKeys'] });
@@ -91,7 +92,7 @@ export default function AccessKeyDrawer({
         values: {
           name: values.name,
           status: values.status,
-          expiresAt: values.expiresAt ?? undefined,
+          expiresAt: toProtoTimestamp(values.expiresAt),
         },
       });
       message.success(t('updateSuccess'));

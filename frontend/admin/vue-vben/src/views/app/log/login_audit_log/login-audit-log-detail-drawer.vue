@@ -14,6 +14,7 @@ import {
   loginAuditLogStatusToName,
   loginAuditLogActionTypeToName,
   loginAuditLogRiskLevelToName,
+  loginAuditLogRiskFactorToName,
 } from '#/api';
 import { $t } from '#/locales';
 
@@ -144,7 +145,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
               :key="factor"
               class="tag-item"
             >
-              {{ factor }}
+              {{ loginAuditLogRiskFactorToName(factor) }}
             </Tag>
             <span v-if="!row?.riskFactors?.length">-</span>
           </DescriptionsItem>

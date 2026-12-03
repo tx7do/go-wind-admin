@@ -96,7 +96,7 @@ const LoginAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) =
         <Descriptions.Item label={t('osName')}>
           {data?.deviceInfo?.osName || '-'}
         </Descriptions.Item>
-        <Descriptions.Item label={t('browserName')}>
+        <Descriptions.Item label={t('browserName')} span={2}>
           {data?.deviceInfo?.browserName || '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('userAgent')} span={2}>
@@ -120,7 +120,7 @@ const LoginAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) =
             <span>
               {data.riskFactors.map((factor, idx) => (
                 <Tag key={idx} style={{ margin: '0 4px 4px 0' }}>
-                  {factor}
+                  {t(`riskFactor.${factor}`, { defaultValue: factor })}
                 </Tag>
               ))}
             </span>

@@ -1,11 +1,12 @@
 {
   "moduleName": "登录策略",
-  "targetId": "目标用户ID",
+  "targetId": "目标标识",
   "type": "限制类型",
   "method": "限制方式",
   "value": "限制值",
-  "reason": "限制原因",
+  "reason": "原因",
   "button": {
-    "create": "创建限制"
+    "create": "创建策略",
+    "update": "更新策略"
   }
 }

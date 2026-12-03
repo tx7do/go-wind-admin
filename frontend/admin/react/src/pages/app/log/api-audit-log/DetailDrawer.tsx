@@ -121,7 +121,7 @@ const ApiAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) => 
         <Descriptions.Item label={t('osName')}>
           {data?.deviceInfo?.osName || '-'}
         </Descriptions.Item>
-        <Descriptions.Item label={t('browserName')}>
+        <Descriptions.Item label={t('browserName')} span={2}>
           {data?.deviceInfo?.browserName || '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('userAgent')} span={2}>
@@ -156,7 +156,7 @@ const ApiAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) => 
         <Descriptions.Item label={t('requestId')}>
           {data?.requestId || '-'}
         </Descriptions.Item>
-        <Descriptions.Item label={t('traceId')}>
+        <Descriptions.Item label={t('traceId')} span={2}>
           {data?.traceId || '-'}
         </Descriptions.Item>
         <Descriptions.Item label={t('logHash')} span={2}>

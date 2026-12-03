@@ -22,12 +22,8 @@ const data = ref();
 
 const getTitle = computed(() =>
   data.value?.create
-    ? $t('ui.modal.create', {
-        moduleName: $t('page.loginPolicy.moduleName'),
-      })
-    : $t('ui.modal.update', {
-        moduleName: $t('page.loginPolicy.moduleName'),
-      }),
+    ? $t('page.loginPolicy.button.create')
+    : $t('page.loginPolicy.button.update'),
 );
 // const isCreate = computed(() => data.value?.create);
 

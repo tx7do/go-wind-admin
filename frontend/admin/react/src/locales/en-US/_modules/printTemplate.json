@@ -5,6 +5,7 @@
   "resourceKey": "Bound Resource",
   "paperSize": "Paper Size",
   "orientation": "Orientation",
+  "sortOrder": "Sort Order",
   "isEnabled": "Enabled",
   "enabledTag": "Enabled",
   "disabledTag": "Disabled",

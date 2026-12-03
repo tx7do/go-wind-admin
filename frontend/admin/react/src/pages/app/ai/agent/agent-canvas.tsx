@@ -399,7 +399,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
       <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         {loading && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}>
-            <Spin tip={t('canvas.loading')} />
+            <Spin description={t('canvas.loading')} />
           </div>
         )}
         <ReactFlow

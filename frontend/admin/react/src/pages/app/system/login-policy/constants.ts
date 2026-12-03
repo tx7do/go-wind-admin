@@ -29,9 +29,9 @@ export function getPolicyTypeOptions(t: TFn) {
   ];
 }
 
-// ========== 登录方式 ==========
+// ========== 限制方式 ==========
 
-/** 登录方式颜色映射 */
+/** 限制方式颜色映射 */
 export const POLICY_METHOD_COLORS: Record<string, string> = {
   IP: 'blue',
   MAC: 'green',
@@ -40,7 +40,7 @@ export const POLICY_METHOD_COLORS: Record<string, string> = {
   DEVICE: 'orange',
 };
 
-/** 获取登录方式映射（text + color） */
+/** 获取限制方式映射（text + color） */
 export function getPolicyMethodMap(t: TFn) {
   return {
     IP: { text: t('policyMethod.IP'), color: POLICY_METHOD_COLORS.IP },
@@ -51,7 +51,7 @@ export function getPolicyMethodMap(t: TFn) {
   };
 }
 
-/** 登录方式选项 */
+/** 限制方式选项 */
 export function getPolicyMethodOptions(t: TFn) {
   return [
     { label: t('policyMethod.IP'), value: 'IP' },
