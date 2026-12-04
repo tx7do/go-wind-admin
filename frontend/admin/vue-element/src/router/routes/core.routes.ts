@@ -3,7 +3,6 @@ import type { RouteRecordRaw } from "vue-router";
 import { DEFAULT_HOME_PATH, LOGIN_PATH } from "@/constants";
 
 import Login from "@/pages/core/login/index.vue";
-import { Layout } from "@/layouts";
 
 /** 全局网络异常页 */
 const errorRoute: RouteRecordRaw = {
@@ -43,7 +42,9 @@ const coreRoutes: RouteRecordRaw[] = [
     redirect: DEFAULT_HOME_PATH,
   },
   {
-    component: Layout,
+    // 认证组不带 Layout（无 component 的父级直接把子路由渲染到根出口）：
+    // 登录/SSO 回调/MFA 都必须是无侧栏顶栏的独立全屏页——此前挂主后台 Layout，
+    // 未认证用户会看到整套已登录壳（对齐 react 的 UserLayout / vben 的认证壳）。
     meta: {
       hideInTab: true,
       title: "Authentication",
@@ -53,7 +54,10 @@ const coreRoutes: RouteRecordRaw[] = [
     redirect: LOGIN_PATH,
     children: [
       {
-        name: "Login",
+        // 不能也叫 "Login"：与根级 /login（LOGIN_PATH）同名时 vue-router 按名去重
+        // 会把先注册的本记录连同路径 /auth/login 一起删掉，/auth/login 变 404（既有 bug，
+        // 2026-12-04 实测原代码即如此）。对外守卫/guard 只认 /login，故仅改子路由名。
+        name: "AuthLogin",
         path: "login",
         component: Login,
         meta: {
@@ -74,7 +78,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         name: "MfaChallenge",
         path: "mfa-challenge",
-        component: () => import("@/pages/core/login/components/MfaChallenge.vue"),
+        component: () => import("@/pages/core/login/mfa-challenge.vue"),
         meta: {
           title: "pages.auth.mfaChallenge",
           hideInBreadcrumb: true,

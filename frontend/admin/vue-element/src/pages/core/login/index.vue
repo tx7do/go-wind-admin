@@ -26,7 +26,8 @@
       <!-- 右侧登录表单 -->
       <div class="login-form-wrapper">
         <div class="login-form-container">
-          <div class="form-header">
+          <!-- MFA 模式的标题/说明由 MfaChallenge 面板自带，不再叠欢迎语 -->
+          <div v-if="mode !== 'mfa'" class="form-header">
             <template v-if="tenantBranding">
               <img
                 v-if="tenantBranding.logoUrl"
@@ -49,7 +50,7 @@
           <div class="form-card">
             <transition name="fade-slide" mode="out-in">
               <component
-                :is="formComponents[component]"
+                :is="formComponents[mode]"
                 class="auth-panel__form"
                 @tenant-branding="tenantBranding = $event"
               />
@@ -72,9 +73,9 @@ import SloganIcon from "./icons/slogan.vue";
 
 const { t } = useI18n();
 
-type LayoutMap = "login";
-
-const component = ref<LayoutMap>("login");
+// mode：login = 账密登录；mfa = 二次验证（/auth/mfa-challenge 复用本壳，卡片内换面板）
+const props = defineProps<{ mode?: "login" | "mfa" }>();
+const mode = computed(() => props.mode ?? "login");
 
 // 租户白标：由 Login 子组件在租户编号失焦时经 provide/inject 上报。
 // 更简单的做法：白标状态放这里，经 props 传给子组件由其触发回调。
@@ -82,6 +83,7 @@ const tenantBranding = ref<{ found: boolean; name: string; logoUrl: string } | n
 
 const formComponents = {
   login: defineAsyncComponent(() => import("./components/Login.vue")),
+  mfa: defineAsyncComponent(() => import("./components/MfaChallenge.vue")),
 };
 </script>
 
