@@ -73,7 +73,9 @@ export const useUserViewStore = defineStore('user-view', {
           new PaginationQuery({
             formValues: {
               ...formValues,
-              tenant_id: this.currentTenantId ?? '',
+              // 三端统一「默认全部、选租户过滤」：显式 undefined 让 makeQueryString
+              // 剥掉该键（原 ?? '' 空串是否等于不过滤依赖后端宽容，语义不明）
+              tenant_id: this.currentTenantId || undefined,
               status: 'ON',
             },
           }),
@@ -103,7 +105,8 @@ export const useUserViewStore = defineStore('user-view', {
             paging: { page: currentPage, pageSize },
             formValues: {
               ...formValues,
-              tenant_id: this.currentTenantId ?? '',
+              // 同 fetchOrgUnitList：默认全部、选租户过滤（显式 undefined 剥键）
+              tenant_id: this.currentTenantId || undefined,
               org_unit_id: this.currentOrgUnitId,
             },
           }),

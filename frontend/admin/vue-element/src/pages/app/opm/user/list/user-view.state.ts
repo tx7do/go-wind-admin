@@ -97,7 +97,10 @@ export const useUserViewStore = defineStore("user-view", {
             paging: { page: currentPage, pageSize },
             formValues: {
               ...formValues,
-              tenant_id: this.currentTenantId ?? '0',
+              // 与 fetchOrgUnitList 同语义（三端统一「默认全部、选租户过滤」）：
+              // 原默认 '0' 只放行平台租户用户，租户用户在默认视图不可见；
+              // 未选租户时省略过滤，后端租户闸门对租户用户兜底
+              tenant_id: this.currentTenantId || undefined,
               org_unit_id: this.currentOrgUnitId,
             },
           })
