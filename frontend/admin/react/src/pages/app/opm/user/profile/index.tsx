@@ -75,10 +75,10 @@ const UserProfile = () => {
   ];
 
   return (
-    <ContentContainer heightMode="fixed" padding="24px" scrollable>
+    <ContentContainer heightMode="fixed" padding="16px" scrollable>
       <Card styles={{ body: { display: 'flex', gap: 0, height: '100%' } }}>
         <Tabs
-          tabPosition="left"
+          tabPlacement="start"
           activeKey={activeKey}
           onChange={setActiveKey}
           items={settingList.map((item) => ({

@@ -214,7 +214,7 @@ onMounted(() => {
         <div
           v-for="m in metricItems"
           :key="m.label"
-          class="rounded-xl border border-solid border-border bg-card p-4"
+          class="rounded-xl border border-solid border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
         >
           <div class="mb-2 text-sm text-muted-foreground">{{ m.label }}</div>
           <div class="text-2xl font-semibold tabular-nums" :style="{ color: m.color }">

@@ -107,7 +107,7 @@ const BaseSetting = () => {
   return (
     <div style={{ overflowX: 'hidden' }}>
       <Row gutter={24}>
-      <Col span={14}>
+      <Col xs={24} md={14}>
         <Form
           form={form}
           layout="horizontal"
@@ -171,7 +171,7 @@ const BaseSetting = () => {
         </Form>
       </Col>
 
-      <Col span={10}>
+      <Col xs={24} md={10}>
         <div style={{ paddingTop: 20 }}>
           <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 16 }}>{t('field.avatar')}</div>
           <Avatar
@@ -204,7 +204,9 @@ const BaseSetting = () => {
           <Descriptions.Item label={t('info.roleNames')}>
             {user?.roleNames?.length ? (
               user.roleNames.map((role) => (
-                <Tag key={role} color={getRandomColor(role)} style={{ marginRight: 4 }}>
+                // getRandomColor 返回 85% 高明度浅色，只能作背景配深字；直接塞给 color
+                // 会被 antd v6 当前景色且自动提亮背景，标签几乎不可读
+                <Tag key={role} style={{ backgroundColor: getRandomColor(role), color: '#333', border: 'none', marginRight: 4 }}>
                   {role}
                 </Tag>
               ))
@@ -213,7 +215,7 @@ const BaseSetting = () => {
           <Descriptions.Item label={t('info.orgUnitNames')}>
             {user?.orgUnitNames?.length ? (
               user.orgUnitNames.map((org) => (
-                <Tag key={org} color={getRandomColor(org)} style={{ marginRight: 4 }}>
+                <Tag key={org} style={{ backgroundColor: getRandomColor(org), color: '#333', border: 'none', marginRight: 4 }}>
                   {org}
                 </Tag>
               ))
@@ -222,7 +224,7 @@ const BaseSetting = () => {
           <Descriptions.Item label={t('info.positionNames')}>
             {user?.positionNames?.length ? (
               user.positionNames.map((pos) => (
-                <Tag key={pos} color={getRandomColor(pos)} style={{ marginRight: 4 }}>
+                <Tag key={pos} style={{ backgroundColor: getRandomColor(pos), color: '#333', border: 'none', marginRight: 4 }}>
                   {pos}
                 </Tag>
               ))

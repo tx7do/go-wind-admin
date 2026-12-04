@@ -235,7 +235,7 @@ const Login: React.FC = () => {
       </div>
 
       {/* 登录表单卡片 —— 实底表面色 + 24px 大圆角 + 主色柔影（对齐 vben 认证面板） */}
-      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_rgba(0,107,230,0.18)]">
+      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
         <Form
           name="login"
           onFinish={handleSubmit}

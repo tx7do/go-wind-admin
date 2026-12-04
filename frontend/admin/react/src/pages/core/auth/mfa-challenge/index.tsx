@@ -46,14 +46,17 @@ const MfaChallenge: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-4">
-      <div className="w-full max-w-md rounded-xl border border-white/10 bg-white/5 p-8 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-md light:border-gray-100 light:bg-white light:shadow-lg">
-        <h2 className="mb-2 text-center text-xl font-semibold text-white light:text-gray-900">
+    <div className="w-full max-w-[420px]">
+      <div className="mb-8">
+        <h2 className="mb-2.5 text-[32px] font-extrabold tracking-[-0.5px] text-[color:var(--ant-color-text)]">
           {t('mfaChallengeTitle')}
         </h2>
-        <p className="mb-6 text-center text-sm text-gray-300 light:text-gray-500">
+        <p className="text-[15px] leading-relaxed text-[color:var(--gowind-secondary-text)]">
           {t('mfaChallengeDesc')}
         </p>
+      </div>
+
+      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
         <Form name="mfa-challenge" onFinish={handleSubmit} size="large">
           <Form.Item
             name="totpCode"
@@ -84,7 +87,7 @@ const MfaChallenge: React.FC = () => {
               {t('mfaVerify')}
             </Button>
           </Form.Item>
-          <Form.Item>
+          <Form.Item className="!mb-0">
             <Button block onClick={cancelMfa}>
               {t('mfaCancel')}
             </Button>

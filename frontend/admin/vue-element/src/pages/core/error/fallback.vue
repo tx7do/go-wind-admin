@@ -286,6 +286,13 @@ function refresh() {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  /* 多按钮场景（返回/刷新 + 退出代租户）：EP 的 .el-button+.el-button 默认
+     margin-left:12px 在纵向布局里会让第二颗按钮横偏，改纵向间距（对齐 react） */
+  > .el-button + .el-button {
+    margin-left: 0;
+    margin-top: 12px;
+  }
 }
 
 .fallback-title {

@@ -90,7 +90,8 @@ const settingList = [
 
 <style lang="scss" scoped>
 .app-container {
-  padding: 20px;
+  /* §2.6 内容边距 16px（原 20px 偏离全站档，react 基准已对齐） */
+  padding: 16px;
   width: 100%;
   min-width: 0;
   flex-shrink: 0;

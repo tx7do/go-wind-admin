@@ -9,6 +9,19 @@
   --aichat-col: 56rem;
 }
 
+/* 窄屏（<768px）：会话栏从左侧固定 240px 改为顶部横条（高度封顶、内部滚动），
+   消息阅读区拿满宽度——原先 w-60 shrink-0 会一直挤压右侧。 */
+@media (max-width: 767px) {
+  .ai-chat-page {
+    flex-direction: column;
+  }
+  .ai-chat-page .chat-card {
+    width: 100%;
+    max-height: 168px;
+    flex-shrink: 1;
+  }
+}
+
 .ai-chat-page .chat-card {
   min-height: 0;
   overflow: hidden;

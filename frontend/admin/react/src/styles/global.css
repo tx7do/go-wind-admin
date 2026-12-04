@@ -59,9 +59,9 @@ body {
 
 /* ========== 暗色模式全局质感 ========== */
 
-/* 文本选中：主色微底，替代浏览器默认高亮蓝 */
+/* 文本选中：主色微底，替代浏览器默认高亮蓝；取主题主色变量，切换预设色时联动 */
 [data-theme='dark'] ::selection {
-    background: rgba(0, 107, 230, 0.35);
+    background: color-mix(in srgb, var(--app-color-primary, #006be6) 35%, transparent);
     color: #f8fafc;
 }
 

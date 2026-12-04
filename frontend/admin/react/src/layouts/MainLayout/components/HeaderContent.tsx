@@ -46,7 +46,7 @@ dayjs.extend(relativeTime);
  * antd 图标集里没有这个括号造型（FullscreenOutlined 是四角向外箭头）；
  * stroke 系图形必须显式 fill="none"，否则继承 antd 的 fill: currentColor 会糊成色块。
  */
-const MaximizeBracketsIcon = () => (
+export const MaximizeBracketsIcon = () => (
   <svg
     viewBox="0 0 24 24"
     width="1em"
@@ -65,7 +65,7 @@ const MaximizeBracketsIcon = () => (
   </svg>
 );
 
-const MinimizeBracketsIcon = () => (
+export const MinimizeBracketsIcon = () => (
   <svg
     viewBox="0 0 24 24"
     width="1em"
@@ -615,7 +615,7 @@ export const HeaderContent = ({
                 padding: '0 8px',
                 borderRadius: 10,
                 color: 'var(--gowind-primary-text)',
-                background: 'rgba(0, 107, 230, 0.12)',
+                background: 'var(--ant-color-primary-bg)',
               }}
             >
               {tInbox('unreadCount', { count: unreadCount })}
@@ -933,7 +933,7 @@ export const HeaderContent = ({
           style={{
             width: 1,
             height: 20,
-            backgroundColor: 'var(--ant-color-bg-container)',
+            backgroundColor: 'var(--ant-color-split)',
             margin: '0 8px',
           }}
         />
@@ -1205,6 +1205,7 @@ export const HeaderContent = ({
                 }}
               />
               <span
+                className="hidden sm:inline"
                 style={{
                   color: 'var(--ant-color-text-secondary)',
                   fontSize: 13,
@@ -1213,8 +1214,8 @@ export const HeaderContent = ({
                 {t('header.search')}
               </span>
               <kbd
+                className="hidden md:inline-block"
                 style={{
-                  display: 'inline-block',
                   padding: '2px 6px',
                   fontSize: 11,
                   fontFamily: 'monospace',
@@ -1387,7 +1388,7 @@ export const HeaderContent = ({
               transition: 'background-color 0.2s',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'var(--ant-color-bg-container)';
+              e.currentTarget.style.backgroundColor = 'var(--ant-color-fill-tertiary)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent';

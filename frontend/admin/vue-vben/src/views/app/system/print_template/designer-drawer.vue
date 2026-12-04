@@ -525,7 +525,8 @@ async function handleSave() {
 
 .preview-body {
   height: 68vh;
-  background: #f5f5f5;
+  /* 同 PrintTemplatePrint：预览底走 --background-deep，暗色跟随 */
+  background: hsl(var(--background-deep));
   overflow: auto;
 }
 

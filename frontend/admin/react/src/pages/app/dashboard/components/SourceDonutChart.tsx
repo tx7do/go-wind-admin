@@ -67,6 +67,11 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
         borderColor: token.colorBorder,
         textStyle: { color: token.colorText },
       },
+      // 悬停中心大字与全局画布文字一样不吃 CSS 层叠：不显式给色时 ECharts
+      // 用默认 #333，暗色卡片上读不出来；跟图例同口径取 token。
+      textStyle: {
+        color: token.colorText,
+      },
       legend: {
         orient: 'horizontal',
         bottom: 0,
@@ -102,6 +107,7 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
               show: true,
               fontSize: 20,
               fontWeight: 'bold',
+              color: token.colorText,
             },
             scaleSize: 8,
           },

@@ -138,8 +138,8 @@ export const PageContainer = ({
               ? {
                   padding: '4px 8px',
                   borderRadius: 4,
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e5e7eb',
+                  backgroundColor: 'var(--ant-color-bg-container)',
+                  border: '1px solid var(--ant-color-border)',
                 }
               : {}),
           }}

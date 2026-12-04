@@ -404,12 +404,15 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
 html[data-theme='dark'] .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input):focus,
 html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-input):focus {
   border-color: var(--ant-color-primary) !important;
-  box-shadow: 0 0 0 3px rgba(0, 107, 230, 0.12) !important;
+  /* 聚焦环随主题预设主色联动（原 rgba(0,107,230,.12) 是默认蓝硬编码） */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-color-primary, #006be6) 12%, transparent) !important;
 }
 
 /* ========== 搜索按钮与输入框等高（通用） ========== */
+/* 全站搜索框/下拉均为 antd 默认 middle 高度（32px），按钮必须同高；
+   原写 2.75rem(44px) 是把登录页大输入框的规格错搬到了列表搜索栏 */
 .ant-pro-table-search .ant-btn {
-  height: 2.75rem;
+  height: 32px;
 }
 
 /* ========== 搜索表单布局：回归 antd v6 原生栅格 ==========
@@ -488,7 +491,8 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
     height: auto;
   }
   [data-theme='dark'] .ant-pro-table-search .ant-form-item-label > label {
-    color: #c9d1d9;
+    /* §2.3 表单标签档 = token --ant-color-text-heading（#DCE3ED），与抽屉标签同口径 */
+    color: var(--ant-color-text-heading);
   }
 }
 
@@ -694,7 +698,8 @@ html[data-theme='dark'] .ant-modal .ant-btn-default {
 html[data-theme='dark'] .ant-modal .ant-btn-default:hover {
   background-color: #262c36 !important;
   border-color: rgba(255, 255, 255, 0.22) !important;
-  color: #f0f6fc !important;
+  /* #f0f6fc 是 GitHub 灰、不在 §2.3 色板；与同块静止态 #f8fafc 对齐 */
+  color: #f8fafc !important;
 }
 
 /* 弹窗域内嵌表格（ListTable/ProTable 与原生 Table 通用）：面与弹窗面同层 #1C2128，
@@ -773,5 +778,6 @@ html[data-theme='dark'] .ant-modal .ant-table-placeholder {
 /* ========== 必填星号柔和红 ========== */
 [data-theme='dark'] .ant-form-item-required::before,
 [data-theme='dark'] .ant-form-item-label > label.ant-form-item-required::before {
-  color: #f87171 !important;
+  /* §2.1 语义文字档（Tailwind red-400 #f87171 不在色板上，且不随主题联动） */
+  color: var(--gowind-danger-text) !important;
 }

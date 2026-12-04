@@ -88,16 +88,17 @@ export default function AiUsagePage() {
       <div ref={containerRef} className="page-container-content">
         {/* 汇总卡 */}
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* 与紧邻的 ListTable 卡片同档：描边/底色 token + 亮色静止投影（原 Tailwind gray 边框与无投影和列表卡不同档） */}
           {cards.map((c) => (
             <div
               key={c.label}
-              className="rounded-xl border border-solid border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
+              className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
             >
               <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{c.label}</div>
               <div className={`text-2xl font-semibold tabular-nums ${c.color}`}>{c.value}</div>
             </div>
           ))}
-          <div className="rounded-xl border border-solid border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+          <div className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
             <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{t('summary.quota')}</div>
             {summaryData?.quotaConfigured ? (
               <>

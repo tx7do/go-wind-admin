@@ -176,7 +176,8 @@ defineExpose({ print });
 .preview-body {
   position: relative;
   height: 64vh;
-  background: #f5f5f5;
+  /* 纸张桌面走令牌：亮 = --background-deep，暗色自动跟随（原 #f5f5f5 刺眼） */
+  background: hsl(var(--background-deep));
   overflow: auto;
 }
 
@@ -198,7 +199,8 @@ defineExpose({ print });
 
 .preview-empty-hint {
   margin-top: 8px;
-  color: #999;
+  /* #999 白底对比度 2.85 < 4.5，走次级文字令牌 */
+  color: hsl(var(--muted-foreground));
   font-size: 12px;
 }
 </style>

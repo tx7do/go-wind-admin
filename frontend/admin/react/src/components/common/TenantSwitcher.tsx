@@ -72,7 +72,8 @@ export const TenantSwitcher = () => {
       allowClear
       value={tenantId || undefined}
       status={tenantId ? 'warning' : undefined}
-      style={{ minWidth: 160 }}
+      // 窄屏收窄，避免与折叠后的搜索胶囊/头像挤爆顶栏（sm 以上恢复 160）
+      className="min-w-[100px] sm:min-w-[160px]"
       placeholder={t('allTenants')}
       options={options}
       filterOption={(input, option) =>

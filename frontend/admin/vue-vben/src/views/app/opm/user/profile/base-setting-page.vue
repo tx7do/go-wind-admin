@@ -234,10 +234,11 @@ reload().catch((error) => console.error('Failed to load user data:', error));
     style="margin: 0"
   >
     <Row :gutter="24">
-      <Col :span="14">
+      <!-- 中宽以下堆叠，避免表单与头像栏互相挤压（对齐 react 基准） -->
+      <Col :xs="24" :md="14">
         <BaseForm />
       </Col>
-      <Col :span="10">
+      <Col :xs="24" :md="10">
         <div class="mb-2">{{ $t('page.user.table.avatar') }}</div>
         <Avatar
           :src="data?.avatar || undefined"

@@ -10,7 +10,7 @@ import { useThemeConfig } from '@go-wind/admin-react';
 import { useLocale } from '@go-wind/admin-react';
 import { startThemeViewTransition } from '@go-wind/admin-react';
 
-import SloganIcon from '@/components/bussiness/AuthLayout/icons/SloganIcon';
+import SloganIcon from './components/SloganIcon';
 
 import './UserLayout.style.less';
 
@@ -67,7 +67,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   }
 
   return (
-    <ConfigProvider {...themeConfig}>
+    <ConfigProvider theme={themeConfig}>
       <div
         className={`user-layout-wrapper${isLightMode ? ' light-mode' : ''}`}
         style={{

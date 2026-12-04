@@ -5,8 +5,6 @@ import {
   CloseOutlined,
   PushpinOutlined,
   PushpinFilled,
-  FullscreenOutlined,
-  FullscreenExitOutlined,
   ReloadOutlined,
   ExportOutlined,
   LeftOutlined,
@@ -14,6 +12,8 @@ import {
   CloseCircleOutlined,
   DownOutlined,
 } from '@ant-design/icons';
+// 最大化/还原与顶栏、ProTable 统一用括号风格图标（FullscreenOutlined 是四角箭头，不统一）
+import { MaximizeBracketsIcon, MinimizeBracketsIcon } from '../HeaderContent';
 import { usePreferencesStore } from '@go-wind/admin-react';
 import { useTabsStore } from '@/stores/tabs';
 import { useI18n } from '@go-wind/admin-react';
@@ -208,7 +208,8 @@ export const Index = () => {
     return tabs.map((tab) => ({
       key: tab.key,
       label: (
-        <span className="tabsbar-tab-label">
+        // data-pinned 供 tabsbar.css 的固定标签顶置圆点选择器命中
+        <span className="tabsbar-tab-label" data-pinned={tab.pinned ? 'true' : undefined}>
           {tabbarConfig.showIcon && tab.icon && (
             <span className="tabsbar-tab-icon" style={{ marginRight: 4 }}>
               {getIconFromName(tab.icon)}
@@ -294,7 +295,7 @@ export const Index = () => {
       {
         key: 'maximize',
         label: t('tabs.maximize'),
-        icon: <FullscreenOutlined />,
+        icon: <MaximizeBracketsIcon />,
         // 最大化功能后续实现
       },
       {
@@ -397,7 +398,7 @@ export const Index = () => {
       {
         key: 'maximize',
         label: isFullscreen ? t('tabs.exitMaximize') : t('tabs.maximize'),
-        icon: isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />,
+        icon: isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />,
         onClick: () => toggleFullscreen(),
       },
       // 4. 重新加载
@@ -630,7 +631,7 @@ export const Index = () => {
           <Button
             type="text"
             size="small"
-            icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+            icon={isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />}
             onClick={toggleFullscreen}
             style={{
               color: 'var(--ant-color-text-secondary)',

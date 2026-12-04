@@ -278,6 +278,8 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
           height: '100vh',
           display: 'flex',
           background: 'var(--ant-color-bg-layout)',
+          // 给 expandOnHover 的绝对定位侧栏提供锚点（否则退到初始包含块）
+          position: 'relative',
         }}
       >
         {/* ===== 左侧：侧边栏 ===== */}
@@ -297,6 +299,13 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
+            marginLeft:
+              !isMobile &&
+              (preferences.sidebar?.enable ?? true) &&
+              !sidebarHidden &&
+              (preferences.sidebar?.expandOnHover ?? false)
+                ? 48
+                : 0,
           }}
         >
           {/* 顶部栏 */}

@@ -1,7 +1,8 @@
 <template>
   <div v-loading="pageLoading" class="page-container">
     <ElRow :gutter="24">
-      <ElCol :span="14">
+      <!-- 中宽以下堆叠，避免表单与头像栏互相挤压（对齐 react 基准） -->
+      <ElCol :xs="24" :md="14">
         <ElForm ref="formRef" :model="formData" label-width="120px" class="profile-form">
           <ElFormItem :label="$t('pages.user.profile.field.nickname')">
             <ElInput
@@ -95,7 +96,7 @@
         </ElForm>
       </ElCol>
 
-      <ElCol :span="10">
+      <ElCol :xs="24" :md="10">
         <div class="change-avatar">
           <div class="avatar-label">{{ $t("pages.user.profile.field.avatar") }}</div>
           <ElAvatar :size="96" :src="userInfo?.avatar || undefined" class="avatar-preview">

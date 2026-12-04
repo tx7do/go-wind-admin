@@ -17,12 +17,12 @@
 }
 
 /* 子菜单项的圆角：药丸形状靠它，主色实底上没有圆角会读成一条通栏色带。
-   （6px 与 §4「侧边栏菜单交互态」写的 8px 尚不一致，且浅色下实测是 12px —— 属另案，本轮不动。）
+   （对齐 §4「侧边栏菜单交互态」的 8px 药丸——原写 6px。）
    —— 原先它和一条给展开子菜单面板铺 rgba(0,0,0,.22) 凹陷底的规则写在一起，那条已删
    （铺底违反"父级展开链路…不铺底色"，且三端只有 react 有；收平改在 token 层做：
    darkTheme.ts 的 Menu.darkSubMenuItemBg / subMenuItemBg、lightTheme.ts 的 Menu.subMenuItemBg）。 */
 [data-theme='dark'] .ant-menu-dark .ant-menu-sub .ant-menu-item {
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 [data-theme='dark'] .ant-menu-dark .ant-menu-item-selected,

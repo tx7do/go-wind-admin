@@ -160,7 +160,7 @@ function sampleText(key: string): string {
       <!-- 消息滚动区 -->
       <div
         ref="scrollRef"
-        class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-solid border-border bg-card p-4"
+        class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-solid border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
       >
         <!-- 标题 + 示例问题（仅首轮前展示） -->
         <div

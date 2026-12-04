@@ -274,9 +274,12 @@ function handleNewConversation() {
 
 <template>
   <Page auto-content-height>
-    <div class="flex h-full min-h-0 gap-3">
+    <!-- 窄屏（<md）会话栏改顶部横条（高度封顶），消息区拿满宽度——对齐 react 基准 -->
+    <div class="flex h-full min-h-0 flex-col gap-3 md:flex-row">
       <!-- 左栏：会话列表 -->
-      <aside class="chat-card flex w-60 shrink-0 flex-col">
+      <aside
+        class="chat-card flex max-h-[168px] w-full shrink-0 flex-col md:max-h-none md:w-60"
+      >
         <div class="panel-head">
           <Iconify icon="lucide:messages-square" :width="15" />
           <span class="panel-head__title">{{

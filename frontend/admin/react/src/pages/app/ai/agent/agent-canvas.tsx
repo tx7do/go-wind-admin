@@ -24,7 +24,7 @@ import { useListAiKnowledgeBases } from '@/api/hooks/ai-knowledge';
 import { useListAiProviders } from '@/api/hooks/ai-provider';
 import { fetchGetAiAgentApp, fetchListAiAgentApps, useRunAiAgentApp, useUpdateAiAgentApp } from '@/api/hooks/ai-agent';
 import { useAgentRunStream } from './agent-runs-drawer';
-import { PaginationQuery } from '@go-wind/admin-react';
+import { PaginationQuery, usePreferencesStore } from '@go-wind/admin-react';
 
 /**
  * Agent 画布编辑器（M1）：
@@ -195,6 +195,12 @@ export interface AgentCanvasProps {
 export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   const { t } = useTranslation('ai-agent');
   const { message, modal } = App.useApp();
+
+  // 暗色主题：preferences.theme.mode（auto 跟系统）——驱动 ReactFlow 的 colorMode
+  const themeMode = usePreferencesStore((s) => s.preferences.theme.mode);
+  const isDark =
+    themeMode === 'dark' ||
+    (themeMode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -411,6 +417,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
           nodeTypes={nodeTypes}
           onNodeClick={(_, node) => setSelectedId(node.id)}
           onPaneClick={() => setSelectedId(undefined)}
+          colorMode={isDark ? 'dark' : 'light'}
           fitView
         >
           <Background />

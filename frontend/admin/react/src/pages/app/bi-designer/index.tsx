@@ -239,12 +239,13 @@ export default function BiDesignerPage() {
       <span
         style={{
           fontSize: 12,
+          // §2.1 语义文字档：暗色画布上 rgba(0,0,0,.45) 近乎隐形，#52c41a/#ff4d4f 不随主题联动
           color:
             saveStatus === "saved"
-              ? "#52c41a"
+              ? "var(--gowind-success-text)"
               : saveStatus === "conflict"
-                ? "#ff4d4f"
-                : "rgba(0,0,0,0.45)",
+                ? "var(--gowind-danger-text)"
+                : "var(--gowind-secondary-text)",
         }}
       >
         {saveStatus === "saving" && t("statusSaving")}

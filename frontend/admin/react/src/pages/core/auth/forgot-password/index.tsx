@@ -3,7 +3,6 @@ import { Button, Form, Input, App } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { apiClient } from '@/api/client';
-import AuthLayout from '@/components/bussiness/AuthLayout';
 
 /**
  * 忘记密码页面：
@@ -55,48 +54,59 @@ const ForgotPassword = () => {
   };
 
   return (
-    <AuthLayout title={t('title')} description={t('subtitle')}>
-      {step === 1 ? (
-        <Form form={form} layout="vertical" onFinish={sendCode}>
-          <Form.Item
-            name="identifier"
-            label={t('identifier')}
-            rules={[{ required: true, message: t('requiredIdentifier') }]}
-          >
-            <Input placeholder={t('identifierPlaceholder')} size="large" />
-          </Form.Item>
-          <Button type="primary" size="large" block loading={sending} onClick={sendCode}>
-            {t('sendCode')}
-          </Button>
-        </Form>
-      ) : (
-        <Form layout="vertical" onFinish={resetByCode}>
-          <Form.Item
-            name="code"
-            label={t('code')}
-            rules={[{ required: true, message: t('requiredCode') }]}
-          >
-            <Input placeholder={t('codePlaceholder')} size="large" />
-          </Form.Item>
-          <Form.Item
-            name="newPassword"
-            label={t('newPassword')}
-            rules={[{ required: true, message: t('requiredNewPassword') }]}
-          >
-            <Input.Password placeholder={t('newPasswordPlaceholder')} size="large" />
-          </Form.Item>
-          <Button type="primary" size="large" block loading={resetting} onClick={() => form.submit()}>
-            {t('reset')}
-          </Button>
-        </Form>
-      )}
-
-      <div className="mt-4 text-center">
-        <Button type="link" size="small" onClick={() => navigate('/auth/login')}>
-          {t('backToLogin')}
-        </Button>
+    <div className="w-full max-w-[420px]">
+      <div className="mb-8">
+        <h2 className="mb-2.5 text-[32px] font-extrabold tracking-[-0.5px] text-[color:var(--ant-color-text)]">
+          {t('title')}
+        </h2>
+        <p className="text-[15px] leading-relaxed text-[color:var(--gowind-secondary-text)]">
+          {t('subtitle')}
+        </p>
       </div>
-    </AuthLayout>
+
+      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
+        {step === 1 ? (
+          <Form form={form} layout="vertical" onFinish={sendCode}>
+            <Form.Item
+              name="identifier"
+              label={t('identifier')}
+              rules={[{ required: true, message: t('requiredIdentifier') }]}
+            >
+              <Input placeholder={t('identifierPlaceholder')} size="large" />
+            </Form.Item>
+            <Button type="primary" size="large" block loading={sending} onClick={sendCode}>
+              {t('sendCode')}
+            </Button>
+          </Form>
+        ) : (
+          <Form layout="vertical" onFinish={resetByCode}>
+            <Form.Item
+              name="code"
+              label={t('code')}
+              rules={[{ required: true, message: t('requiredCode') }]}
+            >
+              <Input placeholder={t('codePlaceholder')} size="large" />
+            </Form.Item>
+            <Form.Item
+              name="newPassword"
+              label={t('newPassword')}
+              rules={[{ required: true, message: t('requiredNewPassword') }]}
+            >
+              <Input.Password placeholder={t('newPasswordPlaceholder')} size="large" />
+            </Form.Item>
+            <Button type="primary" size="large" block loading={resetting} onClick={() => form.submit()}>
+              {t('reset')}
+            </Button>
+          </Form>
+        )}
+
+        <div className="mt-4 text-center">
+          <Button type="link" size="small" onClick={() => navigate('/auth/login')}>
+            {t('backToLogin')}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 };
 

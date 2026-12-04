@@ -127,7 +127,8 @@ export default function AiQueryPage() {
 
             {/* 结果卡片：左侧 */}
             <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1 rounded-xl border border-solid border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+              {/* 卡片走 §2.2 静止档：描边/底色取 token（亮 #E4E4E7 / 暗 8% 白），亮色补 1px 投影 */}
+              <div className="min-w-0 flex-1 rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
                 {round.loading ? (
                   <div className="flex items-center gap-2 text-sm text-[color:var(--ant-color-text-secondary)]">
                     <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[color:var(--ant-color-primary)]" />
@@ -164,7 +165,7 @@ export default function AiQueryPage() {
                         <Tag color="processing" className="mb-1">
                           {t('answerTag')}
                         </Tag>
-                        <div className="markdown-body max-w-none overflow-x-auto break-words [&_li]:m-0 [&_p]:mb-1 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-gray-300 [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-gray-300 [&_th]:px-2 [&_th]:py-1 [&_th]:bg-gray-100 dark:[&_td]:border-gray-600 dark:[&_th]:bg-gray-800 dark:[&_th]:border-gray-600">
+                        <div className="markdown-body max-w-none overflow-x-auto break-words [&_li]:m-0 [&_p]:mb-1 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-[color:var(--ant-color-border-secondary)] [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-[color:var(--ant-color-border-secondary)] [&_th]:px-2 [&_th]:py-1 [&_th]:bg-[color:var(--ant-color-fill-tertiary)]">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{round.answer}</ReactMarkdown>
                         </div>
                       </div>
@@ -179,7 +180,7 @@ export default function AiQueryPage() {
       </div>
 
       {/* 输入区（flex 常驻吸底，-mx-4/-mb-4 盖过容器 padding 全幅出血） */}
-      <div className="-mx-4 -mb-4 shrink-0 border-t border-solid border-gray-200 bg-white/95 p-4 backdrop-blur dark:border-gray-700 dark:bg-gray-900/95">
+      <div className="-mx-4 -mb-4 shrink-0 border-t border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:color-mix(in_srgb,var(--ant-color-bg-container)_95%,transparent)] p-4 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-end gap-2">
           <Input
             value={input}

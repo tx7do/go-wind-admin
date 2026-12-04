@@ -233,7 +233,7 @@
 
 /* 固定标签页标识 */
 .tabsbar-container {
-  .ant-tabs-tab[data-pinned='true'] {
+  .ant-tabs-tab:has(.tabsbar-tab-label[data-pinned='true']) {
     &::before {
       content: '';
       position: absolute;

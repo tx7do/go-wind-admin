@@ -187,12 +187,13 @@ export function usePrintTemplateDialog() {
         </div>
       ) : templates.length === 0 ? (
         <Empty description={t('noTemplate')} style={{ padding: 32 }}>
-          <span style={{ color: '#999' }}>{t('noTemplateHint')}</span>
+          {/* #999 白底对比度仅 2.85 < 4.5，且暗色不可读；走语义文字档 */}
+          <span style={{ color: 'var(--gowind-secondary-text)' }}>{t('noTemplateHint')}</span>
         </Empty>
       ) : (
-        <div style={{ height: '64vh', background: '#f5f5f5', overflow: 'auto', position: 'relative' }}>
+        <div style={{ height: '64vh', background: 'var(--ant-color-bg-layout)', overflow: 'auto', position: 'relative' }}>
           {rendering && (
-            <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,.6)' }}>
+            <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'color-mix(in srgb, var(--ant-color-bg-container) 60%, transparent)' }}>
               <Spin />
             </div>
           )}

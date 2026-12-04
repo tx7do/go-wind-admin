@@ -47,6 +47,11 @@ const actionLabel = (label?: string): string => {
 const chartOptions = computed(() => {
   const items = props.data?.items ?? [];
   return {
+    // 画布文字不吃 CSS 层叠：悬停中心大字必须显式给色，否则 ECharts 用默认
+    // #333 压在暗色卡片上（react 端 SourceDonutChart 同修）
+    textStyle: {
+      color: isDark.value ? "#CFD3DC" : "#303133",
+    },
     legend: {
       bottom: "2%",
       left: "center",
@@ -70,6 +75,7 @@ const chartOptions = computed(() => {
         })),
         emphasis: {
           label: {
+            color: isDark.value ? "#CFD3DC" : "#303133",
             fontSize: "12",
             fontWeight: "bold",
             show: true,

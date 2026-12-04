@@ -233,6 +233,9 @@ const [Form, formApi] = useTableForm({
   // icon 尺寸须钉住（lucide-vue-next 默认 width=24）；间距与y轴对齐由全局 .ant-btn flex 基座负责
   // （framework/styles/antd/index.css），此处不再手写 svg 对齐类
   actionButtonsReverse: true,
+  // 按钮高度保持基座 VbenButton size=sm 的 h-8(32px)：本网格搜索表单实际渲染的是
+  // antd 输入框（.ant-input-affix-wrapper 32px / .ant-select 32px），32px 本来就等高。
+  // 曾误按 ui-kit VbenInput(h-10=40px) 改 !h-10，实测反而高出 8px（2026-12-04 实测回退）。
   submitButtonOptions: {
     class: 'whitespace-nowrap [&>svg]:size-3.5',
     content: $t('common.search'),

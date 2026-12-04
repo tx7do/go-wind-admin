@@ -89,6 +89,11 @@
     position: relative;
 }
 
+/* 多按钮场景（返回+刷新 / 退出代租户）纵向堆叠时的间距；单按钮不受影响 */
+.fallback-content > .ant-btn + .ant-btn {
+    margin-top: 12px;
+}
+
 .fallback-title {
     margin-top: 2rem;
     font-size: 1.5rem;
