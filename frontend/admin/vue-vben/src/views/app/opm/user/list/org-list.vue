@@ -276,8 +276,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- 分割线两侧等间距（issue #4）：m-3 恢复左栏与分割线的间距 -->
-  <div class="dept-container m-3 mb-0 h-full">
+  <!-- 只留分割线侧 12px（mr-3）：原 m-3 的上边距把左卡整体压低 12px——右卡
+       (bg-card) 顶在 120、底在 844，左卡被挤到 132–856，上下都不齐且底部
+       溢出内容区（2026-12-04 实测）；顶/底必须与右卡同线。 -->
+  <div class="dept-container mr-3 h-full">
     <a-card class="card-flat">
       <a-space direction="vertical" class="space-full">
         <div class="current-node">
@@ -323,6 +325,8 @@ onMounted(async () => {
       </a-space>
     </a-card>
 
+    <!-- 树包进与右栏同档的卡片（bg-card + border）：原先裸树贴背景，
+         左栏读起来只有一张孤卡 + 一片空白（对齐 ele 端的双卡结构） -->
     <a-tree
       :expanded-keys="expandedKeys"
       :auto-expand-parent="autoExpandParent"
@@ -331,7 +335,7 @@ onMounted(async () => {
       :selected-keys="effectiveSelectedKeys"
       @expand="handleExpandNode"
       @select="handleSelectNode"
-      class="h-full w-full"
+      class="tree-card mt-3 h-full w-full"
     >
       <template #title="{ title }">
         <span class="node-title">
@@ -357,6 +361,15 @@ onMounted(async () => {
   height: 100%;
   overflow: hidden;
   min-height: 0;
+}
+
+/* 与右栏 grid 卡同档（bg-card + border + rounded-md）：树不再是贴背景的裸块 */
+.tree-card {
+  padding: 8px;
+  overflow: auto;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
 }
 
 .input-row {

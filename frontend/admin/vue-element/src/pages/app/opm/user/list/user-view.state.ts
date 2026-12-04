@@ -65,7 +65,9 @@ export const useUserViewStore = defineStore("user-view", {
           new PaginationQuery({
             formValues: {
               ...formValues,
-              tenant_id: this.currentTenantId ?? '0',
+              // 未选租户时不过滤（原默认 '0' 会把树查成恒空——组织都挂在真实租户下，
+              // 平台根 tenant_id=0 没有任何组织；后端租户闸门对租户用户兜底）
+              tenant_id: this.currentTenantId || undefined,
               status: "ON",
             },
           })

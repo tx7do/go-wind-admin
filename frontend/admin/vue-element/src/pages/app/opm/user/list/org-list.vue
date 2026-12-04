@@ -336,13 +336,15 @@ onMounted(async () => {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  padding: 12px;
-  background: var(--el-bg-color-page);
+  /* 外缩对齐右栏（.app-container 20px）：原先 12px 让左栏内容比右栏卡片顶边高 8px；
+     page 底色一并去掉——右栏是「透明底 + 描边卡」，左栏整块涂 page 色会读成第三块面板 */
+  padding: 20px;
 
   .card-flat {
     flex: 0 0 auto;
     margin-bottom: 12px;
-    border-radius: 8px;
+    /* 圆角对齐 ProSearch/ProPage 的 12px 大容器档（§2.4） */
+    border-radius: 12px;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -410,7 +412,8 @@ onMounted(async () => {
     overflow-y: auto;
     min-height: 0;
     background: var(--el-bg-color);
-    border-radius: 8px;
+    /* 与工具卡同档 12px（§2.4） */
+    border-radius: 12px;
     padding: 8px;
     border: 1px solid var(--el-border-color-lighter);
 

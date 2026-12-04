@@ -144,30 +144,32 @@ const pageConfig = computed<ProPageConfig>(() => ({
       },
     },
     columns: [
-      { prop: "name", label: $t("pages.org_unit.name"), minWidth: 150, treeNode: true },
-      { prop: "code", label: $t("pages.org_unit.code"), minWidth: 120 },
+      /* minWidth 总和压到 ~1000：左栏 25% 分栏下右表内容区约 1030px，
+         原先 1110 让「备注」列被固定操作列压出横向滚动、表头切半 */
+      { prop: "name", label: $t("pages.org_unit.name"), minWidth: 140, treeNode: true },
+      { prop: "code", label: $t("pages.org_unit.code"), minWidth: 110 },
       {
         prop: "type",
         label: $t("pages.org_unit.type"),
-        minWidth: 100,
+        minWidth: 90,
         slotName: "type",
       },
-      { prop: "leaderName", label: $t("pages.org_unit.leaderName"), minWidth: 100 },
+      { prop: "leaderName", label: $t("pages.org_unit.leaderName"), minWidth: 90 },
       {
         prop: "status",
         label: $t("common.table.status"),
-        minWidth: 100,
+        minWidth: 90,
         slotName: "status",
       },
       { prop: "sortOrder", label: $t("common.table.sortOrder"), width: 80, align: "right" },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
-        minWidth: 160,
+        minWidth: 150,
         cellType: "date",
         dateFormat: "YYYY-MM-DD HH:mm:ss",
       },
-      { prop: "remark", label: $t("common.table.remark"), minWidth: 150 },
+      { prop: "remark", label: $t("common.table.remark"), minWidth: 100 },
       {
         prop: "action",
         label: $t("common.table.action"),

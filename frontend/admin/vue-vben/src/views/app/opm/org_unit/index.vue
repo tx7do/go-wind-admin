@@ -135,15 +135,17 @@ const gridOptions: VxeGridProps<OrgUnit> = {
     // 弹性列一律给 minWidth：左树右表布局下右栏窄（1280 视口仅 ~730px），裸弹性列
     // 会被 fit 模式钳到 40px 下限且总宽溢出被裁剪——表头折行、固定列前露画布黑带、
     // 滚动机制失灵（scrollW 仍报容器宽）。给 minWidth 后 vxe 走"真溢出→横向滚动"路径。
-    { title: $t('page.orgUnit.name'), field: 'name', treeNode: true, minWidth: 140 },
-    { title: $t('page.orgUnit.code'), field: 'code', minWidth: 100 },
+    // minWidth 总和压到 ~1030（默认 75% 分栏右栏 ~1052px）：原先 1100 让备注列
+    // 常态被压出横向滚动（2026-12-04 实测），收掉各列下限后默认视图免滚。
+    { title: $t('page.orgUnit.name'), field: 'name', treeNode: true, minWidth: 120 },
+    { title: $t('page.orgUnit.code'), field: 'code', minWidth: 90 },
     {
       title: $t('page.orgUnit.type'),
       field: 'type',
       slots: { default: 'orgUnitType' },
       width: 95,
     },
-    { title: $t('page.orgUnit.description'), field: 'description', minWidth: 120 },
+    { title: $t('page.orgUnit.description'), field: 'description', minWidth: 100 },
     { title: $t('page.orgUnit.leaderName'), field: 'leaderName', minWidth: 95 },
     {
       title: $t('ui.table.status'),
@@ -158,7 +160,7 @@ const gridOptions: VxeGridProps<OrgUnit> = {
       formatter: 'formatDateTime',
       width: 140,
     },
-    { title: $t('ui.table.remark'), field: 'remark', minWidth: 100 },
+    { title: $t('ui.table.remark'), field: 'remark', minWidth: 80 },
     {
       title: $t('ui.table.action'),
       field: 'action',
