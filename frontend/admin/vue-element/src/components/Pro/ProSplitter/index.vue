@@ -121,4 +121,32 @@ onBeforeUnmount(() => {
     }
   }
 }
+
+/* ===== 分隔条视觉（2026-12-05，三端统一）=====
+   EP 的 splitter dragger 没有任何默认视觉（16px 透明热区）——可拖拽这件事
+   完全不可发现。对齐 vben 端 SplitPane 同款方案：平时隐形（分隔由两卡自身
+   描边 + 栏间距表达），悬停/拖动时在热区中央浮现主色淡线。 */
+.pro-splitter-host {
+  :deep(.el-splitter-bar__dragger) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      border-radius: 1px;
+      background: transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    &:hover::after,
+    &:active::after {
+      background: color-mix(in srgb, var(--el-color-primary) 45%, transparent);
+    }
+  }
+}
 </style>

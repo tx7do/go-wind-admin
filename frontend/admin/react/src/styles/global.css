@@ -448,3 +448,20 @@ input:-webkit-autofill:active {
 }
 
 
+
+/* ========== 分栏分隔条（antd Splitter）：三端统一「平时隐形、悬停浮现主色淡线」 ========== */
+/* antd 的 dragger 自带一个 2px 常驻色块（::before，hover/active 时变灰档）——观感与
+   vben/ele 端不一致。统一为：平时透明（分隔由两卡自身描边 + 栏间距表达），悬停或
+   拖动时铺满整条的主色淡线浮现（对齐 vben 端 SplitPane 同款方案，2026-12-05）。
+   拖动热区（splitTriggerSize）与拖动预览、点纹反馈均为 antd 内置，不在此改动。 */
+.ant-splitter-bar .ant-splitter-bar-dragger::before {
+    width: 100% !important;
+    height: 100% !important;
+    background: transparent !important;
+    transition: background-color 0.15s ease;
+}
+
+.ant-splitter-bar:hover .ant-splitter-bar-dragger::before,
+.ant-splitter-bar .ant-splitter-bar-dragger-active::before {
+    background: color-mix(in srgb, var(--app-color-primary, #006be6) 45%, transparent) !important;
+}
