@@ -375,6 +375,19 @@ Welcome to join the GoWind Admin community. The documents below describe how to 
 - Issue templates: [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) · [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
 - [PR Template](./.github/PULL_REQUEST_TEMPLATE.md)
 
+## Commercial Support / Custom Development
+
+This project is MIT-licensed and free to use, and that will not change. The docs, live demos and Issue tracker are open to everyone.
+
+That said, if you are evaluating it for an enterprise project and want a faster path than reading docs alone, feel free to contact the maintainer directly. Available engagements:
+
+- **Private deployment**: full-stack installation (middleware, backend, frontends), tuning and upgrade planning
+- **MLPS 2.0 (等保 2.0) compliance**: the built-in audit logging, MFA and password policies are designed against MLPS 2.0 technical requirements; implementation consultation is available (it does not replace the formal assessment itself)
+- **Custom business modules**: develop modules on top of the scaffold (backend + any one of the three frontends)
+- **On-premises AI**: knowledge-base RAG (pgvector + local models) and other AI capabilities deployed inside your own network
+
+For bug reports, feature requests and usage questions, please open an [Issue](../../issues) — public discussions help everyone; for private deployment and custom development, see [Contact](#contact) below.
+
 ## Contact
 
 - WeChat: `yang_lin_bo` (note: `go-wind-admin`)
