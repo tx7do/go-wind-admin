@@ -131,8 +131,27 @@ export function buildMenuTree(
     parentId?: number | string | null;
     meta?: { title?: string };
   }> | null,
+  t?: TFn,
 ): TreeNode[] {
   if (!items || items.length === 0) return [];
+
+  const translate = t || defaultT;
+  // 裸 key 带上 routes: 命名空间（'menu.system' / 'system' / 'routes:system' 均能落到 routes 命名空间）
+  // meta.title 可能是 i18n key（如 `menu.profile.settings`），库里没有译文，
+  // 节点必须渲染译文而不是裸 key（issue #19）。
+  const resolve = (raw: string): string => {
+    if (!raw) return '';
+    const candidates = raw.startsWith('menu:')
+      ? [raw, `routes:${raw.slice('menu:'.length)}`]
+      : raw.startsWith('routes:')
+        ? [raw]
+        : [raw, `routes:${raw}`];
+    for (const key of candidates) {
+      const out = translate(key, { defaultValue: '' });
+      if (out) return out;
+    }
+    return raw;
+  };
 
   const map = new Map<string, TreeNode & { parentId?: string | null }>();
 
@@ -140,7 +159,7 @@ export function buildMenuTree(
     if (item.id === undefined || item.id === null) return;
     map.set(String(item.id), {
       key: String(item.id),
-      title: item.meta?.title || item.name || '',
+      title: resolve(item.meta?.title || item.name || ''),
       children: [],
       parentId: item.parentId == null ? undefined : String(item.parentId),
     });

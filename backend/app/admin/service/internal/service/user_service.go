@@ -322,6 +322,19 @@ func (s *UserService) List(ctx context.Context, req *paginationV1.PagingRequest)
 		return nil, err
 	}
 
+	// 平台种子账号（tenant 0 的 admin）不在租户侧用户管理里展示（issue #23）：
+	// 它带平台身份，租户侧改不动也删不掉；详情按 id/用户名仍可读。
+	if operator, oerr := auth.FromContext(ctx); oerr == nil && operator.GetTenantId() > 0 {
+		if kept := sliceutil.Filter(resp.GetItems(), func(u *identityV1.User, _ int, _ []*identityV1.User) bool {
+			return u.GetUsername() != constants.DefaultAdminUserName
+		}); len(kept) != len(resp.GetItems()) {
+			resp.Items = kept
+			if resp.Total > 0 {
+				resp.Total--
+			}
+		}
+	}
+
 	_ = s.enrichRelations(ctx, resp.Items)
 
 	return resp, nil

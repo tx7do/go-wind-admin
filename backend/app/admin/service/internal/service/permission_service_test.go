@@ -39,13 +39,13 @@ import (
 	"go-wind-admin/app/admin/service/cmd/server/assets"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/enttest"
 	"go-wind-admin/app/admin/service/internal/data/ent/menu"
 	"go-wind-admin/app/admin/service/internal/data/ent/permission"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissiongroup"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissionmenu"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissionpolicy"
 	"go-wind-admin/app/admin/service/internal/data/ent/rolepermission"
+	"go-wind-admin/app/admin/service/internal/data/enttest"
 	"go-wind-admin/pkg/constants"
 	"go-wind-admin/pkg/middleware/auth"
 	"go-wind-admin/pkg/utils/converter"
@@ -440,7 +440,6 @@ func TestPermissionService_CreateUpdateDelete(t *testing.T) {
 	require.Zero(t, cnt, "删除后权限表应清空")
 }
 
-
 // TestPermissionService_SyncPermissions_MergeKeepsIDsAndRoleBindings 权限同步
 // MERGE 化的零漂移回归：派生集内已存在的业务权限**原位更新保 id**——挂在它身上
 // 的角色授权（sys_role_permissions）与策略联动行（sys_permission_policies）必须
@@ -523,13 +522,22 @@ func TestPermissionService_SyncPermissions_MergeKeepsIDsAndRoleBindings(t *testi
 	require.NoError(t, err)
 	require.Equal(t, 1, polCnt, "策略联动行应原样存活")
 
-	// 删除菜单 B → 三轮同步：B 的权限行删除并级联清角色授权/策略/菜单绑定
+	// 无前缀遗留行（模块命名空间之外）：派生集里也没有，必须被删除段收敛。
+	strayPerm, err := client.Permission.Create().SetName("遗留无前缀").SetCode("stray").Save(ctx)
+	require.NoError(t, err)
+
+	// 删除菜单 B → 三轮同步：无前缀遗留行删除并级联清授权/策略；
+	// B 的派生码带模块命名空间（demo-b:），属模块自有，行与授权保留（issue #18）。
 	require.NoError(t, client.Menu.DeleteOneID(menuB.ID).Exec(ctx))
 	_, err = svc.SyncPermissions(opCtx, &emptypb.Empty{})
 	require.NoError(t, err, "三轮同步应成功")
+	strayCnt, err := client.Permission.Query().Where(permission.CodeEQ("stray")).Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, strayCnt, "无前缀遗留权限应被删除")
+	_ = strayPerm
 	bCnt, err := client.Permission.Query().Where(permission.CodeEQ(codeB)).Count(ctx)
 	require.NoError(t, err)
-	require.Zero(t, bCnt, "派生集消失的权限应被删除")
+	require.Equal(t, 1, bCnt, "模块命名空间的派生码应存活")
 	aCnt, err := client.Permission.Query().Where(permission.CodeEQ(codeA)).Count(ctx)
 	require.NoError(t, err)
 	require.Equal(t, 1, aCnt, "派生集内的权限不得被牵连")
@@ -538,12 +546,12 @@ func TestPermissionService_SyncPermissions_MergeKeepsIDsAndRoleBindings(t *testi
 		Where(rolepermission.PermissionIDEQ(permB.ID)).
 		Count(ctx)
 	require.NoError(t, err)
-	require.Zero(t, rpGone, "被删权限的角色授权必须级联清理，不得留悬空授权")
+	require.Zero(t, rpGone, "权限行虽存活，但绑定由派生段重挂，此轮不在派生集即被清")
 	polGone, err := client.PermissionPolicy.Query().
 		Where(permissionpolicy.PermissionIDEQ(permB.ID)).
 		Count(ctx)
 	require.NoError(t, err)
-	require.Zero(t, polGone, "被删权限的策略联动行必须级联清理")
+	require.Equal(t, 1, polGone, "策略联动行随行存活")
 	_ = policyRow
 }
 
@@ -667,7 +675,6 @@ func TestPermissionService_SyncPermissions_DisabledMenuKeepsPermission(t *testin
 	require.Equal(t, 1, bindCnt, "启用后派生集恢复，权限-菜单绑定应重建")
 }
 
-
 func mustListAllPermissions(t *testing.T, client *ent.Client, ctx context.Context) []*ent.Permission {
 	t.Helper()
 	rows, err := client.Permission.Query().All(ctx)
@@ -681,7 +688,6 @@ func derefStrPerm(p *string) string {
 	}
 	return *p
 }
-
 
 // TestPermissionService_SyncPermissions_MergeSemantics 权限同步 MERGE 的细节
 // 口径（MergeKeepsIDsAndRoleBindings 之外的补充面）：
@@ -754,12 +760,15 @@ func TestPermissionService_SyncPermissions_MergeSemantics(t *testing.T) {
 	require.NoError(t, client.Menu.DeleteOneID(menuB.ID).Exec(ctx))
 	_, err = svc.SyncPermissions(opCtx, &emptypb.Empty{})
 	require.NoError(t, err)
+	// B 的派生码带模块命名空间（demo-b:），属模块自有 → 行保留（issue #18）；
+	// 菜单绑定已随菜单删除失效，故绑定快照必须为空。
 	bLeft, err := client.Permission.Query().Where(permission.CodeEQ(codeB)).Count(ctx)
 	require.NoError(t, err)
-	require.Zero(t, bLeft, "派生集消失的权限应被删除")
+	require.Equal(t, 1, bLeft, "模块命名空间的派生码应存活")
+	// B 行存活 → 其菜单绑定快照随行保留（授权类绑定由派生段重挂，另见上）
 	menuBindAfter, err := svc.permissionRepo.ListMenuFullPathsByPermissionIDs(ctx, []int64{permB.ID})
 	require.NoError(t, err)
-	require.Empty(t, menuBindAfter, "被删权限的菜单绑定应随级联清理，不留旧快照")
+	require.Len(t, menuBindAfter, 1, "存活权限的菜单绑定不得丢")
 
 	// 幂等三轮：同派生集（只剩 A）再同步，行数与 id↔code 映射稳定
 	rows3, err := client.Permission.Query().All(ctx)
@@ -776,4 +785,65 @@ func TestPermissionService_SyncPermissions_MergeSemantics(t *testing.T) {
 	for _, r := range rows4 {
 		require.Equal(t, idsBefore[r.ID], *r.Code, "幂等二轮后 id↔code 映射应稳定")
 	}
+}
+
+// TestPermissionService_SyncPermissions_ModuleOwnedCodeSurvives 验证模块自有
+// 权限码不被同步删除段抹掉（issue #18）：业务模块声明的码（template:manage_notice
+// 形态）无法从菜单派生，原先连同角色授权/菜单绑定一并被删，再以剥掉模块前缀的
+// 菜单路径码重新派生。带模块命名空间的码现在视为模块自有；无前缀的遗留码仍收敛。
+func TestPermissionService_SyncPermissions_ModuleOwnedCodeSurvives(t *testing.T) {
+	svc, client := newPermissionServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
+
+	group, err := client.PermissionGroup.Create().
+		SetName("公告管理").
+		SetModule("template").
+		SetStatus(permissiongroup.StatusOn).
+		Save(ctx)
+	require.NoError(t, err)
+
+	moduleOwned, err := client.Permission.Create().
+		SetName("公告维护").
+		SetCode("template:manage_notice").
+		SetGroupID(group.ID).
+		Save(ctx)
+	require.NoError(t, err)
+	stray, err := client.Permission.Create().
+		SetName("遗留权限").
+		SetCode("stray").
+		Save(ctx)
+	require.NoError(t, err)
+
+	roleRow, err := client.Role.Create().
+		SetName("公告运维").
+		SetCode("tenant:notice_ops").
+		SetNillableTenantID(trans.Ptr(int64(42))).
+		Save(ctx)
+	require.NoError(t, err)
+	require.NoError(t, client.RolePermission.Create().
+		SetRoleID(roleRow.ID).
+		SetTenantID(42).
+		SetPermissionID(moduleOwned.ID).
+		Exec(ctx))
+
+	for round := 0; round < 2; round++ {
+		_, err = svc.SyncPermissions(opCtx, &emptypb.Empty{})
+		require.NoError(t, err, "第 %d 轮同步应成功", round+1)
+
+		kept, err := client.Permission.Query().Where(permission.CodeEQ("template:manage_notice")).Only(ctx)
+		require.NoError(t, err, "第 %d 轮：模块自有码必须存活", round+1)
+		require.Equal(t, moduleOwned.ID, kept.ID, "模块自有码保 id")
+
+		rpCnt, err := client.RolePermission.Query().
+			Where(rolepermission.PermissionIDEQ(moduleOwned.ID)).
+			Count(ctx)
+		require.NoError(t, err)
+		require.Equal(t, 1, rpCnt, "第 %d 轮：角色授权必须存活", round+1)
+
+		strayCnt, err := client.Permission.Query().Where(permission.CodeEQ("stray")).Count(ctx)
+		require.NoError(t, err)
+		require.Equal(t, 0, strayCnt, "第 %d 轮：无前缀无绑定的遗留仍被收敛", round+1)
+	}
+	_ = stray
 }

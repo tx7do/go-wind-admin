@@ -89,7 +89,7 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
       setMenuTreeLoading(true);
       fetchListMenus(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          const tree = buildMenuTree(res?.items);
+          const tree = buildMenuTree(res?.items, t);
           setMenuTreeData(tree);
           // 默认展开全部
           const keys = collectAllKeys(tree);

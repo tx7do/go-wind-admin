@@ -163,8 +163,10 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
-  openDrawer(true);
+  // 新建权限点默认归属左侧当前选中的分组（issue #20）
+  openDrawer(true, {
+    groupId: permissionViewStore.currentGroupId ?? undefined,
+  });
 }
 
 /* 编辑 */

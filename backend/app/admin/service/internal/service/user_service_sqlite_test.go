@@ -812,3 +812,28 @@ func TestUserServiceSqlite_CreateDefaultUserCredentialsOverride(t *testing.T) {
 	require.NoError(t, ferr)
 	require.Equal(t, int64(2002), matched, "凭证应绑定显式传入的 overrideUserID")
 }
+
+// TestUserServiceSqlite_ListHidesPlatformSeedAccount 验证平台种子账号
+// （tenant 0 的 admin）不出现在租户侧用户列表（issue #23）：它带平台身份，
+// 租户侧改不动也删不掉；平台侧列表照旧可见。
+func TestUserServiceSqlite_ListHidesPlatformSeedAccount(t *testing.T) {
+	e := newUserServiceForTest(t)
+	e.stub.listUsers = []*identityV1.User{
+		{Id: trans.Ptr(int64(1)), TenantId: trans.Ptr(int64(0)), Username: trans.Ptr(constants.DefaultAdminUserName)},
+		{Id: trans.Ptr(int64(2)), TenantId: trans.Ptr(int64(9)), Username: trans.Ptr("alice")},
+	}
+
+	// 租户侧：admin 被滤掉，总数同步递减。
+	tenantCtx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{UserId: 2, TenantId: trans.Ptr(int64(9))})
+	resp, err := e.svc.List(tenantCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, resp.GetItems(), 1, "租户侧不得列出平台种子账号")
+	require.Equal(t, "alice", resp.GetItems()[0].GetUsername())
+	require.Equal(t, int64(1), resp.GetTotal(), "总数须与过滤后的条目数一致")
+
+	// 平台侧：原样全量。
+	platformCtx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{UserId: 1, TenantId: trans.Ptr(int64(0)), IsPlatformAdmin: trans.Ptr(true)})
+	resp, err = e.svc.List(platformCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, resp.GetItems(), 2, "平台侧应保留平台种子账号")
+}

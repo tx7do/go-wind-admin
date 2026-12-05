@@ -415,11 +415,11 @@ func TestRoleServiceSqlite_ReservedRoleCodeRejected(t *testing.T) {
 
 	// Create：全部保留码形态被拒。
 	reservedCodes := []string{
-		constants.PlatformAdminRoleCode,      // platform:admin
-		constants.TenantAdminRoleCode,        // tenant:manager
+		constants.PlatformAdminRoleCode,       // platform:admin
+		constants.TenantAdminRoleCode,         // tenant:manager
 		constants.TenantAdminTemplateRoleCode, // template:tenant:manager
-		"platform:custom",                    // 保留命名空间
-		"template:foo",                       // 保留命名空间
+		"platform:custom",                     // 保留命名空间
+		"template:foo",                        // 保留命名空间
 	}
 	for _, code := range reservedCodes {
 		_, err := svc.Create(opCtx, &permissionV1.CreateRoleRequest{
@@ -475,4 +475,69 @@ func TestRoleServiceSqlite_ReservedRoleCodeRejected(t *testing.T) {
 		UpdateMask: mask,
 	})
 	require.NoError(t, err, "把 code 改成普通码的 Update 应成功")
+}
+
+// TestRoleServiceSqlite_ReservedCodeRowKeepsOwnCode 验证已占用保留码的行在
+// 编辑时原样回传自己的码可通过（issue #21/#22）：种子 platform:admin、租户
+// 管理员模板等行编辑改个名字就会撞上自己的码，原先一律被拒。
+func TestRoleServiceSqlite_ReservedCodeRowKeepsOwnCode(t *testing.T) {
+	svc := newRoleServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+	// 播种行是 SYSTEM/TEMPLATE，用平台管理员（tenant 0）上下文编辑。
+	opCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 4242, IsPlatformAdmin: trans.Ptr(true)})
+
+	listResp, err := svc.List(baseCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+
+	for _, code := range []string{constants.PlatformAdminRoleCode, constants.TenantAdminTemplateRoleCode} {
+		var targetID int64
+		for _, item := range listResp.GetItems() {
+			if item.GetCode() == code {
+				targetID = item.GetId()
+			}
+		}
+		require.NotZero(t, targetID, "播种角色 %s 应存在", code)
+
+		// 该行已带保留码，原样回传自己的码 + 改名，必须放行。
+		mask, merr := fieldmaskpb.New(&permissionV1.Role{}, "code", "name")
+		require.NoError(t, merr)
+		_, uerr := svc.Update(opCtx, &permissionV1.UpdateRoleRequest{
+			Id: targetID,
+			Data: &permissionV1.Role{
+				Code: trans.Ptr(code),
+				Name: trans.Ptr("改过名的 " + code),
+			},
+			UpdateMask: mask,
+		})
+		require.NoError(t, uerr, "保留码 %s 的行原样回传自己的码应可保存", code)
+	}
+
+	// 反向：改成另一个保留码仍被拒。
+	var salesID int64
+	_, cerr := svc.Create(opCtx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:   trans.Ptr("普通租户角色"),
+			Code:   trans.Ptr("tenant:sales"),
+			Status: permissionV1.Role_ON.Enum(),
+			Type:   permissionV1.Role_TENANT.Enum(),
+		},
+	})
+	require.NoError(t, cerr)
+	afterResp, aerr := svc.List(baseCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, aerr)
+	for _, item := range afterResp.GetItems() {
+		if item.GetCode() == "tenant:sales" {
+			salesID = item.GetId()
+		}
+	}
+	require.NotZero(t, salesID)
+
+	mask, merr := fieldmaskpb.New(&permissionV1.Role{}, "code")
+	require.NoError(t, merr)
+	_, uerr := svc.Update(opCtx, &permissionV1.UpdateRoleRequest{
+		Id:         salesID,
+		Data:       &permissionV1.Role{Code: trans.Ptr(constants.PlatformAdminRoleCode)},
+		UpdateMask: mask,
+	})
+	require.Error(t, uerr, "改成另一个保留码仍应被拒")
 }

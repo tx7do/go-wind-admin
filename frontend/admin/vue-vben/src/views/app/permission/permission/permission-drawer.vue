@@ -41,11 +41,19 @@ const getTitle = computed(() =>
     : $t('ui.modal.update', { moduleName: $t('page.permission.moduleName') }),
 );
 
-/** 菜单树 → 勾选树节点（key=菜单 ID 字符串，title=meta.title 兜底 name） */
+/** 菜单树 → 勾选树节点（key=菜单 ID 字符串，title=meta.title 兜底 name）
+ *  meta.title 可能是 i18n key（如 `menu.profile.settings`），库里没有译文，
+ *  节点必须渲染译文而不是裸 key（issue #19）。命中不到时保留原文。 */
+function menuTitle(raw: string): string {
+  if (!raw) return '';
+  const translated = $t(raw);
+  return translated && translated !== raw ? translated : raw;
+}
+
 function toMenuCheckTree(menus: any[]): any[] {
   return (menus ?? []).map((menu) => ({
     key: menu.id,
-    title: menu.meta?.title || menu.name || '',
+    title: menuTitle(menu.meta?.title || menu.name || ''),
     ...(Array.isArray(menu.children) && menu.children.length > 0
       ? { children: toMenuCheckTree(menu.children) }
       : {}),
@@ -142,6 +150,9 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'ApiTreeSelect',
       fieldName: 'groupId',
       label: $t('page.permission.groupId'),
+      // 分组必填（issue #20）：不选分组的权限落不进左侧选中的分组，
+      // 列表按分组过滤后就地“消失”。创建时由列表把当前选中分组预填进来。
+      rules: 'selectRequired',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
         class: 'w-full',

@@ -433,6 +433,17 @@ func (s *PermissionService) appendAPis(
 }
 
 // menuPathToModuleName 从菜单路径中提取模块名称
+// isModuleOwnedPermissionCode 判断权限码是否归业务模块自有（issue #18）。
+// 带模块命名空间（`module:rest…`）的码由业务模块声明，`sys:` 属于系统面
+// 已在派生域之外；无前缀的遗留码不在此列，仍按原逻辑收敛。
+func isModuleOwnedPermissionCode(code string) bool {
+	module, _, ok := strings.Cut(code, ":")
+	if !ok || module == "" || module == "sys" {
+		return false
+	}
+	return true
+}
+
 func menuPathToModuleName(menuPath string) string {
 	var module string
 	pathParts := strings.Split(menuPath, "/")
@@ -662,6 +673,14 @@ func (s *PermissionService) SyncPermissions(ctx context.Context, _ *emptypb.Empt
 		if _, alive := aliveCodes[code]; alive {
 			continue
 		}
+		// 模块自有的权限码不删：SyncPermissions 只清“自己派生不出来”的行，
+		// 单应用业务模块声明的码（如 template:manage_notice）连同其角色授权/
+		// 菜单/端点绑定一并被抹掉，再以剥掉模块前缀的菜单路径码重新派生。
+		// 带模块命名空间（module:rest…，sys: 已不在派生域）的码视为模块自有，
+		// 派生命中时仍就地 MERGE，只是不在删除段里消失。
+		if isModuleOwnedPermissionCode(code) {
+			continue
+		}
 		goneIDs = append(goneIDs, e.GetId())
 		removed++
 	}
@@ -698,7 +717,7 @@ func (s *PermissionService) createDefaultPermissions(ctx context.Context) error 
 		}
 	}
 	// 平铺列表（treeTravel=false）：树形遍历会把子组嵌进 Children，平铺才能按 name 建全量索引
-groups, err := s.permissionGroupRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)}, false)
+	groups, err := s.permissionGroupRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)}, false)
 	if err != nil {
 		return err
 	}

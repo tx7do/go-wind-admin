@@ -158,7 +158,11 @@ const pageConfig = computed<ProPageConfig>(() => ({
 }));
 
 function handleAdd() {
-  drawerRef.value?.open({ create: true });
+  // 新建权限点默认归属左侧当前选中的分组（issue #20）
+  drawerRef.value?.open({
+    create: true,
+    row: { groupId: permissionViewStore.currentGroupId ?? undefined },
+  });
 }
 
 function handleEdit(row: any) {

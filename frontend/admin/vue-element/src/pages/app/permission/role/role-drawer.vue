@@ -415,7 +415,8 @@ const formRules = {
     { required: true, message: $t("common.validation.required"), trigger: "blur" },
     {
       validator: (_rule: any, value: string, callback: (err?: Error) => void) => {
-        if (value && isReservedRoleCode(value)) {
+        // 已占用保留码的行编辑时原样回传自己的码，只有改成别的保留码才拦
+        if (value && isReservedRoleCode(value) && value !== editRow.value?.code) {
           callback(new Error($t("pages.role.reservedCode")));
           return;
         }

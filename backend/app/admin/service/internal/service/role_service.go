@@ -355,8 +355,11 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 
 	// 角色码保留字校验：与 Create 同口径——受保护角色的 code 会被下方黑名单剥离，
 	// 但普通角色的 code 可改，必须拦住改成内置身份码的路径。
+	// 已占用保留码的行（种子 platform:admin、租户管理员模板等）编辑时原样回传
+	// 自己的码是常态，只在“码值变了且新码是保留码”时才拦。
+	reservedCodeRejected := false
 	if req.Data.Code != nil && constants.IsReservedRoleCode(req.Data.GetCode()) {
-		return nil, adminV1.ErrorBadRequest("role code is reserved")
+		reservedCodeRejected = true
 	}
 
 	r, err := s.roleRepo.Get(ctx, &permissionV1.GetRoleRequest{
@@ -366,6 +369,10 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	if reservedCodeRejected && req.Data.GetCode() != r.GetCode() {
+		return nil, adminV1.ErrorBadRequest("role code is reserved")
 	}
 
 	// 非系统管理员禁止修改系统角色

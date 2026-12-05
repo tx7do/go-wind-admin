@@ -353,7 +353,8 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
             { required: true, message: t('requiredCode') },
             {
               validator: (_, value: string) =>
-                !value || !isReservedRoleCode(value)
+                // 已占用保留码的行编辑时原样回传自己的码，只有改成别的保留码才拦
+                !value || !isReservedRoleCode(value) || data?.code === value
                   ? Promise.resolve()
                   : Promise.reject(new Error(t('reservedCode'))),
             },
