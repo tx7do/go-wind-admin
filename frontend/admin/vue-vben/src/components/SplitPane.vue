@@ -17,6 +17,13 @@ const RIGHT_PANE_MIN_WIDTH = 720;
 /** 堆叠模式下每栏最小高度（px），与 ele 端 ProSplitter 同值 */
 const MIN_PANEL_HEIGHT = 480;
 
+// ColPage 的 left slot 透传折叠句柄（leftCollapsible 开启时页面据此渲染折叠按钮）；
+// ColPage 自身的 slot 类型是 {}，这里声明本组件对外契约，页面才能解构 collapse
+defineSlots<{
+  left?: (slotProps: { collapse?: () => void; expand?: () => void }) => unknown;
+  default?: () => unknown;
+}>();
+
 const props = withDefaults(
   defineProps<{
     autoContentHeight?: boolean;
@@ -112,8 +119,10 @@ onBeforeUnmount(() => {
       v-bind="colPageProps"
       :auto-content-height="autoContentHeight"
     >
-      <template #left>
-        <slot name="left"></slot>
+      <!-- 透传 ColPage 的 left slot props（含 expand/collapse 折叠句柄）：
+           页面左栏据此渲染自己的折叠按钮（leftCollapsible 开启时） -->
+      <template #left="slotProps">
+        <slot name="left" v-bind="slotProps"></slot>
       </template>
       <slot></slot>
     </ColPage>

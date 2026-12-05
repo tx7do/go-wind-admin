@@ -9,7 +9,9 @@
     "expand_all": "展开全部",
     "collapse_all": "折叠全部",
     "hierarchical_association": "层级关联",
-    "hierarchical_independence": "层级独立"
+    "hierarchical_independence": "层级独立",
+    "collapse_panel": "收起机构树",
+    "expand_panel": "展开机构树"
   },
   "table": {
     "seq": "序号",

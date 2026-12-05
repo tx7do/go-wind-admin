@@ -24,6 +24,9 @@ const props = reactive({
     <template #left>
       <PermissionGroupList />
     </template>
-    <PermissionList />
+    <!-- 分割线右侧同距（对齐 /opm/users 的 ml-3 模式，2026-12-05） -->
+    <div class="ml-3 h-full">
+      <PermissionList />
+    </div>
   </SplitPane>
 </template>

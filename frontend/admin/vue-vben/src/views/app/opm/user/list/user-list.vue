@@ -205,53 +205,53 @@ const gridOptions: VxeGridProps<User> = {
 
   columns: ([
     // 数据列一律 minWidth（弹性跟随容器、铺满无拖尾空白），仅选择框/序号/固定操作列
-    // 用 width：原先全固定 width 总和 ~1950px，75% 分栏右栏 ~1050px，常态横滚一大截
-    // （与 ele 端同款修法，2026-12-04）
+    // 用 width。floor 组合按「折叠左树后的右栏 ~1421px 能免滚容下全 15 列」反推
+    // （固定列 44+50+220=314，数据列 floor 总和 ≤1107；2026-12-05 实测定档）。
     { type: 'checkbox', width: 44 },
     { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.user.table.username'), field: 'username', minWidth: 110 },
-    { title: $t('page.user.table.realname'), field: 'realname', minWidth: 90 },
-    { title: $t('page.user.table.nickname'), field: 'nickname', minWidth: 90 },
-    { title: $t('page.user.table.email'), field: 'email', minWidth: 130 },
-    { title: $t('page.user.table.mobile'), field: 'mobile', minWidth: 110 },
+    { title: $t('page.user.table.username'), field: 'username', minWidth: 95 },
+    { title: $t('page.user.table.realname'), field: 'realname', minWidth: 75 },
+    { title: $t('page.user.table.nickname'), field: 'nickname', minWidth: 75 },
+    { title: $t('page.user.table.email'), field: 'email', minWidth: 105 },
+    { title: $t('page.user.table.mobile'), field: 'mobile', minWidth: 90 },
     {
       title: $t('page.user.table.orgUnitId'),
       field: 'orgUnitNames',
       slots: { default: 'orgUnit' },
-      minWidth: 110,
+      minWidth: 90,
     },
     {
       title: $t('page.user.table.positionId'),
       field: 'positionNames',
       slots: { default: 'position' },
-      minWidth: 110,
+      minWidth: 90,
     },
     {
       title: $t('page.user.table.roleId'),
       field: 'roleNames',
       slots: { default: 'role' },
-      minWidth: 90,
+      minWidth: 75,
       showOverflow: 'tooltip',
     },
     {
       title: $t('page.user.table.status'),
       field: 'status',
-      minWidth: 85,
+      minWidth: 70,
       slots: { default: 'status' },
     },
     {
       title: $t('page.user.table.lastLoginAt'),
       field: 'lastLoginAt',
       formatter: 'formatDateTime',
-      minWidth: 150,
+      minWidth: 125,
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
       formatter: 'formatDateTime',
-      minWidth: 150,
+      minWidth: 125,
     },
-    { title: $t('ui.table.remark'), field: 'remark', minWidth: 120 },
+    { title: $t('ui.table.remark'), field: 'remark', minWidth: 60 },
 
     {
       title: $t('ui.table.action'),

@@ -9,7 +9,9 @@
     "expand_all": "Expand All",
     "collapse_all": "Collapse All",
     "hierarchical_association": "Hierarchical Association",
-    "hierarchical_independence": "Hierarchical Independence"
+    "hierarchical_independence": "Hierarchical Independence",
+    "collapse_panel": "Collapse org tree",
+    "expand_panel": "Expand org tree"
   },
   "table": {
     "seq": "No.",

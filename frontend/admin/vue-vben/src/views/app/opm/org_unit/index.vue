@@ -3,8 +3,12 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, ref } from 'vue';
 
-import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
+import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+// lucide 离线集合未导出 PanelLeftClose（照 org-list.vue 的 LucideFolder 先例自建）
+import { createIconifyIcon } from '@vben/icons';
+
+const LucidePanelLeftClose = createIconifyIcon('lucide:panel-left-close');
 
 import { notification } from 'ant-design-vue';
 
@@ -261,11 +265,14 @@ function buildRowActions(): TableAction[] {
 </script>
 
 <template>
-  <Page auto-content-height>
+  <!-- 结构镜像 /opm/users（2026-12-05 调优）：裸 SplitPane 铺满内容区，Page 由
+       ColPage 内部提供——原先外包 <Page auto-content-height> 叠出双重 16px 内缩
+       （左卡 x=256 vs users 240，四边全差一档）。左树与 users 同款可折叠。 -->
+  <div class="h-full">
     <SplitPane
       auto-content-height
       :left-collapsed-width="0"
-      :left-collapsible="false"
+      :left-collapsible="true"
       :left-max-width="40"
       :left-min-width="20"
       :left-width="25"
@@ -274,11 +281,22 @@ function buildRowActions(): TableAction[] {
       :split-handle="true"
       :split-line="true"
     >
-      <template #left>
-        <OrgTreePanel
-          v-model:selected-keys="selectedOrgKey"
-          @org-select="handleOrgSelect"
-        />
+      <template #left="{ collapse }">
+        <div class="relative h-full">
+          <OrgTreePanel
+            v-model:selected-keys="selectedOrgKey"
+            @org-select="handleOrgSelect"
+          />
+          <button
+            v-if="collapse"
+            class="bg-background hover:bg-accent absolute top-2.5 right-2 z-10 flex size-6 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors"
+            :title="$t('ui.tree.collapse_panel')"
+            type="button"
+            @click="collapse()"
+          >
+            <LucidePanelLeftClose class="size-3.5" />
+          </button>
+        </div>
       </template>
       <div class="ml-3 h-full">
         <Grid :table-title="$t('menu.opm.orgUnit')">
@@ -309,5 +327,5 @@ function buildRowActions(): TableAction[] {
       </div>
     </SplitPane>
     <Drawer />
-  </Page>
+  </div>
 </template>

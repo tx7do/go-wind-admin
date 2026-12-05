@@ -66,7 +66,12 @@ export const usePermissionViewStore = defineStore('permission-view', {
 
     /**
      * 根据分组ID获取权限列表
-     * @param groupId 分组ID
+     * @param groupId 分组ID（空 = 不过滤，默认展示全部权限点——
+     *   三端统一「默认全部、选分组过滤」语义，2026-12-05 对齐 users 页；
+     *   原先空分组直接清空列表，右表初始恒为「暂无数据」。
+     *   注意：分组表是平铺数据（61 组全部无 parentId，path 都是「/自身id/」，
+     *   同名分组是按租户/模块播种的多份副本），不存在父子层级，
+     *   服务端 group_id 精确匹配即完整语义；部分组本来就 0 权限点，不是 bug。）
      * @param currentPage
      * @param pageSize
      * @param formValues
@@ -77,11 +82,6 @@ export const usePermissionViewStore = defineStore('permission-view', {
       pageSize: number,
       formValues: any,
     ) {
-      if (!groupId) {
-        this.resetPermissionList();
-        return this.permList;
-      }
-
       this.loading = true;
       try {
         this.permList = await fetchListPermissions(
@@ -89,7 +89,7 @@ export const usePermissionViewStore = defineStore('permission-view', {
             paging: { page: currentPage, pageSize },
             formValues: {
               ...formValues,
-              group_id: groupId.toString(),
+              group_id: groupId ? groupId.toString() : undefined,
             },
           }),
         );

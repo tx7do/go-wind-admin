@@ -140,8 +140,10 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
 
 const gridEvents: VxeGridListeners<PermissionGroup> = {
   cellClick: ({ row }) => {
+    const id = typeof row.id === 'string' && row.id !== '' ? row.id : '';
+    // 再点已选中分组 = 取消选中，右表回到全部（users 左树 toggle 同款语义）
     permissionViewStore.setCurrentGroupId(
-      typeof row.id === 'string' && row.id !== '' ? row.id : '',
+      permissionViewStore.currentGroupId === id ? '' : id,
     );
   },
 };
