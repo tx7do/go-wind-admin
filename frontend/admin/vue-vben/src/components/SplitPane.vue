@@ -147,3 +147,38 @@ onBeforeUnmount(() => {
     </Page>
   </div>
 </template>
+
+<style scoped lang="scss">
+/* ===== 分割条视觉重制（2026-12-05）=====
+   基座默认：1px 实线（--border）+ 同色圆角把手块常驻悬在半空——与两卡自身
+   描边同色，读成三道平行线，把手块像渲染残渣。改为「平时隐形、悬停浮现」：
+   - 默认：整条透明（分隔由两卡自身描边 + 12px 空隙表达）
+   - 悬停/拖动：主色淡线浮现 + 把手块显形（卡面底、描边、muted 前景图标）
+   拖拽热区由基座 after 伪元素（约 8px）保证，此处不动 */
+:deep([data-panel-resize-handle-enabled]) {
+  background-color: transparent;
+  cursor: col-resize;
+  transition: background-color 0.15s ease;
+
+  > div {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[data-resize-handle-active],
+  &[data-resize-handle-state='hover'],
+  &[data-resize-handle-state='drag'] {
+    background-color: color-mix(in srgb, hsl(var(--primary)) 45%, transparent);
+
+    > div {
+      opacity: 1;
+      background-color: hsl(var(--card));
+      border-color: hsl(var(--border));
+      color: hsl(var(--muted-foreground));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+  }
+}
+</style>
