@@ -837,3 +837,62 @@ func TestUserServiceSqlite_ListHidesPlatformSeedAccount(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, resp.GetItems(), 2, "平台侧应保留平台种子账号")
 }
+
+// TestUserServiceSqlite_PlatformSeedAccountReadOnlyForTenants 验证平台种子账号
+// 对租户侧“可读不可写”（issue #23）：详情按 id 仍能打开（不回 404），
+// 改/删一律 403；平台侧两者都照常。
+func TestUserServiceSqlite_PlatformSeedAccountReadOnlyForTenants(t *testing.T) {
+	e := newUserServiceForTest(t)
+	seed := &identityV1.User{
+		Id:       trans.Ptr(int64(1)),
+		TenantId: trans.Ptr(int64(0)),
+		Username: trans.Ptr(constants.DefaultAdminUserName),
+	}
+	e.stub.usersByID[1] = seed
+	// 操作人自身：Update/Delete 会先回查操作者。
+	e.stub.usersByID[2] = &identityV1.User{
+		Id: trans.Ptr(int64(2)), TenantId: trans.Ptr(int64(9)), Username: trans.Ptr("tenant-admin"),
+	}
+	e.stub.listUsers = []*identityV1.User{seed}
+
+	tenantCtx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{
+		UserId: 2, TenantId: trans.Ptr(int64(9)), IsTenantAdmin: trans.Ptr(true),
+	})
+
+	// 读：详情可达，不再 404。
+	got, err := e.svc.Get(tenantCtx, &identityV1.GetUserRequest{
+		QueryBy: &identityV1.GetUserRequest_Id{Id: 1},
+	})
+	require.NoError(t, err, "租户侧详情应能打开种子账号，而不是 404")
+	require.Equal(t, constants.DefaultAdminUserName, got.GetUsername())
+
+	// 写：改/删均 403（而非 404——行是存在的）。
+	mask, merr := fieldmaskpb.New(&identityV1.User{}, "nickname")
+	require.NoError(t, merr)
+	_, err = e.svc.Update(tenantCtx, &identityV1.UpdateUserRequest{
+		Id:         1,
+		Data:       &identityV1.User{Id: trans.Ptr(int64(1)), Nickname: trans.Ptr("租户改名")},
+		UpdateMask: mask,
+	})
+	require.Error(t, err)
+	require.True(t, adminV1.IsForbidden(err), "租户侧改种子账号应 403，实际: %v", err)
+
+	_, err = e.svc.Delete(tenantCtx, &identityV1.DeleteUserRequest{
+		QueryBy: &identityV1.DeleteUserRequest_Id{Id: 1},
+	})
+	require.Error(t, err)
+	require.True(t, adminV1.IsForbidden(err), "租户侧删种子账号应 403，实际: %v", err)
+
+	// 平台侧：不受只读限制（改会被走到仓储层，stub 下直接成功）。
+	// Update 要求 role_ids，种一个平台 SYSTEM 角色供其校验。
+	platformRoleID := e.seedUserSvcRole(t, nil, permissionV1.Role_SYSTEM, "USERSVC_ROLE_PLATFORM_SEED")
+	platformCtx := auth.NewContext(e.ctx, &authenticationV1.UserTokenPayload{
+		UserId: 1, TenantId: trans.Ptr(int64(0)), IsPlatformAdmin: trans.Ptr(true),
+	})
+	_, err = e.svc.Update(platformCtx, &identityV1.UpdateUserRequest{
+		Id:         1,
+		Data:       &identityV1.User{Id: trans.Ptr(int64(1)), Nickname: trans.Ptr("平台改名"), RoleIds: []int64{platformRoleID}},
+		UpdateMask: mask,
+	})
+	require.NoError(t, err, "平台侧改种子账号不受只读限制")
+}

@@ -354,13 +354,67 @@ func (s *UserService) Count(ctx context.Context, req *paginationV1.PagingRequest
 func (s *UserService) Get(ctx context.Context, req *identityV1.GetUserRequest) (*identityV1.User, error) {
 	resp, err := s.userRepo.Get(ctx, req)
 	if err != nil {
-		return nil, err
+		// 租户上下文读平台种子账号（issue #23）：仓储层租户 scope 强制
+		// tenant_id = 操作人租户，种子行属 tenant 0，在这里会被判 NOT_FOUND。
+		// 行是真实存在的，详情页应当能打开，写操作另由 requireSeedUserWritable 锁住。
+		if resp = s.getPlatformSeedUserAsFallback(ctx, req); resp == nil {
+			return nil, err
+		}
 	}
 
 	fakeItems := []*identityV1.User{resp}
 	_ = s.enrichRelations(ctx, fakeItems)
 
 	return resp, nil
+}
+
+// getPlatformSeedUserAsFallback 在租户上下文下按 id/用户名回查平台种子账号。
+// 仅当原查询确实失败、操作人处于租户上下文、且回查命中的是 tenant 0 的
+// 种子用户名时返回该行；否则返回 nil，调用方继续抛原错误。
+func (s *UserService) getPlatformSeedUserAsFallback(
+	ctx context.Context, req *identityV1.GetUserRequest,
+) *identityV1.User {
+	operator, oerr := auth.FromContext(ctx)
+	if oerr != nil || operator.GetTenantId() <= 0 {
+		return nil
+	}
+
+	platformCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{
+		UserId:          operator.UserId,
+		TenantId:        trans.Ptr(int64(0)),
+		IsPlatformAdmin: trans.Ptr(true),
+	})
+
+	probe, perr := s.userRepo.Get(platformCtx, req)
+	if perr != nil || !isPlatformSeedUser(probe) {
+		return nil
+	}
+
+	return probe
+}
+
+// isPlatformSeedUser 判定是否为平台种子账号（tenant 0 且用户名为种子值）。
+// 只按用户名判会把其他租户的同名 admin 误判成种子行，必须叠加租户条件。
+func isPlatformSeedUser(u *identityV1.User) bool {
+	return u != nil && u.GetTenantId() == 0 && u.GetUsername() == constants.DefaultAdminUserName
+}
+
+// requireSeedUserWritable 挡住租户侧对平台种子账号的写操作（issue #23）：
+// 它带平台身份，租户侧改/删/改密都会与平台侧产生分叉，故一律 403（而非 404——
+// 行是存在的，报不存在会把排查带偏）。平台侧不受影响。
+func (s *UserService) requireSeedUserWritable(ctx context.Context, target *identityV1.User, action string) error {
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return err
+	}
+	if operator.GetTenantId() <= 0 || !isPlatformSeedUser(target) {
+		return nil
+	}
+
+	s.log.Errorf(ctx, "operator [%d] (tenant %d) cannot %s platform seed user [%d]",
+		operator.GetUserId(), operator.GetTenantId(), action, target.GetId())
+
+	return adminV1.ErrorForbidden("platform seed account is read-only for tenants")
 }
 
 func (s *UserService) Create(ctx context.Context, req *identityV1.CreateUserRequest) (*emptypb.Empty, error) {
@@ -530,6 +584,16 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 		return nil, err
 	}
 
+	// 平台种子账号对租户侧只读（issue #23）：下面的仓储写入仍带租户 scope，
+	// 种子行属 tenant 0，不在这里提前挡住会一路走到仓储层才报 NOT_FOUND。
+	if target, gerr := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+		QueryBy: &identityV1.GetUserRequest_Id{Id: req.GetId()},
+	}); gerr == nil {
+		if err = s.requireSeedUserWritable(ctx, target, "update"); err != nil {
+			return nil, err
+		}
+	}
+
 	// 获取操作者的用户信息
 	_, err = s.userRepo.Get(ctx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
@@ -678,6 +742,15 @@ func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequ
 		return nil, err
 	}
 
+	// 平台种子账号对租户侧只读（issue #23），同 Update。
+	if target, gerr := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+		QueryBy: &identityV1.GetUserRequest_Id{Id: req.GetId()},
+	}); gerr == nil {
+		if err = s.requireSeedUserWritable(ctx, target, "delete"); err != nil {
+			return nil, err
+		}
+	}
+
 	// 获取操作者的用户信息
 	_, err = s.userRepo.Get(ctx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
@@ -700,6 +773,8 @@ func (s *UserService) Delete(ctx context.Context, req *identityV1.DeleteUserRequ
 
 	// 禁止删除默认超级管理员：初始化时创建的平台级 admin（恒为 id=1，
 	// 即便后续改名也由 id 兜底保护）。误删会导致系统失去超级管理员且无法自动重建。
+	// 租户侧对种子行已由上方 requireSeedUserWritable 先判 403，此处是平台侧
+	// （以及未来新增入口）的第二道闸门，故保留为 400。
 	if target.GetId() == 1 ||
 		(target.GetUsername() == constants.DefaultAdminUserName && target.GetTenantId() == 0) {
 		s.log.Errorf(ctx, "operator [%d] attempted to delete default admin user [%d]",
