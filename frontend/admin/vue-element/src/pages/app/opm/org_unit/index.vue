@@ -1,11 +1,15 @@
 <template>
-  <div class="app-container h-full flex flex-1 flex-col">
-    <!-- 左树右表（issue #5）：左栏机构树导航，右栏组织列表按 parentId 过滤 -->
-    <ProSplitter :left-size="25" :left-min-size="20" :left-max-size="40" :right-size="75">
+  <!-- 结构镜像 /opm/users：分栏直接铺满内容区，右栏自带 20px 内缩（.app-container），
+       与左栏 OrgList 的 20px 对称。原先外层再包一层 20px 的 .app-container，右卡被顶到
+       pane 边缘、左卡叠加两次 20px——两卡顶部/左侧错位 20px，四边全不齐（2026-12-05 实测）。
+       外层只包无样式的 h-full：保持单根（多根会被路由 <Transition> 警告且无法动画）。 -->
+  <div class="h-full">
+  <ProSplitter :left-size="25" :left-min-size="20" :left-max-size="40" :right-size="75">
       <template #left>
         <OrgList v-model:selected-keys="selectedOrgKeys" @org-select="handleOrgSelect" />
       </template>
       <template #right>
+        <div class="app-container h-full flex flex-1 flex-col">
         <ProPage
           ref="pageRef"
           :config="pageConfig"
@@ -27,6 +31,7 @@
           </ElTag>
         </template>
         </ProPage>
+        </div>
       </template>
     </ProSplitter>
 
