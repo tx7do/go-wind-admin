@@ -35,7 +35,9 @@
   "testDispatchFailed": "测试投递失败",
   "eventTypeMap": {
     "MONITOR_ALERT": "监控告警",
-    "INTERNAL_MESSAGE": "站内信广播"
+    "INTERNAL_MESSAGE": "站内信广播",
+    "PLAN_EXPIRING": "套餐到期提醒",
+    "QUOTA_EXCEEDED": "配额水位告警"
   },
   "channelMap": {
     "INTERNAL": "站内信",

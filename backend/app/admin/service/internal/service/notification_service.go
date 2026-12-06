@@ -259,6 +259,42 @@ func (s *NotificationService) DispatchToSubscribers(ctx context.Context, eventTy
 	}
 }
 
+// DispatchToSubscribersForTenant 租户级事件的定向扇出：只发给当事租户自己的订阅行。
+//
+// 与 DispatchToSubscribers（平台级事件、全租户行）的分工：PLAN_EXPIRING /
+// QUOTA_EXCEEDED 这类事件是"某个租户发生的事"，转发进别家租户的名单没有意义。
+// tenantID <= 0 直接返回——平台自身没有套餐/配额，租户级事件对它不适用；
+// 调用方（水位扫描任务）持 SystemContext，租户谓词由 repo 显式带参。
+func (s *NotificationService) DispatchToSubscribersForTenant(ctx context.Context, tenantID int64, eventType notificationV1.EventType, title, content string, relatedId int64) {
+	if s.subscriptionRepo == nil {
+		s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] skipped: subscription repo is not wired", eventType.String(), tenantID)
+		return
+	}
+	if tenantID <= 0 {
+		return
+	}
+
+	subs, err := s.subscriptionRepo.ListEnabledByEventTypeForTenant(ctx, tenantID, eventType)
+	if err != nil {
+		s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] failed: %s", eventType.String(), tenantID, err.Error())
+		return
+	}
+
+	for _, sub := range subs {
+		if !sub.GetIsEnabled() {
+			continue
+		}
+		deliveryIDs, err := s.DispatchSubscription(ctx, sub, title, content, relatedId, 0)
+		if err != nil {
+			s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] via subscription [%d] failed after [%d] deliveries: %v",
+				eventType.String(), tenantID, sub.GetId(), len(deliveryIDs), err)
+			continue
+		}
+		s.log.Infof(ctx, "dispatch subscribers of event [%s] for tenant [%d] via subscription [%d]: [%d] deliveries",
+			eventType.String(), tenantID, sub.GetId(), len(deliveryIDs))
+	}
+}
+
 // DispatchSubscription 把一条订阅行扇出到它的全部受众（逐收件人一条 SendDirect、
 // 一条台账），返回成功入账的台账 ID 列表。遇错即停并带已完成的 ID 返回：
 // 同一行内收件人失败通常是共享原因（SMTP 配置错、webhook 渠道被删），逐个撞一遍

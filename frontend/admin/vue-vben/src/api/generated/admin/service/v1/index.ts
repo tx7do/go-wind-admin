@@ -6932,7 +6932,16 @@ export type notificationservicev1_EventType =
   | 'PASSWORD_RESET_CODE'
   // 手机号绑定验证码短信：由 SMS 渠道显式投递（调用方带 channel=SMS，不经路由表），
   // 正文来自渠道行配置的审核模板，占位值走 params.code。
-  | 'PHONE_BIND_CODE';
+  | 'PHONE_BIND_CODE'
+  // 套餐到期提醒（租户级事件）：随水位扫描每日检查一次，status==ON 且
+  // expired_at 在窗口内（已到期未处置，或距到期不足 7 天）的租户各收到一份；
+  // 扇出只发给**该租户自己**的订阅名单（定向扇出，不经全租户广播）。
+  // related_id 指向 sys_tenants.id。
+  | 'PLAN_EXPIRING'
+  // 配额水位告警（租户级事件）：随水位扫描每日检查一次，任一配额维度达到
+  // 阈值（含配 0 上限且已有用量）的租户各收到一份多维度合并清单；定向扇出
+  // 同 PLAN_EXPIRING。related_id 指向 sys_tenants.id。
+  | 'QUOTA_EXCEEDED';
 // 投递状态
 export type notificationservicev1_DeliveryStatus =
   | 'DELIVERY_STATUS_UNSPECIFIED'

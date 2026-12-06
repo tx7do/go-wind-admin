@@ -53,6 +53,9 @@ func (NotificationDelivery) Fields() []ent.Field {
 				"PhoneBindCode", "PHONE_BIND_CODE",
 				// 扩展渠道测试消息
 				"ChannelTestExt", "CHANNEL_TEST_EXT",
+				// 租户级事件：套餐到期提醒 / 配额水位告警（随水位扫描每日检查）
+				"PlanExpiring", "PLAN_EXPIRING",
+				"QuotaExceeded", "QUOTA_EXCEEDED",
 			).
 			Optional().
 			Nillable(),

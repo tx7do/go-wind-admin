@@ -35,7 +35,9 @@
   "testDispatchFailed": "Test dispatch failed",
   "eventTypeMap": {
     "MONITOR_ALERT": "Monitor Alert",
-    "INTERNAL_MESSAGE": "In-app Broadcast"
+    "INTERNAL_MESSAGE": "In-app Broadcast",
+    "PLAN_EXPIRING": "Plan Expiry Reminder",
+    "QUOTA_EXCEEDED": "Quota Watermark Alert"
   },
   "channelMap": {
     "INTERNAL": "In-app",

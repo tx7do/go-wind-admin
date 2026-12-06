@@ -106,20 +106,31 @@ const (
 	EventType_PHONE_BIND_CODE EventType = 7
 	// 渠道测试消息（扩展渠道 EXT_* 的"测试发送"）。
 	EventType_CHANNEL_TEST_EXT EventType = 8
+	// 套餐到期提醒（租户级事件）：随水位扫描每日检查一次，status==ON 且
+	// expired_at 在窗口内（已到期未处置，或距到期不足 7 天）的租户各收到一份；
+	// 扇出只发给**该租户自己**的订阅名单（定向扇出，不经全租户广播）。
+	// related_id 指向 sys_tenants.id。
+	EventType_PLAN_EXPIRING EventType = 9
+	// 配额水位告警（租户级事件）：随水位扫描每日检查一次，任一配额维度达到
+	// 阈值（含配 0 上限且已有用量）的租户各收到一份多维度合并清单；定向扇出
+	// 同 PLAN_EXPIRING。related_id 指向 sys_tenants.id。
+	EventType_QUOTA_EXCEEDED EventType = 10
 )
 
 // Enum value maps for EventType.
 var (
 	EventType_name = map[int32]string{
-		0: "EVENT_TYPE_UNSPECIFIED",
-		1: "PASSWORD_RESET_CODE",
-		2: "CONTACT_BIND_CODE",
-		3: "CHANNEL_TEST_EMAIL",
-		4: "INTERNAL_MESSAGE",
-		5: "MONITOR_ALERT",
-		6: "CHANNEL_TEST_SMS",
-		7: "PHONE_BIND_CODE",
-		8: "CHANNEL_TEST_EXT",
+		0:  "EVENT_TYPE_UNSPECIFIED",
+		1:  "PASSWORD_RESET_CODE",
+		2:  "CONTACT_BIND_CODE",
+		3:  "CHANNEL_TEST_EMAIL",
+		4:  "INTERNAL_MESSAGE",
+		5:  "MONITOR_ALERT",
+		6:  "CHANNEL_TEST_SMS",
+		7:  "PHONE_BIND_CODE",
+		8:  "CHANNEL_TEST_EXT",
+		9:  "PLAN_EXPIRING",
+		10: "QUOTA_EXCEEDED",
 	}
 	EventType_value = map[string]int32{
 		"EVENT_TYPE_UNSPECIFIED": 0,
@@ -131,6 +142,8 @@ var (
 		"CHANNEL_TEST_SMS":       6,
 		"PHONE_BIND_CODE":        7,
 		"CHANNEL_TEST_EXT":       8,
+		"PLAN_EXPIRING":          9,
+		"QUOTA_EXCEEDED":         10,
 	}
 )
 
@@ -807,7 +820,7 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\x03SMS\x10\x02\x12\v\n" +
 	"\aWEBHOOK\x10\x03\x12\f\n" +
 	"\bINTERNAL\x10\x04\x12\a\n" +
-	"\x03EXT\x10\x05*\xd9\x01\n" +
+	"\x03EXT\x10\x05*\x80\x02\n" +
 	"\tEventType\x12\x1a\n" +
 	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PASSWORD_RESET_CODE\x10\x01\x12\x15\n" +
@@ -817,7 +830,10 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\rMONITOR_ALERT\x10\x05\x12\x14\n" +
 	"\x10CHANNEL_TEST_SMS\x10\x06\x12\x13\n" +
 	"\x0fPHONE_BIND_CODE\x10\a\x12\x14\n" +
-	"\x10CHANNEL_TEST_EXT\x10\b*a\n" +
+	"\x10CHANNEL_TEST_EXT\x10\b\x12\x11\n" +
+	"\rPLAN_EXPIRING\x10\t\x12\x12\n" +
+	"\x0eQUOTA_EXCEEDED\x10\n" +
+	"*a\n" +
 	"\x0eDeliveryStatus\x12\x1f\n" +
 	"\x1bDELIVERY_STATUS_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aSENDING\x10\x01\x12\b\n" +

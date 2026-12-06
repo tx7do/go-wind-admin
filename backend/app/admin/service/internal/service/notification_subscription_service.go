@@ -12,6 +12,7 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
 
@@ -29,6 +30,16 @@ import (
 var subscribableEventTypes = map[notificationV1.EventType]bool{
 	notificationV1.EventType_MONITOR_ALERT:    true,
 	notificationV1.EventType_INTERNAL_MESSAGE: true,
+	notificationV1.EventType_PLAN_EXPIRING:    true,
+	notificationV1.EventType_QUOTA_EXCEEDED:   true,
+}
+
+// tenantScopedEventTypes 租户级事件：扇出定向只发当事租户自己的名单（不再向
+// 全租户广播——租户 5 的套餐到期不该进租户 6 的钉钉群），且平台自身（tenant 0，
+// 没有套餐与配额）不能订阅。触发点在水位扫描任务（plan_billing.md §7.3）。
+var tenantScopedEventTypes = map[notificationV1.EventType]bool{
+	notificationV1.EventType_PLAN_EXPIRING:  true,
+	notificationV1.EventType_QUOTA_EXCEEDED: true,
 }
 
 // NotificationSubscriptionService 通知订阅管理（租户级自服数据）。
@@ -102,6 +113,10 @@ func (s *NotificationSubscriptionService) CreateNotificationSubscription(ctx con
 		return nil, err
 	}
 
+	if err = s.validateTenantScopedEvent(operator, req.Data); err != nil {
+		return nil, err
+	}
+
 	id, err := s.repo.Create(ctx, req.Data, operator.UserId)
 	if err != nil {
 		return nil, err
@@ -128,6 +143,10 @@ func (s *NotificationSubscriptionService) UpdateNotificationSubscription(ctx con
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	if err = s.validateTenantScopedEvent(operator, req.Data); err != nil {
 		return nil, err
 	}
 
@@ -241,6 +260,18 @@ func validateSubscription(sub *notificationV1.NotificationSubscription) error {
 		return adminV1.ErrorBadRequest("channel %s is not supported for subscriptions", sub.GetChannel().String())
 	}
 
+	return nil
+}
+
+// validateTenantScopedEvent 租户级事件 × 平台自身的组合拒绝：tenant 0 没有套餐
+// 与配额，PLAN_EXPIRING / QUOTA_EXCEEDED 对它永远不发生——建了就是一行永远
+// 沉默的名单，保存当场拒绝（租户管理员建自己租户的不受影响，租户谓词落自己的行）。
+func (s *NotificationSubscriptionService) validateTenantScopedEvent(operator *authenticationV1.UserTokenPayload, sub *notificationV1.NotificationSubscription) error {
+	if operator.GetTenantId() == 0 && tenantScopedEventTypes[sub.GetEventType()] {
+		return adminV1.ErrorBadRequest(
+			"event type %s is tenant-scoped: the platform itself (tenant 0) has no plan or quota, so it can never occur for tenant 0",
+			sub.GetEventType().String())
+	}
 	return nil
 }
 

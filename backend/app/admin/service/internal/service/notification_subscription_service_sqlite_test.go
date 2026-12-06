@@ -383,3 +383,47 @@ func TestNotificationSubscriptionSqlite_TestDispatch(t *testing.T) {
 	require.Error(t, err)
 }
 
+
+// ---- 租户级事件：定向扇出 + 平台自身拒绝 ----
+
+func TestNotificationSubscriptionSqlite_TenantScopedEvents(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 平台自身（tenant 0）建租户级事件订阅：tenant 0 没有套餐与配额，事件对它
+	// 永远不发生——建了就是一行永远沉默的名单，保存当场拒绝。
+	_, err := e.subSvc.CreateNotificationSubscription(e.platformCtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_PLAN_EXPIRING.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"platform@example.com"},
+	}})
+	require.Error(t, err, "租户级事件对平台自身不适用")
+
+	// 租户 A / B 各建一份（自己的事自己配名单，互不相见）。
+	_ = e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_PLAN_EXPIRING.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"tenantA-expiry@example.com"},
+		IsEnabled: trans.Ptr(true),
+	})
+	_ = e.createSubscription(t, e.tenantBCtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_QUOTA_EXCEEDED.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"tenantB-quota@example.com"},
+		IsEnabled: trans.Ptr(true),
+	})
+
+	// 定向扇出：租户 5 的套餐到期只发租户 5 自己的名单，不碰租户 6 的。
+	e.svc.DispatchToSubscribersForTenant(e.sysCtx, 5, notificationV1.EventType_PLAN_EXPIRING, "到期标题", "到期正文", 5)
+	require.Len(t, e.email.calls, 1, "只发当事租户的名单")
+	require.Equal(t, "tenantA-expiry@example.com", e.email.calls[0].Target)
+	require.EqualValues(t, 5, e.email.calls[0].RelatedID)
+
+	// tenantID=0 是 no-op：租户级事件对平台不发生。
+	e.email.calls = nil
+	e.svc.DispatchToSubscribersForTenant(e.sysCtx, 0, notificationV1.EventType_PLAN_EXPIRING, "t", "c", 7)
+	require.Empty(t, e.email.calls)
+
+	// 事件维度不匹配不扇出：ForTenant(5, QUOTA_EXCEEDED) 不命中租户 5 的 PLAN_EXPIRING 行。
+	e.svc.DispatchToSubscribersForTenant(e.sysCtx, 5, notificationV1.EventType_QUOTA_EXCEEDED, "t", "c", 7)
+	require.Empty(t, e.email.calls, "事件维度不匹配不得扇出")
+}

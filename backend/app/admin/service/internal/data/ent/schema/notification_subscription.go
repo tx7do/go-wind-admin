@@ -59,6 +59,9 @@ func (NotificationSubscription) Fields() []ent.Field {
 				"ChannelTestSms", "CHANNEL_TEST_SMS",
 				"PhoneBindCode", "PHONE_BIND_CODE",
 				"ChannelTestExt", "CHANNEL_TEST_EXT",
+				// 租户级事件（随水位扫描每日检查，定向扇出只发该租户自己的名单）
+				"PlanExpiring", "PLAN_EXPIRING",
+				"QuotaExceeded", "QUOTA_EXCEEDED",
 			).
 			Optional().
 			Nillable(),

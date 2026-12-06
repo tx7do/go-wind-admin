@@ -116,12 +116,15 @@ export function useTestDispatchNotificationSubscription(
 // 订阅枚举与工具函数
 // ==============================
 
-// 事件白名单与后端 subscribableEventTypes 对齐：监控告警 + 站内信广播
-// （后者仅平台级广播触发，且后端拒绝 INTERNAL 渠道订阅）。
+// 事件白名单与后端 subscribableEventTypes 对齐：监控告警 + 站内信广播（仅平台级
+// 广播触发，后端拒绝 INTERNAL 渠道）+ 套餐到期/配额水位（租户级事件，随水位扫描
+// 每日定向扇出，仅租户管理员可配）。
 // 后续事件接入 = 后端白名单加值 + 这里加一项 + 翻译加一个 key，三处一起改。
 const SUBSCRIBABLE_EVENT_KEYS: notificationservicev1_EventType[] = [
   "MONITOR_ALERT",
   "INTERNAL_MESSAGE",
+  "PLAN_EXPIRING",
+  "QUOTA_EXCEEDED",
 ];
 
 /** 订阅可选渠道：受众三档各对应一种渠道，收窄口径与告警规则一致 */

@@ -12540,6 +12540,8 @@ components:
                         - CHANNEL_TEST_SMS
                         - PHONE_BIND_CODE
                         - CHANNEL_TEST_EXT
+                        - PLAN_EXPIRING
+                        - QUOTA_EXCEEDED
                     type: string
                     description: 业务事件类型
                     format: enum
@@ -12651,6 +12653,8 @@ components:
                         - CHANNEL_TEST_SMS
                         - PHONE_BIND_CODE
                         - CHANNEL_TEST_EXT
+                        - PLAN_EXPIRING
+                        - QUOTA_EXCEEDED
                     type: string
                     description: 业务事件类型（一张表内唯一）
                     format: enum
@@ -12702,6 +12706,8 @@ components:
                         - CHANNEL_TEST_SMS
                         - PHONE_BIND_CODE
                         - CHANNEL_TEST_EXT
+                        - PLAN_EXPIRING
+                        - QUOTA_EXCEEDED
                     type: string
                     description: 订阅的业务事件类型（白名单见服务层 subscribableEventTypes，服务端校验）
                     format: enum

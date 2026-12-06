@@ -64,6 +64,17 @@ enum EventType {
 
   // 渠道测试消息（扩展渠道 EXT_* 的"测试发送"）。
   CHANNEL_TEST_EXT = 8;
+
+  // 套餐到期提醒（租户级事件）：随水位扫描每日检查一次，status==ON 且
+  // expired_at 在窗口内（已到期未处置，或距到期不足 7 天）的租户各收到一份；
+  // 扇出只发给**该租户自己**的订阅名单（定向扇出，不经全租户广播）。
+  // related_id 指向 sys_tenants.id。
+  PLAN_EXPIRING = 9;
+
+  // 配额水位告警（租户级事件）：随水位扫描每日检查一次，任一配额维度达到
+  // 阈值（含配 0 上限且已有用量）的租户各收到一份多维度合并清单；定向扇出
+  // 同 PLAN_EXPIRING。related_id 指向 sys_tenants.id。
+  QUOTA_EXCEEDED = 10;
 }
 
 // 投递状态

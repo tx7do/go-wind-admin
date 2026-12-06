@@ -154,6 +154,37 @@ func (r *NotificationSubscriptionRepo) ListEnabledByEventType(ctx context.Contex
 	return result, nil
 }
 
+// ListEnabledByEventTypeForTenant 取某租户自己订阅某事件的启用行（定向扇出专用）。
+//
+// 租户级事件（PLAN_EXPIRING / QUOTA_EXCEEDED）与平台级事件（MONITOR_ALERT /
+// INTERNAL_MESSAGE 广播）的扇出语义不同：前者只发给"当事租户自己"的名单——
+// 租户 5 的套餐到期不该转发进租户 6 的钉钉群。调用方持 SystemContext（水位
+// 扫描任务），租户谓词在这里是显式参数而不是依赖 viewer 注入。
+func (r *NotificationSubscriptionRepo) ListEnabledByEventTypeForTenant(ctx context.Context, tenantID int64, eventType notificationV1.EventType) ([]*notificationV1.NotificationSubscription, error) {
+	et := r.eventTypeString(eventType)
+	if et == "" || tenantID <= 0 {
+		return nil, nil
+	}
+
+	entities, err := r.entClient.Client().NotificationSubscription.Query().
+		Where(
+			notificationsubscription.EventTypeEQ(et),
+			notificationsubscription.IsEnabledEQ(true),
+			notificationsubscription.TenantIDEQ(tenantID),
+		).
+		All(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "query enabled subscriptions of event [%s] for tenant [%d] failed: %s", eventType.String(), tenantID, err.Error())
+		return nil, adminV1.ErrorInternalServerError("query notification subscriptions failed")
+	}
+
+	result := make([]*notificationV1.NotificationSubscription, 0, len(entities))
+	for _, entity := range entities {
+		result = append(result, r.mapper.ToDTO(entity))
+	}
+	return result, nil
+}
+
 // eventTypeString 把 proto 枚举换成实体枚举字面量（两者同名，见 ent schema 的 NamedValues）。
 // 不在受支持取值内（含 UNSPECIFIED）返回空串，让查询自然落空。
 func (r *NotificationSubscriptionRepo) eventTypeString(eventType notificationV1.EventType) notificationsubscription.EventType {
