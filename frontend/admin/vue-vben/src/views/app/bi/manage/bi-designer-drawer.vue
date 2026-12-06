@@ -23,6 +23,7 @@ import { BiDesigner, provideBiEnv } from '@go-wind/bi-vue';
 import '@go-wind/bi-vue/style.css';
 import type { BiDashboardSchema } from '@go-wind/bi-core';
 import { biResolvers } from '../bi-resolvers';
+import { captureBiThumbnail, uploadBiThumbnail } from '../bi-thumbnail';
 
 // env 注入：抽屉画布预览 api 型数据集（provideBiEnv 只在 setup 期生效）
 provideBiEnv({ resolvers: biResolvers });
@@ -33,6 +34,9 @@ const { mutateAsync: createDashboard } = useCreateBiDashboard();
 const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
 
 const data = ref();
+
+// 设计器宿主容器：保存前从画布组合缩略图用（.bi-designer__canvas 在包内）
+const designerHostRef = ref<HTMLElement | null>(null);
 
 const mode = ref<'create' | 'edit'>('create');
 const schemaRef = ref<BiDashboardSchema | null>(null);
@@ -153,6 +157,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
     const chartCount = schema.charts?.length ?? 0;
     const themeKey = schema.theme?.key ?? '';
 
+    // 保存前顺手刷新缩略图（画布 → PNG → 上传 → 稳定路径）。缩略图是辅助
+    // 数据：上传失败不阻断保存，console.error 留痕。
+    let thumbnail: string | undefined;
+    try {
+      const dataUrl = captureBiThumbnail(designerHostRef.value);
+      thumbnail = dataUrl ? (await uploadBiThumbnail(dataUrl)) ?? undefined : undefined;
+    } catch (thumbError) {
+      console.error('[bi-designer-drawer] 上传缩略图失败（不阻断保存）', thumbError);
+    }
+
     drawerApi.setState({ loading: true });
 
     const values = await baseFormApi.getValues();
@@ -168,6 +182,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             payload,
             chartCount,
             themeKey,
+            ...(thumbnail ? { thumbnail } : {}),
           },
         });
         notification.success({ message: $t('ui.notification.update_success') });
@@ -181,6 +196,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             themeKey,
             isBuiltIn: false,
             sortOrder: 100,
+            ...(thumbnail ? { thumbnail } : {}),
           } as any,
         });
         notification.success({ message: $t('ui.notification.create_success') });
@@ -240,6 +256,7 @@ defineExpose({ open });
       <!-- 画布容器：任何指针/键盘交互视为脏 -->
       <!-- flex:1 吃满抽屉剩余高度（表单收缩、画布撑满），不再用 calc 魔法数 -->
       <div
+        ref="designerHostRef"
         class="min-h-0 flex-1"
         @pointerdown.capture="canvasDirty = true"
         @keydown.capture="canvasDirty = true"

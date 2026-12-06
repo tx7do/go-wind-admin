@@ -253,17 +253,12 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 		return nil, err
 	}
 
-	// 生成签名公开访问 URL（1 年有效期）：供富文本等场景直接以 <img> 引用。
+	// 生成签名公开访问 URL（30 天有效期）：供富文本等场景直接以 <img> 引用。
 	// 签名即凭证（HMAC-SHA256），需配置 GOWIND_CRYPTO_KEY；未配置时返回空，
 	// 前端编辑器将无法内嵌预览（下载仍走鉴权 API）。
-	expiresAt := time.Now().Add(mediaURLTTL).Unix()
-	mediaPath := storagePath
-	publicUrl := ""
-	if sig, sigErr := crypto.SignData(mediaPath + "|" + itoa64(expiresAt)); sigErr == nil {
-		publicUrl = "/admin/v1/file/image?path=" + urlQueryEscape(mediaPath) +
-			"&expires=" + itoa64(expiresAt) + "&sig=" + sig
-	} else {
-		s.log.Warnf(ctx, "generate public media url failed (GOWIND_CRYPTO_KEY unset?): %s", sigErr.Error())
+	publicUrl := buildSignedMediaURL(storagePath)
+	if publicUrl == "" {
+		s.log.Warnf(ctx, "generate public media url failed (GOWIND_CRYPTO_KEY unset?)")
 	}
 
 	return &storageV1.UploadFileResponse{
@@ -283,6 +278,49 @@ func itoa64(v int64) string {
 
 func urlQueryEscape(s string) string {
 	return url.Values{"p": {s}}.Encode()[2:]
+}
+
+// buildSignedMediaURL 把稳定存储路径（/bucket/object）签成免鉴权图片代理 URL
+// （30 天 TTL，签名即凭证）。GOWIND_CRYPTO_KEY 未配置时返回空——调用方按
+// "无签名可用"处理，不得回退成裸路径（裸路径过不了 ServeImageHandler 的验签）。
+// BI 仪表盘缩略图的 List/Get 读侧每次响应都用它现签，30 天过期因此无害。
+func buildSignedMediaURL(mediaPath string) string {
+	if mediaPath == "" {
+		return ""
+	}
+	expiresAt := time.Now().Add(mediaURLTTL).Unix()
+	sig, sigErr := crypto.SignData(mediaPath + "|" + itoa64(expiresAt))
+	if sigErr != nil {
+		return ""
+	}
+	return "/admin/v1/file/image?path=" + urlQueryEscape(mediaPath) +
+		"&expires=" + itoa64(expiresAt) + "&sig=" + sig
+}
+
+// resolveMediaStoragePath 从缩略图字段存的历史形态里提取稳定存储路径：
+// - "/bucket/object"（我们落库的形态）原样返回；
+// - "/admin/v1/file/image?path=...&expires=...&sig=..."（旧数据误存了签名 URL）
+//   抽出 path 参数现签——签名 URL 30 天过期，列表里存的必须转回稳定路径；
+// - http(s)/data 等外部形态原样返回（调用方按"非本仓存储"放行）；
+// - 空串返回空。
+func resolveMediaStoragePath(raw string) string {
+	if raw == "" {
+		return ""
+	}
+	if strings.HasPrefix(raw, "http://") || strings.HasPrefix(raw, "https://") || strings.HasPrefix(raw, "data:") {
+		return raw
+	}
+	if strings.HasPrefix(raw, "/admin/v1/file/image") {
+		if q := strings.IndexByte(raw, '?'); q >= 0 {
+			if vals, err := url.ParseQuery(raw[q+1:]); err == nil {
+				if p := vals.Get("path"); p != "" {
+					return p
+				}
+			}
+		}
+		return ""
+	}
+	return raw
 }
 
 // ServeImageHandler 签名图片代理（免鉴权，签名即凭证）：

@@ -3,20 +3,22 @@ import "@go-wind/bi-react/style.css";
 import "@go-wind/bi-vue/style.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from 'react-router-dom';
-import { Button, Tooltip } from 'antd';
+import { App, Button, Tooltip } from 'antd';
 import {
   FullscreenExitOutlined,
   FullscreenOutlined,
+  PictureOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';
 import { BiDesignerReact } from "@go-wind/bi-react";
 import { setBiLocale } from "@go-wind/bi-vue";
 import type { BiDashboardSchema } from "@go-wind/bi-core";
-import { fetchBiDashboard, useSaveBiDashboardPayload } from '@/api/hooks/bi-dashboard';
+import { fetchBiDashboard, useSaveBiDashboardPayload, useUpdateBiDashboard } from '@/api/hooks/bi-dashboard';
 import { useI18n } from '@go-wind/admin-react';
 import { usePageFullscreen } from '@go-wind/admin-react';
 import { biDraftStorageKey } from '@/utils/bi-draft';
 import { biResolvers } from '@/utils/bi-resolvers';
+import { captureBiThumbnail, uploadBiThumbnail } from '@/utils/bi-thumbnail';
 
 /** 本地草稿视图哨兵：?id=draft 显式进草稿模式（与仪表盘页草稿视图同语义） */
 const DRAFT_SENTINEL = "draft";
@@ -51,6 +53,9 @@ export default function BiDesignerPage() {
   const dashboardId = idParam && idParam !== '' && idParam !== '0' ? idParam : undefined;
   const realDashboardId = dashboardId === DRAFT_SENTINEL ? undefined : dashboardId;
   const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
+  const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
+  const { message } = App.useApp();
+  const [thumbBusy, setThumbBusy] = useState(false);
   const { rootRef, isFullscreen, toggle } = usePageFullscreen<HTMLDivElement>();
 
   // 桥接壳的 initialSchema 是「挂载时快照」，运行期改 props 不回灌，
@@ -255,6 +260,32 @@ export default function BiDesignerPage() {
       </span>
     ) : null;
 
+  // 更新缩略图：画布组合成 PNG → 上传抽稳定路径 → 回写 thumbnail 列。
+  // 后端 List/Get 读侧现签公开 URL，列里存路径永不过期。草稿态无目标行，不提供。
+  const handleUpdateThumbnail = useCallback(async () => {
+    if (!realDashboardId) return;
+    setThumbBusy(true);
+    try {
+      const dataUrl = captureBiThumbnail(rootRef.current);
+      if (!dataUrl) {
+        message.warning(t("thumbnailEmpty"));
+        return;
+      }
+      const storagePath = await uploadBiThumbnail(dataUrl);
+      if (!storagePath) {
+        message.error(t("thumbnailFailed"));
+        return;
+      }
+      await updateDashboard({ id: realDashboardId, values: { thumbnail: storagePath } });
+      message.success(t("thumbnailUpdated"));
+    } catch (error) {
+      console.error("[bi-designer] 更新缩略图失败", error);
+      message.error(t("thumbnailFailed"));
+    } finally {
+      setThumbBusy(false);
+    }
+  }, [realDashboardId, rootRef, message, t, updateDashboard]);
+
   const targetLabel = realDashboardId
     ? targetName || `#${realDashboardId}`
     : t("localDraft");
@@ -282,6 +313,16 @@ export default function BiDesignerPage() {
         <span style={{ fontSize: 15, fontWeight: 600 }}>{targetLabel}</span>
         {statusNode}
         <span style={{ flex: 1 }} />
+        {realDashboardId && (
+          <Tooltip title={t("updateThumbnail")}>
+            <Button
+              size="small"
+              icon={<PictureOutlined />}
+              loading={thumbBusy}
+              onClick={handleUpdateThumbnail}
+            />
+          </Tooltip>
+        )}
         {realDashboardId && (
           <Button
             size="small"

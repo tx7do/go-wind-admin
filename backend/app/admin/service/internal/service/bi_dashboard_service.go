@@ -56,11 +56,35 @@ func (s *BiDashboardService) init() {
 }
 
 func (s *BiDashboardService) List(ctx context.Context, req *paginationV1.PagingRequest) (*biV1.ListBiDashboardResponse, error) {
-	return s.biDashboardRepo.List(ctx, req)
+	resp, err := s.biDashboardRepo.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	s.resolveThumbnails(resp.GetItems())
+	return resp, nil
 }
 
 func (s *BiDashboardService) Get(ctx context.Context, req *biV1.GetBiDashboardRequest) (*biV1.BiDashboard, error) {
-	return s.biDashboardRepo.Get(ctx, req)
+	resp, err := s.biDashboardRepo.Get(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	s.resolveThumbnails([]*biV1.BiDashboard{resp})
+	return resp, nil
+}
+
+// resolveThumbnails 把行里存的稳定存储路径（/bucket/object）现签成免鉴权图片
+// URL 再出接口——签名 30 天过期，因此列里存路径不存 URL，每次读取重新签发，
+// 缩略图永不过期。外部 URL / data: 等无过期问题的形态原样放行。
+func (s *BiDashboardService) resolveThumbnails(items []*biV1.BiDashboard) {
+	for _, item := range items {
+		if item.GetThumbnail() == "" {
+			continue
+		}
+		if signed := buildSignedMediaURL(resolveMediaStoragePath(item.GetThumbnail())); signed != "" {
+			item.Thumbnail = trans.Ptr(signed)
+		}
+	}
 }
 
 func (s *BiDashboardService) Create(ctx context.Context, req *biV1.CreateBiDashboardRequest) (*emptypb.Empty, error) {

@@ -7,6 +7,19 @@
       @edit="handleEdit"
       @operate="handleOperate"
     >
+      <!-- 缩略图（后端 List 读侧现签免鉴权图片 URL；空值占位） -->
+      <template #thumbnail="scope: any">
+        <ElImage
+          v-if="scope.row.thumbnail"
+          :src="scope.row.thumbnail"
+          :preview-src-list="[scope.row.thumbnail]"
+          fit="cover"
+          preview-teleported
+          style="width: 72px; height: 44px; border-radius: 6px"
+        />
+        <span v-else style="color: var(--el-text-color-placeholder)">—</span>
+      </template>
+
       <!-- 种类 -->
       <template #kind="scope: any">
         <ElTag size="small" round :type="kindTagType(scope.row.kind)">
@@ -43,7 +56,7 @@
  * 「设计」进全屏抽屉画布；内置行禁删可复制派生。
  */
 import { computed, ref } from "vue";
-import { ElTag } from "element-plus";
+import { ElImage, ElTag } from "element-plus";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -121,6 +134,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     emptyActionText: "common.button.add",
     columns: [
       { type: "index", label: $t("common.table.seq"), width: 60 },
+      {
+        prop: "thumbnail",
+        label: $t("pages.biDashboard.thumbnail"),
+        width: 110,
+        slotName: "thumbnail",
+      },
       { prop: "name", label: $t("pages.biDashboard.name"), minWidth: 170 },
       { prop: "code", label: $t("pages.biDashboard.code"), minWidth: 180 },
       { prop: "kind", label: $t("pages.biDashboard.kind"), width: 90, slotName: "kind" },

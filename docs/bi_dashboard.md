@@ -104,7 +104,15 @@ ele 圆形 SVG 图标钮 / vben 框架 `VbenIconButton` + Maximize/Minimize 图�
   （`bi:schema:draft:{tenant}:{user}`，设计器与仪表盘页共用；2026-11-30 起废除裸键
   `bi:schema:default`，跨账号/租户互串修复，旧键不迁移直接作废），换设备/换人不可见；
   若草稿模式要彻底退场，把默认入口改为 `/bi/manage` 的“新建”即可。
-- 缩略图列预留未实现（设计器导出 PNG 上传后即可挂列表预览）。
+- ~~缩略图列预留未实现~~ → **已落地（2026-12-06，三端）**：独立设计器页工具栏「更新缩略图」
+  按钮（react 相机钮 / ele 圆形 Picture 钮 / vben VbenIconButton）+ 管理页设计器抽屉**保存时
+  自动附带**。链路：画布组合成 PNG（宿主 `bi-thumbnail.ts` 纯 DOM 读卡片底色/标题文本/
+  ECharts canvas + 离屏 canvas 2D，宽 520 上限，零第三方依赖）→ JSON+base64 走
+  `/admin/v1/file/upload`（桶由后端按 MIME 嗅探，落 `images` 桶 `bi/thumbnails/`）→
+  **thumbnail 列存稳定存储路径**（`/bucket/object`，从 publicUrl 查询串抽回——publicUrl 是
+  30 天签名的临时 URL 不能落库）→ 后端 `BiDashboardService` List/Get **读侧每次现签**
+  免鉴权图片 URL（`buildSignedMediaURL`，与富文本同款签名即凭证，需 `GOWIND_CRYPTO_KEY`），
+  缩略图永不过期。第三方直链/外部 URL 原样放行。
 - ~~版本历史未做~~ → **已落地（2026-11-07，后端 + react）**：`sys_bi_dashboard_revisions` 快照表（每次成功保存把**保存前**的 payload/name/version 留一行，(dashboard_id,version) 唯一、随主表级联删除、租户隔离并已入 CleanupTenantData 清单）；`ListRevisions`/`RestoreRevision` 两个 RPC——恢复 = 快照 payload/name 写回主表并 version+1，**恢复动作本身先以 RESTORE 来源留底当前版本（可逆）**。三端接入：管理页行内「版本历史」弹窗（版本/名称/来源/时间 + 恢复）——react 先行，ele（ElDialog 版 `revisions-dialog.vue`）与 vben（antd Modal 版 `revisions-drawer.vue`）同批移植。功能回归 `bi_dashboard_revision_sqlite_test.go`。
 - ~~数据集 resolver 注入与业务绑定（api 型数据集）是宿主职责，演示期未接~~ →
   **已接（2026-12-06）**：三端各自注入通用 resolver（`react/src/utils/bi-resolvers.ts`、

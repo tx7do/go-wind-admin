@@ -10,6 +10,7 @@ import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard'
 import { useCreateBiDashboard, useUpdateBiDashboard } from '@/api/hooks/bi-dashboard';
 import type { biservicev1_BiDashboard as BiDashboard } from '@/api/generated/admin/service/v1';
 import { biResolvers } from '@/utils/bi-resolvers';
+import { captureBiThumbnail, uploadBiThumbnail } from '@/utils/bi-thumbnail';
 
 export type BiDesignerMode = 'create' | 'edit';
 
@@ -52,6 +53,8 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
   const [submitting, setSubmitting] = useState(false);
   // 画布抛出的最新 schema（保存时取；变更即置脏）
   const schemaRef = useRef<BiDashboardSchema | null>(null);
+  // 设计器宿主容器：保存前从画布组合缩略图用（.bi-designer__canvas 在包内）
+  const designerHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -116,6 +119,16 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
     const payload = JSON.stringify(schema);
     const redundant = extractRedundant(schema);
 
+    // 保存前顺手刷新缩略图（画布 → PNG → 上传 → 稳定路径）。缩略图是辅助
+    // 数据：上传失败不阻断保存，console.error 留痕。
+    let thumbnail: string | undefined;
+    try {
+      const dataUrl = captureBiThumbnail(designerHostRef.current);
+      thumbnail = dataUrl ? (await uploadBiThumbnail(dataUrl)) ?? undefined : undefined;
+    } catch (thumbError) {
+      console.error('[bi-designer-drawer] 上传缩略图失败（不阻断保存）', thumbError);
+    }
+
     setSubmitting(true);
     try {
       if (mode === 'edit' && data?.id) {
@@ -132,6 +145,7 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
             payload,
             chartCount: redundant.chartCount,
             themeKey: redundant.themeKey,
+            ...(thumbnail ? { thumbnail } : {}),
           },
         });
       } else {
@@ -148,6 +162,7 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
             isPublic: values.isPublic ?? false,
             isBuiltIn: false,
             sortOrder: 100,
+            ...(thumbnail ? { thumbnail } : {}),
           } as any,
         });
       }
@@ -213,7 +228,7 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
       </Form>
 
       {/* flex:1 吃满抽屉剩余高度（表单收缩、画布撑满），不再用 calc 魔法数 */}
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div ref={designerHostRef} style={{ flex: 1, minHeight: 0 }}>
         <BiDesignerReact
           // key 带行 id：换行编辑强制重挂载（initialSchema 是挂载快照，不回灌）
           key={`${mode}-${data?.id ?? 'new'}`}

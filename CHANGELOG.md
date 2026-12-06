@@ -23,6 +23,11 @@
 
 ### 新增
 
+- **BI 仪表盘缩略图（三端）**：独立设计器页「更新缩略图」按钮 + 管理页设计器抽屉保存时
+  自动刷新缩略图；画布组合成 PNG 上传（纯 DOM 捕获，零第三方依赖），**thumbnail 列存
+  稳定存储路径、后端 List/Get 读侧每次现签公开 URL**——30 天签名过期与缩略图无关，
+  永不过期。管理页列表新增缩略图列（点击灯箱预览）。需配置 `GOWIND_CRYPTO_KEY`
+  （未配置时签名功能禁用，与富文本媒体 URL 同一口径）。
 - **BI api 型数据集宿主取数（resolver 注入）**：三端接入 api 型数据集——设计器 `apiParams`
   按 `{"path":"...","method":"GET|POST","query":{...},"body":{...},"itemsKey":"..."}` 约定声明
   取数，宿主通用 resolver 经 apiClient 同一条 transport 管线取行（token 注入/代租户

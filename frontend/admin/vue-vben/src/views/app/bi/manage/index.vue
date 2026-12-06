@@ -89,6 +89,12 @@ const gridOptions: VxeGridProps<BiDashboard> = {
   },
 
   columns: [
+    {
+      title: $t('page.bi.thumbnail'),
+      field: 'thumbnail',
+      width: 110,
+      slots: { default: 'thumbnail' },
+    },
     { title: $t('page.bi.name'), field: 'name', minWidth: 170 },
     { title: $t('page.bi.code'), field: 'code', minWidth: 180 },
     {
@@ -239,6 +245,17 @@ function rowActions(row: BiDashboard): TableAction[] {
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="bi-dashboards" />
         <TableAddButton @click="handleCreate" />
+      </template>
+      <!-- 缩略图（后端 List 读侧现签免鉴权图片 URL；空值占位） -->
+      <template #thumbnail="{ row }">
+        <a-image
+          v-if="row.thumbnail"
+          :src="row.thumbnail"
+          :preview="true"
+          fit="cover"
+          style="width: 72px; height: 44px; border-radius: 6px"
+        />
+        <span v-else class="text-muted-foreground">—</span>
       </template>
       <template #kind="{ row }">
         <a-tag :color="KIND_COLORS[row.kind] || 'default'">

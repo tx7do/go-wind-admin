@@ -46,5 +46,10 @@
   "revisionSourceRestore": "Before restore",
   "revisionRestore": "Restore",
   "revisionRestoreSuccess": "Restored; keep editing and save",
-  "revisionRestoreFailed": "Restore failed"
+  "revisionRestoreFailed": "Restore failed",
+  "thumbnail": "Thumbnail",
+  "updateThumbnail": "Update thumbnail (capture current canvas)",
+  "thumbnailUpdated": "Thumbnail updated",
+  "thumbnailFailed": "Failed to update thumbnail",
+  "thumbnailEmpty": "Canvas is empty — nothing to capture"
 }

@@ -46,5 +46,10 @@
   "revisionSourceRestore": "恢复留底",
   "revisionRestore": "恢复",
   "revisionRestoreSuccess": "已恢复，可继续编辑保存",
-  "revisionRestoreFailed": "恢复失败"
+  "revisionRestoreFailed": "恢复失败",
+  "thumbnail": "缩略图",
+  "updateThumbnail": "更新缩略图（以当前画布为准）",
+  "thumbnailUpdated": "缩略图已更新",
+  "thumbnailFailed": "缩略图更新失败",
+  "thumbnailEmpty": "画布为空，无法生成缩略图"
 }

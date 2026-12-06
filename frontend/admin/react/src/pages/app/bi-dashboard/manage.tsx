@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Tag, Button, App } from 'antd';
+import { Tag, Button, App, Image } from 'antd';
 import {
   DeleteOutlined,
   CopyOutlined,
@@ -87,6 +87,24 @@ const BiDashboardManagement = () => {
         const pageSize = pagination?.pageSize || 10;
         return (page - 1) * pageSize + index + 1;
       },
+    },
+    {
+      title: t('thumbnail'),
+      dataIndex: 'thumbnail',
+      width: 110,
+      hideInSearch: true,
+      // 后端 List 读侧现签免鉴权图片 URL；空值占位
+      render: (_, record) =>
+        record.thumbnail ? (
+          <Image
+            src={record.thumbnail}
+            width={72}
+            style={{ borderRadius: 6, objectFit: 'cover' }}
+            preview={{ mask: <EyeOutlined /> }}
+          />
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('name'),

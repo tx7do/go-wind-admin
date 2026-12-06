@@ -7,6 +7,11 @@
         {{ statusText }}
       </span>
       <span class="bi-designer-page__spacer"></span>
+      <ElTooltip v-if="realDashboardId" :content="$t('pages.biDashboard.updateThumbnail')" placement="top">
+        <ElButton circle :loading="thumbBusy" @click="handleUpdateThumbnail">
+          <ElIcon><Picture /></ElIcon>
+        </ElButton>
+      </ElTooltip>
       <ElButton v-if="realDashboardId" size="small" @click="goPreview">
         {{ $t("pages.biDashboard.preview") }}
       </ElButton>
@@ -46,7 +51,8 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElButton, ElMessage, ElTooltip } from "element-plus";
+import { ElButton, ElIcon, ElMessage, ElTooltip } from "element-plus";
+import { Picture } from "@element-plus/icons-vue";
 import { useFullscreen } from "@vueuse/core";
 import { BiDesigner, provideBiEnv, setBiLocale } from "@go-wind/bi-vue";
 import "@go-wind/bi-vue/style.css";
@@ -55,10 +61,12 @@ import type { BiDashboardSchema } from "@go-wind/bi-core";
 import {
   fetchBiDashboard,
   useSaveBiDashboardPayload,
+  useUpdateBiDashboard,
 } from "@/api/composables/bi_dashboard";
 import { useI18n } from "@go-wind/admin-element";
 import { biDraftStorageKey } from "../biDraft";
 import { biResolvers } from "../bi-resolvers";
+import { captureBiThumbnail, uploadBiThumbnail } from "../bi-thumbnail";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 
 defineOptions({ name: "BiDesignerPage" });
@@ -81,6 +89,9 @@ const route = useRoute();
 const router = useRouter();
 const { t, locale } = useI18n();
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
+const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
+// 缩略图更新中（按钮 loading）
+const thumbBusy = ref(false);
 
 provideBiEnv({ resolvers: biResolvers });
 
@@ -294,6 +305,35 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
 function goPreview() {
   if (!realDashboardId.value) return;
   void router.push({ path: "/bi/dashboard", query: { id: realDashboardId.value } });
+}
+
+// 更新缩略图：画布组合成 PNG → 上传抽稳定路径 → 回写 thumbnail 列。
+// 后端 List/Get 读侧现签公开 URL，列里存路径永不过期。草稿态无目标行，不提供。
+async function handleUpdateThumbnail() {
+  if (!realDashboardId.value) return;
+  thumbBusy.value = true;
+  try {
+    const dataUrl = captureBiThumbnail(rootRef.value);
+    if (!dataUrl) {
+      ElMessage.warning(t("pages.biDashboard.thumbnailEmpty"));
+      return;
+    }
+    const storagePath = await uploadBiThumbnail(dataUrl);
+    if (!storagePath) {
+      ElMessage.error(t("pages.biDashboard.thumbnailFailed"));
+      return;
+    }
+    await updateDashboard({
+      id: realDashboardId.value,
+      values: { thumbnail: storagePath },
+    });
+    ElMessage.success(t("pages.biDashboard.thumbnailUpdated"));
+  } catch (error) {
+    console.error("[bi-designer] 更新缩略图失败", error);
+    ElMessage.error(t("pages.biDashboard.thumbnailFailed"));
+  } finally {
+    thumbBusy.value = false;
+  }
 }
 
 onBeforeUnmount(() => {

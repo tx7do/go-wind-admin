@@ -7,6 +7,27 @@
         {{ statusText }}
       </span>
       <span class="bi-designer-page__spacer"></span>
+      <VbenTooltip v-if="realDashboardId" side="bottom">
+        <template #trigger>
+          <VbenIconButton :disabled="thumbBusy" @click="handleUpdateThumbnail">
+            <!-- lucide image 图标（@vben/icons 白名单无 image 族，手抄原生件路径） -->
+            <svg
+              class="text-foreground size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+          </VbenIconButton>
+        </template>
+        {{ $t('page.bi.updateThumbnail') }}
+      </VbenTooltip>
       <a-button v-if="realDashboardId" size="small" @click="goPreview">
         {{ $t('page.bi.preview') }}
       </a-button>
@@ -77,12 +98,14 @@ import { biResolvers } from '../bi-resolvers';
 import {
   fetchBiDashboard,
   useSaveBiDashboardPayload,
+  useUpdateBiDashboard,
 } from '#/api/composables/bi_dashboard';
 import { usePreferences } from '@vben/preferences';
 import { $t } from '#/locales';
 import { VbenIconButton, VbenTooltip } from '@vben-core/shadcn-ui';
 import { Maximize } from '@vben/icons';
 import { biDraftStorageKey } from '../bi-draft';
+import { captureBiThumbnail, uploadBiThumbnail } from '../bi-thumbnail';
 
 defineOptions({ name: 'BiDesignerPage' });
 
@@ -107,6 +130,9 @@ const biLocale = computed(() =>
   (appLocale.value ?? 'zh-CN').startsWith('zh') ? 'zh-CN' : 'en-US',
 );
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
+const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
+// 缩略图更新中（按钮 loading）
+const thumbBusy = ref(false);
 
 provideBiEnv({ resolvers: biResolvers });
 
@@ -324,7 +350,36 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
 
 function goPreview() {
   if (!realDashboardId.value) return;
-  void router.push({ path: '/bi/dashboard', query: { id: String(realDashboardId.value) } });
+  void router.push({ path: '/bi/dashboard', query: { id: realDashboardId.value } });
+}
+
+// 更新缩略图：画布组合成 PNG → 上传抽稳定路径 → 回写 thumbnail 列。
+// 后端 List/Get 读侧现签公开 URL，列里存路径永不过期。草稿态无目标行，不提供。
+async function handleUpdateThumbnail() {
+  if (!realDashboardId.value) return;
+  thumbBusy.value = true;
+  try {
+    const dataUrl = captureBiThumbnail(rootRef.value);
+    if (!dataUrl) {
+      notification.warning({ message: $t('page.bi.thumbnailEmpty') });
+      return;
+    }
+    const storagePath = await uploadBiThumbnail(dataUrl);
+    if (!storagePath) {
+      notification.error({ message: $t('page.bi.thumbnailFailed') });
+      return;
+    }
+    await updateDashboard({
+      id: realDashboardId.value,
+      values: { thumbnail: storagePath },
+    });
+    notification.success({ message: $t('page.bi.thumbnailUpdated') });
+  } catch (error) {
+    console.error('[bi-designer] 更新缩略图失败', error);
+    notification.error({ message: $t('page.bi.thumbnailFailed') });
+  } finally {
+    thumbBusy.value = false;
+  }
 }
 
 onBeforeUnmount(() => {
