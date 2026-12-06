@@ -218,7 +218,8 @@ func (NotificationChannel) Mixin() []ent.Mixin {
 func (NotificationChannel) Indexes() []ent.Index {
 	return []ent.Index{
 		// 复合唯一：同名在不同租户各自可用（全局唯一是平台全局时代的约束，
-		// 租户化后放宽为 (tenant_id, name)；atlas diff 会自动 DROP 旧索引）。
+		// 租户化后放宽为 (tenant_id, name)；ent 迁移只加不删，旧全局唯一索引用
+		// notification_channel_migrate.go 的幂等摘除钩子清理）。
 		index.Fields("tenant_id", "name").Unique().
 			StorageKey("uidx_sys_notification_channel_tenant_name"),
 	}

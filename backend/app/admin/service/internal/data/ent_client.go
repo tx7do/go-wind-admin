@@ -62,6 +62,10 @@ func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func
 			}
 
 			if db := drv.DB(); db != nil {
+				// 渠道租户化：摘除渠道表的全局 name 唯一索引（幂等，纯放宽）。
+				if dErr := DropLegacyNotificationChannelNameIndex(ctx.Context(), db, drv.Dialect()); dErr != nil {
+					l.Errorf(context.Background(), "[ENT] notification channel legacy index drop failed: %v", dErr)
+				}
 				if err := MigratePermissionApiEndpoints(ctx.Context(), db, drv.Dialect()); err != nil {
 					// 不阻断：回填失败的绑定 path 为空，authorizer 装载时跳过、
 					// 权限页重新勾选保存即自愈；旧列残留不影响新键运行。
