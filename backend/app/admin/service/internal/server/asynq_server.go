@@ -16,7 +16,7 @@ import (
 )
 
 // NewAsynqServer creates a new asynq server.
-func NewAsynqServer(ctx *bootstrap.Context, taskService *service.TaskService, internalMessageService *service.InternalMessageService, notificationService *service.NotificationService, monitorAlertService *service.MonitorAlertService, scriptRuntime *service.ScriptRuntime, aiKnowledgeService *service.AiKnowledgeService, aiDigestService *service.AiDigestService, planQuotaWatermarkService *service.PlanQuotaWatermarkService, aiAgentService *service.AiAgentService, aiQueryService *service.AiQueryService, auditLogWriteHandler *AuditLogWriteHandler) (*asynqServer.Server, error) {
+func NewAsynqServer(ctx *bootstrap.Context, taskService *service.TaskService, internalMessageService *service.InternalMessageService, notificationService *service.NotificationService, monitorAlertService *service.MonitorAlertService, scriptRuntime *service.ScriptRuntime, aiKnowledgeService *service.AiKnowledgeService, aiDigestService *service.AiDigestService, planQuotaWatermarkService *service.PlanQuotaWatermarkService, aiAgentService *service.AiAgentService, aiQueryService *service.AiQueryService, auditLogWriteHandler *AuditLogWriteHandler, workflowTimeoutScheduler *service.WorkflowTimeoutScheduler) (*asynqServer.Server, error) {
 	cfg := ctx.GetConfig()
 
 	if cfg == nil || cfg.Server == nil || cfg.Server.Asynq == nil {
@@ -109,6 +109,14 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.TaskService, in
 	// 注册审计日志归档任务 handler（等保 ≥6 个月留存：超期行导出 JSONL 后删除）。
 	// 周期调度同样在 startAllTask 末尾注册。
 	if err = asynqServer.RegisterSubscriber(srv, task.AuditLogArchiveTaskType, taskService.AsyncAuditLogArchive); err != nil {
+		log.Error(err)
+		return nil, err
+	}
+
+	// 注册工作流待办超时扫描 handler（系统级常驻任务，不写入 sys_tasks 表）。
+	// 每小时扫描 PENDING 待办：24h 催办 / 72h 升级转组织负责人；同点驱动引擎
+	// 定时器链路（ResumeDueTimers/CheckDueTasks）。周期调度在 startAllTask 末尾注册。
+	if err = asynqServer.RegisterSubscriber(srv, task.WorkflowTimeoutScanTaskType, workflowTimeoutScheduler.AsyncTimeoutScan); err != nil {
 		log.Error(err)
 		return nil, err
 	}

@@ -429,6 +429,19 @@ func (s *TaskService) startAllTask(ctx context.Context) (int32, error) {
 			s.log.Infof(ctx, "审计日志归档定时任务已注册（cron=%s）", task.AuditLogArchiveCronSpec)
 		}
 
+		// 工作流待办超时扫描（24h 催办 / 72h 升级；handler 属工作流域，
+		// WorkflowTimeoutScheduler.AsyncTimeoutScan）。
+		if entryID, err := s.taskScheduler.NewPeriodicTask(
+			task.WorkflowTimeoutScanCronSpec,
+			task.WorkflowTimeoutScanTaskType,
+			&task.WorkflowTimeoutScanTaskData{},
+		); err != nil {
+			s.log.Errorf(ctx, "注册工作流超时扫描定时任务失败: %s", err.Error())
+		} else {
+			s.recordPeriodicEntry("sys:"+task.WorkflowTimeoutScanTaskType, entryID)
+			s.log.Infof(ctx, "工作流超时扫描定时任务已注册（cron=%s）", task.WorkflowTimeoutScanCronSpec)
+		}
+
 		// 通知台账超时清扫：把超期仍停在 SENDING 的投递行结算为 FAILED。
 		// handler 属通知域（NotificationService.AsyncDeliverySweep），调度项仍在这里注册，
 		// 因为只有本函数会在 RestartAllTask（先 RemoveAllPeriodicTask）之后被再次调用。

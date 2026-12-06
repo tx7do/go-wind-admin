@@ -165,6 +165,15 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	monitorAlertRuleRepo := data.NewMonitorAlertRuleRepo(ctx, entClient)
 	accessKeyRepo := data.NewAccessKeyRepo(ctx, entClient)
 
+	// 工作流（go-wind-flow 引擎集成：存储适配 + 六查询仓储）
+	flowStore := data.NewFlowStore(ctx, entClient)
+	workflowDefinitionRepo := data.NewWorkflowDefinitionRepo(ctx, entClient)
+	workflowInstanceRepo := data.NewWorkflowInstanceRepo(ctx, entClient)
+	workflowTaskRepo := data.NewWorkflowTaskRepo(ctx, entClient)
+	workflowLogRepo := data.NewWorkflowLogRepo(ctx, entClient)
+	workflowResolverRepo := data.NewWorkflowResolverRepo(ctx, entClient)
+	workflowDelegationRepo := data.NewWorkflowDelegationRepo(ctx, entClient)
+
 	// AI（提供商 / 会话 / 消息 / 用量流水）
 	aiProviderRepo := data.NewAiProviderRepo(ctx, entClient)
 	aiConversationRepo := data.NewAiConversationRepo(ctx, entClient)
@@ -338,6 +347,13 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	aiChatService := service.NewAiChatService(ctx, aiConversationRepo, aiMessageRepo, aiProviderRepo, aiUsageLogRepo, aiKnowledgeRepo)
 	aaAiAgentService := service.NewAiAgentService(ctx, aiAgentAppRepo, aiAgentRunRepo, aiProviderRepo, aiKnowledgeRepo, aiUsageLogRepo, scriptRuntime, aiAgentRevisionRepo, internalMessageRepo)
 	// 定时触发（agent_run）结果的站内信回传：注入站内信服务（构造于 :263，早于本行）
+
+	// 工作流：引擎装配（依赖站内信通知出口，internalMessageService 构造于锚点前）
+	workflowEventRegistry := service.NewWorkflowEventRegistry()
+	workflowNotifier := service.NewWorkflowNotifier(ctx, internalMessageService)
+	workflowEngine := service.NewWorkflowEngine(ctx, flowStore, workflowResolverRepo, workflowDelegationRepo, workflowEventRegistry, workflowNotifier)
+	workflowService := service.NewWorkflowService(ctx, workflowDefinitionRepo, workflowInstanceRepo, workflowTaskRepo, workflowLogRepo, workflowResolverRepo, workflowDelegationRepo, flowStore, workflowEngine, workflowNotifier)
+	workflowTimeoutScheduler := service.NewWorkflowTimeoutScheduler(ctx, workflowTaskRepo, workflowInstanceRepo, workflowResolverRepo, workflowLogRepo, internalMessageService, flowStore, workflowEngine)
 	aaAiAgentService.RegisterInternalMessageNotifier(internalMessageService)
 
 	// ═══════════════════════ 五、传输层(internal/server) ═══════════════════════
@@ -362,6 +378,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		scriptService, scriptLogService,
 		// register:rest-arg ── 新模块服务实参在此行后追加(make register 工具锚点,勿删)
 		biDashboardService,
+		workflowService,
 		printTemplateService,
 		notificationRuleService,
 		notificationSubscriptionService,
@@ -390,7 +407,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	}
 
 	auditLogWriteHandler := server.NewAuditLogWriteHandler(ctx, apiAuditLogRepo, loginAuditLogRepo, operationAuditLogRepo, permissionAuditLogRepo, dataAccessAuditLogRepo, policyEvaluationLogRepo)
-	asynqServer, err := server.NewAsynqServer(ctx, taskService, internalMessageService, notificationService, monitorAlertService, scriptRuntime, aiKnowledgeService, auditDigestService, planQuotaWatermarkService, aaAiAgentService, aiQueryService, auditLogWriteHandler)
+	asynqServer, err := server.NewAsynqServer(ctx, taskService, internalMessageService, notificationService, monitorAlertService, scriptRuntime, aiKnowledgeService, auditDigestService, planQuotaWatermarkService, aaAiAgentService, aiQueryService, auditLogWriteHandler, workflowTimeoutScheduler)
 	if err != nil {
 		rollback()
 		return nil, nil, err

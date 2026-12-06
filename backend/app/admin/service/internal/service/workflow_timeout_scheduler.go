@@ -8,11 +8,13 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-wind-flow/flow"
 
 	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
 	workflowV1 "go-wind-admin/api/gen/go/workflow/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
+	"go-wind-admin/pkg/task"
 )
 
 // WorkflowTimeoutScheduler 工作流待办超时催办与自动升级。
@@ -69,9 +71,9 @@ const (
 )
 
 // AsyncTimeoutScan 任务系统入口：执行一次超时扫描（wiring 里注册为
-// workflow:timeout-scan 周期任务；payload 形态由任务桥接层定义）。
-func (s *WorkflowTimeoutScheduler) AsyncTimeoutScan(ctx context.Context) error {
-	s.log.Infof(ctx, "workflow timeout scan triggered")
+// workflow_timeout_scan 周期任务，每小时整点）。
+func (s *WorkflowTimeoutScheduler) AsyncTimeoutScan(taskType string, _ *task.WorkflowTimeoutScanTaskData) error {
+	s.log.Infof(context.Background(), "workflow timeout scan triggered [%s]", taskType)
 	s.scanTimeouts(time.Now())
 	return nil
 }
@@ -83,7 +85,11 @@ func (s *WorkflowTimeoutScheduler) scanTimeouts(now time.Time) {
 		}
 	}()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	// SystemContext：跨租户全量扫描（六表挂 TenantID mixin，其 TenantPrivacy
+	// 策略强制 viewer——裸 background 会被拒）。与 AsyncDeliverySweep 等系统级
+	// 任务的既有口径一致。
+	ctx := viewer.WithSystemContext(context.Background())
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
 	tasks, err := s.taskRepo.ListAllPendingWithAge(ctx)

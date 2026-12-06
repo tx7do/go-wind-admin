@@ -971,6 +971,7 @@ func (t flowTaskStore) ListPendingByAssignee(ctx context.Context, tenantID, assi
 			workflowtask.TenantIDEQ(FromFlowIDOrZero(tenantID)),
 			workflowtask.AssigneeUserIDEQ(FromFlowIDOrZero(assignee)),
 		).
+		WithInstance().
 		Order(ent.Asc(workflowtask.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
