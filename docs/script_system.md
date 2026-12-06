@@ -90,12 +90,21 @@ Resync 时按代际自动清理。
 
 - **域名白名单**：环境变量 `SCRIPT_HTTP_ALLOWED_DOMAINS`（逗号分隔，
   支持 `*.example.com` 通配一级子域）；未设置 = 全部出站拒绝
-- **环回 / 云元数据地址硬禁**：仅拦截精确命中的 5 个字面量
-  （`localhost`、`127.0.0.1`、`0.0.0.0`、`::1`、`169.254.169.254`，见
-  go-scripts 库 `hostmodule` 包的 `CheckAllowedURL`，github.com/tx7do/go-scripts/hostmodule），且是 host 字符串比较而非 IP 段判断。
-  **已知边界**：私有网段不在拦截范围内——白名单里写入 `127.0.0.2`、`10.x.x.x`、`192.168.x.x`、
-  云厂商元数据备用地址（如阿里云 `100.100.100.200`）等仍会放行。因此白名单本身即安全边界，
-  配置时只填确实需要的外网域名，不要填内网 IP。
+- **内网 / 环回 / 云元数据地址硬禁**（hostmodule v0.0.2 起，三层防线）：
+  1. URL 层：IP 字面量 host（点分十进制与 IPv6 文本形态）经 ParseIP 归一化后过
+     **显式 CIDR 拦网表**——环回、RFC1918、CGNAT（`100.64.0.0/10`，Go 的
+     `IsPrivate` 漏掉的一段）、链路本地（含 `169.254.169.254` 云元数据端点与
+     阿里云 `100.100.100.200`）、组播与保留段 + IPv6 ULA/链路本地；白名单
+     显式放行也拒（`localhost` 字面量同样硬禁）。
+  2. 拨号层：每次连接前解析 hostname，**每一条** DNS 记录过同一张拦网表，
+     一条命中整名拒绝——白名单域名被解析指到内网的记录打不出去。
+  3. 直连检验过的 IP："校验的地址"与"连接的地址"是同一个，DNS 重绑定
+     （校验时公网、连接时内网）的 TOCTOU 窗口关闭。
+  实现在 go-scripts 库 `hostmodule` 包（github.com/tx7do/go-scripts/hostmodule
+  的 `CheckAllowedURL` / `IsBlockedIP` / `BuildHTTPClient`），Lua 与 JS 两侧共用。
+  测试逃生门：装配侧 `DenyLoopback=false` 时整条 IP 防线关闭、白名单照常生效
+  （仅供 httptest 类本地联调，生产不得关闭）。
+  白名单仍是第一道闸：只填确实需要的外网域名，不要填内网 IP。
 - 重定向逐跳复检白名单（≤3 跳）；单请求超时 ≤30s；请求 / 响应体 ≤1MB
 - 脚本不可覆盖 `Host` / `User-Agent` 头
 

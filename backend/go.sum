@@ -730,8 +730,8 @@ github.com/tx7do/go-crud/viewer v0.0.9 h1:0yNjgijY6cTumw5DrBhwroNrKLDeE/Bldl6OH/
 github.com/tx7do/go-crud/viewer v0.0.9/go.mod h1:t5MGistb4OfREu9aMj85eeYJqswnNpFRWgbL4nHTXiY=
 github.com/tx7do/go-scripts v0.2.0 h1:gScoh6/OewbFRCb0uDV7XQYQ93XIwugTEfrweYfwWDQ=
 github.com/tx7do/go-scripts v0.2.0/go.mod h1:OxJCiXouVGS36CZd29UvDClyEQfOCTxHPJ2jSlMf/GI=
-github.com/tx7do/go-scripts/hostmodule v0.0.1 h1:J9Q5kwlfSsKHuo4CXnNVFRk6beIXe82RVLrzeZaa23E=
-github.com/tx7do/go-scripts/hostmodule v0.0.1/go.mod h1:3vJVGrao7raQC/pIIRNIGrxwefUzu8Bjw1LAqKv3c5c=
+github.com/tx7do/go-scripts/hostmodule v0.0.2 h1:1ihAbopKhoVPisCOiAo/TpAflsMp1TQ9beId/QGQFZ8=
+github.com/tx7do/go-scripts/hostmodule v0.0.2/go.mod h1:3vJVGrao7raQC/pIIRNIGrxwefUzu8Bjw1LAqKv3c5c=
 github.com/tx7do/go-scripts/javascript v0.0.10 h1:90zplK+5ej/kteTy5gOsyybc92jeAC+W47WKSCRjzqc=
 github.com/tx7do/go-scripts/javascript v0.0.10/go.mod h1:2yIMSwuF+hksX62dYK0LNuSIovI0ilRkuo4qABt/MSw=
 github.com/tx7do/go-scripts/lua v0.0.12 h1:SDzvyigTIzXg5FAZQ/eZfrZTUhoFA2oy2XOt+5wid1o=

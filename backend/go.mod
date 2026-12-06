@@ -245,7 +245,7 @@ require (
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/tx7do/go-crud/audit v0.0.4 // indirect
 	github.com/tx7do/go-crud/cache v0.0.2 // indirect
-	github.com/tx7do/go-scripts/hostmodule v0.0.1
+	github.com/tx7do/go-scripts/hostmodule v0.0.2
 	github.com/tx7do/go-utils/auditutil v0.3.0
 	github.com/tx7do/go-utils/authorizer v0.1.0
 	github.com/tx7do/go-utils/converter v0.1.0
