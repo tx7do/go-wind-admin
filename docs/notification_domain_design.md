@@ -1372,6 +1372,21 @@ locale 渲染，订阅侧不再按人二次渲染）。
    订阅同域，黑名单移除两前缀，菜单双角色）；租户订阅引用的 WEBHOOK 渠道**严格 own**
    （平台/他租户的行统一 NotFound）。SSRF 底线不变：租户 URL 走同一个 GuardedClient
    硬禁内网。
+   **落地记录**：渠道服务 7 方法守卫 `requirePlatformAdmin` → `requireTenantOrPlatformAdmin`，
+   List 租户过滤 own（repo `List` 带 tenantID 参数）、Create/Update 强制归属 + 类型边界、
+   Get/Update/Delete/sendTest 归属校验（NotFound 不泄露存在性）；`ListChannelSchemas`
+   （静态注册表）同口径放开——EXT 动态表单的数据源。黑名单移除
+   `/admin/v1/notification-channels` 与 `notification-channel-schemas` 两前缀；模块映射
+   SYSTEM → INTERNAL_MESSAGE（渠道是订阅的弹药库，套餐联动与订阅同域）；菜单 id 68/74
+   双角色。**菜单可见性的实际生效机制是角色绑定 + 套餐白名单**（GetNavigation 按角色→
+   菜单绑定过滤，Meta.Authority 无强制消费方）——已部署实例靠「角色管理勾选菜单」开放，
+   「菜单同步」MERGE 会按前端路由 meta 整体覆写 Authority（ele/vben 带完整声明，
+   react 端路由 authority 是注释状态、同步会覆写为空，建议用 ele/vben 端同步）。
+   **迁移实证（2026-12-06，gwa 库）**：tenant_id 列 Default(0) 存量 4 行自动归平台 ✓；
+   新复合唯一索引由 atlas diff 建出 ✓；旧全局唯一索引 ent 迁移**只加不删**，由
+   `notification_channel_migrate.go` 的幂等摘除钩子（`DropLegacyNotificationChannelNameIndex`，
+   挂 ent_client.go 建库回调 Schema.Create 之后，三方言）清理 ✓——不摘则跨租户同名仍被
+   旧索引拒绝，复合唯一的放宽等于没生效。
 2. **`sys_notification_channels` 怎么容下非 SMTP 渠道**。今天除 `name`/`type` 外每一列都是 SMTP 形状，
    `WEBHOOK` 行没有地方存 URL 与密钥（且三端 UI 都把 type 列硬编码渲染成「邮件 (SMTP)」标签，
    API 建出的 WEBHOOK 行会显示成 EMAIL）。两个选项：
