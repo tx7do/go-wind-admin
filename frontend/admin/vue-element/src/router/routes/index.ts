@@ -2,7 +2,14 @@ import type { RouteRecordRaw } from "vue-router";
 
 import { traverseTreeValues } from "@/utils";
 
-import { coreRoutes, errorRoute, fallbackNotFoundRoute } from "./core.routes";
+import {
+  coreRoutes,
+  errorRoute,
+  fallbackComingSoonRoute,
+  fallbackNotFoundRoute,
+  fallbackServerErrorRoute,
+  fallbackUnauthorizedRoute,
+} from "./core.routes";
 import { mergeRouteModules } from "@go-wind/admin-element";
 
 const dynamicRouteFiles = import.meta.glob("./modules/**/*.ts", {
@@ -27,12 +34,18 @@ const externalRoutes: RouteRecordRaw[] = [];
 const routes: RouteRecordRaw[] = [
   ...coreRoutes,
   errorRoute,
+  fallbackUnauthorizedRoute,
+  fallbackServerErrorRoute,
+  fallbackComingSoonRoute,
   ...externalRoutes,
   fallbackNotFoundRoute,
 ];
 
 /** 基本路由列表，这些路由不需要进入权限拦截 */
-const coreRouteNames = traverseTreeValues([...coreRoutes, errorRoute], (route) => route.name);
+const coreRouteNames = traverseTreeValues(
+  [...coreRoutes, errorRoute, fallbackUnauthorizedRoute, fallbackServerErrorRoute, fallbackComingSoonRoute],
+  (route) => route.name
+);
 
 /** 有权限校验的路由列表，包含动态路由和静态路由 */
 const accessRoutes = [...dynamicRoutes, ...staticRoutes];
