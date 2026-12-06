@@ -44,5 +44,20 @@
   "defDraft": "草稿",
   "defEnabled": "已启用",
   "defDisabled": "已禁用",
-  "empty": "暂无数据"
+  "empty": "暂无数据",
+  "design": "设计",
+  "publish": "发布",
+  "disable": "禁用",
+  "newDefinition": "新建定义",
+  "remarkPlaceholder": "如：请假审批（直属领导）",
+  "designerTitle": "流程设计器",
+  "draftEditableHint": "草稿态可编辑；发布后定义不可变，改动须新建版本",
+  "save": "保存",
+  "saved": "已保存",
+  "saveFailed": "保存失败",
+  "created": "定义已创建（草稿）",
+  "publishFailed": "发布失败",
+  "published": "已发布（引擎校验通过）",
+  "disabled": "已禁用",
+  "platformScopeHint": "平台全域视图不属于任何租户，无法发起审批或新建定义——请先在头部切换到具体租户"
 }

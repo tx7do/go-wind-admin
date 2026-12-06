@@ -15,9 +15,13 @@
       </ElTabPane>
 
       <template #tab-bar-extra-content>
-        <ElButton type="primary" @click="openApply">
-          {{ $t("pages.workflow.submitApply") }}
-        </ElButton>
+        <ElTooltip :content="$t('pages.workflow.platformScopeHint')" :disabled="!platformScope">
+          <span>
+            <ElButton type="primary" :disabled="platformScope" @click="openApply">
+              {{ $t("pages.workflow.submitApply") }}
+            </ElButton>
+          </span>
+        </ElTooltip>
       </template>
     </ElTabs>
 
@@ -71,17 +75,20 @@
       </template>
     </ElDialog>
 
-    <!-- 任务详情抽屉：任务 + 审批历史 + 申请表单（GetTask） -->
+    <!-- 任务详情抽屉：待办行 taskId（任务本体）/其余行 instanceId（实例视图） -->
     <ElDrawer
       v-model="detailOpen"
-      :title="`${$t('pages.workflow.detailTitle')} #${detailInstanceId ?? ''}`"
+      :title="`${$t('pages.workflow.detailTitle')} #${detailTaskId ?? detailInstanceId ?? ''}`"
       size="520px"
     >
       <div v-if="detailFailed">{{ $t("pages.workflow.detailFailed") }}</div>
       <template v-else-if="detail">
-        <p style="margin-top: 0">
-          {{ $t("pages.workflow.colInstanceId") }}: #{{ detailInstanceId }} &nbsp;
-          {{ $t("pages.workflow.assignee") }}: #{{ detail.task?.assigneeUserId ?? "—" }}
+        <p v-if="detail.task" style="margin-top: 0">
+          {{ $t("pages.workflow.colTaskId") }}: #{{ detail.task.id }} &nbsp;
+          {{ $t("pages.workflow.assignee") }}: #{{ detail.task.assigneeUserId ?? "—" }}
+        </p>
+        <p v-else style="margin-top: 0">
+          {{ $t("pages.workflow.colInstanceId") }}: #{{ detailInstanceId }}
         </p>
         <h4>{{ $t("pages.workflow.detailForm") }}</h4>
         <pre class="detail-form">{{ detail.formData || "—" }}</pre>
@@ -120,16 +127,22 @@ import {
   ElTabs,
   ElTimeline,
   ElTimelineItem,
+  ElTooltip,
 } from "element-plus";
 import type { FormInstance } from "element-plus";
 import dayjs from "dayjs";
 import { apiClient } from "@/api/client";
 import { $t } from "@go-wind/admin-element";
+import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
 import TaskListPane from "./task-list-pane.vue";
 import DefinitionsPane from "./definitions-pane.vue";
 
 const formatWorkflowTime = (value?: string | null) =>
   value ? dayjs(value).format("YYYY-MM-DD HH:mm:ss") : "—";
+
+// 平台全域视图（未选生效租户）发起审批被后端 fail-closed 拒绝（tid=0 解析
+// 不到定义）——按钮前置禁用。切租户走整页重载，读一次即可。
+const platformScope = getImpersonatedTenant() === null;
 
 type AuditAction = "APPROVE" | "REJECT" | "FORWARD" | "ADD_APPROVER";
 
@@ -228,17 +241,25 @@ async function submitApply() {
 
 // ===================== 详情抽屉 =====================
 const detailOpen = ref(false);
+const detailTaskId = ref<number>();
 const detailInstanceId = ref<number>();
 const detail = ref<Awaited<ReturnType<typeof apiClient.workflowService.GetTask>> | undefined>(undefined);
 const detailFailed = ref(false);
 
-async function openDetail(instanceId: number) {
+/**
+ * 详情双视图（react 同构）：待办行带 taskId → 待办人视图（任务本体）；
+ * 已办/我的申请行只有 instanceId → 实例视图（发起人/参与者，task 为空）。
+ */
+async function openDetail(taskId: number | undefined, instanceId: number) {
+  detailTaskId.value = taskId;
   detailInstanceId.value = instanceId;
   detail.value = undefined;
   detailFailed.value = false;
   detailOpen.value = true;
   try {
-    detail.value = await apiClient.workflowService.GetTask({ id: String(instanceId) });
+    detail.value = taskId
+      ? await apiClient.workflowService.GetTask({ id: String(taskId) })
+      : await apiClient.workflowService.GetTask({ instance_id: String(instanceId) });
   } catch (err: any) {
     // 原始错误必须留在控制台：抽屉内只有归一化文案
     console.error("load workflow task detail failed", err);

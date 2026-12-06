@@ -44,5 +44,20 @@
   "defDraft": "Draft",
   "defEnabled": "Enabled",
   "defDisabled": "Disabled",
-  "empty": "No data"
+  "empty": "No data",
+  "design": "Design",
+  "publish": "Publish",
+  "disable": "Disable",
+  "newDefinition": "New Definition",
+  "remarkPlaceholder": "e.g. Leave approval (direct leader)",
+  "designerTitle": "Flow Designer",
+  "draftEditableHint": "Drafts are editable; published definitions are immutable — create a new version to change",
+  "save": "Save",
+  "saved": "Saved",
+  "saveFailed": "Save failed",
+  "created": "Definition created (draft)",
+  "publishFailed": "Publish failed",
+  "published": "Published (engine validation passed)",
+  "disabled": "Disabled",
+  "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first"
 }
