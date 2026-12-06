@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { App, Button, Form, Input, Modal, Space, Table, Tag } from 'antd';
+import { App, Button, Form, Input, Modal, Space, Table, Tag, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, EditOutlined, CheckCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useI18n } from '@go-wind/admin-react';
 import { apiClient } from '@/api/client';
+import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 
 // 页内日期文本（Timestamp 字符串 → 本地墙钟）；无值回退占位。
 // 注意：utils/datetime.ts 只有 toProtoTimestamp，没有现成的 formatDateTimeText——
@@ -38,6 +39,9 @@ interface WorkflowDefinitionRow {
 export const DefinitionsManager = () => {
   const { t } = useI18n('workflow');
   const { message } = App.useApp();
+  // 平台全域视图新建定义会落 tenant 0——而定义提交按租户隔离解析（tid>0），
+  // tenant 0 的定义永远无法被发起。与「提交申请」同口径前置禁用。
+  const platformScope = useTenantImpersonateStore((s) => !s.tenantId);
   const [rows, setRows] = useState<WorkflowDefinitionRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -159,9 +163,16 @@ export const DefinitionsManager = () => {
   return (
     <>
       <div style={{ marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-          {t('newDefinition')}
-        </Button>
+        <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            disabled={platformScope}
+            onClick={() => setCreateOpen(true)}
+          >
+            {t('newDefinition')}
+          </Button>
+        </Tooltip>
       </div>
       <Table
         rowKey="id"

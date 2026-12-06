@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable, useI18n } from '@go-wind/admin-react';
-import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline } from 'antd';
+import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline, Tooltip } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, SendOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
+import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { DefinitionsManager } from './definitions-manager';
 
@@ -79,40 +80,66 @@ const AuditForm: React.FC<{
   );
 };
 
-// 任务详情抽屉：任务本体 + 审批历史时间线 + 申请表单数据（GetTask，仅待办人可见）。
+// 任务详情抽屉：待办人视图（taskId：任务本体+历史+表单）/ 实例视图
+// （instanceId：历史+表单，已办/我的申请行没有 taskId）。
 const TaskDetailDrawer: React.FC<{
   taskId?: number;
+  instanceId?: number;
   onClose: () => void;
-}> = ({ taskId, onClose }) => {
+}> = ({ taskId, instanceId, onClose }) => {
   const { t } = useI18n('workflow');
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof apiClient.workflowService.GetTask>> | undefined>(undefined);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (taskId === undefined) {
+    if (taskId === undefined && instanceId === undefined) {
       setDetail(undefined);
       setFailed(false);
       return;
     }
+    const req = taskId !== undefined ? { id: String(taskId) } : { instance_id: String(instanceId) };
     apiClient.workflowService
-      .GetTask({ id: String(taskId) })
+      .GetTask(req)
       .then(setDetail)
       .catch((error: unknown) => {
         // 原始错误必须留在控制台：抽屉内只有归一化文案
         console.error('load workflow task detail failed', error);
         setFailed(true);
       });
-  }, [taskId]);
+  }, [taskId, instanceId]);
 
   const logs = detail?.logs ?? [];
 
   return (
-    <Drawer title={`${t('detailTitle')} #${taskId ?? ''}`} size={520} open={taskId !== undefined} onClose={onClose} destroyOnHidden>
+    <Drawer
+      title={`${t('detailTitle')} #${taskId ?? instanceId ?? ''}`}
+      size={520}
+      open={taskId !== undefined || instanceId !== undefined}
+      onClose={onClose}
+      destroyOnHidden
+    >
       {failed && <span>{t('detailFailed')}</span>}
       {!failed && detail?.task && (
         <>
           <p style={{ marginTop: 0 }}>
             {t('colTaskId')}: #{detail.task.id} &nbsp; {t('assignee')}: #{detail.task.assigneeUserId}
+          </p>
+          <h4>{t('detailForm')}</h4>
+          <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', background: 'var(--ant-color-fill-tertiary)', padding: 12, borderRadius: 8 }}>
+            {detail.formData || '—'}
+          </pre>
+          <h4>{t('detailLogs')}</h4>
+          <Timeline
+            items={logs.map((log) => ({
+              children: `#${log.id} ${log.logAction ?? ''} ${log.comment ?? ''} · ${formatDateTimeText(log.createdAt)}`,
+            }))}
+          />
+        </>
+      )}
+      {!failed && detail && !detail.task && (
+        <>
+          <p style={{ marginTop: 0 }}>
+            {t('colInstanceId')}: #{instanceId}
           </p>
           <h4>{t('detailForm')}</h4>
           <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', background: 'var(--ant-color-fill-tertiary)', padding: 12, borderRadius: 8 }}>
@@ -183,7 +210,7 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
   const { t } = useI18n('workflow');
   const actionRef = useRef<ActionType>(null);
   const [auditTaskId, setAuditTaskId] = useState<number | undefined>(undefined);
-  const [detailTaskId, setDetailTaskId] = useState<number | undefined>(undefined);
+  const [detailIds, setDetailIds] = useState<{ taskId?: number; instanceId?: number }>({});
 
   const isPending = listType === 'PENDING';
   const header = isPending
@@ -215,7 +242,21 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
           links.push(<a key="audit" onClick={() => setAuditTaskId(Number(row.taskId))}>{t('audit')}</a>);
         }
         if (row.instanceId) {
-          links.push(<a key="detail" onClick={() => setDetailTaskId(Number(row.instanceId))}>{t('detailTitle')}</a>);
+          // 有 taskId（待办行）走待办人视图；否则按实例查发起进展
+          links.push(
+            <a
+              key="detail"
+              onClick={() =>
+                setDetailIds(
+                  row.taskId
+                    ? { taskId: Number(row.taskId) }
+                    : { instanceId: Number(row.instanceId) },
+                )
+              }
+            >
+              {t('detailTitle')}
+            </a>,
+          );
         }
         return links;
       },
@@ -253,7 +294,11 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
           actionRef.current?.reload();
         }}
       />
-      <TaskDetailDrawer taskId={detailTaskId} onClose={() => setDetailTaskId(undefined)} />
+      <TaskDetailDrawer
+        taskId={detailIds.taskId}
+        instanceId={detailIds.instanceId}
+        onClose={() => setDetailIds({})}
+      />
     </div>
   );
 };
@@ -261,6 +306,9 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
 const ApprovalCenter = () => {
   const { t } = useI18n('workflow');
   const [applyOpen, setApplyOpen] = useState(false);
+  // 平台全域视图（未选生效租户）发起审批会被后端 fail-closed 拒绝：
+  // 定义按租户隔离，tid=0 解析不到任何定义。按钮前置禁用 + 指引文案。
+  const platformScope = useTenantImpersonateStore((s) => !s.tenantId);
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
@@ -277,9 +325,16 @@ const ApprovalCenter = () => {
             { key: 'definitions', label: t('tabDefinitions'), children: <DefinitionsManager /> },
           ]}
           tabBarExtraContent={
-            <Button type="primary" icon={<SendOutlined />} onClick={() => setApplyOpen(true)}>
-              {t('submitApply')}
-            </Button>
+            <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
+              <Button
+                type="primary"
+                icon={<SendOutlined />}
+                disabled={platformScope}
+                onClick={() => setApplyOpen(true)}
+              >
+                {t('submitApply')}
+              </Button>
+            </Tooltip>
           }
         />
       </div>

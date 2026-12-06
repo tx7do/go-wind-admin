@@ -26,8 +26,8 @@ importers:
         specifier: ^2.8.10
         version: 2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@go-wind/admin-react':
-        specifier: 0.3.1
-        version: 0.3.1(@ant-design/icons@5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@ant-design/pro-components@2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react-i18next@17.0.8(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@6.0.3))(react-router-dom@6.30.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(zustand@5.0.13(@types/react@19.2.15)(react@19.2.6)(use-sync-external-store@1.6.0(react@19.2.6)))
+        specifier: 0.3.2
+        version: 0.3.2(@ant-design/icons@5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@ant-design/pro-components@2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react-i18next@17.0.8(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@6.0.3))(react-router-dom@6.30.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(zustand@5.0.13(@types/react@19.2.15)(react@19.2.6)(use-sync-external-store@1.6.0(react@19.2.6)))
       '@go-wind/bi-core':
         specifier: 0.2.3
         version: 0.2.3
@@ -1176,8 +1176,8 @@ packages:
     resolution: {integrity: sha512-YTVITFGN0/24PxzXrwqCgnyd7njDuzp5ZvaCx5nq/jg55kUYd94Nj8UTchBdBofi/L0nwRfjGOg0E41d2u9T1w==}
     engines: {node: '>=6'}
 
-  '@go-wind/admin-react@0.3.1':
-    resolution: {integrity: sha512-p8nF0lpb3kb/H74A4uCLlqSlK49PBNE3G/ZJ+wLgIOgFMsqSvV8j3AvTp3FPnJeWy525+MDklNtAjYw4balL8Q==}
+  '@go-wind/admin-react@0.3.2':
+    resolution: {integrity: sha512-mSr1WPVQcHBBJd5ZpMCE+xExlbIFBgEsW4vEJgk1dXZUxFKpMN9t9JLGQc84qafHrVs2RIJeDmQhbL/IVEAXiA==}
     peerDependencies:
       '@ant-design/icons': '>=5.6.0'
       '@ant-design/pro-components': '>=2.8.0'
@@ -8087,7 +8087,7 @@ snapshots:
     dependencies:
       '@fortawesome/fontawesome-common-types': 7.2.0
 
-  '@go-wind/admin-react@0.3.1(@ant-design/icons@5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@ant-design/pro-components@2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react-i18next@17.0.8(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@6.0.3))(react-router-dom@6.30.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(zustand@5.0.13(@types/react@19.2.15)(react@19.2.6)(use-sync-external-store@1.6.0(react@19.2.6)))':
+  '@go-wind/admin-react@0.3.2(@ant-design/icons@5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@ant-design/pro-components@2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@tanstack/react-query@5.107.1(@types/react@19.2.15)(react@19.2.6))(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react-i18next@17.0.8(i18next@26.2.0(typescript@6.0.3))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(typescript@6.0.3))(react-router-dom@6.30.3(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(zustand@5.0.13(@types/react@19.2.15)(react@19.2.6)(use-sync-external-store@1.6.0(react@19.2.6)))':
     dependencies:
       '@ant-design/icons': 5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@ant-design/pro-components': 2.8.10(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(rc-field-form@2.7.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)

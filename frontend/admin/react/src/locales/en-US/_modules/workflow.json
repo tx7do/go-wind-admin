@@ -58,5 +58,6 @@
   "created": "Definition created (draft)",
   "published": "Published (engine validation passed)",
   "publishFailed": "Publish failed",
-  "disabled": "Disabled"
+  "disabled": "Disabled",
+  "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first"
 }

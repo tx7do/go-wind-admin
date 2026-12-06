@@ -58,5 +58,6 @@
   "created": "定义已创建（草稿）",
   "published": "已发布（引擎校验通过）",
   "publishFailed": "发布失败",
-  "disabled": "已禁用"
+  "disabled": "已禁用",
+  "platformScopeHint": "平台全域视图不属于任何租户，无法发起审批或新建定义——请先在右上角切换到具体租户"
 }
