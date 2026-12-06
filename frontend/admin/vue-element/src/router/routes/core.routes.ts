@@ -18,6 +18,48 @@ const errorRoute: RouteRecordRaw = {
   path: "/offline",
 };
 
+/** 全局 401 页（对齐 react 基准的错误页族：/401 /500 /coming-soon） */
+const fallbackUnauthorizedRoute: RouteRecordRaw = {
+  component: () => import("@/pages/core/error/401.vue"),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: "401",
+    ignoreAccess: true,
+  },
+  name: "FallbackUnauthorized",
+  path: "/401",
+};
+
+/** 全局 500 页 */
+const fallbackServerErrorRoute: RouteRecordRaw = {
+  component: () => import("@/pages/core/error/500.vue"),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: "500",
+    ignoreAccess: true,
+  },
+  name: "FallbackServerError",
+  path: "/500",
+};
+
+/** coming-soon 占位页 */
+const fallbackComingSoonRoute: RouteRecordRaw = {
+  component: () => import("@/pages/core/error/coming-soon.vue"),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: "coming-soon",
+    ignoreAccess: true,
+  },
+  name: "FallbackComingSoon",
+  path: "/coming-soon",
+};
+
 /** 全局404页面 */
 const fallbackNotFoundRoute: RouteRecordRaw = {
   component: () => import("@/pages/core/error/404.vue"),
@@ -86,6 +128,17 @@ const coreRoutes: RouteRecordRaw[] = [
           hideInTab: true,
         },
       },
+      {
+        name: "ForgotPassword",
+        path: "forgot-password",
+        component: () => import("@/pages/core/login/forgot-password.vue"),
+        meta: {
+          title: "pages.auth.forgotPassword",
+          hideInBreadcrumb: true,
+          hideInMenu: true,
+          hideInTab: true,
+        },
+      },
     ],
   },
   {
@@ -99,4 +152,11 @@ const coreRoutes: RouteRecordRaw[] = [
   },
 ];
 
-export { coreRoutes, errorRoute, fallbackNotFoundRoute };
+export {
+  coreRoutes,
+  errorRoute,
+  fallbackComingSoonRoute,
+  fallbackNotFoundRoute,
+  fallbackServerErrorRoute,
+  fallbackUnauthorizedRoute,
+};

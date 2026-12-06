@@ -101,6 +101,13 @@
         </el-button>
       </el-form-item>
 
+      <!-- 找回密码入口（对齐 react 登录页的 /auth/forgot-password 链接） -->
+      <div class="forgot-link-row">
+        <el-link type="primary" underline="never" @click="goForgotPassword">
+          {{ t("core.login.forgetPassword") }}
+        </el-link>
+      </div>
+
       <!-- SSO 登录（后端未配置时不渲染） -->
       <template v-if="ssoOn">
         <div class="sso-divider">
@@ -285,6 +292,11 @@ function checkCapsLock(event: KeyboardEvent) {
   if (event instanceof KeyboardEvent) {
     isCapsLock.value = event.getModifierState("CapsLock");
   }
+}
+
+// 跳转找回密码页（/auth/forgot-password，独立认证壳路由）
+async function goForgotPassword() {
+  await router.push({ name: "ForgotPassword" });
 }
 </script>
 

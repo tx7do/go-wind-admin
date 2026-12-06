@@ -60,6 +60,21 @@
     "mfaCancel": "Cancel",
     "mfaVerifyFailed": "MFA verification failed",
     "mfaNotRequired": "No MFA challenge in progress",
+    "forgotTitle": "Forgot Password",
+    "forgotDesc": "Enter your bound email or phone and we will send a verification code",
+    "forgotIdentifierPlaceholder": "Enter your bound email or phone",
+    "forgotIdentifierRequired": "Bound email or phone is required",
+    "forgotSendCode": "Send Code",
+    "forgotCodeSent": "Code sent, please check your inbox or SMS",
+    "forgotSendFailed": "Failed to send code",
+    "forgotCodePlaceholder": "Enter the verification code",
+    "forgotCodeRequired": "Verification code is required",
+    "forgotNewPasswordPlaceholder": "Enter new password",
+    "forgotNewPasswordRequired": "New password is required",
+    "forgotReset": "Reset Password",
+    "forgotResetSuccess": "Password reset, please sign in with the new password",
+    "forgotResetFailed": "Failed to reset password",
+    "forgotBackToLogin": "Back to Login",
     "message": {
       "username": {
         "required": "Please enter username"

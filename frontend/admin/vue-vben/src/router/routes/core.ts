@@ -19,6 +19,46 @@ const fallbackNotFoundRoute: RouteRecordRaw = {
   path: '/:path(.*)*',
 };
 
+/** 全局网络异常页 */
+const fallbackOfflineRoute: RouteRecordRaw = {
+  component: () => import('#/views/_core/fallback/offline.vue'),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: 'offline',
+  },
+  name: 'FallbackOffline',
+  path: '/offline',
+};
+
+/** 全局 500 页（对齐 react 基准的错误页族；401 不设专页——vben 的未授权
+    语义由 forbidden(403) 承担，包内 Fallback 亦无 401 形态，同上游惯例） */
+const fallbackServerErrorRoute: RouteRecordRaw = {
+  component: () => import('#/views/_core/fallback/server-error.vue'),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: '500',
+  },
+  name: 'FallbackServerError',
+  path: '/500',
+};
+
+/** coming-soon 占位页 */
+const fallbackComingSoonRoute: RouteRecordRaw = {
+  component: () => import('#/views/_core/fallback/coming-soon.vue'),
+  meta: {
+    hideInBreadcrumb: true,
+    hideInMenu: true,
+    hideInTab: true,
+    title: 'coming-soon',
+  },
+  name: 'FallbackComingSoon',
+  path: '/coming-soon',
+};
+
 /** 基本路由，这些路由是必须存在的 */
 const coreRoutes: RouteRecordRaw[] = [
   {
@@ -69,8 +109,22 @@ const coreRoutes: RouteRecordRaw[] = [
           hideInTab: true,
         },
       },
+      {
+        name: 'ForgetPassword',
+        path: 'forgot-password',
+        component: () =>
+          import('#/views/_core/authentication/forget-password.vue'),
+        meta: {
+          title: $t('page.auth.forgetPassword'),
+          hideInMenu: true,
+          hideInTab: true,
+        },
+      },
     ],
   },
+  fallbackOfflineRoute,
+  fallbackServerErrorRoute,
+  fallbackComingSoonRoute,
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };

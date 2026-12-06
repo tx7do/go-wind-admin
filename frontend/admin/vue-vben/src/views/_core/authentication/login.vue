@@ -248,10 +248,11 @@ async function handleSubmit(values: Record<string, any>) {
         :form-schema="formSchema"
         :loading="authStore.loginLoading"
         :show-code-login="false"
-        :show-forget-password="false"
+        :show-forget-password="true"
         :show-qrcode-login="false"
         :show-register="false"
         :show-third-party-login="false"
+        forget-password-path="/auth/forgot-password"
         @submit="handleSubmit"
       >
         <!-- 内置标题已移到卡片外，置空默认标题块 -->

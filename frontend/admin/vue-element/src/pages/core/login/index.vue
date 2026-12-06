@@ -26,8 +26,8 @@
       <!-- 右侧登录表单 -->
       <div class="login-form-wrapper">
         <div class="login-form-container">
-          <!-- MFA 模式的标题/说明由 MfaChallenge 面板自带，不再叠欢迎语 -->
-          <div v-if="mode !== 'mfa'" class="form-header">
+          <!-- MFA/找回密码模式的标题/说明由各自面板自带，不再叠欢迎语 -->
+          <div v-if="mode === 'login'" class="form-header">
             <template v-if="tenantBranding">
               <img
                 v-if="tenantBranding.logoUrl"
@@ -73,8 +73,9 @@ import SloganIcon from "./icons/slogan.vue";
 
 const { t } = useI18n();
 
-// mode：login = 账密登录；mfa = 二次验证（/auth/mfa-challenge 复用本壳，卡片内换面板）
-const props = defineProps<{ mode?: "login" | "mfa" }>();
+// mode：login = 账密登录；mfa = 二次验证（/auth/mfa-challenge 复用本壳，卡片内换面板）；
+// forgot = 找回密码（/auth/forgot-password 复用本壳，对齐 react 基准）
+const props = defineProps<{ mode?: "login" | "mfa" | "forgot" }>();
 const mode = computed(() => props.mode ?? "login");
 
 // 租户白标：由 Login 子组件在租户编号失焦时经 provide/inject 上报。
@@ -84,6 +85,7 @@ const tenantBranding = ref<{ found: boolean; name: string; logoUrl: string } | n
 const formComponents = {
   login: defineAsyncComponent(() => import("./components/Login.vue")),
   mfa: defineAsyncComponent(() => import("./components/MfaChallenge.vue")),
+  forgot: defineAsyncComponent(() => import("./components/ForgotPassword.vue")),
 };
 </script>
 

@@ -8,6 +8,7 @@ import type {
   authenticationservicev1_GenerateCaptchaResponse,
   authenticationservicev1_LoginRequest,
   authenticationservicev1_LoginResponse,
+  authenticationservicev1_ResetPasswordByCodeRequest,
 } from "@/api/generated/admin/service/v1";
 import { apiClient } from "@/api/client";
 import { queryClient } from "@/plugins/vue-query";
@@ -46,6 +47,20 @@ export async function refreshToken() {
   return apiClient.authenticationService.RefreshToken({
     grant_type: "refresh_token",
   });
+}
+
+// ------------------------------
+// 忘记密码（对齐 react 基准的两步流：发送验证码 → 验证码+新密码重置；
+// 邮箱走 SMTP，手机号走短信渠道）
+// ------------------------------
+export async function forgotPassword(identifier: string) {
+  return apiClient.authenticationService.ForgotPassword({ identifier });
+}
+
+export async function resetPasswordByCode(
+  params: authenticationservicev1_ResetPasswordByCodeRequest
+) {
+  return apiClient.authenticationService.ResetPasswordByCode(params);
 }
 
 // ------------------------------

@@ -60,6 +60,21 @@
     "mfaCancel": "取消",
     "mfaVerifyFailed": "MFA 验证失败",
     "mfaNotRequired": "当前无 MFA 验证进行中",
+    "forgotTitle": "找回密码",
+    "forgotDesc": "输入绑定的邮箱或手机号，我们将发送验证码",
+    "forgotIdentifierPlaceholder": "请输入绑定的邮箱或手机号",
+    "forgotIdentifierRequired": "请输入绑定的邮箱或手机号",
+    "forgotSendCode": "发送验证码",
+    "forgotCodeSent": "验证码已发送，请查收邮箱/短信",
+    "forgotSendFailed": "验证码发送失败",
+    "forgotCodePlaceholder": "请输入验证码",
+    "forgotCodeRequired": "请输入验证码",
+    "forgotNewPasswordPlaceholder": "请输入新密码",
+    "forgotNewPasswordRequired": "请输入新密码",
+    "forgotReset": "重置密码",
+    "forgotResetSuccess": "密码已重置，请使用新密码登录",
+    "forgotResetFailed": "密码重置失败",
+    "forgotBackToLogin": "返回登录",
     "message": {
       "username": {
         "required": "请输入用户名"
