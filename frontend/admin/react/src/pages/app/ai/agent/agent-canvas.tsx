@@ -18,10 +18,13 @@ import {
 } from '@xyflow/react';
 import { Drawer, Button, Space, Form, Input, InputNumber, Select, Switch, App, Tag, Timeline, Descriptions, Popconfirm, Typography, Spin } from 'antd';
 import { SaveOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
-type AiAgentApp = { id?: string; name?: string; graph?: string };
-import { usePreferencesStore } from '@go-wind/admin-react';
-
-import { apiClient } from '@/api/client';
+import { useTranslation } from 'react-i18next';
+import type { aiservicev1_AiAgentApp as AiAgentApp } from '@/api/generated/admin/service/v1';
+import { useListAiKnowledgeBases } from '@/api/hooks/ai-knowledge';
+import { useListAiProviders } from '@/api/hooks/ai-provider';
+import { fetchGetAiAgentApp, fetchListAiAgentApps, useRunAiAgentApp, useUpdateAiAgentApp } from '@/api/hooks/ai-agent';
+import { useAgentRunStream } from './agent-runs-drawer';
+import { PaginationQuery, usePreferencesStore } from '@go-wind/admin-react';
 
 /**
  * Agent 画布编辑器（M1）：
@@ -34,22 +37,20 @@ import { apiClient } from '@/api/client';
 
 type AgentNodeType = 'start' | 'knowledge' | 'llm' | 'http' | 'script' | 'parallel' | 'subflow' | 'condition' | 'end';
 
-const NODE_TYPE_LABEL: Record<string, string> = {"start": "开始", "knowledge": "知识检索", "llm": "LLM", "http": "HTTP 请求", "script": "脚本", "parallel": "并行分支", "subflow": "子图", "condition": "条件分支", "end": "结束"};
-
 const NODE_TYPE_ORDER: AgentNodeType[] = ['start', 'knowledge', 'llm', 'http', 'script', 'parallel', 'subflow', 'condition', 'end'];
 
 // 节点色走 styles/semantic-text.css 的主题档：原先写死的 #52c41a/#1677ff/#8c8c8c
 // 是"填充档"，当图标文字用在暗色节点底上只有 2~3:1，且 #1677ff 是已退役的旧主色。
 const NODE_META: Record<AgentNodeType, { color: string; icon: string }> = {
-  start: { color: '#52c41a', icon: '▶' },
-  knowledge: { color: '#13c2c2', icon: '📚' },
-  llm: { color: '#1677ff', icon: '✦' },
-  http: { color: '#4a8dff', icon: '⇋' },
-  script: { color: '#9254de', icon: '📜' },
-  parallel: { color: '#722ed1', icon: '⑂' },
-  subflow: { color: '#fa541c', icon: '⎇' },
-  condition: { color: '#fa8c16', icon: '⑃' },
-  end: { color: '#8c8c8c', icon: '■' },
+  start: { color: 'var(--gowind-node-start)', icon: '▶' },
+  knowledge: { color: 'var(--gowind-node-knowledge)', icon: '📚' },
+  llm: { color: 'var(--gowind-primary-text)', icon: '✦' },
+  http: { color: 'var(--gowind-node-http, #4a8dff)', icon: '⇋' },
+  script: { color: 'var(--gowind-node-script, #9254de)', icon: '📜' },
+  parallel: { color: 'var(--gowind-node-parallel, #13c2c2)', icon: '⑂' },
+  subflow: { color: 'var(--gowind-node-subflow, #fa541c)', icon: '⎇' },
+  condition: { color: 'var(--gowind-node-condition)', icon: '⑃' },
+  end: { color: 'var(--gowind-node-end)', icon: '■' },
 };
 
 /** 画布节点 data：nodeType + 图节点的 data 原文（配置抽屉直接编辑它）。 */
@@ -213,8 +214,8 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
     if (!open || !app?.id) return;
     let cancelled = false;
     setLoading(true);
-    apiClient.aiAgentService.Get({ id: app.id } as never)
-      .then((fresh: any) => {
+    fetchGetAiAgentApp(app.id)
+      .then((fresh) => {
         if (cancelled) return;
         const { nodes: n, edges: e } = graphToFlow(fresh.graph ?? '');
         setNodes(n);
@@ -227,7 +228,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
         const { nodes: n, edges: e } = graphToFlow(app.graph ?? '');
         setNodes(n);
         setEdges(e);
-        message.error(error?.message || '应用详情加载失败');
+        message.error(error?.message || t('canvas.loadFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -350,19 +351,22 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
     [selectedId, setNodes],
   );
 
+  const updateMutation = useUpdateAiAgentApp();
+  const runMutation = useRunAiAgentApp();
 
   const handleSave = async () => {
     if (!app?.id) return;
     setSaving(true);
     try {
-      await apiClient.aiAgentService.Update({
+      await updateMutation.mutateAsync({
         id: app.id,
         data: { id: app.id, graph: flowToGraph(nodes, edges) },
-      } as never);
-      message.success('画布已保存');
+        updateMask: 'graph',
+      });
+      message.success(t('canvas.saveSuccess'));
     } catch (error: any) {
       // 后端强校验的报错原文在这里最有用（唯一 start/可达性……），直接透出
-      message.error(error?.message || '画布保存失败');
+      message.error(error?.message || t('canvas.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -373,7 +377,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
 
   return (
     <Drawer
-      title={`${'画布编辑器'} · ${app?.name ?? ''}`}
+      title={`${t('canvas.title')} · ${app?.name ?? ''}`}
       open={open}
       onClose={onClose}
       size="100%"
@@ -386,14 +390,14 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
         <Space wrap>
           {NODE_TYPE_ORDER.map((nodeType) => (
             <Button key={nodeType} size="small" icon={<PlusOutlined />} disabled={loading} onClick={() => addNode(nodeType)}>
-              {NODE_TYPE_LABEL[nodeType] ?? nodeType}
+              {t(`canvas.nodeType.${nodeType}`)}
             </Button>
           ))}
           <Button type="primary" size="small" icon={<SaveOutlined />} loading={saving} disabled={loading} onClick={handleSave}>
-            {'保存画布'}
+            {t('canvas.save')}
           </Button>
           <Button size="small" icon={<PlayCircleOutlined />} disabled={loading} onClick={() => setTestOpen(true)}>
-            {'试运行'}
+            {t('canvas.testRun')}
           </Button>
         </Space>
       </div>
@@ -401,7 +405,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
       <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         {loading && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10 }}>
-            <Spin description={'正在加载应用详情…'} />
+            <Spin description={t('canvas.loading')} />
           </div>
         )}
         <ReactFlow
@@ -444,6 +448,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
         appId={app?.id}
         inputVars={inputVars}
         onClose={() => setTestOpen(false)}
+        runMutation={runMutation}
       />
     </Drawer>
   );
@@ -488,11 +493,11 @@ function HeadersList() {
               <Form.Item name={[field.name, 'value']} style={{ marginBottom: 0 }}>
                 <Input placeholder="application/json" style={{ width: 180 }} />
               </Form.Item>
-              <Button type="text" danger onClick={() => remove(field.name)}>{'删除'}</Button>
+              <Button type="text" danger onClick={() => remove(field.name)}>{t('canvas.remove')}</Button>
             </Space>
           ))}
           <Button type="dashed" size="small" icon={<PlusOutlined />} onClick={() => add({ key: '', value: '' })}>
-            {'加请求头'}
+            {t('canvas.httpAddHeader')}
           </Button>
         </>
       )}
@@ -519,25 +524,15 @@ function NodeConfigDrawer({
 }) {
   const { t } = useTranslation('ai-agent');
   const [form] = Form.useForm();
-  const [kbOptions, setKbOptions] = useState<Array<{ id: string; name: string }>>([]);
-  const [providerOptions, setProviderOptions] = useState<Array<{ id: string; name: string }>>([]);
-  useEffect(() => {
-    if (!open) return;
-    apiClient.aiKnowledgeService.ListKnowledgeBases({ page: 1, pageSize: 100, sorting: [] } as never)
-      .then((resp: any) => setKbOptions((resp.items ?? []).map((k: any) => ({ id: k.id, name: k.name }))))
-      .catch(() => setKbOptions([]));
-    apiClient.aiProviderService.ListAiProviders({ page: 1, pageSize: 100, sorting: [] } as never)
-      .then((resp: any) => setProviderOptions((resp.items ?? []).map((p: any) => ({ id: p.id, name: p.name }))))
-      .catch(() => setProviderOptions([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  const knowledgeQuery = useListAiKnowledgeBases(new PaginationQuery({ paging: { page: 1, pageSize: 100 } }));
+  const providerQuery = useListAiProviders(new PaginationQuery({ paging: { page: 1, pageSize: 100 } }));
   // 子图（subflow）目标应用下拉：排除当前应用自身（防自引用死循环）
   const [agentOptions, setAgentOptions] = useState<Array<{ id: string; name: string }>>([]);
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    apiClient.aiAgentService.List({ page: 1, pageSize: 100, sorting: [] } as never)
-      .then((resp: any) => {
+    fetchListAiAgentApps(new PaginationQuery({ paging: { page: 1, pageSize: 100 } }))
+      .then((resp) => {
         if (cancelled) return;
         setAgentOptions(
           (resp.items ?? [])
@@ -565,7 +560,7 @@ function NodeConfigDrawer({
 
   return (
     <Drawer
-      title={`${'节点配置'} · ${node?.id ?? ''}`}
+      title={`${t('canvas.config')} · ${node?.id ?? ''}`}
       open={open}
       onClose={onClose}
       size={420}
@@ -574,8 +569,8 @@ function NodeConfigDrawer({
       destroyOnHidden
       extra={
         nodeType !== 'start' ? (
-          <Popconfirm title={'删除该节点及其连线？'} onConfirm={onDelete}>
-            <Button danger size="small">{'删除节点'}</Button>
+          <Popconfirm title={t('canvas.deleteNodeConfirm')} onConfirm={onDelete}>
+            <Button danger size="small">{t('canvas.deleteNode')}</Button>
           </Popconfirm>
         ) : undefined
       }
@@ -594,21 +589,21 @@ function NodeConfigDrawer({
                   <Space key={field.key} align="baseline" style={{ display: 'flex' }}>
                     <Form.Item
                       name={[field.name, 'name']}
-                      rules={[{ required: true, message: '请输入变量名' }, { pattern: /^[a-zA-Z_][a-zA-Z0-9_]*$/, message: '变量名只能是字母/数字/下划线且不以数字开头' }]}
+                      rules={[{ required: true, message: t('canvas.requiredVarName') }, { pattern: /^[a-zA-Z_][a-zA-Z0-9_]*$/, message: t('canvas.invalidVarName') }]}
                     >
-                      <Input placeholder={'变量名'} style={{ width: 140 }} />
+                      <Input placeholder={t('canvas.varName')} style={{ width: 140 }} />
                     </Form.Item>
                     <Form.Item name={[field.name, 'label']}>
-                      <Input placeholder={'显示名'} style={{ width: 120 }} />
+                      <Input placeholder={t('canvas.varLabel')} style={{ width: 120 }} />
                     </Form.Item>
                     <Form.Item name={[field.name, 'required']} valuePropName="checked">
                       <Switch size="small" />
                     </Form.Item>
-                    <Button type="text" danger onClick={() => remove(field.name)}>{'删除'}</Button>
+                    <Button type="text" danger onClick={() => remove(field.name)}>{t('canvas.remove')}</Button>
                   </Space>
                 ))}
                 <Button type="dashed" block icon={<PlusOutlined />} onClick={() => add({ name: '', label: '', required: false })}>
-                  {'添加输入变量'}
+                  {t('canvas.addVar')}
                 </Button>
               </>
             )}
@@ -617,16 +612,16 @@ function NodeConfigDrawer({
 
         {nodeType === 'knowledge' && (
           <>
-            <Form.Item name="baseId" label={'知识库'} rules={[{ required: true, message: '请选择知识库' }]}>
+            <Form.Item name="baseId" label={t('canvas.knowledgeBase')} rules={[{ required: true, message: t('canvas.requiredKnowledgeBase') }]}>
               <Select
-                options={kbOptions.map((k) => ({ value: k.id, label: k.name }))}
+                options={(knowledgeQuery.data?.items ?? []).map((k: any) => ({ value: k.id, label: k.name }))}
                 allowClear
               />
             </Form.Item>
             <Form.Item name="topK" label="topK">
               <InputNumber min={1} max={20} precision={0} style={{ width: '100%' }} />
             </Form.Item>
-            <Form.Item name="query" label={'检索问句'} tooltip={'可用 {{节点id.变量}} 引用上游输出：knowledge→context/hits，llm→output，start→输入变量'}>
+            <Form.Item name="query" label={t('canvas.knowledgeQuery')} tooltip={t('canvas.templateHint')}>
               <Input.TextArea rows={2} placeholder="{{start_1.question}}" />
             </Form.Item>
           </>
@@ -634,19 +629,19 @@ function NodeConfigDrawer({
 
         {nodeType === 'llm' && (
           <>
-            <Form.Item name="providerId" label={'模型提供商'} tooltip={'留空取默认启用的提供商'}>
+            <Form.Item name="providerId" label={t('canvas.provider')} tooltip={t('canvas.providerHint')}>
               <Select
-                options={providerOptions.map((p) => ({ value: p.id, label: p.name }))}
+                options={(providerQuery.data?.items ?? []).map((p: any) => ({ value: p.id, label: p.name }))}
                 allowClear
               />
             </Form.Item>
-            <Form.Item name="model" label={'模型'} tooltip={'留空用提供商行的默认模型'}>
+            <Form.Item name="model" label={t('canvas.model')} tooltip={t('canvas.modelHint')}>
               <Input placeholder="deepseek-chat" />
             </Form.Item>
-            <Form.Item name="systemPrompt" label={'系统提示词'} tooltip={'可用 {{节点id.变量}} 引用上游输出：knowledge→context/hits，llm→output，start→输入变量'}>
+            <Form.Item name="systemPrompt" label={t('canvas.systemPrompt')} tooltip={t('canvas.templateHint')}>
               <Input.TextArea rows={3} />
             </Form.Item>
-            <Form.Item name="userPrompt" label={'用户提示词'} tooltip={'可用 {{节点id.变量}} 引用上游输出：knowledge→context/hits，llm→output，start→输入变量'} rules={[{ required: true, message: '请输入用户提示词' }]}>
+            <Form.Item name="userPrompt" label={t('canvas.userPrompt')} tooltip={t('canvas.templateHint')} rules={[{ required: true, message: t('canvas.requiredUserPrompt') }]}>
               <Input.TextArea rows={4} placeholder={'资料：{{kb_1.context}}\n问题：{{start_1.question}}'} />
             </Form.Item>
             <Form.Item name="temperature" label="temperature">
@@ -658,9 +653,9 @@ function NodeConfigDrawer({
         {nodeType === 'condition' && (
           <Form.Item
             name="expression"
-            label={'条件表达式'}
-            tooltip={'expr 语法，变量即节点 id（如 llm_1.output contains "退款"），必须产出布尔'}
-            rules={[{ required: true, message: '请输入条件表达式' }]}
+            label={t('canvas.expression')}
+            tooltip={t('canvas.expressionHint')}
+            rules={[{ required: true, message: t('canvas.requiredExpression') }]}
           >
             <Input.TextArea rows={3} placeholder={'llm_1.output contains "退款"'} style={{ fontFamily: 'monospace' }} />
           </Form.Item>
@@ -668,52 +663,52 @@ function NodeConfigDrawer({
 
                 {nodeType === 'http' && (
           <>
-            <Form.Item name="url" label={'请求 URL'} rules={[{ required: true, message: '请填写请求 URL' }]}>
+            <Form.Item name="url" label={t('canvas.httpUrl')} rules={[{ required: true, message: t('canvas.requiredHttpUrl') }]}>
               <Input.TextArea
                 rows={2}
                 placeholder="https://api.example.com/orders/{{start_1.orderId}}"
                 style={{ fontFamily: 'monospace' }}
               />
             </Form.Item>
-            <Form.Item name="method" label={'方法'} initialValue="GET">
+            <Form.Item name="method" label={t('canvas.httpMethod')} initialValue="GET">
               <Select
                 options={['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD'].map((m) => ({ value: m, label: m }))}
               />
             </Form.Item>
-            <Form.Item label={'请求头'} style={{ marginBottom: 4 }}>
+            <Form.Item label={t('canvas.httpHeaders')} style={{ marginBottom: 4 }}>
               <HeadersList />
             </Form.Item>
             <Form.Item shouldUpdate={(prev, cur) => prev.method !== cur.method} style={{ marginBottom: 0 }}>
               {({ getFieldValue }) => {
                 const method = getFieldValue('method');
                 return method !== 'GET' && method !== 'HEAD' ? (
-                  <Form.Item name="body" label={'请求体'} tooltip={'可用 {{节点id.变量}} 引用上游输出：knowledge→context/hits，llm→output，start→输入变量'}>
+                  <Form.Item name="body" label={t('canvas.httpBody')} tooltip={t('canvas.templateHint')}>
                     <Input.TextArea rows={4} placeholder='{"orderId": "{{start_1.orderId}}"}' style={{ fontFamily: 'monospace' }} />
                   </Form.Item>
                 ) : null;
               }}
             </Form.Item>
-            <Form.Item name="timeoutSeconds" label={'超时（秒，1-60）'}>
+            <Form.Item name="timeoutSeconds" label={t('canvas.httpTimeout')}>
               <InputNumber min={1} max={60} precision={0} style={{ width: '100%' }} />
             </Form.Item>
             <Typography.Paragraph type="warning" style={{ fontSize: 12, marginBottom: 0 }}>
-              {'仅允许 http/https 出站；私网/回环/云元数据地址会被服务端拒绝'}
+              {t('canvas.httpSsrHint')}
             </Typography.Paragraph>
           </>
         )}
 
         {nodeType === 'script' && (
           <>
-            <Form.Item name="language" label={'脚本语言'} initialValue="lua" rules={[{ required: true, message: '请选择脚本语言' }]}>
+            <Form.Item name="language" label={t('canvas.scriptLanguage')} initialValue="lua" rules={[{ required: true, message: t('canvas.requiredScriptLanguage') }]}>
               <Select
                 options={['lua', 'javascript'].map((l) => ({ value: l, label: l }))}
               />
             </Form.Item>
             <Form.Item
               name="source"
-              label={'脚本源码'}
-              tooltip={'必须定义 execute()；上下文经 __get_ctx() 取（各节点 id 为命名的表），产出用 __set_ctx(k, v) 写回本节点命名空间（{{节点id.字段}} 可引用）'}
-              rules={[{ required: true, message: '请填写脚本源码' }]}
+              label={t('canvas.scriptSource')}
+              tooltip={t('canvas.scriptHint')}
+              rules={[{ required: true, message: t('canvas.requiredScriptSource') }]}
             >
               <Input.TextArea
                 rows={10}
@@ -722,17 +717,17 @@ function NodeConfigDrawer({
               />
             </Form.Item>
             <Typography.Paragraph type="warning" style={{ fontSize: 12, marginBottom: 0 }}>
-              {'脚本在服务端沙箱内执行（超时 5 秒、受限模块）；源码不是模板，{{...}} 按脚本语法原样执行'}
+              {t('canvas.scriptSandboxHint')}
             </Typography.Paragraph>
           </>
         )}
 
         {nodeType === 'subflow' && (
           <>
-            <Form.Item name="appId" label={'目标应用'} rules={[{ required: true, message: '请选择目标应用' }]}>
+            <Form.Item name="appId" label={t('canvas.subflowApp')} rules={[{ required: true, message: t('canvas.requiredSubflowApp') }]}>
               <Select
                 options={agentOptions.map((a) => ({ value: a.id, label: a.name }))}
-                placeholder={'选择要嵌入执行的 Agent 应用'}
+                placeholder={t('canvas.subflowAppPlaceholder')}
                 allowClear
               />
             </Form.Item>
@@ -742,33 +737,33 @@ function NodeConfigDrawer({
                   {fields.map((field) => (
                     <Space key={field.key} align="baseline" style={{ display: 'flex' }}>
                       <Form.Item name={[field.name, 'name']} style={{ marginBottom: 0 }}>
-                        <Input placeholder={'子图入参'} style={{ width: 120 }} />
+                        <Input placeholder={t('canvas.subflowVarName')} style={{ width: 120 }} />
                       </Form.Item>
                       <Form.Item name={[field.name, 'value']} style={{ marginBottom: 0 }}>
                         <Input placeholder="{{start_1.question}}" style={{ width: 160 }} />
                       </Form.Item>
-                      <Button type="text" danger onClick={() => remove(field.name)}>{'删除'}</Button>
+                      <Button type="text" danger onClick={() => remove(field.name)}>{t('canvas.remove')}</Button>
                     </Space>
                   ))}
                   <Button type="dashed" block icon={<PlusOutlined />} onClick={() => add({ name: '', value: '' })}>
-                    {'添加输入映射'}
+                    {t('canvas.subflowAddMapping')}
                   </Button>
                 </>
               )}
             </Form.List>
             <Typography.Paragraph type="warning" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
-              {'子图以独立运行执行（深度上限 3 层防递归）；引用停用/跨租户应用会被服务端拒绝'}
+              {t('canvas.subflowDepthHint')}
             </Typography.Paragraph>
           </>
         )}
 
         {nodeType === 'end' && (
-          <Form.Item name="output" label={'产出模板'} tooltip={'可用 {{节点id.变量}} 引用上游输出：knowledge→context/hits，llm→output，start→输入变量'}>
+          <Form.Item name="output" label={t('canvas.endOutput')} tooltip={t('canvas.templateHint')}>
             <Input.TextArea rows={3} placeholder="{{llm_1.output}}" />
           </Form.Item>
         )}
       </Form>
-      <div style={{ color: 'var(--ant-color-text-tertiary, #aaa)', fontSize: 12 }}>{'配置修改即时写入画布，点「保存画布」才落库'}</div>
+      <div style={{ color: 'var(--ant-color-text-tertiary, #aaa)', fontSize: 12 }}>{t('canvas.configAutoSaved')}</div>
     </Drawer>
   );
 }
@@ -791,44 +786,71 @@ function TestRunDrawer({
   appId,
   inputVars,
   onClose,
+  runMutation,
 }: {
   open: boolean;
   appId: string | undefined;
   inputVars: any[];
   onClose: () => void;
+  runMutation: ReturnType<typeof useRunAiAgentApp>;
 }) {
+  const { t } = useTranslation('ai-agent');
   const [form] = Form.useForm();
   const [result, setResult] = useState<RunResult | undefined>();
-  const [running, setRunning] = useState(false);
+  // SSE 实时轨迹帧（ai_agent_run）：Run 同步响应到达前先逐节点呈现，
+  // 响应到达后以 result.trace 全量覆盖（尽力而为丢帧可容忍）
+  const [liveSteps, setLiveSteps] = useState<Array<Record<string, any>>>([]);
+
+  // useAgentRunStream 以 appId 过滤帧；仅抽屉打开时订阅
+  useEffect(() => {
+    if (!open || !appId) return;
+    return useAgentRunStream(appId, (frame) => {
+      if (frame.phase === 'node_end') {
+        setLiveSteps((prev) => [
+          ...prev,
+          { nodeId: frame.nodeId, type: '', status: frame.status ?? 'ok', ms: 0, summary: frame.summary },
+        ]);
+      } else if (frame.phase === 'error') {
+        setLiveSteps((prev) => [
+          ...prev,
+          { nodeId: '', type: '', status: 'error', ms: 0, error: frame.summary },
+        ]);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, appId]);
+
+  // 打开新一次试运行时清空上一次的实时帧
+  useEffect(() => {
+    if (open) setLiveSteps([]);
+  }, [open]);
 
   const handleRun = async () => {
     if (!appId) return;
     const values = await form.validateFields().catch(() => null);
     if (values === null) return;
-    setRunning(true);
     try {
-      const run: any = await apiClient.aiAgentService.Run({ id: appId, input: values } as never);
+      const run = await runMutation.mutateAsync({ id: appId, input: values });
       setResult(run as RunResult);
     } catch (error: any) {
       // 图校验/配额类错误原文直接给到面板
       setResult({ status: 'FAILED', error: error?.message || String(error) });
-    } finally {
-      setRunning(false);
     }
   };
 
-  let traceSteps: any[] = [];
+  // 响应未到达时先用 SSE 实时帧呈现；响应到达后以全量 trace 覆盖
+  let traceSteps: any[] = result?.trace ? [] : liveSteps;
   if (result?.trace) {
     try {
       traceSteps = JSON.parse(result.trace);
     } catch {
-      traceSteps = [];
+      traceSteps = liveSteps;
     }
   }
 
   return (
     <Drawer
-      title={'试运行'}
+      title={t('test.title')}
       open={open}
       onClose={() => {
         setResult(undefined);
@@ -844,18 +866,18 @@ function TestRunDrawer({
             key={`${v.name}_${i}`}
             name={v.name}
             label={v.label || v.name}
-            rules={v.required ? [{ required: true, message: '该项必填' }] : []}
+            rules={v.required ? [{ required: true, message: t('test.requiredInput') }] : []}
           >
             <Input.TextArea rows={2} autoSize />
           </Form.Item>
         ))}
         {inputVars.length === 0 && (
           <div style={{ color: 'var(--ant-color-text-tertiary, #aaa)', marginBottom: 12 }}>
-            {'开始节点未声明输入变量'}
+            {t('test.noInputs')}
           </div>
         )}
-        <Button type="primary" block loading={running} onClick={handleRun}>
-          {'运行'}
+        <Button type="primary" block loading={runMutation.isPending} onClick={handleRun}>
+          {t('test.run')}
         </Button>
       </Form>
 
@@ -863,11 +885,11 @@ function TestRunDrawer({
         <div style={{ marginTop: 16 }}>
           <Space style={{ marginBottom: 8 }}>
             {result.status === 'SUCCEEDED' ? (
-              <Tag color="success">{'成功'}</Tag>
+              <Tag color="success">{t('test.succeeded')}</Tag>
             ) : (
-              <Tag color="error">{'失败'}</Tag>
+              <Tag color="error">{t('test.failed')}</Tag>
             )}
-            {result.totalTokens != null && <Tag>{`tokens: ${result.totalTokens ?? 0}`}</Tag>}
+            {result.totalTokens != null && <Tag>{t('test.tokens', { total: result.totalTokens })}</Tag>}
             {result.durationMs != null && <Tag>{result.durationMs}ms</Tag>}
           </Space>
 
@@ -879,7 +901,7 @@ function TestRunDrawer({
 
           {result.output != null && (
             <Descriptions size="small" column={1} className="mb-3">
-              <Descriptions.Item label={'产出'}>
+              <Descriptions.Item label={t('test.output')}>
                 <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{result.output}</pre>
               </Descriptions.Item>
             </Descriptions>
@@ -887,7 +909,7 @@ function TestRunDrawer({
 
           {traceSteps.length > 0 && (
             <>
-              <div style={{ fontWeight: 600, margin: '8px 0' }}>{'执行轨迹'}</div>
+              <div style={{ fontWeight: 600, margin: '8px 0' }}>{t('test.trace')}</div>
               <Timeline
                 items={traceSteps.map((step: any) => ({
                   color: step.status === 'ok' ? 'green' : 'red',
