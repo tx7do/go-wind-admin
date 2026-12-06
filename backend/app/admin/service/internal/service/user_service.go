@@ -33,6 +33,10 @@ type UserService struct {
 
 	log *bLogger.Helper
 
+	// quotaNotifier 配额硬限被拒的即时通知缝（QUOTA_EXCEEDED 第二触发点）。
+	// Register 模式注入（构造参数会波及全部测试构造点）；nil = 静默跳过。
+	quotaNotifier QuotaRejectionNotifier
+
 	userRepo           data.UserRepo
 	userCredentialRepo *data.UserCredentialRepo
 
@@ -509,6 +513,11 @@ func (s *UserService) Create(ctx context.Context, req *identityV1.CreateUserRequ
 		if uerr == nil {
 			if limit, ok := quotaLimitFromUsages(usage.GetQuotas(), identityV1.PlanQuota_USER_LIMIT); ok {
 				if int64(usage.GetUserCount()) >= limit {
+					// 被拒即通知（实现方自带 24h 冷却 + 异步）：订阅了 QUOTA_EXCEEDED
+					// 的名单在"第一个用户建不进去"的当下就知道，不必等每日水位扫描。
+					if s.quotaNotifier != nil {
+						s.quotaNotifier.NotifyQuotaRejectedAsync(ctx, targetTenantID, "USER_LIMIT", limit, int64(usage.GetUserCount()))
+					}
 					return nil, quotaExceededError("USER_LIMIT", limit, usage.GetUserCount())
 				}
 			}
@@ -931,4 +940,10 @@ func uint64SliceToString(ids []int64) string {
 		parts = append(parts, strconv.FormatInt(id, 10))
 	}
 	return strings.Join(parts, ",")
+}
+
+// RegisterQuotaRejectionNotifier 装配期注入配额硬限拒绝的即时通知缝
+// （monitorAlertService.RegisterNotifier 同款模式：构造期 nil，装配期覆盖）。
+func (s *UserService) RegisterQuotaRejectionNotifier(n QuotaRejectionNotifier) {
+	s.quotaNotifier = n
 }

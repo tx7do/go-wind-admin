@@ -23,3 +23,11 @@ type Notifier interface {
 	// 能力替代调用方自己的投递。
 	DispatchToSubscribers(ctx context.Context, eventType notificationV1.EventType, title, content string, relatedId int64)
 }
+
+// QuotaRejectionNotifier 配额硬限被拒的即时通知缝（QUOTA_EXCEEDED 的第二触发点，
+// 与水位扫描的每日提前告警互补）。调用点在请求路径上（用户创建/文件上传被拒的
+// return 之前），实现方自己保证冷却与异步——调用方的一秒都不能等。
+// 由 NotificationService 实现（nil 时调用方静默跳过，拒绝响应不受影响）。
+type QuotaRejectionNotifier interface {
+	NotifyQuotaRejectedAsync(ctx context.Context, tenantID int64, quotaType string, limit, current int64)
+}

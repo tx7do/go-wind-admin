@@ -23,6 +23,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
 
 	"github.com/tx7do/go-utils/crypto"
@@ -41,6 +42,9 @@ type FileTransferService struct {
 	mc                *oss.MinIOClient
 	fileServiceClient *data.FileRepo
 	usageRepo         *data.TenantUsageRepo
+
+	// quotaNotifier 配额硬限被拒的即时通知缝；Register 模式注入，nil = 静默跳过。
+	quotaNotifier QuotaRejectionNotifier
 }
 
 func NewFileTransferService(
@@ -177,6 +181,13 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 			quotas, qErr := s.usageRepo.GetUsage(ctx, operator.GetTenantId())
 			if qErr == nil {
 				if qerr := checkStorageQuotaWith(quotas.GetQuotas(), used, int64(len(req.GetFile()))); qerr != nil {
+					// 被拒即通知（实现方自带 24h 冷却 + 异步）：上传立刻失败进订阅名单，
+					// 不必等每日水位扫描。
+					if s.quotaNotifier != nil {
+						if limit, lok := quotaLimitFromUsages(quotas.GetQuotas(), identityV1.PlanQuota_STORAGE); lok {
+							s.quotaNotifier.NotifyQuotaRejectedAsync(ctx, operator.GetTenantId(), "STORAGE", limit, used)
+						}
+					}
 					return nil, storageV1.ErrorFileTooLarge("plan storage quota: %v", qerr)
 				}
 			}
@@ -479,4 +490,9 @@ func (s *FileTransferService) DownloadFile(ctx context.Context, req *storageV1.D
 	default:
 		return nil, storageV1.ErrorDownloadFailed("unknown download selector")
 	}
+}
+
+// RegisterQuotaRejectionNotifier 装配期注入配额硬限拒绝的即时通知缝。
+func (s *FileTransferService) RegisterQuotaRejectionNotifier(n QuotaRejectionNotifier) {
+	s.quotaNotifier = n
 }

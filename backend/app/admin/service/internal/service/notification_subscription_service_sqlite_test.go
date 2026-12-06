@@ -14,9 +14,12 @@ package service
 import (
 	"context"
 	"testing"
+	"time"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
+	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -73,6 +76,11 @@ func newSubscriptionServiceForTest(t *testing.T) *subscriptionSvcEnv {
 	subscriptionRepo := data.NewNotificationSubscriptionRepoForTest(entClient)
 	channelRepo := data.NewNotificationChannelRepoForTest(entClient)
 
+	// 硬限拒绝通知的冷却锚：miniredis 直连（行为面与生产 Redis 同一客户端）。
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+
 	svc := &NotificationService{
 		log:              bLogger.NewHelper(bLogger.NopLogger()),
 		deliveryRepo:     data.NewNotificationDeliveryRepoForTest(entClient),
@@ -81,6 +89,8 @@ func newSubscriptionServiceForTest(t *testing.T) *subscriptionSvcEnv {
 		subscriptionRepo: subscriptionRepo,
 		channelRepo:      channelRepo,
 		channels:         registry,
+		entClient:        entClient,
+		quotaNotifyRdb:   rdb,
 	}
 
 	subSvc := &NotificationSubscriptionService{
@@ -426,4 +436,40 @@ func TestNotificationSubscriptionSqlite_TenantScopedEvents(t *testing.T) {
 	// 事件维度不匹配不扇出：ForTenant(5, QUOTA_EXCEEDED) 不命中租户 5 的 PLAN_EXPIRING 行。
 	e.svc.DispatchToSubscribersForTenant(e.sysCtx, 5, notificationV1.EventType_QUOTA_EXCEEDED, "t", "c", 7)
 	require.Empty(t, e.email.calls, "事件维度不匹配不得扇出")
+}
+
+// ---- 配额硬限被拒的即时通知：冷却 + 异步 ----
+
+func TestNotificationServiceSqlite_QuotaRejectedCooldown(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 租户 5 订阅 QUOTA_EXCEEDED → EMAIL。
+	_ = e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_QUOTA_EXCEEDED.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"quota@example.com"},
+		IsEnabled: trans.Ptr(true),
+	})
+
+	// 首次被拒：扇出在 goroutine 里跑，Eventually 等它落地。
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "USER_LIMIT", 10, 10)
+	require.Eventually(t, func() bool { return len(e.email.calls) == 1 }, 2*time.Second, 10*time.Millisecond,
+		"被拒即时通知应异步发出一封")
+	require.Equal(t, "quota@example.com", e.email.calls[0].Target)
+	require.Equal(t, notificationV1.EventType_QUOTA_EXCEEDED, e.email.calls[0].EventType)
+
+	// 冷却期内（SETNX 已占位）重试：不再发——持续超限期间每 24h 至多一条。
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "USER_LIMIT", 10, 10)
+	time.Sleep(150 * time.Millisecond)
+	require.Len(t, e.email.calls, 1, "冷却期内不得重发")
+
+	// 换配额类型是另一条冷却键：可发。
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "STORAGE", 100, 100)
+	require.Eventually(t, func() bool { return len(e.email.calls) == 2 }, 2*time.Second, 10*time.Millisecond,
+		"不同配额类型的冷却键独立")
+
+	// tenantID=0（平台自身）不发：租户级事件对平台不发生。
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 0, "USER_LIMIT", 10, 10)
+	time.Sleep(150 * time.Millisecond)
+	require.Len(t, e.email.calls, 2)
 }

@@ -1299,7 +1299,11 @@ EMAIL/WEBHOOK 订阅（`validateSubscription` 保存当场拒绝 INTERNAL——�
 （`plan_quota_watermark_scan`，每日 09:00，见 plan_billing.md §7.3），零新调度。与平台级
 事件的本质差别是**扇出方向**：租户 5 的套餐到期不该进租户 6 的钉钉群——
 `DispatchToSubscribersForTenant`（repo 显式带租户谓词，不依赖 viewer 注入）只发当事租户
-自己的名单；QUOTA_EXCEEDED 复用水位扫描已渲染的双语清单，PLAN_EXPIRING 按"已到期催办 /
+自己的名单；QUOTA_EXCEEDED 复用水位扫描已渲染的双语清单，**另有第二触发点**——配额硬限
+被拒的即时通知（`NotifyQuotaRejectedAsync`：USER_LIMIT 建用户 / STORAGE 上传被拒
+的 return 之前挂接，Redis SETNX 每"租户×配额类型"24h 冷却 + goroutine 异步扇出，
+请求路径上零等待；API_CALL 维度不做即时通知——闸门在 data 层会环，且逐请求拒绝
+的噪音本就该由每日水位一报兜住）；PLAN_EXPIRING 按"已到期催办 /
 剩余不足 7 天提醒"两段话术（同款双语表，未设管理员的租户按中文兜底——扇出不依赖管理员，
 只是借其偏好定语言）。平台自身（tenant 0，没有套餐与配额）建这两类事件的订阅在保存
 当场拒绝（`tenantScopedEventTypes`）。三渠道全开：这两个事件的站内信收件人是租户自己
@@ -1325,8 +1329,9 @@ ele（ProPage + ProModal 抽屉）/vben（vxe-grid + 内嵌抽屉）移植收官
 **明确不做（v2+，触发条件写在这里）**：钉钉/企微/飞书**员工级**精确投递（需租户通讯录同步域，
 外部触达走 WEBHOOK 渠道行=群机器人）；广播转发**按分类过滤**（订阅行要引用平台域分类，
 租户订阅者在自己的分类下拉里看不到它们——跨域引用问题，先不做，调停手段是停用/删行）；
-配额硬限**拒绝时刻**的即时通知（超限拒绝发生在请求路径上，逐次发会炸——
-需"状态沿+冷却"语义，与水位扫描的每日一报互补而非替代）；
+~~配额硬限**拒绝时刻**的即时通知~~（已落：`NotifyQuotaRejectedAsync` SETNX 24h
+冷却 + 异步扇出，挂 USER_LIMIT/STORAGE 两入口；API_CALL 维度刻意不做，见租户级
+事件段——闸门在 data 层会环 + 逐请求噪音）；
 按收件人个性化模板渲染（沿用生产方文案——告警文案已按规则 target 的
 locale 渲染，订阅侧不再按人二次渲染）。
 

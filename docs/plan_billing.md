@@ -222,7 +222,12 @@ handler 为 `TaskService.AsyncTenantExpiryScan`。它**不在** sys_tasks 表（
   同源同语义，含被闸门自身拒绝的请求（审计中间件在链最外层，403 同样落行），
   并随审计归档（`ArchiveExpired` 导出后删行）回落。无套餐配额条目 / 计量查询
   失败 fail-open 放行，与 USER_LIMIT / STORAGE 同一套语义。
-- 纯判定函数 `checkUserQuotaWith` / `checkStorageQuotaWith`（service 层
+- **被拒即时通知（2026-12-06 起）**：USER_LIMIT / STORAGE 两入口在拒绝 return
+  之前调 `NotifyQuotaRejectedAsync`（Redis SETNX 每"租户×配额类型"24h 冷却 +
+  goroutine 异步扇出，请求路径零等待），把 `QUOTA_EXCEEDED` 定向补投给该租户的
+  通知订阅名单——"第一个用户建不进去/上传被拒"的当下就知道，不必等下一轮水位
+  扫描。API_CALL 维度不做即时通知：闸门在 data 层（注入会环）且逐请求拒绝的
+  噪音由水位扫描每日一报兜住；
   quota_enforcer.go）、`checkApiCallQuota`（data 层 quota_gate.go——闸门实现
   所在包，接口形状与 service 层不同、语义同一套）可单测；service 层新增受控
   类型 = quotaLimitFromUsages 复用 + 入口接线。

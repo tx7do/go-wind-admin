@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/hibiken/asynq"
+	"github.com/redis/go-redis/v9"
+	entCrud "github.com/tx7do/go-crud/entgo"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/id"
 	"github.com/tx7do/go-utils/timeutil"
@@ -23,6 +25,10 @@ import (
 	"github.com/tx7do/go-crud/viewer"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/channel"
+	"go-wind-admin/app/admin/service/internal/data/ent"
+	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
+	"go-wind-admin/app/admin/service/internal/data/ent/user"
+	"go-wind-admin/pkg/mailtext"
 	"go-wind-admin/pkg/task"
 )
 
@@ -39,8 +45,14 @@ type NotificationService struct {
 	ruleRepo        *data.NotificationRuleRepo
 	templateRepo    *data.NotificationTemplateRepo
 	subscriptionRepo *data.NotificationSubscriptionRepo
-	channelRepo     *data.NotificationChannelRepo
-	channels        *channel.Registry
+	channelRepo      *data.NotificationChannelRepo
+	channels         *channel.Registry
+	entClient        *entCrud.EntClient[*ent.Client]
+
+	// quotaNotifyRdb 硬限拒绝通知的冷却锚（SETNX 24h）。nil = 未接线（测试环境/
+	// Redis 降级），拒绝通知整体跳过——冷却依赖 Redis，没有它就在请求路径上挂
+	// goroutine 等于拒绝风暴里再放一群投递 goroutine。
+	quotaNotifyRdb *redis.Client
 
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 asynq_server.go 的 RegisterTaskEnqueuer 注入。
@@ -63,6 +75,8 @@ func NewNotificationService(
 	subscriptionRepo *data.NotificationSubscriptionRepo,
 	channelRepo *data.NotificationChannelRepo,
 	channelRegistry *channel.Registry,
+	entClient *entCrud.EntClient[*ent.Client],
+	quotaNotifyRdb *redis.Client,
 ) *NotificationService {
 	var asynqUri, queue string
 	if cfg := ctx.GetConfig(); cfg != nil && cfg.GetServer() != nil && cfg.GetServer().GetAsynq() != nil {
@@ -78,6 +92,8 @@ func NewNotificationService(
 		subscriptionRepo: subscriptionRepo,
 		channelRepo:      channelRepo,
 		channels:         channelRegistry,
+		entClient:        entClient,
+		quotaNotifyRdb:   quotaNotifyRdb,
 		asynqUri:         asynqUri,
 		queue:            queue,
 	}
@@ -293,6 +309,98 @@ func (s *NotificationService) DispatchToSubscribersForTenant(ctx context.Context
 		s.log.Infof(ctx, "dispatch subscribers of event [%s] for tenant [%d] via subscription [%d]: [%d] deliveries",
 			eventType.String(), tenantID, sub.GetId(), len(deliveryIDs))
 	}
+}
+
+// ---- 配额硬限拒绝的即时通知（QUOTA_EXCEEDED 第二触发点）----
+//
+// 与水位扫描（每日提前告警）互补：这一条发生在"已经被拒绝"的当下。调用点在
+// 请求路径上，所以冷却、渲染、扇出全部不许等待——见 NotifyQuotaRejectedAsync。
+
+// quotaRejectedCooldownTTL 硬限拒绝通知的冷却窗：持续超限期间每个被拒请求都会
+// 进本入口，24h 一报与水位扫描的每日节奏对齐（两路通知最坏叠加成一天两封）。
+const quotaRejectedCooldownTTL = 24 * time.Hour
+
+// NotifyQuotaRejectedAsync 配额硬限被拒的即时通知。实现 QuotaRejectionNotifier。
+//
+// 三件事都不在调用路径上等待：
+//  1. 冷却 = Redis SETNX（每租户每配额类型 24h 一条），命中直接返回；
+//  2. 扇出在 goroutine 里跑，ctx 换 SystemContext（goroutine 不能持请求 ctx）；
+//  3. 文案按租户管理员偏好语言渲染（借偏好定语言，扇出不依赖管理员存在）。
+//
+// Redis 未接线（quotaNotifyRdb 为 nil）或 tenantID<=0 时整体跳过：前者是冷却
+// 依赖缺失——没有它在请求路径上挂 goroutine 等于拒绝风暴里再放一群投递
+// goroutine；后者是租户级事件对平台不发生（同 validateTenantScopedEvent 口径）。
+func (s *NotificationService) NotifyQuotaRejectedAsync(ctx context.Context, tenantID int64, quotaType string, limit, current int64) {
+	if s.quotaNotifyRdb == nil || s.subscriptionRepo == nil || tenantID <= 0 {
+		return
+	}
+	key := fmt.Sprintf("gowind:quota-notify:%d:%s", tenantID, quotaType)
+	acquired, err := s.quotaNotifyRdb.SetNX(ctx, key, 1, quotaRejectedCooldownTTL).Result()
+	if err != nil {
+		s.log.Errorf(ctx, "quota rejected notify: cooldown check failed (key=%s): %s", key, err.Error())
+		return
+	}
+	if !acquired {
+		return // 冷却期内：本租户本配额类型 24h 内已通知过
+	}
+
+	go func() {
+		bg := viewer.WithSystemContext(context.Background())
+
+		locale := mailtext.LocaleZhCN
+		tenantName := ""
+		if t, terr := s.entClient.Client().Tenant.Query().
+			Where(tenant.IDEQ(tenantID)).
+			Only(bg); terr == nil && t != nil {
+			if t.Name != nil {
+				tenantName = *t.Name
+			}
+			if t.AdminUserID != nil && *t.AdminUserID != 0 {
+				if admin, aerr := s.entClient.Client().User.Query().
+					Where(user.IDEQ(*t.AdminUserID), user.DeletedAtIsNil()).
+					Only(bg); aerr == nil && admin != nil && admin.Locale != nil {
+					if l, ok := mailtext.LocaleOfTag(*admin.Locale); ok {
+						locale = l
+					}
+				}
+			}
+		}
+
+		title, content := quotaRejectedText(locale, tenantName, quotaType, limit, current)
+		s.DispatchToSubscribersForTenant(bg, tenantID, notificationV1.EventType_QUOTA_EXCEEDED, title, content, tenantID)
+	}()
+}
+
+// ---- 配额超限即时通知文案（与水位/到期同款形态：表留本服务、未识别回落中文） ----
+type quotaRejectedCopy struct {
+	title string // %s=租户名
+	body  string // %s=租户名 %s=类型 %d=已用 %d=上限
+}
+
+var quotaRejectedTables = map[mailtext.Locale]quotaRejectedCopy{
+	mailtext.LocaleZhCN: {
+		title: "配额已超限（%s）",
+		body:  "租户：%s\n配额 %s 已达上限（已用 %d / 上限 %d），相关操作已被直接拒绝。\n本条是超限发生时的即时通知（每 24 小时最多一条）；每日水位提前告警另发，两者互为补充。\n",
+	},
+	mailtext.LocaleEnUS: {
+		title: "Quota Limit Reached (%s)",
+		body:  "Tenant: %s\nQuota %s has reached its limit (used %d / limit %d); related operations are being rejected.\nThis is an instant notice raised when a request gets rejected (at most one per 24 hours); the daily watermark alert complements it.\n",
+	},
+}
+
+func quotaRejectedCopyOf(locale mailtext.Locale) quotaRejectedCopy {
+	if cp, ok := quotaRejectedTables[locale]; ok {
+		return cp
+	}
+	return quotaRejectedTables[mailtext.LocaleZhCN]
+}
+
+// quotaRejectedText 渲染超限即时通知。
+func quotaRejectedText(locale mailtext.Locale, tenantName, quotaType string, limit, current int64) (string, string) {
+	cp := quotaRejectedCopyOf(locale)
+	title := fmt.Sprintf(cp.title, tenantName)
+	body := fmt.Sprintf(cp.body, tenantName, quotaType, current, limit)
+	return title, body
 }
 
 // DispatchSubscription 把一条订阅行扇出到它的全部受众（逐收件人一条 SendDirect、
