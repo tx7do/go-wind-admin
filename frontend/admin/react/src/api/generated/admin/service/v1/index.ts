@@ -6776,7 +6776,8 @@ export type identityservicev1_PlanQuota_QuotaType =
   | 'PLAN_QUOTA_TYPE_UNSPECIFIED'
   | 'STORAGE'
   | 'TEMPLATE_COUNT'
-  | 'USER_LIMIT';
+  | 'USER_LIMIT'
+  | 'WORKFLOW_INSTANCE';
 // 通知投递台账管理服务（平台级只读视图）。
 //
 // 本域不含"发一条通知"的通用 HTTP 路由：SendDirect 只由进程内的业务 service 经 Notifier 接口调用。
@@ -6915,6 +6916,12 @@ export type notificationservicev1_NotificationDelivery = {
 // 业务事件类型。路由（事件 → 渠道 / 是否异步）由 sys_notification_rules 表决定，
 // 表的初始四行由代码里那份同形常量播种（见 docs/notification_domain_design.md §3.5、§4 P2-C）。
 export type notificationservicev1_EventType =
+  // 审批单完结（租户级事件）：工作流实例到达终态（通过/驳回/撤回/终止）时
+  // 触发一次；定向扇出同 PLAN_EXPIRING，发给该租户自己的订阅名单（补充
+  // 收件人：如租户管理员要监控全部审批流转）。站内信给申请人与审批人的
+  // 直发不经本事件（那是流程参与者的确定性通知，不属于订阅补充语义）。
+  // related_id 指向 sys_workflow_instances.id。
+  | 'APPROVAL_FINISHED'
   | 'CHANNEL_TEST_EMAIL'
   // 渠道测试消息（扩展渠道 EXT_* 的"测试发送"）。
   | 'CHANNEL_TEST_EXT'
@@ -12828,6 +12835,556 @@ export type identityservicev1_EmailVerification = {
   email: string | undefined;
 };
 
+// 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
+// 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
+export interface WorkflowService {
+  CreateWorkflowDefinition(
+    request: workflowservicev1_CreateWorkflowDefinitionRequest,
+  ): Promise<workflowservicev1_WorkflowDefinition>;
+  ListWorkflowDefinition(
+    request: pagination_PagingRequest,
+  ): Promise<workflowservicev1_ListWorkflowDefinitionResponse>;
+  UpdateWorkflowDefinition(
+    request: workflowservicev1_UpdateWorkflowDefinitionRequest,
+  ): Promise<wellKnownEmpty>;
+  GetWorkflowDefinition(
+    request: workflowservicev1_GetWorkflowDefinitionRequest,
+  ): Promise<workflowservicev1_WorkflowDefinition>;
+  SubmitApply(
+    request: workflowservicev1_SubmitApplyRequest,
+  ): Promise<workflowservicev1_SubmitApplyResponse>;
+  AuditTask(
+    request: workflowservicev1_AuditTaskRequest,
+  ): Promise<wellKnownEmpty>;
+  WithdrawApply(
+    request: workflowservicev1_WithdrawApplyRequest,
+  ): Promise<wellKnownEmpty>;
+  GetApplyForm(
+    request: workflowservicev1_GetApplyFormRequest,
+  ): Promise<workflowservicev1_GetApplyFormResponse>;
+  GetMyTasks(
+    request: workflowservicev1_GetMyTasksRequest,
+  ): Promise<workflowservicev1_GetMyTasksResponse>;
+  GetTask(
+    request: workflowservicev1_GetTaskRequest,
+  ): Promise<workflowservicev1_GetTaskResponse>;
+  SetWorkflowDelegation(
+    request: workflowservicev1_SetWorkflowDelegationRequest,
+  ): Promise<workflowservicev1_WorkflowDelegation>;
+  ListWorkflowDelegation(
+    request: pagination_PagingRequest,
+  ): Promise<workflowservicev1_ListWorkflowDelegationResponse>;
+  DeleteWorkflowDelegation(
+    request: workflowservicev1_DeleteWorkflowDelegationRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createWorkflowServiceClient(
+  transport: ClientTransport,
+): WorkflowService {
+  return {
+    CreateWorkflowDefinition(request) {
+      const path = `/admin/v1/workflow/create-workflow-definition`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'CreateWorkflowDefinition',
+      }) as Promise<workflowservicev1_WorkflowDefinition>;
+    },
+    ListWorkflowDefinition(request) {
+      const path = `/admin/v1/workflow/list-workflow-definition`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'ListWorkflowDefinition',
+      }) as Promise<workflowservicev1_ListWorkflowDefinitionResponse>;
+    },
+    UpdateWorkflowDefinition(request) {
+      const path = `/admin/v1/workflow/update-workflow-definition`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'UpdateWorkflowDefinition',
+      }) as Promise<wellKnownEmpty>;
+    },
+    GetWorkflowDefinition(request) {
+      const path = `/admin/v1/workflow/get-workflow-definition`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.id) {
+        queryParams.push(
+          `id=${encodeURIComponent(request.id.toString())}`,
+        );
+      }
+      if (request.viewMask) {
+        queryParams.push(
+          `viewMask=${encodeURIComponent(request.viewMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'GetWorkflowDefinition',
+      }) as Promise<workflowservicev1_WorkflowDefinition>;
+    },
+    SubmitApply(request) {
+      const path = `/admin/v1/workflow/submit-apply`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'SubmitApply',
+      }) as Promise<workflowservicev1_SubmitApplyResponse>;
+    },
+    AuditTask(request) {
+      const path = `/admin/v1/workflow/audit-task`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'AuditTask',
+      }) as Promise<wellKnownEmpty>;
+    },
+    WithdrawApply(request) {
+      const path = `/admin/v1/workflow/withdraw-apply`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'WithdrawApply',
+      }) as Promise<wellKnownEmpty>;
+    },
+    GetApplyForm(request) {
+      const path = `/admin/v1/workflow/get-apply-form`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.code) {
+        queryParams.push(
+          `code=${encodeURIComponent(request.code.toString())}`,
+        );
+      }
+      if (request.version) {
+        queryParams.push(
+          `version=${encodeURIComponent(request.version.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'GetApplyForm',
+      }) as Promise<workflowservicev1_GetApplyFormResponse>;
+    },
+    GetMyTasks(request) {
+      const path = `/admin/v1/workflow/get-my-tasks`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.listType) {
+        queryParams.push(
+          `listType=${encodeURIComponent(request.listType.toString())}`,
+        );
+      }
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'GetMyTasks',
+      }) as Promise<workflowservicev1_GetMyTasksResponse>;
+    },
+    GetTask(request) {
+      const path = `/admin/v1/workflow/get-task`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.id) {
+        queryParams.push(
+          `id=${encodeURIComponent(request.id.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'GetTask',
+      }) as Promise<workflowservicev1_GetTaskResponse>;
+    },
+    SetWorkflowDelegation(request) {
+      const path = `/admin/v1/workflow/set-workflow-delegation`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'SetWorkflowDelegation',
+      }) as Promise<workflowservicev1_WorkflowDelegation>;
+    },
+    ListWorkflowDelegation(request) {
+      const path = `/admin/v1/workflow/list-workflow-delegation`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'WorkflowService',
+        method: 'ListWorkflowDelegation',
+      }) as Promise<workflowservicev1_ListWorkflowDelegationResponse>;
+    },
+    DeleteWorkflowDelegation(request) {
+      const path = `/admin/v1/workflow/delete-workflow-delegation`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'WorkflowService',
+        method: 'DeleteWorkflowDelegation',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// 创建流程定义 - 请求
+export type workflowservicev1_CreateWorkflowDefinitionRequest = {
+  data: undefined | workflowservicev1_WorkflowDefinition;
+};
+
+// 流程定义
+export type workflowservicev1_WorkflowDefinition = {
+  code?: string;
+  createdAt?: wellKnownTimestamp;
+  createdBy?: string;
+  definitionStatus?: workflowservicev1_WorkflowDefinition_DefinitionStatus;
+  deletedAt?: wellKnownTimestamp;
+  deletedBy?: string;
+  formSchema?: string;
+  //
+  // Behaviors: OPTIONAL
+  id?: string;
+  nodeConfig?: string;
+  remark?: string;
+  tenantId?: string;
+  updatedAt?: wellKnownTimestamp;
+  updatedBy?: string;
+  version?: number;
+};
+
+// 定义状态
+export type workflowservicev1_WorkflowDefinition_DefinitionStatus =
+  | 'DISABLED'
+  | 'DRAFT'
+  | 'ENABLED';
+// 查询流程定义列表 - 回应
+export type workflowservicev1_ListWorkflowDefinitionResponse = {
+  items: undefined | workflowservicev1_WorkflowDefinition[];
+  total: string | undefined;
+};
+
+// 更新流程定义 - 请求
+export type workflowservicev1_UpdateWorkflowDefinitionRequest = {
+  allowMissing?: boolean;
+  data: undefined | workflowservicev1_WorkflowDefinition;
+  id: string | undefined;
+  updateMask: undefined | wellKnownFieldMask;
+};
+
+// 查询流程定义详情 - 请求
+export type workflowservicev1_GetWorkflowDefinitionRequest = {
+  id?: string;
+  viewMask?: wellKnownFieldMask;
+};
+
+// 提交申请 - 请求
+export type workflowservicev1_SubmitApplyRequest = {
+  businessId?: string;
+  businessType?: string;
+  code: string | undefined;
+  formData: string | undefined;
+  version: number | undefined;
+};
+
+// 提交申请 - 回应
+export type workflowservicev1_SubmitApplyResponse = {
+  instanceId: string | undefined;
+};
+
+// 审批任务 - 请求
+export type workflowservicev1_AuditTaskRequest = {
+  action: undefined | workflowservicev1_AuditAction;
+  additionalApprover: number | undefined;
+  comment: string | undefined;
+  forwardTo: number | undefined;
+  taskId: string | undefined;
+};
+
+// 审批动作
+export type workflowservicev1_AuditAction =
+  | 'ADD_APPROVER'
+  | 'APPROVE'
+  | 'FORWARD'
+  | 'REJECT';
+// 撤回申请 - 请求
+export type workflowservicev1_WithdrawApplyRequest = {
+  instanceId: string | undefined;
+};
+
+// 获取申请表单定义 - 请求
+export type workflowservicev1_GetApplyFormRequest = {
+  code: string | undefined;
+  version: number | undefined;
+};
+
+// 获取申请表单定义 - 回应
+export type workflowservicev1_GetApplyFormResponse = {
+  formSchema: string | undefined;
+};
+
+// 查询我的任务 - 请求
+export type workflowservicev1_GetMyTasksRequest = {
+  listType: undefined | workflowservicev1_ListType;
+  page?: number;
+  pageSize?: number;
+};
+
+// 任务列表类型
+export type workflowservicev1_ListType =
+  | 'DONE'
+  | 'PENDING'
+  | 'SUBMITTED';
+// 查询我的任务 - 回应
+export type workflowservicev1_GetMyTasksResponse = {
+  items: undefined | workflowservicev1_MyTaskItem[];
+  total: string | undefined;
+};
+
+// 我的任务列表项
+export type workflowservicev1_MyTaskItem = {
+  auditAction?: workflowservicev1_WorkflowLog_LogAction;
+  createdAt?: wellKnownTimestamp;
+  instanceId?: string;
+  instanceStatus?: workflowservicev1_WorkflowInstance_InstanceStatus;
+  statusLabel?: string;
+  taskId?: string;
+};
+
+// 日志动作
+export type workflowservicev1_WorkflowLog_LogAction =
+  | 'APPROVE'
+  | 'FORWARD'
+  | 'REJECT'
+  | 'SUBMIT'
+  | 'WITHDRAW';
+// 实例状态
+export type workflowservicev1_WorkflowInstance_InstanceStatus =
+  | 'APPROVED'
+  | 'PENDING'
+  | 'REJECTED'
+  | 'SUSPENDED'
+  | 'WITHDRAWN';
+// 查询任务详情 - 请求
+export type workflowservicev1_GetTaskRequest = {
+  id?: string;
+};
+
+// 查询任务详情 - 回应
+export type workflowservicev1_GetTaskResponse = {
+  formData?: string;
+  logs: undefined | workflowservicev1_WorkflowLog[];
+  task?: workflowservicev1_WorkflowTask;
+};
+
+// 审批任务
+export type workflowservicev1_WorkflowTask = {
+  assigneeUserId?: string;
+  createdAt?: wellKnownTimestamp;
+  createdBy?: string;
+  deletedAt?: wellKnownTimestamp;
+  deletedBy?: string;
+  //
+  // Behaviors: OPTIONAL
+  id?: string;
+  nodeId?: string;
+  taskStatus?: workflowservicev1_WorkflowTask_TaskStatus;
+  tenantId?: string;
+  updatedAt?: wellKnownTimestamp;
+  updatedBy?: string;
+};
+
+// 任务状态
+export type workflowservicev1_WorkflowTask_TaskStatus =
+  | 'APPROVED'
+  | 'CANCELLED'
+  | 'PENDING'
+  | 'REJECTED';
+// 审批日志
+export type workflowservicev1_WorkflowLog = {
+  comment?: string;
+  createdAt?: wellKnownTimestamp;
+  createdBy?: string;
+  deletedAt?: wellKnownTimestamp;
+  deletedBy?: string;
+  //
+  // Behaviors: OPTIONAL
+  id?: string;
+  logAction?: workflowservicev1_WorkflowLog_LogAction;
+  nodeId?: string;
+  tenantId?: string;
+  updatedAt?: wellKnownTimestamp;
+  updatedBy?: string;
+};
+
+// 设置审批委托 - 请求
+export type workflowservicev1_SetWorkflowDelegationRequest = {
+  data: undefined | workflowservicev1_WorkflowDelegation;
+};
+
+// 审批委托
+export type workflowservicev1_WorkflowDelegation = {
+  createdAt?: wellKnownTimestamp;
+  delegateUserId?: string;
+  delegatorUserId?: string;
+  //
+  // Behaviors: OPTIONAL
+  id?: string;
+  tenantId?: string;
+};
+
+// 查询审批委托列表 - 回应
+export type workflowservicev1_ListWorkflowDelegationResponse = {
+  items: undefined | workflowservicev1_WorkflowDelegation[];
+  total: string | undefined;
+};
+
+// 删除审批委托 - 请求
+export type workflowservicev1_DeleteWorkflowDelegationRequest = {
+  id: string | undefined;
+};
+
 export class ApiClient {
   private _accessKeyService?: AccessKeyService;
   private _adminPortalService?: AdminPortalService;
@@ -12890,6 +13447,7 @@ export class ApiClient {
   private readonly _transport: ClientTransport;
   private _userProfileService?: UserProfileService;
   private _userService?: UserService;
+  private _workflowService?: WorkflowService;
 
   constructor(transport: ClientTransport) {
     this._transport = transport;
@@ -13133,6 +13691,10 @@ export class ApiClient {
 
   get userService(): UserService {
     return this._userService ??= createUserServiceClient(this._transport);
+  }
+
+  get workflowService(): WorkflowService {
+    return this._workflowService ??= createWorkflowServiceClient(this._transport);
   }
 }
 
