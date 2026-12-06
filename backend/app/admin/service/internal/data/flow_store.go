@@ -13,6 +13,7 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	"github.com/tx7do/go-wind-flow/flow"
+	"github.com/tx7do/go-wind-flow/format/designer"
 	"github.com/tx7do/go-wind-flow/format/windjson"
 
 	"go-wind-admin/app/admin/service/internal/data/ent"
@@ -196,16 +197,32 @@ type flowDefinitionStore struct{ s *FlowStore }
 
 func (s *FlowStore) Definitions() flow.DefinitionStore { return flowDefinitionStore{s} }
 
-// definitionToFlow 行 → flow.Definition。node_config 经 windjson 解析；
-// 并修正 POSITION 审批人的取值字段差异（见 patchPositionApproverValues）。
+// definitionToFlow 行 → flow.Definition。node_config 按格式嗅探解析：
+// designer-json-v1（version==1，设计器保存）经 format/designer 解析；
+// wind-json-v2 / oa 遗留线性数组经 windjson 解析（并修正 POSITION 审批人的
+// 取值字段差异，见 patchPositionApproverValues）。
 func (s *FlowStore) definitionToFlow(row *ent.WorkflowDefinition) (*flow.Definition, error) {
 	if row.NodeConfig == nil {
 		return nil, fmt.Errorf("%w: definition node_config missing", flow.ErrInvalidDefinition)
 	}
-	def, err := windjson.Parse([]byte(*row.NodeConfig))
+
+	// 格式嗅探：契约版本字段（designer-json-v1=1；wind-json-v2=2；遗留无 version）。
+	var probe struct {
+		Version int `json:"version"`
+	}
+	_ = json.Unmarshal([]byte(*row.NodeConfig), &probe)
+
+	var def *flow.Definition
+	var err error
+	if probe.Version == 1 {
+		def, err = designer.Parse([]byte(*row.NodeConfig))
+	} else {
+		def, err = windjson.Parse([]byte(*row.NodeConfig))
+	}
 	if err != nil {
 		return nil, err
 	}
+
 	def.Key = ""
 	if row.Code != nil {
 		def.Key = *row.Code
@@ -214,12 +231,18 @@ func (s *FlowStore) definitionToFlow(row *ent.WorkflowDefinition) (*flow.Definit
 		def.Version = *row.Version
 	}
 	def.TenantID = FlowIDPtrOf(row.TenantID)
-	def.Format = windjson.FormatName
+	if probe.Version == 1 {
+		def.Format = designer.FormatName
+	} else {
+		def.Format = windjson.FormatName
+	}
 	def.Source = []byte(*row.NodeConfig)
 	if row.CreatedAt != nil {
 		def.CreatedAt = *row.CreatedAt
 	}
-	patchPositionApproverValues(def, *row.NodeConfig)
+	if probe.Version != 1 {
+		patchPositionApproverValues(def, *row.NodeConfig)
+	}
 	return def, nil
 }
 
@@ -379,6 +402,40 @@ func (d flowDefinitionStore) List(ctx context.Context, tenantID, key string) ([]
 		out = append(out, def)
 	}
 	return out, nil
+}
+
+// ParseDefinitionRow 按 BFF 侧口径解析定义文本（格式嗅探：designer-json-v1 /
+// wind-json-v2 / 遗留线性数组），供服务层做发布前校验（flow.ValidateDefinition）
+// 等零副作用检查。与 FlowStore.definitionToFlow 同一嗅探规则——两边永远一致。
+func (s *FlowStore) ParseDefinitionRow(tenantID int64, code string, version int, nodeConfig string) (*flow.Definition, error) {
+	var probe struct {
+		Version int `json:"version"`
+	}
+	_ = json.Unmarshal([]byte(nodeConfig), &probe)
+
+	var def *flow.Definition
+	var err error
+	if probe.Version == 1 {
+		def, err = designer.Parse([]byte(nodeConfig))
+	} else {
+		def, err = windjson.Parse([]byte(nodeConfig))
+	}
+	if err != nil {
+		return nil, err
+	}
+	def.Key = code
+	def.Version = version
+	def.TenantID = FlowIDOf(tenantID)
+	if probe.Version == 1 {
+		def.Format = designer.FormatName
+	} else {
+		def.Format = windjson.FormatName
+	}
+	def.Source = []byte(nodeConfig)
+	if probe.Version != 1 {
+		patchPositionApproverValues(def, nodeConfig)
+	}
+	return def, nil
 }
 
 // ===================== InstanceStore =====================

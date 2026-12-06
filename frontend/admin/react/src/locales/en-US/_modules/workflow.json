@@ -44,5 +44,19 @@
   "listSubmittedHeader": "My Applications",
   "defDraft": "Draft",
   "defEnabled": "Enabled",
-  "defDisabled": "Disabled"
+  "defDisabled": "Disabled",
+  "design": "Design",
+  "publish": "Publish",
+  "disable": "Disable",
+  "newDefinition": "New Definition",
+  "remarkPlaceholder": "e.g. Leave approval (direct leader)",
+  "designerTitle": "Flow Designer",
+  "draftEditableHint": "Drafts are editable; published definitions are immutable — create a new version to change",
+  "save": "Save",
+  "saved": "Saved",
+  "saveFailed": "Save failed",
+  "created": "Definition created (draft)",
+  "published": "Published (engine validation passed)",
+  "publishFailed": "Publish failed",
+  "disabled": "Disabled"
 }

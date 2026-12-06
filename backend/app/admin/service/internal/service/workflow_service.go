@@ -139,18 +139,86 @@ func (s *WorkflowService) GetWorkflowDefinition(ctx context.Context, req *workfl
 	return s.definitionRepo.Get(ctx, req)
 }
 
-// UpdateWorkflowDefinition 仅允许切换 definition_status。校验 update_mask。
+// UpdateWorkflowDefinition 允许两类更新：
+//  1. definition_status 切换（任意态）：DRAFT→ENABLED 前经引擎校验
+//     （flow.ValidateDefinition 是发布唯一裁判，零副作用）；
+//  2. 草稿内容编辑（DRAFT 态独占）：node_config / form_schema / remark——
+//     设计器画布保存走此路径；ENABLED 定义不可变，改内容须新建版本。
 func (s *WorkflowService) UpdateWorkflowDefinition(ctx context.Context, req *workflowV1.UpdateWorkflowDefinitionRequest) (*emptypb.Empty, error) {
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
-	mask := req.GetUpdateMask()
-	paths := mask.GetPaths()
-	if len(paths) != 1 || paths[0] != "definition_status" {
-		return nil, adminV1.ErrorBadRequest("only definition_status can be updated")
+	tid, _, ok := callerFromContext(ctx)
+	if !ok {
+		return nil, adminV1.ErrorForbidden("missing viewer context")
 	}
 
-	if err := s.definitionRepo.UpdateStatus(ctx, req.GetId(), req.Data.DefinitionStatus); err != nil {
+	mask := req.GetUpdateMask()
+	paths := mask.GetPaths()
+	if len(paths) == 0 {
+		return nil, adminV1.ErrorBadRequest("update mask required")
+	}
+	for _, p := range paths {
+		switch p {
+		case "definition_status", "node_config", "form_schema", "remark":
+			// 合法路径，继续
+		default:
+			return nil, adminV1.ErrorBadRequest("field %q is not updatable", p)
+		}
+	}
+
+	contentEdit := false
+	for _, p := range paths {
+		if p == "node_config" || p == "form_schema" || p == "remark" {
+			contentEdit = true
+		}
+	}
+	if contentEdit {
+		// 内容编辑仅 DRAFT 态可用；同时混带状态切换的请求一并拒绝（分开两次调用）。
+		for _, p := range paths {
+			if p == "definition_status" {
+				return nil, adminV1.ErrorBadRequest("split status change and content edit into separate calls")
+			}
+		}
+		row, rowErr := s.definitionRepo.Get(ctx, &workflowV1.GetWorkflowDefinitionRequest{
+			QueryBy: &workflowV1.GetWorkflowDefinitionRequest_Id{Id: req.GetId()},
+		})
+		if rowErr != nil {
+			return nil, rowErr
+		}
+		if row.DefinitionStatus == nil || *row.DefinitionStatus != workflowV1.WorkflowDefinition_DRAFT {
+			return nil, adminV1.ErrorBadRequest("only DRAFT definitions can be edited; create a new version instead")
+		}
+	}
+
+	// DRAFT → ENABLED 发布门禁：引擎是唯一裁判。解析（按格式嗅探）+ 全量校验，
+	// 零副作用——失败原样透出（错误带节点 ID，设计器据此定位画布元素）。
+	statusChange := false
+	for _, p := range paths {
+		if p == "definition_status" {
+			statusChange = true
+		}
+	}
+	if statusChange && req.Data.GetDefinitionStatus() == workflowV1.WorkflowDefinition_ENABLED {
+		row, rowErr := s.definitionRepo.Get(ctx, &workflowV1.GetWorkflowDefinitionRequest{
+			QueryBy: &workflowV1.GetWorkflowDefinitionRequest_Id{Id: req.GetId()},
+		})
+		if rowErr != nil {
+			return nil, rowErr
+		}
+		if row.NodeConfig == nil || *row.NodeConfig == "" {
+			return nil, adminV1.ErrorBadRequest("definition has no content to publish")
+		}
+		def, parseErr := s.flowStore.ParseDefinitionRow(tid, row.GetCode(), int(row.GetVersion()), *row.NodeConfig)
+		if parseErr != nil {
+			return nil, adminV1.ErrorBadRequest("invalid definition: %s", parseErr.Error())
+		}
+		if verr := flow.ValidateDefinition(def); verr != nil {
+			return nil, adminV1.ErrorBadRequest("invalid definition: %s", verr.Error())
+		}
+	}
+
+	if err := s.definitionRepo.Update(ctx, req); err != nil {
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil

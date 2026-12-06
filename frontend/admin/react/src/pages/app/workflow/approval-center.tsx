@@ -6,6 +6,7 @@ import { CheckCircleOutlined, CloseCircleOutlined, SendOutlined } from '@ant-des
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import { DefinitionsManager } from './definitions-manager';
 
 // 页内日期文本（Timestamp 字符串 → 本地墙钟）；无值回退占位。
 const formatDateTimeText = (value: unknown) =>
@@ -257,52 +258,6 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
   );
 };
 
-const DefinitionsTab: React.FC = () => {
-  const { t } = useI18n('workflow');
-  const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
-
-  const columns: ProColumns[] = [
-    { title: t('colCode'), dataIndex: 'code', width: 170 },
-    { title: t('colVersion'), dataIndex: 'version', width: 90, render: (_: unknown, row: Record<string, unknown>) => String(row.version ?? '—') },
-    {
-      title: t('colStatusDef'),
-      dataIndex: 'definitionStatus',
-      width: 110,
-      render: (_: unknown, row: Record<string, unknown>) => {
-        const v = String(row.definitionStatus ?? '');
-        if (v === 'ENABLED') return <Tag color="green">{t('defEnabled')}</Tag>;
-        if (v === 'DISABLED') return <Tag color="red">{t('defDisabled')}</Tag>;
-        return <Tag>{t('defDraft')}</Tag>;
-      },
-    },
-    { title: t('colRemark'), dataIndex: 'remark', width: 260, render: (_: unknown, row: Record<string, unknown>) => String(row.remark ?? '—') },
-    { title: t('colCreatedAt'), dataIndex: 'createdAt', width: 170, render: (_: unknown, row: Record<string, unknown>) => formatDateTimeText(row.createdAt) },
-  ];
-
-  return (
-    <ListTable
-      headerTitle={t('tabDefinitions')}
-      actionRef={actionRef}
-      rowKey="id"
-      search={false}
-      options={{ reload: true, density: false, setting: false }}
-      scroll={{ y: tableScrollY }}
-      columns={columns}
-      request={async (params: { current?: number; pageSize?: number }) => {
-        const res = await apiClient.workflowService.ListWorkflowDefinition({
-          page: params.current ?? 1,
-          pageSize: params.pageSize ?? 20,
-          sorting: [],
-        });
-        return { data: (res?.items ?? []) as never, total: Number(res?.total ?? 0), success: true };
-      }}
-      pagination={{ defaultPageSize: 20 }}
-    />
-  );
-};
-
 const ApprovalCenter = () => {
   const { t } = useI18n('workflow');
   const [applyOpen, setApplyOpen] = useState(false);
@@ -316,7 +271,8 @@ const ApprovalCenter = () => {
             { key: 'pending', label: t('tabPending'), children: <TaskList listType="PENDING" /> },
             { key: 'done', label: t('tabDone'), children: <TaskList listType="DONE" /> },
             { key: 'submitted', label: t('tabSubmitted'), children: <TaskList listType="SUBMITTED" /> },
-            { key: 'definitions', label: t('tabDefinitions'), children: <DefinitionsTab /> },
+            // M3：定义管理含设计器抽屉（DefinitionsManager），替换只读列表
+            { key: 'definitions', label: t('tabDefinitions'), children: <DefinitionsManager /> },
           ]}
           tabBarExtraContent={
             <Button type="primary" icon={<SendOutlined />} onClick={() => setApplyOpen(true)}>

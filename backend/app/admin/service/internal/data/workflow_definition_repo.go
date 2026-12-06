@@ -201,6 +201,45 @@ func (r *WorkflowDefinitionRepo) UpdateStatus(ctx context.Context, id int64, new
 	return nil
 }
 
+// Update 按 update_mask 更新定义（BFF 已校验：内容字段仅 DRAFT 态；状态切换
+// 已过发布门禁）。supported：definition_status / node_config / form_schema / remark。
+func (r *WorkflowDefinitionRepo) Update(ctx context.Context, req *workflowV1.UpdateWorkflowDefinitionRequest) error {
+	if req == nil || req.Data == nil || req.GetId() == 0 {
+		return adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	tid, hasTenant := maybeTenantFromViewer(ctx)
+	callerUserID, hasUser := viewerUserIDFromContext(ctx)
+	builder := r.entClient.Client().WorkflowDefinition.Update()
+	builder.Where(workflowdefinition.IDEQ(req.GetId()))
+	if hasTenant {
+		builder.Where(workflowdefinition.TenantIDEQ(tid))
+	}
+
+	for _, p := range req.GetUpdateMask().GetPaths() {
+		switch p {
+		case "definition_status":
+			builder.SetNillableDefinitionStatus(r.definitionStatusConverter.ToEntity(req.Data.DefinitionStatus))
+		case "node_config":
+			builder.SetNillableNodeConfig(req.Data.NodeConfig)
+		case "form_schema":
+			builder.SetNillableFormSchema(req.Data.FormSchema)
+		case "remark":
+			builder.SetNillableRemark(req.Data.Remark)
+		}
+	}
+	builder.SetUpdatedAt(time.Now())
+	if hasUser {
+		builder.SetUpdatedBy(callerUserID)
+	}
+
+	if _, err := builder.Save(ctx); err != nil {
+		r.log.Errorf(ctx, "update workflow definition failed: %s", err.Error())
+		return adminV1.ErrorInternalServerError("update workflow definition failed")
+	}
+	return nil
+}
+
 // GetByCodeVersion 供 SubmitApply 按流程代碼+版本查詢定義。返回完整 DTO，服務層讀取
 // DefinitionStatus（經 toDTO 回填，可靠）與 NodeConfig（JSON 文本）。
 func (r *WorkflowDefinitionRepo) GetByCodeVersion(ctx context.Context, code string, version int32) (*workflowV1.WorkflowDefinition, error) {

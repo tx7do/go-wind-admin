@@ -2541,7 +2541,8 @@ export type identityservicev1_Module =
   | 'PRINT'
   | 'SYSTEM'
   | 'TASK'
-  | 'TENANT';
+  | 'TENANT'
+  | 'WORKFLOW';
 // API作用域
 export type permissionservicev1_Api_Scope =
   | 'ADMIN'
