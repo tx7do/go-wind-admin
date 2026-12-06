@@ -2,6 +2,7 @@ import { App, Button, Drawer, Space } from 'antd';
 import { useRef, useState } from 'react';
 import { FlowDesigner } from '@go-wind/flow-designer-react';
 import type { FlowDesignerRef } from '@go-wind/flow-designer-react';
+import { emptyTree, treeToDocument } from '@go-wind/flow-designer-core';
 import { useI18n } from '@go-wind/admin-react';
 import { apiClient } from '@/api/client';
 
@@ -53,12 +54,17 @@ export const DesignerDrawer = ({
   }
 
   const initialDoc = (() => {
-    if (!def?.nodeConfig) return undefined;
-    try {
-      return JSON.parse(def.nodeConfig);
-    } catch {
-      return undefined;
+    if (def?.nodeConfig) {
+      try {
+        return JSON.parse(def.nodeConfig);
+      } catch {
+        // 坏 JSON 落到空白树兜底（原始内容仍在服务端，保存覆盖前不会丢）
+      }
     }
+    // 空草稿（nodeConfig=''）给一棵初始审批树：设计器对 xml/document 双缺省
+    // 不建实例，getDocument 会报 "no definitions loaded"（走查实录）——
+    // 新建草稿的第一笔保存必须可用。
+    return treeToDocument(emptyTree(def?.code ?? 'draft', def?.code));
   })();
 
   return (
