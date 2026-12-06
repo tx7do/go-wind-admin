@@ -39,5 +39,7 @@ export function requestPath(
   method: 'GET' | 'POST',
   body?: Record<string, unknown>,
 ): Promise<unknown> {
-  return transport.unary(path, method, body ?? {}, undefined);
+  // 生成的 ClientTransport.unary 收 protojson 字符串体（与 apiClient 其余调用一致）；
+  // meta 仅用于遥测标签，resolver 出口无服务上下文，给 path/method 占位
+  return transport.unary(path, method, body ? JSON.stringify(body) : null, { method, service: path });
 }

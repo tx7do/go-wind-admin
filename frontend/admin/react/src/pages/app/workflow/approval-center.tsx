@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { ListTable, useI18n, useProTableScrollY } from '@go-wind/admin-react';
-import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Tag, Timeline } from 'antd';
+import { ListTable, useI18n } from '@go-wind/admin-react';
+import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, SendOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
@@ -107,7 +107,7 @@ const TaskDetailDrawer: React.FC<{
   const logs = detail?.logs ?? [];
 
   return (
-    <Drawer title={`${t('detailTitle')} #${taskId ?? ''}`} width={520} open={taskId !== undefined} onClose={onClose} destroyOnHidden>
+    <Drawer title={`${t('detailTitle')} #${taskId ?? ''}`} size={520} open={taskId !== undefined} onClose={onClose} destroyOnHidden>
       {failed && <span>{t('detailFailed')}</span>}
       {!failed && detail?.task && (
         <>
@@ -182,8 +182,6 @@ const SubmitApplyModal: React.FC<{
 const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
   const { t } = useI18n('workflow');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const [auditTaskId, setAuditTaskId] = useState<number | undefined>(undefined);
   const [detailTaskId, setDetailTaskId] = useState<number | undefined>(undefined);
 
@@ -225,14 +223,16 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
   ];
 
   return (
-    <>
+    // ListTable 内置撑满接管要求 .listtable-fill 的父级是 flex column
+    //（requireFlexParent）——缺 flex 会被判定为自然高度场景而放弃接管。
+    <div className="h-full flex flex-col">
+      {/* ListTable 内置撑满接管（不传 scroll.y），页内不再手写 useProTableScrollY 样板 */}
       <ListTable
         headerTitle={header}
         actionRef={actionRef}
         rowKey={(row: Record<string, unknown>) => `${row.taskId ?? 'i'}-${row.instanceId ?? 0}`}
         search={false}
         options={{ reload: true, density: false, setting: false }}
-        scroll={{ y: tableScrollY }}
         columns={columns}
         request={async (params: { current?: number; pageSize?: number }) => {
           const res = await apiClient.workflowService.GetMyTasks({
@@ -254,7 +254,7 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
         }}
       />
       <TaskDetailDrawer taskId={detailTaskId} onClose={() => setDetailTaskId(undefined)} />
-    </>
+    </div>
   );
 };
 
@@ -263,9 +263,11 @@ const ApprovalCenter = () => {
   const [applyOpen, setApplyOpen] = useState(false);
 
   return (
-    <ContentContainer>
-      <div>
+    <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
+      <div className="h-full flex flex-col">
         <Tabs
+          className="workflow-tabs"
+          style={{ flex: 1, minHeight: 0 }}
           defaultActiveKey="pending"
           items={[
             { key: 'pending', label: t('tabPending'), children: <TaskList listType="PENDING" /> },

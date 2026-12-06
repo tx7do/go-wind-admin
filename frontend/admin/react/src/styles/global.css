@@ -465,3 +465,16 @@ input:-webkit-autofill:active {
 .ant-splitter-bar .ant-splitter-bar-dragger-active::before {
     background: color-mix(in srgb, var(--app-color-primary, #006be6) 45%, transparent) !important;
 }
+
+/* 审批中心：tab 内容区撑满容器高度（ListTable scroll.y 依赖容器测量） */
+.workflow-tabs,
+.workflow-tabs .ant-tabs-body-holder,
+.workflow-tabs .ant-tabs-body-holder > div,
+.workflow-tabs .ant-tabs-content-holder,
+.workflow-tabs .ant-tabs-content,
+.workflow-tabs .ant-tabs-tabpane {
+  height: 100%;
+}
+.workflow-tabs .ant-tabs-body-holder > div {
+  overflow: auto;
+}

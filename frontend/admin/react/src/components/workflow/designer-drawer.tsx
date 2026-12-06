@@ -64,7 +64,7 @@ export const DesignerDrawer = ({
   return (
     <Drawer
       title={`${t('designerTitle')} · ${def?.code ?? ''} v${def?.version ?? '?'}`}
-      width="92%"
+      size="92%"
       open={def !== undefined}
       onClose={onClose}
       destroyOnHidden
