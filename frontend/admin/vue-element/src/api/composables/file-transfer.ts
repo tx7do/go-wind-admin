@@ -95,6 +95,10 @@ export async function uploadFile(
   // 才是生成客户端定义的活路；手工组 protojson 同形请求体以保留
   // axios 的 onUploadProgress（生成客户端的 transport.unary 不支持上传进度）。
   // 响应经 ResponseData 拦截器解包，直接是 UploadFileResponse（含 publicUrl）。
+  // 路径必须以斜杠开头：本端 RequestClient.init 的 baseURL 是空串
+  // （VITE_APP_API_URL 留空走同源 vite 代理），裸相对路径会被 axios 解析成
+  // 相对当前页面路径（/bi/admin/v1/... → 404）。直连部署（baseURL 配了
+  // http(s) 地址）时斜杠开头同样正确。
   const file = await fileToBase64(fileData);
   const body = {
     file,
@@ -103,7 +107,7 @@ export async function uploadFile(
     sourceFileName: fileData.name,
     storageObject: { bucketName, fileDirectory },
   };
-  return await RequestClient.getInstance().request("admin/v1/file/upload", {
+  return await RequestClient.getInstance().request("/admin/v1/file/upload", {
     method: method === "put" ? "PUT" : "POST",
     data: body,
     onUploadProgress,
