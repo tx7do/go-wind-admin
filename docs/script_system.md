@@ -104,6 +104,10 @@ Resync 时按代际自动清理。
   的 `CheckAllowedURL` / `IsBlockedIP` / `BuildHTTPClient`），Lua 与 JS 两侧共用。
   测试逃生门：装配侧 `DenyLoopback=false` 时整条 IP 防线关闭、白名单照常生效
   （仅供 httptest 类本地联调，生产不得关闭）。
+  **代理语义**：护栏开启时出站不接 `HTTP_PROXY` 等代理环境变量——走代理时拨号
+  层拿到的是代理地址，拦网会把内网代理误拒、也审查不到代理之后的真实目标
+  （同 go-utils/notify 的 guarded client 先例）；需要经代理出站的部署在网络层
+  做路由，不要给脚本沙箱挂代理。
   白名单仍是第一道闸：只填确实需要的外网域名，不要填内网 IP。
 - 重定向逐跳复检白名单（≤3 跳）；单请求超时 ≤30s；请求 / 响应体 ≤1MB
 - 脚本不可覆盖 `Host` / `User-Agent` 头

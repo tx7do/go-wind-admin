@@ -31,7 +31,7 @@ require (
 	github.com/tx7do/go-crud/viewer v0.0.9
 	github.com/tx7do/go-scripts v0.2.0
 	github.com/tx7do/go-scripts/javascript v0.0.10
-	github.com/tx7do/go-scripts/lua v0.0.12
+	github.com/tx7do/go-scripts/lua v0.0.13
 	github.com/tx7do/go-utils v1.1.42
 	github.com/tx7do/go-utils/aggregator v0.0.5
 	github.com/tx7do/go-utils/captcha v0.0.4
@@ -245,7 +245,7 @@ require (
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/tx7do/go-crud/audit v0.0.4 // indirect
 	github.com/tx7do/go-crud/cache v0.0.2 // indirect
-	github.com/tx7do/go-scripts/hostmodule v0.0.2
+	github.com/tx7do/go-scripts/hostmodule v0.0.3
 	github.com/tx7do/go-utils/auditutil v0.3.0
 	github.com/tx7do/go-utils/authorizer v0.1.0
 	github.com/tx7do/go-utils/converter v0.1.0

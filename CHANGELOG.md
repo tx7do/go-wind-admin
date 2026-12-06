@@ -10,12 +10,14 @@
 
 ### 安全
 
-- **脚本 HTTP 出站 SSRF 防线升级**（go-scripts `hostmodule` v0.0.2）：此前
+- **脚本 HTTP 出站 SSRF 防线升级**（go-scripts `hostmodule` v0.0.3）：此前
   `DenyLoopback` 仅比对 5 个字符串字面量——白名单域名解析到私网/云元数据 IP
   照样放行，且 URL 校验与实际拨号各解析一次（DNS 重绑定 TOCTOU）。现三层设防：
   URL 层 IP 字面量过显式 CIDR 拦网表（环回/RFC1918/CGNAT/链路本地含云元数据
   端点/组播保留段 + IPv6 ULA，白名单放行也拒）；拨号前逐条 DNS 记录过同一张表，
   一条命中整名拒绝；直连检验过的 IP（校验与连接同一地址，重绑定窗口关闭）。
+  **护栏开启时出站不接代理环境变量**（走代理时拨号拦网会把内网代理误拒、
+  也审查不到代理后的目标，同 go-utils/notify guarded client 先例）。
   Lua/JS 两侧共用。测试逃生门 `DenyLoopback=false` 语义不变。详见
   [docs/script_system.md](./docs/script_system.md) 安全护栏一节。
 
