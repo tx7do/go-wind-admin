@@ -45,6 +45,10 @@ func (f *fakeNotifier) SendDirect(_ context.Context, req *notificationV1.SendDir
 	return f.resp, f.err
 }
 
+func (f *fakeNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
+	// 测试桩无订阅仓库可查，扇出按 no-op 处理（无订阅行时的真实行为也是 no-op）。
+}
+
 // wireVCodeAndNotifier 给 authSvcEnv 补上 vcodeCache 与 notifier（默认 env 留 nil）。
 func wireVCodeAndNotifier(t *testing.T, e *authSvcEnv, n Notifier) {
 	t.Helper()

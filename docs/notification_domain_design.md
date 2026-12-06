@@ -1248,6 +1248,65 @@ react 先行页面已落（/notification/templates，预览弹窗结果就地展
 三端 typecheck 退出码均 0。真实厂商出站需部署侧配好 AccessKey 后在渠道页"测试发送"验收
 （本地无厂商凭据，签名正确性由钉值单测锁定）。
 
+### 订阅（租户级事件收件人补充名单，已完成 2026-12-06）
+
+通知域的第四块拼图。渠道/规则/模板/偏好分别答了"走哪个渠道/内容长什么样/我不想收什么"，
+唯独"**每个事件通知谁**"一直由调用方写死（`SendDirect` 的 target 由各调用点自己解析）。
+订阅把它做成租户可配的实体：`notification_subscriptions`（**租户级**，TenantID mixin +
+TenantMutationGuardPolicy，与渠道/规则/模板的平台级三表不同域）。
+
+**语义 = 补充投递名单，不是默认投递的替代**。事件生产方先走自己的默认投递（告警规则的
+Channel+Target、广播的全员、事务性事件的当事人），再调扇出缝按订阅名单补投；无订阅行 =
+行为与没有本功能时完全一致（fail-open，与偏好层同一哲学）。一条订阅 = （租户, 事件, 渠道）→ 受众，
+**不设 DB 唯一约束**：同事件多行（站内信+钉钉群并存是常态），重复行=重复通知、页面可见即可
+——Postgres 的 NULL 不参与唯一比较，复合唯一护不住 channel_id 空的行，干脆不设。
+
+**数据形状**：受众三档按渠道各占一列，同一行只允许一种真相源（渠道表的按渠道加列决策第三次应用）——
+`INTERNAL`→`user_ids`（JSON []int64）、`EMAIL`→`emails`（JSON []string）、`WEBHOOK`→`channel_id`
+（引用平台渠道行；**投递地址派发时从渠道行现读 webhook_url，不存快照**，同规则页测试投递的兜底口径）。
+`event_type` 枚举列预置全量值，**事件白名单 v1 仅 MONITOR_ALERT**（服务层 `subscribableEventTypes`
+校验；PASSWORD_RESET_CODE 等事务性事件的受众由定义固定=当事人，永远不进白名单）。
+白名单是产品决定不是技术限制：接一个新事件 = 生产方调一次扇出 + 白名单加一行 + 三端翻译各加一个 key，
+本表零迁移。菜单种子 id 104（/notification/subscriptions，Authority 双角色含 sys:tenant_manager，
+通知域第一个租户可见页）；接口模块映射 `NotificationSubscriptionService→Module_INTERNAL_MESSAGE`
+（偏好服务同款——订阅跟着站内信走套餐白名单）。
+
+**扇出缝**（`NotificationService.DispatchToSubscribers`，进 `Notifier` 接口；unwired 占位实现静默
+no-op——扇出是增量，装配缺失不能拦生产方的主投递）：SystemContext 下 `ListEnabledByEventType`
+取全租户启用行（TenantPrivacy 对系统上下文放行），每行 `DispatchSubscription` 逐收件人组一次
+`SendDirect`（显式带订阅行渠道 = 完整决定，不经路由表，同 resolveRoute 对"请求点名渠道"的放行语义）。
+INTERNAL 逐用户一条（Target=十进制用户 ID、RecipientUserId 落台账，静音时段经定向路径自动生效），
+EMAIL 逐地址一条（台账按人留状态，maskTarget 的脱敏口径也是按单地址设计的），WEBHOOK 一条
+（`GetDecryptedWebhookAccount` 现读渠道行，类型不符/被删当场报错）。**遇错即停、逐行独立**：
+一行内收件人失败通常是共享原因（SMTP 配置错），撞一遍只是复制错误 N 份；行与行之间互不影响，
+A 租户的 SMTP 坏了不拦 B 租户的钉钉群。同步派发——生产方都在后台 cron 里，没有请求延迟要省，
+异步回放那套幂等 machinery 对逐人扇出是净复杂度。不动 `SendDirect` 内部是刻意的：它的
+`RequestId` 幂等锚（(request_id, channel) 唯一）是单收件人设计，扇出塞进去等于让台账/回放
+一起改——新增缝、生产方一行挂接（`monitor_alert_service.sendAlert`，今天唯一接线点）便宜得多。
+
+**测试投递**：订阅页的 TestDispatch 走与真实事件**完全相同**的 `DispatchSubscription`
+（不做"测试模式"分支），title/content 留空由服务端渲染 `[TEST]` 文案；回全部台账 ID
+（受众几人就几条）。配置级错误（渠道被删、SMTP 坏）以 4xx 带原始原因回给管理员，不塞日志
+换一句"操作失败"——与规则页测试投递同一句设计。
+
+**租户可见性与平台视图**：守卫 `requireTenantOrPlatformAdmin`；库层 TenantPrivacy 既有语义——
+租户视图注入 `tenant_id` 谓词（A 看不见 B），**平台视图（tid==0）与系统视图全量放行**
+（平台管理员有全景）。扇出跑在 SystemContext 是需求本身：平台级事件发生时所有订阅租户都该收到。
+排障陷阱（写下来省得下一个再踩）：**sqlite 测试里构造租户管理员上下文绝不能拿
+`viewer.WithSystemContext` 打底**——系统视图会绕过租户谓词，隔离断言全部失效；正确形态是
+`viewer.WithContext(ctx, viewer.NewUserContext(uid, tenantID, 0, "", nil))` + auth payload。
+
+**三端**：react 先行（/notification/subscriptions，规则页骨架 + MessageDrawer 的 fetchListUsers
+多选先例 + 邮箱 tags 输入 + WEBHOOK 渠道下拉；受众列展示用一次性名称映射，拉不到回退 #id 不打挂列表）；
+ele（ProPage + ProModal 抽屉）/vben（vxe-grid + 内嵌抽屉）移植收官。三端事件下拉都只出白名单值，
+与后端 `subscribableEventTypes` 三处同步改。
+
+**明确不做（v2+，触发条件写在这里）**：钉钉/企微/飞书**员工级**精确投递（需租户通讯录同步域，
+v1 的外部触达走 WEBHOOK 渠道行=群机器人）；INTERNAL_MESSAGE 广播转发（订阅行要不要带分类过滤
+是一层新语义，等真需求）；套餐到期/配额超限事件（计费域今天零通知，接订阅要新建事件+触发点，
+是计费域的活）；按收件人个性化模板渲染（v1 沿用生产方文案——告警文案已按规则 target 的
+locale 渲染，订阅侧不再按人二次渲染）。
+
 ## 5. 与 go-wind-im 的可抄性对照
 
 | IM 的做法 | 结论 |

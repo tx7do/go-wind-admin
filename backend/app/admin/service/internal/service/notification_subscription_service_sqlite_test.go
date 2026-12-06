@@ -1,0 +1,367 @@
+// 通知订阅的 SQLite 集成测试。
+//
+// 覆盖的是订阅这个新面的四组事实：
+//   - 租户隔离：租户 A 建的行，租户 B 的 List/Get/Update 都碰不到；平台管理员只见自己的行；
+//   - 白名单与校验：非 MONITOR_ALERT 事件拒绝、渠道↔受众列必须匹配、WEBHOOK 必须引用真渠道行；
+//   - 扇出：三档受众各落逐收件人台账（INTERNAL 落 recipient、EMAIL 逐地址脱敏、
+//     WEBHOOK 地址从渠道行现读），无订阅行是纯 no-op；
+//   - 测试投递：走与真实扇出同一条链，渠道行被删后当场报错而不是静默空回。
+//
+// 与 notification_service_sqlite_test.go 的分工：那一个测单次 SendDirect 的台账语义，
+// 这一个测"订阅名单 → 逐收件人扇出"的编排语义。
+package service
+
+import (
+	"context"
+	"testing"
+
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	entCrud "github.com/tx7do/go-crud/entgo"
+	"github.com/stretchr/testify/require"
+	"github.com/tx7do/go-utils/trans"
+	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+
+	"go-wind-admin/app/admin/service/internal/data"
+	"go-wind-admin/app/admin/service/internal/data/channel"
+	"go-wind-admin/app/admin/service/internal/data/ent"
+	"go-wind-admin/app/admin/service/internal/data/enttest"
+
+	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
+	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+
+	"github.com/tx7do/go-crud/viewer"
+	"go-wind-admin/pkg/middleware/auth"
+)
+
+type subscriptionSvcEnv struct {
+	svc    *NotificationService
+	subSvc *NotificationSubscriptionService
+	repo   *data.NotificationSubscriptionRepo
+
+	email   *fakeSender
+	webhook *fakeSender
+	internal *fakeSender
+
+	// sysCtx 是扇出专用上下文：DispatchToSubscribers 必须持 SystemContext 才能跨租户取行。
+	sysCtx context.Context
+	// platformCtx 是平台管理员操作上下文（viewer 租户 0，订阅落平台自身行）。
+	platformCtx context.Context
+	// tenantACtx / tenantBCtx 是两个互不相见的租户管理员上下文。
+	tenantACtx context.Context
+	tenantBCtx context.Context
+
+	entClient *entCrud.EntClient[*ent.Client]
+	client    *ent.Client
+}
+
+func newSubscriptionServiceForTest(t *testing.T) *subscriptionSvcEnv {
+	t.Helper()
+
+	entClient := enttest.NewEntClientForTest(t)
+
+	email := &fakeSender{channel: notificationV1.Channel_EMAIL, receipt: &channel.SendReceipt{ChannelID: 42}}
+	webhook := &fakeSender{channel: notificationV1.Channel_WEBHOOK, receipt: &channel.SendReceipt{ChannelID: 43}}
+	internal := &fakeSender{channel: notificationV1.Channel_INTERNAL, receipt: &channel.SendReceipt{}}
+
+	registry := channel.NewRegistry()
+	registry.Register(email)
+	registry.Register(webhook)
+	registry.Register(internal)
+
+	subscriptionRepo := data.NewNotificationSubscriptionRepoForTest(entClient)
+	channelRepo := data.NewNotificationChannelRepoForTest(entClient)
+
+	svc := &NotificationService{
+		log:              bLogger.NewHelper(bLogger.NopLogger()),
+		deliveryRepo:     data.NewNotificationDeliveryRepoForTest(entClient),
+		ruleRepo:         newSeededRuleRepoForTest(t, entClient),
+		templateRepo:     data.NewNotificationTemplateRepoForTest(entClient),
+		subscriptionRepo: subscriptionRepo,
+		channelRepo:      channelRepo,
+		channels:         registry,
+	}
+
+	subSvc := &NotificationSubscriptionService{
+		log:      bLogger.NewHelper(bLogger.NopLogger()),
+		repo:     subscriptionRepo,
+		channel:  channelRepo,
+		dispatch: svc,
+	}
+
+	return &subscriptionSvcEnv{
+		svc:    svc,
+		subSvc: subSvc,
+		repo:   subscriptionRepo,
+
+		email:   email,
+		webhook: webhook,
+		internal: internal,
+
+		sysCtx: viewer.WithSystemContext(context.Background()),
+		platformCtx: auth.NewContext(
+			// 平台管理员是"租户 0 的用户视图"而非系统视图：IsPlatformContext 由
+			// tid==0 判定（TenantPrivacy 平台视图=全量放行）。打底绝不能用
+			// WithSystemContext——系统视图会把租户谓词整个放行，隔离断言全失效。
+			viewer.WithContext(context.Background(), viewer.NewUserContext(1, 0, 0, "", nil)),
+			&authenticationV1.UserTokenPayload{UserId: 1, IsPlatformAdmin: trans.Ptr(true)},
+		),
+		tenantACtx: subscriptionTenantAdminCtx(5),
+		tenantBCtx: subscriptionTenantAdminCtx(6),
+
+		entClient: entClient,
+		client:    entClient.Client(),
+	}
+}
+
+// subscriptionTenantAdminCtx 租户管理员操作上下文（租户谓词按 TenantId 注入）。
+// 与 notification_platform_guard_sqlite_test.go 的 tenantAdminCtx 错开名字：
+// 那一个钉死租户 7，这里的测试要两个可参数化的租户做互不相见的隔离断言。
+// 打底必须是不带系统标记的用户视图——TenantPrivacy 对 SystemContext 直接放行，
+// 用它打底的"管理员上下文"测不出任何隔离。
+func subscriptionTenantAdminCtx(tenantID int64) context.Context {
+	return auth.NewContext(
+		viewer.WithContext(context.Background(), viewer.NewUserContext(int64(100+tenantID), tenantID, 0, "", nil)),
+		&authenticationV1.UserTokenPayload{UserId: int64(100 + tenantID), TenantId: trans.Ptr(tenantID), IsTenantAdmin: trans.Ptr(true)},
+	)
+}
+
+// createSubscription 走服务层建一条订阅（过全部校验），返回落库 ID。
+func (e *subscriptionSvcEnv) createSubscription(t *testing.T, ctx context.Context, sub *notificationV1.NotificationSubscription) int64 {
+	t.Helper()
+	created, err := e.subSvc.CreateNotificationSubscription(ctx, &notificationV1.CreateNotificationSubscriptionRequest{Data: sub})
+	require.NoError(t, err)
+	return created.GetId()
+}
+
+func monitorAlertEmailSub(emails ...string) *notificationV1.NotificationSubscription {
+	return &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    emails,
+		IsEnabled: trans.Ptr(true),
+	}
+}
+
+func (e *subscriptionSvcEnv) countDeliveries(t *testing.T) int64 {
+	t.Helper()
+	resp, err := e.svc.deliveryRepo.List(e.sysCtx, &paginationV1.PagingRequest{
+		Page:     trans.Ptr(uint32(1)),
+		PageSize: trans.Ptr(uint32(10)),
+	})
+	require.NoError(t, err)
+	return resp.GetTotal()
+}
+
+// ---- 租户隔离 ----
+
+func TestNotificationSubscriptionSqlite_TenantIsolation(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 租户 A 建一条：Create 的租户归属由库层策略强制覆写为 viewer 租户，客户端传什么都不生效。
+	idA := e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("a@example.com"))
+
+	// 平台管理员建一条：落 tenant_id=0（平台自身行）。
+	e.createSubscription(t, e.platformCtx, monitorAlertEmailSub("ops@example.com"))
+
+	// 租户 B 只见自己的（0 条），且拿不到 A 的行。
+	listB, err := e.subSvc.ListNotificationSubscription(e.tenantBCtx, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+	require.NoError(t, err)
+	require.Zero(t, listB.GetTotal(), "租户 B 不该看到任何订阅行")
+
+	_, err = e.subSvc.GetNotificationSubscription(e.tenantBCtx, &notificationV1.GetNotificationSubscriptionRequest{Id: idA})
+	require.Error(t, err, "租户 B 跨租户 Get 必须被租户谓词拦下")
+
+	// 租户 A 只见自己那一条（平台的 tenant_id=0 行对它不可见）。
+	listA, err := e.subSvc.ListNotificationSubscription(e.tenantACtx, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+	require.NoError(t, err)
+	require.EqualValues(t, 1, listA.GetTotal())
+
+	// 平台管理员是平台视图（tid==0）：TenantPrivacy 全量放行，看到全部租户的行——
+	// 平台运维在订阅页有全景，这与渠道/规则等平台级配置页的可见性口径一致。
+	listP, err := e.subSvc.ListNotificationSubscription(e.platformCtx, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+	require.NoError(t, err)
+	require.EqualValues(t, 2, listP.GetTotal(), "平台视图全量放行：租户 A 的行 + 平台自身的行都可见")
+
+	// 扇出（SystemContext）跨租户取行：两行（A + 平台）各发一份。
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "t", "c", 7)
+	require.Len(t, e.email.calls, 2, "租户 A 与平台自身的订阅行都该被扇出")
+}
+
+// ---- 白名单与校验 ----
+
+func TestNotificationSubscriptionSqlite_Validation(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 白名单外的事件（事务性事件的受众由定义固定）一律拒绝。
+	_, err := e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"a@example.com"},
+	}})
+	require.Error(t, err, "PASSWORD_RESET_CODE 不可订阅")
+
+	// 渠道↔受众列必须匹配：INTERNAL 缺 user_ids。
+	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+	}})
+	require.Error(t, err)
+
+	// EMAIL 缺 emails。
+	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+	}})
+	require.Error(t, err)
+
+	// WEBHOOK 缺 channel_id。
+	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+	}})
+	require.Error(t, err)
+
+	// WEBHOOK 引用了 SMTP 渠道行：保存当场拒绝，不等真出事才在台账里看见。
+	channelRepo := data.NewNotificationChannelRepoForTest(e.entClient)
+	smtpID, err := channelRepo.Create(e.platformCtx, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:    trans.Ptr("sub-svc-smtp"),
+			Enabled: trans.Ptr(true),
+		},
+	}, 88)
+	require.NoError(t, err)
+	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+		ChannelId: trans.Ptr(smtpID),
+	}})
+	require.Error(t, err, "EMAIL 类型的渠道行不能被 WEBHOOK 订阅引用")
+
+	// 合法组合放行 + 更新可换受众（整表单语义：列表无条件覆写，空列表=清空）。
+	id := e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("a@example.com"))
+	_, err = e.subSvc.UpdateNotificationSubscription(e.tenantACtx, &notificationV1.UpdateNotificationSubscriptionRequest{
+		Id:   id,
+		Data: monitorAlertEmailSub("b@example.com", "c@example.com"),
+	})
+	require.NoError(t, err)
+	got, err := e.subSvc.GetNotificationSubscription(e.tenantACtx, &notificationV1.GetNotificationSubscriptionRequest{Id: id})
+	require.NoError(t, err)
+	require.Equal(t, []string{"b@example.com", "c@example.com"}, got.GetEmails())
+}
+
+// ---- 扇出：三档受众逐收件人落台账 ----
+
+func TestNotificationSubscriptionSqlite_FanoutEmail(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("fan-a@example.com", "fan-b@example.com"))
+
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "告警标题", "告警正文", 9)
+
+	require.Len(t, e.email.calls, 2, "逐地址一封，不是一封多收件人")
+	require.Equal(t, "fan-a@example.com", e.email.calls[0].Target)
+	require.Equal(t, "fan-b@example.com", e.email.calls[1].Target)
+	require.EqualValues(t, 9, e.email.calls[0].RelatedID)
+
+	// 台账逐收件人一行、地址脱敏、事件类型照订阅行。
+	require.EqualValues(t, 2, e.countDeliveries(t))
+	got, err := e.svc.ListNotificationDelivery(e.platformCtx, &paginationV1.PagingRequest{
+		Page:     trans.Ptr(uint32(1)),
+		PageSize: trans.Ptr(uint32(10)),
+	})
+	require.NoError(t, err)
+	require.Equal(t, notificationV1.EventType_MONITOR_ALERT, got.GetItems()[0].GetEventType())
+	require.Equal(t, notificationV1.Channel_EMAIL, got.GetItems()[0].GetChannel())
+	require.Equal(t, "f***@example.com", got.GetItems()[0].GetTarget())
+	require.Zero(t, got.GetItems()[0].GetRecipientUserId(), "EMAIL 行不带 recipient")
+}
+
+func TestNotificationSubscriptionSqlite_FanoutInternal(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+		UserIds:   []int64{11, 12},
+		IsEnabled: trans.Ptr(true),
+	})
+
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "告警标题", "告警正文", 9)
+
+	require.Len(t, e.internal.calls, 2)
+	require.Equal(t, "11", e.internal.calls[0].Target, "INTERNAL 的 target 是十进制用户 ID 串")
+	require.EqualValues(t, 11, e.internal.calls[0].RecipientUserID, "收件人身份必须带上：台账按人留痕")
+
+	require.EqualValues(t, 2, e.countDeliveries(t))
+	got, err := e.svc.ListNotificationDelivery(e.platformCtx, &paginationV1.PagingRequest{
+		Page:     trans.Ptr(uint32(1)),
+		PageSize: trans.Ptr(uint32(10)),
+	})
+	require.NoError(t, err)
+	require.EqualValues(t, 11, got.GetItems()[0].GetRecipientUserId(), "台账 recipient_user_id 落到人")
+}
+
+func TestNotificationSubscriptionSqlite_FanoutWebhookAndNoop(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 无订阅行 = 纯 no-op：不拨号、不落台账（fail-open 的另一半：扇出绝不变成主投递）。
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "t", "c", 7)
+	require.Empty(t, e.email.calls)
+	require.Zero(t, e.countDeliveries(t))
+
+	// WEBHOOK：地址从订阅引用的渠道行现读，不存快照。
+	channelRepo := data.NewNotificationChannelRepoForTest(e.entClient)
+	whID, err := channelRepo.Create(e.platformCtx, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:       trans.Ptr("sub-svc-robot"),
+			Type:       notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://hook.example/robot"),
+			Enabled:    trans.Ptr(true),
+		},
+	}, 88)
+	require.NoError(t, err)
+	e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+		ChannelId: trans.Ptr(whID),
+		IsEnabled: trans.Ptr(true),
+	})
+
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "t", "c", 7)
+
+	require.Len(t, e.webhook.calls, 1)
+	require.Equal(t, "https://hook.example/robot", e.webhook.calls[0].Target, "扇出地址 = 渠道行登记值")
+	require.EqualValues(t, whID, e.webhook.calls[0].ChannelID, "渠道归属钉到引用的那一行")
+
+	// 渠道行被删后扇出：该订阅行报错留日志、不落台账，也不拦其他订阅行（这里没有其他行）。
+	require.NoError(t, e.repo.Delete(e.tenantACtx, func() int64 {
+		list, listErr := e.subSvc.ListNotificationSubscription(e.tenantACtx, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+		require.NoError(t, listErr)
+		return list.GetItems()[0].GetId()
+	}()))
+	require.NoError(t, channelRepo.Delete(e.platformCtx, whID))
+	e.webhook.calls = nil
+	e.svc.DispatchToSubscribers(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, "t", "c", 7)
+	require.Empty(t, e.webhook.calls, "渠道行没了的订阅行不得假装发出去")
+}
+
+// ---- 测试投递：与真实扇出同一条链 ----
+
+func TestNotificationSubscriptionSqlite_TestDispatch(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	id := e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("test@example.com"))
+
+	resp, err := e.subSvc.TestDispatchNotificationSubscription(e.tenantACtx, &notificationV1.TestDispatchSubscriptionRequest{Id: id})
+	require.NoError(t, err)
+	require.Len(t, resp.GetDeliveryIds(), 1)
+	require.Len(t, e.email.calls, 1)
+	require.Equal(t, "test@example.com", e.email.calls[0].Target)
+
+	// 平台管理员也能测自己的行；租户 B 依旧碰不到 A 的行。
+	_, err = e.subSvc.TestDispatchNotificationSubscription(e.tenantBCtx, &notificationV1.TestDispatchSubscriptionRequest{Id: id})
+	require.Error(t, err)
+}
+

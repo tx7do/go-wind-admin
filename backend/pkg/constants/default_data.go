@@ -1014,7 +1014,8 @@ var DefaultMenus = []*permissionV1.Menu{
 	// /internal-message 下面等于让域挂在它自己的一个叶子渠道下，故与它平级。
 	// 组件前缀 app/notification/ 落不进 ComponentToModule 的任何 case ⇒ module 为 NULL，
 	// 这是刻意的：套餐白名单对未归类菜单直接放行（filterMenusByPlanWhitelist 的 m.Module == nil
-	// 分支），这三页只由 sys:platform_admin 权限码与「角色→权限→菜单」授权把关。
+	// 分支），这些页只由 sys:platform_admin 权限码与「角色→权限→菜单」授权把关
+	// （订阅页例外：租户级自服数据，Authority 含 sys:tenant_manager，租户闸门走接口模块映射）。
 	{
 		Id:        trans.Ptr(int64(74)),
 		ParentId:  nil,
@@ -1093,6 +1094,25 @@ var DefaultMenus = []*permissionV1.Menu{
 			Icon:      trans.Ptr("lucide:layout-template"),
 			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		// 通知订阅：租户级自服数据（事件 → 补充收件名单），守卫是 requireTenantOrPlatformAdmin
+		// 而非平台专属——Authority 因此与站内信菜单同款双角色，不同于上面四行的仅平台管理员。
+		// 组件前缀同样落不进 ComponentToModule ⇒ 套餐白名单放行，租户闸门由
+		// NotificationSubscriptionService→Module_INTERNAL_MESSAGE 的接口模块映射把守。
+		Id:        trans.Ptr(int64(104)),
+		ParentId:  trans.Ptr(int64(74)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("NotificationSubscriptionManagement"),
+		Path:      trans.Ptr("subscriptions"),
+		Component: trans.Ptr("app/notification/subscription/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.notification.subscriptions"),
+			Icon:      trans.Ptr("lucide:bell-plus"),
+			Order:     trans.Ptr(int32(5)),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
 	{

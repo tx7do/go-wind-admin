@@ -1990,6 +1990,43 @@ var (
 			},
 		},
 	}
+	// NotificationSubscriptionsColumns holds the columns for the "notification_subscriptions" table.
+	NotificationSubscriptionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "订阅的业务事件类型（服务层白名单校验，v1 仅 MONITOR_ALERT）", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT"}},
+		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "本行投递渠道（INTERNAL/EMAIL/WEBHOOK）", Enums: []string{"INTERNAL", "EMAIL", "WEBHOOK"}},
+		{Name: "user_ids", Type: field.TypeJSON, Nullable: true, Comment: "站内信收件用户ID列表（仅 INTERNAL 渠道；逐人一条台账）"},
+		{Name: "emails", Type: field.TypeJSON, Nullable: true, Comment: "收件邮箱列表（仅 EMAIL 渠道；逐地址一条台账）"},
+		{Name: "channel_id", Type: field.TypeInt64, Nullable: true, Comment: "WEBHOOK 渠道配置ID（仅 WEBHOOK 渠道；派发时现读其 webhook_url）"},
+	}
+	// NotificationSubscriptionsTable holds the schema information for the "notification_subscriptions" table.
+	NotificationSubscriptionsTable = &schema.Table{
+		Name:       "notification_subscriptions",
+		Comment:    "通知订阅表（租户级事件收件人补充名单）",
+		Columns:    NotificationSubscriptionsColumns,
+		PrimaryKey: []*schema.Column{NotificationSubscriptionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_notification_subscription_event_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{NotificationSubscriptionsColumns[10], NotificationSubscriptionsColumns[7]},
+			},
+			{
+				Name:    "idx_notification_subscription_tenant_event",
+				Unique:  false,
+				Columns: []*schema.Column{NotificationSubscriptionsColumns[9], NotificationSubscriptionsColumns[10]},
+			},
+		},
+	}
 	// NotificationTemplatesColumns holds the columns for the "notification_templates" table.
 	NotificationTemplatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
@@ -3929,6 +3966,7 @@ var (
 		SysNotificationDeliveriesTable,
 		NotificationPreferencesTable,
 		SysNotificationRulesTable,
+		NotificationSubscriptionsTable,
 		NotificationTemplatesTable,
 		SysOperationAuditLogsTable,
 		SysOrgUnitsTable,
@@ -4149,6 +4187,11 @@ func init() {
 	}
 	SysNotificationRulesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_notification_rules",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	NotificationSubscriptionsTable.Annotation = &entsql.Annotation{
+		Table:     "notification_subscriptions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

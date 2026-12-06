@@ -41,6 +41,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationpreference"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
+	"go-wind-admin/app/admin/service/internal/data/ent/notificationsubscription"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationtemplate"
 	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
@@ -1061,6 +1062,36 @@ func init() {
 	notificationruleDescID := notificationruleMixinFields0[0].Descriptor()
 	// notificationrule.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	notificationrule.IDValidator = notificationruleDescID.Validators[0].(func(int64) error)
+	notificationsubscriptionMixin := schema.NotificationSubscription{}.Mixin()
+	notificationsubscription.Policy = privacy.NewPolicies(notificationsubscriptionMixin[5], schema.NotificationSubscription{})
+	notificationsubscription.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := notificationsubscription.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	notificationsubscriptionMixinFields0 := notificationsubscriptionMixin[0].Fields()
+	_ = notificationsubscriptionMixinFields0
+	notificationsubscriptionMixinFields3 := notificationsubscriptionMixin[3].Fields()
+	_ = notificationsubscriptionMixinFields3
+	notificationsubscriptionMixinFields5 := notificationsubscriptionMixin[5].Fields()
+	_ = notificationsubscriptionMixinFields5
+	notificationsubscriptionFields := schema.NotificationSubscription{}.Fields()
+	_ = notificationsubscriptionFields
+	// notificationsubscriptionDescIsEnabled is the schema descriptor for is_enabled field.
+	notificationsubscriptionDescIsEnabled := notificationsubscriptionMixinFields3[0].Descriptor()
+	// notificationsubscription.DefaultIsEnabled holds the default value on creation for the is_enabled field.
+	notificationsubscription.DefaultIsEnabled = notificationsubscriptionDescIsEnabled.Default.(bool)
+	// notificationsubscriptionDescTenantID is the schema descriptor for tenant_id field.
+	notificationsubscriptionDescTenantID := notificationsubscriptionMixinFields5[0].Descriptor()
+	// notificationsubscription.DefaultTenantID holds the default value on creation for the tenant_id field.
+	notificationsubscription.DefaultTenantID = notificationsubscriptionDescTenantID.Default.(int64)
+	// notificationsubscriptionDescID is the schema descriptor for id field.
+	notificationsubscriptionDescID := notificationsubscriptionMixinFields0[0].Descriptor()
+	// notificationsubscription.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	notificationsubscription.IDValidator = notificationsubscriptionDescID.Validators[0].(func(int64) error)
 	notificationtemplateMixin := schema.NotificationTemplate{}.Mixin()
 	notificationtemplateMixinFields0 := notificationtemplateMixin[0].Fields()
 	_ = notificationtemplateMixinFields0

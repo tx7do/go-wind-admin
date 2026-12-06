@@ -379,6 +379,11 @@ func cooldownElapsed(rule *monitorAlertV1.MonitorAlertRule, now time.Time) bool 
 // sendAlert 发告警/恢复通知，返回是否真的发出去了（冷却锚只按真发推进）。
 // 失败不中断评估循环——一次 SMTP/Webhook 失败不该拦住其余规则，
 // 本轮的缺口由下一轮扫描补发（firing 状态没变，下次仍会命中发送分支）。
+//
+// 规则自身 target 的投递之后跟着订阅扇出：租户/平台配置的订阅名单是默认投递之外的
+// 增量，两者渠道互不影响——规则 target 发失败了（比如运维邮箱配错）也不拦订阅者
+// 各自渠道的投递，扇出侧自会留台账与日志。扇出对 MONITOR_ALERT 是今天唯一的接线点，
+// 后续业务事件接入时在各自生产方调同一条缝。
 func (s *MonitorAlertService) sendAlert(ctx context.Context, rule *monitorAlertV1.MonitorAlertRule, value float64, resolved bool, now time.Time) bool {
 	locale := s.alertLocale(ctx, rule)
 	title, content := alertTextFor(locale, rule, value, resolved, now)
@@ -394,6 +399,11 @@ func (s *MonitorAlertService) sendAlert(ctx context.Context, rule *monitorAlertV
 	if err != nil {
 		s.log.Errorf(ctx, "monitor alert [%s] notify (%s → %s) failed (delivery=%d): %s",
 			rule.GetName(), rule.GetChannel().String(), rule.GetTarget(), resp.GetDeliveryId(), err.Error())
+	}
+
+	s.notifier.DispatchToSubscribers(ctx, notificationV1.EventType_MONITOR_ALERT, title, content, rule.GetId())
+
+	if err != nil {
 		return false
 	}
 	s.log.Infof(ctx, "monitor alert [%s] %s: value=%.2f (delivery=%d)",

@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "pagination/v1/pagination.proto";
+
+import "notification/service/v1/notification_subscription.proto";
+
+// 通知订阅管理服务（租户级自服数据：租户管理员管本租户，平台管理员按平台视图
+// 全量可见，与渠道/规则等平台级配置的 requirePlatformAdmin 口径不同）。
+// 模块映射登记在 pkg/constants/module_mapping.go → Module_INTERNAL_MESSAGE（偏好服务同款），
+// 路径不在 TenantManagerDeniedApiPrefixes 黑名单：租户闸门按套餐站内信白名单放行。
+service NotificationSubscriptionService {
+  // 查询订阅列表
+  rpc ListNotificationSubscription(pagination.PagingRequest) returns (notification.service.v1.ListNotificationSubscriptionResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/notification-subscriptions"
+    };
+  }
+
+  // 查询订阅详情
+  rpc GetNotificationSubscription(notification.service.v1.GetNotificationSubscriptionRequest) returns (notification.service.v1.NotificationSubscription) {
+    option (google.api.http) = {
+      get: "/admin/v1/notification-subscriptions/{id}"
+    };
+  }
+
+  // 创建订阅
+  rpc CreateNotificationSubscription(notification.service.v1.CreateNotificationSubscriptionRequest) returns (notification.service.v1.NotificationSubscription) {
+    option (google.api.http) = {
+      post: "/admin/v1/notification-subscriptions"
+      body: "*"
+    };
+  }
+
+  // 更新订阅
+  rpc UpdateNotificationSubscription(notification.service.v1.UpdateNotificationSubscriptionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/admin/v1/notification-subscriptions/{id}"
+      body: "*"
+    };
+  }
+
+  // 删除订阅
+  rpc DeleteNotificationSubscription(notification.service.v1.DeleteNotificationSubscriptionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/admin/v1/notification-subscriptions/{id}"
+    };
+  }
+
+  // 测试投递：按这条订阅的受众当场走一遍扇出链
+  rpc TestDispatchNotificationSubscription(notification.service.v1.TestDispatchSubscriptionRequest) returns (notification.service.v1.TestDispatchSubscriptionResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/notification-subscriptions/{id}/test-dispatch"
+      body: "*"
+    };
+  }
+}

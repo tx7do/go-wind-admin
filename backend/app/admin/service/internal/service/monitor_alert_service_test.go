@@ -34,6 +34,10 @@ func (r *alertRecordingNotifier) SendDirect(_ context.Context, req *notification
 	}, nil
 }
 
+func (r *alertRecordingNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
+	// 测试桩无订阅仓库可查，扇出按 no-op 处理（无订阅行时的真实行为也是 no-op）。
+}
+
 type monitorAlertEnv struct {
 	svc         *MonitorAlertService
 	repo        *data.MonitorAlertRuleRepo

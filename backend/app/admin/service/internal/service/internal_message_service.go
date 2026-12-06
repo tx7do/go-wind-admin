@@ -100,6 +100,11 @@ func (unwiredNotifier) SendDirect(_ context.Context, _ *notificationV1.SendDirec
 	return nil, errors.New("notifier is not wired: internal message cannot be delivered through the notification domain")
 }
 
+func (unwiredNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
+	// 与 SendDirect 不同，这里刻意静默 no-op：扇出是默认投递之外的增量，装配缺失
+	// 只该少发补充名单，不能让事件生产方的主投递路径因此报错。
+}
+
 func NewInternalMessageService(
 	ctx *bootstrap.Context,
 	internalMessageRepo *data.InternalMessageRepo,

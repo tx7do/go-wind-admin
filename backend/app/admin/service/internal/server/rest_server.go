@@ -327,6 +327,7 @@ func NewRestServer(
 	biDashboardService *service.BiDashboardService,
 	printTemplateService *service.PrintTemplateService,
 	notificationRuleService *service.NotificationRuleService,
+	notificationSubscriptionService *service.NotificationSubscriptionService,
 	notificationPreferenceService *service.NotificationPreferenceService,
 	notificationTemplateService *service.NotificationTemplateService,
 	monitorAlertService *service.MonitorAlertService,
@@ -448,6 +449,7 @@ func NewRestServer(
 	adminV1.RegisterBiDashboardServiceHTTPServer(srv, biDashboardService)
 	adminV1.RegisterPrintTemplateServiceHTTPServer(srv, printTemplateService)
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, notificationRuleService)
+	adminV1.RegisterNotificationSubscriptionServiceHTTPServer(srv, notificationSubscriptionService)
 	adminV1.RegisterNotificationPreferenceServiceHTTPServer(srv, notificationPreferenceService)
 	adminV1.RegisterNotificationTemplateServiceHTTPServer(srv, notificationTemplateService)
 	adminV1.RegisterMonitorAlertServiceHTTPServer(srv, monitorAlertService)

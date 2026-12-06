@@ -3,5 +3,6 @@
   "channels": "Notification Channels",
   "rules": "Notification Routing Rules",
   "deliveries": "Notification Deliveries",
-  "templates": "Templates"
+  "templates": "Templates",
+  "subscriptions": "Notification Subscriptions"
 }

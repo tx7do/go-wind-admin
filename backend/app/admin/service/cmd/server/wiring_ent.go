@@ -159,6 +159,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	printTemplateRepo := data.NewPrintTemplateRepo(ctx, entClient)
 	notificationRuleRepo := data.NewNotificationRuleRepo(ctx, entClient)
 	notificationTemplateRepo := data.NewNotificationTemplateRepo(ctx, entClient)
+	notificationSubscriptionRepo := data.NewNotificationSubscriptionRepo(ctx, entClient)
 	transactionalMailer := &service.TransactionMailer{TemplateRepo: notificationTemplateRepo}
 	myTenantUsageService := service.NewMyTenantUsageService(ctx, tenantUsageRepo)
 	monitorAlertRuleRepo := data.NewMonitorAlertRuleRepo(ctx, entClient)
@@ -194,7 +195,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channelRegistry.Register(channel.NewWebhookSender(notificationChannelRepo))
 	channelRegistry.Register(channel.NewSmsSender(notificationChannelRepo))
 	channelRegistry.Register(channel.NewSettingsSender(notificationChannelRepo))
-	notificationService := service.NewNotificationService(ctx, notificationDeliveryRepo, notificationRuleRepo, notificationTemplateRepo, channelRegistry)
+	notificationService := service.NewNotificationService(ctx, notificationDeliveryRepo, notificationRuleRepo, notificationTemplateRepo, notificationSubscriptionRepo, notificationChannelRepo, channelRegistry)
 	notificationTemplateService := service.NewNotificationTemplateService(ctx, notificationTemplateRepo)
 	// 监控告警：评估器依赖通知出口，装配顺序在 NotificationService 之后
 	monitorAlertService := service.NewMonitorAlertService(ctx, monitorAlertRuleRepo, serverMonitorRepo, redisCacheMonitorRepo, entClient)
@@ -319,6 +320,8 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	biDashboardService := service.NewBiDashboardService(ctx, biDashboardRepo, biDashboardRevisionRepo)
 	printTemplateService := service.NewPrintTemplateService(ctx, printTemplateRepo, aiProviderRepo, aiUsageLogRepo, tenantUsageRepo)
 	notificationRuleService := service.NewNotificationRuleService(ctx, notificationRuleRepo, notificationChannelRepo, notificationService)
+	// 订阅扇出依赖 NotificationService，装配顺序在其之后（测试投递复用同一条扇出链）
+	notificationSubscriptionService := service.NewNotificationSubscriptionService(ctx, notificationSubscriptionRepo, notificationChannelRepo, notificationService)
 	accessKeyService := service.NewAccessKeyService(ctx, accessKeyRepo, authenticator, loginRateLimiter)
 	configService := service.NewConfigService(ctx, configRepo)
 
@@ -357,6 +360,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		biDashboardService,
 		printTemplateService,
 		notificationRuleService,
+		notificationSubscriptionService,
 		notificationPreferenceService,
 		notificationTemplateService,
 		monitorAlertService,

@@ -17,4 +17,9 @@ import (
 type Notifier interface {
 	// SendDirect 直发：调用方已握有投递目标（邮箱地址等），不经用户解析。
 	SendDirect(ctx context.Context, req *notificationV1.SendDirectNotificationRequest) (*notificationV1.SendNotificationResponse, error)
+
+	// DispatchToSubscribers 订阅扇出：把一次事件按各租户（及平台自身）的订阅名单
+	// 补充投递。无订阅行时是 no-op——扇出永远是默认投递之外的增量，不该也没有
+	// 能力替代调用方自己的投递。
+	DispatchToSubscribers(ctx context.Context, eventType notificationV1.EventType, title, content string, relatedId int64)
 }

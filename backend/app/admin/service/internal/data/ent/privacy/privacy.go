@@ -975,6 +975,30 @@ func (f NotificationRuleMutationRuleFunc) EvalMutation(ctx context.Context, m en
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NotificationRuleMutation", m)
 }
 
+// The NotificationSubscriptionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type NotificationSubscriptionQueryRuleFunc func(context.Context, *ent.NotificationSubscriptionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f NotificationSubscriptionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NotificationSubscriptionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.NotificationSubscriptionQuery", q)
+}
+
+// The NotificationSubscriptionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type NotificationSubscriptionMutationRuleFunc func(context.Context, *ent.NotificationSubscriptionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f NotificationSubscriptionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.NotificationSubscriptionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.NotificationSubscriptionMutation", m)
+}
+
 // The NotificationTemplateQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type NotificationTemplateQueryRuleFunc func(context.Context, *ent.NotificationTemplateQuery) error
@@ -1826,6 +1850,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.NotificationRuleQuery:
 		return q.Filter(), nil
+	case *ent.NotificationSubscriptionQuery:
+		return q.Filter(), nil
 	case *ent.NotificationTemplateQuery:
 		return q.Filter(), nil
 	case *ent.OperationAuditLogQuery:
@@ -1966,6 +1992,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.NotificationPreferenceMutation:
 		return m.Filter(), nil
 	case *ent.NotificationRuleMutation:
+		return m.Filter(), nil
+	case *ent.NotificationSubscriptionMutation:
 		return m.Filter(), nil
 	case *ent.NotificationTemplateMutation:
 		return m.Filter(), nil

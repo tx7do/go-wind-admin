@@ -342,5 +342,15 @@
       "TERMINATED": "Terminated",
       "EXPIRED": "Expired"
     }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "Monitor Alert"
+    },
+    "channel": {
+      "INTERNAL": "In-app",
+      "EMAIL": "Email",
+      "WEBHOOK": "Webhook"
+    }
   }
 }

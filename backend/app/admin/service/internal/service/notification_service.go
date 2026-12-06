@@ -34,11 +34,13 @@ import (
 type NotificationService struct {
 	adminV1.NotificationServiceHTTPServer
 
-	log          *bLogger.Helper
-	deliveryRepo *data.NotificationDeliveryRepo
-	ruleRepo     *data.NotificationRuleRepo
-	templateRepo *data.NotificationTemplateRepo
-	channels     *channel.Registry
+	log             *bLogger.Helper
+	deliveryRepo    *data.NotificationDeliveryRepo
+	ruleRepo        *data.NotificationRuleRepo
+	templateRepo    *data.NotificationTemplateRepo
+	subscriptionRepo *data.NotificationSubscriptionRepo
+	channelRepo     *data.NotificationChannelRepo
+	channels        *channel.Registry
 
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 asynq_server.go 的 RegisterTaskEnqueuer 注入。
@@ -58,6 +60,8 @@ func NewNotificationService(
 	deliveryRepo *data.NotificationDeliveryRepo,
 	ruleRepo *data.NotificationRuleRepo,
 	templateRepo *data.NotificationTemplateRepo,
+	subscriptionRepo *data.NotificationSubscriptionRepo,
+	channelRepo *data.NotificationChannelRepo,
 	channelRegistry *channel.Registry,
 ) *NotificationService {
 	var asynqUri, queue string
@@ -67,13 +71,15 @@ func NewNotificationService(
 	}
 
 	return &NotificationService{
-		log:          ctx.NewLoggerHelper("notification/service/admin-service"),
-		deliveryRepo: deliveryRepo,
-		ruleRepo:     ruleRepo,
-		templateRepo: templateRepo,
-		channels:     channelRegistry,
-		asynqUri:     asynqUri,
-		queue:        queue,
+		log:              ctx.NewLoggerHelper("notification/service/admin-service"),
+		deliveryRepo:     deliveryRepo,
+		ruleRepo:         ruleRepo,
+		templateRepo:     templateRepo,
+		subscriptionRepo: subscriptionRepo,
+		channelRepo:      channelRepo,
+		channels:         channelRegistry,
+		asynqUri:         asynqUri,
+		queue:            queue,
 	}
 }
 
@@ -212,6 +218,131 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notificationV
 	}
 
 	return s.deliver(ctx, deliveryId, req, sender)
+}
+
+// ---- 订阅扇出（DispatchToSubscribers）----
+//
+// 语义是"默认投递之外的增量"：事件生产方先走自己的默认投递（告警规则的 target、
+// 广播的全员、事务性事件的当事人），再调这里按各租户/平台的订阅名单补投。
+// 无订阅行 = 什么都不发生——扇出不承担也不该承担主投递职责（fail-open，
+// 与偏好层同一哲学）。设计见 docs/notification_domain_design.md「订阅」一节。
+
+// DispatchToSubscribers 把一次事件按全部启用订阅行扇出。任何一行的失败只记日志、
+// 不中断其余行：订阅名单彼此独立，A 租户的 SMTP 坏了不该吞掉 B 租户的钉钉群。
+// 不返回错误——调用方（事件生产方）对扇出结论无事可做，台账已留全部痕迹。
+func (s *NotificationService) DispatchToSubscribers(ctx context.Context, eventType notificationV1.EventType, title, content string, relatedId int64) {
+	if s.subscriptionRepo == nil {
+		s.log.Errorf(ctx, "dispatch subscribers of event [%s] skipped: subscription repo is not wired", eventType.String())
+		return
+	}
+
+	subs, err := s.subscriptionRepo.ListEnabledByEventType(ctx, eventType)
+	if err != nil {
+		s.log.Errorf(ctx, "dispatch subscribers of event [%s] failed: %s", eventType.String(), err.Error())
+		return
+	}
+	if len(subs) == 0 {
+		return
+	}
+
+	for _, sub := range subs {
+		if !sub.GetIsEnabled() {
+			continue
+		}
+		deliveryIDs, err := s.DispatchSubscription(ctx, sub, title, content, relatedId, 0)
+		if err != nil {
+			s.log.Errorf(ctx, "dispatch subscribers of event [%s] via subscription [%d] (%s → %s) failed after [%d] deliveries: %v",
+				eventType.String(), sub.GetId(), sub.GetEventType().String(), sub.GetChannel().String(), len(deliveryIDs), err)
+			continue
+		}
+		s.log.Infof(ctx, "dispatch subscribers of event [%s] via subscription [%d]: [%d] deliveries", eventType.String(), sub.GetId(), len(deliveryIDs))
+	}
+}
+
+// DispatchSubscription 把一条订阅行扇出到它的全部受众（逐收件人一条 SendDirect、
+// 一条台账），返回成功入账的台账 ID 列表。遇错即停并带已完成的 ID 返回：
+// 同一行内收件人失败通常是共享原因（SMTP 配置错、webhook 渠道被删），逐个撞一遍
+// 只是把同一个错误复制 N 份。测试投递把 error 原样回给管理员，事件扇出侧只记日志。
+func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *notificationV1.NotificationSubscription, title, content string, relatedId, operatorUserID int64) ([]int64, error) {
+	var deliveryIDs []int64
+
+	switch sub.GetChannel() {
+	case notificationV1.Channel_INTERNAL:
+		// 逐用户一条：台账 recipient_user_id 落到人（INTERNAL sender 还要求
+		// RelatedID != 0，生产方必须带关联对象 ID——告警即规则 ID）。
+		for _, uid := range sub.GetUserIds() {
+			deliveryID, err := s.dispatchToSubscriber(ctx, sub, strconv.FormatInt(uid, 10), trans.Ptr(uid), title, content, relatedId, operatorUserID)
+			if err != nil {
+				return deliveryIDs, err
+			}
+			deliveryIDs = append(deliveryIDs, deliveryID)
+		}
+
+	case notificationV1.Channel_EMAIL:
+		// 逐地址一条而非一封多收件人：台账按收件人留状态（谁成了谁败一眼可查），
+		// maskTarget 的脱敏口径也是按单地址设计的。
+		for _, mail := range sub.GetEmails() {
+			deliveryID, err := s.dispatchToSubscriber(ctx, sub, mail, nil, title, content, relatedId, operatorUserID)
+			if err != nil {
+				return deliveryIDs, err
+			}
+			deliveryIDs = append(deliveryIDs, deliveryID)
+		}
+
+	case notificationV1.Channel_WEBHOOK:
+		// 地址从订阅引用的渠道行现读（不存快照）：管理员改了渠道 URL，订阅下次
+		// 扇出就跟上；渠道行被删/类型不符/未配地址在这里显式报错进台账与日志。
+		account, err := s.channelRepo.GetDecryptedWebhookAccount(ctx, sub.GetChannelId())
+		if err != nil {
+			return nil, err
+		}
+		if account.URL == "" {
+			return nil, adminV1.ErrorBadRequest("channel [%d] has no webhook_url configured", account.ID)
+		}
+		deliveryID, err := s.dispatchToSubscriber(ctx, sub, account.URL, nil, title, content, relatedId, operatorUserID)
+		if err != nil {
+			return nil, err
+		}
+		deliveryIDs = append(deliveryIDs, deliveryID)
+
+	default:
+		return nil, adminV1.ErrorBadRequest("channel %s is not supported for subscriptions", sub.GetChannel().String())
+	}
+
+	return deliveryIDs, nil
+}
+
+// dispatchToSubscriber 单收件人投递：显式带订阅行的渠道 = 完整决定，不经路由表
+// （同 resolveRoute 对"请求点名渠道"的放行语义）。同步派发——生产方都在后台任务里，
+// 没有请求延迟要省；异步回放那套幂等 machinery 对逐人扇出是净复杂度。
+func (s *NotificationService) dispatchToSubscriber(
+	ctx context.Context,
+	sub *notificationV1.NotificationSubscription,
+	target string,
+	recipientUserID *int64,
+	title, content string,
+	relatedId, operatorUserID int64,
+) (int64, error) {
+	req := &notificationV1.SendDirectNotificationRequest{
+		EventType:      sub.GetEventType(),
+		Channel:        sub.Channel,
+		ChannelId:      sub.ChannelId,
+		Target:         target,
+		RecipientUserId: recipientUserID,
+		Title:          title,
+		Content:        content,
+		RelatedId:      trans.Ptr(relatedId),
+		OperatorUserId: trans.Ptr(operatorUserID),
+	}
+
+	resp, err := s.SendDirect(ctx, req)
+	if err != nil {
+		s.log.Errorf(ctx, "subscription [%d] dispatch (%s → %s) failed (delivery=%d): %v",
+			sub.GetId(), sub.GetChannel().String(), maskTarget(sub.GetChannel(), target), resp.GetDeliveryId(), err)
+		return resp.GetDeliveryId(), err
+	}
+
+	return resp.GetDeliveryId(), nil
 }
 
 // resolveRequestId 台账的幂等锚：调用方给了就用，没给则服务端生成。

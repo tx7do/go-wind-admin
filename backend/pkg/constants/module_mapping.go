@@ -71,10 +71,13 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 	"NotificationTemplateService": identityV1.Module_SYSTEM,
 	"OnlineSessionService":        identityV1.Module_SYSTEM,
 
-	"InternalMessageService":          identityV1.Module_INTERNAL_MESSAGE,
-	"InternalMessageCategoryService":  identityV1.Module_INTERNAL_MESSAGE,
-	"InternalMessageRecipientService": identityV1.Module_INTERNAL_MESSAGE,
-	"NotificationPreferenceService":   identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageService":            identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageCategoryService":    identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageRecipientService":   identityV1.Module_INTERNAL_MESSAGE,
+	"NotificationPreferenceService":     identityV1.Module_INTERNAL_MESSAGE,
+	// 订阅是租户级自服数据（守卫 requireTenantOrPlatformAdmin），跟着站内信模块
+	// 走套餐白名单——租户套餐不含站内信就不该有订阅入口，与偏好服务同一口径。
+	"NotificationSubscriptionService":   identityV1.Module_INTERNAL_MESSAGE,
 
 	"AuthenticationService": identityV1.Module_DASHBOARD,
 }
