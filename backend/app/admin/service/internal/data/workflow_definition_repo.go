@@ -240,7 +240,11 @@ func (r *WorkflowDefinitionRepo) Update(ctx context.Context, req *workflowV1.Upd
 	return nil
 }
 
-// GetByCodeVersion 供 SubmitApply 按流程代碼+版本查詢定義。返回完整 DTO，服務層讀取
+// GetByCodeVersion 供 SubmitApply 按流程代碼+版本查詢定義。version<=0（前端
+// “默認最新”）解析為**最新已啟用**版本——草稿/禁用不可發起，若按全量最新取，
+// 新建草稿版本會擋住舊的啟用版（2026-12-06 走查實錄：version=0 直接
+// VersionEQ(0) 永遠 not found）。顯式指定版本時按精確版本查，狀態門禁由
+// service 層校驗（報 "definition not enabled"）。返回完整 DTO，服務層讀取
 // DefinitionStatus（經 toDTO 回填，可靠）與 NodeConfig（JSON 文本）。
 func (r *WorkflowDefinitionRepo) GetByCodeVersion(ctx context.Context, code string, version int32) (*workflowV1.WorkflowDefinition, error) {
 	if code == "" {
@@ -255,11 +259,24 @@ func (r *WorkflowDefinitionRepo) GetByCodeVersion(ctx context.Context, code stri
 	builder := r.entClient.Client().WorkflowDefinition.Query().
 		Where(
 			workflowdefinition.CodeEQ(code),
-			workflowdefinition.VersionEQ(int(version)),
 			workflowdefinition.TenantIDEQ(tid),
 		)
+	if version > 0 {
+		builder = builder.Where(workflowdefinition.VersionEQ(int(version)))
+	} else {
+		builder = builder.
+			Where(workflowdefinition.DefinitionStatusEQ(workflowdefinition.DefinitionStatusEnabled)).
+			Order(ent.Desc(workflowdefinition.FieldVersion)).
+			Limit(1)
+	}
 
-	entity, err := builder.Only(ctx)
+	var entity *ent.WorkflowDefinition
+	var err error
+	if version > 0 {
+		entity, err = builder.Only(ctx)
+	} else {
+		entity, err = builder.First(ctx)
+	}
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, adminV1.ErrorNotFound("workflow definition not found")

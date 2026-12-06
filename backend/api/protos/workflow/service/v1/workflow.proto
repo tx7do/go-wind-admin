@@ -470,9 +470,16 @@ message GetMyTasksResponse {
 message GetTaskRequest {
   oneof query_by {
     int64 id = 1 [
-      (gnostic.openapi.v3.property) = {description: "ID", read_only: true},
+      (gnostic.openapi.v3.property) = {description: "任务ID（待办人视图：任务本体+历史+表单）", read_only: true},
       json_name = "id"
-    ]; // ID
+    ]; // 任务ID
+
+    // 实例视图（任务详情按 taskId 查、仅待办人可见；已办/我的申请行没有
+    // taskId，发起人/参与者按实例查申请进展——task 字段为空）
+    int64 instance_id = 2 [
+      (gnostic.openapi.v3.property) = {description: "实例ID（发起人/参与者视图：历史+表单）", read_only: true},
+      json_name = "instance_id"
+    ]; // 实例ID
   }
 }
 

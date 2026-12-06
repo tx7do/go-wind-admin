@@ -1666,6 +1666,7 @@ type GetTaskRequest struct {
 	// Types that are valid to be assigned to QueryBy:
 	//
 	//	*GetTaskRequest_Id
+	//	*GetTaskRequest_InstanceId
 	QueryBy       isGetTaskRequest_QueryBy `protobuf_oneof:"query_by"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1717,15 +1718,32 @@ func (x *GetTaskRequest) GetId() int64 {
 	return 0
 }
 
+func (x *GetTaskRequest) GetInstanceId() int64 {
+	if x != nil {
+		if x, ok := x.QueryBy.(*GetTaskRequest_InstanceId); ok {
+			return x.InstanceId
+		}
+	}
+	return 0
+}
+
 type isGetTaskRequest_QueryBy interface {
 	isGetTaskRequest_QueryBy()
 }
 
 type GetTaskRequest_Id struct {
-	Id int64 `protobuf:"varint,1,opt,name=id,proto3,oneof"` // ID
+	Id int64 `protobuf:"varint,1,opt,name=id,proto3,oneof"` // 任务ID
+}
+
+type GetTaskRequest_InstanceId struct {
+	// 实例视图（任务详情按 taskId 查、仅待办人可见；已办/我的申请行没有
+	// taskId，发起人/参与者按实例查申请进展——task 字段为空）
+	InstanceId int64 `protobuf:"varint,2,opt,name=instance_id,proto3,oneof"` // 实例ID
 }
 
 func (*GetTaskRequest_Id) isGetTaskRequest_QueryBy() {}
+
+func (*GetTaskRequest_InstanceId) isGetTaskRequest_QueryBy() {}
 
 // 查询任务详情 - 回应
 type GetTaskResponse struct {
@@ -2253,10 +2271,10 @@ const file_workflow_service_v1_workflow_proto_rawDesc = "" +
 	"_page_size\"a\n" +
 	"\x12GetMyTasksResponse\x125\n" +
 	"\x05items\x18\x01 \x03(\v2\x1f.workflow.service.v1.MyTaskItemR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05total\":\n" +
-	"\x0eGetTaskRequest\x12\x1c\n" +
-	"\x02id\x18\x01 \x01(\x03B\n" +
-	"\xbaG\a\x18\x01\x92\x02\x02IDH\x00R\x02idB\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"\xd7\x01\n" +
+	"\x0eGetTaskRequest\x12T\n" +
+	"\x02id\x18\x01 \x01(\x03BB\xbaG?\x18\x01\x92\x02:任务ID（待办人视图：任务本体+历史+表单）H\x00R\x02id\x12c\n" +
+	"\vinstance_id\x18\x02 \x01(\x03B?\xbaG<\x18\x01\x92\x027实例ID（发起人/参与者视图：历史+表单）H\x00R\vinstance_idB\n" +
 	"\n" +
 	"\bquery_by\"\xa9\x02\n" +
 	"\x0fGetTaskResponse\x12N\n" +
@@ -2448,6 +2466,7 @@ func file_workflow_service_v1_workflow_proto_init() {
 	file_workflow_service_v1_workflow_proto_msgTypes[15].OneofWrappers = []any{}
 	file_workflow_service_v1_workflow_proto_msgTypes[17].OneofWrappers = []any{
 		(*GetTaskRequest_Id)(nil),
+		(*GetTaskRequest_InstanceId)(nil),
 	}
 	file_workflow_service_v1_workflow_proto_msgTypes[18].OneofWrappers = []any{}
 	file_workflow_service_v1_workflow_proto_msgTypes[19].OneofWrappers = []any{}

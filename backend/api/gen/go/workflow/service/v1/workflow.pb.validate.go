@@ -2647,6 +2647,18 @@ func (m *GetTaskRequest) validate(all bool) error {
 			errors = append(errors, err)
 		}
 		// no validation rules for Id
+	case *GetTaskRequest_InstanceId:
+		if v == nil {
+			err := GetTaskRequestValidationError{
+				field:  "QueryBy",
+				reason: "oneof value cannot be a typed-nil",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+		// no validation rules for InstanceId
 	default:
 		_ = v // ensures v is used
 	}

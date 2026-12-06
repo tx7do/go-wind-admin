@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"sort"
 
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/ossutil"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -69,7 +70,14 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 		return nil, err
 	}
 
-	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+	// 身份端点读"我是谁"：用户与角色都是平台侧身份数据，不能被代租户
+	// （X-Tenant-Id）的隔离过滤吞掉——否则平台管理员一切租户，reload 后
+	// GetUser 在目标租户视角查不到 tenant 0 的操作者（user not found 404），
+	// onReAuthenticate 强制登出，代租户功能整体不可用（2026-12-06 走查实录）。
+	// 按操作者自身 id 查询无越权面；系统 viewer 仅解除租户过滤。
+	identityCtx := viewer.WithSystemContext(ctx)
+
+	user, err := s.userRepo.Get(identityCtx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
 			Id: operator.UserId,
 		},
@@ -79,7 +87,7 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 		return nil, authenticationV1.ErrorNotFound("user not found")
 	}
 
-	roleCodes, err := s.roleRepo.ListRoleCodesByRoleIds(ctx, user.GetRoleIds())
+	roleCodes, err := s.roleRepo.ListRoleCodesByRoleIds(identityCtx, user.GetRoleIds())
 	if err != nil {
 		s.log.Errorf(ctx, "get user role codes failed [%s]", err.Error())
 	}
@@ -90,7 +98,7 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 	// 默认首页（按角色设定默认菜单能力）：用户多角色都可能配了 home_path，
 	// 按角色的 sort_order（同序按 id）升序取第一个非空者——sort_order 即
 	// 角色在管理界面的优先级。全未配置则不回填字段，前端回落系统默认首页。
-	roles, rerr := s.roleRepo.ListRolesByRoleIds(ctx, user.GetRoleIds())
+	roles, rerr := s.roleRepo.ListRolesByRoleIds(identityCtx, user.GetRoleIds())
 	if rerr != nil {
 		s.log.Errorf(ctx, "get user roles for home path failed [%s]", rerr.Error())
 	} else {

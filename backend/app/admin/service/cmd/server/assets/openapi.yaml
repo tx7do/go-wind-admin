@@ -8721,6 +8721,13 @@ paths:
                   in: query
                   schema:
                     type: string
+                - name: instance_id
+                  in: query
+                  description: |-
+                    实例视图（任务详情按 taskId 查、仅待办人可见；已办/我的申请行没有
+                     taskId，发起人/参与者按实例查申请进展——task 字段为空）
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK

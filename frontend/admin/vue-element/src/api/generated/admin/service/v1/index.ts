@@ -13075,6 +13075,11 @@ export function createWorkflowServiceClient(
           `id=${encodeURIComponent(request.id.toString())}`,
         );
       }
+      if (request.instance_id) {
+        queryParams.push(
+          `instance_id=${encodeURIComponent(request.instance_id.toString())}`,
+        );
+      }
       let uri = path;
       if (queryParams.length > 0) {
         uri += `?${queryParams.join('&')}`;
@@ -13310,6 +13315,9 @@ export type workflowservicev1_WorkflowInstance_InstanceStatus =
 // 查询任务详情 - 请求
 export type workflowservicev1_GetTaskRequest = {
   id?: string;
+  // 实例视图（任务详情按 taskId 查、仅待办人可见；已办/我的申请行没有
+  // taskId，发起人/参与者按实例查申请进展——task 字段为空）
+  instance_id?: string;
 };
 
 // 查询任务详情 - 回应

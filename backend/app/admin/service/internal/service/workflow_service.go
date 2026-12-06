@@ -120,6 +120,11 @@ func (s *WorkflowService) CreateWorkflowDefinition(ctx context.Context, req *wor
 	if !ok {
 		return nil, adminV1.ErrorForbidden("missing viewer context")
 	}
+	// 平台全域视图建定义会落 tenant 0——定义提交按租户隔离解析（tid>0），
+	// tenant 0 的定义永远无法被发起，属于死数据。明确拒之。
+	if tid == 0 {
+		return nil, adminV1.ErrorForbidden("definitions require a tenant context: select a tenant (X-Tenant-Id) first")
+	}
 
 	// 强制落 DRAFT，忽略客户端传入的 definition_status。
 	if req.Data != nil {
@@ -230,6 +235,11 @@ func (s *WorkflowService) SubmitApply(ctx context.Context, req *workflowV1.Submi
 	tid, uid, ok := callerFromContext(ctx)
 	if !ok {
 		return nil, adminV1.ErrorForbidden("missing viewer context")
+	}
+	// 平台全域视图（tid=0）无法按租户解析定义（定义按租户隔离），明确拒之
+	// 而不是让定义查询报出莫名的 "missing viewer context"。
+	if tid == 0 {
+		return nil, adminV1.ErrorForbidden("approval requires a tenant context: select a tenant (X-Tenant-Id) first")
 	}
 
 	// 配额闸门（WORKFLOW_INSTANCE，M1.5）：每租户当月审批实例数上限。
@@ -513,6 +523,40 @@ func (s *WorkflowService) GetTask(ctx context.Context, req *workflowV1.GetTaskRe
 	tid, uid, ok := callerFromContext(ctx)
 	if !ok {
 		return nil, adminV1.ErrorForbidden("missing viewer context")
+	}
+
+	// 实例视图：已办/我的申请行没有 taskId——发起人或参与过审批的用户按实例
+	// 查申请进展（task 为空，历史+表单照常）。待办人视图：仅 assignee 本人
+	// 且任务 PENDING（防御性重校验，保持原语义）。
+	if iid := req.GetInstanceId(); iid > 0 {
+		creator, _, _, err := s.instanceRepo.GetMeta(ctx, iid, tid)
+		if err != nil {
+			return nil, err
+		}
+		participant := creator == uid
+		logs, lerr := s.logRepo.ListByInstance(ctx, tid, iid)
+		if lerr != nil {
+			return nil, lerr
+		}
+		if !participant {
+			for _, lg := range logs {
+				if lg.GetCreatedBy() == uid {
+					participant = true
+					break
+				}
+			}
+		}
+		if !participant {
+			return nil, adminV1.ErrorForbidden("not a participant of this instance")
+		}
+		formData, ferr := s.instanceRepo.GetFormData(ctx, iid, tid)
+		if ferr != nil {
+			return nil, ferr
+		}
+		return &workflowV1.GetTaskResponse{
+			Logs:     logs,
+			FormData: trans.Ptr(formData),
+		}, nil
 	}
 
 	// 防御性重校验：仅 assignee 本人且任务 PENDING 可查看详情。
