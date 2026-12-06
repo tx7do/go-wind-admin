@@ -52,6 +52,8 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 
 	"PrintTemplateService": identityV1.Module_PRINT,
 
+	"WorkflowService":      identityV1.Module_WORKFLOW,
+
 	"TenantService":    identityV1.Module_TENANT,
 	"PlanService":      identityV1.Module_TENANT,
 	"PlanQuotaService": identityV1.Module_TENANT,

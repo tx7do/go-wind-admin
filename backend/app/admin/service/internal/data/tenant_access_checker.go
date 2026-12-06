@@ -212,6 +212,8 @@ func mapProtoModuleToEnt(m identityV1.Module) planmodule.Module {
 		return planmodule.ModuleAi
 	case identityV1.Module_PRINT:
 		return planmodule.ModulePrint
+	case identityV1.Module_WORKFLOW:
+		return planmodule.ModuleWorkflow
 	default:
 		return ""
 	}
@@ -245,6 +247,8 @@ func mapApiBusinessModuleToProto(m api.BusinessModule) identityV1.Module {
 		return identityV1.Module_AI
 	case api.BusinessModulePrint:
 		return identityV1.Module_PRINT
+	case api.BusinessModuleWorkflow:
+		return identityV1.Module_WORKFLOW
 	default:
 		return identityV1.Module_MODULE_UNSPECIFIED
 	}

@@ -96,6 +96,7 @@ const (
 	ModuleTask            Module = "TASK"
 	ModuleAi              Module = "AI"
 	ModulePrint           Module = "PRINT"
+	ModuleWorkflow        Module = "WORKFLOW"
 )
 
 func (m Module) String() string {
@@ -105,7 +106,7 @@ func (m Module) String() string {
 // ModuleValidator is a validator for the "module" field enum values. It is called by the builders before save.
 func ModuleValidator(m Module) error {
 	switch m {
-	case ModuleDashboard, ModuleOpm, ModuleSystem, ModuleDict, ModuleTenant, ModulePermission, ModuleLog, ModuleInternalMessage, ModuleFile, ModuleTask, ModuleAi, ModulePrint:
+	case ModuleDashboard, ModuleOpm, ModuleSystem, ModuleDict, ModuleTenant, ModulePermission, ModuleLog, ModuleInternalMessage, ModuleFile, ModuleTask, ModuleAi, ModulePrint, ModuleWorkflow:
 		return nil
 	default:
 		return fmt.Errorf("planmodule: invalid enum value for module field: %q", m)

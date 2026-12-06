@@ -125,6 +125,7 @@ const (
 	BusinessModuleTask            BusinessModule = "TASK"
 	BusinessModuleAi              BusinessModule = "AI"
 	BusinessModulePrint           BusinessModule = "PRINT"
+	BusinessModuleWorkflow        BusinessModule = "WORKFLOW"
 )
 
 func (bm BusinessModule) String() string {
@@ -134,7 +135,7 @@ func (bm BusinessModule) String() string {
 // BusinessModuleValidator is a validator for the "business_module" field enum values. It is called by the builders before save.
 func BusinessModuleValidator(bm BusinessModule) error {
 	switch bm {
-	case BusinessModuleDashboard, BusinessModuleOpm, BusinessModuleSystem, BusinessModuleDict, BusinessModuleTenant, BusinessModulePermission, BusinessModuleLog, BusinessModuleInternalMessage, BusinessModuleFile, BusinessModuleTask, BusinessModuleAi, BusinessModulePrint:
+	case BusinessModuleDashboard, BusinessModuleOpm, BusinessModuleSystem, BusinessModuleDict, BusinessModuleTenant, BusinessModulePermission, BusinessModuleLog, BusinessModuleInternalMessage, BusinessModuleFile, BusinessModuleTask, BusinessModuleAi, BusinessModulePrint, BusinessModuleWorkflow:
 		return nil
 	default:
 		return fmt.Errorf("api: invalid enum value for business_module field: %q", bm)

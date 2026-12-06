@@ -59,6 +59,7 @@ func (Api) Fields() []ent.Field {
 				"Task", "TASK",
 				"Ai", "AI",
 				"Print", "PRINT",
+				"Workflow", "WORKFLOW",
 			).
 			Optional().
 			Nillable(),
