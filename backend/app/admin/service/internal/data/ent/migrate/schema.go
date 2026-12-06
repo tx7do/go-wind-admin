@@ -2653,7 +2653,7 @@ var (
 		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
 		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
 		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
-		{Name: "quota_type", Type: field.TypeEnum, Nullable: true, Comment: "配额类型", Enums: []string{"USER_LIMIT", "STORAGE", "API_CALL", "AI_TOKENS"}},
+		{Name: "quota_type", Type: field.TypeEnum, Nullable: true, Comment: "配额类型", Enums: []string{"USER_LIMIT", "STORAGE", "API_CALL", "AI_TOKENS", "WORKFLOW_INSTANCE"}},
 		{Name: "quota_value", Type: field.TypeUint64, Nullable: true, Comment: "配额值"},
 		{Name: "plan_id", Type: field.TypeInt64, Nullable: true},
 	}

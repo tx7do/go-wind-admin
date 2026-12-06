@@ -22,6 +22,7 @@ import (
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	workflowV1 "go-wind-admin/api/gen/go/workflow/service/v1"
 
 	"github.com/tx7do/go-crud/viewer"
 	"go-wind-admin/app/admin/service/internal/data"
@@ -367,24 +368,7 @@ func (s *NotificationService) NotifyQuotaRejectedAsync(ctx context.Context, tena
 	go func() {
 		bg := viewer.WithSystemContext(context.Background())
 
-		locale := mailtext.LocaleZhCN
-		tenantName := ""
-		if t, terr := s.entClient.Client().Tenant.Query().
-			Where(tenant.IDEQ(tenantID)).
-			Only(bg); terr == nil && t != nil {
-			if t.Name != nil {
-				tenantName = *t.Name
-			}
-			if t.AdminUserID != nil && *t.AdminUserID != 0 {
-				if admin, aerr := s.entClient.Client().User.Query().
-					Where(user.IDEQ(*t.AdminUserID), user.DeletedAtIsNil()).
-					Only(bg); aerr == nil && admin != nil && admin.Locale != nil {
-					if l, ok := mailtext.LocaleOfTag(*admin.Locale); ok {
-						locale = l
-					}
-				}
-			}
-		}
+		locale, tenantName := s.resolveTenantLocaleAndName(bg, tenantID)
 
 		title, content := quotaRejectedText(locale, tenantName, quotaType, limit, current)
 		s.DispatchToSubscribersForTenant(bg, tenantID, notificationV1.EventType_QUOTA_EXCEEDED, title, content, tenantID)
@@ -421,6 +405,98 @@ func quotaRejectedText(locale mailtext.Locale, tenantName, quotaType string, lim
 	title := fmt.Sprintf(cp.title, tenantName)
 	body := fmt.Sprintf(cp.body, tenantName, quotaType, current, limit)
 	return title, body
+}
+
+// resolveTenantLocaleAndName 解析租户名与管理员偏好语言（通知文案取语种）。
+// 租户/管理员任一环节查不到时回落默认（中文 + 空名）。
+func (s *NotificationService) resolveTenantLocaleAndName(ctx context.Context, tenantID int64) (mailtext.Locale, string) {
+	locale := mailtext.LocaleZhCN
+	tenantName := ""
+	if t, terr := s.entClient.Client().Tenant.Query().
+		Where(tenant.IDEQ(tenantID)).
+		Only(ctx); terr == nil && t != nil {
+		if t.Name != nil {
+			tenantName = *t.Name
+		}
+		if t.AdminUserID != nil && *t.AdminUserID != 0 {
+			if admin, aerr := s.entClient.Client().User.Query().
+				Where(user.IDEQ(*t.AdminUserID), user.DeletedAtIsNil()).
+				Only(ctx); aerr == nil && admin != nil && admin.Locale != nil {
+				if l, ok := mailtext.LocaleOfTag(*admin.Locale); ok {
+					locale = l
+				}
+			}
+		}
+	}
+	return locale, tenantName
+}
+
+// ---- 审批单完结订阅通知（APPROVAL_FINISHED，工作流域） ----
+
+type approvalFinishedCopy struct {
+	title string // %s=租户名
+	body  string // %s=租户名 %d=实例ID %s=终态
+}
+
+var approvalFinishedTables = map[mailtext.Locale]approvalFinishedCopy{
+	mailtext.LocaleZhCN: {
+		title: "审批单已完结（%s）",
+		body:  "租户：%s\n审批单 #%d 已到达终态：%s。\n本条为租户级订阅通知（补充收件人名单）；流程参与者的站内信另行直发，互不替代。\n",
+	},
+	mailtext.LocaleEnUS: {
+		title: "Approval Finished (%s)",
+		body:  "Tenant: %s\nApproval instance #%d has reached a terminal state: %s.\nThis is a tenant-level subscription notice (supplementary recipients); participants receive their own in-app messages directly.\n",
+	},
+}
+
+func approvalFinishedCopyOf(locale mailtext.Locale) approvalFinishedCopy {
+	if cp, ok := approvalFinishedTables[locale]; ok {
+		return cp
+	}
+	return approvalFinishedTables[mailtext.LocaleZhCN]
+}
+
+// approvalFinishedStatusText 实例终态的展示文本（枚举缺失回落原值）。
+func approvalFinishedStatusText(locale mailtext.Locale, status workflowV1.WorkflowInstance_InstanceStatus) string {
+	if locale == mailtext.LocaleEnUS {
+		switch status {
+		case workflowV1.WorkflowInstance_APPROVED:
+			return "Approved"
+		case workflowV1.WorkflowInstance_REJECTED:
+			return "Rejected"
+		case workflowV1.WorkflowInstance_WITHDRAWN:
+			return "Withdrawn"
+		case workflowV1.WorkflowInstance_SUSPENDED:
+			return "Suspended"
+		}
+		return status.String()
+	}
+	switch status {
+	case workflowV1.WorkflowInstance_APPROVED:
+		return "已通过"
+	case workflowV1.WorkflowInstance_REJECTED:
+		return "已驳回"
+	case workflowV1.WorkflowInstance_WITHDRAWN:
+		return "已撤回"
+	case workflowV1.WorkflowInstance_SUSPENDED:
+		return "挂起"
+	}
+	return status.String()
+}
+
+// DispatchApprovalFinished 审批单完结的租户级定向扇出（APPROVAL_FINISHED）：
+// 由 WorkflowNotifier 在引擎实例终结事件触发，发给该租户自己的订阅名单。
+// related_id 指向 sys_workflow_instances.id。静默条件：无订阅 repo / 租户无效。
+func (s *NotificationService) DispatchApprovalFinished(ctx context.Context, tenantID, instanceID int64, status workflowV1.WorkflowInstance_InstanceStatus) {
+	if s.subscriptionRepo == nil || tenantID <= 0 {
+		return
+	}
+	bg := viewer.WithSystemContext(context.Background())
+	locale, tenantName := s.resolveTenantLocaleAndName(bg, tenantID)
+	cp := approvalFinishedCopyOf(locale)
+	title := fmt.Sprintf(cp.title, tenantName)
+	body := fmt.Sprintf(cp.body, tenantName, instanceID, approvalFinishedStatusText(locale, status))
+	s.DispatchToSubscribersForTenant(bg, tenantID, notificationV1.EventType_APPROVAL_FINISHED, title, body, instanceID)
 }
 
 // DispatchSubscription 把一条订阅行扇出到它的全部受众（逐收件人一条 SendDirect、

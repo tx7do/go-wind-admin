@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
@@ -15,6 +16,7 @@ import (
 	"github.com/tx7do/go-wind-flow/flow"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	workflowV1 "go-wind-admin/api/gen/go/workflow/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
@@ -38,6 +40,11 @@ type WorkflowService struct {
 	flowStore *data.FlowStore
 	engine    *flow.Engine
 	notifier  *WorkflowNotifier
+
+	// 配额闸门（WORKFLOW_INSTANCE，M1.5）：usage 查套餐配额条目，notifier
+	// 超限即时通知（QuotaGateNotifier 接口解环，NotificationService 实现）。
+	tenantUsageRepo *data.TenantUsageRepo
+	quotaNotifier   data.QuotaGateNotifier
 }
 
 func NewWorkflowService(
@@ -51,18 +58,22 @@ func NewWorkflowService(
 	flowStore *data.FlowStore,
 	engine *flow.Engine,
 	notifier *WorkflowNotifier,
+	tenantUsageRepo *data.TenantUsageRepo,
+	quotaNotifier data.QuotaGateNotifier,
 ) *WorkflowService {
 	return &WorkflowService{
-		log:            ctx.NewLoggerHelper("workflow/service/core-service"),
-		definitionRepo: definitionRepo,
-		instanceRepo:   instanceRepo,
-		taskRepo:       taskRepo,
-		logRepo:        logRepo,
-		resolverRepo:   resolverRepo,
-		delegationRepo: delegationRepo,
-		flowStore:      flowStore,
-		engine:         engine,
-		notifier:       notifier,
+		log:             ctx.NewLoggerHelper("workflow/service/core-service"),
+		definitionRepo:  definitionRepo,
+		instanceRepo:    instanceRepo,
+		taskRepo:        taskRepo,
+		logRepo:         logRepo,
+		resolverRepo:    resolverRepo,
+		delegationRepo:  delegationRepo,
+		flowStore:       flowStore,
+		engine:          engine,
+		notifier:        notifier,
+		tenantUsageRepo: tenantUsageRepo,
+		quotaNotifier:   quotaNotifier,
 	}
 }
 
@@ -153,8 +164,24 @@ func (s *WorkflowService) SubmitApply(ctx context.Context, req *workflowV1.Submi
 		return nil, adminV1.ErrorForbidden("missing viewer context")
 	}
 
-	// TODO(M1.5): 每租户每月审批实例数配额闸门（接入既有 quota_gate，超限走
-	// NotifyQuotaRejectedAsync 同款即时通知）——见 docs/workflow_module_design.md §6。
+	// 配额闸门（WORKFLOW_INSTANCE，M1.5）：每租户当月审批实例数上限。
+	// fail-open 同 quota_enforcer 口径：无套餐/无配额条目/计量失败 → 放行；
+	// 拒绝只在“配额明确存在且已用满”时发生。超限即时通知（双层冷却）。
+	if s.tenantUsageRepo != nil && tid > 0 {
+		usage, guErr := s.tenantUsageRepo.GetUsage(ctx, tid)
+		if guErr == nil {
+			if limit, ok := quotaLimitFromUsages(usage.GetQuotas(), identityV1.PlanQuota_WORKFLOW_INSTANCE); ok {
+				current := s.countInstancesInMonth(ctx, tid)
+				if int64(current) >= limit {
+					if s.quotaNotifier != nil {
+						s.quotaNotifier.NotifyQuotaRejectedAsync(ctx, tid, "WORKFLOW_INSTANCE", limit, int64(current))
+					}
+					return nil, quotaExceededError("WORKFLOW_INSTANCE", limit, int64(current))
+				}
+			}
+		}
+		// GetUsage 失败 → fail-open 放行
+	}
 
 	// 1. 取定义，校验 ENABLED（定义状态门禁在业务侧，引擎只认已存在的定义）。
 	def, err := s.definitionRepo.GetByCodeVersion(ctx, req.GetCode(), req.GetVersion())
@@ -206,6 +233,22 @@ func decodeFormVars(formData string) (flow.Vars, error) {
 		return nil, err
 	}
 	return flow.Vars(m), nil
+}
+
+// countInstancesInMonth 当月（自然月 1 号 0 点起）该租户发起的审批实例数。
+// WORKFLOW_INSTANCE 配额的计量口径：月度累计（提交即计，含已终结——与
+// API_CALL 按活表计数的“滚动口径”不同，配额语义是“每月可发起量”）。
+func (s *WorkflowService) countInstancesInMonth(ctx context.Context, tenantID int64) int {
+	now := time.Now()
+	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	count, err := s.instanceRepo.CountByTenantSince(ctx, tenantID, monthStart)
+	if err != nil {
+		// 计量失败按 0 处理：配合 GetUsage 成功的前置，这里不会误拒
+		//（limit>0 时 count=0 未达上限放行）——失败语义与 fail-open 一致。
+		s.log.Errorf(ctx, "count monthly workflow instances failed: %s", err.Error())
+		return 0
+	}
+	return count
 }
 
 // ===================== 审批 =====================

@@ -350,9 +350,9 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// 工作流：引擎装配（依赖站内信通知出口，internalMessageService 构造于锚点前）
 	workflowEventRegistry := service.NewWorkflowEventRegistry()
-	workflowNotifier := service.NewWorkflowNotifier(ctx, internalMessageService)
+	workflowNotifier := service.NewWorkflowNotifier(ctx, internalMessageService, notificationService)
 	workflowEngine := service.NewWorkflowEngine(ctx, flowStore, workflowResolverRepo, workflowDelegationRepo, workflowEventRegistry, workflowNotifier)
-	workflowService := service.NewWorkflowService(ctx, workflowDefinitionRepo, workflowInstanceRepo, workflowTaskRepo, workflowLogRepo, workflowResolverRepo, workflowDelegationRepo, flowStore, workflowEngine, workflowNotifier)
+	workflowService := service.NewWorkflowService(ctx, workflowDefinitionRepo, workflowInstanceRepo, workflowTaskRepo, workflowLogRepo, workflowResolverRepo, workflowDelegationRepo, flowStore, workflowEngine, workflowNotifier, tenantUsageRepo, notificationService)
 	workflowTimeoutScheduler := service.NewWorkflowTimeoutScheduler(ctx, workflowTaskRepo, workflowInstanceRepo, workflowResolverRepo, workflowLogRepo, internalMessageService, flowStore, workflowEngine)
 	aaAiAgentService.RegisterInternalMessageNotifier(internalMessageService)
 

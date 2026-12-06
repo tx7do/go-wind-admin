@@ -75,6 +75,13 @@ enum EventType {
   // 阈值（含配 0 上限且已有用量）的租户各收到一份多维度合并清单；定向扇出
   // 同 PLAN_EXPIRING。related_id 指向 sys_tenants.id。
   QUOTA_EXCEEDED = 10;
+
+  // 审批单完结（租户级事件）：工作流实例到达终态（通过/驳回/撤回/终止）时
+  // 触发一次；定向扇出同 PLAN_EXPIRING，发给该租户自己的订阅名单（补充
+  // 收件人：如租户管理员要监控全部审批流转）。站内信给申请人与审批人的
+  // 直发不经本事件（那是流程参与者的确定性通知，不属于订阅补充语义）。
+  // related_id 指向 sys_workflow_instances.id。
+  APPROVAL_FINISHED = 11;
 }
 
 // 投递状态

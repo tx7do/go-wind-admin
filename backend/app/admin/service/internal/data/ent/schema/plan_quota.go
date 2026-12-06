@@ -38,6 +38,7 @@ func (PlanQuota) Fields() []ent.Field {
 				"Storage", "STORAGE",
 				"ApiCall", "API_CALL",
 				"AiTokens", "AI_TOKENS",
+				"WorkflowInstance", "WORKFLOW_INSTANCE",
 			).
 			Optional().
 			Nillable(),

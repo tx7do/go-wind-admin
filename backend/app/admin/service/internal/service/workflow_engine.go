@@ -36,13 +36,35 @@ import (
 type WorkflowNotifier struct {
 	log *bLogger.Helper
 	svc *InternalMessageService
+	// notificationSvc 订阅扇出出口（APPROVAL_FINISHED 租户级事件）；nil = 未装配，静默跳过。
+	notificationSvc *NotificationService
 }
 
-func NewWorkflowNotifier(ctx *bootstrap.Context, svc *InternalMessageService) *WorkflowNotifier {
+func NewWorkflowNotifier(ctx *bootstrap.Context, svc *InternalMessageService, notificationSvc *NotificationService) *WorkflowNotifier {
 	return &WorkflowNotifier{
-		log: ctx.NewLoggerHelper("workflow-notify/core-service"),
-		svc: svc,
+		log:             ctx.NewLoggerHelper("workflow-notify/core-service"),
+		svc:             svc,
+		notificationSvc: notificationSvc,
 	}
+}
+
+// NotifyApprovalFinishedAsync 审批单完结的租户级订阅扇出（APPROVAL_FINISHED）。
+// fire-and-forget；通知服务未装配（nil）或租户无效时静默跳过。文案双语在
+// 通知域组装（DispatchApprovalFinished，对齐 quotaRejected 模式）。
+func (n *WorkflowNotifier) NotifyApprovalFinishedAsync(ctx context.Context, tenantID, instanceID int64, status workflowV1.WorkflowInstance_InstanceStatus) {
+	if n == nil || n.notificationSvc == nil || tenantID <= 0 {
+		return
+	}
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				n.log.Errorf(ctx, "approval finished notify panic: %v", r)
+			}
+		}()
+		notifyCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		n.notificationSvc.DispatchApprovalFinished(notifyCtx, tenantID, instanceID, status)
+	}()
 }
 
 // newNotifyMessage 构造站内信通知请求。
@@ -256,7 +278,8 @@ func (l *workflowFlowListener) notifyTaskCreated(ctx context.Context, ev *flow.E
 	l.notifier.NotifyManyAsync(ctx, []int64{data.FromFlowIDOrZero(task.Assignee)}, "您有新的待办任务", "请登录系统查看待审批事项")
 }
 
-// onInstanceEnded 实例终结：通知申请人 + 触发业务单据回调。
+// onInstanceEnded 实例终结：通知申请人 + 触发业务单据回调 + 租户级订阅扇出
+//（APPROVAL_FINISHED，补充收件人名单语义；参与者的站内信直发不经订阅）。
 // 子流程实例无 business 字段，回调由 registry 自行跳过；通知与参考实现一致
 //（子流程终结同样通知申请人，其 StarterID 继承自父实例）。
 func (l *workflowFlowListener) onInstanceEnded(ctx context.Context, ev *flow.Event) {
@@ -269,6 +292,24 @@ func (l *workflowFlowListener) onInstanceEnded(ctx context.Context, ev *flow.Eve
 	instanceID := data.FromFlowIDOrZero(inst.ID)
 	businessID := data.FromFlowIDOrZero(inst.BusinessKey)
 	starter := data.FromFlowIDOrZero(inst.StarterID)
+
+	// 实例终态 → proto 枚举（ABORTED 按 REJECTED 同 FlowStore 落库语义）。
+	statusOf := func() workflowV1.WorkflowInstance_InstanceStatus {
+		switch ev.Status {
+		case flow.InstanceApproved:
+			return workflowV1.WorkflowInstance_APPROVED
+		case flow.InstanceRejected, flow.InstanceAborted:
+			return workflowV1.WorkflowInstance_REJECTED
+		case flow.InstanceWithdrawn:
+			return workflowV1.WorkflowInstance_WITHDRAWN
+		default:
+			return workflowV1.WorkflowInstance_PENDING
+		}
+	}
+	protoStatus := statusOf()
+
+	// 租户级订阅扇出（fire-and-forget，失败不影响状态机）。
+	l.notifier.NotifyApprovalFinishedAsync(ctx, tenantID, instanceID, protoStatus)
 
 	switch ev.Status {
 	case flow.InstanceApproved:

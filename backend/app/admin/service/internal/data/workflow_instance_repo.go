@@ -352,6 +352,22 @@ func (r *WorkflowInstanceRepo) ListByCreator(ctx context.Context, tenantID int64
 	return items, total, nil
 }
 
+// CountByTenantSince 统计租户自 since 起发起的审批实例数（WORKFLOW_INSTANCE
+// 月度配额的计量口径：提交即计，含已终结）。
+func (r *WorkflowInstanceRepo) CountByTenantSince(ctx context.Context, tenantID int64, since time.Time) (int, error) {
+	count, err := r.entClient.Client().WorkflowInstance.Query().
+		Where(
+			workflowinstance.TenantIDEQ(tenantID),
+			workflowinstance.CreatedAtGTE(since),
+		).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count instances by tenant since failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count instances failed")
+	}
+	return count, nil
+}
+
 func instanceStatusLabel(s *workflowinstance.InstanceStatus) string {
 	if s == nil {
 		return ""

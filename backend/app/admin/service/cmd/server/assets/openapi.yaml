@@ -13035,6 +13035,7 @@ components:
                         - CHANNEL_TEST_EXT
                         - PLAN_EXPIRING
                         - QUOTA_EXCEEDED
+                        - APPROVAL_FINISHED
                     type: string
                     description: 业务事件类型
                     format: enum
@@ -13148,6 +13149,7 @@ components:
                         - CHANNEL_TEST_EXT
                         - PLAN_EXPIRING
                         - QUOTA_EXCEEDED
+                        - APPROVAL_FINISHED
                     type: string
                     description: 业务事件类型（一张表内唯一）
                     format: enum
@@ -13201,6 +13203,7 @@ components:
                         - CHANNEL_TEST_EXT
                         - PLAN_EXPIRING
                         - QUOTA_EXCEEDED
+                        - APPROVAL_FINISHED
                     type: string
                     description: 订阅的业务事件类型（白名单见服务层 subscribableEventTypes，服务端校验）
                     format: enum
@@ -13935,6 +13938,7 @@ components:
                         - API_CALL
                         - AI_TOKENS
                         - TEMPLATE_COUNT
+                        - WORKFLOW_INSTANCE
                     type: string
                     description: 配额类型
                     format: enum
@@ -14220,6 +14224,7 @@ components:
                         - API_CALL
                         - AI_TOKENS
                         - TEMPLATE_COUNT
+                        - WORKFLOW_INSTANCE
                     type: string
                     description: 配额类型
                     format: enum

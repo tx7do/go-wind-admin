@@ -42,6 +42,7 @@ message PlanQuota {
     API_CALL = 3;         // API 调用量
     AI_TOKENS = 4;        // AI token 用量
     TEMPLATE_COUNT = 5;   // 打印模板数
+    WORKFLOW_INSTANCE = 6; // 进行中/当月审批实例数（工作流）
   }
 
   optional int64 id = 1 [

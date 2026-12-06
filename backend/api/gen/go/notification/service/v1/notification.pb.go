@@ -115,6 +115,12 @@ const (
 	// 阈值（含配 0 上限且已有用量）的租户各收到一份多维度合并清单；定向扇出
 	// 同 PLAN_EXPIRING。related_id 指向 sys_tenants.id。
 	EventType_QUOTA_EXCEEDED EventType = 10
+	// 审批单完结（租户级事件）：工作流实例到达终态（通过/驳回/撤回/终止）时
+	// 触发一次；定向扇出同 PLAN_EXPIRING，发给该租户自己的订阅名单（补充
+	// 收件人：如租户管理员要监控全部审批流转）。站内信给申请人与审批人的
+	// 直发不经本事件（那是流程参与者的确定性通知，不属于订阅补充语义）。
+	// related_id 指向 sys_workflow_instances.id。
+	EventType_APPROVAL_FINISHED EventType = 11
 )
 
 // Enum value maps for EventType.
@@ -131,6 +137,7 @@ var (
 		8:  "CHANNEL_TEST_EXT",
 		9:  "PLAN_EXPIRING",
 		10: "QUOTA_EXCEEDED",
+		11: "APPROVAL_FINISHED",
 	}
 	EventType_value = map[string]int32{
 		"EVENT_TYPE_UNSPECIFIED": 0,
@@ -144,6 +151,7 @@ var (
 		"CHANNEL_TEST_EXT":       8,
 		"PLAN_EXPIRING":          9,
 		"QUOTA_EXCEEDED":         10,
+		"APPROVAL_FINISHED":      11,
 	}
 )
 
@@ -820,7 +828,7 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\x03SMS\x10\x02\x12\v\n" +
 	"\aWEBHOOK\x10\x03\x12\f\n" +
 	"\bINTERNAL\x10\x04\x12\a\n" +
-	"\x03EXT\x10\x05*\x80\x02\n" +
+	"\x03EXT\x10\x05*\x97\x02\n" +
 	"\tEventType\x12\x1a\n" +
 	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PASSWORD_RESET_CODE\x10\x01\x12\x15\n" +
@@ -833,7 +841,8 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\x10CHANNEL_TEST_EXT\x10\b\x12\x11\n" +
 	"\rPLAN_EXPIRING\x10\t\x12\x12\n" +
 	"\x0eQUOTA_EXCEEDED\x10\n" +
-	"*a\n" +
+	"\x12\x15\n" +
+	"\x11APPROVAL_FINISHED\x10\v*a\n" +
 	"\x0eDeliveryStatus\x12\x1f\n" +
 	"\x1bDELIVERY_STATUS_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aSENDING\x10\x01\x12\b\n" +
