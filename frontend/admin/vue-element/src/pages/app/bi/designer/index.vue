@@ -58,6 +58,7 @@ import {
 } from "@/api/composables/bi_dashboard";
 import { useI18n } from "@go-wind/admin-element";
 import { biDraftStorageKey } from "../biDraft";
+import { biResolvers } from "../bi-resolvers";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 
 defineOptions({ name: "BiDesignerPage" });
@@ -81,7 +82,7 @@ const router = useRouter();
 const { t, locale } = useI18n();
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
 
-provideBiEnv({});
+provideBiEnv({ resolvers: biResolvers });
 
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);

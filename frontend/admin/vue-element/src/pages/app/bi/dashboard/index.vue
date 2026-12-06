@@ -67,6 +67,7 @@ import {
 import { PaginationQuery } from "@go-wind/admin-core";
 import { useI18n } from "@go-wind/admin-element";
 import { biDraftStorageKey } from "../biDraft";
+import { biResolvers } from "../bi-resolvers";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 
 
@@ -159,9 +160,8 @@ function goDesigner() {
 }
 const dashboardRef = ref<InstanceType<typeof BiDashboard>>();
 
-// env 注入：api 型数据集 resolver（演示接 IoT 设备列表）
-// api 数据集 resolver 待接后端 CRUD 后注入
-provideBiEnv({});
+// env 注入：api 型数据集 resolver（params.path 约定见 bi-resolvers.ts）
+provideBiEnv({ resolvers: biResolvers });
 
 onMounted(() => {
   setBiLocale(locale.value.startsWith("zh") ? "zh-CN" : "en-US");

@@ -72,6 +72,7 @@ import { notification } from 'ant-design-vue';
 import { BiDesigner, provideBiEnv, setBiLocale } from '@go-wind/bi-vue';
 import '@go-wind/bi-vue/style.css';
 import type { BiDashboardSchema } from '@go-wind/bi-core';
+import { biResolvers } from '../bi-resolvers';
 
 import {
   fetchBiDashboard,
@@ -107,7 +108,7 @@ const biLocale = computed(() =>
 );
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
 
-provideBiEnv({});
+provideBiEnv({ resolvers: biResolvers });
 
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);

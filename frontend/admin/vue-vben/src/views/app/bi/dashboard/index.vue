@@ -53,8 +53,9 @@
  * BI 仪表盘页面（vben 端）：@go-wind/bi-vue 渲染器。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { BiDashboard, setBiLocale } from '@go-wind/bi-vue';
+import { BiDashboard, provideBiEnv, setBiLocale } from '@go-wind/bi-vue';
 import '@go-wind/bi-vue/style.css';
+import { biResolvers } from '../bi-resolvers';
 import { layoutCharts } from '@go-wind/bi-core';
 import type { BiDashboardSchema } from '@go-wind/bi-core';
 import { useRoute, useRouter } from 'vue-router';
@@ -69,6 +70,9 @@ import { PaginationQuery } from '@go-wind/admin-core';
 import { usePreferences } from '@vben/preferences';
 import { $t } from '#/locales';
 import { biDraftStorageKey } from '../bi-draft';
+
+// env 注入：api 型数据集 resolver（params.path 约定见 bi-resolvers.ts）
+provideBiEnv({ resolvers: biResolvers });
 
 defineOptions({ name: 'BiDashboardPage' });
 

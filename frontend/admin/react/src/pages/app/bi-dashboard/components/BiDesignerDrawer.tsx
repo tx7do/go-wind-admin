@@ -9,6 +9,7 @@ import type { BiDashboardSchema } from '@go-wind/bi-core';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 import { useCreateBiDashboard, useUpdateBiDashboard } from '@/api/hooks/bi-dashboard';
 import type { biservicev1_BiDashboard as BiDashboard } from '@/api/generated/admin/service/v1';
+import { biResolvers } from '@/utils/bi-resolvers';
 
 export type BiDesignerMode = 'create' | 'edit';
 
@@ -217,6 +218,7 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
           // key 带行 id：换行编辑强制重挂载（initialSchema 是挂载快照，不回灌）
           key={`${mode}-${data?.id ?? 'new'}`}
           demo={mode === 'create'}
+          env={{ resolvers: biResolvers }}
           initialSchema={initialSchema}
           onChange={(schema) => {
             schemaRef.current = schema;

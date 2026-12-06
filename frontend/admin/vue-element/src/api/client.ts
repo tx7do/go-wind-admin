@@ -40,3 +40,22 @@ const transport: ClientTransport = {
 };
 
 export const apiClient = createApiClient(transport);
+
+/**
+ * BI api 型数据集 resolver 的通用取数出口（见 pages/app/bi/bi-resolvers.ts）。
+ * 与 apiClient 走同一条 transport 管线——token 注入、错误拦截、代租户
+ * X-Tenant-Id、验证码 Header 全保留，只是 path 由调用方给。仅限普通 unary。
+ */
+export function requestPath(
+  path: string,
+  method: "GET" | "POST",
+  body?: Record<string, unknown>
+): Promise<unknown> {
+  // 生成的 unary 形态：body 为 null | string，meta 必填（service/method 标注）
+  return transport.unary(
+    path,
+    method,
+    method === "POST" && body ? JSON.stringify(body) : null,
+    { service: "BiDatasetResolver", method: "requestPath" }
+  );
+}

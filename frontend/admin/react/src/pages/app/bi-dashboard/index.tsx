@@ -16,6 +16,7 @@ import { useI18n } from '@go-wind/admin-react';
 import { usePageFullscreen } from '@go-wind/admin-react';
 import { fetchListBiDashboards } from '@/api/hooks/bi-dashboard';
 import { biDraftStorageKey } from '@/utils/bi-draft';
+import { biResolvers } from '@/utils/bi-resolvers';
 
 /** 草稿视图哨兵：?id=draft 显式看本地草稿（无 id 会被「自动加载默认大屏」接管） */
 const DRAFT_SENTINEL = "draft";
@@ -276,7 +277,8 @@ export default function BiDashboardPage() {
 
       {/* overflow:hidden 断掉"出滚动条→容器变窄→重算"的反馈环：设计宽已按可视区精确反推 */}
       <div ref={bodyRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <BiProvider env={{ emptyText: '暂无数据' }}>
+        {/* resolvers：api 型数据集宿主取数（params.path 约定见 utils/bi-resolvers.ts） */}
+        <BiProvider env={{ emptyText: '暂无数据', resolvers: biResolvers }}>
           <BiDashboard schema={schema} view={{ designWidth, fit: 'width' }} />
         </BiProvider>
       </div>

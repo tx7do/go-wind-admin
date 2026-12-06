@@ -13,8 +13,8 @@ BI 分析能力：可视化设计器编排图表（柱状/折线/饼图/仪表�
   联动/下钻声明），服务端**不解析、不校验内部结构**，只透传——schema 演进只发生在库里
   （含 schemaVersion 迁移），后端零改动。打印模板（print_template）同口径。
 - **数据集两类**：`static`（内嵌行，设计期录入）与 `api`（运行时走 resolvers 回调取数）。
-  resolvers 是宿主注入的取数函数表（键 = dataset.id），schema 与渲染器不认识任何 HTTP 客户端；
-  本仓当前三端只消费 static 演示数据，接真实业务时在宿主层注入 resolver。
+  resolvers 是宿主注入的取数函数表（键 = dataset.id），schema 与渲染器不认识任何 HTTP 客户端。
+  ~~本仓当前三端只消费 static 演示数据~~ → **api 型已接（2026-12-06，见下方取数约定）**。
 - **库与宿主**：图型/布局/主题/联动/下钻/撤销栈全在 `@go-wind/bi-*`；本仓只管存取与展示。
 
 ## 数据模型（bi_dashboards）
@@ -106,7 +106,30 @@ ele 圆形 SVG 图标钮 / vben 框架 `VbenIconButton` + Maximize/Minimize 图�
   若草稿模式要彻底退场，把默认入口改为 `/bi/manage` 的“新建”即可。
 - 缩略图列预留未实现（设计器导出 PNG 上传后即可挂列表预览）。
 - ~~版本历史未做~~ → **已落地（2026-11-07，后端 + react）**：`sys_bi_dashboard_revisions` 快照表（每次成功保存把**保存前**的 payload/name/version 留一行，(dashboard_id,version) 唯一、随主表级联删除、租户隔离并已入 CleanupTenantData 清单）；`ListRevisions`/`RestoreRevision` 两个 RPC——恢复 = 快照 payload/name 写回主表并 version+1，**恢复动作本身先以 RESTORE 来源留底当前版本（可逆）**。三端接入：管理页行内「版本历史」弹窗（版本/名称/来源/时间 + 恢复）——react 先行，ele（ElDialog 版 `revisions-dialog.vue`）与 vben（antd Modal 版 `revisions-drawer.vue`）同批移植。功能回归 `bi_dashboard_revision_sqlite_test.go`。
-- 数据集 resolver 注入与业务绑定（api 型数据集）是宿主职责，演示期未接。
+- ~~数据集 resolver 注入与业务绑定（api 型数据集）是宿主职责，演示期未接~~ →
+  **已接（2026-12-06）**：三端各自注入通用 resolver（`react/src/utils/bi-resolvers.ts`、
+  `vue-element/src/pages/app/bi/bi-resolvers.ts`、`vue-vben/src/views/app/bi/bi-resolvers.ts`），
+  渲染页 / 独立设计器 / 管理页设计器抽屉（含 ele designer-dialog）全部生效。
+
+### api 型数据集取数约定（宿主 resolver）
+
+设计器数据集表单里 type=api 的 `apiParams` JSON 即 `dataset.api.params`，宿主按以下键解释：
+
+| 键 | 必填 | 说明 |
+|---|---|---|
+| `path` | ✓ | 管理 API 路径（如 `/admin/v1/users`） |
+| `method` | | `GET`（默认）\| `POST` |
+| `query` | | GET 查询串键值（值 `String()` 化，如 `page`/`pageSize`） |
+| `body` | | POST 请求体 |
+| `itemsKey` | | 响应中行数组字段名，默认 `items`（List RPC 标准形态） |
+
+行为细节：
+- 任意 `dataset.id` 都兜底到通用 resolver（Proxy 表），特殊响应形态/多源拼装按 id 注册专属
+  resolver 覆盖；
+- 取数走各端 apiClient **同一条 transport 管线**——token 注入、错误拦截、代租户
+  `X-Tenant-Id`、验证码 Header 全保留；
+- 缺 `path` / 响应无行数组 / 请求失败都走库层 fail-visible 通道（数据集卡片报错，控制台留
+  原始错误），不静默。
 
 ## 验证过的链路
 

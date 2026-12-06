@@ -21,6 +21,15 @@
   Lua/JS 两侧共用。测试逃生门 `DenyLoopback=false` 语义不变。详见
   [docs/script_system.md](./docs/script_system.md) 安全护栏一节。
 
+### 新增
+
+- **BI api 型数据集宿主取数（resolver 注入）**：三端接入 api 型数据集——设计器 `apiParams`
+  按 `{"path":"...","method":"GET|POST","query":{...},"body":{...},"itemsKey":"..."}` 约定声明
+  取数，宿主通用 resolver 经 apiClient 同一条 transport 管线取行（token 注入/代租户
+  `X-Tenant-Id`/验证码 Header 全保留）；渲染页、独立设计器、管理页设计器抽屉全部生效。
+  任意 `dataset.id` 兜底通用取数，按 id 注册可覆盖专属取数；错误走库层 fail-visible 不静默。
+  约定详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md)「api 型数据集取数约定」。
+
 ## [1.9.0] - 2026-12-06
 
 ### 安全

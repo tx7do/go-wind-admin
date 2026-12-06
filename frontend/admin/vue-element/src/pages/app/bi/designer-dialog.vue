@@ -91,9 +91,10 @@ import {
   ElRow,
   ElSwitch,
 } from "element-plus";
-import { BiDesigner } from "@go-wind/bi-vue";
+import { BiDesigner, provideBiEnv } from "@go-wind/bi-vue";
 import "@go-wind/bi-vue/style.css";
 import type { BiDashboardSchema } from "@go-wind/bi-core";
+import { biResolvers } from "./bi-resolvers";
 
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import {
@@ -101,6 +102,9 @@ import {
   useUpdateBiDashboard,
 } from "@/api/composables/bi_dashboard";
 import { $t } from "@go-wind/admin-element";
+
+// env 注入：抽屉画布预览 api 型数据集（provideBiEnv 只在 setup 期生效）
+provideBiEnv({ resolvers: biResolvers });
 
 const emit = defineEmits<{ success: [] }>();
 

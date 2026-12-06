@@ -16,6 +16,7 @@ import { fetchBiDashboard, useSaveBiDashboardPayload } from '@/api/hooks/bi-dash
 import { useI18n } from '@go-wind/admin-react';
 import { usePageFullscreen } from '@go-wind/admin-react';
 import { biDraftStorageKey } from '@/utils/bi-draft';
+import { biResolvers } from '@/utils/bi-resolvers';
 
 /** 本地草稿视图哨兵：?id=draft 显式进草稿模式（与仪表盘页草稿视图同语义） */
 const DRAFT_SENTINEL = "draft";
@@ -307,6 +308,7 @@ export default function BiDesignerPage() {
             // key 带数据源：换目标强制重挂载（initialSchema 是挂载快照，不回灌）
             key={`${realDashboardId ?? "draft"}`}
             demo={!initialSchema}
+            env={{ resolvers: biResolvers }}
             initialSchema={initialSchema}
             onChange={onSchemaChange}
             style={{ height: "100%" }}
