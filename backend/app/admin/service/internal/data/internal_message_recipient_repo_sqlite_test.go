@@ -14,6 +14,7 @@ import (
 
 	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
+	entInternalMessage "go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
 	entInternalMessageRecipient "go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 )
@@ -365,5 +366,140 @@ func TestInternalMessageRecipientInboxWritesSqlite(t *testing.T) {
 		other, _ := statusOf(t, repo, otherID)
 		require.Equal(t, entInternalMessageRecipient.StatusRead, other,
 			"平台上下文（租户 0）按指定用户代客操作，与读侧豁免同形")
+	})
+}
+
+// TestInternalMessageRecipientRevokeAuthorizationSqlite 钉住撤销的对象级授权。
+// 撤销是发送方语义：租户上下文里只放行消息创建者本人（全局撤销与单用户撤销同规），
+// 平台/系统上下文豁免。此前整条路径只挡在路由级权限与租户闸门——同租户内任何握有
+// revoke 权限的人都能撤销别人发的消息，user_id==0 时连消息本体与全部收件行一起删。
+func TestInternalMessageRecipientRevokeAuthorizationSqlite(t *testing.T) {
+	// 每个子测试起一个干净库：创建者 301（租户 5）发两条消息，各带 201/202 两个收件人。
+	newEnv := func(t *testing.T) (*InternalMessageRecipientRepo, int64, int64) {
+		t.Helper()
+
+		repo := newInternalMessageRecipientRepoSqlite(t)
+		sysCtx := enttest.NewSystemContext(context.Background())
+
+		var msgA, msgB int64
+		for i, title := range []string{"msg-a", "msg-b"} {
+			created, err := repo.entClient.Client().InternalMessage.Create().
+				SetTenantID(5).
+				SetTitle(title).
+				SetSenderID(301).
+				SetCreatedBy(301).
+				Save(sysCtx)
+			require.NoError(t, err)
+			if i == 0 {
+				msgA = created.ID
+			} else {
+				msgB = created.ID
+			}
+		}
+
+		for _, messageID := range []int64{msgA, msgB} {
+			for _, uid := range []int64{201, 202} {
+				_, err := repo.Create(sysCtx, &internalMessageV1.InternalMessageRecipient{
+					TenantId:        trans.Ptr(int64(5)),
+					MessageId:       trans.Ptr(messageID),
+					RecipientUserId: trans.Ptr(uid),
+					Status:          internalMessageV1.InternalMessageRecipient_RECEIVED.Enum(),
+				})
+				require.NoError(t, err)
+			}
+		}
+
+		return repo, msgA, msgB
+	}
+
+	// 行存活性直读 ent，绕开被测写口自己。
+	messageExists := func(t *testing.T, repo *InternalMessageRecipientRepo, messageID int64) bool {
+		t.Helper()
+		exists, err := repo.entClient.Client().InternalMessage.Query().
+			Where(entInternalMessage.IDEQ(messageID)).
+			Exist(enttest.NewSystemContext(context.Background()))
+		require.NoError(t, err)
+		return exists
+	}
+	recipientExists := func(t *testing.T, repo *InternalMessageRecipientRepo, messageID, userID int64) bool {
+		t.Helper()
+		exists, err := repo.entClient.Client().InternalMessageRecipient.Query().
+			Where(
+				entInternalMessageRecipient.MessageIDEQ(messageID),
+				entInternalMessageRecipient.RecipientUserIDEQ(userID),
+			).
+			Exist(enttest.NewSystemContext(context.Background()))
+		require.NoError(t, err)
+		return exists
+	}
+
+	asUser := func(uid, tid int64) context.Context {
+		return crudViewer.WithContext(context.Background(), crudViewer.NewUserContext(uid, tid, 0, "", nil))
+	}
+
+	t.Run("非创建者的全局撤销被拒，本体与收件行原样", func(t *testing.T) {
+		repo, msgA, _ := newEnv(t)
+
+		err := repo.RevokeMessageWithMessage(asUser(202, 5), &internalMessageV1.RevokeMessageRequest{MessageId: msgA})
+		require.Error(t, err)
+		require.True(t, internalMessageV1.IsForbidden(err), "非创建者应得 Forbidden，实际: %v", err)
+		require.True(t, messageExists(t, repo, msgA), "消息本体不许被动")
+		require.True(t, recipientExists(t, repo, msgA, 201))
+		require.True(t, recipientExists(t, repo, msgA, 202))
+	})
+
+	t.Run("非创建者的单用户撤销同样被拒", func(t *testing.T) {
+		repo, msgA, _ := newEnv(t)
+
+		err := repo.RevokeMessageWithMessage(asUser(202, 5), &internalMessageV1.RevokeMessageRequest{MessageId: msgA, UserId: 201})
+		require.Error(t, err)
+		require.True(t, internalMessageV1.IsForbidden(err), "实际: %v", err)
+		require.True(t, recipientExists(t, repo, msgA, 201), "目标收件行不许被动")
+	})
+
+	t.Run("创建者可全局撤销", func(t *testing.T) {
+		repo, msgA, msgB := newEnv(t)
+
+		require.NoError(t, repo.RevokeMessageWithMessage(asUser(301, 5), &internalMessageV1.RevokeMessageRequest{MessageId: msgA}))
+		require.False(t, messageExists(t, repo, msgA), "本体随全局撤销删除")
+		require.False(t, recipientExists(t, repo, msgA, 201))
+		require.False(t, recipientExists(t, repo, msgA, 202))
+		require.True(t, messageExists(t, repo, msgB), "另一条消息不受牵连")
+	})
+
+	t.Run("创建者可单用户撤销", func(t *testing.T) {
+		repo, _, msgB := newEnv(t)
+
+		require.NoError(t, repo.RevokeMessageWithMessage(asUser(301, 5), &internalMessageV1.RevokeMessageRequest{MessageId: msgB, UserId: 201}))
+		require.True(t, messageExists(t, repo, msgB), "单用户撤销不动本体")
+		require.False(t, recipientExists(t, repo, msgB, 201))
+		require.True(t, recipientExists(t, repo, msgB, 202), "其他收件人不受影响")
+	})
+
+	t.Run("平台上下文豁免，可撤销别人发的消息", func(t *testing.T) {
+		repo, msgA, _ := newEnv(t)
+
+		require.NoError(t, repo.RevokeMessageWithMessage(asUser(999, 0), &internalMessageV1.RevokeMessageRequest{MessageId: msgA}))
+		require.False(t, messageExists(t, repo, msgA), "平台侧（租户 0）消息管理与代客运维走此豁免")
+	})
+
+	t.Run("系统上下文豁免", func(t *testing.T) {
+		repo, _, msgB := newEnv(t)
+
+		require.NoError(t, repo.RevokeMessageWithMessage(
+			enttest.NewSystemContext(context.Background()),
+			&internalMessageV1.RevokeMessageRequest{MessageId: msgB},
+		))
+		require.False(t, messageExists(t, repo, msgB))
+	})
+
+	t.Run("跨租户的创建者按 NotFound 拒", func(t *testing.T) {
+		repo, msgA, _ := newEnv(t)
+
+		// created_by 匹配但租户谓词不命中：存在性探测被租户闸门挡住，fail-closed。
+		err := repo.RevokeMessageWithMessage(asUser(301, 6), &internalMessageV1.RevokeMessageRequest{MessageId: msgA})
+		require.Error(t, err)
+		require.True(t, internalMessageV1.IsNotFound(err), "跨租户应得 NotFound，实际: %v", err)
+		require.True(t, messageExists(t, repo, msgA))
 	})
 }

@@ -410,12 +410,17 @@ func (r *InternalMessageRecipientRepo) RevokeMessage(ctx context.Context, req *i
 }
 
 // RevokeMessageWithMessage 撤销消息。
+// 撤销是发送方语义：先过 assertRevokeAllowed 的对象级授权，再动数据。
 // user_id == 0 为全局撤销：同一事务内删除消息本体与全部收件记录——两表各自删除无共享事务时，
 // 半成功会留下指向已删除消息的幽灵收件记录；user_id > 0 为单用户撤销：仅删除该用户的收件记录，
 // 消息本体与其他收件人不受影响（单条语句，无需事务）。
 func (r *InternalMessageRecipientRepo) RevokeMessageWithMessage(ctx context.Context, req *internalMessageV1.RevokeMessageRequest) (err error) {
 	if req == nil || req.GetMessageId() == 0 {
 		return internalMessageV1.ErrorBadRequest("invalid parameter")
+	}
+
+	if err = r.assertRevokeAllowed(ctx, req.GetMessageId()); err != nil {
+		return err
 	}
 
 	if req.GetUserId() > 0 {
@@ -469,6 +474,33 @@ func (r *InternalMessageRecipientRepo) RevokeMessageWithMessage(ctx context.Cont
 		return internalMessageV1.ErrorInternalServerError("revoke recipients failed")
 	}
 
+	return nil
+}
+
+// assertRevokeAllowed 落实撤销的对象级授权。撤销是发送方语义：租户上下文里只允许消息
+// 创建者本人撤销（全局撤销与单用户撤销同规）；平台/系统上下文豁免——平台侧消息管理
+// 与系统广播的撤销走这两条路。此前整条路径只挡在路由级权限与租户闸门，同租户内任何
+// 握有 revoke 权限的人都能撤销别人发的消息（user_id==0 时连消息本体一起删），
+// 见 docs/notification_domain_design.md §7「收件箱不钉归属」末尾的已知未修记录。
+//
+// 形态与 inboxScopedUserID 同族：viewer 缺失/平台/系统 → 放行；租户上下文 → 查行比
+// created_by。行不存在按 NotFound 报——租户谓词在这里同时充当跨租户存在性探测的闸。
+func (r *InternalMessageRecipientRepo) assertRevokeAllowed(ctx context.Context, messageID int64) error {
+	if vc, ok := viewer.FromContext(ctx); ok && !vc.IsPlatformContext() && !vc.IsSystemContext() {
+		row, err := r.entClient.Client().InternalMessage.Query().
+			Where(internalmessage.IDEQ(messageID)).
+			Only(ctx)
+		if err != nil {
+			if ent.IsNotFound(err) {
+				return internalMessageV1.ErrorNotFound("internal message not found")
+			}
+			r.log.Errorf(ctx, "query message for revoke authorization failed: %s", err.Error())
+			return internalMessageV1.ErrorInternalServerError("query message failed")
+		}
+		if row.CreatedBy == nil || *row.CreatedBy != vc.UserID() {
+			return internalMessageV1.ErrorForbidden("only the sender can revoke this message")
+		}
+	}
 	return nil
 }
 

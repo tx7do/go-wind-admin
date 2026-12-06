@@ -10,7 +10,7 @@
 > 规则管理页三端 + 按规则行的测试投递 RPC**。P3（偏好与模板）已落地（见 §4 P3 与 1.2.0）；
 > **SMS 出口已落地（2026-10-15，见 §4 SMS）：阿里云/腾讯云短信渠道 + 手机号绑定与找回密码的短信路径 +
 > 按渠道类型分派的测试发送 RPC**；
-> 撤销消息缺对象级授权一处**已知未修**记在 §7「收件箱不钉归属」一节末尾。
+> 撤销消息缺对象级授权一处已修（2026-12-06，收口为"仅创建者本人 + 平台/系统豁免"），记录在 §7「收件箱不钉归属」一节末尾。
 > C 自己留下的那一格（显式 target 的投递不落 `channel_id`）已由 **欠账 1 修掉（2026-09-21，见 §4 欠账 1）**：
 > 失败路径与异步重试中途都照样把"实际用的哪条渠道配置"写进台账。
 > 同一天定位完、但**没修**的一处记在 §4 欠账 2：租户侧边栏整箱被清空，成因是 `TenantRepo` 读不到 ent 的 `plan_id` 边外键 ——
@@ -632,7 +632,8 @@ DB 12 的 asynq 键逐个 `DEL`；mailpit 容器 `gwa-mailpit` 为本轮新起�
 
 **没一起动的姊妹问题**：`RevokeMessage` / `RevokeMessageWithMessage` 是**发件方/管理员**撤销语义
 （含 `user_id == 0` 的全局撤销分支），不属于"按人归属的收件箱写口"，本次未动；它引出的是一个更大的
-独立问题——撤销消息这条路径到底有没有对调用方做过对象级授权，记在 §7 末尾的"已知未修"里。
+独立问题——撤销消息这条路径到底有没有对调用方做过对象级授权（当时记在 §7 末尾的"已知未修"，已于
+2026-12-06 收口为"仅创建者本人"，见该节）。
 另一处**刻意没有对齐**：`internal/data/gorm/` 那份镜像仓（build tag `gorm_backend`，服务层尚未接入）
 读侧写侧**都没有**归属谓词，`List` 直接跑 `r.client.DB`、连租户过滤也没有（`tenant_id` 在 gorm 版 `List` 里
 根本不出现）—— 那不是"漏同步"，而是该层文件头自述的"不做租户隔离、采用者须自行加 scope/plugin"。
@@ -1806,14 +1807,20 @@ WEBHOOK 出口已由 §4 C3 落地、N（2026-09-21）起带五种出站风格�
 viewer 覆盖请求体。修法与两种落定语义（带 id = 空操作、空 id = 缩回自己）的详细记录在 §4 P2-6，
 回归测试 `TestInternalMessageRecipientInboxWritesSqlite` 并已做负向对照。
 
-**已知未修（不在本域范围内，但由本次排查发现）**：`RevokeMessage`（`POST /admin/v1/internal-message/revoke`）
-没有**对象级**授权。`RevokeMessageWithMessage` 的 `user_id == 0` 分支会删掉**消息本体**与全部收件行，而整条路径
-从头到尾没有比较过 `created_by`（该列只在 `Create` 时写入：`internal_message_service.go:288`、`:359`）；
+**~~已知未修~~ → **已修（2026-12-06）**：`RevokeMessage`（`POST /admin/v1/internal-message/revoke`）
+曾没有**对象级**授权——`RevokeMessageWithMessage` 的 `user_id == 0` 分支会删掉**消息本体**与全部收件行，
+而整条路径从头到尾没有比较过 `created_by`（该列只在 `Create` 时写入：`internal_message_service.go:288`、`:359`）；
 能挡住调用方的只有路由级权限与租户闸门——即"同租户内任何握有 revoke 权限的人都能撤销别人发的消息"。
-这一条**只有代码层面的依据**：读了 repo 与 service 全文、grep 过 `CreatedBy` 在撤销路径上无出现，
-**没有**做运行期撤销越权取证（需要先造两个同租户用户 + 一条消息，属独立一轮）。它是"按人归属"这个洞的
-第三块拼图，但语义与收件箱不同（撤销是发件方/管理员动作），要不要收、收到哪一层（仅创建者 / 平台管理员 /
-菜单权限即够）是一个产品决策，不该由一次归属修复顺手定。
+
+裁决落定：撤销是**发送方语义**，收到"仅创建者本人"这一层。`RevokeMessageWithMessage` 入口先过
+`assertRevokeAllowed`（`internal_message_recipient_repo.go`）：租户上下文查行比 `created_by`，不匹配即
+`Forbidden`；平台/系统上下文豁免（平台侧消息管理与系统广播的撤销走这两条路）；viewer 缺失放行与
+`inboxScopedUserID` 同形。行不存在（含跨租户存在性探测被租户谓词挡住）按 `NotFound` 报，fail-closed。
+全局撤销与单用户撤销（`user_id > 0`）同规。当时"要不要收、收到哪一层是产品决策"的悬置就此收口——
+取"仅创建者 + 平台/系统豁免"的理由：三端 UI 届时均无任何页面调用该 RPC（三端只定义了
+`useRevokeMessage` 钩子），收紧零破坏；将来做"消息管理后台撤销"入口时，平台上下文天然豁免。
+回归测试 `TestInternalMessageRecipientRevokeAuthorizationSqlite`（七个子用例：非创建者两种撤销被拒、
+创建者两种撤销放行、平台/系统豁免、跨租户 NotFound）。
 `RevokeMessage`（`internal_message_recipient_repo.go:402`，不带消息本体的旧签名）至今**零调用方**
 （service 走的是 `RevokeMessageWithMessage`），
 属可删的死代码，同样不在本次范围内。
