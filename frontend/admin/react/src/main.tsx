@@ -1,3 +1,22 @@
+// TEMP-PROBE: 全局错误捕获（诊断 splash 挂死，读完即删）
+try {
+  const w = window as any;
+  w.__errs = [];
+  w.addEventListener('error', (e: ErrorEvent) => {
+    const arr = w.__errs;
+    arr.push({ type: 'error', msg: String(e.message).slice(0, 300), file: String(e.filename || '').slice(-100), line: e.lineno });
+  });
+  w.addEventListener('unhandledrejection', (e: PromiseRejectionEvent) => {
+    const arr = w.__errs;
+    arr.push({ type: 'rejection', msg: String(e.reason).slice(0, 300) });
+  });
+  const origErr = console.error.bind(console);
+  console.error = (...a: unknown[]) => {
+    w.__errs.push({ type: 'console.error', msg: a.map((x) => String(x)).join(' ').slice(0, 300) });
+    origErr(...a);
+  };
+} catch { /* 探针失败不影响启动 */ }
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App as AntdApp } from 'antd';

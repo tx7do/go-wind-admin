@@ -1,12 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { App, Button, Drawer, Form, Input, Modal, Space, Table, Tag } from 'antd';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { App, Button, Form, Input, Modal, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, EditOutlined, CheckCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
-import { FlowDesigner } from '@go-wind/flow-designer-react';
-import type { FlowDesignerRef } from '@go-wind/flow-designer-react';
-import { apiClient } from '@/api/client';
+import dayjs from 'dayjs';
 import { useI18n } from '@go-wind/admin-react';
-import { formatDateTimeText } from '@/utils/datetime';
+import { apiClient } from '@/api/client';
+
+// 页内日期文本（Timestamp 字符串 → 本地墙钟）；无值回退占位。
+// 注意：utils/datetime.ts 只有 toProtoTimestamp，没有现成的 formatDateTimeText——
+// 此前误从这里导入不存在的导出，eager import 链上模块级 SyntaxError 打死整个应用。
+const formatDateTimeText = (value?: string) =>
+  value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '—';
+
+// 设计器抽屉按需加载（bpmn-js 体量大，不进首屏模块图——否则应用 bootstrap 挂死）。
+// 设计器抽屉按需加载：放在 components/workflow/（pages/app/**/*.tsx 会被
+// router eager glob，bpmn-js 链在 bootstrap 阶段求值会卡死应用——2026-12-06 实测）。
+const DesignerDrawer = lazy(() => import('@/components/workflow/designer-drawer'));
 
 /**
  * 流程定义管理（M3 设计器接入）：列表（四态）+ 新建（DRAFT）+ 设计器抽屉
@@ -26,14 +35,6 @@ interface WorkflowDefinitionRow {
   createdAt?: string;
 }
 
-interface DesignerDocument {
-  version: number;
-  key?: string;
-  nodes: Array<Record<string, unknown>>;
-  edges: Array<Record<string, unknown>>;
-  [k: string]: unknown;
-}
-
 export const DefinitionsManager = () => {
   const { t } = useI18n('workflow');
   const { message } = App.useApp();
@@ -43,15 +44,11 @@ export const DefinitionsManager = () => {
   const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = useState(false);
 
-  // 新建定义弹窗
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm] = Form.useForm();
   const [creating, setCreating] = useState(false);
 
-  // 设计器抽屉（DRAFT 编辑）
-  const designerRef = useRef<FlowDesignerRef>(null);
   const [designerDef, setDesignerDef] = useState<WorkflowDefinitionRow | undefined>(undefined);
-  const [saving, setSaving] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -95,27 +92,6 @@ export const DefinitionsManager = () => {
       message.error(error instanceof Error ? error.message : t('saveFailed'));
     } finally {
       setCreating(false);
-    }
-  }
-
-  async function saveDesign() {
-    if (!designerDef) return;
-    setSaving(true);
-    try {
-      const doc = (await designerRef.current?.getDocument(designerDef.code)) as DesignerDocument;
-      await apiClient.workflowService.UpdateWorkflowDefinition({
-        id: String(designerDef.id),
-        data: { nodeConfig: JSON.stringify(doc) },
-        updateMask: 'nodeConfig',
-      });
-      message.success(t('saved'));
-      setDesignerDef(undefined);
-      await load();
-    } catch (error: unknown) {
-      console.error('save workflow design failed', error);
-      message.error(error instanceof Error ? error.message : t('saveFailed'));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -180,16 +156,6 @@ export const DefinitionsManager = () => {
     },
   ];
 
-  // 设计器初始文档：DRAFT 已有内容则加载，否则空画布
-  const initialDoc = (() => {
-    if (!designerDef?.nodeConfig) return undefined;
-    try {
-      return JSON.parse(designerDef.nodeConfig) as DesignerDocument;
-    } catch {
-      return undefined;
-    }
-  })();
-
   return (
     <>
       <div style={{ marginBottom: 12 }}>
@@ -214,7 +180,6 @@ export const DefinitionsManager = () => {
         }}
       />
 
-      {/* 新建定义（DRAFT；设计器保存内容后发布） */}
       <Modal
         title={t('newDefinition')}
         open={createOpen}
@@ -233,34 +198,19 @@ export const DefinitionsManager = () => {
         </Form>
       </Modal>
 
-      {/* 设计器抽屉（DRAFT 编辑；getDocument → UpdateWorkflowDefinition node_config） */}
-      <Drawer
-        title={`${t('designerTitle')} · ${designerDef?.code ?? ''} v${designerDef?.version ?? '?'}`}
-        width="92%"
-        open={designerDef !== undefined}
-        onClose={() => setDesignerDef(undefined)}
-        destroyOnHidden
-        footer={
-          <div style={{ textAlign: 'right' }}>
-            <Space>
-              <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>{t('draftEditableHint')}</span>
-              <Button type="primary" loading={saving} onClick={saveDesign}>
-                {t('save')}
-              </Button>
-            </Space>
-          </div>
-        }
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, height: '100%' }}>
-          <div data-gwf-canvas style={{ flex: 1, minHeight: 520 }}>
-            <FlowDesigner
-              ref={designerRef}
-              document={initialDoc}
-              height="100%"
-            />
-          </div>
-        </div>
-      </Drawer>
+      {/* 设计器抽屉：React.lazy 按需加载（bpmn-js 不进首屏） */}
+      {designerDef && (
+        <Suspense fallback={null}>
+          <DesignerDrawer
+            def={designerDef}
+            onClose={() => setDesignerDef(undefined)}
+            onSaved={() => {
+              setDesignerDef(undefined);
+              load();
+            }}
+          />
+        </Suspense>
+      )}
     </>
   );
 };
