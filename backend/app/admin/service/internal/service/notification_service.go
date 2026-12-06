@@ -773,7 +773,9 @@ func (s *NotificationService) dispatchAsync(
 // 可能再发一封。刻意如此 —— 让"重试后台账终于对上"胜过"台账把已送达的一行走成 swept/FAILED"。
 // 下面每条 markResult 的去处都注明了这一点（两处 SkipRetry 分支例外，它们从没拨过号）。
 //
-// 不注入 viewer：台账与渠道配置两张表都没有租户列，这条链路上的读写本来就不经租户谓词
+// 不注入 viewer：台账无租户列；渠道表虽有 tenant_id 列（渠道租户化）但刻意
+	// 不挂自动租户策略（schema 头注释），无 viewer 也能按 ID 直查——异步派发
+	// 的渠道解析不依赖任何租户上下文，这条链路上的读写本来就不经租户谓词
 // （站内信广播 handler 必须注入，是因为它按受众拉用户表）。
 func (s *NotificationService) AsyncNotificationDispatch(ctx context.Context, _ string, payload *task.NotificationDispatchTaskData) error {
 	if payload == nil || payload.DeliveryId == 0 {

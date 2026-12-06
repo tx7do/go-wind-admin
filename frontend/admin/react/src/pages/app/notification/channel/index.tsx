@@ -24,7 +24,7 @@ import type {
   notification_channelservicev1_CreateNotificationChannelRequest,
   notification_channelservicev1_UpdateNotificationChannelRequest,
 } from '@/api/generated/admin/service/v1';
-import { PaginationQuery } from '@go-wind/admin-react';
+import { PaginationQuery, useUserStore } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import {
   fetchListNotificationChannels,
@@ -154,6 +154,11 @@ const NotificationChannelManagement = () => {
     }
     return [...groups.entries()].map(([group, options]) => ({ group, label: t(`extGroup.${group}`), options }));
   }, [schemas, t]);
+
+  // 渠道租户化：租户管理员仅可自建 WEBHOOK/EXT 渠道（EMAIL/SMS 平台专属，
+  // 后端同样拒绝）；判定与租户切换器同一来源（角色码）。
+  const isPlatformAdmin =
+    useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -518,24 +523,36 @@ const NotificationChannelManagement = () => {
         <ProFormSelect
           name="type"
           label={t('type')}
-          options={[
-            { label: t('typeEmail'), value: 'EMAIL' },
-            { label: t('typeWebhook'), value: 'WEBHOOK' },
-            // 短信 / 消息 分组：阿里云/腾讯云拆成两个一级选项（合成键 SMS@provider，
-            // 提交/回显时与 type=SMS + smsProvider 互转），与扩展短信渠道并列
-            {
-              label: t('extGroup.SMS'),
-              title: t('extGroup.SMS'),
-              options: [
-                { label: t('smsAliyun'), value: 'SMS@ALIYUN' },
-                { label: t('smsTencent'), value: 'SMS@TENCENT' },
-                ...(extTypeOptions.find((g) => g.group === 'SMS')?.options ?? []),
-              ],
-            },
-            ...extTypeOptions
-              .filter((g) => g.group !== 'SMS')
-              .map((g) => ({ label: g.label, title: g.label, options: g.options })),
-          ]}
+          options={
+            isPlatformAdmin
+              ? [
+                  { label: t('typeEmail'), value: 'EMAIL' },
+                  { label: t('typeWebhook'), value: 'WEBHOOK' },
+                  // 短信 / 消息 分组：阿里云/腾讯云拆成两个一级选项（合成键 SMS@provider，
+                  // 提交/回显时与 type=SMS + smsProvider 互转），与扩展短信渠道并列
+                  {
+                    label: t('extGroup.SMS'),
+                    title: t('extGroup.SMS'),
+                    options: [
+                      { label: t('smsAliyun'), value: 'SMS@ALIYUN' },
+                      { label: t('smsTencent'), value: 'SMS@TENCENT' },
+                      ...(extTypeOptions.find((g) => g.group === 'SMS')?.options ?? []),
+                    ],
+                  },
+                  ...extTypeOptions
+                    .filter((g) => g.group !== 'SMS')
+                    .map((g) => ({ label: g.label, title: g.label, options: g.options })),
+                ]
+              : [
+                  // 租户管理员：仅 WEBHOOK + EXT_*（IM/群聊）；EMAIL/SMS 平台专属
+                  { label: t('typeWebhook'), value: 'WEBHOOK' },
+                  ...extTypeOptions.map((g) => ({
+                    label: g.label,
+                    title: g.label,
+                    options: g.options,
+                  })),
+                ]
+          }
           disabled={drawerMode === 'edit'}
           showSearch
           rules={[{ required: true }]}

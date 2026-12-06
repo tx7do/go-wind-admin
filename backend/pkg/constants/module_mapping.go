@@ -65,7 +65,9 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 	"RedisCacheMonitorService":    identityV1.Module_LOG,
 	"ServerMonitorService":        identityV1.Module_SYSTEM,
 	"MonitorAlertService":         identityV1.Module_SYSTEM,
-	"NotificationChannelService":  identityV1.Module_SYSTEM,
+	// 渠道租户化（2026-12-06）：租户管理员自配 WEBHOOK/EXT 渠道，跟着站内信
+	// 模块走套餐白名单（渠道是订阅的弹药库，与订阅服务同一口径）。
+	"NotificationChannelService":      identityV1.Module_INTERNAL_MESSAGE,
 	"NotificationService":         identityV1.Module_SYSTEM,
 	"NotificationRuleService":     identityV1.Module_SYSTEM,
 	"NotificationTemplateService": identityV1.Module_SYSTEM,

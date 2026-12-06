@@ -347,12 +347,15 @@ func TestNotificationSubscriptionSqlite_FanoutWebhookAndNoop(t *testing.T) {
 
 	// WEBHOOK：地址从订阅引用的渠道行现读，不存快照。
 	channelRepo := data.NewNotificationChannelRepoForTest(e.entClient)
-	whID, err := channelRepo.Create(e.platformCtx, &notificationChannelV1.CreateNotificationChannelRequest{
+	// 渠道租户化：租户订阅引用的 WEBHOOK 渠道必须是自己的行（严格 own），
+	// 渠道归租户 5 所有（直调 repo 须显式带归属，service 层才强制）。
+	whID, err := channelRepo.Create(e.tenantACtx, &notificationChannelV1.CreateNotificationChannelRequest{
 		Data: &notificationChannelV1.NotificationChannel{
 			Name:       trans.Ptr("sub-svc-robot"),
 			Type:       notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
 			WebhookUrl: trans.Ptr("https://hook.example/robot"),
 			Enabled:    trans.Ptr(true),
+			TenantId:   trans.Ptr(int64(5)),
 		},
 	}, 88)
 	require.NoError(t, err)
@@ -540,4 +543,51 @@ func TestNotificationServiceSqlite_QuotaRejectedLocalCooldownMirror(t *testing.T
 	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "USER_LIMIT", 10, 10)
 	time.Sleep(120 * time.Millisecond)
 	require.Empty(t, e.email.calls, "本地回填应挡住：不再碰 Redis")
+}
+
+// ---- 渠道租户化联动：订阅引用归属校验 + 扇出走租户自有渠道 ----
+
+func TestNotificationSubscriptionSqlite_WebhookChannelOwnership(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 三个归属各建一条 WEBHOOK 渠道行：租户 5 / 租户 6 / 平台。
+	mkChannel := func(ctx context.Context, tenantID int64, name, url string) int64 {
+		repo := data.NewNotificationChannelRepoForTest(e.entClient)
+		id, err := repo.Create(ctx, &notificationChannelV1.CreateNotificationChannelRequest{
+			Data: &notificationChannelV1.NotificationChannel{
+				Name:       trans.Ptr(name),
+				Type:       notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
+				WebhookUrl: trans.Ptr(url),
+				Enabled:    trans.Ptr(true),
+				TenantId:   trans.Ptr(tenantID), // 直调 repo 须显式带归属（service 层才强制）
+			},
+		}, 88)
+		require.NoError(t, err)
+		return id
+	}
+	ownID := mkChannel(e.tenantACtx, 5, "t5-own-robot", "https://hook.t5.example/robot")
+	otherID := mkChannel(e.tenantBCtx, 6, "t6-own-robot", "https://hook.t6.example/robot")
+	platID := mkChannel(e.platformCtx, 0, "platform-robot", "https://hook.platform.example/robot")
+
+	mkSub := func(channelID int64) error {
+		_, err := e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+			EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+			Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+			ChannelId: trans.Ptr(channelID),
+			IsEnabled: trans.Ptr(true),
+		}})
+		return err
+	}
+
+	// 租户 5 引用自己的渠道：放行。
+	require.NoError(t, mkSub(ownID), "引用自己的渠道应放行")
+
+	// 引用他租户 / 平台的渠道：NotFound（不泄露存在性）。
+	require.Error(t, mkSub(otherID), "他租户渠道不可引用")
+	require.Error(t, mkSub(platID), "平台渠道对租户订阅不可引用（严格 own）")
+
+	// 扇出走租户自有渠道的 URL（SystemContext 按 ID 现读，无租户谓词）。
+	e.svc.DispatchToSubscribersForTenant(e.sysCtx, 5, notificationV1.EventType_MONITOR_ALERT, "t", "c", 7)
+	require.Len(t, e.webhook.calls, 1)
+	require.Equal(t, "https://hook.t5.example/robot", e.webhook.calls[0].Target, "投递地址 = 租户自有渠道登记值")
 }

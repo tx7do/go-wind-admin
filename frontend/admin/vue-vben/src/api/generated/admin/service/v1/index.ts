@@ -7180,6 +7180,9 @@ export type notification_channelservicev1_NotificationChannel = {
   smtpPort?: number;
   smtpTls?: notification_channelservicev1_NotificationChannel_TlsMode;
   smtpUsername?: string;
+  // 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落
+  // 操作者租户，客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型。
+  tenantId?: string;
   type?: notification_channelservicev1_NotificationChannel_Type;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: string;

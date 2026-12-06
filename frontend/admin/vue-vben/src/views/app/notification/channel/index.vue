@@ -4,6 +4,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed, h, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
+import { useUserStore } from '@vben/stores';
 import { LucideFilePenLine, LucideSend, LucideTrash2 } from '@vben/icons';
 import { $t } from '@vben/locales';
 import TableActions from '#/components/TableActions.vue';
@@ -81,6 +82,21 @@ const extTypeGroups = computed(() => {
   }
   return acc;
 });
+
+// 渠道租户化：租户管理员仅 WEBHOOK + EXT_*（IM/群聊），EMAIL 与 SMS 分组隐藏
+// （后端同样拒绝——EMAIL/SMS 是平台共享基础设施与计费资源）。
+const isPlatformAdmin = computed(() =>
+  (userStore.userInfo?.roles ?? []).includes('platform:admin'),
+);
+
+const visibleExtGroups = computed(() =>
+  isPlatformAdmin.value
+    ? extTypeGroups.value
+    : extTypeGroups.value.filter((g) => g.group !== 'SMS'),
+);
+
+
+const userStore = useUserStore();
 
 const formOptions = {
   showCollapseButton: false,
@@ -650,14 +666,15 @@ async function handleTestSend() {
             :disabled="editMode === 'edit'"
             show-search
           >
-            <a-select-option value="EMAIL">
+            <!-- 渠道租户化：租户管理员仅 WEBHOOK + EXT_*（IM/群聊），EMAIL/SMS 平台专属 -->
+            <a-select-option v-if="isPlatformAdmin" value="EMAIL">
               {{ $t('page.notificationChannel.typeEmail') }}
             </a-select-option>
             <a-select-option value="WEBHOOK">
               {{ $t('page.notificationChannel.typeWebhook') }}
             </a-select-option>
             <a-select-opt-group
-              v-for="group in extTypeGroups"
+              v-for="group in visibleExtGroups"
               :key="group.group"
               :label="group.label"
             >

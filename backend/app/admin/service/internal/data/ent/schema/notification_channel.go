@@ -11,8 +11,14 @@ import (
 )
 
 // NotificationChannel holds the schema definition for the NotificationChannel entity.
-// 通知渠道为平台级全局配置（无租户隔离）：由平台管理员维护，供找回密码/
-// 联系方式验证码/站内信外发等通知能力使用。
+// 通知渠道：tenant_id=0 为平台全局渠道（找回密码/验证码等系统能力共用 SMTP 池），
+// 租户自有渠道（WEBHOOK/EXT_* 群机器人与 IM 应用，租户管理员自配）落自己的 tenant_id。
+// 刻意用普通列而非 mixin.TenantID 自动策略：本表被大量系统内部路径直查——asynq
+// 异步派发的 ctx 没有 viewer（TenantPrivacy 会 fail-closed 全灭）、找回密码等
+// 事务性邮件需要跨租户读平台 SMTP 池——自动租户谓词会把认证链路打挂或静默改行为
+// （docs/notification_domain_design.md「渠道租户化」一节）。租户隔离由
+// NotificationChannelService 手动谓词承担（List 过滤 own、Create 强制落 viewer
+// 租户、Get/Delete 归属校验）；内部派发路径不带谓词。
 type NotificationChannel struct {
 	ent.Schema
 }
@@ -32,6 +38,11 @@ func (NotificationChannel) Annotations() []schema.Annotation {
 // Fields of the NotificationChannel.
 func (NotificationChannel) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("tenant_id").
+			Comment("归属租户（0=平台全局；租户自有渠道仅 WEBHOOK/EXT_* 类型）").
+			Default(0).
+			Optional().
+			Nillable(),
 		field.String("name").
 			Comment("渠道名称").
 			NotEmpty(),
@@ -206,7 +217,9 @@ func (NotificationChannel) Mixin() []ent.Mixin {
 // Indexes of the NotificationChannel.
 func (NotificationChannel) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("name").Unique().
-			StorageKey("uidx_sys_notification_channel_name"),
+		// 复合唯一：同名在不同租户各自可用（全局唯一是平台全局时代的约束，
+		// 租户化后放宽为 (tenant_id, name)；atlas diff 会自动 DROP 旧索引）。
+		index.Fields("tenant_id", "name").Unique().
+			StorageKey("uidx_sys_notification_channel_tenant_name"),
 	}
 }

@@ -212,7 +212,7 @@ func TestNotificationChannelRepoSqlite_List(t *testing.T) {
 	require.NoError(t, err)
 
 	// 无过滤：两行全部返回，HasPassword 按各自密码列有无回填
-	all, err := repo.List(ctx, &paginationV1.PagingRequest{})
+	all, err := repo.List(ctx, &paginationV1.PagingRequest{}, 0)
 	require.NoError(t, err)
 	require.Equal(t, int64(2), all.Total, "无过滤时应统计全部 2 条")
 	require.Len(t, all.Items, 2, "无过滤时应返回 2 行")
@@ -228,7 +228,7 @@ func TestNotificationChannelRepoSqlite_List(t *testing.T) {
 		FilteringType: &paginationV1.PagingRequest_Query{
 			Query: `{"name__contains":"markerout"}`,
 		},
-	})
+	}, 0)
 	require.NoError(t, err)
 	require.Equal(t, int64(1), filtered.Total, "contains 过滤应只统计命中行")
 	require.Len(t, filtered.Items, 1, "contains 过滤应只返回命中行")
@@ -236,7 +236,7 @@ func TestNotificationChannelRepoSqlite_List(t *testing.T) {
 	require.False(t, filtered.Items[0].GetHasPassword())
 
 	// nil 请求
-	_, err = repo.List(ctx, nil)
+	_, err = repo.List(ctx, nil, 0)
 	require.Error(t, err, "nil 分页请求应返回 BadRequest")
 }
 
@@ -614,7 +614,7 @@ func TestNotificationChannelRepoSqlite_WebhookColumns(t *testing.T) {
 	require.False(t, dto.GetHasWebhookSecret())
 
 	// 列表视图：两列标识逐行回填
-	all, err := repo.List(ctx, &paginationV1.PagingRequest{})
+	all, err := repo.List(ctx, &paginationV1.PagingRequest{}, 0)
 	require.NoError(t, err)
 	require.Equal(t, int64(2), all.GetTotal())
 	flags := map[int64]bool{}
@@ -699,7 +699,7 @@ func TestNotificationChannelRepoSqlite_WebhookSignStyleColumns(t *testing.T) {
 	require.Equal(t, notificationChannelV1.SignStyle_DINGTALK, dto.GetWebhookSignStyle())
 	require.Equal(t, dingTemplate, dto.GetWebhookPayloadTemplate())
 
-	items, err := repo.List(ctx, &paginationV1.PagingRequest{})
+	items, err := repo.List(ctx, &paginationV1.PagingRequest{}, 0)
 	require.NoError(t, err)
 	require.Len(t, items.GetItems(), 1)
 	require.Equal(t, notificationChannelV1.SignStyle_DINGTALK, items.GetItems()[0].GetWebhookSignStyle(),

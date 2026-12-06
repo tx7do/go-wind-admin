@@ -629,8 +629,11 @@ type NotificationChannel struct {
 	// 腾讯云必填（SmsSdkAppId，控制台"应用管理"里那串数字）；阿里云留空。
 	SmsAppId *string `protobuf:"bytes,27,opt,name=sms_app_id,json=smsAppId,proto3,oneof" json:"sms_app_id,omitempty"` // 短信应用 ID
 	// 腾讯云必填（如 ap-guangzhou）；阿里云留空（默认 cn-hangzhou）。
-	SmsRegion     *string                `protobuf:"bytes,28,opt,name=sms_region,json=smsRegion,proto3,oneof" json:"sms_region,omitempty"`            // 服务地域
-	SmtpFromName  *string                `protobuf:"bytes,29,opt,name=smtp_from_name,json=smtpFromName,proto3,oneof" json:"smtp_from_name,omitempty"` // 发件人显示名
+	SmsRegion    *string `protobuf:"bytes,28,opt,name=sms_region,json=smsRegion,proto3,oneof" json:"sms_region,omitempty"`            // 服务地域
+	SmtpFromName *string `protobuf:"bytes,29,opt,name=smtp_from_name,json=smtpFromName,proto3,oneof" json:"smtp_from_name,omitempty"` // 发件人显示名
+	// 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落
+	// 操作者租户，客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型。
+	TenantId      *int64                 `protobuf:"varint,31,opt,name=tenant_id,json=tenantId,proto3,oneof" json:"tenant_id,omitempty"` // 归属租户
 	CreatedBy     *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
 	UpdatedBy     *int64                 `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`
@@ -835,6 +838,13 @@ func (x *NotificationChannel) GetSmtpFromName() string {
 		return *x.SmtpFromName
 	}
 	return ""
+}
+
+func (x *NotificationChannel) GetTenantId() int64 {
+	if x != nil && x.TenantId != nil {
+		return *x.TenantId
+	}
+	return 0
 }
 
 func (x *NotificationChannel) GetCreatedBy() int64 {
@@ -1316,7 +1326,7 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"\fneeds_target\x18\x05 \x01(\bR\vneedsTarget\x12E\n" +
 	"\x06fields\x18\x06 \x03(\v2-.notification_channel.service.v1.ChannelFieldR\x06fields\"b\n" +
 	"\x1aListChannelSchemasResponse\x12D\n" +
-	"\x05items\x18\x01 \x03(\v2..notification_channel.service.v1.ChannelSchemaR\x05items\"\xd4\x1a\n" +
+	"\x05items\x18\x01 \x03(\v2..notification_channel.service.v1.ChannelSchemaR\x05items\"\xac\x1b\n" +
 	"\x13NotificationChannel\x12#\n" +
 	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b渠道IDH\x00R\x02id\x88\x01\x01\x12+\n" +
 	"\x04name\x18\x02 \x01(\tB\x12\xbaG\x0f\x92\x02\f渠道名称H\x01R\x04name\x88\x01\x01\x12f\n" +
@@ -1346,15 +1356,16 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"sms_app_id\x18\x1b \x01(\tBB\xbaG?\x92\x02<短信应用 ID（腾讯云 SmsSdkAppId；阿里云留空）H\x15R\bsmsAppId\x88\x01\x01\x12g\n" +
 	"\n" +
 	"sms_region\x18\x1c \x01(\tBC\xbaG@\x92\x02=服务地域（腾讯云如 ap-guangzhou；阿里云留空）H\x16R\tsmsRegion\x88\x01\x01\x12Y\n" +
-	"\x0esmtp_from_name\x18\x1d \x01(\tB.\xbaG+\x92\x02(发件人显示名（仅 EMAIL 渠道）H\x17R\fsmtpFromName\x88\x01\x01\x12\"\n" +
+	"\x0esmtp_from_name\x18\x1d \x01(\tB.\xbaG+\x92\x02(发件人显示名（仅 EMAIL 渠道）H\x17R\fsmtpFromName\x88\x01\x01\x12H\n" +
+	"\ttenant_id\x18\x1f \x01(\x03B&\xbaG#\x92\x02 归属租户（0=平台全局）H\x18R\btenantId\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03H\x18R\tcreatedBy\x88\x01\x01\x12\"\n" +
+	"created_by\x18d \x01(\x03H\x19R\tcreatedBy\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03H\x19R\tupdatedBy\x88\x01\x01\x12?\n" +
+	"updated_by\x18e \x01(\x03H\x1aR\tupdatedBy\x88\x01\x01\x12?\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1aR\tcreatedAt\x88\x01\x01\x12?\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1bR\tcreatedAt\x88\x01\x01\x12?\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1bR\tupdatedAt\x88\x01\x01\"\xb9\x04\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1cR\tupdatedAt\x88\x01\x01\"\xb9\x04\n" +
 	"\x04Type\x12\t\n" +
 	"\x05EMAIL\x10\x00\x12\v\n" +
 	"\aWEBHOOK\x10\x01\x12\a\n" +
@@ -1440,7 +1451,9 @@ const file_notification_channel_service_v1_notification_channel_proto_rawDesc = 
 	"\x12_sms_template_codeB\r\n" +
 	"\v_sms_app_idB\r\n" +
 	"\v_sms_regionB\x11\n" +
-	"\x0f_smtp_from_nameB\r\n" +
+	"\x0f_smtp_from_nameB\f\n" +
+	"\n" +
+	"_tenant_idB\r\n" +
 	"\v_created_byB\r\n" +
 	"\v_updated_byB\r\n" +
 	"\v_created_atB\r\n" +

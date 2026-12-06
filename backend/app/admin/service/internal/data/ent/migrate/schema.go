@@ -1842,6 +1842,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 		{Name: "status", Type: field.TypeEnum, Comment: "状态", Enums: []string{"OFF", "ON"}, Default: "ON"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "归属租户（0=平台全局；租户自有渠道仅 WEBHOOK/EXT_* 类型）", Default: 0},
 		{Name: "name", Type: field.TypeString, Comment: "渠道名称"},
 		{Name: "type", Type: field.TypeEnum, Comment: "渠道类型（EMAIL/WEBHOOK/SMS 老三样 + EXT_* 扩展渠道）", Enums: []string{"EMAIL", "WEBHOOK", "SMS", "WECOM_APP", "DINGTALK_APP", "FEISHU_APP", "WECHAT", "TELEGRAM", "SLACK", "DISCORD", "TEAMS", "GCHAT", "WEBEX", "LINE", "MATRIX", "MATTERMOST", "ROCKETCHAT", "ZULIP", "BARK", "NTFY", "GOTIFY", "SERVERCHAN", "WXPUSHER", "PUSHOVER", "PUSHBULLET", "PUSHDEER", "JPUSH", "GETUI", "HUAWEISMS", "YUNPIAN", "TWILIO", "VONAGE", "WHATSAPP", "MAILGUN", "SENDGRID", "POSTMARK", "IFTTT", "JOIN", "HOMEASSISTANT", "DATADOG", "OPSGENIE", "PAGERDUTY"}, Default: "EMAIL"},
 		{Name: "settings", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "扩展渠道配置 JSON（sensitive 字段值 EncryptIfNeeded 加密）"},
@@ -1872,9 +1873,9 @@ var (
 		PrimaryKey: []*schema.Column{SysNotificationChannelsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "uidx_sys_notification_channel_name",
+				Name:    "uidx_sys_notification_channel_tenant_name",
 				Unique:  true,
-				Columns: []*schema.Column{SysNotificationChannelsColumns[9]},
+				Columns: []*schema.Column{SysNotificationChannelsColumns[9], SysNotificationChannelsColumns[10]},
 			},
 		},
 	}

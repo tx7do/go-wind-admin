@@ -546,6 +546,10 @@ func (m *NotificationChannel) validate(all bool) error {
 		// no validation rules for SmtpFromName
 	}
 
+	if m.TenantId != nil {
+		// no validation rules for TenantId
+	}
+
 	if m.CreatedBy != nil {
 		// no validation rules for CreatedBy
 	}

@@ -38,41 +38,63 @@ func platformAdminCtx(userId int64) context.Context {
 		&authenticationV1.UserTokenPayload{UserId: userId, IsPlatformAdmin: trans.Ptr(true)})
 }
 
-func TestNotificationPlatformGuardSqlite_ChannelRoutesDenyTenantAdmin(t *testing.T) {
+// TestNotificationPlatformGuardSqlite_ChannelTenantSelfService 渠道租户化后的语义：
+// 租户管理员可列出渠道（只见 own）/可自建 WEBHOOK 与 EXT 类型；EMAIL/SMS 平台专属
+// 拒绝（类型边界，非守卫拒绝）；对不存在的行读写删与测试投递统一 NotFound（不泄露
+// 存在性）；合法自建落自己的租户。
+func TestNotificationPlatformGuardSqlite_ChannelTenantSelfService(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
 	svc := newNotificationChannelServiceForTest(t, entClient)
 	tenantCtx := tenantAdminCtx()
 
-	_, err := svc.ListNotificationChannel(tenantCtx, &paginationV1.PagingRequest{})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得列出平台渠道: %v", err)
+	// 列表：租户管理员可列出（本测试库无自己的行 → 空表）。
+	list, err := svc.ListNotificationChannel(tenantCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err, "渠道租户化后租户管理员可列出（只见 own）")
+	require.Empty(t, list.GetItems())
 
-	_, err = svc.GetNotificationChannel(tenantCtx, &notificationChannelV1.GetNotificationChannelRequest{Id: 1})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得读取平台渠道: %v", err)
+	// WEBHOOK 自建放行并落自己的租户。
+	created, err := svc.CreateNotificationChannel(tenantCtx, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name: trans.Ptr("tenant-webhook"),
+			Type: notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
+		},
+	})
+	require.NoError(t, err)
+	require.EqualValues(t, 7, created.GetTenantId(), "归属强制落操作者租户")
 
+	// EMAIL/SMS 平台专属：类型边界拒绝（403）。
 	_, err = svc.CreateNotificationChannel(tenantCtx, &notificationChannelV1.CreateNotificationChannelRequest{
 		Data: &notificationChannelV1.NotificationChannel{
-			Name: trans.Ptr("tenant-write"),
+			Name: trans.Ptr("tenant-email"),
 			Type: notificationChannelV1.NotificationChannel_EMAIL.Enum(),
 		},
 	})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得新增平台渠道: %v", err)
-
-	_, err = svc.UpdateNotificationChannel(tenantCtx, &notificationChannelV1.UpdateNotificationChannelRequest{
-		Id:   1,
-		Data: &notificationChannelV1.NotificationChannel{Remark: trans.Ptr("hijacked")},
+	require.True(t, adminV1.IsForbidden(err), "EMAIL 平台专属: %v", err)
+	_, err = svc.CreateNotificationChannel(tenantCtx, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name: trans.Ptr("tenant-sms"),
+			Type: notificationChannelV1.NotificationChannel_SMS.Enum(),
+		},
 	})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得改平台渠道: %v", err)
+	require.True(t, adminV1.IsForbidden(err), "SMS 平台专属: %v", err)
 
-	_, err = svc.DeleteNotificationChannel(tenantCtx, &notificationChannelV1.DeleteNotificationChannelRequest{Id: 1})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得删平台渠道: %v", err)
+	// 不存在的行：读/改/删/测试投递统一 NotFound。
+	_, err = svc.GetNotificationChannel(tenantCtx, &notificationChannelV1.GetNotificationChannelRequest{Id: 999})
+	require.True(t, adminV1.IsNotFound(err), "读不存在渠道回 NotFound: %v", err)
+	_, err = svc.UpdateNotificationChannel(tenantCtx, &notificationChannelV1.UpdateNotificationChannelRequest{
+		Id:   999,
+		Data: &notificationChannelV1.NotificationChannel{Remark: trans.Ptr("x")},
+	})
+	require.True(t, adminV1.IsNotFound(err), "改不存在渠道回 NotFound: %v", err)
+	_, err = svc.DeleteNotificationChannel(tenantCtx, &notificationChannelV1.DeleteNotificationChannelRequest{Id: 999})
+	require.True(t, adminV1.IsNotFound(err), "删不存在渠道回 NotFound: %v", err)
+	_, err = svc.SendTestEmail(tenantCtx, &notificationChannelV1.SendTestEmailRequest{Id: 999, Recipient: "x@y.test"})
+	require.True(t, adminV1.IsNotFound(err), "借不存在渠道发信回 NotFound: %v", err)
 
-	_, err = svc.SendTestEmail(tenantCtx, &notificationChannelV1.SendTestEmailRequest{Id: 1, Recipient: "x@y.test"})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得借平台渠道发信: %v", err)
-
-	// 拒绝必须发生在落库之前：被挡的那次创建一行都没留下。
+	// 只落合法自建的那一行（EMAIL/SMS 两次被拒都发生在落库之前）。
 	cnt, cntErr := entClient.Client().NotificationChannel.Query().Count(context.Background())
 	require.NoError(t, cntErr)
-	require.Zero(t, cnt, "四个被拒的方法都不能写 sys_notification_channels")
+	require.EqualValues(t, 1, cnt, "仅租户自建的 WEBHOOK 落行")
 }
 
 func TestNotificationPlatformGuardSqlite_RuleRoutesDenyTenantAdmin(t *testing.T) {

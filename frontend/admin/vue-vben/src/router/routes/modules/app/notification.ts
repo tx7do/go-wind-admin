@@ -19,7 +19,8 @@ const notification: RouteRecordRaw[] = [
       icon: 'lucide:bell-ring',
       title: $t('menu.notification.moduleName'),
       keepAlive: true,
-      authority: ['sys:platform_admin'],
+      // 目录双角色（渠道租户化后租户管理员也要进通知域），子页各自 authority 把关
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {

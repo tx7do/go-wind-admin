@@ -110,8 +110,6 @@ var TenantManagerDeniedApiPrefixes = []string{
 	"/admin/v1/permission-audit-logs",       // 权限审计
 	"/admin/v1/data-access-audit-logs",      // 数据访问审计
 	"/admin/v1/policy-evaluation-logs",      // 策略评估日志
-	"/admin/v1/notification-channels",       // 通知渠道管理
-	"/admin/v1/notification-channel-schemas",// 渠道 schema
 	"/admin/v1/notification-rules",          // 通知路由规则
 	"/admin/v1/notification-templates",      // 通知模板
 	"/admin/v1/notification-deliveries",     // 投递台账
@@ -1030,7 +1028,10 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title:     trans.Ptr("menu.notification.moduleName"),
 			Icon:      trans.Ptr("lucide:bell-ring"),
 			KeepAlive: trans.Ptr(true),
-			Authority: []string{"sys:platform_admin"},
+			// 目录双角色（渠道租户化后租户管理员也要进通知域）；目录内各子页的
+			// 实际把关靠各自 Authority + 角色绑定（backend 菜单模式按角色→菜单
+			// 绑定过滤，Authority 是声明性元数据）。
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
 	{
@@ -1045,7 +1046,9 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title:     trans.Ptr("menu.notification.channels"),
 			Icon:      trans.Ptr("lucide:mail"),
 			Order:     trans.Ptr(int32(1)),
-			Authority: []string{"sys:platform_admin"},
+			// 渠道租户化：租户管理员自配 WEBHOOK/EXT 渠道，双角色可见（各自只见
+			// 自己的行：平台全量、租户 own——隔离在 service 层手动谓词）。
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
 	{

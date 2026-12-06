@@ -99,12 +99,18 @@ func (r *NotificationChannelRepo) init() {
 }
 
 // List 分页查询通知渠道（密码字段不出现在 DTO，靠 HasPassword 标识）。
-func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*notificationChannelV1.ListNotificationChannelResponse, error) {
+// List 渠道列表；tenantID > 0 时只返回该租户自有的行（租户管理员视角），
+// 0 = 全量（平台管理员）。渠道表刻意无自动租户策略（见 schema 头注释），
+// 谓词由本参数显式带。
+func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.PagingRequest, tenantID int64) (*notificationChannelV1.ListNotificationChannelResponse, error) {
 	if req == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
 	builder := r.entClient.Client().NotificationChannel.Query()
+	if tenantID > 0 {
+		builder = builder.Where(notificationchannel.TenantIDEQ(tenantID))
+	}
 
 	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
 	if err != nil {
@@ -286,6 +292,7 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notificationC
 	}
 
 	builder := r.entClient.Client().NotificationChannel.Create().
+		SetNillableTenantID(req.Data.TenantId).
 		SetName(req.Data.GetName()).
 		SetNillableType(r.typeConverter.ToEntity(req.Data.Type)).
 		SetNillableSMTPHost(req.Data.SmtpHost).

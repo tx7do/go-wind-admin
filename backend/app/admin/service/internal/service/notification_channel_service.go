@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
 	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
 
@@ -49,11 +50,16 @@ func NewNotificationChannelService(
 }
 
 func (s *NotificationChannelService) ListNotificationChannel(ctx context.Context, req *paginationV1.PagingRequest) (*notificationChannelV1.ListNotificationChannelResponse, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}
 
-	resp, err := s.repo.List(ctx, req)
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := s.repo.List(ctx, req, operator.GetTenantId())
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +74,12 @@ func (s *NotificationChannelService) GetNotificationChannel(ctx context.Context,
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+		return nil, err
+	}
+
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
 		return nil, err
 	}
 
@@ -76,8 +87,36 @@ func (s *NotificationChannelService) GetNotificationChannel(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = ensureChannelOwned(operator, dto); err != nil {
+		return nil, err
+	}
 	dto.Settings = sanitizeSettingsForRead(dto.GetType().String(), dto.GetSettings())
 	return dto, nil
+}
+
+// ensureChannelOwned 渠道归属校验：租户管理员仅可读/改/删自己的渠道行（tenant_id
+// = 自身），平台管理员（tenant 0）不受限。不存在与不属于统一回 NotFound——
+// 不泄露他租户渠道行的存在性。
+func ensureChannelOwned(operator *authenticationV1.UserTokenPayload, dto *notificationChannelV1.NotificationChannel) error {
+	if operator.GetTenantId() > 0 && dto.GetTenantId() != operator.GetTenantId() {
+		return adminV1.ErrorNotFound("notification channel not found")
+	}
+	return nil
+}
+
+// isTenantCreatableChannelType 租户可自建的渠道类型：WEBHOOK（群机器人 URL/密钥）
+// 与 EXT_*（IM/群聊应用，settings 注册表覆盖的类型）。EMAIL/SMS 是平台共享基础
+// 设施与计费资源（SMTP 池、短信费用），平台专属。
+func isTenantCreatableChannelType(t notificationChannelV1.NotificationChannel_Type) bool {
+	if t == notificationChannelV1.NotificationChannel_WEBHOOK {
+		return true
+	}
+	for _, name := range channel.SettingsTypeNames() {
+		if name == t.String() {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Context, req *notificationChannelV1.CreateNotificationChannelRequest) (*notificationChannelV1.NotificationChannel, error) {
@@ -85,13 +124,27 @@ func (s *NotificationChannelService) CreateNotificationChannel(ctx context.Conte
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	// 租户自服边界（渠道租户化）：租户管理员只能建 WEBHOOK/EXT_* 类型，归属强制
+	// 落操作者租户（客户端传 tenantId 不生效）；EMAIL/SMS 是平台共享基础设施与
+	// 计费资源，平台专属。平台管理员建平台全局行（tenant 0）。
+	if operator.GetTenantId() > 0 {
+		if !isTenantCreatableChannelType(req.Data.GetType()) {
+			return nil, adminV1.ErrorForbidden(
+				"channel type %s is platform-managed: tenants may only create WEBHOOK or EXT (IM/group chat) channels",
+				req.Data.GetType().String())
+		}
+		req.Data.TenantId = trans.Ptr(operator.GetTenantId())
+	} else {
+		req.Data.TenantId = trans.Ptr(int64(0))
 	}
 	req.Data.CreatedBy = trans.Ptr(operator.UserId)
 
@@ -118,14 +171,34 @@ func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Conte
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
+	if req.GetId() == 0 {
+		return nil, adminV1.ErrorBadRequest("id is required")
+	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	// 归属校验在 settings 合并之前：租户管理员改不了他租户的行（连密文都不该读）。
+	existing, err := s.repo.Get(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	if err = ensureChannelOwned(operator, existing); err != nil {
+		return nil, err
+	}
+	// 租户管理员改自己的行也不能把类型改成平台专属（EMAIL/SMS）。
+	// Type 枚举无零值（EMAIL=0），只在显式携带类型字段时判定（掩码更新不携带 = 不改类型）。
+	if operator.GetTenantId() > 0 && req.Data.Type != nil &&
+		!isTenantCreatableChannelType(req.Data.GetType()) {
+		return nil, adminV1.ErrorForbidden(
+			"channel type %s is platform-managed: tenants may only create WEBHOOK or EXT (IM/group chat) channels",
+			req.Data.GetType().String())
 	}
 	req.Data.UpdatedBy = trans.Ptr(operator.UserId)
 
@@ -142,7 +215,24 @@ func (s *NotificationChannelService) UpdateNotificationChannel(ctx context.Conte
 }
 
 func (s *NotificationChannelService) DeleteNotificationChannel(ctx context.Context, req *notificationChannelV1.DeleteNotificationChannelRequest) (*emptypb.Empty, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if req == nil || req.GetId() == 0 {
+		return nil, adminV1.ErrorBadRequest("id is required")
+	}
+
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+		return nil, err
+	}
+
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	existing, err := s.repo.Get(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	if err = ensureChannelOwned(operator, existing); err != nil {
 		return nil, err
 	}
 
@@ -177,7 +267,7 @@ func (s *NotificationChannelService) sendTest(ctx context.Context, id int64, rec
 		return nil, adminV1.ErrorBadRequest("recipient is required")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification channels"); err != nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channels"); err != nil {
 		return nil, err
 	}
 
@@ -188,6 +278,9 @@ func (s *NotificationChannelService) sendTest(ctx context.Context, id int64, rec
 
 	dto, err := s.repo.Get(ctx, id)
 	if err != nil {
+		return nil, err
+	}
+	if err = ensureChannelOwned(operator, dto); err != nil {
 		return nil, err
 	}
 
@@ -296,7 +389,9 @@ func sanitizeSettingsForRead(typeName, storeJSON string) *string {
 
 // ListChannelSchemas 全量扩展渠道 schema（前端动态表单的数据源）。
 func (s *NotificationChannelService) ListChannelSchemas(ctx context.Context, _ *emptypb.Empty) (*notificationChannelV1.ListChannelSchemasResponse, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channel schemas"); err != nil {
+	// 扩展渠道 schema 是静态注册表（只读元数据），租户管理员建自己的 EXT 渠道
+	// 需要它渲染动态表单，与渠道 CRUD 同口径放开。
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification channel schemas"); err != nil {
 		return nil, err
 	}
 	return &notificationChannelV1.ListChannelSchemasResponse{Items: channel.ListSettingsSchemas()}, nil

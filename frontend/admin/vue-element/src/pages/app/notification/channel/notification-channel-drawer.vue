@@ -29,10 +29,15 @@
           filterable
           :teleported="false"
         >
-          <ElOption :label="t('pages.notification_channel.typeEmail')" value="EMAIL" />
+          <!-- 渠道租户化：租户管理员仅 WEBHOOK + EXT_*（IM/群聊），EMAIL/SMS 平台专属 -->
+          <ElOption
+            v-if="isPlatformAdmin"
+            :label="t('pages.notification_channel.typeEmail')"
+            value="EMAIL"
+          />
           <ElOption :label="t('pages.notification_channel.typeWebhook')" value="WEBHOOK" />
           <ElOptionGroup
-            v-for="group in extTypeGroups"
+            v-for="group in visibleExtGroups"
             :key="group.group"
             :label="group.label"
           >
@@ -320,7 +325,7 @@ import {
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerForm } from "@/components/Pro/composables/useDrawerForm";
 import { computed, ref } from "vue";
-import { useI18n } from "@go-wind/admin-element";
+import { useAppUserStore, useI18n } from "@go-wind/admin-element";
 import {
   createNotificationChannel,
   fetchListChannelSchemas,
@@ -388,6 +393,18 @@ const extTypeGroups = computed(() => {
   }
   return acc;
 });
+
+// 渠道租户化：租户管理员仅 WEBHOOK + EXT_*（IM/群聊），EMAIL 与 SMS 分组隐藏
+// （后端同样拒绝——EMAIL/SMS 是平台共享基础设施与计费资源）。
+const isPlatformAdmin = computed(() =>
+  (useAppUserStore().userInfo?.roles ?? []).includes("platform:admin")
+);
+
+const visibleExtGroups = computed(() =>
+  isPlatformAdmin.value
+    ? extTypeGroups.value
+    : extTypeGroups.value.filter((g) => g.group !== "SMS")
+);
 
 const emit = defineEmits<{
   success: [];

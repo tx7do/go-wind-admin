@@ -25,6 +25,8 @@ import (
 	entCrud "github.com/tx7do/go-crud/entgo"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
+
+	"github.com/tx7do/go-crud/viewer"
 	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/channel"
@@ -426,4 +428,102 @@ func TestNotificationChannelServiceSqlite_SendTestEmailBranches(t *testing.T) {
 	require.Equal(t, notificationdelivery.StatusFailed,
 		statusByError["channel SMS is not registered"])
 	require.Equal(t, "****8000", targetByError["channel SMS is not registered"])
+}
+
+// ---- 渠道租户化：租户自配 WEBHOOK/EXT、隔离与类型边界 ----
+
+// tenantAdminCtxFor 租户管理员上下文（渠道租户化用例专用，参数化租户 ID）。
+func tenantAdminCtxFor(tenantID int64) context.Context {
+	return auth.NewContext(
+		viewer.WithContext(context.Background(), viewer.NewUserContext(int64(300+tenantID), tenantID, 0, "", nil)),
+		&authenticationV1.UserTokenPayload{UserId: int64(300 + tenantID), TenantId: trans.Ptr(tenantID), IsTenantAdmin: trans.Ptr(true)},
+	)
+}
+
+func TestNotificationChannelServiceSqlite_TenantOwnedChannels(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := newNotificationChannelServiceForTest(t, entClient)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	ctxT5 := tenantAdminCtxFor(5)
+	ctxT6 := tenantAdminCtxFor(6)
+
+	// 租户 5 自建 WEBHOOK 渠道：归属强制落自己的租户（客户端传 tenantId 不生效）。
+	created, err := svc.CreateNotificationChannel(ctxT5, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:       trans.Ptr("t5-dingtalk"),
+			Type:       notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://oapi.dingtalk.com/robot/send?access_token=t5"),
+			TenantId:   trans.Ptr(int64(999)), // 客户端伪造归属：不生效
+			Enabled:    trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	require.EqualValues(t, 5, created.GetTenantId(), "归属强制落操作者租户")
+
+	// 租户 6 建同名渠道：复合唯一 (tenant_id, name) 允许跨租户同名。
+	same, err := svc.CreateNotificationChannel(ctxT6, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:       trans.Ptr("t5-dingtalk"),
+			Type:       notificationChannelV1.NotificationChannel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://oapi.dingtalk.com/robot/send?access_token=t6"),
+			Enabled:    trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err, "跨租户同名不得撞唯一索引")
+
+	// 租户建 EMAIL 类型：平台专属，拒绝。
+	_, err = svc.CreateNotificationChannel(ctxT5, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:     trans.Ptr("t5-smtp"),
+			Type:     notificationChannelV1.NotificationChannel_EMAIL.Enum(),
+			Enabled:  trans.Ptr(true),
+		},
+	})
+	require.Error(t, err, "EMAIL 是平台共享基础设施，租户不得自建")
+
+	// 列表隔离：租户 5 只见自己的行，租户 6 同理。
+	listT5, err := svc.ListNotificationChannel(ctxT5, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+	require.NoError(t, err)
+	require.Len(t, listT5.GetItems(), 1, "租户 5 只见自己的渠道")
+	// 平台管理员见全量（租户自有 + 平台行——这里没有平台行，两行租户自有）。
+	ctxPlat := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 1, IsPlatformAdmin: trans.Ptr(true)})
+	listPlat, err := svc.ListNotificationChannel(ctxPlat, &paginationV1.PagingRequest{Page: trans.Ptr(uint32(1)), PageSize: trans.Ptr(uint32(10))})
+	require.NoError(t, err)
+	require.Len(t, listPlat.GetItems(), 2, "平台视图全量放行")
+
+	// Get 他租户渠道：NotFound（不泄露存在性）。
+	_, err = svc.GetNotificationChannel(ctxT6, &notificationChannelV1.GetNotificationChannelRequest{Id: created.GetId()})
+	require.Error(t, err, "租户 6 读租户 5 的渠道必须 NotFound")
+
+	// Update 他租户渠道：同样拦下。
+	_, err = svc.UpdateNotificationChannel(ctxT6, &notificationChannelV1.UpdateNotificationChannelRequest{
+		Id:   created.GetId(),
+		Data: &notificationChannelV1.NotificationChannel{Name: trans.Ptr("hijacked")},
+	})
+	require.Error(t, err, "租户 6 不得改租户 5 的渠道")
+
+	// Delete 他租户渠道：拦下（用租户 5 的行；自己的行正常删）。
+	_, err = svc.DeleteNotificationChannel(ctxT6, &notificationChannelV1.DeleteNotificationChannelRequest{Id: created.GetId()})
+	require.Error(t, err, "租户 6 不得删租户 5 的渠道")
+	_, err = svc.DeleteNotificationChannel(ctxT6, &notificationChannelV1.DeleteNotificationChannelRequest{Id: same.GetId()})
+	require.NoError(t, err, "租户 6 删自己的渠道应放行")
+
+	// 既有平台路径回归：平台管理员建 EMAIL 渠道照常可用（纯普通列无自动策略）。
+	plat, err := svc.CreateNotificationChannel(ctxPlat, &notificationChannelV1.CreateNotificationChannelRequest{
+		Data: &notificationChannelV1.NotificationChannel{
+			Name:     trans.Ptr("platform-smtp"),
+			Type:     notificationChannelV1.NotificationChannel_EMAIL.Enum(),
+			Enabled:  trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	require.EqualValues(t, 0, plat.GetTenantId(), "平台管理员建平台全局行")
+
+	// 平台管理员可读任意租户的行。
+	_, err = svc.GetNotificationChannel(ctxPlat, &notificationChannelV1.GetNotificationChannelRequest{Id: created.GetId()})
+	require.NoError(t, err)
+
+	_ = sysCtx
 }

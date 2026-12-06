@@ -50257,6 +50257,8 @@ type NotificationChannelMutation struct {
 	adddeleted_by            *int64
 	remark                   *string
 	status                   *notificationchannel.Status
+	tenant_id                *int64
+	addtenant_id             *int64
 	name                     *string
 	_type                    *notificationchannel.Type
 	settings                 *string
@@ -50829,6 +50831,76 @@ func (m *NotificationChannelMutation) OldStatus(ctx context.Context) (v *notific
 // ResetStatus resets all changes to the "status" field.
 func (m *NotificationChannelMutation) ResetStatus() {
 	m.status = nil
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *NotificationChannelMutation) SetTenantID(i int64) {
+	m.tenant_id = &i
+	m.addtenant_id = nil
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *NotificationChannelMutation) TenantID() (r int64, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the NotificationChannel entity.
+// If the NotificationChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationChannelMutation) OldTenantID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// AddTenantID adds i to the "tenant_id" field.
+func (m *NotificationChannelMutation) AddTenantID(i int64) {
+	if m.addtenant_id != nil {
+		*m.addtenant_id += i
+	} else {
+		m.addtenant_id = &i
+	}
+}
+
+// AddedTenantID returns the value that was added to the "tenant_id" field in this mutation.
+func (m *NotificationChannelMutation) AddedTenantID() (r int64, exists bool) {
+	v := m.addtenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (m *NotificationChannelMutation) ClearTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+	m.clearedFields[notificationchannel.FieldTenantID] = struct{}{}
+}
+
+// TenantIDCleared returns if the "tenant_id" field was cleared in this mutation.
+func (m *NotificationChannelMutation) TenantIDCleared() bool {
+	_, ok := m.clearedFields[notificationchannel.FieldTenantID]
+	return ok
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *NotificationChannelMutation) ResetTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+	delete(m.clearedFields, notificationchannel.FieldTenantID)
 }
 
 // SetName sets the "name" field.
@@ -51889,7 +51961,7 @@ func (m *NotificationChannelMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NotificationChannelMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, notificationchannel.FieldCreatedAt)
 	}
@@ -51913,6 +51985,9 @@ func (m *NotificationChannelMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, notificationchannel.FieldStatus)
+	}
+	if m.tenant_id != nil {
+		fields = append(fields, notificationchannel.FieldTenantID)
 	}
 	if m.name != nil {
 		fields = append(fields, notificationchannel.FieldName)
@@ -52001,6 +52076,8 @@ func (m *NotificationChannelMutation) Field(name string) (ent.Value, bool) {
 		return m.Remark()
 	case notificationchannel.FieldStatus:
 		return m.Status()
+	case notificationchannel.FieldTenantID:
+		return m.TenantID()
 	case notificationchannel.FieldName:
 		return m.Name()
 	case notificationchannel.FieldType:
@@ -52068,6 +52145,8 @@ func (m *NotificationChannelMutation) OldField(ctx context.Context, name string)
 		return m.OldRemark(ctx)
 	case notificationchannel.FieldStatus:
 		return m.OldStatus(ctx)
+	case notificationchannel.FieldTenantID:
+		return m.OldTenantID(ctx)
 	case notificationchannel.FieldName:
 		return m.OldName(ctx)
 	case notificationchannel.FieldType:
@@ -52174,6 +52253,13 @@ func (m *NotificationChannelMutation) SetField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case notificationchannel.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
 		return nil
 	case notificationchannel.FieldName:
 		v, ok := value.(string)
@@ -52339,6 +52425,9 @@ func (m *NotificationChannelMutation) AddedFields() []string {
 	if m.adddeleted_by != nil {
 		fields = append(fields, notificationchannel.FieldDeletedBy)
 	}
+	if m.addtenant_id != nil {
+		fields = append(fields, notificationchannel.FieldTenantID)
+	}
 	if m.addsmtp_port != nil {
 		fields = append(fields, notificationchannel.FieldSMTPPort)
 	}
@@ -52356,6 +52445,8 @@ func (m *NotificationChannelMutation) AddedField(name string) (ent.Value, bool) 
 		return m.AddedUpdatedBy()
 	case notificationchannel.FieldDeletedBy:
 		return m.AddedDeletedBy()
+	case notificationchannel.FieldTenantID:
+		return m.AddedTenantID()
 	case notificationchannel.FieldSMTPPort:
 		return m.AddedSMTPPort()
 	}
@@ -52387,6 +52478,13 @@ func (m *NotificationChannelMutation) AddField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddDeletedBy(v)
+		return nil
+	case notificationchannel.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTenantID(v)
 		return nil
 	case notificationchannel.FieldSMTPPort:
 		v, ok := value.(int32)
@@ -52423,6 +52521,9 @@ func (m *NotificationChannelMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(notificationchannel.FieldRemark) {
 		fields = append(fields, notificationchannel.FieldRemark)
+	}
+	if m.FieldCleared(notificationchannel.FieldTenantID) {
+		fields = append(fields, notificationchannel.FieldTenantID)
 	}
 	if m.FieldCleared(notificationchannel.FieldSettings) {
 		fields = append(fields, notificationchannel.FieldSettings)
@@ -52516,6 +52617,9 @@ func (m *NotificationChannelMutation) ClearField(name string) error {
 	case notificationchannel.FieldRemark:
 		m.ClearRemark()
 		return nil
+	case notificationchannel.FieldTenantID:
+		m.ClearTenantID()
+		return nil
 	case notificationchannel.FieldSettings:
 		m.ClearSettings()
 		return nil
@@ -52604,6 +52708,9 @@ func (m *NotificationChannelMutation) ResetField(name string) error {
 		return nil
 	case notificationchannel.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case notificationchannel.FieldTenantID:
+		m.ResetTenantID()
 		return nil
 	case notificationchannel.FieldName:
 		m.ResetName()

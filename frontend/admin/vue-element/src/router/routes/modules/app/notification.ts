@@ -17,7 +17,8 @@ const notification: RouteRecordRaw[] = [
       icon: "lucide:bell-ring",
       title: "routes.notification.moduleName",
       keepAlive: true,
-      authority: ["sys:platform_admin"],
+      // 目录双角色（渠道租户化后租户管理员也要进通知域），子页各自 authority 把关
+      authority: ["sys:platform_admin", "sys:tenant_manager"],
     },
     children: [
       {
@@ -27,7 +28,8 @@ const notification: RouteRecordRaw[] = [
           order: 1,
           icon: "lucide:mail",
           title: "routes.notification.channels",
-          authority: ["sys:platform_admin"],
+          // 渠道租户化：租户管理员自配 WEBHOOK/EXT 渠道，双角色（各自只见自己的行）
+          authority: ["sys:platform_admin", "sys:tenant_manager"],
         },
         component: () => import("@/pages/app/notification/channel/index.vue"),
       },

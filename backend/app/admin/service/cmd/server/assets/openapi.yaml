@@ -12512,6 +12512,9 @@ components:
                 smtpFromName:
                     type: string
                     description: 发件人显示名（仅 EMAIL 渠道）
+                tenantId:
+                    type: string
+                    description: 归属租户（0=平台全局）
                 createdBy:
                     type: string
                 updatedBy:

@@ -989,6 +989,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationchannel.FieldDeletedBy:              {Type: field.TypeInt64, Column: notificationchannel.FieldDeletedBy},
 			notificationchannel.FieldRemark:                 {Type: field.TypeString, Column: notificationchannel.FieldRemark},
 			notificationchannel.FieldStatus:                 {Type: field.TypeEnum, Column: notificationchannel.FieldStatus},
+			notificationchannel.FieldTenantID:               {Type: field.TypeInt64, Column: notificationchannel.FieldTenantID},
 			notificationchannel.FieldName:                   {Type: field.TypeString, Column: notificationchannel.FieldName},
 			notificationchannel.FieldType:                   {Type: field.TypeEnum, Column: notificationchannel.FieldType},
 			notificationchannel.FieldSettings:               {Type: field.TypeString, Column: notificationchannel.FieldSettings},
@@ -6239,6 +6240,11 @@ func (f *NotificationChannelFilter) WhereRemark(p entql.StringP) {
 // WhereStatus applies the entql string predicate on the status field.
 func (f *NotificationChannelFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(notificationchannel.FieldStatus))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *NotificationChannelFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(notificationchannel.FieldTenantID))
 }
 
 // WhereName applies the entql string predicate on the name field.

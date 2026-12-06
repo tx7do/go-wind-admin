@@ -134,6 +134,20 @@ func (_c *NotificationChannelCreate) SetNillableStatus(v *notificationchannel.St
 	return _c
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (_c *NotificationChannelCreate) SetTenantID(v int64) *NotificationChannelCreate {
+	_c.mutation.SetTenantID(v)
+	return _c
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_c *NotificationChannelCreate) SetNillableTenantID(v *int64) *NotificationChannelCreate {
+	if v != nil {
+		_c.SetTenantID(*v)
+	}
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *NotificationChannelCreate) SetName(v string) *NotificationChannelCreate {
 	_c.mutation.SetName(v)
@@ -465,6 +479,10 @@ func (_c *NotificationChannelCreate) defaults() {
 		v := notificationchannel.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.TenantID(); !ok {
+		v := notificationchannel.DefaultTenantID
+		_c.mutation.SetTenantID(v)
+	}
 	if _, ok := _c.mutation.GetType(); !ok {
 		v := notificationchannel.DefaultType
 		_c.mutation.SetType(v)
@@ -593,6 +611,10 @@ func (_c *NotificationChannelCreate) createSpec() (*NotificationChannel, *sqlgra
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(notificationchannel.FieldStatus, field.TypeEnum, value)
 		_node.Status = &value
+	}
+	if value, ok := _c.mutation.TenantID(); ok {
+		_spec.SetField(notificationchannel.FieldTenantID, field.TypeInt64, value)
+		_node.TenantID = &value
 	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(notificationchannel.FieldName, field.TypeString, value)
@@ -865,6 +887,30 @@ func (u *NotificationChannelUpsert) SetStatus(v notificationchannel.Status) *Not
 // UpdateStatus sets the "status" field to the value that was provided on create.
 func (u *NotificationChannelUpsert) UpdateStatus() *NotificationChannelUpsert {
 	u.SetExcluded(notificationchannel.FieldStatus)
+	return u
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationChannelUpsert) SetTenantID(v int64) *NotificationChannelUpsert {
+	u.Set(notificationchannel.FieldTenantID, v)
+	return u
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationChannelUpsert) UpdateTenantID() *NotificationChannelUpsert {
+	u.SetExcluded(notificationchannel.FieldTenantID)
+	return u
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationChannelUpsert) AddTenantID(v int64) *NotificationChannelUpsert {
+	u.Add(notificationchannel.FieldTenantID, v)
+	return u
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationChannelUpsert) ClearTenantID() *NotificationChannelUpsert {
+	u.SetNull(notificationchannel.FieldTenantID)
 	return u
 }
 
@@ -1449,6 +1495,34 @@ func (u *NotificationChannelUpsertOne) SetStatus(v notificationchannel.Status) *
 func (u *NotificationChannelUpsertOne) UpdateStatus() *NotificationChannelUpsertOne {
 	return u.Update(func(s *NotificationChannelUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationChannelUpsertOne) SetTenantID(v int64) *NotificationChannelUpsertOne {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.SetTenantID(v)
+	})
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationChannelUpsertOne) AddTenantID(v int64) *NotificationChannelUpsertOne {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.AddTenantID(v)
+	})
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationChannelUpsertOne) UpdateTenantID() *NotificationChannelUpsertOne {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.UpdateTenantID()
+	})
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationChannelUpsertOne) ClearTenantID() *NotificationChannelUpsertOne {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.ClearTenantID()
 	})
 }
 
@@ -2261,6 +2335,34 @@ func (u *NotificationChannelUpsertBulk) SetStatus(v notificationchannel.Status) 
 func (u *NotificationChannelUpsertBulk) UpdateStatus() *NotificationChannelUpsertBulk {
 	return u.Update(func(s *NotificationChannelUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationChannelUpsertBulk) SetTenantID(v int64) *NotificationChannelUpsertBulk {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.SetTenantID(v)
+	})
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationChannelUpsertBulk) AddTenantID(v int64) *NotificationChannelUpsertBulk {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.AddTenantID(v)
+	})
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationChannelUpsertBulk) UpdateTenantID() *NotificationChannelUpsertBulk {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.UpdateTenantID()
+	})
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationChannelUpsertBulk) ClearTenantID() *NotificationChannelUpsertBulk {
+	return u.Update(func(s *NotificationChannelUpsert) {
+		s.ClearTenantID()
 	})
 }
 

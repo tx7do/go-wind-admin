@@ -1294,6 +1294,12 @@ EMAIL/WEBHOOK 订阅（`validateSubscription` 保存当场拒绝 INTERNAL——�
 租户订阅者在自己的分类下拉里根本看不到它们，那是跨域引用问题；调停手段是停用/删行。
 转发内容 = 广播的 title/content 原文（related_id 指回消息本体）。
 
+**渠道租户化与多渠道通知（2026-12-06 起）**：订阅 WEBHOOK 行引用的渠道可以是
+**租户自己的渠道行**（租户管理员在渠道页自配钉钉/企微群机器人，归属落自己租户；
+订阅核身严格 own），"租户填自己的 URL"由此闭环。**一个事件多渠道通知无需新机制**：
+同一事件建多条订阅行（每行一个渠道）即多渠道扇出——扇出逐行逐收件人投递，行数
+就是渠道数；平台自身（tenant 0）同样可建订阅行实现平台级多渠道默认投递。
+
 **租户级事件（PLAN_EXPIRING / QUOTA_EXCEEDED，v1.6 已落 2026-12-06）**：套餐到期提醒
 与配额水位告警——今天"自动产生、租户关心"的另外两类事件，触发点复用**已有的水位扫描任务**
 （`plan_quota_watermark_scan`，每日 09:00，见 plan_billing.md §7.3），零新调度。与平台级
@@ -1353,6 +1359,19 @@ locale 渲染，订阅侧不再按人二次渲染）。
    倾向：P1/P2 保持平台全局，"租户 A 用哪个 SMTP" 若成为真需求再引入租户覆盖行，不做提前设计。
    **C 已按此落地（2026-09-20）**：`sys_notification_rules` 不挂 `TenantID`，与渠道花名册同域；
    schema 里既没有租户列也没有租户谓词，将来真要租户覆盖行是"加一列 + 一处谓词"，不是重排这张表。
+   **渠道租户化已落地（2026-12-06，预言兑现）**：租户要订阅自己的钉钉/企微机器人，平台渠道
+   行满足不了——`sys_notification_channels` 加普通 `tenant_id` 列（0=平台，Default(0) 存量行
+   自动归属平台），`name` 全局唯一放宽为 `(tenant_id, name)` 复合唯一（atlas diff 自动 DROP
+   旧索引）。"一处谓词"实际是数处**手动谓词**（CRUD 的 List 过滤 own / Create 强制落
+   viewer 租户 / Get·Update·Delete·sendTest 归属校验 / 订阅核身 strict-own）——刻意**不用**
+   `mixin.TenantID` 自动策略，原因有三：asynq 异步派发的 ctx 没有 viewer（TenantPrivacy
+   fail-closed 会全灭异步投递）、找回密码等事务性邮件要跨租户读平台 SMTP 池、内部派发
+   路径（sender 按 ID 现读）不该被租户上下文影响。租户仅可创建 **WEBHOOK/EXT_*** 类型
+   （EMAIL/SMS 是平台共享基础设施与计费资源，保存时 403）；渠道页对租户管理员开放
+   （guard 全部 `requireTenantOrPlatformAdmin`，模块映射 SYSTEM → INTERNAL_MESSAGE 与
+   订阅同域，黑名单移除两前缀，菜单双角色）；租户订阅引用的 WEBHOOK 渠道**严格 own**
+   （平台/他租户的行统一 NotFound）。SSRF 底线不变：租户 URL 走同一个 GuardedClient
+   硬禁内网。
 2. **`sys_notification_channels` 怎么容下非 SMTP 渠道**。今天除 `name`/`type` 外每一列都是 SMTP 形状，
    `WEBHOOK` 行没有地方存 URL 与密钥（且三端 UI 都把 type 列硬编码渲染成「邮件 (SMTP)」标签，
    API 建出的 WEBHOOK 行会显示成 EMAIL）。两个选项：

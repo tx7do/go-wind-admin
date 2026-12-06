@@ -34,6 +34,8 @@ type NotificationChannel struct {
 	Remark *string `json:"remark,omitempty"`
 	// 状态
 	Status *notificationchannel.Status `json:"status,omitempty"`
+	// 归属租户（0=平台全局；租户自有渠道仅 WEBHOOK/EXT_* 类型）
+	TenantID *int64 `json:"tenant_id,omitempty"`
 	// 渠道名称
 	Name string `json:"name,omitempty"`
 	// 渠道类型（EMAIL/WEBHOOK/SMS 老三样 + EXT_* 扩展渠道）
@@ -84,7 +86,7 @@ func (*NotificationChannel) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case notificationchannel.FieldID, notificationchannel.FieldCreatedBy, notificationchannel.FieldUpdatedBy, notificationchannel.FieldDeletedBy, notificationchannel.FieldSMTPPort:
+		case notificationchannel.FieldID, notificationchannel.FieldCreatedBy, notificationchannel.FieldUpdatedBy, notificationchannel.FieldDeletedBy, notificationchannel.FieldTenantID, notificationchannel.FieldSMTPPort:
 			values[i] = new(sql.NullInt64)
 		case notificationchannel.FieldRemark, notificationchannel.FieldStatus, notificationchannel.FieldName, notificationchannel.FieldType, notificationchannel.FieldSettings, notificationchannel.FieldSMTPHost, notificationchannel.FieldSMTPUsername, notificationchannel.FieldSMTPPassword, notificationchannel.FieldSMTPFrom, notificationchannel.FieldSMTPFromName, notificationchannel.FieldSMTPTLS, notificationchannel.FieldWebhookURL, notificationchannel.FieldWebhookSecret, notificationchannel.FieldWebhookSignStyle, notificationchannel.FieldWebhookPayloadTemplate, notificationchannel.FieldSmsProvider, notificationchannel.FieldSmsAccessKeyID, notificationchannel.FieldSmsAccessSecret, notificationchannel.FieldSmsSignName, notificationchannel.FieldSmsTemplateCode, notificationchannel.FieldSmsAppID, notificationchannel.FieldSmsRegion:
 			values[i] = new(sql.NullString)
@@ -166,6 +168,13 @@ func (_m *NotificationChannel) assignValues(columns []string, values []any) erro
 			} else if value.Valid {
 				_m.Status = new(notificationchannel.Status)
 				*_m.Status = notificationchannel.Status(value.String)
+			}
+		case notificationchannel.FieldTenantID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
+			} else if value.Valid {
+				_m.TenantID = new(int64)
+				*_m.TenantID = value.Int64
 			}
 		case notificationchannel.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -385,6 +394,11 @@ func (_m *NotificationChannel) String() string {
 	builder.WriteString(", ")
 	if v := _m.Status; v != nil {
 		builder.WriteString("status=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TenantID; v != nil {
+		builder.WriteString("tenant_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

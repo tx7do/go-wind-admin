@@ -261,6 +261,13 @@ message NotificationChannel {
     (gnostic.openapi.v3.property) = { description: "发件人显示名（仅 EMAIL 渠道）" }
   ]; // 发件人显示名
 
+  // 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落
+  // 操作者租户，客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型。
+  optional int64 tenant_id = 31 [
+    json_name = "tenantId",
+    (gnostic.openapi.v3.property) = { description: "归属租户（0=平台全局）" }
+  ]; // 归属租户
+
   optional int64 created_by = 100 [json_name = "createdBy"];
   optional int64 updated_by = 101 [json_name = "updatedBy"];
 

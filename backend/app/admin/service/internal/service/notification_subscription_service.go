@@ -101,15 +101,15 @@ func (s *NotificationSubscriptionService) CreateNotificationSubscription(ctx con
 		return nil, err
 	}
 
-	if err := validateSubscription(req.Data); err != nil {
-		return nil, err
-	}
-	if err := s.validateWebhookChannel(ctx, req.Data); err != nil {
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	operator, err := auth.FromContext(ctx)
-	if err != nil {
+	if err := validateSubscription(req.Data); err != nil {
+		return nil, err
+	}
+	if err := s.validateWebhookChannel(ctx, operator, req.Data); err != nil {
 		return nil, err
 	}
 
@@ -134,15 +134,15 @@ func (s *NotificationSubscriptionService) UpdateNotificationSubscription(ctx con
 		return nil, err
 	}
 
-	if err := validateSubscription(req.Data); err != nil {
-		return nil, err
-	}
-	if err := s.validateWebhookChannel(ctx, req.Data); err != nil {
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	operator, err := auth.FromContext(ctx)
-	if err != nil {
+	if err := validateSubscription(req.Data); err != nil {
+		return nil, err
+	}
+	if err := s.validateWebhookChannel(ctx, operator, req.Data); err != nil {
 		return nil, err
 	}
 
@@ -278,7 +278,7 @@ func (s *NotificationSubscriptionService) validateTenantScopedEvent(operator *au
 // validateWebhookChannel WEBHOOK 行的渠道引用核身：渠道必须存在、类型必须是 WEBHOOK。
 // 启用状态不在创建时拦（渠道可能事后停用，扇出侧按启用状态现判），但地址配置
 // 的对错在保存当场就能回答，别等真出事才在台账里看见。
-func (s *NotificationSubscriptionService) validateWebhookChannel(ctx context.Context, sub *notificationV1.NotificationSubscription) error {
+func (s *NotificationSubscriptionService) validateWebhookChannel(ctx context.Context, operator *authenticationV1.UserTokenPayload, sub *notificationV1.NotificationSubscription) error {
 	if sub.GetChannel() != notificationV1.Channel_WEBHOOK {
 		return nil
 	}
@@ -289,6 +289,13 @@ func (s *NotificationSubscriptionService) validateWebhookChannel(ctx context.Con
 	}
 	if ch.GetType() != notificationChannelV1.NotificationChannel_WEBHOOK {
 		return adminV1.ErrorBadRequest("channel [%d] is a %s channel, not WEBHOOK", ch.GetId(), ch.GetType().String())
+	}
+
+	// 归属严格 own：租户订阅引用的必须是自己的渠道行（租户自配的钉钉/企微
+	// URL 就落在这里）；平台管理员（tenant 0）引用平台渠道行。引用他租户或
+	// 平台的行统一回 NotFound——不泄露存在性。
+	if ch.GetTenantId() != operator.GetTenantId() {
+		return adminV1.ErrorNotFound("notification channel not found")
 	}
 
 	return nil

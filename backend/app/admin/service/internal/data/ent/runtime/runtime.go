@@ -997,8 +997,12 @@ func init() {
 	_ = notificationchannelMixinFields4
 	notificationchannelFields := schema.NotificationChannel{}.Fields()
 	_ = notificationchannelFields
+	// notificationchannelDescTenantID is the schema descriptor for tenant_id field.
+	notificationchannelDescTenantID := notificationchannelFields[0].Descriptor()
+	// notificationchannel.DefaultTenantID holds the default value on creation for the tenant_id field.
+	notificationchannel.DefaultTenantID = notificationchannelDescTenantID.Default.(int64)
 	// notificationchannelDescName is the schema descriptor for name field.
-	notificationchannelDescName := notificationchannelFields[0].Descriptor()
+	notificationchannelDescName := notificationchannelFields[1].Descriptor()
 	// notificationchannel.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	notificationchannel.NameValidator = notificationchannelDescName.Validators[0].(func(string) error)
 	// notificationchannelDescID is the schema descriptor for id field.
