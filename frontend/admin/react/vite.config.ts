@@ -52,6 +52,14 @@ export default defineConfig(({mode}) => {
                 // 'react-dom'。机制层收编进 @go-wind/admin-react 包后，app 源码不再裸导 react-dom，
                 // 优化器不再为它建入口 chunk，raw CJS 直接 serve 即缺 default 导出——显式收编。
                 'react-dom',
+                // flow-designer（M3）：bpmn-js 依赖树庞大且含裸 CJS 子依赖（dompurify），
+                // 不预构建会在首载 reload 循环里逐个发现新依赖，应用永远停在加载页
+                //（2026-12-06 实测）。入口只列两个 @go-wind/flow-designer 包——esbuild
+                // 会把 bpmn-js/min-dash 等传递依赖一起收进 bundle；dompurify 是宿主直接
+                // 依赖（utils/import.ts 用），单列预构建。
+                '@go-wind/flow-designer-react',
+                '@go-wind/flow-designer-core',
+                'dompurify',
             ],
         },
         resolve: {
