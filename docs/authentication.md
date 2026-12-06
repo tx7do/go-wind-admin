@@ -103,12 +103,13 @@ USER_NOT_FOUND / USER_FREEZE / INVALID_PASSWORD 归并为同文案；租户编�
 - **生产密钥注入**：环境变量 `GWA_AUTH_JWT_PRIVATE_KEY` / `GWA_AUTH_JWT_PUBLIC_KEY` /
   `GWA_AUTH_JWT_KEY` 优先于 yaml（yaml 内置开发示例密钥，`authenticator.go`
   `applyJwtKeyOverrides` 应用覆盖并告警）；轮换命令见 [backend_deploy.md](./backend_deploy.md)；
-- **引擎只装配了 admin 一套**（`Authenticator.AdminAuthenticator`，`authenticator.go:71` / 构造于 `:110`）。
-  `getAuthenticator`（`:662-673`）里 `case ClientType_app:` 是**空分支**：不报错、也不赋引擎，返回
-  `(nil, nil)`——而调用方一律只判 `err`（如 `:252-255`、`:486-492`），拿到 nil 引擎后直接调方法即
-  **运行期空指针**。装配侧 `NewClientType()` 恒返回 admin（`internal/data/data.go:21-23`），所以
-  只有**请求显式带 `client_type: app`** 才会走到这条路（登录入参的 client_type 由前端传值，刷新端点强制 admin）。
-  → **app 端未实现**：前端/配置不要传 app；要接 app 必须先补这个分支。
+- **引擎只装配了 admin 一套**（`Authenticator.AdminAuthenticator`）。
+  ~~`getAuthenticator` 里 `case ClientType_app:` 是空分支，返回 `(nil, nil)`，调用方拿到 nil
+  引擎直接调方法即运行期空指针~~ → **已加固**：该分支现在显式拒绝，返回
+  `ErrorBadRequest("client type [app] is not supported")`（`internal/data/authenticator.go`
+  `getAuthenticator` 的 `case ClientType_app:`，注释标 P3 加固），请求带 `client_type: app`
+  不再可能崩服务端。装配侧 `NewClientType()` 恒返回 admin（`internal/data/data.go`）。
+  → **app 端仍未实现（显式拒绝语义）**：前端/配置不要传 app；要接 app 先补装配与分支。
 
 ### 3.3 签发与吊销模型（`internal/data/authenticator.go`）
 
