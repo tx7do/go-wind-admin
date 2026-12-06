@@ -10,6 +10,9 @@
       "$/*": [
         "./generated/*"
       ],
+      "bpmn-js/lib/features/modeling/Modeling": [
+        "./src/types/bpmn-modeling-shim.d.ts"
+      ],
       "@vben-core/shared": [
         "node_modules/@go-wind/admin-vben/src/base/shared/constants/index.ts"
       ],

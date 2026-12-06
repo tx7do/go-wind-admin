@@ -38,7 +38,7 @@
             v-if="record.instanceId"
             type="link"
             size="small"
-            @click="emit('detail', Number(record.instanceId))"
+            @click="emit('detail', record.taskId ? Number(record.taskId) : undefined, Number(record.instanceId))"
           >
             {{ $t('page.workflow.detailTitle') }}
           </a-button>
@@ -62,7 +62,7 @@ import { $t } from '#/locales';
 import type { workflowservicev1_MyTaskItem as MyTaskItem } from '#/api/generated/admin/service/v1';
 
 const props = defineProps<{ listType: 'PENDING' | 'DONE' | 'SUBMITTED' }>();
-const emit = defineEmits<{ audit: [taskId: number]; detail: [instanceId: number] }>();
+const emit = defineEmits<{ audit: [taskId: number]; detail: [taskId: number | undefined, instanceId: number] }>();
 
 const formatWorkflowTime = (value?: string | null) =>
   value ? dayjs(String(value)).format('YYYY-MM-DD HH:mm:ss') : '—';

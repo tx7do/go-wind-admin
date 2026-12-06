@@ -15,9 +15,11 @@
       </a-tab-pane>
 
       <template #rightExtra>
-        <a-button type="primary" @click="openApply">
-          {{ $t('page.workflow.submitApply') }}
-        </a-button>
+        <a-tooltip :title="platformScope ? $t('page.workflow.platformScopeHint') : ''">
+          <a-button type="primary" :disabled="platformScope" @click="openApply">
+            {{ $t('page.workflow.submitApply') }}
+          </a-button>
+        </a-tooltip>
       </template>
     </a-tabs>
 
@@ -66,14 +68,17 @@
     <!-- 任务详情抽屉：任务 + 审批历史 + 申请表单（GetTask） -->
     <a-drawer
       v-model:open="detailOpen"
-      :title="`${$t('page.workflow.detailTitle')} #${detailInstanceId ?? ''}`"
+      :title="`${$t('page.workflow.detailTitle')} #${detailTaskId ?? detailInstanceId ?? ''}`"
       width="520"
     >
       <div v-if="detailFailed">{{ $t('page.workflow.detailFailed') }}</div>
       <template v-else-if="detail">
-        <p style="margin-top: 0">
-          {{ $t('page.workflow.colInstanceId') }}: #{{ detailInstanceId }} &nbsp;
+        <p v-if="detail.task" style="margin-top: 0">
+          {{ $t('page.workflow.colTaskId') }}: #{{ detail.task.id }} &nbsp;
           {{ $t('page.workflow.assignee') }}: #{{ detail.task?.assigneeUserId ?? '—' }}
+        </p>
+        <p v-else style="margin-top: 0">
+          {{ $t('page.workflow.colInstanceId') }}: #{{ detailInstanceId }}
         </p>
         <h4>{{ $t('page.workflow.detailForm') }}</h4>
         <pre class="detail-form">{{ detail.formData || '—' }}</pre>
@@ -102,16 +107,24 @@ import { reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import {
+  Tooltip as ATooltip,
+  message,
+} from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { apiClient } from '#/api/client';
 import { $t } from '#/locales';
+import { getImpersonatedTenant } from '#/utils/tenant-impersonate';
 import DefinitionsPane from './definitions-pane.vue';
 import TaskListPane from './task-list-pane.vue';
 
 const formatWorkflowTime = (value?: string | null) =>
   value ? dayjs(String(value)).format('YYYY-MM-DD HH:mm:ss') : '—';
+
+// 平台全域视图（未选生效租户）发起审批被后端 fail-closed 拒绝（tid=0 解析
+// 不到定义）——按钮前置禁用。切租户走整页重载，读一次即可。
+const platformScope = getImpersonatedTenant() === null;
 
 type AuditAction = 'APPROVE' | 'REJECT' | 'FORWARD' | 'ADD_APPROVER';
 
@@ -202,17 +215,25 @@ async function submitApply() {
 
 // ===================== 详情抽屉 =====================
 const detailOpen = ref(false);
+const detailTaskId = ref<number>();
 const detailInstanceId = ref<number>();
 const detail = ref<Awaited<ReturnType<typeof apiClient.workflowService.GetTask>> | undefined>(undefined);
 const detailFailed = ref(false);
 
-async function openDetail(instanceId: number) {
+/**
+ * 详情双视图（react/ele 同构）：待办行带 taskId → 待办人视图（任务本体）；
+ * 已办/我的申请行只有 instanceId → 实例视图（发起人/参与者，task 为空）。
+ */
+async function openDetail(taskId: number | undefined, instanceId: number) {
+  detailTaskId.value = taskId;
   detailInstanceId.value = instanceId;
   detail.value = undefined;
   detailFailed.value = false;
   detailOpen.value = true;
   try {
-    detail.value = await apiClient.workflowService.GetTask({ id: String(instanceId) });
+    detail.value = taskId
+      ? await apiClient.workflowService.GetTask({ id: String(taskId) })
+      : await apiClient.workflowService.GetTask({ instance_id: String(instanceId) });
   } catch (err: any) {
     // 原始错误必须留在控制台：抽屉内只有归一化文案
     console.error('load workflow task detail failed', err);

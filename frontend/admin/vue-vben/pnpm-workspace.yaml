@@ -207,3 +207,5 @@ minimumReleaseAgeExclude:
   - '@worm-vue3-print/core@1.3.11'
   - '@go-wind/admin-core@0.1.0'
   - '@go-wind/admin-vben@0.1.1 || 0.1.2 || 0.1.3 || 0.1.4 || 0.1.5 || 0.1.6'
+  - '@go-wind/flow-designer-core@0.2.2'
+  - '@go-wind/flow-designer-vue@0.2.2'
