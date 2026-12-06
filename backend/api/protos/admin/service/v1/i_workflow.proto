@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "pagination/v1/pagination.proto";
+import "workflow/service/v1/workflow.proto";
+
+// 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
+// 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
+service WorkflowService {
+  rpc CreateWorkflowDefinition (workflow.service.v1.CreateWorkflowDefinitionRequest) returns (workflow.service.v1.WorkflowDefinition) {
+    option (google.api.http) = { post: "/admin/v1/workflow/create-workflow-definition" body: "*" };
+  }
+  rpc ListWorkflowDefinition (pagination.PagingRequest) returns (workflow.service.v1.ListWorkflowDefinitionResponse) {
+    option (google.api.http) = { get: "/admin/v1/workflow/list-workflow-definition" };
+  }
+  rpc UpdateWorkflowDefinition (workflow.service.v1.UpdateWorkflowDefinitionRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/admin/v1/workflow/update-workflow-definition" body: "*" };
+  }
+  rpc GetWorkflowDefinition (workflow.service.v1.GetWorkflowDefinitionRequest) returns (workflow.service.v1.WorkflowDefinition) {
+    option (google.api.http) = { get: "/admin/v1/workflow/get-workflow-definition" };
+  }
+  rpc SubmitApply (workflow.service.v1.SubmitApplyRequest) returns (workflow.service.v1.SubmitApplyResponse) {
+    option (google.api.http) = { post: "/admin/v1/workflow/submit-apply" body: "*" };
+  }
+  rpc AuditTask (workflow.service.v1.AuditTaskRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/admin/v1/workflow/audit-task" body: "*" };
+  }
+  rpc WithdrawApply (workflow.service.v1.WithdrawApplyRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/admin/v1/workflow/withdraw-apply" body: "*" };
+  }
+  rpc GetApplyForm (workflow.service.v1.GetApplyFormRequest) returns (workflow.service.v1.GetApplyFormResponse) {
+    option (google.api.http) = { get: "/admin/v1/workflow/get-apply-form" };
+  }
+  rpc GetMyTasks (workflow.service.v1.GetMyTasksRequest) returns (workflow.service.v1.GetMyTasksResponse) {
+    option (google.api.http) = { get: "/admin/v1/workflow/get-my-tasks" };
+  }
+  rpc GetTask (workflow.service.v1.GetTaskRequest) returns (workflow.service.v1.GetTaskResponse) {
+    option (google.api.http) = { get: "/admin/v1/workflow/get-task" };
+  }
+  rpc SetWorkflowDelegation (workflow.service.v1.SetWorkflowDelegationRequest) returns (workflow.service.v1.WorkflowDelegation) {
+    option (google.api.http) = { post: "/admin/v1/workflow/set-workflow-delegation" body: "*" };
+  }
+  rpc ListWorkflowDelegation (pagination.PagingRequest) returns (workflow.service.v1.ListWorkflowDelegationResponse) {
+    option (google.api.http) = { get: "/admin/v1/workflow/list-workflow-delegation" };
+  }
+  rpc DeleteWorkflowDelegation (workflow.service.v1.DeleteWorkflowDelegationRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/admin/v1/workflow/delete-workflow-delegation" body: "*" };
+  }
+}
