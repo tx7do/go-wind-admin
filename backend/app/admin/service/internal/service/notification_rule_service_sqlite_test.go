@@ -28,6 +28,7 @@ import (
 	notificationChannelV1 "go-wind-admin/api/gen/go/notification_channel/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"go-wind-admin/pkg/mailtext"
 	"go-wind-admin/pkg/constants"
 	"go-wind-admin/pkg/middleware/auth"
 
@@ -47,6 +48,10 @@ func (f *recordingNotifier) SendDirect(_ context.Context, req *notificationV1.Se
 }
 
 func (f *recordingNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
+	// 测试桩无订阅仓库可查，扇出按 no-op 处理（无订阅行时的真实行为也是 no-op）。
+}
+
+func (f *recordingNotifier) DispatchToSubscribersLocalized(_ context.Context, _ notificationV1.EventType, _ int64, _ func(mailtext.Locale) (string, string)) {
 	// 测试桩无订阅仓库可查，扇出按 no-op 处理（无订阅行时的真实行为也是 no-op）。
 }
 

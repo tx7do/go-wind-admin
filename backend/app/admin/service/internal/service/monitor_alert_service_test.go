@@ -17,13 +17,18 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 
+	"go-wind-admin/pkg/mailtext"
+
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 )
 
 // alertRecordingNotifier 记录每次 SendDirect 的调用，供"告警/恢复/冷却"断言使用。
 type alertRecordingNotifier struct {
-	calls []*notificationV1.SendDirectNotificationRequest
+	// calls 规则自身 target 的投递（SendDirect）；fanoutCalls 订阅扇出（本地化
+	// 变体）——两者分开记：既有断言统计的是前者，混在一起会把"发了 1 封"读成 2。
+	calls       []*notificationV1.SendDirectNotificationRequest
+	fanoutCalls []*notificationV1.SendDirectNotificationRequest
 }
 
 func (r *alertRecordingNotifier) SendDirect(_ context.Context, req *notificationV1.SendDirectNotificationRequest) (*notificationV1.SendNotificationResponse, error) {
@@ -36,6 +41,16 @@ func (r *alertRecordingNotifier) SendDirect(_ context.Context, req *notification
 
 func (r *alertRecordingNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
 	// 测试桩无订阅仓库可查，扇出按 no-op 处理（无订阅行时的真实行为也是 no-op）。
+}
+
+func (r *alertRecordingNotifier) DispatchToSubscribersLocalized(_ context.Context, _ notificationV1.EventType, _ int64, render func(mailtext.Locale) (string, string)) {
+	// 本地化扇出经替身渲染：内容可断言（记入独立切片，不混入规则自身投递）。
+	title, content := render(mailtext.LocaleZhCN)
+	r.fanoutCalls = append(r.fanoutCalls, &notificationV1.SendDirectNotificationRequest{
+		EventType: notificationV1.EventType_MONITOR_ALERT,
+		Title:     title,
+		Content:   content,
+	})
 }
 
 type monitorAlertEnv struct {

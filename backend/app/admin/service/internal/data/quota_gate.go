@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 
 	"go-wind-admin/app/admin/service/internal/data/ent"
@@ -31,6 +32,14 @@ func apiCallLimitFromPlanQuotas(quotas []*ent.PlanQuota) (int64, bool) {
 		}
 	}
 	return 0, false
+}
+
+// QuotaGateNotifier API_CALL 硬限被拒的即时通知缝（接口属于消费者：闸门在
+// data 包，实现 NotificationService 在 service 包，由 wiring 注册——data 不
+// import service，靠这个接口解环）。实现方自带冷却与异步，调用点零等待。
+// nil（未注册）= 静默跳过：被拒响应本身不受影响，通知是纯增量。
+type QuotaGateNotifier interface {
+	NotifyQuotaRejectedAsync(ctx context.Context, tenantID int64, quotaType string, limit, current int64)
 }
 
 // checkApiCallQuota 纯判定（可测）：API_CALL 上限存在且当前计数已达上限 → 403。

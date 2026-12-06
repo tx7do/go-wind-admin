@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/hibiken/asynq"
@@ -53,6 +54,13 @@ type NotificationService struct {
 	// Redis 降级），拒绝通知整体跳过——冷却依赖 Redis，没有它就在请求路径上挂
 	// goroutine 等于拒绝风暴里再放一群投递 goroutine。
 	quotaNotifyRdb *redis.Client
+
+	// quotaNotifyLocal 进程内冷却缓存（键 "租户:类型" → 上次通知的 UnixNano）：
+	// 第一层防线。API_CALL 的拒绝路径在超限风暴下可能每秒上千个请求，逐请求打
+	// Redis SETNX 不可接受——本地冷却没过直接返回，本地过期才去碰 Redis 定夺。
+	// 多实例语义：本地过期但 SETNX 失败 = 另一实例已通知，同样回填本地，24h 内
+	// 本实例不再碰 Redis。命中/回填都是一次原子 Store，无需互斥。
+	quotaNotifyLocal sync.Map
 
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 asynq_server.go 的 RegisterTaskEnqueuer 注入。
@@ -334,12 +342,24 @@ func (s *NotificationService) NotifyQuotaRejectedAsync(ctx context.Context, tena
 	if s.quotaNotifyRdb == nil || s.subscriptionRepo == nil || tenantID <= 0 {
 		return
 	}
-	key := fmt.Sprintf("gowind:quota-notify:%d:%s", tenantID, quotaType)
-	acquired, err := s.quotaNotifyRdb.SetNX(ctx, key, 1, quotaRejectedCooldownTTL).Result()
-	if err != nil {
-		s.log.Errorf(ctx, "quota rejected notify: cooldown check failed (key=%s): %s", key, err.Error())
+	key := fmt.Sprintf("%d:%s", tenantID, quotaType)
+
+	// 第一层：进程内冷却。命中即返回，把拒绝风暴挡在 Redis 之外。
+	now := time.Now().UnixNano()
+	if v, cached := s.quotaNotifyLocal.Load(key); cached && now-v.(int64) < int64(quotaRejectedCooldownTTL) {
 		return
 	}
+
+	// 第二层：Redis SETNX 定夺（多实例唯一的真相源）。
+	redisKey := fmt.Sprintf("gowind:quota-notify:%s", key)
+	acquired, err := s.quotaNotifyRdb.SetNX(ctx, redisKey, 1, quotaRejectedCooldownTTL).Result()
+	if err != nil {
+		s.log.Errorf(ctx, "quota rejected notify: cooldown check failed (key=%s): %s", redisKey, err.Error())
+		return
+	}
+	// 无论拿到与否都回填本地：拿到 = 本实例通知；没拿到 = 另一实例已通知。
+	// 两种情况下本实例 24h 内都不必再碰 Redis。
+	s.quotaNotifyLocal.Store(key, now)
 	if !acquired {
 		return // 冷却期内：本租户本配额类型 24h 内已通知过
 	}
@@ -408,6 +428,51 @@ func quotaRejectedText(locale mailtext.Locale, tenantName, quotaType string, lim
 // 同一行内收件人失败通常是共享原因（SMTP 配置错、webhook 渠道被删），逐个撞一遍
 // 只是把同一个错误复制 N 份。测试投递把 error 原样回给管理员，事件扇出侧只记日志。
 func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *notificationV1.NotificationSubscription, title, content string, relatedId, operatorUserID int64) ([]int64, error) {
+	return s.dispatchSubscriptionWith(ctx, sub, relatedId, operatorUserID, func(mailtext.Locale) (string, string) {
+		return title, content
+	})
+}
+
+// DispatchToSubscribersLocalized 实现 Notifier 的本地化变体。行级扇出与
+// DispatchToSubscribers 完全同一条链（含失败语义），差别只在正文来源：
+// render 按收件人语言逐人生成（见 dispatchSubscriptionWith）。
+func (s *NotificationService) DispatchToSubscribersLocalized(ctx context.Context, eventType notificationV1.EventType, relatedId int64, render func(mailtext.Locale) (string, string)) {
+	if s.subscriptionRepo == nil || render == nil {
+		s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] skipped: repo or renderer not wired", eventType.String())
+		return
+	}
+
+	subs, err := s.subscriptionRepo.ListEnabledByEventType(ctx, eventType)
+	if err != nil {
+		s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] failed: %s", eventType.String(), err.Error())
+		return
+	}
+
+	for _, sub := range subs {
+		if !sub.GetIsEnabled() {
+			continue
+		}
+		deliveryIDs, err := s.dispatchSubscriptionWith(ctx, sub, relatedId, 0, render)
+		if err != nil {
+			s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] via subscription [%d] failed after [%d] deliveries: %v",
+				eventType.String(), sub.GetId(), len(deliveryIDs), err)
+			continue
+		}
+		s.log.Infof(ctx, "localized subscriber dispatch of event [%s] via subscription [%d]: [%d] deliveries",
+			eventType.String(), sub.GetId(), len(deliveryIDs))
+	}
+}
+
+// dispatchSubscriptionWith 把一条订阅行扇出到全部受众，正文由 render 按需生成：
+//   - INTERNAL：逐收件人查偏好语言后渲染（收件人是站内信用户，身份即语言锚）；
+//   - EMAIL / WEBHOOK：无收件人身份，按中文（框架默认语言）渲染一份。
+//
+// 失败语义与正文来源解耦：遇错即停并带已完成台账返回（同行内收件人失败通常是
+// 共享原因，逐个撞一遍只是复制错误 N 份），行间互不影响由调用方保证。
+func (s *NotificationService) dispatchSubscriptionWith(ctx context.Context, sub *notificationV1.NotificationSubscription, relatedId, operatorUserID int64, render func(mailtext.Locale) (string, string)) ([]int64, error) {
+	if render == nil {
+		return nil, adminV1.ErrorBadRequest("content renderer is required")
+	}
 	var deliveryIDs []int64
 
 	switch sub.GetChannel() {
@@ -415,6 +480,7 @@ func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *not
 		// 逐用户一条：台账 recipient_user_id 落到人（INTERNAL sender 还要求
 		// RelatedID != 0，生产方必须带关联对象 ID——告警即规则 ID）。
 		for _, uid := range sub.GetUserIds() {
+			title, content := render(s.userLocale(ctx, uid))
 			deliveryID, err := s.dispatchToSubscriber(ctx, sub, strconv.FormatInt(uid, 10), trans.Ptr(uid), title, content, relatedId, operatorUserID)
 			if err != nil {
 				return deliveryIDs, err
@@ -425,6 +491,7 @@ func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *not
 	case notificationV1.Channel_EMAIL:
 		// 逐地址一条而非一封多收件人：台账按收件人留状态（谁成了谁败一眼可查），
 		// maskTarget 的脱敏口径也是按单地址设计的。
+		title, content := render(mailtext.LocaleZhCN)
 		for _, mail := range sub.GetEmails() {
 			deliveryID, err := s.dispatchToSubscriber(ctx, sub, mail, nil, title, content, relatedId, operatorUserID)
 			if err != nil {
@@ -436,6 +503,7 @@ func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *not
 	case notificationV1.Channel_WEBHOOK:
 		// 地址从订阅引用的渠道行现读（不存快照）：管理员改了渠道 URL，订阅下次
 		// 扇出就跟上；渠道行被删/类型不符/未配地址在这里显式报错进台账与日志。
+		title, content := render(mailtext.LocaleZhCN)
 		account, err := s.channelRepo.GetDecryptedWebhookAccount(ctx, sub.GetChannelId())
 		if err != nil {
 			return nil, err
@@ -454,6 +522,25 @@ func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *not
 	}
 
 	return deliveryIDs, nil
+}
+
+// userLocale 查站内信收件人的偏好语言。查询失败/未设置/未识别一律回落中文——
+// 与 mailtext 的全局兜底口径一致；语言只影响措辞不影响到达，查询抖动不值得
+// 让扇出为它停。
+func (s *NotificationService) userLocale(ctx context.Context, userID int64) mailtext.Locale {
+	if s.entClient == nil {
+		return mailtext.LocaleZhCN
+	}
+	u, err := s.entClient.Client().User.Query().
+		Where(user.IDEQ(userID)).
+		Only(ctx)
+	if err != nil || u == nil || u.Locale == nil || *u.Locale == "" {
+		return mailtext.LocaleZhCN
+	}
+	if l, ok := mailtext.LocaleOfTag(*u.Locale); ok {
+		return l
+	}
+	return mailtext.LocaleZhCN
 }
 
 // dispatchToSubscriber 单收件人投递：显式带订阅行的渠道 = 完整决定，不经路由表

@@ -401,7 +401,11 @@ func (s *MonitorAlertService) sendAlert(ctx context.Context, rule *monitorAlertV
 			rule.GetName(), rule.GetChannel().String(), rule.GetTarget(), resp.GetDeliveryId(), err.Error())
 	}
 
-	s.notifier.DispatchToSubscribers(ctx, notificationV1.EventType_MONITOR_ALERT, title, content, rule.GetId())
+	// 本地化变体：告警文案表本身按 locale 参数化（alertTextFor），订阅名单里的
+	// 站内信收件人各按自己的偏好语言收到；EMAIL/WEBHOOK 无收件人身份，回落中文。
+	s.notifier.DispatchToSubscribersLocalized(ctx, notificationV1.EventType_MONITOR_ALERT, rule.GetId(), func(locale mailtext.Locale) (string, string) {
+		return alertTextFor(locale, rule, value, resolved, now)
+	})
 
 	if err != nil {
 		return false

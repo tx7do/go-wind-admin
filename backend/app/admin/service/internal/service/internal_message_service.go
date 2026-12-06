@@ -28,6 +28,7 @@ import (
 	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
 
+	"go-wind-admin/pkg/mailtext"
 	"go-wind-admin/pkg/middleware/auth"
 	"go-wind-admin/pkg/sseevent"
 	"go-wind-admin/pkg/task"
@@ -103,6 +104,10 @@ func (unwiredNotifier) SendDirect(_ context.Context, _ *notificationV1.SendDirec
 func (unwiredNotifier) DispatchToSubscribers(_ context.Context, _ notificationV1.EventType, _, _ string, _ int64) {
 	// 与 SendDirect 不同，这里刻意静默 no-op：扇出是默认投递之外的增量，装配缺失
 	// 只该少发补充名单，不能让事件生产方的主投递路径因此报错。
+}
+
+func (unwiredNotifier) DispatchToSubscribersLocalized(_ context.Context, _ notificationV1.EventType, _ int64, _ func(mailtext.Locale) (string, string)) {
+	// 同上：静默 no-op，理由见 DispatchToSubscribers。
 }
 
 func NewInternalMessageService(

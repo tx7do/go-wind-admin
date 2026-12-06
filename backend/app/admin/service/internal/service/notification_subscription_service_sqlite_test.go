@@ -35,6 +35,7 @@ import (
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 
 	"github.com/tx7do/go-crud/viewer"
+	"go-wind-admin/pkg/mailtext"
 	"go-wind-admin/pkg/middleware/auth"
 )
 
@@ -472,4 +473,36 @@ func TestNotificationServiceSqlite_QuotaRejectedCooldown(t *testing.T) {
 	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 0, "USER_LIMIT", 10, 10)
 	time.Sleep(150 * time.Millisecond)
 	require.Len(t, e.email.calls, 2)
+}
+
+// ---- 本地化扇出：INTERNAL 收件人各按偏好语言 ----
+
+func TestNotificationSubscriptionSqlite_LocalizedInternalFanout(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	// 两名收件用户，偏好语言一中一英（user 表直播种，扇出逐人查）。
+	sysCtx := viewer.WithSystemContext(context.Background())
+	uidZh, err := e.client.User.Create().SetUsername("locale-zh-user").SetLocale("zh-CN").Save(sysCtx)
+	require.NoError(t, err)
+	uidEn, err := e.client.User.Create().SetUsername("locale-en-user").SetLocale("en-US").Save(sysCtx)
+	require.NoError(t, err)
+
+	_ = e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+		UserIds:   []int64{uidZh.ID, uidEn.ID},
+		IsEnabled: trans.Ptr(true),
+	})
+
+	e.svc.DispatchToSubscribersLocalized(e.sysCtx, notificationV1.EventType_MONITOR_ALERT, 7, func(locale mailtext.Locale) (string, string) {
+		return "lang:" + string(locale), "body:" + string(locale)
+	})
+
+	require.Len(t, e.internal.calls, 2, "两名收件人各一条")
+	byRecipient := make(map[int64]string, 2)
+	for _, c := range e.internal.calls {
+		byRecipient[c.RecipientUserID] = c.Title
+	}
+	require.Equal(t, "lang:zh-CN", byRecipient[uidZh.ID], "中文收件人按 zh 渲染")
+	require.Equal(t, "lang:en-US", byRecipient[uidEn.ID], "英文收件人按 en 渲染")
 }

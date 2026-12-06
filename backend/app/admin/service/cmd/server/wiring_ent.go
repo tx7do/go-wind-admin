@@ -245,6 +245,8 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	fileService := service.NewFileService(ctx, fileRepo, minioClient)
 	fileTransferService := service.NewFileTransferService(ctx, minioClient, fileRepo, tenantUsageRepo)
 	fileTransferService.RegisterQuotaRejectionNotifier(notificationService)
+	// API_CALL 闸门在 data 层（构造于通知域之前），Register 模式补挂即时通知缝
+	tenantAccessChecker.RegisterQuotaGateNotifier(notificationService)
 	taskService := service.NewTaskService(ctx, taskRepo, userRepo, backupRepo, tenantUsageRepo, auditLogArchiveRepo, minioClient)
 
 	// 审计日志

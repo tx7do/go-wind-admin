@@ -20,7 +20,6 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
-	"go-wind-admin/pkg/middleware/auth"
 )
 
 // TenantAccessCheckerImpl 是 TenantAccessChecker 接口的 data 层实现。
@@ -28,12 +27,22 @@ import (
 type TenantAccessCheckerImpl struct {
 	entClient *ent.Client
 	log       *bLogger.Helper
+
+	// quotaGateNotifier API_CALL 被拒的即时通知缝；Register 模式注入
+	// （闸门构造早于通知域，wiring 在两者就绪后补挂），nil = 静默跳过。
+	quotaGateNotifier QuotaGateNotifier
+}
+
+// RegisterQuotaGateNotifier 装配期注入 API_CALL 被拒的即时通知缝。实现方自带
+// 进程内冷却缓存 + Redis SETNX 双层去重，被拒风暴下不会逐请求打 Redis。
+func (c *TenantAccessCheckerImpl) RegisterQuotaGateNotifier(n QuotaGateNotifier) {
+	c.quotaGateNotifier = n
 }
 
 func NewTenantAccessCheckerImpl(
 	ctx *bootstrap.Context,
 	entClient *entCrud.EntClient[*ent.Client],
-) auth.TenantAccessChecker {
+) *TenantAccessCheckerImpl {
 	return &TenantAccessCheckerImpl{
 		entClient: entClient.Client(),
 		log:       ctx.NewLoggerHelper("tenant-access-checker/admin-service"),
@@ -143,6 +152,12 @@ func (c *TenantAccessCheckerImpl) CheckTenantAccess(ctx context.Context, tenantI
 			}
 			if qerr := checkApiCallQuota(limit, true, cnt); qerr != nil {
 				c.log.Warnf(ctx, "tenant access check: tenant %d request %s %s blocked by API_CALL quota (limit %d, current %d)", tenantId, method, path, limit, cnt)
+				// 被拒即通知（实现方自带 24h 冷却 + 异步 + 进程内缓存）：调用方集成
+				// 立刻知道请求在 403，不必等每日水位扫描。拒绝路径是冷路径，但
+				// 超限期间的拒绝量可能很高，冷却去重由实现方负责。
+				if c.quotaGateNotifier != nil {
+					c.quotaGateNotifier.NotifyQuotaRejectedAsync(ctx, tenantId, "API_CALL", limit, int64(cnt))
+				}
 				return qerr
 			}
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
+	"go-wind-admin/pkg/mailtext"
 )
 
 // Notifier 是业务 service 唯一依赖的通知出口。
@@ -22,6 +23,11 @@ type Notifier interface {
 	// 补充投递。无订阅行时是 no-op——扇出永远是默认投递之外的增量，不该也没有
 	// 能力替代调用方自己的投递。
 	DispatchToSubscribers(ctx context.Context, eventType notificationV1.EventType, title, content string, relatedId int64)
+
+	// DispatchToSubscribersLocalized 本地化变体：正文由 render 按收件人语言逐人生成
+	// （INTERNAL 渠道逐用户查偏好语言；EMAIL/WEBHOOK 无收件人身份，按中文渲染一份）。
+	// 事件生产方握有按 locale 渲染文案的能力时优先用这个变体（监控告警的双语文案表）。
+	DispatchToSubscribersLocalized(ctx context.Context, eventType notificationV1.EventType, relatedId int64, render func(locale mailtext.Locale) (title, content string))
 }
 
 // QuotaRejectionNotifier 配额硬限被拒的即时通知缝（QUOTA_EXCEEDED 的第二触发点，
