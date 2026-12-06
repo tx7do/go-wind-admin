@@ -53,6 +53,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
@@ -390,36 +391,47 @@ func TestAuthSvcSqlite_LoginGrantDispatch(t *testing.T) {
 	}
 }
 
-// TestAuthSvcSqlite_LoginCaptchaGate 验证强制验证码闸门：
-// 无传输上下文（取不到头）、空验证码头、错误验证码值均 400 拒绝；
-// 正确验证码放行后进入后续凭证校验（此处以未播种凭证的 INVALID_PASSWORD 证明放行）。
+// TestAuthSvcSqlite_LoginCaptchaGate 验证渐进式验证码闸门（渐进语义：
+// 失败计数 < captchaRequiredThreshold 时登录不要求验证码，达阈值后强制）：
+//   - 首次失败（无头）不要求验证码，直接推进到凭证校验（未播种 → INVALID_PASSWORD），
+//     这次失败同时把同 ip+用户名的计数推到阈值；
+//   - 达阈值后：无传输上下文/无验证码头/空白头 → CAPTCHA_REQUIRED，
+//     错误验证码值 → CAPTCHA_INVALID；
+//   - 正确验证码放行，进入后续凭证校验（此处以未播种凭证的 INVALID_PASSWORD 证明放行）。
 func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	e := newAuthenticationServiceForTest(t)
 	base := context.Background()
 	req := loginReq("authsvc-nobody", encryptLoginPassword(t, constants.DefaultUserPassword))
 
-	// 无传输上下文：HeaderFromContext 取不到头 → 闸门拒绝。
+	// 阈值未达（失败计数 0）：无传输上下文也不要求验证码——直接推进到凭证校验。
 	resp, err := e.svc.Login(base, req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, authenticationV1.IsInvalidPassword(err),
+		"首次失败不该要求验证码：渐进闸门在计数达阈值前不拦截")
+	require.Nil(t, resp)
+
+	// 计数已达阈值（=1）：无传输上下文 → CAPTCHA_REQUIRED。
+	resp, err = e.svc.Login(base, req)
+	require.Error(t, err)
+	require.True(t, adminV1.IsCaptchaRequired(err), "失败后缺验证码头应要求验证码")
 	require.Nil(t, resp)
 
 	// 有传输上下文但无验证码头。
 	resp, err = e.svc.Login(headerCtx(base, http.Header{}), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, adminV1.IsCaptchaRequired(err))
 	require.Nil(t, resp)
 
-	// 有传输上下文、验证码头为空白值。
+	// 有传输上下文、验证码头为空白值（TrimSpace 后等价于缺头）。
 	blank := http.Header{}
 	blank.Set("X-Captcha-Id", "  ")
 	blank.Set("X-Captcha-Value", "  ")
 	resp, err = e.svc.Login(headerCtx(base, blank), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, adminV1.IsCaptchaRequired(err))
 	require.Nil(t, resp)
 
-	// 错误验证码值：通过闸门头存在性检查后 Verify 比对失败。
+	// 错误验证码值：Verify 比对失败 → CAPTCHA_INVALID（单码同时销毁）。
 	id, _, _, gerr := e.captchaClient.Generate()
 	require.NoError(t, gerr)
 	require.NoError(t, e.captchaClient.Save(base, id, "RIGHTANSWER"))
@@ -428,7 +440,7 @@ func TestAuthSvcSqlite_LoginCaptchaGate(t *testing.T) {
 	wrong.Set("X-Captcha-Value", "WRONGANSWER")
 	resp, err = e.svc.Login(headerCtx(base, wrong), req)
 	require.Error(t, err)
-	require.True(t, authenticationV1.IsBadRequest(err))
+	require.True(t, adminV1.IsCaptchaInvalid(err))
 	require.Nil(t, resp)
 
 	// 正确验证码：闸门放行，流程推进到凭证校验（凭证未播种 → 归一化的 INVALID_PASSWORD）。
