@@ -8,6 +8,48 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
+
+### 安全
+
+- **撤销消息对象级授权**：`RevokeMessage`（`POST /admin/v1/internal-message/revoke`）此前没有
+  对象级授权——同租户内任何握有 revoke 权限的人都能撤销别人发的消息（`user_id == 0` 的全局
+  撤销连消息本体与全部收件行一起删）。收口为**仅消息创建者本人**：租户上下文查行比
+  `created_by`，不匹配即 Forbidden；平台/系统上下文豁免（平台侧消息管理与系统广播）；行不存在
+  （含跨租户探测被租户谓词挡住）按 NotFound 报，fail-closed。全局撤销与单用户撤销同规。
+  三端 UI 均无调用方，收紧零破坏。设计记录见
+  [docs/notification_domain_design.md](./docs/notification_domain_design.md) §7。
+- **权限/角色/用户三处越权修复**；平台种子账号对租户侧改为可读不可写。
+
+### 新增
+
+- **通知订阅体系**：租户级事件订阅（补充收件人名单）——MONITOR_ALERT 平台级全租户扇出
+  （按收件人偏好语言逐人渲染）、INTERNAL_MESSAGE 广播转发、PLAN_EXPIRING/QUOTA_EXCEEDED
+  租户级定向扇出（挂既有水位每日扫描）；**配额硬限即时通知**（USER_LIMIT/STORAGE/API_CALL
+  被拒即发，进程内缓存 + Redis SETNX 双层冷却）。**渠道租户化**：webhook/IM 渠道租户自配
+  （渠道表加 `tenant_id`，0=平台；租户可建类型限 WEBHOOK+EXT_*，EMAIL/SMS 平台专属）；
+  一个事件多渠道经多订阅行天然支持。
+  **部署注意：新端点须重启后端后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。**
+- **三端找回密码页**：vue-element 与 vue-vben 补齐 `/auth/forgot-password` 两步验证码流
+  （发码 → 验证码+新密码）与登录页入口，URL 三端统一。
+- **三端错误页族对齐**：vue-element 补 401/500/coming-soon 页；vue-vben 补 500/offline/
+  coming-soon 页（401 在 vben 由 forbidden(403) 语义承担，同上游惯例）。
+- **BI 仪表盘切换器**：`/bi/dashboard` 工具条选择器（仪表盘/大屏分组 + 本地草稿）、无 id
+  自动加载首个启用大屏、管理页「预览」行操作（三端）；`?id=N` 直进时选择器候选补拉。
+- **部署构建更新提醒**：react 与 vue-element 宿主补「定时检查更新」widget（vben 原生自带）。
+- **vben 分栏页组织树可折叠**（SplitPane 透传 collapse 句柄）。
+
+### 修复
+
+- **租户代操作上下文丢失**：租户列表截断时选择丢失、切换后菜单与缓存未重建、登出未清理、
+  错误页无退出入口——三端一并修。
+- **BI 本地草稿四隐患**：加载失败不再覆盖服务端仪表盘、防抖尾窗 flush、vue 端目标响应式、
+  草稿键按「租户+用户」隔离（旧裸键作废不迁移）。
+- **组织架构/用户管理分栏页重对齐**：左栏镜像右栏卡体系、列宽 minWidth 配平、分隔线统一、
+  租户默认语义统一「默认全部·选了才过滤」。
+- **antd 6 弃用告警清零 + i18n 缺口 + AccessKey 日期 400**（三端一批）；AI provider 页标签与
+  搜索下拉落地三端；ele MFA 挑战回归独立登录壳；三端布局壳/标签/颜色对齐设计语言。
+
 ## [1.8.0] - 2026-11-22
 
 ### 安全
