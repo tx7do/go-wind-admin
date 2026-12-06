@@ -19,8 +19,9 @@ import (
 //
 // 受众三档按渠道各占一列（同一行只允许一种真相源，同 sys_notification_channels 的
 // 按渠道加列决策）：INTERNAL→user_ids、EMAIL→emails、WEBHOOK→channel_id（投递地址
-// 派发时从渠道行现读 webhook_url，不存快照）。事件白名单 v1 仅 MONITOR_ALERT，
-// 由服务层校验；event_type 枚举列预置全量值，白名单扩值零迁移。
+// 派发时从渠道行现读 webhook_url，不存快照）。事件白名单（MONITOR_ALERT +
+// INTERNAL_MESSAGE 平台级广播，后者仅 EMAIL/WEBHOOK 渠道）由服务层校验；
+// event_type 枚举列预置全量值，白名单扩值零迁移。
 //
 // 不设 DB 唯一约束：同一事件允许多行（站内信+钉钉群并存是常态），重复行=重复通知，
 // 列表页可见即可——Postgres 的 NULL 不参与唯一比较，复合唯一索引护不住 channel_id
@@ -47,7 +48,7 @@ func (NotificationSubscription) Fields() []ent.Field {
 		// 枚举列一律 Optional().Nillable()：copier 的枚举转换是"指针↔指针对"，
 		// 值型枚举列配可选指针 DTO 字段会失配并把 DTO 落成零值枚举（同 sys_notification_rules）。
 		field.Enum("event_type").
-			Comment("订阅的业务事件类型（服务层白名单校验，v1 仅 MONITOR_ALERT）").
+			Comment("订阅的业务事件类型（服务层白名单校验：MONITOR_ALERT / INTERNAL_MESSAGE）").
 			NamedValues(
 				"PasswordResetCode", "PASSWORD_RESET_CODE",
 				"ContactBindCode", "CONTACT_BIND_CODE",

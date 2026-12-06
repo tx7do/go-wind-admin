@@ -38,8 +38,10 @@ const (
 // 语义与路由规则表互补：规则表（平台级）回答"事件走哪个渠道"，订阅（租户级）
 // 回答"这个事件额外通知谁"。事件发生时除生产方默认投递外，逐订阅行、逐收件人
 // 再投一份；无订阅行 = 行为与没有订阅功能时完全一致（fail-open）。
-// 事件白名单 v1 仅 MONITOR_ALERT（服务层校验），表按 event_type 通用设计，
-// 后续事件接入 = 生产方调一次扇出 + 白名单加值，本表不加列。
+// 事件白名单（服务层校验）：MONITOR_ALERT（告警触发即扇出）+ INTERNAL_MESSAGE
+// （仅平台级广播触发，租户级广播不扇出；且只允许 EMAIL/WEBHOOK 渠道——广播的
+// 站内信默认投递已覆盖全部用户）。表按 event_type 通用设计，后续事件接入 =
+// 生产方调一次扇出 + 白名单加值 + 三端下拉各加一项，本表不加列。
 type NotificationSubscriptionServiceClient interface {
 	// 查询订阅列表（库层租户策略自动：租户管理员见本租户，平台视图全量放行）
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*ListNotificationSubscriptionResponse, error)
@@ -132,8 +134,10 @@ func (c *notificationSubscriptionServiceClient) TestDispatch(ctx context.Context
 // 语义与路由规则表互补：规则表（平台级）回答"事件走哪个渠道"，订阅（租户级）
 // 回答"这个事件额外通知谁"。事件发生时除生产方默认投递外，逐订阅行、逐收件人
 // 再投一份；无订阅行 = 行为与没有订阅功能时完全一致（fail-open）。
-// 事件白名单 v1 仅 MONITOR_ALERT（服务层校验），表按 event_type 通用设计，
-// 后续事件接入 = 生产方调一次扇出 + 白名单加值，本表不加列。
+// 事件白名单（服务层校验）：MONITOR_ALERT（告警触发即扇出）+ INTERNAL_MESSAGE
+// （仅平台级广播触发，租户级广播不扇出；且只允许 EMAIL/WEBHOOK 渠道——广播的
+// 站内信默认投递已覆盖全部用户）。表按 event_type 通用设计，后续事件接入 =
+// 生产方调一次扇出 + 白名单加值 + 三端下拉各加一项，本表不加列。
 type NotificationSubscriptionServiceServer interface {
 	// 查询订阅列表（库层租户策略自动：租户管理员见本租户，平台视图全量放行）
 	List(context.Context, *v1.PagingRequest) (*ListNotificationSubscriptionResponse, error)

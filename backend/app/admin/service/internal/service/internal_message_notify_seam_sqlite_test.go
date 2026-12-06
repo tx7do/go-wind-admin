@@ -63,9 +63,12 @@ func ssePayloadAt(t *testing.T, p *payloadRecordingPublisher, idx int) map[strin
 
 // notifySeamEnv 按生产装配的形状把两侧接起来：Registry 里放 InternalMessageSender，
 // InternalMessageService 的 notifier 换成 NotificationService。
+// EMAIL 替身与订阅仓储一并接上：平台级广播的订阅扇出（INTERNAL_MESSAGE 事件）从
+// executeBroadcast 尾部出发，经 Notifier 缝进 NotificationService——env 要能观测它。
 type notifySeamEnv struct {
 	im       *InternalMessageService
 	notifier *NotificationService
+	email    *fakeSender
 	ctx      context.Context
 	pub      *payloadRecordingPublisher
 }
@@ -90,14 +93,18 @@ func newNotifySeamEnv(t *testing.T) *notifySeamEnv {
 		notifier:                 unwiredNotifier{},
 	}
 
+	email := &fakeSender{channel: notificationV1.Channel_EMAIL, receipt: &channel.SendReceipt{ChannelID: 42}}
 	registry := channel.NewRegistry()
 	registry.Register(NewInternalMessageSender(im))
+	registry.Register(email)
 
 	notifier := &NotificationService{
-		log:          bLogger.NewHelper(bLogger.NopLogger()),
-		deliveryRepo: data.NewNotificationDeliveryRepoForTest(entClient),
-		ruleRepo:     newSeededRuleRepoForTest(t, entClient),
-		channels:     registry,
+		log:              bLogger.NewHelper(bLogger.NopLogger()),
+		deliveryRepo:     data.NewNotificationDeliveryRepoForTest(entClient),
+		ruleRepo:         newSeededRuleRepoForTest(t, entClient),
+		subscriptionRepo: data.NewNotificationSubscriptionRepoForTest(entClient),
+		channelRepo:      data.NewNotificationChannelRepoForTest(entClient),
+		channels:         registry,
 	}
 	im.RegisterNotifier(notifier)
 
@@ -106,7 +113,7 @@ func newNotifySeamEnv(t *testing.T) *notifySeamEnv {
 		&authenticationV1.UserTokenPayload{UserId: 88},
 	)
 
-	return &notifySeamEnv{im: im, notifier: notifier, ctx: ctx, pub: pub}
+	return &notifySeamEnv{im: im, notifier: notifier, email: email, ctx: ctx, pub: pub}
 }
 
 func (e *notifySeamEnv) deliveries(t *testing.T) []*notificationV1.NotificationDelivery {
@@ -236,4 +243,57 @@ func TestBroadcastSsePayloadCarriesRecipientId(t *testing.T) {
 		require.NotZero(t, payload["id"], "第 %d 条推送缺收件行主键", i)
 		require.Equal(t, strconv.FormatInt(msg.GetId(), 10), payload["messageId"])
 	}
+}
+
+// TestBroadcastSubscribersFanoutPlatformOnly 平台级广播触发订阅扇出，租户级广播不触发。
+//
+// 订阅 INTERNAL_MESSAGE 的语义是"平台公告自动转发到本租户的邮箱/Webhook"：
+//   - 平台广播（viewer 租户 0，executeBroadcast 的 broadcastTenantId==0）→ 扇出：
+//     逐收件人落台账，related_id 指回消息本体；
+//   - 租户级广播（viewer 租户 7）→ 不扇出：租户内部广播转发进别家租户的名单
+//     没有意义（这条断言同时钉住挂接点的判据写的是"广播方租户"，不是收件人）。
+func TestBroadcastSubscribersFanoutPlatformOnly(t *testing.T) {
+	e := newNotifySeamEnv(t)
+
+	e.im.userRepo = &broadcastUserRepoStub{
+		usersByTenant: map[int64][]*identityV1.User{
+			7: {{Id: trans.Ptr(int64(701))}},
+		},
+	}
+
+	// 租户 5 订阅 INTERNAL_MESSAGE → EMAIL 转发（Create 走租户谓词强制落 tenant 5）。
+	subCtx := auth.NewContext(
+		viewer.WithContext(context.Background(), viewer.NewUserContext(105, 5, 0, "", nil)),
+		&authenticationV1.UserTokenPayload{UserId: 105, TenantId: trans.Ptr(int64(5)), IsTenantAdmin: trans.Ptr(true)},
+	)
+	subID, err := e.notifier.subscriptionRepo.Create(subCtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"broadcast@example.com"},
+		IsEnabled: trans.Ptr(true),
+	}, 105)
+	require.NoError(t, err)
+	require.NotZero(t, subID)
+
+	// 平台级广播：扇出转发一封到订阅邮箱，台账留 INTERNAL_MESSAGE / EMAIL 行。
+	platformCtx := viewer.WithContext(context.Background(), viewer.NewUserContext(0, 0, 0, "", nil))
+	e.im.executeBroadcast(platformCtx, 5001, 1, 0, "平台公告", "平台公告正文")
+
+	require.Len(t, e.email.calls, 1, "平台广播应转发到订阅邮箱")
+	require.Equal(t, "broadcast@example.com", e.email.calls[0].Target)
+	require.Equal(t, "平台公告", e.email.calls[0].Title)
+	require.EqualValues(t, 5001, e.email.calls[0].RelatedID, "台账要能跳回广播消息本体")
+
+	rows := e.deliveries(t)
+	require.Len(t, rows, 1)
+	require.Equal(t, notificationV1.EventType_INTERNAL_MESSAGE, rows[0].GetEventType())
+	require.Equal(t, notificationV1.Channel_EMAIL, rows[0].GetChannel())
+
+	// 租户级广播：不扇出，也不留台账。
+	e.email.calls = nil
+	tenantCtx := viewer.WithContext(context.Background(), viewer.NewUserContext(0, 7, 0, "", nil))
+	e.im.executeBroadcast(tenantCtx, 5002, 1, 0, "租户公告", "租户公告正文")
+
+	require.Empty(t, e.email.calls, "租户级广播不该触发订阅扇出")
+	require.Len(t, e.deliveries(t), 1, "台账不该多出新行")
 }

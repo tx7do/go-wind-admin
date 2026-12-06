@@ -45,9 +45,10 @@ const CHANNEL_COLORS: Record<notificationservicev1_Channel, string> = {
   CHANNEL_UNSPECIFIED: 'default',
 };
 
-// 事件白名单与后端 subscribableEventTypes 对齐：v1 仅监控告警。
+// 事件白名单与后端 subscribableEventTypes 对齐：监控告警 + 站内信广播
+// （后者仅平台级广播触发，且后端拒绝 INTERNAL 渠道订阅）。
 // 后续事件接入 = 后端白名单加值 + 这里加一项 + 翻译加一个 key，三处一起改。
-const SUBSCRIBABLE_EVENTS = ['MONITOR_ALERT'] as const;
+const SUBSCRIBABLE_EVENTS = ['MONITOR_ALERT', 'INTERNAL_MESSAGE'] as const;
 
 const channelOptions = (t: (key: string) => string) =>
   (['INTERNAL', 'EMAIL', 'WEBHOOK'] as const).map((value) => ({
@@ -356,12 +357,20 @@ const NotificationSubscriptionPage = () => {
           disabled={formMode === 'edit'}
           rules={[{ required: true, message: t('requiredEventType') }]}
         />
-        <ProFormSelect
-          name="channel"
-          label={t('channel')}
-          options={channelOptions(t)}
-          rules={[{ required: true, message: t('requiredChannel') }]}
-        />
+        <ProFormDependency name={['eventType']}>
+          {({ eventType }) => (
+            <ProFormSelect
+              name="channel"
+              label={t('channel')}
+              // 广播已覆盖全部站内信收件人：INTERNAL_MESSAGE 事件不提供 INTERNAL
+              // 渠道（后端也会拒绝，但表单不该摆一个必失败的组合）
+              options={channelOptions(t).filter(
+                (o) => eventType !== 'INTERNAL_MESSAGE' || o.value !== 'INTERNAL',
+              )}
+              rules={[{ required: true, message: t('requiredChannel') }]}
+            />
+          )}
+        </ProFormDependency>
 
         <ProFormDependency name={['channel']}>
           {({ channel }) => {

@@ -522,11 +522,11 @@ var File_notification_service_v1_notification_subscription_proto protoreflect.Fi
 
 const file_notification_service_v1_notification_subscription_proto_rawDesc = "" +
 	"\n" +
-	"7notification/service/v1/notification_subscription.proto\x12\x17notification.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto\"\xbb\b\n" +
+	"7notification/service/v1/notification_subscription.proto\x12\x17notification.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto\"\xc7\b\n" +
 	"\x18NotificationSubscription\x12#\n" +
-	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b订阅IDH\x00R\x02id\x88\x01\x01\x12\xa1\x01\n" +
+	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b订阅IDH\x00R\x02id\x88\x01\x01\x12\xad\x01\n" +
 	"\n" +
-	"event_type\x18\x02 \x01(\x0e2\".notification.service.v1.EventTypeBY\xbaGV\x92\x02S订阅的业务事件类型（当前白名单仅 MONITOR_ALERT，服务层校验）H\x01R\teventType\x88\x01\x01\x12\x85\x01\n" +
+	"event_type\x18\x02 \x01(\x0e2\".notification.service.v1.EventTypeBe\xbaGb\x92\x02_订阅的业务事件类型（白名单见服务层 subscribableEventTypes，服务端校验）H\x01R\teventType\x88\x01\x01\x12\x85\x01\n" +
 	"\achannel\x18\x03 \x01(\x0e2 .notification.service.v1.ChannelBD\xbaGA\x92\x02>本行投递走的渠道（INTERNAL/EMAIL/WEBHOOK 三选一）H\x02R\achannel\x88\x01\x01\x12W\n" +
 	"\buser_ids\x18\x04 \x03(\x03B<\xbaG9\x92\x026站内信收件用户ID列表（仅 INTERNAL 渠道）R\auserIds\x12F\n" +
 	"\x06emails\x18\x05 \x03(\tB.\xbaG+\x92\x02(收件邮箱列表（仅 EMAIL 渠道）R\x06emails\x12y\n" +

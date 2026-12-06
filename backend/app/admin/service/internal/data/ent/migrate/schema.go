@@ -2002,7 +2002,7 @@ var (
 		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "订阅的业务事件类型（服务层白名单校验，v1 仅 MONITOR_ALERT）", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT"}},
+		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "订阅的业务事件类型（服务层白名单校验：MONITOR_ALERT / INTERNAL_MESSAGE）", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT"}},
 		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "本行投递渠道（INTERNAL/EMAIL/WEBHOOK）", Enums: []string{"INTERNAL", "EMAIL", "WEBHOOK"}},
 		{Name: "user_ids", Type: field.TypeJSON, Nullable: true, Comment: "站内信收件用户ID列表（仅 INTERNAL 渠道；逐人一条台账）"},
 		{Name: "emails", Type: field.TypeJSON, Nullable: true, Comment: "收件邮箱列表（仅 EMAIL 渠道；逐地址一条台账）"},

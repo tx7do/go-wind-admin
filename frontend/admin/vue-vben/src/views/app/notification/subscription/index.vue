@@ -6,7 +6,7 @@ import type {
   notificationservicev1_NotificationSubscription as NotificationSubscription,
 } from '#/api';
 
-import { h, onMounted, reactive, ref } from 'vue';
+import { computed, h, onMounted, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2, LucideZap } from '@vben/icons';
@@ -224,6 +224,16 @@ function syncUserOptions() {
     value: String(value),
   }));
 }
+
+// 渠道选项：广播已覆盖全部站内信收件人，INTERNAL_MESSAGE 事件不提供 INTERNAL 渠道
+// （后端也会拒绝，但表单不该摆一个必失败的组合）
+const subscriptionChannelOptions = computed(() =>
+  form.eventType === 'INTERNAL_MESSAGE'
+    ? notificationSubscriptionChannelOptionList.value.filter(
+        (item) => item.value !== 'INTERNAL',
+      )
+    : notificationSubscriptionChannelOptionList.value,
+);
 
 // ============ 创建/编辑 ============
 const editOpen = ref(false);
@@ -464,7 +474,7 @@ function buildRowActions(_row: NotificationSubscription): TableAction[] {
             :placeholder="$t('ui.placeholder.select')"
           >
             <a-select-option
-              v-for="item in notificationSubscriptionChannelOptionList"
+              v-for="item in subscriptionChannelOptions"
               :key="item.value"
               :value="item.value"
             >

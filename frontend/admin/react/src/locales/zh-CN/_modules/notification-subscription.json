@@ -34,7 +34,8 @@
   "testDispatchSent": "测试通知已投给 {{count}} 个收件人，结果去「通知投递记录」页按台账编号看",
   "testDispatchFailed": "测试投递失败",
   "eventTypeMap": {
-    "MONITOR_ALERT": "监控告警"
+    "MONITOR_ALERT": "监控告警",
+    "INTERNAL_MESSAGE": "站内信广播"
   },
   "channelMap": {
     "INTERNAL": "站内信",

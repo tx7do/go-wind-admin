@@ -22,11 +22,13 @@ import (
 // subscribableEventTypes 事件白名单：订阅页能配哪些业务事件。
 //
 // 白名单是产品决定不是技术限制——订阅表/扇出链路本身对 event_type 通用，接一个新事件
-// 只需：生产方在事件发生处调一次 DispatchToSubscribers + 这里加一行。v1 只放 MONITOR_ALERT
-// （今天唯一"自动产生、有内容、值得订阅"的事件）；PASSWORD_RESET_CODE 等事务性事件的
-// 受众由定义固定（当事人自己），永远不该进这个名单。
+// 只需：生产方在事件发生处调一次 DispatchToSubscribers + 这里加一行 + 三端下拉各加一项。
+// PASSWORD_RESET_CODE 等事务性事件的受众由定义固定（当事人自己），永远不该进这个名单。
+// INTERNAL_MESSAGE 的扇出点在平台级广播（executeBroadcast，租户级广播不触发），
+// 且只允许 EMAIL/WEBHOOK 渠道（见 validateSubscription 的广播覆盖说明）。
 var subscribableEventTypes = map[notificationV1.EventType]bool{
-	notificationV1.EventType_MONITOR_ALERT: true,
+	notificationV1.EventType_MONITOR_ALERT:    true,
+	notificationV1.EventType_INTERNAL_MESSAGE: true,
 }
 
 // NotificationSubscriptionService 通知订阅管理（租户级自服数据）。
@@ -207,6 +209,14 @@ func (s *NotificationSubscriptionService) TestDispatchNotificationSubscription(c
 func validateSubscription(sub *notificationV1.NotificationSubscription) error {
 	if !subscribableEventTypes[sub.GetEventType()] {
 		return adminV1.ErrorBadRequest("event type %s is not subscribable", sub.GetEventType().String())
+	}
+
+	// 广播事件的默认投递已经把站内信发给了全部用户：INTERNAL 渠道的订阅行只会
+	// 造成逐人重复投递（fan-out 的语义是"补充"，不是"重放"），保存当场拒绝——
+	// 广播的转发增量只存在于 EMAIL / WEBHOOK。
+	if sub.GetEventType() == notificationV1.EventType_INTERNAL_MESSAGE && sub.GetChannel() == notificationV1.Channel_INTERNAL {
+		return adminV1.ErrorBadRequest(
+			"the broadcast already reaches every in-app recipient: subscribe to INTERNAL_MESSAGE via the EMAIL or WEBHOOK channel instead")
 	}
 
 	switch sub.GetChannel() {

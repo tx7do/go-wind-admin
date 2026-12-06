@@ -37,7 +37,7 @@ type NotificationSubscription struct {
 	Remark *string `json:"remark,omitempty"`
 	// 租户ID
 	TenantID *int64 `json:"tenant_id,omitempty"`
-	// 订阅的业务事件类型（服务层白名单校验，v1 仅 MONITOR_ALERT）
+	// 订阅的业务事件类型（服务层白名单校验：MONITOR_ALERT / INTERNAL_MESSAGE）
 	EventType *notificationsubscription.EventType `json:"event_type,omitempty"`
 	// 本行投递渠道（INTERNAL/EMAIL/WEBHOOK）
 	Channel *notificationsubscription.Channel `json:"channel,omitempty"`

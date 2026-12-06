@@ -345,7 +345,8 @@
   },
   "notificationSubscription": {
     "eventType": {
-      "MONITOR_ALERT": "Monitor Alert"
+      "MONITOR_ALERT": "Monitor Alert",
+      "INTERNAL_MESSAGE": "In-app Broadcast"
     },
     "channel": {
       "INTERNAL": "In-app",

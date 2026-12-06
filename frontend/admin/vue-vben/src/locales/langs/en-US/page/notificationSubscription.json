@@ -35,7 +35,8 @@
   "testDispatchSent": "Test notification dispatched to {count} recipients; check results by delivery ID on the Delivery Records page",
   "testDispatchFailed": "Test dispatch failed",
   "eventTypeMap": {
-    "MONITOR_ALERT": "Monitor Alert"
+    "MONITOR_ALERT": "Monitor Alert",
+    "INTERNAL_MESSAGE": "In-app Broadcast"
   },
   "channelMap": {
     "INTERNAL": "In-app",

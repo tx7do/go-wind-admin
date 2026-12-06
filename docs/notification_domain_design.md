@@ -1264,10 +1264,10 @@ Channel+Target、广播的全员、事务性事件的当事人），再调扇出
 **数据形状**：受众三档按渠道各占一列，同一行只允许一种真相源（渠道表的按渠道加列决策第三次应用）——
 `INTERNAL`→`user_ids`（JSON []int64）、`EMAIL`→`emails`（JSON []string）、`WEBHOOK`→`channel_id`
 （引用平台渠道行；**投递地址派发时从渠道行现读 webhook_url，不存快照**，同规则页测试投递的兜底口径）。
-`event_type` 枚举列预置全量值，**事件白名单 v1 仅 MONITOR_ALERT**（服务层 `subscribableEventTypes`
-校验；PASSWORD_RESET_CODE 等事务性事件的受众由定义固定=当事人，永远不进白名单）。
-白名单是产品决定不是技术限制：接一个新事件 = 生产方调一次扇出 + 白名单加一行 + 三端翻译各加一个 key，
-本表零迁移。菜单种子 id 104（/notification/subscriptions，Authority 双角色含 sys:tenant_manager，
+`event_type` 枚举列预置全量值，**事件白名单**（服务层 `subscribableEventTypes` 校验）：
+MONITOR_ALERT + INTERNAL_MESSAGE（广播转发，见下）；PASSWORD_RESET_CODE 等事务性事件的
+受众由定义固定=当事人，永远不进白名单。白名单是产品决定不是技术限制：接一个新事件 =
+生产方调一次扇出 + 白名单加一行 + 三端下拉各加一项，本表零迁移。菜单种子 id 104（/notification/subscriptions，Authority 双角色含 sys:tenant_manager，
 通知域第一个租户可见页）；接口模块映射 `NotificationSubscriptionService→Module_INTERNAL_MESSAGE`
 （偏好服务同款——订阅跟着站内信走套餐白名单）。
 
@@ -1283,6 +1283,16 @@ A 租户的 SMTP 坏了不拦 B 租户的钉钉群。同步派发——生产方
 异步回放那套幂等 machinery 对逐人扇出是净复杂度。不动 `SendDirect` 内部是刻意的：它的
 `RequestId` 幂等锚（(request_id, channel) 唯一）是单收件人设计，扇出塞进去等于让台账/回放
 一起改——新增缝、生产方一行挂接（`monitor_alert_service.sendAlert`，今天唯一接线点）便宜得多。
+
+**广播转发（INTERNAL_MESSAGE，v1.5 已落 2026-12-06）**：扇出点在 `executeBroadcast` 尾部，
+**判据是广播方租户**（`broadcastTenantId == 0` 即平台级广播才触发；租户级广播刻意不扇出——
+租户内部广播转发进别家租户的名单没有意义，这条判据由
+`TestBroadcastSubscribersFanoutPlatformOnly` 钉住）。渠道约束：INTERNAL_MESSAGE 只允许
+EMAIL/WEBHOOK 订阅（`validateSubscription` 保存当场拒绝 INTERNAL——广播的站内信默认投递
+已覆盖全部用户，INTERNAL 订阅行只会逐人重放一遍；三端抽屉在选中该事件时干脆不摆 INTERNAL
+选项）。**不做分类过滤**（空 = 全部广播转发）——订阅行要引用的分类是平台域（tenant 0）的，
+租户订阅者在自己的分类下拉里根本看不到它们，那是跨域引用问题；调停手段是停用/删行。
+转发内容 = 广播的 title/content 原文（related_id 指回消息本体）。
 
 **测试投递**：订阅页的 TestDispatch 走与真实事件**完全相同**的 `DispatchSubscription`
 （不做"测试模式"分支），title/content 留空由服务端渲染 `[TEST]` 文案；回全部台账 ID
@@ -1302,9 +1312,10 @@ ele（ProPage + ProModal 抽屉）/vben（vxe-grid + 内嵌抽屉）移植收官
 与后端 `subscribableEventTypes` 三处同步改。
 
 **明确不做（v2+，触发条件写在这里）**：钉钉/企微/飞书**员工级**精确投递（需租户通讯录同步域，
-v1 的外部触达走 WEBHOOK 渠道行=群机器人）；INTERNAL_MESSAGE 广播转发（订阅行要不要带分类过滤
-是一层新语义，等真需求）；套餐到期/配额超限事件（计费域今天零通知，接订阅要新建事件+触发点，
-是计费域的活）；按收件人个性化模板渲染（v1 沿用生产方文案——告警文案已按规则 target 的
+外部触达走 WEBHOOK 渠道行=群机器人）；广播转发**按分类过滤**（订阅行要引用平台域分类，
+租户订阅者在自己的分类下拉里看不到它们——跨域引用问题，先不做，调停手段是停用/删行）；
+套餐到期/配额超限事件（计费域今天零通知，接订阅要新建事件+触发点，是计费域的活）；
+按收件人个性化模板渲染（沿用生产方文案——告警文案已按规则 target 的
 locale 渲染，订阅侧不再按人二次渲染）。
 
 ## 5. 与 go-wind-im 的可抄性对照

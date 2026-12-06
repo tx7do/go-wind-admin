@@ -132,10 +132,12 @@ export function useTestDispatchNotificationSubscription(
 // 订阅枚举与工具函数
 // ==============================
 
-// 事件白名单与后端 subscribableEventTypes 对齐：v1 仅监控告警。
+// 事件白名单与后端 subscribableEventTypes 对齐：监控告警 + 站内信广播
+// （后者仅平台级广播触发，且后端拒绝 INTERNAL 渠道订阅）。
 // 后续事件接入 = 后端白名单加值 + 这里加一项 + 翻译加一个 key，三处一起改。
 const SUBSCRIBABLE_EVENT_KEYS: notificationservicev1_EventType[] = [
   'MONITOR_ALERT',
+  'INTERNAL_MESSAGE',
 ];
 
 /** 订阅可选渠道：受众三档各对应一种渠道，收窄口径与告警规则一致 */

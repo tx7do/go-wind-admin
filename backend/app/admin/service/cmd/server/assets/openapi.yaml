@@ -12703,7 +12703,7 @@ components:
                         - PHONE_BIND_CODE
                         - CHANNEL_TEST_EXT
                     type: string
-                    description: 订阅的业务事件类型（当前白名单仅 MONITOR_ALERT，服务层校验）
+                    description: 订阅的业务事件类型（白名单见服务层 subscribableEventTypes，服务端校验）
                     format: enum
                 channel:
                     enum:

@@ -202,6 +202,24 @@ func TestNotificationSubscriptionSqlite_Validation(t *testing.T) {
 	}})
 	require.Error(t, err, "PASSWORD_RESET_CODE 不可订阅")
 
+	// INTERNAL_MESSAGE 进了白名单，但 INTERNAL 渠道拒绝：广播的站内信默认投递
+	// 已覆盖全部用户，INTERNAL 订阅行只会逐人重放一遍。
+	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+		UserIds:   []int64{11},
+	}})
+	require.Error(t, err, "广播事件的 INTERNAL 渠道订阅该拒绝：默认投递已覆盖")
+
+	// 同事件换 EMAIL 渠道放行：转发到邮箱才是广播的增量。
+	id := e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"broadcast@example.com"},
+		IsEnabled: trans.Ptr(true),
+	})
+	require.NotZero(t, id)
+
 	// 渠道↔受众列必须匹配：INTERNAL 缺 user_ids。
 	_, err = e.subSvc.CreateNotificationSubscription(e.tenantACtx, &notificationV1.CreateNotificationSubscriptionRequest{Data: &notificationV1.NotificationSubscription{
 		EventType: notificationV1.EventType_MONITOR_ALERT.Enum(),
@@ -240,7 +258,7 @@ func TestNotificationSubscriptionSqlite_Validation(t *testing.T) {
 	require.Error(t, err, "EMAIL 类型的渠道行不能被 WEBHOOK 订阅引用")
 
 	// 合法组合放行 + 更新可换受众（整表单语义：列表无条件覆写，空列表=清空）。
-	id := e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("a@example.com"))
+	id = e.createSubscription(t, e.tenantACtx, monitorAlertEmailSub("a@example.com"))
 	_, err = e.subSvc.UpdateNotificationSubscription(e.tenantACtx, &notificationV1.UpdateNotificationSubscriptionRequest{
 		Id:   id,
 		Data: monitorAlertEmailSub("b@example.com", "c@example.com"),

@@ -666,6 +666,15 @@ func (s *InternalMessageService) executeBroadcast(ctx context.Context, messageId
 		}
 	}
 
+	// 平台级广播 → 订阅扇出：平台公告自动转发到订阅了 INTERNAL_MESSAGE 事件的
+	// 租户（及平台自身）邮箱/Webhook 名单。租户级广播刻意不触发——租户内部广播
+	// 转发进别家租户的名单没有意义，订阅的核心场景是"平台公告进租户群/邮箱"。
+	// 此处 ctx 即广播执行上下文：平台广播恒为 SystemContext，DispatchToSubscribers
+	// 跨租户取订阅行依赖这一点（租户 viewer 下查会只剩本租户的行）。
+	if broadcastTenantId == 0 {
+		s.notifier.DispatchToSubscribers(ctx, notificationV1.EventType_INTERNAL_MESSAGE, title, content, messageId)
+	}
+
 	s.log.Infof(ctx, "broadcast message [%d] to %d recipients done", messageId, total)
 }
 

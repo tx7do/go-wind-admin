@@ -345,7 +345,8 @@
   },
   "notificationSubscription": {
     "eventType": {
-      "MONITOR_ALERT": "监控告警"
+      "MONITOR_ALERT": "监控告警",
+      "INTERNAL_MESSAGE": "站内信广播"
     },
     "channel": {
       "INTERNAL": "站内信",

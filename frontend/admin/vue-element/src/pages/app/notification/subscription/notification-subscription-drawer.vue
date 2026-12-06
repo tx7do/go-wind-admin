@@ -36,7 +36,7 @@
           style="width: 100%"
         >
           <ElOption
-            v-for="item in notificationSubscriptionChannelList"
+            v-for="item in channelOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -251,6 +251,14 @@ const title = computed(() =>
 /** 用户下拉选项：名称映射由列表页传入，抽屉只做 id→label 投影 */
 const userOptions = computed(() =>
   [...props.userLabels.entries()].map(([value, label]) => ({ value: String(value), label }))
+);
+
+/** 渠道选项：广播已覆盖全部站内信收件人，INTERNAL_MESSAGE 事件不提供 INTERNAL 渠道
+ * （后端也会拒绝，但表单不该摆一个必失败的组合） */
+const channelOptions = computed(() =>
+  formData.eventType === "INTERNAL_MESSAGE"
+    ? notificationSubscriptionChannelList.value.filter((item) => item.value !== "INTERNAL")
+    : notificationSubscriptionChannelList.value
 );
 
 function resetForm() {
