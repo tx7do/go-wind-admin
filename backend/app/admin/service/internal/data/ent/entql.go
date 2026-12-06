@@ -72,6 +72,12 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdefinition"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdelegation"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowinstance"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtoken"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -81,7 +87,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 68)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 74)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   accesskey.Table,
@@ -1977,6 +1983,160 @@ var schemaGraph = func() *sqlgraph.Schema {
 			userrole.FieldStatus:     {Type: field.TypeEnum, Column: userrole.FieldStatus},
 		},
 	}
+	graph.Nodes[68] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowdefinition.Table,
+			Columns: workflowdefinition.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowdefinition.FieldID,
+			},
+		},
+		Type: "WorkflowDefinition",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowdefinition.FieldCreatedAt:        {Type: field.TypeTime, Column: workflowdefinition.FieldCreatedAt},
+			workflowdefinition.FieldUpdatedAt:        {Type: field.TypeTime, Column: workflowdefinition.FieldUpdatedAt},
+			workflowdefinition.FieldDeletedAt:        {Type: field.TypeTime, Column: workflowdefinition.FieldDeletedAt},
+			workflowdefinition.FieldCreatedBy:        {Type: field.TypeInt64, Column: workflowdefinition.FieldCreatedBy},
+			workflowdefinition.FieldUpdatedBy:        {Type: field.TypeInt64, Column: workflowdefinition.FieldUpdatedBy},
+			workflowdefinition.FieldDeletedBy:        {Type: field.TypeInt64, Column: workflowdefinition.FieldDeletedBy},
+			workflowdefinition.FieldTenantID:         {Type: field.TypeInt64, Column: workflowdefinition.FieldTenantID},
+			workflowdefinition.FieldRemark:           {Type: field.TypeString, Column: workflowdefinition.FieldRemark},
+			workflowdefinition.FieldCode:             {Type: field.TypeString, Column: workflowdefinition.FieldCode},
+			workflowdefinition.FieldVersion:          {Type: field.TypeInt, Column: workflowdefinition.FieldVersion},
+			workflowdefinition.FieldNodeConfig:       {Type: field.TypeString, Column: workflowdefinition.FieldNodeConfig},
+			workflowdefinition.FieldFormSchema:       {Type: field.TypeString, Column: workflowdefinition.FieldFormSchema},
+			workflowdefinition.FieldDefinitionStatus: {Type: field.TypeEnum, Column: workflowdefinition.FieldDefinitionStatus},
+		},
+	}
+	graph.Nodes[69] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowdelegation.Table,
+			Columns: workflowdelegation.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowdelegation.FieldID,
+			},
+		},
+		Type: "WorkflowDelegation",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowdelegation.FieldCreatedAt:       {Type: field.TypeTime, Column: workflowdelegation.FieldCreatedAt},
+			workflowdelegation.FieldUpdatedAt:       {Type: field.TypeTime, Column: workflowdelegation.FieldUpdatedAt},
+			workflowdelegation.FieldDeletedAt:       {Type: field.TypeTime, Column: workflowdelegation.FieldDeletedAt},
+			workflowdelegation.FieldCreatedBy:       {Type: field.TypeInt64, Column: workflowdelegation.FieldCreatedBy},
+			workflowdelegation.FieldUpdatedBy:       {Type: field.TypeInt64, Column: workflowdelegation.FieldUpdatedBy},
+			workflowdelegation.FieldDeletedBy:       {Type: field.TypeInt64, Column: workflowdelegation.FieldDeletedBy},
+			workflowdelegation.FieldTenantID:        {Type: field.TypeInt64, Column: workflowdelegation.FieldTenantID},
+			workflowdelegation.FieldDelegatorUserID: {Type: field.TypeInt64, Column: workflowdelegation.FieldDelegatorUserID},
+			workflowdelegation.FieldDelegateUserID:  {Type: field.TypeInt64, Column: workflowdelegation.FieldDelegateUserID},
+		},
+	}
+	graph.Nodes[70] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowinstance.Table,
+			Columns: workflowinstance.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowinstance.FieldID,
+			},
+		},
+		Type: "WorkflowInstance",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowinstance.FieldCreatedAt:         {Type: field.TypeTime, Column: workflowinstance.FieldCreatedAt},
+			workflowinstance.FieldUpdatedAt:         {Type: field.TypeTime, Column: workflowinstance.FieldUpdatedAt},
+			workflowinstance.FieldDeletedAt:         {Type: field.TypeTime, Column: workflowinstance.FieldDeletedAt},
+			workflowinstance.FieldCreatedBy:         {Type: field.TypeInt64, Column: workflowinstance.FieldCreatedBy},
+			workflowinstance.FieldUpdatedBy:         {Type: field.TypeInt64, Column: workflowinstance.FieldUpdatedBy},
+			workflowinstance.FieldDeletedBy:         {Type: field.TypeInt64, Column: workflowinstance.FieldDeletedBy},
+			workflowinstance.FieldTenantID:          {Type: field.TypeInt64, Column: workflowinstance.FieldTenantID},
+			workflowinstance.FieldInstanceStatus:    {Type: field.TypeEnum, Column: workflowinstance.FieldInstanceStatus},
+			workflowinstance.FieldFormData:          {Type: field.TypeString, Column: workflowinstance.FieldFormData},
+			workflowinstance.FieldBusinessType:      {Type: field.TypeString, Column: workflowinstance.FieldBusinessType},
+			workflowinstance.FieldBusinessID:        {Type: field.TypeInt64, Column: workflowinstance.FieldBusinessID},
+			workflowinstance.FieldDefinitionKey:     {Type: field.TypeString, Column: workflowinstance.FieldDefinitionKey},
+			workflowinstance.FieldDefinitionVersion: {Type: field.TypeInt, Column: workflowinstance.FieldDefinitionVersion},
+			workflowinstance.FieldParentInstanceID:  {Type: field.TypeInt64, Column: workflowinstance.FieldParentInstanceID},
+			workflowinstance.FieldParentTokenID:     {Type: field.TypeInt64, Column: workflowinstance.FieldParentTokenID},
+			workflowinstance.FieldEndedAt:           {Type: field.TypeTime, Column: workflowinstance.FieldEndedAt},
+		},
+	}
+	graph.Nodes[71] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowlog.Table,
+			Columns: workflowlog.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowlog.FieldID,
+			},
+		},
+		Type: "WorkflowLog",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowlog.FieldCreatedAt: {Type: field.TypeTime, Column: workflowlog.FieldCreatedAt},
+			workflowlog.FieldUpdatedAt: {Type: field.TypeTime, Column: workflowlog.FieldUpdatedAt},
+			workflowlog.FieldDeletedAt: {Type: field.TypeTime, Column: workflowlog.FieldDeletedAt},
+			workflowlog.FieldCreatedBy: {Type: field.TypeInt64, Column: workflowlog.FieldCreatedBy},
+			workflowlog.FieldUpdatedBy: {Type: field.TypeInt64, Column: workflowlog.FieldUpdatedBy},
+			workflowlog.FieldDeletedBy: {Type: field.TypeInt64, Column: workflowlog.FieldDeletedBy},
+			workflowlog.FieldTenantID:  {Type: field.TypeInt64, Column: workflowlog.FieldTenantID},
+			workflowlog.FieldNodeID:    {Type: field.TypeString, Column: workflowlog.FieldNodeID},
+			workflowlog.FieldLogAction: {Type: field.TypeEnum, Column: workflowlog.FieldLogAction},
+			workflowlog.FieldComment:   {Type: field.TypeString, Column: workflowlog.FieldComment},
+		},
+	}
+	graph.Nodes[72] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowtask.Table,
+			Columns: workflowtask.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowtask.FieldID,
+			},
+		},
+		Type: "WorkflowTask",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowtask.FieldCreatedAt:       {Type: field.TypeTime, Column: workflowtask.FieldCreatedAt},
+			workflowtask.FieldUpdatedAt:       {Type: field.TypeTime, Column: workflowtask.FieldUpdatedAt},
+			workflowtask.FieldDeletedAt:       {Type: field.TypeTime, Column: workflowtask.FieldDeletedAt},
+			workflowtask.FieldCreatedBy:       {Type: field.TypeInt64, Column: workflowtask.FieldCreatedBy},
+			workflowtask.FieldUpdatedBy:       {Type: field.TypeInt64, Column: workflowtask.FieldUpdatedBy},
+			workflowtask.FieldDeletedBy:       {Type: field.TypeInt64, Column: workflowtask.FieldDeletedBy},
+			workflowtask.FieldTenantID:        {Type: field.TypeInt64, Column: workflowtask.FieldTenantID},
+			workflowtask.FieldNodeID:          {Type: field.TypeString, Column: workflowtask.FieldNodeID},
+			workflowtask.FieldAssigneeUserID:  {Type: field.TypeInt64, Column: workflowtask.FieldAssigneeUserID},
+			workflowtask.FieldRemindedAt:      {Type: field.TypeTime, Column: workflowtask.FieldRemindedAt},
+			workflowtask.FieldEscalatedAt:     {Type: field.TypeTime, Column: workflowtask.FieldEscalatedAt},
+			workflowtask.FieldTaskStatus:      {Type: field.TypeEnum, Column: workflowtask.FieldTaskStatus},
+			workflowtask.FieldTokenID:         {Type: field.TypeInt64, Column: workflowtask.FieldTokenID},
+			workflowtask.FieldTaskName:        {Type: field.TypeString, Column: workflowtask.FieldTaskName},
+			workflowtask.FieldOutcome:         {Type: field.TypeString, Column: workflowtask.FieldOutcome},
+			workflowtask.FieldComment:         {Type: field.TypeString, Column: workflowtask.FieldComment},
+			workflowtask.FieldDueAt:           {Type: field.TypeTime, Column: workflowtask.FieldDueAt},
+			workflowtask.FieldEndedAt:         {Type: field.TypeTime, Column: workflowtask.FieldEndedAt},
+			workflowtask.FieldCandidateGroups: {Type: field.TypeString, Column: workflowtask.FieldCandidateGroups},
+		},
+	}
+	graph.Nodes[73] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   workflowtoken.Table,
+			Columns: workflowtoken.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeInt64,
+				Column: workflowtoken.FieldID,
+			},
+		},
+		Type: "WorkflowToken",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			workflowtoken.FieldCreatedAt:       {Type: field.TypeTime, Column: workflowtoken.FieldCreatedAt},
+			workflowtoken.FieldUpdatedAt:       {Type: field.TypeTime, Column: workflowtoken.FieldUpdatedAt},
+			workflowtoken.FieldDeletedAt:       {Type: field.TypeTime, Column: workflowtoken.FieldDeletedAt},
+			workflowtoken.FieldNodeID:          {Type: field.TypeString, Column: workflowtoken.FieldNodeID},
+			workflowtoken.FieldTokenStatus:     {Type: field.TypeEnum, Column: workflowtoken.FieldTokenStatus},
+			workflowtoken.FieldParentID:        {Type: field.TypeInt64, Column: workflowtoken.FieldParentID},
+			workflowtoken.FieldChildInstanceID: {Type: field.TypeInt64, Column: workflowtoken.FieldChildInstanceID},
+			workflowtoken.FieldDueAt:           {Type: field.TypeTime, Column: workflowtoken.FieldDueAt},
+			workflowtoken.FieldLocals:          {Type: field.TypeString, Column: workflowtoken.FieldLocals},
+		},
+	}
 	graph.MustAddE(
 		"revisions",
 		&sqlgraph.EdgeSpec{
@@ -2288,6 +2448,102 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Tenant",
 		"Plan",
+	)
+	graph.MustAddE(
+		"instances",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workflowdefinition.InstancesTable,
+			Columns: []string{workflowdefinition.InstancesColumn},
+			Bidi:    false,
+		},
+		"WorkflowDefinition",
+		"WorkflowInstance",
+	)
+	graph.MustAddE(
+		"definition",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workflowinstance.DefinitionTable,
+			Columns: []string{workflowinstance.DefinitionColumn},
+			Bidi:    false,
+		},
+		"WorkflowInstance",
+		"WorkflowDefinition",
+	)
+	graph.MustAddE(
+		"tasks",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workflowinstance.TasksTable,
+			Columns: []string{workflowinstance.TasksColumn},
+			Bidi:    false,
+		},
+		"WorkflowInstance",
+		"WorkflowTask",
+	)
+	graph.MustAddE(
+		"logs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workflowinstance.LogsTable,
+			Columns: []string{workflowinstance.LogsColumn},
+			Bidi:    false,
+		},
+		"WorkflowInstance",
+		"WorkflowLog",
+	)
+	graph.MustAddE(
+		"tokens",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workflowinstance.TokensTable,
+			Columns: []string{workflowinstance.TokensColumn},
+			Bidi:    false,
+		},
+		"WorkflowInstance",
+		"WorkflowToken",
+	)
+	graph.MustAddE(
+		"instance",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workflowlog.InstanceTable,
+			Columns: []string{workflowlog.InstanceColumn},
+			Bidi:    false,
+		},
+		"WorkflowLog",
+		"WorkflowInstance",
+	)
+	graph.MustAddE(
+		"instance",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workflowtask.InstanceTable,
+			Columns: []string{workflowtask.InstanceColumn},
+			Bidi:    false,
+		},
+		"WorkflowTask",
+		"WorkflowInstance",
+	)
+	graph.MustAddE(
+		"instance",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workflowtoken.InstanceTable,
+			Columns: []string{workflowtoken.InstanceColumn},
+			Bidi:    false,
+		},
+		"WorkflowToken",
+		"WorkflowInstance",
 	)
 	return graph
 }()
@@ -10435,4 +10691,736 @@ func (f *UserRoleFilter) WhereIsPrimary(p entql.BoolP) {
 // WhereStatus applies the entql string predicate on the status field.
 func (f *UserRoleFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(userrole.FieldStatus))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowDefinitionQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowDefinitionQuery builder.
+func (_q *WorkflowDefinitionQuery) Filter() *WorkflowDefinitionFilter {
+	return &WorkflowDefinitionFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowDefinitionMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowDefinitionMutation builder.
+func (m *WorkflowDefinitionMutation) Filter() *WorkflowDefinitionFilter {
+	return &WorkflowDefinitionFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowDefinitionFilter provides a generic filtering capability at runtime for WorkflowDefinitionQuery.
+type WorkflowDefinitionFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowDefinitionFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowDefinitionFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowdefinition.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowDefinitionFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdefinition.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowDefinitionFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdefinition.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowDefinitionFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdefinition.FieldDeletedAt))
+}
+
+// WhereCreatedBy applies the entql int64 predicate on the created_by field.
+func (f *WorkflowDefinitionFilter) WhereCreatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdefinition.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql int64 predicate on the updated_by field.
+func (f *WorkflowDefinitionFilter) WhereUpdatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdefinition.FieldUpdatedBy))
+}
+
+// WhereDeletedBy applies the entql int64 predicate on the deleted_by field.
+func (f *WorkflowDefinitionFilter) WhereDeletedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdefinition.FieldDeletedBy))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *WorkflowDefinitionFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(workflowdefinition.FieldTenantID))
+}
+
+// WhereRemark applies the entql string predicate on the remark field.
+func (f *WorkflowDefinitionFilter) WhereRemark(p entql.StringP) {
+	f.Where(p.Field(workflowdefinition.FieldRemark))
+}
+
+// WhereCode applies the entql string predicate on the code field.
+func (f *WorkflowDefinitionFilter) WhereCode(p entql.StringP) {
+	f.Where(p.Field(workflowdefinition.FieldCode))
+}
+
+// WhereVersion applies the entql int predicate on the version field.
+func (f *WorkflowDefinitionFilter) WhereVersion(p entql.IntP) {
+	f.Where(p.Field(workflowdefinition.FieldVersion))
+}
+
+// WhereNodeConfig applies the entql string predicate on the node_config field.
+func (f *WorkflowDefinitionFilter) WhereNodeConfig(p entql.StringP) {
+	f.Where(p.Field(workflowdefinition.FieldNodeConfig))
+}
+
+// WhereFormSchema applies the entql string predicate on the form_schema field.
+func (f *WorkflowDefinitionFilter) WhereFormSchema(p entql.StringP) {
+	f.Where(p.Field(workflowdefinition.FieldFormSchema))
+}
+
+// WhereDefinitionStatus applies the entql string predicate on the definition_status field.
+func (f *WorkflowDefinitionFilter) WhereDefinitionStatus(p entql.StringP) {
+	f.Where(p.Field(workflowdefinition.FieldDefinitionStatus))
+}
+
+// WhereHasInstances applies a predicate to check if query has an edge instances.
+func (f *WorkflowDefinitionFilter) WhereHasInstances() {
+	f.Where(entql.HasEdge("instances"))
+}
+
+// WhereHasInstancesWith applies a predicate to check if query has an edge instances with a given conditions (other predicates).
+func (f *WorkflowDefinitionFilter) WhereHasInstancesWith(preds ...predicate.WorkflowInstance) {
+	f.Where(entql.HasEdgeWith("instances", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowDelegationQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowDelegationQuery builder.
+func (_q *WorkflowDelegationQuery) Filter() *WorkflowDelegationFilter {
+	return &WorkflowDelegationFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowDelegationMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowDelegationMutation builder.
+func (m *WorkflowDelegationMutation) Filter() *WorkflowDelegationFilter {
+	return &WorkflowDelegationFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowDelegationFilter provides a generic filtering capability at runtime for WorkflowDelegationQuery.
+type WorkflowDelegationFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowDelegationFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowDelegationFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowDelegationFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdelegation.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowDelegationFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdelegation.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowDelegationFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowdelegation.FieldDeletedAt))
+}
+
+// WhereCreatedBy applies the entql int64 predicate on the created_by field.
+func (f *WorkflowDelegationFilter) WhereCreatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql int64 predicate on the updated_by field.
+func (f *WorkflowDelegationFilter) WhereUpdatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldUpdatedBy))
+}
+
+// WhereDeletedBy applies the entql int64 predicate on the deleted_by field.
+func (f *WorkflowDelegationFilter) WhereDeletedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldDeletedBy))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *WorkflowDelegationFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldTenantID))
+}
+
+// WhereDelegatorUserID applies the entql int64 predicate on the delegator_user_id field.
+func (f *WorkflowDelegationFilter) WhereDelegatorUserID(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldDelegatorUserID))
+}
+
+// WhereDelegateUserID applies the entql int64 predicate on the delegate_user_id field.
+func (f *WorkflowDelegationFilter) WhereDelegateUserID(p entql.Int64P) {
+	f.Where(p.Field(workflowdelegation.FieldDelegateUserID))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowInstanceQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowInstanceQuery builder.
+func (_q *WorkflowInstanceQuery) Filter() *WorkflowInstanceFilter {
+	return &WorkflowInstanceFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowInstanceMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowInstanceMutation builder.
+func (m *WorkflowInstanceMutation) Filter() *WorkflowInstanceFilter {
+	return &WorkflowInstanceFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowInstanceFilter provides a generic filtering capability at runtime for WorkflowInstanceQuery.
+type WorkflowInstanceFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowInstanceFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowInstanceFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowInstanceFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowinstance.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowInstanceFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowinstance.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowInstanceFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowinstance.FieldDeletedAt))
+}
+
+// WhereCreatedBy applies the entql int64 predicate on the created_by field.
+func (f *WorkflowInstanceFilter) WhereCreatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql int64 predicate on the updated_by field.
+func (f *WorkflowInstanceFilter) WhereUpdatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldUpdatedBy))
+}
+
+// WhereDeletedBy applies the entql int64 predicate on the deleted_by field.
+func (f *WorkflowInstanceFilter) WhereDeletedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldDeletedBy))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *WorkflowInstanceFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldTenantID))
+}
+
+// WhereInstanceStatus applies the entql string predicate on the instance_status field.
+func (f *WorkflowInstanceFilter) WhereInstanceStatus(p entql.StringP) {
+	f.Where(p.Field(workflowinstance.FieldInstanceStatus))
+}
+
+// WhereFormData applies the entql string predicate on the form_data field.
+func (f *WorkflowInstanceFilter) WhereFormData(p entql.StringP) {
+	f.Where(p.Field(workflowinstance.FieldFormData))
+}
+
+// WhereBusinessType applies the entql string predicate on the business_type field.
+func (f *WorkflowInstanceFilter) WhereBusinessType(p entql.StringP) {
+	f.Where(p.Field(workflowinstance.FieldBusinessType))
+}
+
+// WhereBusinessID applies the entql int64 predicate on the business_id field.
+func (f *WorkflowInstanceFilter) WhereBusinessID(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldBusinessID))
+}
+
+// WhereDefinitionKey applies the entql string predicate on the definition_key field.
+func (f *WorkflowInstanceFilter) WhereDefinitionKey(p entql.StringP) {
+	f.Where(p.Field(workflowinstance.FieldDefinitionKey))
+}
+
+// WhereDefinitionVersion applies the entql int predicate on the definition_version field.
+func (f *WorkflowInstanceFilter) WhereDefinitionVersion(p entql.IntP) {
+	f.Where(p.Field(workflowinstance.FieldDefinitionVersion))
+}
+
+// WhereParentInstanceID applies the entql int64 predicate on the parent_instance_id field.
+func (f *WorkflowInstanceFilter) WhereParentInstanceID(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldParentInstanceID))
+}
+
+// WhereParentTokenID applies the entql int64 predicate on the parent_token_id field.
+func (f *WorkflowInstanceFilter) WhereParentTokenID(p entql.Int64P) {
+	f.Where(p.Field(workflowinstance.FieldParentTokenID))
+}
+
+// WhereEndedAt applies the entql time.Time predicate on the ended_at field.
+func (f *WorkflowInstanceFilter) WhereEndedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowinstance.FieldEndedAt))
+}
+
+// WhereHasDefinition applies a predicate to check if query has an edge definition.
+func (f *WorkflowInstanceFilter) WhereHasDefinition() {
+	f.Where(entql.HasEdge("definition"))
+}
+
+// WhereHasDefinitionWith applies a predicate to check if query has an edge definition with a given conditions (other predicates).
+func (f *WorkflowInstanceFilter) WhereHasDefinitionWith(preds ...predicate.WorkflowDefinition) {
+	f.Where(entql.HasEdgeWith("definition", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTasks applies a predicate to check if query has an edge tasks.
+func (f *WorkflowInstanceFilter) WhereHasTasks() {
+	f.Where(entql.HasEdge("tasks"))
+}
+
+// WhereHasTasksWith applies a predicate to check if query has an edge tasks with a given conditions (other predicates).
+func (f *WorkflowInstanceFilter) WhereHasTasksWith(preds ...predicate.WorkflowTask) {
+	f.Where(entql.HasEdgeWith("tasks", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasLogs applies a predicate to check if query has an edge logs.
+func (f *WorkflowInstanceFilter) WhereHasLogs() {
+	f.Where(entql.HasEdge("logs"))
+}
+
+// WhereHasLogsWith applies a predicate to check if query has an edge logs with a given conditions (other predicates).
+func (f *WorkflowInstanceFilter) WhereHasLogsWith(preds ...predicate.WorkflowLog) {
+	f.Where(entql.HasEdgeWith("logs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTokens applies a predicate to check if query has an edge tokens.
+func (f *WorkflowInstanceFilter) WhereHasTokens() {
+	f.Where(entql.HasEdge("tokens"))
+}
+
+// WhereHasTokensWith applies a predicate to check if query has an edge tokens with a given conditions (other predicates).
+func (f *WorkflowInstanceFilter) WhereHasTokensWith(preds ...predicate.WorkflowToken) {
+	f.Where(entql.HasEdgeWith("tokens", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowLogQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowLogQuery builder.
+func (_q *WorkflowLogQuery) Filter() *WorkflowLogFilter {
+	return &WorkflowLogFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowLogMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowLogMutation builder.
+func (m *WorkflowLogMutation) Filter() *WorkflowLogFilter {
+	return &WorkflowLogFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowLogFilter provides a generic filtering capability at runtime for WorkflowLogQuery.
+type WorkflowLogFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowLogFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowLogFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowlog.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowLogFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowlog.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowLogFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowlog.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowLogFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowlog.FieldDeletedAt))
+}
+
+// WhereCreatedBy applies the entql int64 predicate on the created_by field.
+func (f *WorkflowLogFilter) WhereCreatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowlog.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql int64 predicate on the updated_by field.
+func (f *WorkflowLogFilter) WhereUpdatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowlog.FieldUpdatedBy))
+}
+
+// WhereDeletedBy applies the entql int64 predicate on the deleted_by field.
+func (f *WorkflowLogFilter) WhereDeletedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowlog.FieldDeletedBy))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *WorkflowLogFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(workflowlog.FieldTenantID))
+}
+
+// WhereNodeID applies the entql string predicate on the node_id field.
+func (f *WorkflowLogFilter) WhereNodeID(p entql.StringP) {
+	f.Where(p.Field(workflowlog.FieldNodeID))
+}
+
+// WhereLogAction applies the entql string predicate on the log_action field.
+func (f *WorkflowLogFilter) WhereLogAction(p entql.StringP) {
+	f.Where(p.Field(workflowlog.FieldLogAction))
+}
+
+// WhereComment applies the entql string predicate on the comment field.
+func (f *WorkflowLogFilter) WhereComment(p entql.StringP) {
+	f.Where(p.Field(workflowlog.FieldComment))
+}
+
+// WhereHasInstance applies a predicate to check if query has an edge instance.
+func (f *WorkflowLogFilter) WhereHasInstance() {
+	f.Where(entql.HasEdge("instance"))
+}
+
+// WhereHasInstanceWith applies a predicate to check if query has an edge instance with a given conditions (other predicates).
+func (f *WorkflowLogFilter) WhereHasInstanceWith(preds ...predicate.WorkflowInstance) {
+	f.Where(entql.HasEdgeWith("instance", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowTaskQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowTaskQuery builder.
+func (_q *WorkflowTaskQuery) Filter() *WorkflowTaskFilter {
+	return &WorkflowTaskFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowTaskMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowTaskMutation builder.
+func (m *WorkflowTaskMutation) Filter() *WorkflowTaskFilter {
+	return &WorkflowTaskFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowTaskFilter provides a generic filtering capability at runtime for WorkflowTaskQuery.
+type WorkflowTaskFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowTaskFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowTaskFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowTaskFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowTaskFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowTaskFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldDeletedAt))
+}
+
+// WhereCreatedBy applies the entql int64 predicate on the created_by field.
+func (f *WorkflowTaskFilter) WhereCreatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql int64 predicate on the updated_by field.
+func (f *WorkflowTaskFilter) WhereUpdatedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldUpdatedBy))
+}
+
+// WhereDeletedBy applies the entql int64 predicate on the deleted_by field.
+func (f *WorkflowTaskFilter) WhereDeletedBy(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldDeletedBy))
+}
+
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *WorkflowTaskFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldTenantID))
+}
+
+// WhereNodeID applies the entql string predicate on the node_id field.
+func (f *WorkflowTaskFilter) WhereNodeID(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldNodeID))
+}
+
+// WhereAssigneeUserID applies the entql int64 predicate on the assignee_user_id field.
+func (f *WorkflowTaskFilter) WhereAssigneeUserID(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldAssigneeUserID))
+}
+
+// WhereRemindedAt applies the entql time.Time predicate on the reminded_at field.
+func (f *WorkflowTaskFilter) WhereRemindedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldRemindedAt))
+}
+
+// WhereEscalatedAt applies the entql time.Time predicate on the escalated_at field.
+func (f *WorkflowTaskFilter) WhereEscalatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldEscalatedAt))
+}
+
+// WhereTaskStatus applies the entql string predicate on the task_status field.
+func (f *WorkflowTaskFilter) WhereTaskStatus(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldTaskStatus))
+}
+
+// WhereTokenID applies the entql int64 predicate on the token_id field.
+func (f *WorkflowTaskFilter) WhereTokenID(p entql.Int64P) {
+	f.Where(p.Field(workflowtask.FieldTokenID))
+}
+
+// WhereTaskName applies the entql string predicate on the task_name field.
+func (f *WorkflowTaskFilter) WhereTaskName(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldTaskName))
+}
+
+// WhereOutcome applies the entql string predicate on the outcome field.
+func (f *WorkflowTaskFilter) WhereOutcome(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldOutcome))
+}
+
+// WhereComment applies the entql string predicate on the comment field.
+func (f *WorkflowTaskFilter) WhereComment(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldComment))
+}
+
+// WhereDueAt applies the entql time.Time predicate on the due_at field.
+func (f *WorkflowTaskFilter) WhereDueAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldDueAt))
+}
+
+// WhereEndedAt applies the entql time.Time predicate on the ended_at field.
+func (f *WorkflowTaskFilter) WhereEndedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtask.FieldEndedAt))
+}
+
+// WhereCandidateGroups applies the entql string predicate on the candidate_groups field.
+func (f *WorkflowTaskFilter) WhereCandidateGroups(p entql.StringP) {
+	f.Where(p.Field(workflowtask.FieldCandidateGroups))
+}
+
+// WhereHasInstance applies a predicate to check if query has an edge instance.
+func (f *WorkflowTaskFilter) WhereHasInstance() {
+	f.Where(entql.HasEdge("instance"))
+}
+
+// WhereHasInstanceWith applies a predicate to check if query has an edge instance with a given conditions (other predicates).
+func (f *WorkflowTaskFilter) WhereHasInstanceWith(preds ...predicate.WorkflowInstance) {
+	f.Where(entql.HasEdgeWith("instance", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *WorkflowTokenQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the WorkflowTokenQuery builder.
+func (_q *WorkflowTokenQuery) Filter() *WorkflowTokenFilter {
+	return &WorkflowTokenFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *WorkflowTokenMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the WorkflowTokenMutation builder.
+func (m *WorkflowTokenMutation) Filter() *WorkflowTokenFilter {
+	return &WorkflowTokenFilter{config: m.config, predicateAdder: m}
+}
+
+// WorkflowTokenFilter provides a generic filtering capability at runtime for WorkflowTokenQuery.
+type WorkflowTokenFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *WorkflowTokenFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql int64 predicate on the id field.
+func (f *WorkflowTokenFilter) WhereID(p entql.Int64P) {
+	f.Where(p.Field(workflowtoken.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *WorkflowTokenFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtoken.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *WorkflowTokenFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtoken.FieldUpdatedAt))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *WorkflowTokenFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtoken.FieldDeletedAt))
+}
+
+// WhereNodeID applies the entql string predicate on the node_id field.
+func (f *WorkflowTokenFilter) WhereNodeID(p entql.StringP) {
+	f.Where(p.Field(workflowtoken.FieldNodeID))
+}
+
+// WhereTokenStatus applies the entql string predicate on the token_status field.
+func (f *WorkflowTokenFilter) WhereTokenStatus(p entql.StringP) {
+	f.Where(p.Field(workflowtoken.FieldTokenStatus))
+}
+
+// WhereParentID applies the entql int64 predicate on the parent_id field.
+func (f *WorkflowTokenFilter) WhereParentID(p entql.Int64P) {
+	f.Where(p.Field(workflowtoken.FieldParentID))
+}
+
+// WhereChildInstanceID applies the entql int64 predicate on the child_instance_id field.
+func (f *WorkflowTokenFilter) WhereChildInstanceID(p entql.Int64P) {
+	f.Where(p.Field(workflowtoken.FieldChildInstanceID))
+}
+
+// WhereDueAt applies the entql time.Time predicate on the due_at field.
+func (f *WorkflowTokenFilter) WhereDueAt(p entql.TimeP) {
+	f.Where(p.Field(workflowtoken.FieldDueAt))
+}
+
+// WhereLocals applies the entql string predicate on the locals field.
+func (f *WorkflowTokenFilter) WhereLocals(p entql.StringP) {
+	f.Where(p.Field(workflowtoken.FieldLocals))
+}
+
+// WhereHasInstance applies a predicate to check if query has an edge instance.
+func (f *WorkflowTokenFilter) WhereHasInstance() {
+	f.Where(entql.HasEdge("instance"))
+}
+
+// WhereHasInstanceWith applies a predicate to check if query has an edge instance with a given conditions (other predicates).
+func (f *WorkflowTokenFilter) WhereHasInstanceWith(preds ...predicate.WorkflowInstance) {
+	f.Where(entql.HasEdgeWith("instance", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }

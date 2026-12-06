@@ -148,6 +148,18 @@ type Tx struct {
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
 	UserRole *UserRoleClient
+	// WorkflowDefinition is the client for interacting with the WorkflowDefinition builders.
+	WorkflowDefinition *WorkflowDefinitionClient
+	// WorkflowDelegation is the client for interacting with the WorkflowDelegation builders.
+	WorkflowDelegation *WorkflowDelegationClient
+	// WorkflowInstance is the client for interacting with the WorkflowInstance builders.
+	WorkflowInstance *WorkflowInstanceClient
+	// WorkflowLog is the client for interacting with the WorkflowLog builders.
+	WorkflowLog *WorkflowLogClient
+	// WorkflowTask is the client for interacting with the WorkflowTask builders.
+	WorkflowTask *WorkflowTaskClient
+	// WorkflowToken is the client for interacting with the WorkflowToken builders.
+	WorkflowToken *WorkflowTokenClient
 
 	// lazily loaded.
 	client     *Client
@@ -347,6 +359,12 @@ func (tx *Tx) init() {
 	tx.UserOrgUnit = NewUserOrgUnitClient(tx.config)
 	tx.UserPosition = NewUserPositionClient(tx.config)
 	tx.UserRole = NewUserRoleClient(tx.config)
+	tx.WorkflowDefinition = NewWorkflowDefinitionClient(tx.config)
+	tx.WorkflowDelegation = NewWorkflowDelegationClient(tx.config)
+	tx.WorkflowInstance = NewWorkflowInstanceClient(tx.config)
+	tx.WorkflowLog = NewWorkflowLogClient(tx.config)
+	tx.WorkflowTask = NewWorkflowTaskClient(tx.config)
+	tx.WorkflowToken = NewWorkflowTokenClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

@@ -3929,6 +3929,261 @@ var (
 			},
 		},
 	}
+	// WorkflowDefinitionsColumns holds the columns for the "workflow_definitions" table.
+	WorkflowDefinitionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "code", Type: field.TypeString, Nullable: true, Comment: "流程代码"},
+		{Name: "version", Type: field.TypeInt, Nullable: true, Comment: "版本号"},
+		{Name: "node_config", Type: field.TypeString, Nullable: true, Comment: "节点配置（JSON 文本，go-wind-flow windjson 格式）"},
+		{Name: "form_schema", Type: field.TypeString, Nullable: true, Comment: "表单 schema（JSON 文本）"},
+		{Name: "definition_status", Type: field.TypeEnum, Nullable: true, Comment: "定义状态", Enums: []string{"DRAFT", "ENABLED", "DISABLED"}, Default: "DRAFT"},
+	}
+	// WorkflowDefinitionsTable holds the schema information for the "workflow_definitions" table.
+	WorkflowDefinitionsTable = &schema.Table{
+		Name:       "workflow_definitions",
+		Comment:    "工作流定义表",
+		Columns:    WorkflowDefinitionsColumns,
+		PrimaryKey: []*schema.Column{WorkflowDefinitionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_def_tenant",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowDefinitionsColumns[7]},
+			},
+			{
+				Name:    "uix_workflow_def_tenant_code_version",
+				Unique:  true,
+				Columns: []*schema.Column{WorkflowDefinitionsColumns[7], WorkflowDefinitionsColumns[9], WorkflowDefinitionsColumns[10]},
+			},
+		},
+	}
+	// WorkflowDelegationsColumns holds the columns for the "workflow_delegations" table.
+	WorkflowDelegationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "delegator_user_id", Type: field.TypeInt64, Nullable: true, Comment: "委托人用户ID（原审批人）"},
+		{Name: "delegate_user_id", Type: field.TypeInt64, Nullable: true, Comment: "被委托人用户ID（代理人）"},
+	}
+	// WorkflowDelegationsTable holds the schema information for the "workflow_delegations" table.
+	WorkflowDelegationsTable = &schema.Table{
+		Name:       "workflow_delegations",
+		Comment:    "工作流审批委托表（审批人指定代理人，待办自动转发）",
+		Columns:    WorkflowDelegationsColumns,
+		PrimaryKey: []*schema.Column{WorkflowDelegationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_delegation_tenant",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowDelegationsColumns[7]},
+			},
+			{
+				Name:    "uix_workflow_delegation_tenant_delegator",
+				Unique:  true,
+				Columns: []*schema.Column{WorkflowDelegationsColumns[7], WorkflowDelegationsColumns[8]},
+			},
+		},
+	}
+	// WorkflowInstancesColumns holds the columns for the "workflow_instances" table.
+	WorkflowInstancesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "instance_status", Type: field.TypeEnum, Nullable: true, Comment: "实例状态", Enums: []string{"PENDING", "APPROVED", "REJECTED", "WITHDRAWN", "SUSPENDED"}, Default: "PENDING"},
+		{Name: "form_data", Type: field.TypeString, Nullable: true, Comment: "申请表单数据（JSON 文本）"},
+		{Name: "business_type", Type: field.TypeString, Nullable: true, Comment: "业务单据类型（审批终结时回调业务模块）"},
+		{Name: "business_id", Type: field.TypeInt64, Nullable: true, Comment: "业务单据ID"},
+		{Name: "definition_key", Type: field.TypeString, Nullable: true, Comment: "流程定义代码（go-wind-flow DefinitionKey）"},
+		{Name: "definition_version", Type: field.TypeInt, Nullable: true, Comment: "流程定义版本（go-wind-flow DefinitionVersion，在途实例锁定）"},
+		{Name: "parent_instance_id", Type: field.TypeInt64, Nullable: true, Comment: "父流程实例ID（子流程场景，go-wind-flow ParentInstanceID）"},
+		{Name: "parent_token_id", Type: field.TypeInt64, Nullable: true, Comment: "父流程令牌ID（子流程场景，go-wind-flow ParentTokenID）"},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true, Comment: "实例终结时间"},
+		{Name: "definition_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// WorkflowInstancesTable holds the schema information for the "workflow_instances" table.
+	WorkflowInstancesTable = &schema.Table{
+		Name:       "workflow_instances",
+		Comment:    "工作流实例表",
+		Columns:    WorkflowInstancesColumns,
+		PrimaryKey: []*schema.Column{WorkflowInstancesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workflow_instances_workflow_definitions_instances",
+				Columns:    []*schema.Column{WorkflowInstancesColumns[17]},
+				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_inst_tenant",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowInstancesColumns[7]},
+			},
+			{
+				Name:    "idx_workflow_inst_tenant_created_by",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowInstancesColumns[7], WorkflowInstancesColumns[4]},
+			},
+		},
+	}
+	// WorkflowLogsColumns holds the columns for the "workflow_logs" table.
+	WorkflowLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "node_id", Type: field.TypeString, Nullable: true, Comment: "图节点ID"},
+		{Name: "log_action", Type: field.TypeEnum, Nullable: true, Comment: "日志动作", Enums: []string{"SUBMIT", "APPROVE", "REJECT", "FORWARD", "WITHDRAW"}, Default: "SUBMIT"},
+		{Name: "comment", Type: field.TypeString, Nullable: true, Comment: "审批意见"},
+		{Name: "instance_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// WorkflowLogsTable holds the schema information for the "workflow_logs" table.
+	WorkflowLogsTable = &schema.Table{
+		Name:       "workflow_logs",
+		Comment:    "工作流审批日志表（append-only）",
+		Columns:    WorkflowLogsColumns,
+		PrimaryKey: []*schema.Column{WorkflowLogsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workflow_logs_workflow_instances_logs",
+				Columns:    []*schema.Column{WorkflowLogsColumns[11]},
+				RefColumns: []*schema.Column{WorkflowInstancesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_log_tenant",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowLogsColumns[7]},
+			},
+			{
+				Name:    "idx_workflow_log_tenant_created_by",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowLogsColumns[7], WorkflowLogsColumns[4]},
+			},
+		},
+	}
+	// WorkflowTasksColumns holds the columns for the "workflow_tasks" table.
+	WorkflowTasksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "node_id", Type: field.TypeString, Nullable: true, Comment: "图节点ID"},
+		{Name: "assignee_user_id", Type: field.TypeInt64, Nullable: true, Comment: "指派审批人ID"},
+		{Name: "reminded_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次超时催办时间；非空表示已催办过，避免重复催办"},
+		{Name: "escalated_at", Type: field.TypeTime, Nullable: true, Comment: "超时自动升级时间；非空表示已升级过，避免沿组织树连环上转"},
+		{Name: "task_status", Type: field.TypeEnum, Nullable: true, Comment: "任务状态", Enums: []string{"PENDING", "APPROVED", "REJECTED", "CANCELLED"}, Default: "PENDING"},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true, Comment: "执行令牌ID（go-wind-flow TokenID，会签/或签兄弟任务分组）"},
+		{Name: "task_name", Type: field.TypeString, Nullable: true, Comment: "节点名称（go-wind-flow Task.Name）"},
+		{Name: "outcome", Type: field.TypeString, Nullable: true, Comment: "办结结果（APPROVE/REJECT）"},
+		{Name: "comment", Type: field.TypeString, Nullable: true, Comment: "办结意见"},
+		{Name: "due_at", Type: field.TypeTime, Nullable: true, Comment: "到期时刻（节点定时器，go-wind-flow Timer）"},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true, Comment: "办结时间"},
+		{Name: "candidate_groups", Type: field.TypeString, Nullable: true, Comment: "候选组（JSON 字符串数组，待认领任务）"},
+		{Name: "instance_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// WorkflowTasksTable holds the schema information for the "workflow_tasks" table.
+	WorkflowTasksTable = &schema.Table{
+		Name:       "workflow_tasks",
+		Comment:    "工作流任务表",
+		Columns:    WorkflowTasksColumns,
+		PrimaryKey: []*schema.Column{WorkflowTasksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workflow_tasks_workflow_instances_tasks",
+				Columns:    []*schema.Column{WorkflowTasksColumns[20]},
+				RefColumns: []*schema.Column{WorkflowInstancesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_task_tenant",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowTasksColumns[7]},
+			},
+			{
+				Name:    "idx_workflow_task_tenant_assignee_status",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowTasksColumns[7], WorkflowTasksColumns[9], WorkflowTasksColumns[12]},
+			},
+			{
+				Name:    "idx_workflow_task_token",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowTasksColumns[13]},
+			},
+			{
+				Name:    "idx_workflow_task_status_due",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowTasksColumns[12], WorkflowTasksColumns[17]},
+			},
+		},
+	}
+	// WorkflowTokensColumns holds the columns for the "workflow_tokens" table.
+	WorkflowTokensColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "node_id", Type: field.TypeString, Nullable: true, Comment: "令牌当前所在节点ID"},
+		{Name: "token_status", Type: field.TypeEnum, Nullable: true, Comment: "令牌状态", Enums: []string{"RUNNING", "WAITING", "ENDED"}, Default: "RUNNING"},
+		{Name: "parent_id", Type: field.TypeInt64, Nullable: true, Comment: "fork 产生的子令牌指向分叉源令牌"},
+		{Name: "child_instance_id", Type: field.TypeInt64, Nullable: true, Comment: "阻塞于子流程节点时记录的子流程实例ID"},
+		{Name: "due_at", Type: field.TypeTime, Nullable: true, Comment: "阻塞于定时器节点时的到期时刻"},
+		{Name: "locals", Type: field.TypeString, Nullable: true, Comment: "令牌级局部变量（JSON 文本，并行分支隔离）"},
+		{Name: "instance_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// WorkflowTokensTable holds the schema information for the "workflow_tokens" table.
+	WorkflowTokensTable = &schema.Table{
+		Name:       "workflow_tokens",
+		Comment:    "工作流令牌表（go-wind-flow Token 状态机持久化）",
+		Columns:    WorkflowTokensColumns,
+		PrimaryKey: []*schema.Column{WorkflowTokensColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workflow_tokens_workflow_instances_tokens",
+				Columns:    []*schema.Column{WorkflowTokensColumns[10]},
+				RefColumns: []*schema.Column{WorkflowInstancesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_workflow_token_status_due",
+				Unique:  false,
+				Columns: []*schema.Column{WorkflowTokensColumns[5], WorkflowTokensColumns[8]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		SysAccessKeysTable,
@@ -3999,6 +4254,12 @@ var (
 		SysUserOrgUnitsTable,
 		SysUserPositionsTable,
 		SysUserRolesTable,
+		WorkflowDefinitionsTable,
+		WorkflowDelegationsTable,
+		WorkflowInstancesTable,
+		WorkflowLogsTable,
+		WorkflowTasksTable,
+		WorkflowTokensTable,
 	}
 )
 
@@ -4353,6 +4614,40 @@ func init() {
 	}
 	SysUserRolesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_user_roles",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowDefinitionsTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_definitions",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowDelegationsTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_delegations",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowInstancesTable.ForeignKeys[0].RefTable = WorkflowDefinitionsTable
+	WorkflowInstancesTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_instances",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowLogsTable.ForeignKeys[0].RefTable = WorkflowInstancesTable
+	WorkflowLogsTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_logs",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowTasksTable.ForeignKeys[0].RefTable = WorkflowInstancesTable
+	WorkflowTasksTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_tasks",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	WorkflowTokensTable.ForeignKeys[0].RefTable = WorkflowInstancesTable
+	WorkflowTokensTable.Annotation = &entsql.Annotation{
+		Table:     "workflow_tokens",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

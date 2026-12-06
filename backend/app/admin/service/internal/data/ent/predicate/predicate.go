@@ -209,3 +209,21 @@ type UserPosition func(*sql.Selector)
 
 // UserRole is the predicate function for userrole builders.
 type UserRole func(*sql.Selector)
+
+// WorkflowDefinition is the predicate function for workflowdefinition builders.
+type WorkflowDefinition func(*sql.Selector)
+
+// WorkflowDelegation is the predicate function for workflowdelegation builders.
+type WorkflowDelegation func(*sql.Selector)
+
+// WorkflowInstance is the predicate function for workflowinstance builders.
+type WorkflowInstance func(*sql.Selector)
+
+// WorkflowLog is the predicate function for workflowlog builders.
+type WorkflowLog func(*sql.Selector)
+
+// WorkflowTask is the predicate function for workflowtask builders.
+type WorkflowTask func(*sql.Selector)
+
+// WorkflowToken is the predicate function for workflowtoken builders.
+type WorkflowToken func(*sql.Selector)

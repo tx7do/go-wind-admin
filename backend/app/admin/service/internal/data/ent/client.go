@@ -79,6 +79,12 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdefinition"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdelegation"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowinstance"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtoken"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -227,6 +233,18 @@ type Client struct {
 	UserPosition *UserPositionClient
 	// UserRole is the client for interacting with the UserRole builders.
 	UserRole *UserRoleClient
+	// WorkflowDefinition is the client for interacting with the WorkflowDefinition builders.
+	WorkflowDefinition *WorkflowDefinitionClient
+	// WorkflowDelegation is the client for interacting with the WorkflowDelegation builders.
+	WorkflowDelegation *WorkflowDelegationClient
+	// WorkflowInstance is the client for interacting with the WorkflowInstance builders.
+	WorkflowInstance *WorkflowInstanceClient
+	// WorkflowLog is the client for interacting with the WorkflowLog builders.
+	WorkflowLog *WorkflowLogClient
+	// WorkflowTask is the client for interacting with the WorkflowTask builders.
+	WorkflowTask *WorkflowTaskClient
+	// WorkflowToken is the client for interacting with the WorkflowToken builders.
+	WorkflowToken *WorkflowTokenClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -306,6 +324,12 @@ func (c *Client) init() {
 	c.UserOrgUnit = NewUserOrgUnitClient(c.config)
 	c.UserPosition = NewUserPositionClient(c.config)
 	c.UserRole = NewUserRoleClient(c.config)
+	c.WorkflowDefinition = NewWorkflowDefinitionClient(c.config)
+	c.WorkflowDelegation = NewWorkflowDelegationClient(c.config)
+	c.WorkflowInstance = NewWorkflowInstanceClient(c.config)
+	c.WorkflowLog = NewWorkflowLogClient(c.config)
+	c.WorkflowTask = NewWorkflowTaskClient(c.config)
+	c.WorkflowToken = NewWorkflowTokenClient(c.config)
 }
 
 type (
@@ -466,6 +490,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
+		WorkflowDefinition:       NewWorkflowDefinitionClient(cfg),
+		WorkflowDelegation:       NewWorkflowDelegationClient(cfg),
+		WorkflowInstance:         NewWorkflowInstanceClient(cfg),
+		WorkflowLog:              NewWorkflowLogClient(cfg),
+		WorkflowTask:             NewWorkflowTaskClient(cfg),
+		WorkflowToken:            NewWorkflowTokenClient(cfg),
 	}, nil
 }
 
@@ -553,6 +583,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserOrgUnit:              NewUserOrgUnitClient(cfg),
 		UserPosition:             NewUserPositionClient(cfg),
 		UserRole:                 NewUserRoleClient(cfg),
+		WorkflowDefinition:       NewWorkflowDefinitionClient(cfg),
+		WorkflowDelegation:       NewWorkflowDelegationClient(cfg),
+		WorkflowInstance:         NewWorkflowInstanceClient(cfg),
+		WorkflowLog:              NewWorkflowLogClient(cfg),
+		WorkflowTask:             NewWorkflowTaskClient(cfg),
+		WorkflowToken:            NewWorkflowTokenClient(cfg),
 	}, nil
 }
 
@@ -597,6 +633,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
 		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
+		c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Use(hooks...)
 	}
@@ -621,6 +659,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
 		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
 		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
+		c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -765,6 +805,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserPosition.mutate(ctx, m)
 	case *UserRoleMutation:
 		return c.UserRole.mutate(ctx, m)
+	case *WorkflowDefinitionMutation:
+		return c.WorkflowDefinition.mutate(ctx, m)
+	case *WorkflowDelegationMutation:
+		return c.WorkflowDelegation.mutate(ctx, m)
+	case *WorkflowInstanceMutation:
+		return c.WorkflowInstance.mutate(ctx, m)
+	case *WorkflowLogMutation:
+		return c.WorkflowLog.mutate(ctx, m)
+	case *WorkflowTaskMutation:
+		return c.WorkflowTask.mutate(ctx, m)
+	case *WorkflowTokenMutation:
+		return c.WorkflowToken.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -10277,6 +10329,937 @@ func (c *UserRoleClient) mutate(ctx context.Context, m *UserRoleMutation) (Value
 	}
 }
 
+// WorkflowDefinitionClient is a client for the WorkflowDefinition schema.
+type WorkflowDefinitionClient struct {
+	config
+}
+
+// NewWorkflowDefinitionClient returns a client for the WorkflowDefinition from the given config.
+func NewWorkflowDefinitionClient(c config) *WorkflowDefinitionClient {
+	return &WorkflowDefinitionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowdefinition.Hooks(f(g(h())))`.
+func (c *WorkflowDefinitionClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowDefinition = append(c.hooks.WorkflowDefinition, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowdefinition.Intercept(f(g(h())))`.
+func (c *WorkflowDefinitionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowDefinition = append(c.inters.WorkflowDefinition, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowDefinition entity.
+func (c *WorkflowDefinitionClient) Create() *WorkflowDefinitionCreate {
+	mutation := newWorkflowDefinitionMutation(c.config, OpCreate)
+	return &WorkflowDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowDefinition entities.
+func (c *WorkflowDefinitionClient) CreateBulk(builders ...*WorkflowDefinitionCreate) *WorkflowDefinitionCreateBulk {
+	return &WorkflowDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowDefinitionClient) MapCreateBulk(slice any, setFunc func(*WorkflowDefinitionCreate, int)) *WorkflowDefinitionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowDefinitionCreateBulk{err: fmt.Errorf("calling to WorkflowDefinitionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowDefinitionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowDefinition.
+func (c *WorkflowDefinitionClient) Update() *WorkflowDefinitionUpdate {
+	mutation := newWorkflowDefinitionMutation(c.config, OpUpdate)
+	return &WorkflowDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowDefinitionClient) UpdateOne(_m *WorkflowDefinition) *WorkflowDefinitionUpdateOne {
+	mutation := newWorkflowDefinitionMutation(c.config, OpUpdateOne, withWorkflowDefinition(_m))
+	return &WorkflowDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowDefinitionClient) UpdateOneID(id int64) *WorkflowDefinitionUpdateOne {
+	mutation := newWorkflowDefinitionMutation(c.config, OpUpdateOne, withWorkflowDefinitionID(id))
+	return &WorkflowDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowDefinition.
+func (c *WorkflowDefinitionClient) Delete() *WorkflowDefinitionDelete {
+	mutation := newWorkflowDefinitionMutation(c.config, OpDelete)
+	return &WorkflowDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowDefinitionClient) DeleteOne(_m *WorkflowDefinition) *WorkflowDefinitionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowDefinitionClient) DeleteOneID(id int64) *WorkflowDefinitionDeleteOne {
+	builder := c.Delete().Where(workflowdefinition.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowDefinitionDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowDefinition.
+func (c *WorkflowDefinitionClient) Query() *WorkflowDefinitionQuery {
+	return &WorkflowDefinitionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowDefinition},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowDefinition entity by its id.
+func (c *WorkflowDefinitionClient) Get(ctx context.Context, id int64) (*WorkflowDefinition, error) {
+	return c.Query().Where(workflowdefinition.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowDefinitionClient) GetX(ctx context.Context, id int64) *WorkflowDefinition {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryInstances queries the instances edge of a WorkflowDefinition.
+func (c *WorkflowDefinitionClient) QueryInstances(_m *WorkflowDefinition) *WorkflowInstanceQuery {
+	query := (&WorkflowInstanceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowdefinition.Table, workflowdefinition.FieldID, id),
+			sqlgraph.To(workflowinstance.Table, workflowinstance.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workflowdefinition.InstancesTable, workflowdefinition.InstancesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowDefinitionClient) Hooks() []Hook {
+	hooks := c.hooks.WorkflowDefinition
+	return append(hooks[:len(hooks):len(hooks)], workflowdefinition.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowDefinitionClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowDefinition
+}
+
+func (c *WorkflowDefinitionClient) mutate(ctx context.Context, m *WorkflowDefinitionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowDefinition mutation op: %q", m.Op())
+	}
+}
+
+// WorkflowDelegationClient is a client for the WorkflowDelegation schema.
+type WorkflowDelegationClient struct {
+	config
+}
+
+// NewWorkflowDelegationClient returns a client for the WorkflowDelegation from the given config.
+func NewWorkflowDelegationClient(c config) *WorkflowDelegationClient {
+	return &WorkflowDelegationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowdelegation.Hooks(f(g(h())))`.
+func (c *WorkflowDelegationClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowDelegation = append(c.hooks.WorkflowDelegation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowdelegation.Intercept(f(g(h())))`.
+func (c *WorkflowDelegationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowDelegation = append(c.inters.WorkflowDelegation, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowDelegation entity.
+func (c *WorkflowDelegationClient) Create() *WorkflowDelegationCreate {
+	mutation := newWorkflowDelegationMutation(c.config, OpCreate)
+	return &WorkflowDelegationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowDelegation entities.
+func (c *WorkflowDelegationClient) CreateBulk(builders ...*WorkflowDelegationCreate) *WorkflowDelegationCreateBulk {
+	return &WorkflowDelegationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowDelegationClient) MapCreateBulk(slice any, setFunc func(*WorkflowDelegationCreate, int)) *WorkflowDelegationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowDelegationCreateBulk{err: fmt.Errorf("calling to WorkflowDelegationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowDelegationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowDelegationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowDelegation.
+func (c *WorkflowDelegationClient) Update() *WorkflowDelegationUpdate {
+	mutation := newWorkflowDelegationMutation(c.config, OpUpdate)
+	return &WorkflowDelegationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowDelegationClient) UpdateOne(_m *WorkflowDelegation) *WorkflowDelegationUpdateOne {
+	mutation := newWorkflowDelegationMutation(c.config, OpUpdateOne, withWorkflowDelegation(_m))
+	return &WorkflowDelegationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowDelegationClient) UpdateOneID(id int64) *WorkflowDelegationUpdateOne {
+	mutation := newWorkflowDelegationMutation(c.config, OpUpdateOne, withWorkflowDelegationID(id))
+	return &WorkflowDelegationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowDelegation.
+func (c *WorkflowDelegationClient) Delete() *WorkflowDelegationDelete {
+	mutation := newWorkflowDelegationMutation(c.config, OpDelete)
+	return &WorkflowDelegationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowDelegationClient) DeleteOne(_m *WorkflowDelegation) *WorkflowDelegationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowDelegationClient) DeleteOneID(id int64) *WorkflowDelegationDeleteOne {
+	builder := c.Delete().Where(workflowdelegation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowDelegationDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowDelegation.
+func (c *WorkflowDelegationClient) Query() *WorkflowDelegationQuery {
+	return &WorkflowDelegationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowDelegation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowDelegation entity by its id.
+func (c *WorkflowDelegationClient) Get(ctx context.Context, id int64) (*WorkflowDelegation, error) {
+	return c.Query().Where(workflowdelegation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowDelegationClient) GetX(ctx context.Context, id int64) *WorkflowDelegation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowDelegationClient) Hooks() []Hook {
+	hooks := c.hooks.WorkflowDelegation
+	return append(hooks[:len(hooks):len(hooks)], workflowdelegation.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowDelegationClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowDelegation
+}
+
+func (c *WorkflowDelegationClient) mutate(ctx context.Context, m *WorkflowDelegationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowDelegationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowDelegationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowDelegationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowDelegationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowDelegation mutation op: %q", m.Op())
+	}
+}
+
+// WorkflowInstanceClient is a client for the WorkflowInstance schema.
+type WorkflowInstanceClient struct {
+	config
+}
+
+// NewWorkflowInstanceClient returns a client for the WorkflowInstance from the given config.
+func NewWorkflowInstanceClient(c config) *WorkflowInstanceClient {
+	return &WorkflowInstanceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowinstance.Hooks(f(g(h())))`.
+func (c *WorkflowInstanceClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowInstance = append(c.hooks.WorkflowInstance, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowinstance.Intercept(f(g(h())))`.
+func (c *WorkflowInstanceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowInstance = append(c.inters.WorkflowInstance, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowInstance entity.
+func (c *WorkflowInstanceClient) Create() *WorkflowInstanceCreate {
+	mutation := newWorkflowInstanceMutation(c.config, OpCreate)
+	return &WorkflowInstanceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowInstance entities.
+func (c *WorkflowInstanceClient) CreateBulk(builders ...*WorkflowInstanceCreate) *WorkflowInstanceCreateBulk {
+	return &WorkflowInstanceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowInstanceClient) MapCreateBulk(slice any, setFunc func(*WorkflowInstanceCreate, int)) *WorkflowInstanceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowInstanceCreateBulk{err: fmt.Errorf("calling to WorkflowInstanceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowInstanceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowInstanceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowInstance.
+func (c *WorkflowInstanceClient) Update() *WorkflowInstanceUpdate {
+	mutation := newWorkflowInstanceMutation(c.config, OpUpdate)
+	return &WorkflowInstanceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowInstanceClient) UpdateOne(_m *WorkflowInstance) *WorkflowInstanceUpdateOne {
+	mutation := newWorkflowInstanceMutation(c.config, OpUpdateOne, withWorkflowInstance(_m))
+	return &WorkflowInstanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowInstanceClient) UpdateOneID(id int64) *WorkflowInstanceUpdateOne {
+	mutation := newWorkflowInstanceMutation(c.config, OpUpdateOne, withWorkflowInstanceID(id))
+	return &WorkflowInstanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowInstance.
+func (c *WorkflowInstanceClient) Delete() *WorkflowInstanceDelete {
+	mutation := newWorkflowInstanceMutation(c.config, OpDelete)
+	return &WorkflowInstanceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowInstanceClient) DeleteOne(_m *WorkflowInstance) *WorkflowInstanceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowInstanceClient) DeleteOneID(id int64) *WorkflowInstanceDeleteOne {
+	builder := c.Delete().Where(workflowinstance.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowInstanceDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowInstance.
+func (c *WorkflowInstanceClient) Query() *WorkflowInstanceQuery {
+	return &WorkflowInstanceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowInstance},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowInstance entity by its id.
+func (c *WorkflowInstanceClient) Get(ctx context.Context, id int64) (*WorkflowInstance, error) {
+	return c.Query().Where(workflowinstance.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowInstanceClient) GetX(ctx context.Context, id int64) *WorkflowInstance {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryDefinition queries the definition edge of a WorkflowInstance.
+func (c *WorkflowInstanceClient) QueryDefinition(_m *WorkflowInstance) *WorkflowDefinitionQuery {
+	query := (&WorkflowDefinitionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowinstance.Table, workflowinstance.FieldID, id),
+			sqlgraph.To(workflowdefinition.Table, workflowdefinition.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workflowinstance.DefinitionTable, workflowinstance.DefinitionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTasks queries the tasks edge of a WorkflowInstance.
+func (c *WorkflowInstanceClient) QueryTasks(_m *WorkflowInstance) *WorkflowTaskQuery {
+	query := (&WorkflowTaskClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowinstance.Table, workflowinstance.FieldID, id),
+			sqlgraph.To(workflowtask.Table, workflowtask.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workflowinstance.TasksTable, workflowinstance.TasksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLogs queries the logs edge of a WorkflowInstance.
+func (c *WorkflowInstanceClient) QueryLogs(_m *WorkflowInstance) *WorkflowLogQuery {
+	query := (&WorkflowLogClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowinstance.Table, workflowinstance.FieldID, id),
+			sqlgraph.To(workflowlog.Table, workflowlog.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workflowinstance.LogsTable, workflowinstance.LogsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokens queries the tokens edge of a WorkflowInstance.
+func (c *WorkflowInstanceClient) QueryTokens(_m *WorkflowInstance) *WorkflowTokenQuery {
+	query := (&WorkflowTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowinstance.Table, workflowinstance.FieldID, id),
+			sqlgraph.To(workflowtoken.Table, workflowtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workflowinstance.TokensTable, workflowinstance.TokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowInstanceClient) Hooks() []Hook {
+	hooks := c.hooks.WorkflowInstance
+	return append(hooks[:len(hooks):len(hooks)], workflowinstance.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowInstanceClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowInstance
+}
+
+func (c *WorkflowInstanceClient) mutate(ctx context.Context, m *WorkflowInstanceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowInstanceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowInstanceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowInstanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowInstanceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowInstance mutation op: %q", m.Op())
+	}
+}
+
+// WorkflowLogClient is a client for the WorkflowLog schema.
+type WorkflowLogClient struct {
+	config
+}
+
+// NewWorkflowLogClient returns a client for the WorkflowLog from the given config.
+func NewWorkflowLogClient(c config) *WorkflowLogClient {
+	return &WorkflowLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowlog.Hooks(f(g(h())))`.
+func (c *WorkflowLogClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowLog = append(c.hooks.WorkflowLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowlog.Intercept(f(g(h())))`.
+func (c *WorkflowLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowLog = append(c.inters.WorkflowLog, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowLog entity.
+func (c *WorkflowLogClient) Create() *WorkflowLogCreate {
+	mutation := newWorkflowLogMutation(c.config, OpCreate)
+	return &WorkflowLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowLog entities.
+func (c *WorkflowLogClient) CreateBulk(builders ...*WorkflowLogCreate) *WorkflowLogCreateBulk {
+	return &WorkflowLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowLogClient) MapCreateBulk(slice any, setFunc func(*WorkflowLogCreate, int)) *WorkflowLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowLogCreateBulk{err: fmt.Errorf("calling to WorkflowLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowLog.
+func (c *WorkflowLogClient) Update() *WorkflowLogUpdate {
+	mutation := newWorkflowLogMutation(c.config, OpUpdate)
+	return &WorkflowLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowLogClient) UpdateOne(_m *WorkflowLog) *WorkflowLogUpdateOne {
+	mutation := newWorkflowLogMutation(c.config, OpUpdateOne, withWorkflowLog(_m))
+	return &WorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowLogClient) UpdateOneID(id int64) *WorkflowLogUpdateOne {
+	mutation := newWorkflowLogMutation(c.config, OpUpdateOne, withWorkflowLogID(id))
+	return &WorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowLog.
+func (c *WorkflowLogClient) Delete() *WorkflowLogDelete {
+	mutation := newWorkflowLogMutation(c.config, OpDelete)
+	return &WorkflowLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowLogClient) DeleteOne(_m *WorkflowLog) *WorkflowLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowLogClient) DeleteOneID(id int64) *WorkflowLogDeleteOne {
+	builder := c.Delete().Where(workflowlog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowLogDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowLog.
+func (c *WorkflowLogClient) Query() *WorkflowLogQuery {
+	return &WorkflowLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowLog entity by its id.
+func (c *WorkflowLogClient) Get(ctx context.Context, id int64) (*WorkflowLog, error) {
+	return c.Query().Where(workflowlog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowLogClient) GetX(ctx context.Context, id int64) *WorkflowLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryInstance queries the instance edge of a WorkflowLog.
+func (c *WorkflowLogClient) QueryInstance(_m *WorkflowLog) *WorkflowInstanceQuery {
+	query := (&WorkflowInstanceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowlog.Table, workflowlog.FieldID, id),
+			sqlgraph.To(workflowinstance.Table, workflowinstance.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workflowlog.InstanceTable, workflowlog.InstanceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowLogClient) Hooks() []Hook {
+	hooks := c.hooks.WorkflowLog
+	return append(hooks[:len(hooks):len(hooks)], workflowlog.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowLogClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowLog
+}
+
+func (c *WorkflowLogClient) mutate(ctx context.Context, m *WorkflowLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowLog mutation op: %q", m.Op())
+	}
+}
+
+// WorkflowTaskClient is a client for the WorkflowTask schema.
+type WorkflowTaskClient struct {
+	config
+}
+
+// NewWorkflowTaskClient returns a client for the WorkflowTask from the given config.
+func NewWorkflowTaskClient(c config) *WorkflowTaskClient {
+	return &WorkflowTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowtask.Hooks(f(g(h())))`.
+func (c *WorkflowTaskClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowTask = append(c.hooks.WorkflowTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowtask.Intercept(f(g(h())))`.
+func (c *WorkflowTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowTask = append(c.inters.WorkflowTask, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowTask entity.
+func (c *WorkflowTaskClient) Create() *WorkflowTaskCreate {
+	mutation := newWorkflowTaskMutation(c.config, OpCreate)
+	return &WorkflowTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowTask entities.
+func (c *WorkflowTaskClient) CreateBulk(builders ...*WorkflowTaskCreate) *WorkflowTaskCreateBulk {
+	return &WorkflowTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowTaskClient) MapCreateBulk(slice any, setFunc func(*WorkflowTaskCreate, int)) *WorkflowTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowTaskCreateBulk{err: fmt.Errorf("calling to WorkflowTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowTask.
+func (c *WorkflowTaskClient) Update() *WorkflowTaskUpdate {
+	mutation := newWorkflowTaskMutation(c.config, OpUpdate)
+	return &WorkflowTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowTaskClient) UpdateOne(_m *WorkflowTask) *WorkflowTaskUpdateOne {
+	mutation := newWorkflowTaskMutation(c.config, OpUpdateOne, withWorkflowTask(_m))
+	return &WorkflowTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowTaskClient) UpdateOneID(id int64) *WorkflowTaskUpdateOne {
+	mutation := newWorkflowTaskMutation(c.config, OpUpdateOne, withWorkflowTaskID(id))
+	return &WorkflowTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowTask.
+func (c *WorkflowTaskClient) Delete() *WorkflowTaskDelete {
+	mutation := newWorkflowTaskMutation(c.config, OpDelete)
+	return &WorkflowTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowTaskClient) DeleteOne(_m *WorkflowTask) *WorkflowTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowTaskClient) DeleteOneID(id int64) *WorkflowTaskDeleteOne {
+	builder := c.Delete().Where(workflowtask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowTask.
+func (c *WorkflowTaskClient) Query() *WorkflowTaskQuery {
+	return &WorkflowTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowTask entity by its id.
+func (c *WorkflowTaskClient) Get(ctx context.Context, id int64) (*WorkflowTask, error) {
+	return c.Query().Where(workflowtask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowTaskClient) GetX(ctx context.Context, id int64) *WorkflowTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryInstance queries the instance edge of a WorkflowTask.
+func (c *WorkflowTaskClient) QueryInstance(_m *WorkflowTask) *WorkflowInstanceQuery {
+	query := (&WorkflowInstanceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowtask.Table, workflowtask.FieldID, id),
+			sqlgraph.To(workflowinstance.Table, workflowinstance.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workflowtask.InstanceTable, workflowtask.InstanceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowTaskClient) Hooks() []Hook {
+	hooks := c.hooks.WorkflowTask
+	return append(hooks[:len(hooks):len(hooks)], workflowtask.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowTaskClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowTask
+}
+
+func (c *WorkflowTaskClient) mutate(ctx context.Context, m *WorkflowTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowTask mutation op: %q", m.Op())
+	}
+}
+
+// WorkflowTokenClient is a client for the WorkflowToken schema.
+type WorkflowTokenClient struct {
+	config
+}
+
+// NewWorkflowTokenClient returns a client for the WorkflowToken from the given config.
+func NewWorkflowTokenClient(c config) *WorkflowTokenClient {
+	return &WorkflowTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workflowtoken.Hooks(f(g(h())))`.
+func (c *WorkflowTokenClient) Use(hooks ...Hook) {
+	c.hooks.WorkflowToken = append(c.hooks.WorkflowToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workflowtoken.Intercept(f(g(h())))`.
+func (c *WorkflowTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkflowToken = append(c.inters.WorkflowToken, interceptors...)
+}
+
+// Create returns a builder for creating a WorkflowToken entity.
+func (c *WorkflowTokenClient) Create() *WorkflowTokenCreate {
+	mutation := newWorkflowTokenMutation(c.config, OpCreate)
+	return &WorkflowTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkflowToken entities.
+func (c *WorkflowTokenClient) CreateBulk(builders ...*WorkflowTokenCreate) *WorkflowTokenCreateBulk {
+	return &WorkflowTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkflowTokenClient) MapCreateBulk(slice any, setFunc func(*WorkflowTokenCreate, int)) *WorkflowTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkflowTokenCreateBulk{err: fmt.Errorf("calling to WorkflowTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkflowTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkflowTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkflowToken.
+func (c *WorkflowTokenClient) Update() *WorkflowTokenUpdate {
+	mutation := newWorkflowTokenMutation(c.config, OpUpdate)
+	return &WorkflowTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkflowTokenClient) UpdateOne(_m *WorkflowToken) *WorkflowTokenUpdateOne {
+	mutation := newWorkflowTokenMutation(c.config, OpUpdateOne, withWorkflowToken(_m))
+	return &WorkflowTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkflowTokenClient) UpdateOneID(id int64) *WorkflowTokenUpdateOne {
+	mutation := newWorkflowTokenMutation(c.config, OpUpdateOne, withWorkflowTokenID(id))
+	return &WorkflowTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkflowToken.
+func (c *WorkflowTokenClient) Delete() *WorkflowTokenDelete {
+	mutation := newWorkflowTokenMutation(c.config, OpDelete)
+	return &WorkflowTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkflowTokenClient) DeleteOne(_m *WorkflowToken) *WorkflowTokenDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkflowTokenClient) DeleteOneID(id int64) *WorkflowTokenDeleteOne {
+	builder := c.Delete().Where(workflowtoken.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WorkflowTokenDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkflowToken.
+func (c *WorkflowTokenClient) Query() *WorkflowTokenQuery {
+	return &WorkflowTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkflowToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkflowToken entity by its id.
+func (c *WorkflowTokenClient) Get(ctx context.Context, id int64) (*WorkflowToken, error) {
+	return c.Query().Where(workflowtoken.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkflowTokenClient) GetX(ctx context.Context, id int64) *WorkflowToken {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryInstance queries the instance edge of a WorkflowToken.
+func (c *WorkflowTokenClient) QueryInstance(_m *WorkflowToken) *WorkflowInstanceQuery {
+	query := (&WorkflowInstanceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workflowtoken.Table, workflowtoken.FieldID, id),
+			sqlgraph.To(workflowinstance.Table, workflowinstance.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workflowtoken.InstanceTable, workflowtoken.InstanceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkflowTokenClient) Hooks() []Hook {
+	return c.hooks.WorkflowToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkflowTokenClient) Interceptors() []Interceptor {
+	return c.inters.WorkflowToken
+}
+
+func (c *WorkflowTokenClient) mutate(ctx context.Context, m *WorkflowTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkflowTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkflowTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkflowTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkflowTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkflowToken mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
@@ -10293,7 +11276,8 @@ type (
 		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
 		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
 		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Hook
+		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
+		WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
 	}
 	inters struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
@@ -10309,6 +11293,7 @@ type (
 		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
 		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
 		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole []ent.Interceptor
+		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
+		WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
 	}
 )

@@ -74,6 +74,12 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdefinition"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdelegation"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowinstance"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtoken"
 
 	"entgo.io/ent"
 	"entgo.io/ent/privacy"
@@ -1963,6 +1969,135 @@ func init() {
 	userroleDescID := userroleMixinFields0[0].Descriptor()
 	// userrole.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	userrole.IDValidator = userroleDescID.Validators[0].(func(int64) error)
+	workflowdefinitionMixin := schema.WorkflowDefinition{}.Mixin()
+	workflowdefinition.Policy = privacy.NewPolicies(workflowdefinitionMixin[3], schema.WorkflowDefinition{})
+	workflowdefinition.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := workflowdefinition.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	workflowdefinitionMixinFields0 := workflowdefinitionMixin[0].Fields()
+	_ = workflowdefinitionMixinFields0
+	workflowdefinitionMixinFields3 := workflowdefinitionMixin[3].Fields()
+	_ = workflowdefinitionMixinFields3
+	workflowdefinitionFields := schema.WorkflowDefinition{}.Fields()
+	_ = workflowdefinitionFields
+	// workflowdefinitionDescTenantID is the schema descriptor for tenant_id field.
+	workflowdefinitionDescTenantID := workflowdefinitionMixinFields3[0].Descriptor()
+	// workflowdefinition.DefaultTenantID holds the default value on creation for the tenant_id field.
+	workflowdefinition.DefaultTenantID = workflowdefinitionDescTenantID.Default.(int64)
+	// workflowdefinitionDescID is the schema descriptor for id field.
+	workflowdefinitionDescID := workflowdefinitionMixinFields0[0].Descriptor()
+	// workflowdefinition.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowdefinition.IDValidator = workflowdefinitionDescID.Validators[0].(func(int64) error)
+	workflowdelegationMixin := schema.WorkflowDelegation{}.Mixin()
+	workflowdelegation.Policy = privacy.NewPolicies(workflowdelegationMixin[3], schema.WorkflowDelegation{})
+	workflowdelegation.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := workflowdelegation.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	workflowdelegationMixinFields0 := workflowdelegationMixin[0].Fields()
+	_ = workflowdelegationMixinFields0
+	workflowdelegationMixinFields3 := workflowdelegationMixin[3].Fields()
+	_ = workflowdelegationMixinFields3
+	workflowdelegationFields := schema.WorkflowDelegation{}.Fields()
+	_ = workflowdelegationFields
+	// workflowdelegationDescTenantID is the schema descriptor for tenant_id field.
+	workflowdelegationDescTenantID := workflowdelegationMixinFields3[0].Descriptor()
+	// workflowdelegation.DefaultTenantID holds the default value on creation for the tenant_id field.
+	workflowdelegation.DefaultTenantID = workflowdelegationDescTenantID.Default.(int64)
+	// workflowdelegationDescID is the schema descriptor for id field.
+	workflowdelegationDescID := workflowdelegationMixinFields0[0].Descriptor()
+	// workflowdelegation.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowdelegation.IDValidator = workflowdelegationDescID.Validators[0].(func(int64) error)
+	workflowinstanceMixin := schema.WorkflowInstance{}.Mixin()
+	workflowinstance.Policy = privacy.NewPolicies(workflowinstanceMixin[3], schema.WorkflowInstance{})
+	workflowinstance.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := workflowinstance.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	workflowinstanceMixinFields0 := workflowinstanceMixin[0].Fields()
+	_ = workflowinstanceMixinFields0
+	workflowinstanceMixinFields3 := workflowinstanceMixin[3].Fields()
+	_ = workflowinstanceMixinFields3
+	workflowinstanceFields := schema.WorkflowInstance{}.Fields()
+	_ = workflowinstanceFields
+	// workflowinstanceDescTenantID is the schema descriptor for tenant_id field.
+	workflowinstanceDescTenantID := workflowinstanceMixinFields3[0].Descriptor()
+	// workflowinstance.DefaultTenantID holds the default value on creation for the tenant_id field.
+	workflowinstance.DefaultTenantID = workflowinstanceDescTenantID.Default.(int64)
+	// workflowinstanceDescID is the schema descriptor for id field.
+	workflowinstanceDescID := workflowinstanceMixinFields0[0].Descriptor()
+	// workflowinstance.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowinstance.IDValidator = workflowinstanceDescID.Validators[0].(func(int64) error)
+	workflowlogMixin := schema.WorkflowLog{}.Mixin()
+	workflowlog.Policy = privacy.NewPolicies(workflowlogMixin[3], schema.WorkflowLog{})
+	workflowlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := workflowlog.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	workflowlogMixinFields0 := workflowlogMixin[0].Fields()
+	_ = workflowlogMixinFields0
+	workflowlogMixinFields3 := workflowlogMixin[3].Fields()
+	_ = workflowlogMixinFields3
+	workflowlogFields := schema.WorkflowLog{}.Fields()
+	_ = workflowlogFields
+	// workflowlogDescTenantID is the schema descriptor for tenant_id field.
+	workflowlogDescTenantID := workflowlogMixinFields3[0].Descriptor()
+	// workflowlog.DefaultTenantID holds the default value on creation for the tenant_id field.
+	workflowlog.DefaultTenantID = workflowlogDescTenantID.Default.(int64)
+	// workflowlogDescID is the schema descriptor for id field.
+	workflowlogDescID := workflowlogMixinFields0[0].Descriptor()
+	// workflowlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowlog.IDValidator = workflowlogDescID.Validators[0].(func(int64) error)
+	workflowtaskMixin := schema.WorkflowTask{}.Mixin()
+	workflowtask.Policy = privacy.NewPolicies(workflowtaskMixin[3], schema.WorkflowTask{})
+	workflowtask.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := workflowtask.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	workflowtaskMixinFields0 := workflowtaskMixin[0].Fields()
+	_ = workflowtaskMixinFields0
+	workflowtaskMixinFields3 := workflowtaskMixin[3].Fields()
+	_ = workflowtaskMixinFields3
+	workflowtaskFields := schema.WorkflowTask{}.Fields()
+	_ = workflowtaskFields
+	// workflowtaskDescTenantID is the schema descriptor for tenant_id field.
+	workflowtaskDescTenantID := workflowtaskMixinFields3[0].Descriptor()
+	// workflowtask.DefaultTenantID holds the default value on creation for the tenant_id field.
+	workflowtask.DefaultTenantID = workflowtaskDescTenantID.Default.(int64)
+	// workflowtaskDescID is the schema descriptor for id field.
+	workflowtaskDescID := workflowtaskMixinFields0[0].Descriptor()
+	// workflowtask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowtask.IDValidator = workflowtaskDescID.Validators[0].(func(int64) error)
+	workflowtokenMixin := schema.WorkflowToken{}.Mixin()
+	workflowtokenMixinFields0 := workflowtokenMixin[0].Fields()
+	_ = workflowtokenMixinFields0
+	workflowtokenFields := schema.WorkflowToken{}.Fields()
+	_ = workflowtokenFields
+	// workflowtokenDescID is the schema descriptor for id field.
+	workflowtokenDescID := workflowtokenMixinFields0[0].Descriptor()
+	// workflowtoken.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	workflowtoken.IDValidator = workflowtokenDescID.Validators[0].(func(int64) error)
 }
 
 const (

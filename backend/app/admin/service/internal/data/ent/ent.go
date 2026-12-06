@@ -74,6 +74,12 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdefinition"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdelegation"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowinstance"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtoken"
 	"reflect"
 	"sync"
 
@@ -208,6 +214,12 @@ func checkColumn(t, c string) error {
 			userorgunit.Table:              userorgunit.ValidColumn,
 			userposition.Table:             userposition.ValidColumn,
 			userrole.Table:                 userrole.ValidColumn,
+			workflowdefinition.Table:       workflowdefinition.ValidColumn,
+			workflowdelegation.Table:       workflowdelegation.ValidColumn,
+			workflowinstance.Table:         workflowinstance.ValidColumn,
+			workflowlog.Table:              workflowlog.ValidColumn,
+			workflowtask.Table:             workflowtask.ValidColumn,
+			workflowtoken.Table:            workflowtoken.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

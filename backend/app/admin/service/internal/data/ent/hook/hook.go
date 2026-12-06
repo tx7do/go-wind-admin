@@ -824,6 +824,78 @@ func (f UserRoleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserRoleMutation", m)
 }
 
+// The WorkflowDefinitionFunc type is an adapter to allow the use of ordinary
+// function as WorkflowDefinition mutator.
+type WorkflowDefinitionFunc func(context.Context, *ent.WorkflowDefinitionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowDefinitionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowDefinitionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowDefinitionMutation", m)
+}
+
+// The WorkflowDelegationFunc type is an adapter to allow the use of ordinary
+// function as WorkflowDelegation mutator.
+type WorkflowDelegationFunc func(context.Context, *ent.WorkflowDelegationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowDelegationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowDelegationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowDelegationMutation", m)
+}
+
+// The WorkflowInstanceFunc type is an adapter to allow the use of ordinary
+// function as WorkflowInstance mutator.
+type WorkflowInstanceFunc func(context.Context, *ent.WorkflowInstanceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowInstanceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowInstanceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowInstanceMutation", m)
+}
+
+// The WorkflowLogFunc type is an adapter to allow the use of ordinary
+// function as WorkflowLog mutator.
+type WorkflowLogFunc func(context.Context, *ent.WorkflowLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowLogMutation", m)
+}
+
+// The WorkflowTaskFunc type is an adapter to allow the use of ordinary
+// function as WorkflowTask mutator.
+type WorkflowTaskFunc func(context.Context, *ent.WorkflowTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowTaskMutation", m)
+}
+
+// The WorkflowTokenFunc type is an adapter to allow the use of ordinary
+// function as WorkflowToken mutator.
+type WorkflowTokenFunc func(context.Context, *ent.WorkflowTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkflowTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkflowTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkflowTokenMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 

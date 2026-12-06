@@ -1743,6 +1743,150 @@ func (f UserRoleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.UserRoleMutation", m)
 }
 
+// The WorkflowDefinitionQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowDefinitionQueryRuleFunc func(context.Context, *ent.WorkflowDefinitionQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowDefinitionQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowDefinitionQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowDefinitionQuery", q)
+}
+
+// The WorkflowDefinitionMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowDefinitionMutationRuleFunc func(context.Context, *ent.WorkflowDefinitionMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowDefinitionMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowDefinitionMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowDefinitionMutation", m)
+}
+
+// The WorkflowDelegationQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowDelegationQueryRuleFunc func(context.Context, *ent.WorkflowDelegationQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowDelegationQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowDelegationQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowDelegationQuery", q)
+}
+
+// The WorkflowDelegationMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowDelegationMutationRuleFunc func(context.Context, *ent.WorkflowDelegationMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowDelegationMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowDelegationMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowDelegationMutation", m)
+}
+
+// The WorkflowInstanceQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowInstanceQueryRuleFunc func(context.Context, *ent.WorkflowInstanceQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowInstanceQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowInstanceQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowInstanceQuery", q)
+}
+
+// The WorkflowInstanceMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowInstanceMutationRuleFunc func(context.Context, *ent.WorkflowInstanceMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowInstanceMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowInstanceMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowInstanceMutation", m)
+}
+
+// The WorkflowLogQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowLogQueryRuleFunc func(context.Context, *ent.WorkflowLogQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowLogQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowLogQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowLogQuery", q)
+}
+
+// The WorkflowLogMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowLogMutationRuleFunc func(context.Context, *ent.WorkflowLogMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowLogMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowLogMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowLogMutation", m)
+}
+
+// The WorkflowTaskQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowTaskQueryRuleFunc func(context.Context, *ent.WorkflowTaskQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowTaskQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowTaskQuery", q)
+}
+
+// The WorkflowTaskMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowTaskMutationRuleFunc func(context.Context, *ent.WorkflowTaskMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowTaskMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowTaskMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowTaskMutation", m)
+}
+
+// The WorkflowTokenQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type WorkflowTokenQueryRuleFunc func(context.Context, *ent.WorkflowTokenQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f WorkflowTokenQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.WorkflowTokenQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.WorkflowTokenQuery", q)
+}
+
+// The WorkflowTokenMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type WorkflowTokenMutationRuleFunc func(context.Context, *ent.WorkflowTokenMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f WorkflowTokenMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.WorkflowTokenMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.WorkflowTokenMutation", m)
+}
+
 type (
 	// Filter is the interface that wraps the Where function
 	// for filtering nodes in queries and mutations.
@@ -1914,6 +2058,18 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.UserRoleQuery:
 		return q.Filter(), nil
+	case *ent.WorkflowDefinitionQuery:
+		return q.Filter(), nil
+	case *ent.WorkflowDelegationQuery:
+		return q.Filter(), nil
+	case *ent.WorkflowInstanceQuery:
+		return q.Filter(), nil
+	case *ent.WorkflowLogQuery:
+		return q.Filter(), nil
+	case *ent.WorkflowTaskQuery:
+		return q.Filter(), nil
+	case *ent.WorkflowTokenQuery:
+		return q.Filter(), nil
 	default:
 		return nil, Denyf("ent/privacy: unexpected query type %T for query filter", q)
 	}
@@ -2056,6 +2212,18 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.UserPositionMutation:
 		return m.Filter(), nil
 	case *ent.UserRoleMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowDefinitionMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowDelegationMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowInstanceMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowLogMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowTaskMutation:
+		return m.Filter(), nil
+	case *ent.WorkflowTokenMutation:
 		return m.Filter(), nil
 	default:
 		return nil, Denyf("ent/privacy: unexpected mutation type %T for mutation filter", m)
