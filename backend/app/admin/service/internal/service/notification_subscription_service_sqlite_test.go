@@ -58,6 +58,9 @@ type subscriptionSvcEnv struct {
 
 	entClient *entCrud.EntClient[*ent.Client]
 	client    *ent.Client
+
+	// quotaNotifyRdb 冷却锚直连柄：本地缓存回填用例要直接操纵 Redis 键。
+	quotaNotifyRdb *redis.Client
 }
 
 func newSubscriptionServiceForTest(t *testing.T) *subscriptionSvcEnv {
@@ -123,6 +126,8 @@ func newSubscriptionServiceForTest(t *testing.T) *subscriptionSvcEnv {
 
 		entClient: entClient,
 		client:    entClient.Client(),
+
+		quotaNotifyRdb: rdb,
 	}
 }
 
@@ -505,4 +510,34 @@ func TestNotificationSubscriptionSqlite_LocalizedInternalFanout(t *testing.T) {
 	}
 	require.Equal(t, "lang:zh-CN", byRecipient[uidZh.ID], "中文收件人按 zh 渲染")
 	require.Equal(t, "lang:en-US", byRecipient[uidEn.ID], "英文收件人按 en 渲染")
+}
+
+// TestNotificationServiceSqlite_QuotaRejectedLocalCooldownMirror 进程内冷却缓存的
+// 多实例回填语义：另一实例已通知（Redis 键在、本地缓存空）时，本实例去 Redis 定夺
+// 失败后回填本地——即使此后 Redis 键被清，本地缓存仍挡住 24h 内的重复通知。
+func TestNotificationServiceSqlite_QuotaRejectedLocalCooldownMirror(t *testing.T) {
+	e := newSubscriptionServiceForTest(t)
+
+	_ = e.createSubscription(t, e.tenantACtx, &notificationV1.NotificationSubscription{
+		EventType: notificationV1.EventType_QUOTA_EXCEEDED.Enum(),
+		Channel:   notificationV1.Channel_EMAIL.Enum(),
+		Emails:    []string{"mirror@example.com"},
+		IsEnabled: trans.Ptr(true),
+	})
+
+	// 另一实例已通知：直接占住 Redis 冷却键（本实例进程内缓存为空）。
+	redisKey := "gowind:quota-notify:5:USER_LIMIT"
+	require.NoError(t, e.quotaNotifyRdb.Set(e.sysCtx, redisKey, 1, 24*time.Hour).Err())
+
+	// 本实例冷却检查：本地未命中 → Redis SETNX 失败 → 回填本地、不重发。
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "USER_LIMIT", 10, 10)
+	time.Sleep(120 * time.Millisecond)
+	require.Empty(t, e.email.calls, "另一实例已通知，本实例镜像冷却")
+
+	// Redis 键被清（模拟运维清理/TTL 边界）：本地回填仍挡住——证明第二次静默
+	// 走的是进程内缓存而不是又一次 Redis 定夺。
+	require.NoError(t, e.quotaNotifyRdb.Del(e.sysCtx, redisKey).Err())
+	e.svc.NotifyQuotaRejectedAsync(e.sysCtx, 5, "USER_LIMIT", 10, 10)
+	time.Sleep(120 * time.Millisecond)
+	require.Empty(t, e.email.calls, "本地回填应挡住：不再碰 Redis")
 }

@@ -130,3 +130,75 @@ func TestCheckTenantAccessApiCallQuotaGate(t *testing.T) {
 	require.Contains(t, err.Error(), "API_CALL")
 	require.Contains(t, err.Error(), "limit 2")
 }
+
+// recordingQuotaGateNotifier QuotaGateNotifier 替身：记下每次"被拒即通知"的入参。
+type recordingQuotaGateNotifier struct {
+	calls []quotaGateNotifyCall
+}
+
+type quotaGateNotifyCall struct {
+	tenantID  int64
+	quotaType string
+	limit     int64
+	current   int64
+}
+
+func (r *recordingQuotaGateNotifier) NotifyQuotaRejectedAsync(_ context.Context, tenantID int64, quotaType string, limit, current int64) {
+	r.calls = append(r.calls, quotaGateNotifyCall{tenantID: tenantID, quotaType: quotaType, limit: limit, current: current})
+}
+
+// TestQuotaGateRejectedNotifiesSubscriber API_CALL 被拒的即时通知缝：
+// 达上限的那次拒绝触发一次通知（limit/current 如实带出），未达上限的放行不通知。
+// 与上面的接线测试共用同一套播种形态；冷却与异步语义在 service 层的
+// TestNotificationServiceSqlite_QuotaRejectedCooldown / ...LocalCooldownMirror 钉住。
+func TestQuotaGateRejectedNotifiesSubscriber(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+	client := entClient.Client()
+
+	planRow, err := client.Plan.Create().Save(ctx)
+	require.NoError(t, err)
+	require.NoError(t, client.PlanQuota.Create().
+		SetPlanID(planRow.ID).
+		SetQuotaType(planquota.QuotaTypeApiCall).
+		SetQuotaValue(3).
+		Exec(ctx))
+	require.NoError(t, client.PlanModule.Create().
+		SetPlanID(planRow.ID).
+		SetModule(planmodule.ModuleSystem).
+		Exec(ctx))
+	tenantRow, err := client.Tenant.Create().
+		SetName("配额通知缝租户").
+		SetCode("QUOTA_GATE_NOTIFY_T").
+		SetStatus(tenant.StatusOn).
+		SetPlanID(planRow.ID).
+		Save(ctx)
+	require.NoError(t, err)
+	require.NoError(t, client.Api.Create().
+		SetNillablePath(ptrOf("/admin/v1/quota-gate/notify")).
+		SetNillableMethod(ptrOf("GET")).
+		SetBusinessModule(api.BusinessModuleSystem).
+		Exec(ctx))
+
+	rec := &recordingQuotaGateNotifier{}
+	checker := &TenantAccessCheckerImpl{
+		entClient:         client,
+		log:               bLogger.NewHelper(bLogger.NopLogger()),
+		quotaGateNotifier: rec,
+	}
+
+	// 计数 2 < 3 → 放行，不通知。
+	require.NoError(t, client.ApiAuditLog.Create().SetTenantID(tenantRow.ID).Exec(ctx))
+	require.NoError(t, client.ApiAuditLog.Create().SetTenantID(tenantRow.ID).Exec(ctx))
+	require.NoError(t, checker.CheckTenantAccess(ctx, tenantRow.ID, "/admin/v1/quota-gate/notify", "GET"))
+	require.Empty(t, rec.calls, "未达上限不得通知")
+
+	// 第三行 → 计数 3 = 上限 3 → 拒绝 + 恰好一次通知，参数如实。
+	require.NoError(t, client.ApiAuditLog.Create().SetTenantID(tenantRow.ID).Exec(ctx))
+	require.Error(t, checker.CheckTenantAccess(ctx, tenantRow.ID, "/admin/v1/quota-gate/notify", "GET"))
+	require.Len(t, rec.calls, 1, "被拒恰通知一次")
+	require.EqualValues(t, tenantRow.ID, rec.calls[0].tenantID)
+	require.Equal(t, "API_CALL", rec.calls[0].quotaType)
+	require.EqualValues(t, 3, rec.calls[0].limit)
+	require.EqualValues(t, 3, rec.calls[0].current)
+}
