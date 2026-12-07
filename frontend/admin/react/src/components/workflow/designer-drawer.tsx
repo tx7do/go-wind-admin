@@ -2,6 +2,9 @@ import { App, Button, Drawer, Space } from 'antd';
 import { useRef, useState } from 'react';
 import { FlowDesigner } from '@go-wind/flow-designer-react';
 import type { FlowDesignerRef } from '@go-wind/flow-designer-react';
+// 设计器样式（bpmn-js/diagram-js/properties-panel，502kB）：包 exports 暴露
+// ./style.css（0.2.3 起），宿主必须显式引入——缺失时属性面板裸 HTML 渲染。
+import '@go-wind/flow-designer-react/style.css';
 import { emptyTree, treeToDocument } from '@go-wind/flow-designer-core';
 import { useI18n } from '@go-wind/admin-react';
 import { apiClient } from '@/api/client';
@@ -87,8 +90,11 @@ export const DesignerDrawer = ({
         </div>
       }
     >
+      {/* gwf-designer 根节点无内置高度：height="100%" 对 auto 父级塌陷
+          （实测塌到内容高 ~153px），须由宿主把它撑到画布容器全高 */}
+      <style>{`.designer-fill .gwf-designer { height: 100%; }`}</style>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, height: '100%' }}>
-        <div data-gwf-canvas style={{ flex: 1, minHeight: 520 }}>
+        <div data-gwf-canvas className="designer-fill" style={{ flex: 1, minHeight: 520 }}>
           <FlowDesigner ref={designerRef} document={initialDoc} height="100%" />
         </div>
       </div>

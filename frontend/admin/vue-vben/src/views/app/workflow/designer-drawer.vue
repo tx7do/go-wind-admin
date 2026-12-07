@@ -35,6 +35,7 @@ import { computed, ref } from 'vue';
 import { Drawer as ADrawer, Button as AButton, message } from 'ant-design-vue';
 
 import { FlowDesigner } from '@go-wind/flow-designer-vue';
+import "@go-wind/flow-designer-vue/style.css";
 import type { DesignerDocument } from '@go-wind/flow-designer-core';
 import { emptyTree, treeToDocument } from '@go-wind/flow-designer-core';
 
