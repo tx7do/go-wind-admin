@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/tx7do/go-crud/viewer"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -107,7 +108,12 @@ func (s *AdminPortalService) GetMyPermissionCode(ctx context.Context, _ *emptypb
 		return nil, err
 	}
 
-	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+	// 权限码是身份/授权数据：读取须豁免代租户过滤（X-Tenant-Id 场景下
+	// 平台管理员的用户/角色行在目标租户视角不存在——ele 端访问生成走本端点，
+	// 不豁免则整站路由 404，2026-12-07 实录）。按操作者自身 id 查询无越权面。
+	identityCtx := viewer.WithSystemContext(ctx)
+
+	user, err := s.userRepo.Get(identityCtx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
 			Id: operator.UserId,
 		},
@@ -117,13 +123,13 @@ func (s *AdminPortalService) GetMyPermissionCode(ctx context.Context, _ *emptypb
 		return nil, adminV1.ErrorInternalServerError("query user failed")
 	}
 
-	permissionIDs, err := s.roleRepo.ListPermissionIDsByRoleIDs(ctx, user.GetRoleIds())
+	permissionIDs, err := s.roleRepo.ListPermissionIDsByRoleIDs(identityCtx, user.GetRoleIds())
 	if err != nil {
 		return nil, err
 	}
 
 	var permissionCodes []string
-	permissionCodes, err = s.permissionRepo.GetPermissionCodesByIDs(ctx, permissionIDs)
+	permissionCodes, err = s.permissionRepo.GetPermissionCodesByIDs(identityCtx, permissionIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +181,12 @@ func (s *AdminPortalService) GetNavigation(ctx context.Context, _ *emptypb.Empty
 		return nil, err
 	}
 
-	user, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+	// 与 GetMyPermissionCode 同口径：导航/菜单也是身份-授权数据，代租户
+	// 场景下按系统视角读取（角色→菜单链接、菜单行都是平台数据）。套餐白名单
+	// 过滤仍按生效租户（operator payload）执行。
+	identityCtx := viewer.WithSystemContext(ctx)
+
+	user, err := s.userRepo.Get(identityCtx, &identityV1.GetUserRequest{
 		QueryBy: &identityV1.GetUserRequest_Id{
 			Id: operator.UserId,
 		},
@@ -186,12 +197,12 @@ func (s *AdminPortalService) GetNavigation(ctx context.Context, _ *emptypb.Empty
 	}
 
 	// 多角色的菜单
-	roleMenus, err := s.queryMultipleRolesMenusByRoleCodes(ctx, user.GetRoleIds())
+	roleMenus, err := s.queryMultipleRolesMenusByRoleCodes(identityCtx, user.GetRoleIds())
 	if err != nil {
 		return nil, err
 	}
 
-	menuList, err := s.menuRepo.List(ctx, &paginationV1.PagingRequest{
+	menuList, err := s.menuRepo.List(identityCtx, &paginationV1.PagingRequest{
 		NoPaging: trans.Ptr(true),
 		FilteringType: &paginationV1.PagingRequest_Query{
 			Query: s.menuListToQueryString(roleMenus, false),
