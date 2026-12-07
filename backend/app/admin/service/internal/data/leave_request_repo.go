@@ -2,10 +2,13 @@ package data
 
 import (
 	"context"
+	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/timeutil"
 	"github.com/tx7do/go-utils/trans"
@@ -17,26 +20,39 @@ import (
 	demoV1 "go-wind-admin/api/gen/go/demo/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/leaverequest"
+	"go-wind-admin/app/admin/service/internal/data/ent/predicate"
+	"go-wind-admin/app/admin/service/internal/data/ent/user"
 )
 
 // LeaveRequestRepo 工作流示例业务单据仓储（M4 demo）。
 //
-// 刻意不走 entCrud.Repository 那套通用机械（query JSON 解析/update_mask）：
-// 这个模块的意义是让人一屏读完"业务单据 ↔ 工作流引擎"的接线，每个方法都
-// 显式带租户谓词——审批终结回调跑在引擎事件线程上没有 viewer，租户隔离
-// 不能依赖隐式注入（TenantPrivacy 只在有 viewer 的请求路径生效）。
+// 列表走 entCrud 标准 ListWithPaging（通用 query JSON 协议：前端下拉的枚举
+// 直出 EQ、文本走 contains 后缀），与全仓各模块同一套契约——demo 不另造协议。
+// 其余读写每个方法都显式带租户谓词：审批终结回调跑在引擎事件线程上没有
+// viewer，租户隔离不能依赖隐式注入（TenantPrivacy 只在有 viewer 的请求路径生效）。
 type LeaveRequestRepo struct {
 	entClient *entCrud.EntClient[*ent.Client]
 	log       *bLogger.Helper
 
+	mapper             *mapper.CopierMapper[demoV1.LeaveRequest, ent.LeaveRequest]
 	statusConverter    *mapper.EnumTypeConverter[demoV1.LeaveStatus, leaverequest.Status]
 	leaveTypeConverter *mapper.EnumTypeConverter[demoV1.LeaveType, leaverequest.LeaveType]
+
+	repository *entCrud.Repository[
+		ent.LeaveRequestQuery, ent.LeaveRequestSelect,
+		ent.LeaveRequestCreate, ent.LeaveRequestCreateBulk,
+		ent.LeaveRequestUpdate, ent.LeaveRequestUpdateOne,
+		ent.LeaveRequestDelete,
+		predicate.LeaveRequest,
+		demoV1.LeaveRequest, ent.LeaveRequest,
+	]
 }
 
 func NewLeaveRequestRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*ent.Client]) *LeaveRequestRepo {
-	return &LeaveRequestRepo{
+	r := &LeaveRequestRepo{
 		log:       ctx.NewLoggerHelper("leave-request/repo/admin-service"),
 		entClient: entClient,
+		mapper:    mapper.NewCopierMapper[demoV1.LeaveRequest, ent.LeaveRequest](),
 		statusConverter: mapper.NewEnumTypeConverter[demoV1.LeaveStatus, leaverequest.Status](
 			demoV1.LeaveStatus_name, demoV1.LeaveStatus_value,
 		),
@@ -44,6 +60,22 @@ func NewLeaveRequestRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*e
 			demoV1.LeaveType_name, demoV1.LeaveType_value,
 		),
 	}
+
+	r.repository = entCrud.NewRepository[
+		ent.LeaveRequestQuery, ent.LeaveRequestSelect,
+		ent.LeaveRequestCreate, ent.LeaveRequestCreateBulk,
+		ent.LeaveRequestUpdate, ent.LeaveRequestUpdateOne,
+		ent.LeaveRequestDelete,
+		predicate.LeaveRequest,
+		demoV1.LeaveRequest, ent.LeaveRequest,
+	](r.mapper)
+
+	r.mapper.AppendConverters(copierutil.NewTimeStringConverterPair())
+	r.mapper.AppendConverters(copierutil.NewTimeTimestamppbConverterPair())
+	r.mapper.AppendConverters(r.statusConverter.NewConverterPair())
+	r.mapper.AppendConverters(r.leaveTypeConverter.NewConverterPair())
+
+	return r
 }
 
 // Create 落一条 PENDING 申请单。tenantID/createdBy 由 service 显式传入
@@ -157,44 +189,71 @@ func (r *LeaveRequestRepo) Get(ctx context.Context, tenantID, id int64) (*demoV1
 	return r.toDTO(entity), nil
 }
 
-// List 分页列表（status 可选过滤；query JSON 里的其它键刻意忽略——demo 页面
-// 只需要状态筛选，通用筛选交给各业务模块自己的 repo）。
-func (r *LeaveRequestRepo) List(ctx context.Context, tenantID int64, status *demoV1.LeaveStatus, req *paginationV1.PagingRequest) ([]*demoV1.LeaveRequest, int64, error) {
-	page, pageSize := req.GetPage(), req.GetPageSize()
-	if page <= 0 {
-		page = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 20
-	}
-
+// List 分页列表（entCrud 标准协议：query JSON 通用筛选——前端下拉枚举直出、
+// 文本走 contains 后缀、orderBy 透传）。租户谓词显式。
+// applicantName 是 DTO 瞬态字段（无 ent 列）：先按 username/nickname contains
+// 解析候选用户 ID 挂 created_by IN（仓库铁律：字符串搜索 contains；零命中 =
+// 显式空列表而非静默忽略过滤条件），并把该键从 query 里摘除以免标准机械
+// 对非列字段生成非法条件。
+func (r *LeaveRequestRepo) List(ctx context.Context, tenantID int64, req *paginationV1.PagingRequest) ([]*demoV1.LeaveRequest, int64, error) {
 	builder := r.entClient.Client().LeaveRequest.Query().
-		Where(leaverequest.TenantIDEQ(tenantID))
-	if status != nil {
-		builder.Where(leaverequest.StatusEQ(*r.statusConverter.ToEntity(status)))
+		Where(leaverequest.TenantIDEQ(tenantID)).
+		Order(ent.Desc(leaverequest.FieldCreatedAt))
+
+	if name := strings.TrimSpace(takeQueryKey(req, "applicantName")); name != "" {
+		matcherIDs, err := r.entClient.Client().User.Query().
+			Where(
+				user.TenantIDEQ(tenantID),
+				user.Or(
+					user.UsernameContains(name),
+					user.NicknameContains(name),
+				),
+			).
+			Select(user.FieldID).
+			IDs(ctx)
+		if err != nil {
+			r.log.Errorf(ctx, "resolve applicant ids by name [%s] failed: %s", name, err.Error())
+			return nil, 0, adminV1.ErrorInternalServerError("query leave requests failed")
+		}
+		if len(matcherIDs) == 0 {
+			return []*demoV1.LeaveRequest{}, 0, nil
+		}
+		builder = builder.Where(leaverequest.CreatedByIn(matcherIDs...))
 	}
 
-	total, err := builder.Clone().Count(ctx)
-	if err != nil {
-		r.log.Errorf(ctx, "count leave requests failed: %s", err.Error())
-		return nil, 0, adminV1.ErrorInternalServerError("count leave requests failed")
-	}
-
-	entities, err := builder.
-		Order(ent.Desc(leaverequest.FieldCreatedAt)).
-		Offset(int((page - 1) * pageSize)).
-		Limit(int(pageSize)).
-		All(ctx)
+	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
 	if err != nil {
 		r.log.Errorf(ctx, "list leave requests failed: %s", err.Error())
 		return nil, 0, adminV1.ErrorInternalServerError("list leave requests failed")
 	}
-
-	dtos := make([]*demoV1.LeaveRequest, 0, len(entities))
-	for _, entity := range entities {
-		dtos = append(dtos, r.toDTO(entity))
+	if ret == nil {
+		return []*demoV1.LeaveRequest{}, 0, nil
 	}
-	return dtos, int64(total), nil
+	return ret.Items, ret.Total, nil
+}
+
+// takeQueryKey 取出并**摘除** query JSON 里的一个键，返回其字符串值。
+// applicantName 是 DTO 瞬态字段没有 ent 列，留在 query 里会让标准机械
+// 对非列字段生成非法条件；其余键原样保留给 ListWithPaging。
+func takeQueryKey(req *paginationV1.PagingRequest, key string) string {
+	if req == nil || req.GetQuery() == "" {
+		return ""
+	}
+	var m map[string]any
+	if err := json.Unmarshal([]byte(req.GetQuery()), &m); err != nil || len(m) == 0 {
+		return ""
+	}
+	v, ok := m[key]
+	if !ok {
+		return ""
+	}
+	delete(m, key)
+	if b, err := json.Marshal(m); err == nil {
+		// Query 是 oneof filtering_type 的包裹形态，回写要走包装体
+		req.FilteringType = &paginationV1.PagingRequest_Query{Query: string(b)}
+	}
+	s, _ := v.(string)
+	return s
 }
 
 // Delete 按 ID 删（租户谓词防跨租户删除；返回是否真的删了行）。

@@ -1,5 +1,14 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
+    <!-- 平台全域视图（tid=0）看不到租户数据：给可见解释而不是静默空表 -->
+    <ElAlert
+      v-if="platformScope"
+      type="warning"
+      :title="$t('pages.workflow.platformScopeHint')"
+      show-icon
+      :closable="false"
+      class="mb-2"
+    />
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @operate="handleOperate">
       <!-- 状态 -->
       <template #status="scope: any">
@@ -15,7 +24,7 @@
 
 <script lang="ts" setup>
 import { ref, computed } from "vue";
-import { ElTag, ElMessage, ElMessageBox } from "element-plus";
+import { ElAlert, ElTag, ElMessage, ElMessageBox } from "element-plus";
 import dayjs from "dayjs";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
@@ -61,6 +70,25 @@ const pageConfig = computed<ProPageConfig>(() => ({
   search: {
     grid: true,
     fields: [
+      {
+        type: "input",
+        label: t("pages.leave_demo.applicant"),
+        field: "applicantName",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: t("pages.leave_demo.leaveTypeLabel"),
+        field: "leaveType",
+        attrs: {
+          placeholder: t("common.placeholder.select"),
+          clearable: true,
+          options: LEAVE_TYPES.map((v) => ({
+            label: t(`pages.leave_demo.leaveType.${v}`),
+            value: v,
+          })),
+        },
+      },
       {
         type: "select",
         label: t("pages.leave_demo.statusLabel"),

@@ -58,6 +58,25 @@ const formOptions = {
   submitOnEnter: true,
   schema: [
     {
+      component: 'Input',
+      fieldName: 'applicantName',
+      label: $t('page.leaveDemo.applicant'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'leaveType',
+      label: $t('page.leaveDemo.leaveTypeLabel'),
+      componentProps: {
+        options: leaveTypeOptions,
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+      },
+    },
+    {
       component: 'Select',
       fieldName: 'status',
       label: $t('page.leaveDemo.statusLabel'),
@@ -92,7 +111,11 @@ const gridOptions: VxeGridProps<LeaveRequest> = {
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
             // 枚举字段只从下拉取完整值，不给模糊输入框（仓库铁律：ID/枚举不进 contains 搜索）
-            formValues: { status: values.status },
+            formValues: {
+              status: values.status,
+              leaveType: values.leaveType,
+              applicantName: values.applicantName,
+            },
           }),
         );
       },
@@ -257,6 +280,14 @@ async function doDelete(row: LeaveRequest) {
 
 <template>
   <Page auto-content-height>
+    <!-- 平台全域视图（tid=0）看不到租户数据：给可见解释而不是静默空表 -->
+    <a-alert
+      v-if="platformScope"
+      type="warning"
+      :message="$t('page.workflow.platformScopeHint')"
+      show-icon
+      class="mb-2"
+    />
     <Grid :table-title="$t('page.leaveDemo.moduleName')">
       <template #toolbar-tools>
         <a-tooltip :title="platformScope ? $t('page.workflow.platformScopeHint') : ''">

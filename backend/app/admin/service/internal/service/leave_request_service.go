@@ -234,21 +234,9 @@ func (s *LeaveRequestService) ListLeaveRequests(ctx context.Context, req *pagina
 		return nil, adminV1.ErrorForbidden("leave requires a tenant context: select a tenant (X-Tenant-Id) first")
 	}
 
-	// demo 只支持状态过滤：query JSON 的其它键一律忽略（lesson：通用筛选
-	// 的 JSON 协议属于 entCrud 机械，demo 不引入它）。
-	var status *demoV1.LeaveStatus
-	if q := req.GetQuery(); q != "" {
-		var parsed struct {
-			Status string `json:"status"`
-		}
-		if err := json.Unmarshal([]byte(q), &parsed); err == nil && parsed.Status != "" {
-			if v, valid := demoV1.LeaveStatus_value[parsed.Status]; valid {
-				status = demoV1.LeaveStatus(v).Enum()
-			}
-		}
-	}
-
-	items, total, err := s.repo.List(ctx, tid, status, req)
+	// 筛选走 entCrud 标准 query 协议（状态/请假类型直出、申请人姓名 contains），
+	// 与全仓各模块同一套契约。
+	items, total, err := s.repo.List(ctx, tid, req)
 	if err != nil {
 		return nil, err
 	}

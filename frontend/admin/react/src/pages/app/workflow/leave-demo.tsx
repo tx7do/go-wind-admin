@@ -1,6 +1,7 @@
 import { useRef, useMemo, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
+  Alert,
   DatePicker,
   Descriptions,
   Drawer,
@@ -220,6 +221,10 @@ export default function LeaveDemoPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
+      {platformScope && (
+        // 平台全域视图（tid=0）看不到租户数据：给可见解释而不是静默空表
+        <Alert type="warning" showIcon message={t('workflow:platformScopeHint')} className="mb-2" />
+      )}
       <div className="page-container-content flex flex-col">
         <ListTable<LeaveRequest>
           actionRef={actionRef}
