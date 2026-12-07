@@ -131,6 +131,13 @@ func (s *WorkflowService) CreateWorkflowDefinition(ctx context.Context, req *wor
 		req.Data.DefinitionStatus = workflowV1.WorkflowDefinition_DRAFT.Enum()
 		req.Data.TenantId = trans.Ptr(tid)
 		req.Data.CreatedBy = trans.Ptr(uid)
+		// 版本号服务端定（同名 code 自增）——不写库会连锁炸引擎实例保存
+		//（flowInstanceStore.Save 按 (tenant, code, version) 精确反查定义）。
+		ver, verr := s.definitionRepo.NextVersion(ctx, tid, req.Data.GetCode())
+		if verr != nil {
+			return nil, verr
+		}
+		req.Data.Version = trans.Ptr(ver)
 	}
 
 	return s.definitionRepo.Create(ctx, req)
@@ -277,12 +284,15 @@ func (s *WorkflowService) SubmitApply(ctx context.Context, req *workflowV1.Submi
 	}
 
 	// 3. 引擎启动实例：实例/令牌/任务/日志一次事务落库，推进到首个阻塞点。
+	// Version 传**已解析**的最新版本（req 版本号缺省=0 表示"默认最新"，已在
+	// GetByCodeVersion 解析；若把 0 直传引擎，实例会携带 v0，Save 按
+	// (tenant, code, v0) 精确反查定义必 miss）。
 	var instanceID int64
 	err = s.flowStore.WithTx(ctx, func(ctx context.Context) error {
 		inst, _, err := s.engine.Start(ctx, flow.StartRequest{
 			TenantID:     data.FlowIDOf(tid),
 			Key:          req.GetCode(),
-			Version:      int(req.GetVersion()),
+			Version:      int(def.GetVersion()),
 			BusinessKey:  data.FlowIDOf(req.GetBusinessId()),
 			BusinessType: req.GetBusinessType(),
 			StarterID:    data.FlowIDOf(uid),

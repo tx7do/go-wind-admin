@@ -143,6 +143,34 @@ func (r *WorkflowDefinitionRepo) Get(ctx context.Context, req *workflowV1.GetWor
 	return r.toDTO(entity), nil
 }
 
+// NextVersion 同租户同 code 的下一版本号（最新一行 version+1，空则 1）。
+// 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（同名 code 自增
+// version）。version 不写库会连锁炸引擎：flowInstanceStore.Save 按
+// (tenant, code, version) 精确反查定义（实例携带引擎解析出的版本），NULL
+// 版本行必 miss（2026-12-07 种子实录：create 不写 version → 实例落库
+// "definition leave-demo v0 not found"）。同 code 并发建定义理论可撞版本
+// ——管理面低频操作，不加锁，撞了报错重试即可。
+func (r *WorkflowDefinitionRepo) NextVersion(ctx context.Context, tenantID int64, code string) (int32, error) {
+	latest, err := r.entClient.Client().WorkflowDefinition.Query().
+		Where(
+			workflowdefinition.TenantIDEQ(tenantID),
+			workflowdefinition.CodeEQ(code),
+		).
+		Order(ent.Desc(workflowdefinition.FieldID)). // id 单调递增：NULL 版本行也安全
+		First(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return 1, nil
+		}
+		r.log.Errorf(ctx, "query latest definition version failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("query definition version failed")
+	}
+	if latest.Version == nil {
+		return 1, nil
+	}
+	return int32(*latest.Version) + 1, nil
+}
+
 func (r *WorkflowDefinitionRepo) Create(ctx context.Context, req *workflowV1.CreateWorkflowDefinitionRequest) (*workflowV1.WorkflowDefinition, error) {
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
