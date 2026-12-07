@@ -62,5 +62,17 @@
   "disabled": "Disabled",
   "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first",
   "modeCanvas": "Canvas",
-  "modeTree": "Approval Tree"
+  "modeTree": "Approval Tree",
+  "subscribers": "Subscribers",
+  "subscriberUsers": "In-app subscribers",
+  "subscriberEmails": "Email subscribers",
+  "subscriberPhones": "Phone subscribers",
+  "webhookUrl": "Webhook URL",
+  "webhookSecret": "Webhook secret",
+  "webhookSecretKeep": "Leave empty to keep the stored secret",
+  "webhookSignStyle": "Sign style",
+  "webhookPayloadTemplate": "Payload template",
+  "smsChannel": "SMS channel (credentials)",
+  "smsTemplateCode": "SMS template ID",
+  "smsTemplateCodeHint": "Provider-approved template; empty = use channel setting"
 }

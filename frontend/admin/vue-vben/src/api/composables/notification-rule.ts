@@ -41,7 +41,6 @@ const LIST_KEY = 'listNotificationRules';
  * 更新掩码固定这四列：event_type 刻意不进掩码——改事件类型等于换一条路由，
  * 删旧建新才说得清（所以编辑态里那一栏也是禁用的）。
  */
-export const NOTIFICATION_RULE_UPDATE_MASK = 'channel,isAsync,isEnabled,remark';
 
 export function useListNotificationRules(
   query: PaginationQuery,
@@ -173,7 +172,47 @@ export const notificationRuleEventTypeList = computed(() => [
     value: 'INTERNAL_MESSAGE',
     label: t('enum.notificationRule.eventType.INTERNAL_MESSAGE'),
   },
+  {
+    value: 'MONITOR_ALERT',
+    label: t('enum.notificationRule.eventType.MONITOR_ALERT'),
+  },
+  {
+    value: 'CHANNEL_TEST_SMS',
+    label: t('enum.notificationRule.eventType.CHANNEL_TEST_SMS'),
+  },
+  {
+    value: 'PHONE_BIND_CODE',
+    label: t('enum.notificationRule.eventType.PHONE_BIND_CODE'),
+  },
+  {
+    value: 'CHANNEL_TEST_EXT',
+    label: t('enum.notificationRule.eventType.CHANNEL_TEST_EXT'),
+  },
+  {
+    value: 'PLAN_EXPIRING',
+    label: t('enum.notificationRule.eventType.PLAN_EXPIRING'),
+  },
+  {
+    value: 'QUOTA_EXCEEDED',
+    label: t('enum.notificationRule.eventType.QUOTA_EXCEEDED'),
+  },
+  {
+    value: 'APPROVAL_FINISHED',
+    label: t('enum.notificationRule.eventType.APPROVAL_FINISHED'),
+  },
 ]);
+
+/**
+ * 租户可订阅的事件集（与后端 isSubscribableEventForRule 白名单一致）：
+ * 验证码/渠道测试等平台内置事件不开放给租户建规则。
+ */
+export const TENANT_SUBSCRIBABLE_EVENT_KEYS: notificationservicev1_EventType[] = [
+  'MONITOR_ALERT',
+  'INTERNAL_MESSAGE',
+  'PLAN_EXPIRING',
+  'QUOTA_EXCEEDED',
+  'APPROVAL_FINISHED',
+];
 
 /** 全量渠道：列渲染按 record.channel 查这张表，未配实现的 SMS 也要答得出名字。 */
 export const notificationRuleChannelList = computed(() => [
@@ -185,13 +224,17 @@ export const notificationRuleChannelList = computed(() => [
 
 // 可新建的渠道：SMS 还没有投递实现，给个选了也发不出去的选项只会把人引向
 // 「配好了怎么没收到」，所以表单选项与搜索框都只出这三个（与 react 端 channelOptions 一致）。
-const RULE_OPTION_CHANNELS = ['EMAIL', 'INTERNAL', 'WEBHOOK'];
+const RULE_OPTION_CHANNELS = ['EMAIL', 'INTERNAL', 'WEBHOOK', 'SMS'];
 
 export const notificationRuleChannelOptionList = computed(() =>
   notificationRuleChannelList.value.filter((item) =>
     RULE_OPTION_CHANNELS.includes(item.value as string),
   ),
 );
+
+/** 更新掩码（订阅并入路由规则后的新字段全集；webhookSecret 语义=留空保留已存值） */
+export const NOTIFICATION_RULE_UPDATE_MASK =
+  'channel,channelId,isAsync,isEnabled,remark,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsTemplateCode,userIds,emails,phones';
 
 export function notificationRuleEventTypeToName(
   eventType?: notificationservicev1_EventType,

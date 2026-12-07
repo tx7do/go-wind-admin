@@ -140,10 +140,34 @@ const EVENT_TYPE_KEYS: notificationservicev1_EventType[] = [
   "CONTACT_BIND_CODE",
   "CHANNEL_TEST_EMAIL",
   "INTERNAL_MESSAGE",
+  "MONITOR_ALERT",
+  "CHANNEL_TEST_SMS",
+  "PHONE_BIND_CODE",
+  "CHANNEL_TEST_EXT",
+  "PLAN_EXPIRING",
+  "QUOTA_EXCEEDED",
+  "APPROVAL_FINISHED",
 ];
 
-/** 可路由的渠道：只有这三个真有投递实现，SMS 放进下拉只会误导「筛出来空表是我条件错了」 */
-const ASSIGNABLE_CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "WEBHOOK", "INTERNAL"];
+/** 可路由的渠道：四渠道都有投递实现（SMS 规则自带订阅者手机号与模板 ID） */
+const ASSIGNABLE_CHANNEL_KEYS: notificationservicev1_Channel[] = [
+  "EMAIL",
+  "SMS",
+  "WEBHOOK",
+  "INTERNAL",
+];
+
+/**
+ * 租户可订阅的事件集（与后端 isSubscribableEventForRule 白名单一致）：
+ * 验证码/渠道测试等平台内置事件不开放给租户建规则。
+ */
+export const TENANT_SUBSCRIBABLE_EVENT_KEYS: notificationservicev1_EventType[] = [
+  "MONITOR_ALERT",
+  "INTERNAL_MESSAGE",
+  "PLAN_EXPIRING",
+  "QUOTA_EXCEEDED",
+  "APPROVAL_FINISHED",
+];
 
 /** 展示全集：历史行可能出现任意渠道，展示层不留空 */
 const CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "SMS", "WEBHOOK", "INTERNAL"];

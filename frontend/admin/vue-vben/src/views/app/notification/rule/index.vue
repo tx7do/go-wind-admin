@@ -6,7 +6,7 @@ import type {
   notificationservicev1_NotificationRule as NotificationRule,
 } from '#/api';
 
-import { h, reactive, ref } from 'vue';
+import { computed, h, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2, LucideZap } from '@vben/icons';
@@ -17,8 +17,12 @@ import type { TableAction } from '#/components/TableActions.vue';
 import { message, notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useUserStore } from '@vben/stores';
 import {
+  TENANT_SUBSCRIBABLE_EVENT_KEYS,
+  fetchListNotificationChannels,
   fetchListNotificationRules,
+  fetchListUsers,
   NOTIFICATION_RULE_UPDATE_MASK,
   notificationRuleAsyncToColor,
   notificationRuleAsyncToName,
@@ -48,6 +52,27 @@ import TableAddButton from '#/components/TableAddButton.vue';
  * 但那条事件的调用会拿到「没有启用路由规则」的报错（不静默丢通知）。
  */
 
+const userStore = useUserStore();
+const isPlatformAdmin = computed(
+  () => (userStore.userInfo?.roles ?? []).includes('platform:admin'),
+);
+
+// 订阅者摘要：按渠道各归各位
+function subscriberSummary(row: NotificationRule): string {
+  switch (row.channel) {
+    case 'INTERNAL':
+      return row.userIds?.length ? row.userIds.map((id) => `#${id}`).join('、') : '-';
+    case 'EMAIL':
+      return row.emails?.length ? row.emails.join('、') : '-';
+    case 'SMS':
+      return row.phones?.length ? row.phones.join('、') : '-';
+    case 'WEBHOOK':
+      return row.webhookUrl || '-';
+    default:
+      return '-';
+  }
+}
+
 const { mutateAsync: createRule } = useCreateNotificationRule();
 const { mutateAsync: updateRule } = useUpdateNotificationRule();
 const { mutateAsync: deleteRule } = useDeleteNotificationRule();
@@ -62,7 +87,11 @@ const formOptions = {
       fieldName: 'eventType',
       label: $t('page.notificationRule.eventType'),
       componentProps: {
-        options: notificationRuleEventTypeList,
+        options: isPlatformAdmin.value
+          ? notificationRuleEventTypeList.value
+          : notificationRuleEventTypeList.value.filter((it) =>
+              (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value),
+            ),
         placeholder: $t('ui.placeholder.select'),
         filterOption: (input: string, option: any) =>
           option.label.toLowerCase().includes(input.toLowerCase()),
@@ -129,6 +158,13 @@ const gridOptions: VxeGridProps<NotificationRule> = {
       width: 110,
     },
     {
+      title: $t('page.notificationRule.subscribers'),
+      field: 'subscribers',
+      minWidth: 200,
+      showOverflow: 'tooltip',
+      formatter: ({ row }) => subscriberSummary(row),
+    },
+    {
       title: $t('page.notificationRule.isAsync'),
       field: 'isAsync',
       slots: { default: 'isAsync' },
@@ -165,12 +201,21 @@ const gridOptions: VxeGridProps<NotificationRule> = {
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
-// 业务事件四个取值，中文标签输不全，下拉开搜索按标签过滤
+// 业务事件取值多，中文标签输不全，下拉开搜索按标签过滤
 function filterSelectOption(input: string, option: any) {
   return String(option?.label ?? '')
     .toLowerCase()
     .includes(input.toLowerCase());
 }
+
+// 事件下拉按身份分集：租户管理员仅订阅类事件
+const ruleEventTypeOptions = computed(() =>
+  isPlatformAdmin.value
+    ? notificationRuleEventTypeList.value
+    : notificationRuleEventTypeList.value.filter((it) =>
+        (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value),
+      ),
+);
 
 // ============ 创建/编辑 ============
 const editOpen = ref(false);
@@ -181,29 +226,82 @@ const editingId = ref<string>();
 const form = reactive<{
   channel?: RuleChannel;
   eventType?: RuleEventType;
+  channelId?: string;
   isAsync: boolean;
   isEnabled: boolean;
   remark: string;
+  webhookUrl: string;
+  webhookSecret: string;
+  webhookSignStyle: string;
+  webhookPayloadTemplate: string;
+  smsTemplateCode: string;
+  userIds: string[];
+  emails: string[];
+  phones: string[];
 }>({
-  channel: 'EMAIL',
+  channel: undefined,
   eventType: undefined,
+  channelId: undefined,
   isAsync: true,
   isEnabled: true,
   remark: '',
+  webhookUrl: '',
+  webhookSecret: '',
+  webhookSignStyle: 'CUSTOM',
+  webhookPayloadTemplate: '',
+  smsTemplateCode: '',
+  userIds: [],
+  emails: [],
+  phones: [],
 });
+
+const hasWebhookSecret = ref(false);
+const smsChannelOptions = ref<{ value: string; label: string }[]>([]);
+const userOptions = ref<{ value: string; label: string }[]>([]);
+
+async function loadAuxData(channel?: RuleChannel) {
+  try {
+    if (channel === 'SMS' && smsChannelOptions.value.length === 0) {
+      const resp = await fetchListNotificationChannels({ page: 1, pageSize: 200 });
+      smsChannelOptions.value = (resp.items ?? [])
+        .filter((c: any) => c.type === 'SMS')
+        .map((c: any) => ({ value: String(c.id), label: `${c.name} (#${c.id})` }));
+    }
+    if (channel === 'INTERNAL' && userOptions.value.length === 0) {
+      const resp = await fetchListUsers(new PaginationQuery({ paging: { page: 1, pageSize: 500 } }));
+      userOptions.value = (resp.items ?? []).map((u: any) => ({
+        value: String(u.id),
+        label: u.nickname ? `${u.nickname} (#${u.id})` : `#${u.id}`,
+      }));
+    }
+  } catch (error) {
+    console.error('[notification-rule] load auxiliary data failed', error);
+  }
+}
 
 function resetForm() {
   form.eventType = undefined;
-  form.channel = 'EMAIL';
+  form.channel = isPlatformAdmin.value ? 'EMAIL' : 'WEBHOOK';
+  form.channelId = undefined;
   form.isAsync = true;
   form.isEnabled = true;
   form.remark = '';
+  form.webhookUrl = '';
+  form.webhookSecret = '';
+  form.webhookSignStyle = 'CUSTOM';
+  form.webhookPayloadTemplate = '';
+  form.smsTemplateCode = '';
+  form.userIds = [];
+  form.emails = [];
+  form.phones = [];
+  hasWebhookSecret.value = false;
 }
 
 function openCreate() {
   editMode.value = 'create';
   editingId.value = undefined;
   resetForm();
+  loadAuxData(form.channel);
   editOpen.value = true;
 }
 
@@ -212,9 +310,21 @@ function openEdit(row: NotificationRule) {
   editingId.value = row.id;
   form.eventType = row.eventType;
   form.channel = row.channel;
+  form.channelId = row.channelId ? String(row.channelId) : undefined;
   form.isAsync = !!row.isAsync;
   form.isEnabled = !!row.isEnabled;
   form.remark = row.remark || '';
+  form.webhookUrl = row.webhookUrl || '';
+  // 密钥读视图不下发（只有 hasWebhookSecret 标志）——编辑留空 = 保留已存值
+  hasWebhookSecret.value = !!row.hasWebhookSecret;
+  form.webhookSecret = '';
+  form.webhookSignStyle = row.webhookSignStyle || 'CUSTOM';
+  form.webhookPayloadTemplate = row.webhookPayloadTemplate || '';
+  form.smsTemplateCode = row.smsTemplateCode || '';
+  form.userIds = (row.userIds ?? []).map(String);
+  form.emails = row.emails ?? [];
+  form.phones = row.phones ?? [];
+  loadAuxData(form.channel);
   editOpen.value = true;
 }
 
@@ -230,14 +340,28 @@ async function handleSave() {
 
   editSaving.value = true;
   try {
-    // CRUD 的请求体必须包 data；掩码固定四列，eventType 不在其中（见 NOTIFICATION_RULE_UPDATE_MASK）
-    const data = {
+    // CRUD 的请求体必须包 data；掩码见 NOTIFICATION_RULE_UPDATE_MASK，
+    // eventType 不在其中（改事件类型等于换路由）；webhookSecret 不进掩码
+    //（非空才覆盖——编辑留空 = 保留已存密钥）
+    const data: any = {
       channel: form.channel,
       eventType: form.eventType,
+      channelId: form.channelId || undefined,
       isAsync: form.isAsync,
       isEnabled: form.isEnabled,
       remark: form.remark,
+      webhookUrl: form.channel === 'WEBHOOK' ? form.webhookUrl : undefined,
+      webhookSignStyle: form.channel === 'WEBHOOK' ? form.webhookSignStyle : undefined,
+      webhookPayloadTemplate:
+        form.channel === 'WEBHOOK' ? form.webhookPayloadTemplate : undefined,
+      smsTemplateCode: form.channel === 'SMS' ? form.smsTemplateCode : undefined,
+      userIds: form.channel === 'INTERNAL' ? form.userIds : undefined,
+      emails: form.channel === 'EMAIL' ? form.emails : undefined,
+      phones: form.channel === 'SMS' ? form.phones : undefined,
     };
+    if (form.channel === 'WEBHOOK' && form.webhookSecret) {
+      data.webhookSecret = form.webhookSecret;
+    }
     if (editMode.value === 'create') {
       await createRule({ data });
       message.success($t('page.notificationRule.createSuccess'));
@@ -403,7 +527,7 @@ async function handleTestDispatch() {
             show-search
           >
             <a-select-option
-              v-for="item in notificationRuleEventTypeList"
+              v-for="item in ruleEventTypeOptions"
               :key="item.value"
               :value="item.value"
             >
@@ -415,6 +539,7 @@ async function handleTestDispatch() {
           <a-select
             v-model:value="form.channel"
             :placeholder="$t('ui.placeholder.select')"
+            @change="(v: any) => loadAuxData(v)"
           >
             <a-select-option
               v-for="item in notificationRuleChannelOptionList"
@@ -425,6 +550,102 @@ async function handleTestDispatch() {
             </a-select-option>
           </a-select>
         </a-form-item>
+
+        <!-- 渠道参数 + 订阅者：按渠道各归各位 -->
+        <template v-if="form.channel === 'WEBHOOK'">
+          <a-form-item :label="$t('page.notificationRule.webhookUrl')" required>
+            <a-input v-model:value="form.webhookUrl" placeholder="https://..." />
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationRule.webhookSecret')">
+            <a-input-password
+              v-model:value="form.webhookSecret"
+              :placeholder="
+                editMode === 'edit' && hasWebhookSecret
+                  ? $t('page.notificationRule.webhookSecretKeep')
+                  : ''
+              "
+            />
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationRule.webhookSignStyle')">
+            <a-select v-model:value="form.webhookSignStyle">
+              <a-select-option
+                v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
+                :key="s"
+                :value="s"
+              >
+                {{ s }}
+              </a-select-option>
+            </a-select>
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationRule.webhookPayloadTemplate')">
+            <a-textarea
+              v-model:value="form.webhookPayloadTemplate"
+              :rows="3"
+              placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
+            />
+          </a-form-item>
+        </template>
+        <template v-else-if="form.channel === 'SMS'">
+          <a-form-item :label="$t('page.notificationRule.smsChannel')" required>
+            <a-select
+              v-model:value="form.channelId"
+              :filter-option="filterSelectOption"
+              :placeholder="$t('ui.placeholder.select')"
+              show-search
+            >
+              <a-select-option
+                v-for="c in smsChannelOptions"
+                :key="c.value"
+                :value="c.value"
+              >
+                {{ c.label }}
+              </a-select-option>
+            </a-select>
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationRule.smsTemplateCode')">
+            <a-input
+              v-model:value="form.smsTemplateCode"
+              :placeholder="$t('page.notificationRule.smsTemplateCodeHint')"
+            />
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationRule.subscriberPhones')" required>
+            <a-select
+              v-model:value="form.phones"
+              mode="tags"
+              :open="false"
+              :token-separators="[',', ' ']"
+            />
+          </a-form-item>
+        </template>
+        <template v-else-if="form.channel === 'INTERNAL'">
+          <a-form-item :label="$t('page.notificationRule.subscriberUsers')" required>
+            <a-select
+              v-model:value="form.userIds"
+              mode="multiple"
+              :filter-option="filterSelectOption"
+              :placeholder="$t('ui.placeholder.select')"
+              show-search
+            >
+              <a-select-option
+                v-for="u in userOptions"
+                :key="u.value"
+                :value="u.value"
+              >
+                {{ u.label }}
+              </a-select-option>
+            </a-select>
+          </a-form-item>
+        </template>
+        <template v-else-if="form.channel === 'EMAIL'">
+          <a-form-item :label="$t('page.notificationRule.subscriberEmails')" required>
+            <a-select
+              v-model:value="form.emails"
+              mode="tags"
+              :open="false"
+              :token-separators="[',', ' ']"
+            />
+          </a-form-item>
+        </template>
         <a-form-item
           :label="$t('page.notificationRule.isAsync')"
           :help="$t('page.notificationRule.isAsyncHint')"

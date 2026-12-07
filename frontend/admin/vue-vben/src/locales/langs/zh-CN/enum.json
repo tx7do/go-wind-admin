@@ -318,7 +318,14 @@
       "PASSWORD_RESET_CODE": "密码重置码",
       "CONTACT_BIND_CODE": "联系人绑定码",
       "CHANNEL_TEST_EMAIL": "渠道测试邮件",
-      "INTERNAL_MESSAGE": "站内信"
+      "INTERNAL_MESSAGE": "站内信",
+      "MONITOR_ALERT": "监控告警",
+      "CHANNEL_TEST_SMS": "短信渠道测试",
+      "PHONE_BIND_CODE": "手机号绑定验证码",
+      "CHANNEL_TEST_EXT": "扩展渠道测试",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配额水位告警",
+      "APPROVAL_FINISHED": "审批完成"
     },
     "channel": {
       "EMAIL": "邮件",

@@ -33,5 +33,18 @@
   "testTargetHint": "Webhook 留空则取渠道配置里登记的回调地址；邮件必须填写",
   "testDispatchSent": "已投递，台账 #{id}：结果去「通知投递记录」页按这个编号看",
   "testDispatchQueued": "已交给队列，台账 #{id}：这条规则是异步的，结论稍后回写投递记录",
-  "testDispatchFailed": "测试投递失败"
+  "testDispatchFailed": "测试投递失败",
+  "subscribers": "订阅者",
+  "subscriberUsers": "站内信订阅者",
+  "subscriberEmails": "邮箱订阅者",
+  "subscriberPhones": "手机号订阅者",
+  "webhookUrl": "Webhook 地址",
+  "webhookSecret": "Webhook 密钥",
+  "webhookSecretKeep": "留空保留已存密钥",
+  "webhookSignStyle": "出站风格",
+  "webhookPayloadTemplate": "载荷模板",
+  "smsChannel": "短信渠道（凭证）",
+  "smsTemplateCode": "短信模板 ID",
+  "smsTemplateCodeHint": "服务商侧审核通过的模板；留空用渠道行配置",
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置"
 }

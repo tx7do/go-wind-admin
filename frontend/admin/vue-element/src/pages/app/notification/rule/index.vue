@@ -115,13 +115,33 @@ import {
   notificationRuleChannelToType,
   notificationRuleEventTypeList,
   notificationRuleEventTypeToName,
+  TENANT_SUBSCRIBABLE_EVENT_KEYS,
   useDeleteNotificationRule,
   useTestDispatchNotification,
 } from "@/api/composables";
 import { PaginationQuery } from "@go-wind/admin-core";
-import { useI18n } from "@go-wind/admin-element";
+import { useAppUserStore, useI18n } from "@go-wind/admin-element";
 
 const { t } = useI18n();
+const isPlatformAdmin = computed(() =>
+  (useAppUserStore().userInfo?.roles ?? []).includes("platform:admin")
+);
+
+// 订阅者摘要：按渠道各归各位（INTERNAL 用户 / EMAIL 邮箱 / SMS 手机号 / WEBHOOK 地址）
+function subscriberSummary(row: NotificationRule): string {
+  switch (row.channel) {
+    case "INTERNAL":
+      return row.userIds?.length ? row.userIds.map((id) => `#${id}`).join("、") : "-";
+    case "EMAIL":
+      return row.emails?.length ? row.emails.join("、") : "-";
+    case "SMS":
+      return row.phones?.length ? row.phones.join("、") : "-";
+    case "WEBHOOK":
+      return row.webhookUrl || "-";
+    default:
+      return "-";
+  }
+}
 
 const pageRef = ref();
 const drawerRef = ref();
@@ -144,7 +164,11 @@ const pageConfig = computed<ProPageConfig>(() => ({
           clearable: true,
           filterable: true,
         },
-        options: notificationRuleEventTypeList.value,
+        options: isPlatformAdmin.value
+          ? notificationRuleEventTypeList.value
+          : notificationRuleEventTypeList.value.filter((it) =>
+              (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value)
+            ),
       },
       {
         type: "select",
@@ -191,6 +215,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: t("pages.notification_rule.channel"),
         width: 110,
         slotName: "channel",
+      },
+      {
+        prop: "subscribers",
+        label: t("pages.notification_rule.subscribers"),
+        minWidth: 200,
+        formatter: (row: NotificationRule) => subscriberSummary(row),
       },
       {
         prop: "isAsync",

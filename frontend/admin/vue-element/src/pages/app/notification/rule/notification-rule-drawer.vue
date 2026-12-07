@@ -9,20 +9,22 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-width="130px"
       class="drawer-form"
     >
       <ElFormItem :label="t('pages.notification_rule.eventType')" prop="eventType">
-        <!-- 编辑态 eventType 不可改：改事件类型等于换一条路由，删旧建新才说得清 -->
+        <!-- 编辑态 eventType 不可改：改事件类型等于换一条路由，删旧建新才说得清。
+             租户管理员只见订阅类事件（验证码等平台内置事件不开放）。 -->
         <ElSelect
           v-model="formData.eventType"
           :disabled="!isCreate"
           :placeholder="t('pages.notification_rule.requiredEventType')"
           filterable
           style="width: 100%"
+          @change="onChannelChange"
         >
           <ElOption
-            v-for="item in notificationRuleEventTypeList"
+            v-for="item in eventTypeOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -35,6 +37,7 @@
           v-model="formData.channel"
           :placeholder="t('pages.notification_rule.requiredChannel')"
           style="width: 100%"
+          @change="onChannelChange"
         >
           <ElOption
             v-for="item in notificationRuleChannelOptionList"
@@ -73,6 +76,98 @@
         <ElSwitch v-model="formData.isEnabled" />
       </ElFormItem>
 
+      <!-- 渠道参数 + 订阅者：按渠道各归各位 -->
+      <template v-if="formData.channel === 'WEBHOOK'">
+        <ElFormItem :label="t('pages.notification_rule.webhookUrl')" prop="webhookUrl" required>
+          <ElInput v-model="formData.webhookUrl" placeholder="https://..." clearable />
+        </ElFormItem>
+        <ElFormItem :label="t('pages.notification_rule.webhookSecret')" prop="webhookSecret">
+          <ElInput
+            v-model="formData.webhookSecret"
+            type="password"
+            show-password
+            :placeholder="!isCreate && hasWebhookSecret ? t('pages.notification_rule.webhookSecretKeep') : ''"
+            clearable
+          />
+        </ElFormItem>
+        <ElFormItem :label="t('pages.notification_rule.webhookSignStyle')">
+          <ElSelect v-model="formData.webhookSignStyle" style="width: 100%">
+            <ElOption
+              v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
+              :key="s"
+              :label="s"
+              :value="s"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem :label="t('pages.notification_rule.webhookPayloadTemplate')">
+          <ElInput
+            v-model="formData.webhookPayloadTemplate"
+            type="textarea"
+            :rows="3"
+            placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
+          />
+        </ElFormItem>
+      </template>
+
+      <template v-else-if="formData.channel === 'SMS'">
+        <ElFormItem :label="t('pages.notification_rule.smsChannel')" prop="channelId" required>
+          <ElSelect v-model="formData.channelId" filterable style="width: 100%">
+            <ElOption
+              v-for="c in smsChannels"
+              :key="c.value"
+              :label="c.label"
+              :value="c.value"
+            />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem :label="t('pages.notification_rule.smsTemplateCode')">
+          <ElInput
+            v-model="formData.smsTemplateCode"
+            :placeholder="t('pages.notification_rule.smsTemplateCodeHint')"
+            clearable
+          />
+        </ElFormItem>
+        <ElFormItem :label="t('pages.notification_rule.subscriberPhones')" prop="phones" required>
+          <ElSelect
+            v-model="formData.phones"
+            multiple
+            filterable
+            allow-create
+            default-first-option
+            :reserve-keyword="false"
+            style="width: 100%"
+          />
+        </ElFormItem>
+      </template>
+
+      <template v-else-if="formData.channel === 'INTERNAL'">
+        <ElFormItem :label="t('pages.notification_rule.subscriberUsers')" prop="userIds" required>
+          <ElSelect v-model="formData.userIds" multiple filterable style="width: 100%">
+            <ElOption
+              v-for="u in userOptions"
+              :key="u.value"
+              :label="u.label"
+              :value="u.value"
+            />
+          </ElSelect>
+        </ElFormItem>
+      </template>
+
+      <template v-else-if="formData.channel === 'EMAIL'">
+        <ElFormItem :label="t('pages.notification_rule.subscriberEmails')" prop="emails" required>
+          <ElSelect
+            v-model="formData.emails"
+            multiple
+            filterable
+            allow-create
+            default-first-option
+            :reserve-keyword="false"
+            style="width: 100%"
+          />
+        </ElFormItem>
+      </template>
+
       <ElFormItem :label="t('pages.notification_rule.remark')" prop="remark">
         <ElInput v-model="formData.remark" type="textarea" :rows="2" />
       </ElFormItem>
@@ -90,6 +185,15 @@
 </template>
 
 <script lang="ts" setup>
+/**
+ * 通知路由规则抽屉（订阅已并入路由规则）：每条规则 = 事件 + 渠道 + 渠道参数 +
+ * 订阅者。渠道参数与订阅者按渠道各归各位：
+ *   - WEBHOOK：地址/密钥/风格/模板（密钥编辑留空 = 保留已存值）；
+ *   - SMS：凭证渠道 + 规则级模板 ID + 手机号订阅者；
+ *   - INTERNAL：站内信用户订阅者；EMAIL：邮箱订阅者。
+ *
+ * 事件下拉按身份分集：租户管理员只见订阅类事件（验证码等平台内置事件不开放）。
+ */
 import { computed, reactive, ref } from "vue";
 import {
   ElButton,
@@ -97,7 +201,6 @@ import {
   ElFormItem,
   ElIcon,
   ElInput,
-  ElMessage,
   ElOption,
   ElSelect,
   ElSwitch,
@@ -112,11 +215,14 @@ import type {
   notificationservicev1_EventType,
   notificationservicev1_NotificationRule,
 } from "@/api/generated/admin/service/v1";
-import { useI18n } from "@go-wind/admin-element";
+import { useAppUserStore, useI18n } from "@go-wind/admin-element";
+import { PaginationQuery } from "@go-wind/admin-core";
 import { DRAWER_WIDTH } from "@/constants";
 import {
+  fetchListNotificationChannels,
+  fetchListUsers,
   notificationRuleChannelOptionList,
-  notificationRuleEventTypeList,
+  TENANT_SUBSCRIBABLE_EVENT_KEYS,
   useCreateNotificationRule,
   useUpdateNotificationRule,
 } from "@/api/composables";
@@ -130,18 +236,56 @@ const { t } = useI18n();
 const { mutateAsync: createNotificationRule } = useCreateNotificationRule();
 const { mutateAsync: updateNotificationRule } = useUpdateNotificationRule();
 
+const isPlatformAdmin = computed(() =>
+  (useAppUserStore().userInfo?.roles ?? []).includes("platform:admin")
+);
+
 const visible = ref(false);
 const submitLoading = ref(false);
 const isCreate = ref(true);
 const currentId = ref<string>();
 const formRef = ref();
+const hasWebhookSecret = ref(false);
+const smsChannels = ref<{ value: string; label: string }[]>([]);
+const userOptions = ref<{ value: string; label: string }[]>([]);
 
 const formData = reactive({
   eventType: "" as notificationservicev1_EventType | "",
-  channel: "EMAIL" as notificationservicev1_Channel,
+  channel: "WEBHOOK" as notificationservicev1_Channel,
+  channelId: undefined as string | undefined,
   isAsync: true,
   isEnabled: true,
   remark: "",
+  webhookUrl: "",
+  webhookSecret: "",
+  webhookSignStyle: "CUSTOM",
+  webhookPayloadTemplate: "",
+  smsTemplateCode: "",
+  userIds: [] as string[],
+  emails: [] as string[],
+  phones: [] as string[],
+});
+
+// 事件下拉按身份分集
+const eventTypeOptions = computed(() => {
+  const all = [
+    "PASSWORD_RESET_CODE",
+    "CONTACT_BIND_CODE",
+    "CHANNEL_TEST_EMAIL",
+    "INTERNAL_MESSAGE",
+    "MONITOR_ALERT",
+    "CHANNEL_TEST_SMS",
+    "PHONE_BIND_CODE",
+    "CHANNEL_TEST_EXT",
+    "PLAN_EXPIRING",
+    "QUOTA_EXCEEDED",
+    "APPROVAL_FINISHED",
+  ].map((value) => ({
+    value: value as notificationservicev1_EventType,
+    label: t(`enum.notificationRule.eventType.${value}`),
+  }));
+  if (isPlatformAdmin.value) return all;
+  return all.filter((it) => (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value));
 });
 
 const formRules = {
@@ -159,17 +303,56 @@ const title = computed(() =>
 
 function resetForm() {
   formData.eventType = "";
-  formData.channel = "EMAIL";
+  formData.channel = isPlatformAdmin.value ? "EMAIL" : "WEBHOOK";
+  formData.channelId = undefined;
   formData.isAsync = true;
   formData.isEnabled = true;
   formData.remark = "";
+  formData.webhookUrl = "";
+  formData.webhookSecret = "";
+  formData.webhookSignStyle = "CUSTOM";
+  formData.webhookPayloadTemplate = "";
+  formData.smsTemplateCode = "";
+  formData.userIds = [];
+  formData.emails = [];
+  formData.phones = [];
+  hasWebhookSecret.value = false;
   formRef.value?.clearValidate();
 }
 
 // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const guard = useDrawerCloseGuard(() => ({ ...formData }));
 
-function open(options: { create: boolean; row?: notificationservicev1_NotificationRule }) {
+async function loadAuxData(channel: notificationservicev1_Channel) {
+  // SMS 凭证渠道下拉 + INTERNAL 用户下拉按需加载一次
+  try {
+    if (channel === "SMS" && smsChannels.value.length === 0) {
+      const resp = await fetchListNotificationChannels(
+        new PaginationQuery({ paging: { page: 1, pageSize: 200 } })
+      );
+      smsChannels.value = (resp.items ?? [])
+        .filter((c: any) => c.type === "SMS")
+        .map((c: any) => ({ value: String(c.id), label: `${c.name} (#${c.id})` }));
+    }
+    if (channel === "INTERNAL" && userOptions.value.length === 0) {
+      const resp = await fetchListUsers(new PaginationQuery({ paging: { page: 1, pageSize: 500 } }));
+      userOptions.value = (resp.items ?? []).map((u: any) => ({
+        value: String(u.id),
+        label: u.nickname ? `${u.nickname} (#${u.id})` : `#${u.id}`,
+      }));
+    }
+  } catch (error) {
+    console.error("load rule auxiliary data failed", error);
+  }
+}
+
+async function onChannelChange() {
+  if (formData.channel === "SMS" || formData.channel === "INTERNAL") {
+    await loadAuxData(formData.channel);
+  }
+}
+
+async function open(options: { create: boolean; row?: notificationservicev1_NotificationRule }) {
   visible.value = true;
   isCreate.value = options.create;
   currentId.value = options.row?.id;
@@ -178,11 +361,24 @@ function open(options: { create: boolean; row?: notificationservicev1_Notificati
   if (!options.create && options.row) {
     // 只回填表单声明的字段：id/createdAt/updatedAt 是服务端字段，灌进 formData 会被当作 data 发出去
     formData.eventType = options.row.eventType ?? "";
-    formData.channel = options.row.channel ?? "EMAIL";
+    formData.channel = options.row.channel ?? "WEBHOOK";
+    formData.channelId = options.row.channelId ? String(options.row.channelId) : undefined;
     formData.isAsync = !!options.row.isAsync;
     formData.isEnabled = !!options.row.isEnabled;
     formData.remark = options.row.remark ?? "";
+    formData.webhookUrl = options.row.webhookUrl ?? "";
+    // 密钥读视图不下发（只有 hasWebhookSecret 标志）——编辑留空 = 保留已存值
+    hasWebhookSecret.value = !!options.row.hasWebhookSecret;
+    formData.webhookSecret = "";
+    formData.webhookSignStyle = options.row.webhookSignStyle ?? "CUSTOM";
+    formData.webhookPayloadTemplate = options.row.webhookPayloadTemplate ?? "";
+    formData.smsTemplateCode = options.row.smsTemplateCode ?? "";
+    formData.userIds = (options.row.userIds ?? []).map(String);
+    formData.emails = options.row.emails ?? [];
+    formData.phones = options.row.phones ?? [];
   }
+
+  await onChannelChange();
 
   // 填充完成后记录基线快照（回填不算脏）
   guard.syncBaseline();
@@ -204,14 +400,27 @@ async function handleSubmit() {
   );
   if (!valid) return;
 
-  // 只发可写字段：eventType 由服务端按 id 定位，编辑态它不可改（掩码里也没有）
+  // 只发可写字段：eventType 由服务端按 id 定位，编辑态它不可改（掩码里也没有）；
+  // webhookSecret 编辑留空 = 保留已存值（不进掩码，非空才覆盖）
   const data: notificationservicev1_NotificationRule = {
     eventType: formData.eventType || undefined,
     channel: formData.channel,
+    channelId: formData.channelId || undefined,
     isAsync: !!formData.isAsync,
     isEnabled: !!formData.isEnabled,
     remark: formData.remark,
+    webhookUrl: formData.channel === "WEBHOOK" ? formData.webhookUrl : undefined,
+    webhookSignStyle: formData.channel === "WEBHOOK" ? formData.webhookSignStyle : undefined,
+    webhookPayloadTemplate:
+      formData.channel === "WEBHOOK" ? formData.webhookPayloadTemplate : undefined,
+    smsTemplateCode: formData.channel === "SMS" ? formData.smsTemplateCode : undefined,
+    userIds: formData.channel === "INTERNAL" ? formData.userIds : undefined,
+    emails: formData.channel === "EMAIL" ? formData.emails : undefined,
+    phones: formData.channel === "SMS" ? formData.phones : undefined,
   };
+  if (formData.channel === "WEBHOOK" && formData.webhookSecret) {
+    (data as any).webhookSecret = formData.webhookSecret;
+  }
 
   try {
     submitLoading.value = true;

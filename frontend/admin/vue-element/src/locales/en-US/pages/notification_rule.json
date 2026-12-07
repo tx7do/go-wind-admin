@@ -33,5 +33,18 @@
   "testTargetHint": "Webhook falls back to the callback URL on the channel config when left blank; email requires a value",
   "testDispatchSent": "Dispatched, ledger #{id} — open the delivery records page and look it up by this ID",
   "testDispatchQueued": "Handed to the queue, ledger #{id} — this rule is async, the conclusion lands in the delivery records shortly",
-  "testDispatchFailed": "Test dispatch failed"
+  "testDispatchFailed": "Test dispatch failed",
+  "subscribers": "Subscribers",
+  "subscriberUsers": "In-app subscribers",
+  "subscriberEmails": "Email subscribers",
+  "subscriberPhones": "Phone subscribers",
+  "webhookUrl": "Webhook URL",
+  "webhookSecret": "Webhook secret",
+  "webhookSecretKeep": "Leave empty to keep the stored secret",
+  "webhookSignStyle": "Sign style",
+  "webhookPayloadTemplate": "Payload template",
+  "smsChannel": "SMS channel (credentials)",
+  "smsTemplateCode": "SMS template ID",
+  "smsTemplateCodeHint": "Provider-approved template; empty = use channel setting",
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
 }

@@ -318,7 +318,14 @@
       "PASSWORD_RESET_CODE": "Password reset code",
       "CONTACT_BIND_CODE": "Contact binding code",
       "CHANNEL_TEST_EMAIL": "Channel test email",
-      "INTERNAL_MESSAGE": "In-app message"
+      "INTERNAL_MESSAGE": "In-app message",
+      "MONITOR_ALERT": "Monitor Alert",
+      "CHANNEL_TEST_SMS": "SMS Channel Test",
+      "PHONE_BIND_CODE": "Phone Bind Code",
+      "CHANNEL_TEST_EXT": "EXT Channel Test",
+      "PLAN_EXPIRING": "Plan Expiring",
+      "QUOTA_EXCEEDED": "Quota Exceeded",
+      "APPROVAL_FINISHED": "Approval Finished"
     },
     "channel": {
       "EMAIL": "Email",

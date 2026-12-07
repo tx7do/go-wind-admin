@@ -69,7 +69,6 @@ export * from './ai-agent';
 export * from './notification-delivery';
 // 通知路由规则（事件 → 渠道 + 派发方式）
 export * from './notification-rule';
-export * from './notification-subscription';
 export * from './notification-template';
 export * from './monitor-alert';
 export * from './audit-export';
