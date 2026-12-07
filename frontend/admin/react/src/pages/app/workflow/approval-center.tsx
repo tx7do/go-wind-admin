@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable, useI18n } from '@go-wind/admin-react';
 import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline, Tooltip } from 'antd';
-import { CheckCircleOutlined, CloseCircleOutlined, SendOutlined } from '@ant-design/icons';
+import { AuditOutlined, CheckCircleOutlined, CloseCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
+import TableActions from '@/components/common/TableActions';
 import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { DefinitionsManager } from './definitions-manager';
@@ -235,31 +236,33 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
     {
       title: t('colAction'),
       valueType: 'option',
-      width: 130,
-      render: (_: unknown, row: Record<string, unknown>) => {
-        const links: React.ReactNode[] = [];
-        if (isPending && row.taskId) {
-          links.push(<a key="audit" onClick={() => setAuditTaskId(Number(row.taskId))}>{t('audit')}</a>);
-        }
-        if (row.instanceId) {
-          // 有 taskId（待办行）走待办人视图；否则按实例查发起进展
-          links.push(
-            <a
-              key="detail"
-              onClick={() =>
-                setDetailIds(
-                  row.taskId
-                    ? { taskId: Number(row.taskId) }
-                    : { instanceId: Number(row.instanceId) },
-                )
-              }
-            >
-              {t('detailTitle')}
-            </a>,
-          );
-        }
-        return links;
-      },
+      width: 150,
+      render: (_: unknown, row: Record<string, unknown>) => (
+        <TableActions
+          record={row}
+          actions={[
+            ...(isPending && row.taskId
+              ? [{ key: 'audit', label: t('audit'), icon: <AuditOutlined />, onClick: () => setAuditTaskId(Number(row.taskId)) }]
+              : []),
+            ...(row.instanceId
+              ? [
+                  {
+                    key: 'detail',
+                    label: t('detailTitle'),
+                    icon: <EyeOutlined />,
+                    // 有 taskId（待办行）走待办人视图；否则按实例查发起进展
+                    onClick: () =>
+                      setDetailIds(
+                        row.taskId
+                          ? { taskId: Number(row.taskId) }
+                          : { instanceId: Number(row.instanceId) },
+                      ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      ),
     },
   ];
 

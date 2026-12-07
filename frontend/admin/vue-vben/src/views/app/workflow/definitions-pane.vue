@@ -43,6 +43,7 @@
                 size="small"
                 @click="designerDef = record"
               >
+                <template #icon><LucideFilePenLine /></template>
                 {{ $t('page.workflow.design') }}
               </a-button>
               <a-button
@@ -50,6 +51,7 @@
                 size="small"
                 @click="toggleStatus(record, true)"
               >
+                <template #icon><LucideCheck /></template>
                 {{ $t('page.workflow.publish') }}
               </a-button>
               <a-button
@@ -58,6 +60,7 @@
                 danger
                 @click="toggleStatus(record, false)"
               >
+                <template #icon><LucidePause /></template>
                 {{ $t('page.workflow.disable') }}
               </a-button>
             </a-space>
@@ -105,6 +108,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import dayjs from 'dayjs';
+import { LucideCheck, LucideFilePenLine, LucidePause } from '@vben/icons';
 import {
   Button as AButton,
   Form as AForm,

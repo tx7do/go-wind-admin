@@ -60,5 +60,7 @@
   "publishFailed": "Publish failed",
   "published": "Published (engine validation passed)",
   "disabled": "Disabled",
-  "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first"
+  "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first",
+  "modeCanvas": "Canvas",
+  "modeTree": "Approval Tree"
 }

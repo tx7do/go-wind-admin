@@ -32,6 +32,7 @@
             size="small"
             @click="emit('audit', Number(record.taskId))"
           >
+            <template #icon><LucideNotebookPen /></template>
             {{ $t('page.workflow.audit') }}
           </a-button>
           <a-button
@@ -40,6 +41,7 @@
             size="small"
             @click="emit('detail', record.taskId ? Number(record.taskId) : undefined, Number(record.instanceId))"
           >
+            <template #icon><LucideEye /></template>
             {{ $t('page.workflow.detailTitle') }}
           </a-button>
         </template>
@@ -56,6 +58,7 @@
 import { computed, onMounted, ref } from 'vue';
 
 import dayjs from 'dayjs';
+import { LucideEye, LucideNotebookPen } from '@vben/icons';
 
 import { apiClient } from '#/api/client';
 import { $t } from '#/locales';

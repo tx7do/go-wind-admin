@@ -106,6 +106,7 @@ import {
 import type { FormInstance } from "element-plus";
 import dayjs from "dayjs";
 import { $t } from "@go-wind/admin-element";
+import { CircleCheck, EditPen, VideoPause } from "@element-plus/icons-vue";
 import { apiClient } from "@/api/client";
 import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
 import type { workflowservicev1_WorkflowDefinition as WorkflowDefinition } from "@/api/generated/admin/service/v1";

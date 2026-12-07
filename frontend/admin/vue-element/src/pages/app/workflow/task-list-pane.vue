@@ -14,21 +14,24 @@
     </ElTableColumn>
     <ElTableColumn :label="$t('pages.workflow.colAction')" width="150">
       <template #default="{ row }">
-        <ElLink
+        <ElButton
           v-if="listType === 'PENDING' && row.taskId"
+          link
           type="primary"
+          :icon="DocumentChecked"
           @click="emit('audit', Number(row.taskId))"
         >
           {{ $t("pages.workflow.audit") }}
-        </ElLink>
-        <ElLink
+        </ElButton>
+        <ElButton
           v-if="row.instanceId"
+          link
           type="primary"
-          style="margin-left: 8px"
+          :icon="View"
           @click="emit('detail', row.taskId ? Number(row.taskId) : undefined, Number(row.instanceId))"
         >
           {{ $t("pages.workflow.detailTitle") }}
-        </ElLink>
+        </ElButton>
       </template>
     </ElTableColumn>
   </ElTable>
@@ -47,7 +50,8 @@
  * reload 经 defineExpose 供父级审批完成后刷新当前 tab。
  */
 import { onMounted, ref } from "vue";
-import { ElLink, ElPagination, ElTable, ElTableColumn } from "element-plus";
+import { ElButton, ElPagination, ElTable, ElTableColumn } from "element-plus";
+import { DocumentChecked, View } from "@element-plus/icons-vue";
 import dayjs from "dayjs";
 import { apiClient } from "@/api/client";
 import type { workflowservicev1_MyTaskItem } from "@/api/generated/admin/service/v1";

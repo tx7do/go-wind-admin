@@ -34,8 +34,8 @@ importers:
         specifier: 0.2.4
         version: 0.2.4(@element-plus/icons-vue@2.3.2(vue@3.5.13(typescript@5.9.3)))(@floating-ui/dom@1.8.0)(@tiptap/extension-code-block@3.32.1(@tiptap/core@3.32.1(@tiptap/pm@3.32.1))(@tiptap/pm@3.32.1))(@tiptap/extension-list@3.32.1(@tiptap/core@3.32.1(@tiptap/pm@3.32.1))(@tiptap/pm@3.32.1))(@tiptap/extensions@3.32.1(@tiptap/core@3.32.1(@tiptap/pm@3.32.1))(@tiptap/pm@3.32.1))(@tiptap/pm@3.32.1)(@typescript-eslint/types@8.72.1)(element-plus@2.14.7(vue@3.5.13(typescript@5.9.3)))(vue@3.5.13(typescript@5.9.3))
       '@go-wind/flow-designer-core':
-        specifier: 0.2.4
-        version: 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
+        specifier: 0.2.5
+        version: 0.2.5(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
       '@go-wind/flow-designer-vue':
         specifier: 0.2.2
         version: 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)(vue@3.5.13(typescript@5.9.3))
@@ -1021,8 +1021,8 @@ packages:
       element-plus: '>=2.13.0'
       vue: 3.5.13
 
-  '@go-wind/flow-designer-core@0.2.4':
-    resolution: {integrity: sha512-lKLOiSXCbPezHE5FnASMjE82bludPntGY9n4Ntr60HQq8pQ6vE5uNIv99DzfEypGnz7EjJGhRWHB2F8tg/hOxA==}
+  '@go-wind/flow-designer-core@0.2.5':
+    resolution: {integrity: sha512-se5F0G/R6+S91mZsBgMRiDJm+096GvZgypkXI+GEOHeyaj04bIFkzzX1a0Lww71ZLDXcEuxQ7vEyYlRZzUgMfA==}
     engines: {node: '>=18'}
 
   '@go-wind/flow-designer-vue@0.2.2':
@@ -6500,7 +6500,7 @@ snapshots:
       - '@typescript-eslint/types'
       - '@vue/composition-api'
 
-  '@go-wind/flow-designer-core@0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)':
+  '@go-wind/flow-designer-core@0.2.5(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
       bpmn-js: 17.11.1
@@ -6514,7 +6514,7 @@ snapshots:
   '@go-wind/flow-designer-vue@0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)(vue@3.5.13(typescript@5.9.3))':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
-      '@go-wind/flow-designer-core': 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
+      '@go-wind/flow-designer-core': 0.2.5(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
       bpmn-js: 17.11.1
       vue: 3.5.13(typescript@5.9.3)
     transitivePeerDependencies:

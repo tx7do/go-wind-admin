@@ -1,10 +1,11 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { App, Button, Form, Input, Modal, Tag, Tooltip } from 'antd';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { PlusOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, FormOutlined, PauseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { ListTable, useI18n } from '@go-wind/admin-react';
 import { apiClient } from '@/api/client';
+import TableActions from '@/components/common/TableActions';
 import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 
 // 页内日期文本（Timestamp 字符串 → 本地墙钟）；无值回退占位。
@@ -119,27 +120,22 @@ export const DefinitionsManager = () => {
       title: t('colAction'),
       valueType: 'option',
       width: 220,
-      render: (_, row) => {
-        const actions: React.ReactNode[] = [];
-        if (row.definitionStatus === 'DRAFT') {
-          actions.push(
-            <a key="design" onClick={() => setDesignerDef(row)}>
-              {t('design')}
-            </a>,
-            <a key="publish" onClick={() => toggleStatus(row, true)}>
-              {t('publish')}
-            </a>,
-          );
-        }
-        if (row.definitionStatus === 'ENABLED') {
-          actions.push(
-            <a key="disable" onClick={() => toggleStatus(row, false)}>
-              {t('disable')}
-            </a>,
-          );
-        }
-        return actions;
-      },
+      render: (_, row) => (
+        <TableActions
+          record={row}
+          actions={[
+            ...(row.definitionStatus === 'DRAFT'
+              ? [
+                  { key: 'design', label: t('design'), icon: <FormOutlined />, onClick: () => setDesignerDef(row) },
+                  { key: 'publish', label: t('publish'), icon: <CheckCircleOutlined />, onClick: () => toggleStatus(row, true) },
+                ]
+              : []),
+            ...(row.definitionStatus === 'ENABLED'
+              ? [{ key: 'disable', label: t('disable'), icon: <PauseCircleOutlined />, onClick: () => toggleStatus(row, false) }]
+              : []),
+          ]}
+        />
+      ),
     },
   ];
 
