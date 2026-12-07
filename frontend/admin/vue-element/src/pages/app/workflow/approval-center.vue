@@ -58,7 +58,7 @@
     >
       <ElForm ref="applyFormRef" :model="applyForm" label-position="top" :rules="applyRules">
         <ElFormItem :label="$t('pages.workflow.code')" prop="code">
-          <ElInput v-model="applyForm.code" placeholder="leave-demo" />
+          <ElInput v-model="applyForm.code" placeholder="approval-demo" />
         </ElFormItem>
         <ElFormItem :label="$t('pages.workflow.version')">
           <ElInputNumber v-model="applyForm.version" :min="1" class="w-full" />

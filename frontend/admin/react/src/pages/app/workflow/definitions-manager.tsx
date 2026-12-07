@@ -192,7 +192,7 @@ export const DefinitionsManager = () => {
       >
         <Form form={createForm} layout="vertical">
           <Form.Item name="code" label={t('code')} rules={[{ required: true, message: t('codeRequired') }]}>
-            <Input placeholder="leave-demo" />
+            <Input placeholder="approval-demo" />
           </Form.Item>
           <Form.Item name="remark" label={t('colRemark')}>
             <Input placeholder={t('remarkPlaceholder')} />

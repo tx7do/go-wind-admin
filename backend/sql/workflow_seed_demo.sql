@@ -6,8 +6,8 @@
 --   · 测试租户（code=t1，挂「测试套餐」，套餐含 WORKFLOW 模块白名单
 --     + WORKFLOW_INSTANCE 配额 100/月）
 --   · 租户管理员 tenant_admin / Abcd@1234（租户管理员角色）
---   · 两个已启用定义：leave-demo v1（审批人=tenant_admin，提交后出现
---     PENDING 待办）/ leave-self v2（审批人=发起人，提交即自审自动通过）
+--   · 两个已启用定义：approval-demo v1（审批人=tenant_admin，提交后出现
+--     PENDING 待办）/ approval-self v2（审批人=发起人，提交即自审自动通过）
 --   · 两个实例及任务/令牌/日志：#3 进行中（PENDING 待 tenant_admin 审）、
 --     #4 已通过
 --
@@ -72,16 +72,16 @@ INSERT INTO public.sys_tenants (id, created_at, updated_at, deleted_at, created_
 -- Data for Name: workflow_definitions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.workflow_definitions (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, code, version, node_config, form_schema, definition_status) VALUES (1, '2026-12-07 09:59:31.012744+08', '2026-12-07 09:59:31.117256+08', NULL, 1, 1, NULL, 1, '种子：单节点审批（审批人 tenant_admin）', 'leave-demo', 1, '{"version": 1, "key": "leave-demo", "name": "leave-demo", "nodes": [{"id": "start", "type": "startEvent", "name": "提交", "ui": {"x": 100, "y": 200}}, {"id": "approve", "type": "userTask", "name": "审批", "approver": {"rules": [{"kind": "USER", "value": "2"}], "strategy": "ANY"}, "ui": {"x": 300, "y": 200}}, {"id": "end", "type": "endEvent", "ui": {"x": 600, "y": 200}}], "edges": [{"id": "f1", "source": "start", "target": "approve"}, {"id": "f2", "source": "approve", "target": "end"}]}', '[]', 'ENABLED');
-INSERT INTO public.workflow_definitions (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, code, version, node_config, form_schema, definition_status) VALUES (2, '2026-12-07 09:59:31.147065+08', '2026-12-07 09:59:31.24745+08', NULL, 1, 1, NULL, 1, '种子：自审自动通过路径（审批人=发起人）', 'leave-self', 2, '{"version": 1, "key": "leave-self", "name": "leave-self", "nodes": [{"id": "start", "type": "startEvent", "name": "提交", "ui": {"x": 100, "y": 200}}, {"id": "approve", "type": "userTask", "name": "审批", "approver": {"rules": [{"kind": "USER", "value": "1"}], "strategy": "ANY"}, "ui": {"x": 300, "y": 200}}, {"id": "end", "type": "endEvent", "ui": {"x": 600, "y": 200}}], "edges": [{"id": "f1", "source": "start", "target": "approve"}, {"id": "f2", "source": "approve", "target": "end"}]}', '[]', 'ENABLED');
+INSERT INTO public.workflow_definitions (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, code, version, node_config, form_schema, definition_status) VALUES (1, '2026-12-07 09:59:31.012744+08', '2026-12-07 09:59:31.117256+08', NULL, 1, 1, NULL, 1, '种子：单节点审批（审批人 tenant_admin）', 'approval-demo', 1, '{"version": 1, "key": "approval-demo", "name": "approval-demo", "nodes": [{"id": "start", "type": "startEvent", "name": "提交", "ui": {"x": 100, "y": 200}}, {"id": "approve", "type": "userTask", "name": "审批", "approver": {"rules": [{"kind": "USER", "value": "2"}], "strategy": "ANY"}, "ui": {"x": 300, "y": 200}}, {"id": "end", "type": "endEvent", "ui": {"x": 600, "y": 200}}], "edges": [{"id": "f1", "source": "start", "target": "approve"}, {"id": "f2", "source": "approve", "target": "end"}]}', '[]', 'ENABLED');
+INSERT INTO public.workflow_definitions (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, code, version, node_config, form_schema, definition_status) VALUES (2, '2026-12-07 09:59:31.147065+08', '2026-12-07 09:59:31.24745+08', NULL, 1, 1, NULL, 1, '种子：自审自动通过路径（审批人=发起人）', 'approval-self', 2, '{"version": 1, "key": "approval-self", "name": "approval-self", "nodes": [{"id": "start", "type": "startEvent", "name": "提交", "ui": {"x": 100, "y": 200}}, {"id": "approve", "type": "userTask", "name": "审批", "approver": {"rules": [{"kind": "USER", "value": "1"}], "strategy": "ANY"}, "ui": {"x": 300, "y": 200}}, {"id": "end", "type": "endEvent", "ui": {"x": 600, "y": 200}}], "edges": [{"id": "f1", "source": "start", "target": "approve"}, {"id": "f2", "source": "approve", "target": "end"}]}', '[]', 'ENABLED');
 
 
 --
 -- Data for Name: workflow_instances; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.workflow_instances (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, instance_status, form_data, business_type, business_id, definition_key, definition_version, parent_instance_id, parent_token_id, ended_at, definition_id) VALUES (3, '2026-12-07 10:05:39.37053+08', '2026-12-07 10:05:39.37053+08', NULL, 1, NULL, NULL, 1, 'PENDING', '{"days":2,"reason":"种子：等 tenant_admin 审批"}', NULL, NULL, 'leave-demo', 1, NULL, NULL, NULL, 1);
-INSERT INTO public.workflow_instances (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, instance_status, form_data, business_type, business_id, definition_key, definition_version, parent_instance_id, parent_token_id, ended_at, definition_id) VALUES (4, '2026-12-07 10:05:39.418192+08', '2026-12-07 10:05:39.435963+08', NULL, 1, NULL, NULL, 1, 'APPROVED', '{"days":1,"reason":"种子：自审自动通过"}', NULL, NULL, 'leave-self', 2, NULL, NULL, '2026-12-07 10:05:39.435963+08', 2);
+INSERT INTO public.workflow_instances (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, instance_status, form_data, business_type, business_id, definition_key, definition_version, parent_instance_id, parent_token_id, ended_at, definition_id) VALUES (3, '2026-12-07 10:05:39.37053+08', '2026-12-07 10:05:39.37053+08', NULL, 1, NULL, NULL, 1, 'PENDING', '{"days":2,"reason":"种子：等 tenant_admin 审批"}', NULL, NULL, 'approval-demo', 1, NULL, NULL, NULL, 1);
+INSERT INTO public.workflow_instances (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, instance_status, form_data, business_type, business_id, definition_key, definition_version, parent_instance_id, parent_token_id, ended_at, definition_id) VALUES (4, '2026-12-07 10:05:39.418192+08', '2026-12-07 10:05:39.435963+08', NULL, 1, NULL, NULL, 1, 'APPROVED', '{"days":1,"reason":"种子：自审自动通过"}', NULL, NULL, 'approval-self', 2, NULL, NULL, '2026-12-07 10:05:39.435963+08', 2);
 
 
 --

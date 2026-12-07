@@ -193,7 +193,7 @@ const SubmitApplyModal: React.FC<{
     >
       <Form form={form} layout="vertical">
         <Form.Item name="code" label={t('code')} rules={[{ required: true, message: t('codeRequired') }]}>
-          <Input placeholder="leave-demo" />
+          <Input placeholder="approval-demo" />
         </Form.Item>
         <Form.Item name="version" label={t('version')}>
           <InputNumber min={1} style={{ width: '100%' }} />

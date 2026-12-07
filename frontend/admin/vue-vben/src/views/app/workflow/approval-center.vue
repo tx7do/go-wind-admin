@@ -48,7 +48,7 @@
     <a-modal v-model:open="applyOpen" :title="$t('page.workflow.submitTitle')" width="480px">
       <a-form layout="vertical">
         <a-form-item :label="$t('page.workflow.code')" required>
-          <a-input v-model:value="applyForm.code" placeholder="leave-demo" />
+          <a-input v-model:value="applyForm.code" placeholder="approval-demo" />
         </a-form-item>
         <a-form-item :label="$t('page.workflow.version')">
           <a-input-number v-model:value="applyForm.version" :min="1" class="w-full" />

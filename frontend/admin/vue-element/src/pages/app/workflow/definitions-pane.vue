@@ -56,7 +56,7 @@
     >
       <ElForm ref="createFormRef" :model="createForm" label-position="top" :rules="createRules">
         <ElFormItem :label="$t('pages.workflow.code')" prop="code">
-          <ElInput v-model="createForm.code" placeholder="leave-demo" />
+          <ElInput v-model="createForm.code" placeholder="approval-demo" />
         </ElFormItem>
         <ElFormItem :label="$t('pages.workflow.colRemark')">
           <ElInput v-model="createForm.remark" :placeholder="$t('pages.workflow.remarkPlaceholder')" />

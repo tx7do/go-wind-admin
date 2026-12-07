@@ -75,7 +75,7 @@
     >
       <a-form ref="createFormRef" :model="createForm" layout="vertical">
         <a-form-item :label="$t('page.workflow.code')" name="code" required>
-          <a-input v-model:value="createForm.code" placeholder="leave-demo" />
+          <a-input v-model:value="createForm.code" placeholder="approval-demo" />
         </a-form-item>
         <a-form-item :label="$t('page.workflow.colRemark')" name="remark">
           <a-input v-model:value="createForm.remark" :placeholder="$t('page.workflow.remarkPlaceholder')" />
