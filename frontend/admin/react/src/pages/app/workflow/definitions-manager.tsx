@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { App, Button, Form, Input, Modal, Space, Table, Tag, Tooltip } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
-import { PlusOutlined, EditOutlined, CheckCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { App, Button, Form, Input, Modal, Tag, Tooltip } from 'antd';
+import type { ProColumns, ActionType } from '@ant-design/pro-components';
+import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { useI18n } from '@go-wind/admin-react';
+import { ListTable, useI18n } from '@go-wind/admin-react';
 import { apiClient } from '@/api/client';
 import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 
@@ -13,7 +13,6 @@ import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 const formatDateTimeText = (value?: string) =>
   value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '—';
 
-// 设计器抽屉按需加载（bpmn-js 体量大，不进首屏模块图——否则应用 bootstrap 挂死）。
 // 设计器抽屉按需加载：放在 components/workflow/（pages/app/**/*.tsx 会被
 // router eager glob，bpmn-js 链在 bootstrap 阶段求值会卡死应用——2026-12-06 实测）。
 const DesignerDrawer = lazy(() => import('@/components/workflow/designer-drawer'));
@@ -22,7 +21,12 @@ const DesignerDrawer = lazy(() => import('@/components/workflow/designer-drawer'
  * 流程定义管理（M3 设计器接入）：列表（四态）+ 新建（DRAFT）+ 设计器抽屉
  * （DRAFT 可编辑保存）+ 发布（服务端 flow.ValidateDefinition 校验）/禁用。
  *
- * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（新建同名 code 自增 version）。
+ * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（新建同名 code 自增
+ * version）。平台全域视图（未选生效租户）禁用新建——tid=0 的定义无法被发起
+ * （GetByCodeVersion 要求 tid>0），属死数据，与「提交申请」同口径门控。
+ *
+ * 列表用 ListTable：与其他三个 tab 同构，内置撑满接管（不传 scroll.y）——
+ * 此前裸 antd Table 不在接管范围，流程定义 tab 是唯一没撑满的列表（2026-12-07）。
  */
 
 interface WorkflowDefinitionRow {
@@ -39,42 +43,15 @@ interface WorkflowDefinitionRow {
 export const DefinitionsManager = () => {
   const { t } = useI18n('workflow');
   const { message } = App.useApp();
-  // 平台全域视图新建定义会落 tenant 0——而定义提交按租户隔离解析（tid>0），
-  // tenant 0 的定义永远无法被发起。与「提交申请」同口径前置禁用。
+  const actionRef = useRef<ActionType>(null);
+  // 代租户态读取一次即可：切换租户走整页重载
   const platformScope = useTenantImpersonateStore((s) => !s.tenantId);
-  const [rows, setRows] = useState<WorkflowDefinitionRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [loading, setLoading] = useState(false);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm] = Form.useForm();
   const [creating, setCreating] = useState(false);
 
   const [designerDef, setDesignerDef] = useState<WorkflowDefinitionRow | undefined>(undefined);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await apiClient.workflowService.ListWorkflowDefinition({
-        page,
-        pageSize,
-        sorting: [],
-      });
-      setRows((res.items ?? []) as never);
-      setTotal(Number(res.total ?? 0));
-    } catch (error: unknown) {
-      console.error('list workflow definitions failed', error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize]);
 
   async function createDefinition(values: { code: string; remark?: string }) {
     setCreating(true);
@@ -90,7 +67,7 @@ export const DefinitionsManager = () => {
       message.success(t('created'));
       setCreateOpen(false);
       createForm.resetFields();
-      await load();
+      actionRef.current?.reload();
     } catch (error: unknown) {
       console.error('create workflow definition failed', error);
       message.error(error instanceof Error ? error.message : t('saveFailed'));
@@ -108,60 +85,68 @@ export const DefinitionsManager = () => {
         updateMask: 'definitionStatus',
       });
       message.success(enable ? t('published') : t('disabled'));
-      await load();
+      actionRef.current?.reload();
     } catch (error: unknown) {
       console.error('toggle workflow definition status failed', error);
       message.error(error instanceof Error ? error.message : t('publishFailed'));
     }
   }
 
-  const columns: ColumnsType<WorkflowDefinitionRow> = [
+  const columns: ProColumns<WorkflowDefinitionRow>[] = [
     { title: t('colCode'), dataIndex: 'code', width: 170 },
-    { title: t('colVersion'), dataIndex: 'version', width: 90, render: (v) => `v${v ?? '?'}` },
+    { title: t('colVersion'), dataIndex: 'version', width: 90, render: (_, row) => `v${row.version ?? '?'}` },
     {
       title: t('colStatusDef'),
       dataIndex: 'definitionStatus',
       width: 110,
-      render: (v: string) =>
-        v === 'ENABLED' ? <Tag color="green">{t('defEnabled')}</Tag> : v === 'DISABLED' ? <Tag color="red">{t('defDisabled')}</Tag> : <Tag>{t('defDraft')}</Tag>,
+      render: (_, row) =>
+        row.definitionStatus === 'ENABLED' ? (
+          <Tag color="green">{t('defEnabled')}</Tag>
+        ) : row.definitionStatus === 'DISABLED' ? (
+          <Tag color="red">{t('defDisabled')}</Tag>
+        ) : (
+          <Tag>{t('defDraft')}</Tag>
+        ),
     },
     { title: t('colRemark'), dataIndex: 'remark', ellipsis: true },
     {
       title: t('colTime'),
       dataIndex: 'createdAt',
       width: 170,
-      render: (v: string) => formatDateTimeText(v),
+      render: (_, row) => formatDateTimeText(row.createdAt),
     },
     {
       title: t('colAction'),
+      valueType: 'option',
       width: 220,
-      render: (_: unknown, row: WorkflowDefinitionRow) => {
-        const isDraft = row.definitionStatus === 'DRAFT';
-        return (
-          <Space>
-            {isDraft && (
-              <Button size="small" icon={<EditOutlined />} onClick={() => setDesignerDef(row)}>
-                {t('design')}
-              </Button>
-            )}
-            {isDraft && (
-              <Button size="small" icon={<CheckCircleOutlined />} onClick={() => toggleStatus(row, true)}>
-                {t('publish')}
-              </Button>
-            )}
-            {row.definitionStatus === 'ENABLED' && (
-              <Button size="small" icon={<PauseCircleOutlined />} onClick={() => toggleStatus(row, false)}>
-                {t('disable')}
-              </Button>
-            )}
-          </Space>
-        );
+      render: (_, row) => {
+        const actions: React.ReactNode[] = [];
+        if (row.definitionStatus === 'DRAFT') {
+          actions.push(
+            <a key="design" onClick={() => setDesignerDef(row)}>
+              {t('design')}
+            </a>,
+            <a key="publish" onClick={() => toggleStatus(row, true)}>
+              {t('publish')}
+            </a>,
+          );
+        }
+        if (row.definitionStatus === 'ENABLED') {
+          actions.push(
+            <a key="disable" onClick={() => toggleStatus(row, false)}>
+              {t('disable')}
+            </a>,
+          );
+        }
+        return actions;
       },
     },
   ];
 
   return (
-    <>
+    // ListTable 内置撑满接管要求 .listtable-fill 父级是 flex column
+    //（requireFlexParent）——与三个任务 tab 同构。
+    <div className="h-full flex flex-col">
       <div style={{ marginBottom: 12 }}>
         <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
           <Button
@@ -174,21 +159,27 @@ export const DefinitionsManager = () => {
           </Button>
         </Tooltip>
       </div>
-      <Table
-        rowKey="id"
-        loading={loading}
+      {/* ListTable 内置撑满接管（不传 scroll.y），页内不手写 useProTableScrollY 样板 */}
+      <ListTable<WorkflowDefinitionRow>
+        headerTitle={t('tabDefinitions')}
+        actionRef={actionRef}
+        rowKey={(row) => String(row.id ?? row.code ?? '')}
+        search={false}
+        options={{ reload: true, density: false, setting: false }}
         columns={columns}
-        dataSource={rows}
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: false,
-          onChange: (p, ps) => {
-            setPage(p);
-            setPageSize(ps);
-          },
+        request={async (params: { current?: number; pageSize?: number }) => {
+          const res = await apiClient.workflowService.ListWorkflowDefinition({
+            page: params.current ?? 1,
+            pageSize: params.pageSize ?? 20,
+            sorting: [],
+          });
+          return {
+            data: (res.items ?? []) as never,
+            total: Number(res.total ?? 0),
+            success: true,
+          };
         }}
+        pagination={{ defaultPageSize: 20 }}
       />
 
       <Modal
@@ -217,11 +208,11 @@ export const DefinitionsManager = () => {
             onClose={() => setDesignerDef(undefined)}
             onSaved={() => {
               setDesignerDef(undefined);
-              load();
+              actionRef.current?.reload();
             }}
           />
         </Suspense>
       )}
-    </>
+    </div>
   );
 };
