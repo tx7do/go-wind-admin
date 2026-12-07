@@ -94,9 +94,39 @@ func Remark(v string) predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldEQ(FieldRemark, v))
 }
 
+// TenantID applies equality check predicate on the "tenant_id" field. It's identical to TenantIDEQ.
+func TenantID(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldTenantID, v))
+}
+
+// ChannelID applies equality check predicate on the "channel_id" field. It's identical to ChannelIDEQ.
+func ChannelID(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldChannelID, v))
+}
+
 // IsAsync applies equality check predicate on the "is_async" field. It's identical to IsAsyncEQ.
 func IsAsync(v bool) predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldEQ(FieldIsAsync, v))
+}
+
+// WebhookURL applies equality check predicate on the "webhook_url" field. It's identical to WebhookURLEQ.
+func WebhookURL(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookURL, v))
+}
+
+// WebhookSecret applies equality check predicate on the "webhook_secret" field. It's identical to WebhookSecretEQ.
+func WebhookSecret(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookSecret, v))
+}
+
+// WebhookPayloadTemplate applies equality check predicate on the "webhook_payload_template" field. It's identical to WebhookPayloadTemplateEQ.
+func WebhookPayloadTemplate(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookPayloadTemplate, v))
+}
+
+// SmsTemplateCode applies equality check predicate on the "sms_template_code" field. It's identical to SmsTemplateCodeEQ.
+func SmsTemplateCode(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldSmsTemplateCode, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -494,6 +524,56 @@ func RemarkContainsFold(v string) predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldContainsFold(FieldRemark, v))
 }
 
+// TenantIDEQ applies the EQ predicate on the "tenant_id" field.
+func TenantIDEQ(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldTenantID, v))
+}
+
+// TenantIDNEQ applies the NEQ predicate on the "tenant_id" field.
+func TenantIDNEQ(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldTenantID, v))
+}
+
+// TenantIDIn applies the In predicate on the "tenant_id" field.
+func TenantIDIn(vs ...int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldTenantID, vs...))
+}
+
+// TenantIDNotIn applies the NotIn predicate on the "tenant_id" field.
+func TenantIDNotIn(vs ...int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldTenantID, vs...))
+}
+
+// TenantIDGT applies the GT predicate on the "tenant_id" field.
+func TenantIDGT(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldTenantID, v))
+}
+
+// TenantIDGTE applies the GTE predicate on the "tenant_id" field.
+func TenantIDGTE(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldTenantID, v))
+}
+
+// TenantIDLT applies the LT predicate on the "tenant_id" field.
+func TenantIDLT(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldTenantID, v))
+}
+
+// TenantIDLTE applies the LTE predicate on the "tenant_id" field.
+func TenantIDLTE(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldTenantID, v))
+}
+
+// TenantIDIsNil applies the IsNil predicate on the "tenant_id" field.
+func TenantIDIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldTenantID))
+}
+
+// TenantIDNotNil applies the NotNil predicate on the "tenant_id" field.
+func TenantIDNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldTenantID))
+}
+
 // EventTypeEQ applies the EQ predicate on the "event_type" field.
 func EventTypeEQ(v EventType) predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldEQ(FieldEventType, v))
@@ -554,6 +634,56 @@ func ChannelNotNil() predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldNotNull(FieldChannel))
 }
 
+// ChannelIDEQ applies the EQ predicate on the "channel_id" field.
+func ChannelIDEQ(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldChannelID, v))
+}
+
+// ChannelIDNEQ applies the NEQ predicate on the "channel_id" field.
+func ChannelIDNEQ(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldChannelID, v))
+}
+
+// ChannelIDIn applies the In predicate on the "channel_id" field.
+func ChannelIDIn(vs ...int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldChannelID, vs...))
+}
+
+// ChannelIDNotIn applies the NotIn predicate on the "channel_id" field.
+func ChannelIDNotIn(vs ...int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldChannelID, vs...))
+}
+
+// ChannelIDGT applies the GT predicate on the "channel_id" field.
+func ChannelIDGT(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldChannelID, v))
+}
+
+// ChannelIDGTE applies the GTE predicate on the "channel_id" field.
+func ChannelIDGTE(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldChannelID, v))
+}
+
+// ChannelIDLT applies the LT predicate on the "channel_id" field.
+func ChannelIDLT(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldChannelID, v))
+}
+
+// ChannelIDLTE applies the LTE predicate on the "channel_id" field.
+func ChannelIDLTE(v int64) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldChannelID, v))
+}
+
+// ChannelIDIsNil applies the IsNil predicate on the "channel_id" field.
+func ChannelIDIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldChannelID))
+}
+
+// ChannelIDNotNil applies the NotNil predicate on the "channel_id" field.
+func ChannelIDNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldChannelID))
+}
+
 // IsAsyncEQ applies the EQ predicate on the "is_async" field.
 func IsAsyncEQ(v bool) predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldEQ(FieldIsAsync, v))
@@ -572,6 +702,366 @@ func IsAsyncIsNil() predicate.NotificationRule {
 // IsAsyncNotNil applies the NotNil predicate on the "is_async" field.
 func IsAsyncNotNil() predicate.NotificationRule {
 	return predicate.NotificationRule(sql.FieldNotNull(FieldIsAsync))
+}
+
+// WebhookURLEQ applies the EQ predicate on the "webhook_url" field.
+func WebhookURLEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookURL, v))
+}
+
+// WebhookURLNEQ applies the NEQ predicate on the "webhook_url" field.
+func WebhookURLNEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldWebhookURL, v))
+}
+
+// WebhookURLIn applies the In predicate on the "webhook_url" field.
+func WebhookURLIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldWebhookURL, vs...))
+}
+
+// WebhookURLNotIn applies the NotIn predicate on the "webhook_url" field.
+func WebhookURLNotIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldWebhookURL, vs...))
+}
+
+// WebhookURLGT applies the GT predicate on the "webhook_url" field.
+func WebhookURLGT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldWebhookURL, v))
+}
+
+// WebhookURLGTE applies the GTE predicate on the "webhook_url" field.
+func WebhookURLGTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldWebhookURL, v))
+}
+
+// WebhookURLLT applies the LT predicate on the "webhook_url" field.
+func WebhookURLLT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldWebhookURL, v))
+}
+
+// WebhookURLLTE applies the LTE predicate on the "webhook_url" field.
+func WebhookURLLTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldWebhookURL, v))
+}
+
+// WebhookURLContains applies the Contains predicate on the "webhook_url" field.
+func WebhookURLContains(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContains(FieldWebhookURL, v))
+}
+
+// WebhookURLHasPrefix applies the HasPrefix predicate on the "webhook_url" field.
+func WebhookURLHasPrefix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasPrefix(FieldWebhookURL, v))
+}
+
+// WebhookURLHasSuffix applies the HasSuffix predicate on the "webhook_url" field.
+func WebhookURLHasSuffix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasSuffix(FieldWebhookURL, v))
+}
+
+// WebhookURLIsNil applies the IsNil predicate on the "webhook_url" field.
+func WebhookURLIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldWebhookURL))
+}
+
+// WebhookURLNotNil applies the NotNil predicate on the "webhook_url" field.
+func WebhookURLNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldWebhookURL))
+}
+
+// WebhookURLEqualFold applies the EqualFold predicate on the "webhook_url" field.
+func WebhookURLEqualFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEqualFold(FieldWebhookURL, v))
+}
+
+// WebhookURLContainsFold applies the ContainsFold predicate on the "webhook_url" field.
+func WebhookURLContainsFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContainsFold(FieldWebhookURL, v))
+}
+
+// WebhookSecretEQ applies the EQ predicate on the "webhook_secret" field.
+func WebhookSecretEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookSecret, v))
+}
+
+// WebhookSecretNEQ applies the NEQ predicate on the "webhook_secret" field.
+func WebhookSecretNEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldWebhookSecret, v))
+}
+
+// WebhookSecretIn applies the In predicate on the "webhook_secret" field.
+func WebhookSecretIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldWebhookSecret, vs...))
+}
+
+// WebhookSecretNotIn applies the NotIn predicate on the "webhook_secret" field.
+func WebhookSecretNotIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldWebhookSecret, vs...))
+}
+
+// WebhookSecretGT applies the GT predicate on the "webhook_secret" field.
+func WebhookSecretGT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldWebhookSecret, v))
+}
+
+// WebhookSecretGTE applies the GTE predicate on the "webhook_secret" field.
+func WebhookSecretGTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldWebhookSecret, v))
+}
+
+// WebhookSecretLT applies the LT predicate on the "webhook_secret" field.
+func WebhookSecretLT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldWebhookSecret, v))
+}
+
+// WebhookSecretLTE applies the LTE predicate on the "webhook_secret" field.
+func WebhookSecretLTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldWebhookSecret, v))
+}
+
+// WebhookSecretContains applies the Contains predicate on the "webhook_secret" field.
+func WebhookSecretContains(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContains(FieldWebhookSecret, v))
+}
+
+// WebhookSecretHasPrefix applies the HasPrefix predicate on the "webhook_secret" field.
+func WebhookSecretHasPrefix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasPrefix(FieldWebhookSecret, v))
+}
+
+// WebhookSecretHasSuffix applies the HasSuffix predicate on the "webhook_secret" field.
+func WebhookSecretHasSuffix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasSuffix(FieldWebhookSecret, v))
+}
+
+// WebhookSecretIsNil applies the IsNil predicate on the "webhook_secret" field.
+func WebhookSecretIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldWebhookSecret))
+}
+
+// WebhookSecretNotNil applies the NotNil predicate on the "webhook_secret" field.
+func WebhookSecretNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldWebhookSecret))
+}
+
+// WebhookSecretEqualFold applies the EqualFold predicate on the "webhook_secret" field.
+func WebhookSecretEqualFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEqualFold(FieldWebhookSecret, v))
+}
+
+// WebhookSecretContainsFold applies the ContainsFold predicate on the "webhook_secret" field.
+func WebhookSecretContainsFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContainsFold(FieldWebhookSecret, v))
+}
+
+// WebhookSignStyleEQ applies the EQ predicate on the "webhook_sign_style" field.
+func WebhookSignStyleEQ(v WebhookSignStyle) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookSignStyle, v))
+}
+
+// WebhookSignStyleNEQ applies the NEQ predicate on the "webhook_sign_style" field.
+func WebhookSignStyleNEQ(v WebhookSignStyle) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldWebhookSignStyle, v))
+}
+
+// WebhookSignStyleIn applies the In predicate on the "webhook_sign_style" field.
+func WebhookSignStyleIn(vs ...WebhookSignStyle) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldWebhookSignStyle, vs...))
+}
+
+// WebhookSignStyleNotIn applies the NotIn predicate on the "webhook_sign_style" field.
+func WebhookSignStyleNotIn(vs ...WebhookSignStyle) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldWebhookSignStyle, vs...))
+}
+
+// WebhookSignStyleIsNil applies the IsNil predicate on the "webhook_sign_style" field.
+func WebhookSignStyleIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldWebhookSignStyle))
+}
+
+// WebhookSignStyleNotNil applies the NotNil predicate on the "webhook_sign_style" field.
+func WebhookSignStyleNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldWebhookSignStyle))
+}
+
+// WebhookPayloadTemplateEQ applies the EQ predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateNEQ applies the NEQ predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateNEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateIn applies the In predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldWebhookPayloadTemplate, vs...))
+}
+
+// WebhookPayloadTemplateNotIn applies the NotIn predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateNotIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldWebhookPayloadTemplate, vs...))
+}
+
+// WebhookPayloadTemplateGT applies the GT predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateGT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateGTE applies the GTE predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateGTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateLT applies the LT predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateLT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateLTE applies the LTE predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateLTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateContains applies the Contains predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateContains(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContains(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateHasPrefix applies the HasPrefix predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateHasPrefix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasPrefix(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateHasSuffix applies the HasSuffix predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateHasSuffix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasSuffix(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateIsNil applies the IsNil predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldWebhookPayloadTemplate))
+}
+
+// WebhookPayloadTemplateNotNil applies the NotNil predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldWebhookPayloadTemplate))
+}
+
+// WebhookPayloadTemplateEqualFold applies the EqualFold predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateEqualFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEqualFold(FieldWebhookPayloadTemplate, v))
+}
+
+// WebhookPayloadTemplateContainsFold applies the ContainsFold predicate on the "webhook_payload_template" field.
+func WebhookPayloadTemplateContainsFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContainsFold(FieldWebhookPayloadTemplate, v))
+}
+
+// SmsTemplateCodeEQ applies the EQ predicate on the "sms_template_code" field.
+func SmsTemplateCodeEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEQ(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeNEQ applies the NEQ predicate on the "sms_template_code" field.
+func SmsTemplateCodeNEQ(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNEQ(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeIn applies the In predicate on the "sms_template_code" field.
+func SmsTemplateCodeIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIn(FieldSmsTemplateCode, vs...))
+}
+
+// SmsTemplateCodeNotIn applies the NotIn predicate on the "sms_template_code" field.
+func SmsTemplateCodeNotIn(vs ...string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotIn(FieldSmsTemplateCode, vs...))
+}
+
+// SmsTemplateCodeGT applies the GT predicate on the "sms_template_code" field.
+func SmsTemplateCodeGT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGT(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeGTE applies the GTE predicate on the "sms_template_code" field.
+func SmsTemplateCodeGTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldGTE(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeLT applies the LT predicate on the "sms_template_code" field.
+func SmsTemplateCodeLT(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLT(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeLTE applies the LTE predicate on the "sms_template_code" field.
+func SmsTemplateCodeLTE(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldLTE(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeContains applies the Contains predicate on the "sms_template_code" field.
+func SmsTemplateCodeContains(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContains(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeHasPrefix applies the HasPrefix predicate on the "sms_template_code" field.
+func SmsTemplateCodeHasPrefix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasPrefix(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeHasSuffix applies the HasSuffix predicate on the "sms_template_code" field.
+func SmsTemplateCodeHasSuffix(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldHasSuffix(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeIsNil applies the IsNil predicate on the "sms_template_code" field.
+func SmsTemplateCodeIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldSmsTemplateCode))
+}
+
+// SmsTemplateCodeNotNil applies the NotNil predicate on the "sms_template_code" field.
+func SmsTemplateCodeNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldSmsTemplateCode))
+}
+
+// SmsTemplateCodeEqualFold applies the EqualFold predicate on the "sms_template_code" field.
+func SmsTemplateCodeEqualFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldEqualFold(FieldSmsTemplateCode, v))
+}
+
+// SmsTemplateCodeContainsFold applies the ContainsFold predicate on the "sms_template_code" field.
+func SmsTemplateCodeContainsFold(v string) predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldContainsFold(FieldSmsTemplateCode, v))
+}
+
+// UserIdsIsNil applies the IsNil predicate on the "user_ids" field.
+func UserIdsIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldUserIds))
+}
+
+// UserIdsNotNil applies the NotNil predicate on the "user_ids" field.
+func UserIdsNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldUserIds))
+}
+
+// EmailsIsNil applies the IsNil predicate on the "emails" field.
+func EmailsIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldEmails))
+}
+
+// EmailsNotNil applies the NotNil predicate on the "emails" field.
+func EmailsNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldEmails))
+}
+
+// PhonesIsNil applies the IsNil predicate on the "phones" field.
+func PhonesIsNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldIsNull(FieldPhones))
+}
+
+// PhonesNotNil applies the NotNil predicate on the "phones" field.
+func PhonesNotNil() predicate.NotificationRule {
+	return predicate.NotificationRule(sql.FieldNotNull(FieldPhones))
 }
 
 // And groups predicates with the AND operator between them.

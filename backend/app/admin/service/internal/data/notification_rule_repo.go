@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/tx7do/go-utils/crypto"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 	"github.com/tx7do/go-utils/copierutil"
@@ -88,12 +89,17 @@ func (r *NotificationRuleRepo) init() {
 	r.mapper.AppendConverters(r.eventTypeConverter.NewConverterPair())
 }
 
-func (r *NotificationRuleRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*notificationV1.ListNotificationRuleResponse, error) {
+func (r *NotificationRuleRepo) List(ctx context.Context, req *paginationV1.PagingRequest, tenantID int64) (*notificationV1.ListNotificationRuleResponse, error) {
 	if req == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
+	// tenantID>0 = 租户管理员只看自己租户的订阅规则；
+	// 0 = 平台管理员看平台路由规则与全部租户订阅规则（与渠道列表同一口径）。
 	builder := r.entClient.Client().NotificationRule.Query()
+	if tenantID > 0 {
+		builder = builder.Where(notificationrule.TenantIDEQ(tenantID))
+	}
 
 	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
 	if err != nil {
@@ -103,6 +109,9 @@ func (r *NotificationRuleRepo) List(ctx context.Context, req *paginationV1.Pagin
 		return &notificationV1.ListNotificationRuleResponse{Total: 0, Items: nil}, nil
 	}
 
+	for _, it := range ret.Items {
+		maskRuleSecret(it)
+	}
 	return &notificationV1.ListNotificationRuleResponse{
 		Total: ret.Total,
 		Items: ret.Items,
@@ -120,27 +129,88 @@ func (r *NotificationRuleRepo) Get(ctx context.Context, id int64) (*notification
 		return nil, adminV1.ErrorNotFound("notification rule not found")
 	}
 
-	return r.mapper.ToDTO(entity), nil
+	dto := r.mapper.ToDTO(entity)
+	maskRuleSecret(dto)
+	return dto, nil
 }
 
-// GetByEventType 按事件类型取路由规则；没有该行时返回 (nil, nil)。
+
+// ruleSignStyleNillable 出站风格：DTO 空串（未选）落库留 NULL，默认 CUSTOM 由
+// ent 列 Default 兜底；非空走同名校验（非法值由 ent 枚举校验报错，同渠道列口径）。
+func (r *NotificationRuleRepo) ruleSignStyleNillable(v string) *notificationrule.WebhookSignStyle {
+	if v == "" {
+		return nil
+	}
+	converted := notificationrule.WebhookSignStyle(v)
+	return &converted
+}
+
+// maskRuleSecret 读视图脱敏：webhook_secret 明文不下发，只置 has 标志
+// （与渠道页 hasPassword/hasWebhookSecret 同一口径；写请求明文进、服务端加密落库）。
+func maskRuleSecret(dto *notificationV1.NotificationRule) {
+	if dto == nil {
+		return
+	}
+	if dto.WebhookSecret != nil && *dto.WebhookSecret != "" {
+		dto.HasWebhookSecret = trans.Ptr(true)
+	}
+	dto.WebhookSecret = nil
+}
+
+// ListEnabledByEventType 按事件类型取全部启用规则（平台+租户，租户序靠前）。
+//
+// 规则租户化后同一事件可有多行（平台路由规则 tenant=0 + 各租户订阅规则）：
+//   - 路由解析（SendDirect）取首条——tenant_id 升序使平台规则排最前，内置事件
+//     （验证码等只有平台一行）行为与旧版一致；
+//   - 订阅扇出逐行投递（每行=事件+渠道参数+订阅者的一体化配置）。
 //
 // 为什么不返回 NotFound 错误：调用方要区分"没有这条路由"（配置事实，回给业务侧的
 // 是一句人话）与"查库失败"（基础设施故障，必须原样上抛）。把两者都压成 error 会让
 // SendDirect 在 DB 抖动时报出"没有路由规则"，把人往错的方向引。
-func (r *NotificationRuleRepo) GetByEventType(ctx context.Context, eventType notificationV1.EventType) (*notificationV1.NotificationRule, error) {
-	entity, err := r.entClient.Client().NotificationRule.Query().
-		Where(notificationrule.EventTypeEQ(r.eventTypeString(eventType))).
-		Only(ctx)
+func (r *NotificationRuleRepo) ListEnabledByEventType(ctx context.Context, eventType notificationV1.EventType) ([]*notificationV1.NotificationRule, error) {
+	entities, err := r.entClient.Client().NotificationRule.Query().
+		Where(
+			notificationrule.EventTypeEQ(r.eventTypeString(eventType)),
+			notificationrule.IsEnabledEQ(true),
+		).
+		Order(ent.Asc(notificationrule.FieldTenantID, notificationrule.FieldID)).
+		All(ctx)
 	if err != nil {
-		if ent.IsNotFound(err) {
-			return nil, nil
-		}
-		r.log.Errorf(ctx, "query notification rule of event type [%s] failed: %s", eventType.String(), err.Error())
-		return nil, adminV1.ErrorInternalServerError("query notification rule failed")
+		r.log.Errorf(ctx, "query notification rules of event type [%s] failed: %s", eventType.String(), err.Error())
+		return nil, adminV1.ErrorInternalServerError("query notification rules failed")
 	}
 
-	return r.mapper.ToDTO(entity), nil
+	rules := make([]*notificationV1.NotificationRule, 0, len(entities))
+	for _, entity := range entities {
+		rules = append(rules, r.mapper.ToDTO(entity))
+	}
+	return rules, nil
+}
+
+// ListEnabledByEventTypeForTenant 租户定向：只取该租户自己的启用订阅规则
+// （租户级事件的定向扇出，转发进别家租户的名单没有意义）。
+func (r *NotificationRuleRepo) ListEnabledByEventTypeForTenant(ctx context.Context, tenantID int64, eventType notificationV1.EventType) ([]*notificationV1.NotificationRule, error) {
+	if tenantID <= 0 {
+		return nil, nil
+	}
+	entities, err := r.entClient.Client().NotificationRule.Query().
+		Where(
+			notificationrule.TenantIDEQ(tenantID),
+			notificationrule.EventTypeEQ(r.eventTypeString(eventType)),
+			notificationrule.IsEnabledEQ(true),
+		).
+		Order(ent.Asc(notificationrule.FieldID)).
+		All(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "query tenant [%d] notification rules of event type [%s] failed: %s", tenantID, eventType.String(), err.Error())
+		return nil, adminV1.ErrorInternalServerError("query notification rules failed")
+	}
+
+	rules := make([]*notificationV1.NotificationRule, 0, len(entities))
+	for _, entity := range entities {
+		rules = append(rules, r.mapper.ToDTO(entity))
+	}
+	return rules, nil
 }
 
 // eventTypeString 把 proto 枚举换成实体枚举字面量（两者同名，见 ent schema 的 NamedValues）。
@@ -177,23 +247,33 @@ func (r *NotificationRuleRepo) Create(ctx context.Context, req *notificationV1.N
 		return 0, adminV1.ErrorBadRequest("channel is required")
 	}
 
-	exist, err := r.entClient.Client().NotificationRule.Query().
-		Where(notificationrule.EventTypeEQ(r.eventTypeString(req.GetEventType()))).
-		Exist(ctx)
-	if err != nil {
-		r.log.Errorf(ctx, "check duplicated event type failed: %s", err.Error())
-		return 0, adminV1.ErrorInternalServerError("check notification rule failed")
-	}
-	if exist {
-		return 0, adminV1.ErrorBadRequest("event type %s already has a routing rule", req.GetEventType().String())
+	// webhook 签名密钥：明文进请求，EncryptIfNeeded 加密落库（同渠道行 smtp_password 口径）。
+	secret := req.GetWebhookSecret()
+	if secret != "" {
+		encrypted, encErr := crypto.EncryptIfNeeded(secret)
+		if encErr != nil {
+			r.log.Errorf(ctx, "encrypt webhook secret failed: %s", encErr.Error())
+			return 0, adminV1.ErrorInternalServerError("encrypt webhook secret failed")
+		}
+		secret = encrypted
 	}
 
 	builder := r.entClient.Client().NotificationRule.Create().
 		SetNillableEventType(r.eventTypeConverter.ToEntity(req.EventType)).
 		SetNillableChannel(r.channelConverter.ToEntity(req.Channel)).
+		SetNillableTenantID(req.TenantId).
+		SetNillableChannelID(req.ChannelId).
 		SetNillableIsAsync(req.IsAsync).
 		SetNillableIsEnabled(req.IsEnabled).
 		SetNillableRemark(req.Remark).
+		SetNillableWebhookURL(req.WebhookUrl).
+		SetNillableWebhookSecret(trans.Ptr(secret)).
+		SetNillableWebhookSignStyle(r.ruleSignStyleNillable(req.GetWebhookSignStyle())).
+		SetNillableWebhookPayloadTemplate(req.WebhookPayloadTemplate).
+		SetNillableSmsTemplateCode(req.SmsTemplateCode).
+		SetUserIds(req.UserIds).
+		SetEmails(req.Emails).
+		SetPhones(req.Phones).
 		SetCreatedAt(time.Now())
 
 	if operatorID != 0 {
@@ -203,7 +283,7 @@ func (r *NotificationRuleRepo) Create(ctx context.Context, req *notificationV1.N
 	created, err := builder.Save(ctx)
 	if err != nil {
 		r.log.Errorf(ctx, "insert notification rule failed: %s", err.Error())
-		return 0, adminV1.ErrorInternalServerError("insert notification rule failed")
+		return 0, adminV1.ErrorInternalServerError("insert notification rule failed: %s", err.Error())
 	}
 
 	return created.ID, nil
@@ -223,11 +303,25 @@ func (r *NotificationRuleRepo) Update(ctx context.Context, req *notificationV1.U
 			builder.
 				SetNillableEventType(r.eventTypeConverter.ToEntity(req.Data.EventType)).
 				SetNillableChannel(r.channelConverter.ToEntity(req.Data.Channel)).
+				SetNillableChannelID(req.Data.ChannelId).
 				SetNillableIsAsync(req.Data.IsAsync).
 				SetNillableIsEnabled(req.Data.IsEnabled).
 				SetNillableRemark(req.Data.Remark).
+				SetNillableWebhookURL(req.Data.WebhookUrl).
+				SetNillableWebhookSignStyle(r.ruleSignStyleNillable(req.Data.GetWebhookSignStyle())).
+				SetNillableWebhookPayloadTemplate(req.Data.WebhookPayloadTemplate).
+				SetNillableSmsTemplateCode(req.Data.SmsTemplateCode).
+				SetUserIds(req.Data.UserIds).
+				SetEmails(req.Data.Emails).
+				SetPhones(req.Data.Phones).
 				SetNillableUpdatedBy(trans.Ptr(operatorID)).
 				SetUpdatedAt(time.Now())
+			// 签名密钥：写请求带非空明文才覆盖（留空 = 保留已存值，同渠道页口径）。
+			if ws := req.Data.GetWebhookSecret(); ws != "" {
+				if encrypted, encErr := crypto.EncryptIfNeeded(ws); encErr == nil {
+					builder.SetWebhookSecret(encrypted)
+				}
+			}
 		},
 		func(s *sql.Selector) {
 			s.Where(sql.EQ(notificationrule.FieldID, req.GetId()))

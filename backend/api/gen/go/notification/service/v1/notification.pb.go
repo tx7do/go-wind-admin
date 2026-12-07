@@ -539,9 +539,19 @@ type SendDirectNotificationRequest struct {
 	TemplateVars map[string]string `protobuf:"bytes,12,rep,name=template_vars,json=templateVars,proto3" json:"template_vars,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 模板变量
 	// 渠道原生参数：不走模板渲染、由渠道实现直接消费的键值（当前仅 SMS 用：
 	// params.code 是发给服务商审核模板的验证码占位值；SMS 没有它等于这条投递发不出去）。
-	Params        map[string]string `protobuf:"bytes,13,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 渠道原生参数
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Params map[string]string `protobuf:"bytes,13,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 渠道原生参数
+	// Webhook 回调地址（规则自带，替代渠道行同名字段）
+	WebhookUrl *string `protobuf:"bytes,30,opt,name=webhook_url,json=webhookUrl,proto3,oneof" json:"webhook_url,omitempty"`
+	// Webhook 签名密钥（明文入请求，服务端加密落库/使用）
+	WebhookSecret *string `protobuf:"bytes,31,opt,name=webhook_secret,json=webhookSecret,proto3,oneof" json:"webhook_secret,omitempty"`
+	// Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）
+	WebhookSignStyle *string `protobuf:"bytes,32,opt,name=webhook_sign_style,json=webhookSignStyle,proto3,oneof" json:"webhook_sign_style,omitempty"`
+	// Webhook 载荷模板
+	WebhookPayloadTemplate *string `protobuf:"bytes,33,opt,name=webhook_payload_template,json=webhookPayloadTemplate,proto3,oneof" json:"webhook_payload_template,omitempty"`
+	// 规则级短信模板 ID（覆盖渠道行同名字段）
+	SmsTemplateCode *string `protobuf:"bytes,34,opt,name=sms_template_code,json=smsTemplateCode,proto3,oneof" json:"sms_template_code,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *SendDirectNotificationRequest) Reset() {
@@ -672,6 +682,41 @@ func (x *SendDirectNotificationRequest) GetParams() map[string]string {
 	return nil
 }
 
+func (x *SendDirectNotificationRequest) GetWebhookUrl() string {
+	if x != nil && x.WebhookUrl != nil {
+		return *x.WebhookUrl
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookSecret() string {
+	if x != nil && x.WebhookSecret != nil {
+		return *x.WebhookSecret
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookSignStyle() string {
+	if x != nil && x.WebhookSignStyle != nil {
+		return *x.WebhookSignStyle
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookPayloadTemplate() string {
+	if x != nil && x.WebhookPayloadTemplate != nil {
+		return *x.WebhookPayloadTemplate
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetSmsTemplateCode() string {
+	if x != nil && x.SmsTemplateCode != nil {
+		return *x.SmsTemplateCode
+	}
+	return ""
+}
+
 // 直发通知 - 回应
 type SendNotificationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -781,7 +826,7 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2-.notification.service.v1.NotificationDeliveryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"0\n" +
 	"\x1eGetNotificationDeliveryRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\xaa\r\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\xec\x12\n" +
 	"\x1dSendDirectNotificationRequest\x12\x82\x01\n" +
 	"\n" +
 	"event_type\x18\x01 \x01(\x0e2\".notification.service.v1.EventTypeB?\xbaG<\x92\x029业务事件类型（决定渠道路由与台账分类）R\teventType\x12E\n" +
@@ -802,7 +847,14 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	" \x01(\tB2\xbaG/\x92\x02,派发请求ID（留空则服务端生成）H\x06R\trequestId\x88\x01\x01\x12e\n" +
 	"\rtemplate_code\x18\v \x01(\tB;\xbaG8\x92\x025通知模板编码（给出时覆盖 title/content）H\aR\ftemplateCode\x88\x01\x01\x12\x9b\x01\n" +
 	"\rtemplate_vars\x18\f \x03(\v2H.notification.service.v1.SendDirectNotificationRequest.TemplateVarsEntryB,\xbaG)\x92\x02&模板变量（占位符名 → 值）R\ftemplateVars\x12\x8a\x01\n" +
-	"\x06params\x18\r \x03(\v2B.notification.service.v1.SendDirectNotificationRequest.ParamsEntryB.\xbaG+\x92\x02(渠道原生参数（SMS 验证码等）R\x06params\x1a?\n" +
+	"\x06params\x18\r \x03(\v2B.notification.service.v1.SendDirectNotificationRequest.ParamsEntryB.\xbaG+\x92\x02(渠道原生参数（SMS 验证码等）R\x06params\x12d\n" +
+	"\vwebhook_url\x18\x1e \x01(\tB>\xbaG;\x92\x028Webhook 回调地址（规则自带时覆盖渠道行）H\bR\n" +
+	"webhookUrl\x88\x01\x01\x12j\n" +
+	"\x0ewebhook_secret\x18\x1f \x01(\tB>\xbaG;\x92\x028Webhook 签名密钥（规则自带时覆盖渠道行）H\tR\rwebhookSecret\x88\x01\x01\x12\x95\x01\n" +
+	"\x12webhook_sign_style\x18  \x01(\tBb\xbaG_\x92\x02\\Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM，规则自带时覆盖渠道行）H\n" +
+	"R\x10webhookSignStyle\x88\x01\x01\x12}\n" +
+	"\x18webhook_payload_template\x18! \x01(\tB>\xbaG;\x92\x028Webhook 载荷模板（规则自带时覆盖渠道行）H\vR\x16webhookPayloadTemplate\x88\x01\x01\x12j\n" +
+	"\x11sms_template_code\x18\" \x01(\tB9\xbaG6\x92\x023短信模板 ID（规则自带时覆盖渠道行）H\fR\x0fsmsTemplateCode\x88\x01\x01\x1a?\n" +
 	"\x11TemplateVarsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
@@ -817,7 +869,12 @@ const file_notification_service_v1_notification_proto_rawDesc = "" +
 	"\x11_operator_user_idB\r\n" +
 	"\v_related_idB\r\n" +
 	"\v_request_idB\x10\n" +
-	"\x0e_template_code\"\xa0\x01\n" +
+	"\x0e_template_codeB\x0e\n" +
+	"\f_webhook_urlB\x11\n" +
+	"\x0f_webhook_secretB\x15\n" +
+	"\x13_webhook_sign_styleB\x1b\n" +
+	"\x19_webhook_payload_templateB\x14\n" +
+	"\x12_sms_template_code\"\xa0\x01\n" +
 	"\x18SendNotificationResponse\x12/\n" +
 	"\vdelivery_id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b台账IDR\n" +
 	"deliveryId\x12S\n" +

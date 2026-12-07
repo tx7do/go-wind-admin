@@ -29,12 +29,32 @@ const (
 	FieldIsEnabled = "is_enabled"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
+	// FieldTenantID holds the string denoting the tenant_id field in the database.
+	FieldTenantID = "tenant_id"
 	// FieldEventType holds the string denoting the event_type field in the database.
 	FieldEventType = "event_type"
 	// FieldChannel holds the string denoting the channel field in the database.
 	FieldChannel = "channel"
+	// FieldChannelID holds the string denoting the channel_id field in the database.
+	FieldChannelID = "channel_id"
 	// FieldIsAsync holds the string denoting the is_async field in the database.
 	FieldIsAsync = "is_async"
+	// FieldWebhookURL holds the string denoting the webhook_url field in the database.
+	FieldWebhookURL = "webhook_url"
+	// FieldWebhookSecret holds the string denoting the webhook_secret field in the database.
+	FieldWebhookSecret = "webhook_secret"
+	// FieldWebhookSignStyle holds the string denoting the webhook_sign_style field in the database.
+	FieldWebhookSignStyle = "webhook_sign_style"
+	// FieldWebhookPayloadTemplate holds the string denoting the webhook_payload_template field in the database.
+	FieldWebhookPayloadTemplate = "webhook_payload_template"
+	// FieldSmsTemplateCode holds the string denoting the sms_template_code field in the database.
+	FieldSmsTemplateCode = "sms_template_code"
+	// FieldUserIds holds the string denoting the user_ids field in the database.
+	FieldUserIds = "user_ids"
+	// FieldEmails holds the string denoting the emails field in the database.
+	FieldEmails = "emails"
+	// FieldPhones holds the string denoting the phones field in the database.
+	FieldPhones = "phones"
 	// Table holds the table name of the notificationrule in the database.
 	Table = "sys_notification_rules"
 )
@@ -50,9 +70,19 @@ var Columns = []string{
 	FieldDeletedBy,
 	FieldIsEnabled,
 	FieldRemark,
+	FieldTenantID,
 	FieldEventType,
 	FieldChannel,
+	FieldChannelID,
 	FieldIsAsync,
+	FieldWebhookURL,
+	FieldWebhookSecret,
+	FieldWebhookSignStyle,
+	FieldWebhookPayloadTemplate,
+	FieldSmsTemplateCode,
+	FieldUserIds,
+	FieldEmails,
+	FieldPhones,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -68,6 +98,8 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultIsEnabled holds the default value on creation for the "is_enabled" field.
 	DefaultIsEnabled bool
+	// DefaultTenantID holds the default value on creation for the "tenant_id" field.
+	DefaultTenantID int64
 	// DefaultIsAsync holds the default value on creation for the "is_async" field.
 	DefaultIsAsync bool
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -84,6 +116,12 @@ const (
 	EventTypeChannelTestEmail  EventType = "CHANNEL_TEST_EMAIL"
 	EventTypeInternalMessage   EventType = "INTERNAL_MESSAGE"
 	EventTypeMonitorAlert      EventType = "MONITOR_ALERT"
+	EventTypeChannelTestSms    EventType = "CHANNEL_TEST_SMS"
+	EventTypePhoneBindCode     EventType = "PHONE_BIND_CODE"
+	EventTypeChannelTestExt    EventType = "CHANNEL_TEST_EXT"
+	EventTypePlanExpiring      EventType = "PLAN_EXPIRING"
+	EventTypeQuotaExceeded     EventType = "QUOTA_EXCEEDED"
+	EventTypeApprovalFinished  EventType = "APPROVAL_FINISHED"
 )
 
 func (et EventType) String() string {
@@ -93,7 +131,7 @@ func (et EventType) String() string {
 // EventTypeValidator is a validator for the "event_type" field enum values. It is called by the builders before save.
 func EventTypeValidator(et EventType) error {
 	switch et {
-	case EventTypePasswordResetCode, EventTypeContactBindCode, EventTypeChannelTestEmail, EventTypeInternalMessage, EventTypeMonitorAlert:
+	case EventTypePasswordResetCode, EventTypeContactBindCode, EventTypeChannelTestEmail, EventTypeInternalMessage, EventTypeMonitorAlert, EventTypeChannelTestSms, EventTypePhoneBindCode, EventTypeChannelTestExt, EventTypePlanExpiring, EventTypeQuotaExceeded, EventTypeApprovalFinished:
 		return nil
 	default:
 		return fmt.Errorf("notificationrule: invalid enum value for event_type field: %q", et)
@@ -109,6 +147,7 @@ const (
 	ChannelSms      Channel = "SMS"
 	ChannelWebhook  Channel = "WEBHOOK"
 	ChannelInternal Channel = "INTERNAL"
+	ChannelExt      Channel = "EXT"
 )
 
 func (c Channel) String() string {
@@ -118,10 +157,39 @@ func (c Channel) String() string {
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c Channel) error {
 	switch c {
-	case ChannelEmail, ChannelSms, ChannelWebhook, ChannelInternal:
+	case ChannelEmail, ChannelSms, ChannelWebhook, ChannelInternal, ChannelExt:
 		return nil
 	default:
 		return fmt.Errorf("notificationrule: invalid enum value for channel field: %q", c)
+	}
+}
+
+// WebhookSignStyle defines the type for the "webhook_sign_style" enum field.
+type WebhookSignStyle string
+
+// WebhookSignStyleCustom is the default value of the WebhookSignStyle enum.
+const DefaultWebhookSignStyle = WebhookSignStyleCustom
+
+// WebhookSignStyle values.
+const (
+	WebhookSignStyleCustom   WebhookSignStyle = "CUSTOM"
+	WebhookSignStyleNone     WebhookSignStyle = "NONE"
+	WebhookSignStyleDingtalk WebhookSignStyle = "DINGTALK"
+	WebhookSignStyleFeishu   WebhookSignStyle = "FEISHU"
+	WebhookSignStyleWecom    WebhookSignStyle = "WECOM"
+)
+
+func (wss WebhookSignStyle) String() string {
+	return string(wss)
+}
+
+// WebhookSignStyleValidator is a validator for the "webhook_sign_style" field enum values. It is called by the builders before save.
+func WebhookSignStyleValidator(wss WebhookSignStyle) error {
+	switch wss {
+	case WebhookSignStyleCustom, WebhookSignStyleNone, WebhookSignStyleDingtalk, WebhookSignStyleFeishu, WebhookSignStyleWecom:
+		return nil
+	default:
+		return fmt.Errorf("notificationrule: invalid enum value for webhook_sign_style field: %q", wss)
 	}
 }
 
@@ -173,6 +241,11 @@ func ByRemark(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemark, opts...).ToFunc()
 }
 
+// ByTenantID orders the results by the tenant_id field.
+func ByTenantID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTenantID, opts...).ToFunc()
+}
+
 // ByEventType orders the results by the event_type field.
 func ByEventType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEventType, opts...).ToFunc()
@@ -183,7 +256,37 @@ func ByChannel(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChannel, opts...).ToFunc()
 }
 
+// ByChannelID orders the results by the channel_id field.
+func ByChannelID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldChannelID, opts...).ToFunc()
+}
+
 // ByIsAsync orders the results by the is_async field.
 func ByIsAsync(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIsAsync, opts...).ToFunc()
+}
+
+// ByWebhookURL orders the results by the webhook_url field.
+func ByWebhookURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebhookURL, opts...).ToFunc()
+}
+
+// ByWebhookSecret orders the results by the webhook_secret field.
+func ByWebhookSecret(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebhookSecret, opts...).ToFunc()
+}
+
+// ByWebhookSignStyle orders the results by the webhook_sign_style field.
+func ByWebhookSignStyle(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebhookSignStyle, opts...).ToFunc()
+}
+
+// ByWebhookPayloadTemplate orders the results by the webhook_payload_template field.
+func ByWebhookPayloadTemplate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebhookPayloadTemplate, opts...).ToFunc()
+}
+
+// BySmsTemplateCode orders the results by the sms_template_code field.
+func BySmsTemplateCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSmsTemplateCode, opts...).ToFunc()
 }

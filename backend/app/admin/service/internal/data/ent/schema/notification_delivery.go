@@ -56,6 +56,8 @@ func (NotificationDelivery) Fields() []ent.Field {
 				// 租户级事件：套餐到期提醒 / 配额水位告警（随水位扫描每日检查）
 				"PlanExpiring", "PLAN_EXPIRING",
 				"QuotaExceeded", "QUOTA_EXCEEDED",
+				// 审批完成（工作流引擎事件，1.9.0 订阅体系新增；台账枚举此前缺失导致扇出落库失配）
+				"ApprovalFinished", "APPROVAL_FINISHED",
 			).
 			Optional().
 			Nillable(),

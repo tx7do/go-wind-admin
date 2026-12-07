@@ -102,7 +102,6 @@ func newNotifySeamEnv(t *testing.T) *notifySeamEnv {
 		log:              bLogger.NewHelper(bLogger.NopLogger()),
 		deliveryRepo:     data.NewNotificationDeliveryRepoForTest(entClient),
 		ruleRepo:         newSeededRuleRepoForTest(t, entClient),
-		subscriptionRepo: data.NewNotificationSubscriptionRepoForTest(entClient),
 		channelRepo:      data.NewNotificationChannelRepoForTest(entClient),
 		channels:         registry,
 	}
@@ -261,19 +260,19 @@ func TestBroadcastSubscribersFanoutPlatformOnly(t *testing.T) {
 		},
 	}
 
-	// 租户 5 订阅 INTERNAL_MESSAGE → EMAIL 转发（Create 走租户谓词强制落 tenant 5）。
-	subCtx := auth.NewContext(
-		viewer.WithContext(context.Background(), viewer.NewUserContext(105, 5, 0, "", nil)),
-		&authenticationV1.UserTokenPayload{UserId: 105, TenantId: trans.Ptr(int64(5)), IsTenantAdmin: trans.Ptr(true)},
+	// 租户 5 订阅 INTERNAL_MESSAGE → EMAIL 转发（订阅已并入路由规则：租户 5 的
+	// 订阅规则行，受众 emails；扇出改读规则表）。
+	_, err := e.notifier.ruleRepo.Create(
+		viewer.WithSystemContext(context.Background()),
+		&notificationV1.NotificationRule{
+			EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
+			Channel:   notificationV1.Channel_EMAIL.Enum(),
+			TenantId:  trans.Ptr(int64(5)),
+			Emails:    []string{"broadcast@example.com"},
+			IsEnabled: trans.Ptr(true),
+		}, 105,
 	)
-	subID, err := e.notifier.subscriptionRepo.Create(subCtx, &notificationV1.NotificationSubscription{
-		EventType: notificationV1.EventType_INTERNAL_MESSAGE.Enum(),
-		Channel:   notificationV1.Channel_EMAIL.Enum(),
-		Emails:    []string{"broadcast@example.com"},
-		IsEnabled: trans.Ptr(true),
-	}, 105)
 	require.NoError(t, err)
-	require.NotZero(t, subID)
 
 	// 平台级广播：扇出转发一封到订阅邮箱，台账留 INTERNAL_MESSAGE / EMAIL 行。
 	platformCtx := viewer.WithContext(context.Background(), viewer.NewUserContext(0, 0, 0, "", nil))

@@ -66,6 +66,11 @@ func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func
 				if dErr := DropLegacyNotificationChannelNameIndex(ctx.Context(), db, drv.Dialect()); dErr != nil {
 					l.Errorf(context.Background(), "[ENT] notification channel legacy index drop failed: %v", dErr)
 				}
+				if err := MigrateNotificationRuleFromSubscription(ctx.Context(), db, drv.Dialect()); err != nil {
+					// 不阻断：订阅并入路由规则的一次性迁移（摘唯一索引/存量订阅
+					// 转规则/删订阅菜单），失败 WARN 由下次启动重试。
+					l.Errorf(context.Background(), "[ENT] notification rule migrate from subscription failed: %v", err)
+				}
 				if err := MigratePermissionApiEndpoints(ctx.Context(), db, drv.Dialect()); err != nil {
 					// 不阻断：回填失败的绑定 path 为空，authorizer 装载时跳过、
 					// 权限页重新勾选保存即自愈；旧列残留不影响新键运行。

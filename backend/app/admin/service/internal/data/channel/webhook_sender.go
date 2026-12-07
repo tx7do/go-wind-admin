@@ -92,9 +92,22 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 		return nil, errors.New("webhook target url is empty")
 	}
 
-	account, err := s.pickAccount(ctx, req.ChannelID)
-	if err != nil {
-		return nil, err
+	// 规则自带账号参数优先（参数跟着规则走）；nil = 旧行为（按渠道行取账号）。
+	var account *data.WebhookAccount
+	if req.Webhook != nil {
+		account = &data.WebhookAccount{
+			ID:              req.Webhook.ID,
+			URL:             req.Webhook.URL,
+			Secret:          req.Webhook.Secret,
+			SignStyle:       req.Webhook.SignStyle,
+			PayloadTemplate: req.Webhook.PayloadTemplate,
+		}
+	} else {
+		picked, err := s.pickAccount(ctx, req.ChannelID)
+		if err != nil {
+			return nil, err
+		}
+		account = picked
 	}
 
 	_, sendErr := s.service(account, req).Send(ctx, &notify.Message{

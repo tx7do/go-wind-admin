@@ -1853,15 +1853,15 @@ var (
 		{Name: "smtp_from", Type: field.TypeString, Nullable: true, Comment: "发件人地址"},
 		{Name: "smtp_from_name", Type: field.TypeString, Nullable: true, Comment: "发件人显示名（如 GoWind，收件客户端直接显示该名）"},
 		{Name: "smtp_tls", Type: field.TypeEnum, Nullable: true, Comment: "加密方式", Enums: []string{"NONE", "START_TLS", "SSL"}, Default: "START_TLS"},
-		{Name: "webhook_url", Type: field.TypeString, Nullable: true, Comment: "Webhook 回调地址（仅 WEBHOOK 渠道）"},
-		{Name: "webhook_secret", Type: field.TypeString, Nullable: true, Comment: "Webhook 签名密钥（EncryptIfNeeded 加密存储，仅 WEBHOOK 渠道）"},
+		{Name: "webhook_url", Type: field.TypeString, Nullable: true, Comment: "Deprecated：已移到通知路由规则行"},
+		{Name: "webhook_secret", Type: field.TypeString, Nullable: true, Comment: "Deprecated：已移到通知路由规则行"},
 		{Name: "webhook_sign_style", Type: field.TypeEnum, Nullable: true, Comment: "Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 渠道）", Enums: []string{"CUSTOM", "NONE", "DINGTALK", "FEISHU", "WECOM"}, Default: "CUSTOM"},
 		{Name: "webhook_payload_template", Type: field.TypeString, Nullable: true, Comment: "Webhook 载荷模板（{{占位符}} 渲染；留空则用该风格的内置默认 JSON）"},
 		{Name: "sms_provider", Type: field.TypeEnum, Nullable: true, Comment: "短信服务商（仅 SMS 渠道）", Enums: []string{"ALIYUN", "TENCENT"}, Default: "ALIYUN"},
 		{Name: "sms_access_key_id", Type: field.TypeString, Nullable: true, Comment: "短信访问密钥 ID（仅 SMS 渠道）"},
 		{Name: "sms_access_secret", Type: field.TypeString, Nullable: true, Comment: "短信访问密钥 Secret（EncryptIfNeeded 加密存储，仅 SMS 渠道）"},
 		{Name: "sms_sign_name", Type: field.TypeString, Nullable: true, Comment: "短信签名（服务商侧已备案的签名名，仅 SMS 渠道）"},
-		{Name: "sms_template_code", Type: field.TypeString, Nullable: true, Comment: "短信验证码模板 ID（服务商侧审核通过的模板，仅 SMS 渠道）"},
+		{Name: "sms_template_code", Type: field.TypeString, Nullable: true, Comment: "Deprecated：短信模板 ID 已移到通知路由规则行"},
 		{Name: "sms_app_id", Type: field.TypeString, Nullable: true, Comment: "短信应用 ID（腾讯云 SmsSdkAppId 必填；阿里云留空）"},
 		{Name: "sms_region", Type: field.TypeString, Nullable: true, Comment: "服务地域（腾讯云必填如 ap-guangzhou；阿里云留空）"},
 	}
@@ -1888,7 +1888,7 @@ var (
 		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
 		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
 		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
-		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "业务事件类型", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT", "PLAN_EXPIRING", "QUOTA_EXCEEDED"}},
+		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "业务事件类型", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT", "PLAN_EXPIRING", "QUOTA_EXCEEDED", "APPROVAL_FINISHED"}},
 		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "投递渠道", Enums: []string{"EMAIL", "SMS", "WEBHOOK", "INTERNAL", "EXT"}},
 		{Name: "channel_id", Type: field.TypeInt64, Nullable: true, Comment: "实际选中的渠道配置ID"},
 		{Name: "recipient_user_id", Type: field.TypeInt64, Nullable: true, Comment: "收件用户ID（直发模式可为空）"},
@@ -1973,58 +1973,31 @@ var (
 		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
 		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
-		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "业务事件类型", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT"}},
-		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "投递渠道", Enums: []string{"EMAIL", "SMS", "WEBHOOK", "INTERNAL"}},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "归属租户（0=平台路由规则；>0=租户订阅规则）", Default: 0},
+		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "业务事件类型（全量 11 值，与 proto EventType 逐字同名）", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT", "PLAN_EXPIRING", "QUOTA_EXCEEDED", "APPROVAL_FINISHED"}},
+		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "投递渠道", Enums: []string{"EMAIL", "SMS", "WEBHOOK", "INTERNAL", "EXT"}},
+		{Name: "channel_id", Type: field.TypeInt64, Nullable: true, Comment: "凭证渠道行ID（SMS/EMAIL/EXT 规则指定用哪条渠道的账号；WEBHOOK 规则不需要，nil）"},
 		{Name: "is_async", Type: field.TypeBool, Nullable: true, Comment: "是否异步派发（true = 入队 asynq，请求不等投递结论）", Default: false},
+		{Name: "webhook_url", Type: field.TypeString, Nullable: true, Comment: "Webhook 回调地址（仅 WEBHOOK 规则；替代渠道行同名列）"},
+		{Name: "webhook_secret", Type: field.TypeString, Nullable: true, Comment: "Webhook 签名密钥（EncryptIfNeeded 加密存储，仅 WEBHOOK 规则）"},
+		{Name: "webhook_sign_style", Type: field.TypeEnum, Nullable: true, Comment: "Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 规则）", Enums: []string{"CUSTOM", "NONE", "DINGTALK", "FEISHU", "WECOM"}, Default: "CUSTOM"},
+		{Name: "webhook_payload_template", Type: field.TypeString, Nullable: true, Comment: "Webhook 载荷模板（{{占位符}} 渲染；留空则用该风格的内置默认 JSON）"},
+		{Name: "sms_template_code", Type: field.TypeString, Nullable: true, Comment: "短信模板 ID（服务商侧审核通过的模板，仅 SMS 规则；覆盖渠道行同名值）"},
+		{Name: "user_ids", Type: field.TypeJSON, Nullable: true, Comment: "站内信收件用户ID列表（仅 INTERNAL 渠道；逐人一条台账）"},
+		{Name: "emails", Type: field.TypeJSON, Nullable: true, Comment: "收件邮箱列表（仅 EMAIL 渠道；逐地址一条台账）"},
+		{Name: "phones", Type: field.TypeJSON, Nullable: true, Comment: "收件手机号列表（仅 SMS 规则；逐号码一条台账）"},
 	}
 	// SysNotificationRulesTable holds the schema information for the "sys_notification_rules" table.
 	SysNotificationRulesTable = &schema.Table{
 		Name:       "sys_notification_rules",
-		Comment:    "通知路由规则表（事件类型 → 渠道）",
+		Comment:    "通知路由规则表（事件类型 → 渠道 + 参数 + 订阅者）",
 		Columns:    SysNotificationRulesColumns,
 		PrimaryKey: []*schema.Column{SysNotificationRulesColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "uidx_sys_notification_rule_event_type",
-				Unique:  true,
-				Columns: []*schema.Column{SysNotificationRulesColumns[9]},
-			},
-		},
-	}
-	// NotificationSubscriptionsColumns holds the columns for the "notification_subscriptions" table.
-	NotificationSubscriptionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
-		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
-		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
-		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
-		{Name: "is_enabled", Type: field.TypeBool, Nullable: true, Comment: "是否启用", Default: true},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
-		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
-		{Name: "event_type", Type: field.TypeEnum, Nullable: true, Comment: "订阅的业务事件类型（服务层白名单校验：MONITOR_ALERT / INTERNAL_MESSAGE）", Enums: []string{"PASSWORD_RESET_CODE", "CONTACT_BIND_CODE", "CHANNEL_TEST_EMAIL", "INTERNAL_MESSAGE", "MONITOR_ALERT", "CHANNEL_TEST_SMS", "PHONE_BIND_CODE", "CHANNEL_TEST_EXT", "PLAN_EXPIRING", "QUOTA_EXCEEDED"}},
-		{Name: "channel", Type: field.TypeEnum, Nullable: true, Comment: "本行投递渠道（INTERNAL/EMAIL/WEBHOOK）", Enums: []string{"INTERNAL", "EMAIL", "WEBHOOK"}},
-		{Name: "user_ids", Type: field.TypeJSON, Nullable: true, Comment: "站内信收件用户ID列表（仅 INTERNAL 渠道；逐人一条台账）"},
-		{Name: "emails", Type: field.TypeJSON, Nullable: true, Comment: "收件邮箱列表（仅 EMAIL 渠道；逐地址一条台账）"},
-		{Name: "channel_id", Type: field.TypeInt64, Nullable: true, Comment: "WEBHOOK 渠道配置ID（仅 WEBHOOK 渠道；派发时现读其 webhook_url）"},
-	}
-	// NotificationSubscriptionsTable holds the schema information for the "notification_subscriptions" table.
-	NotificationSubscriptionsTable = &schema.Table{
-		Name:       "notification_subscriptions",
-		Comment:    "通知订阅表（租户级事件收件人补充名单）",
-		Columns:    NotificationSubscriptionsColumns,
-		PrimaryKey: []*schema.Column{NotificationSubscriptionsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_notification_subscription_event_enabled",
+				Name:    "idx_sys_notification_rule_tenant_event",
 				Unique:  false,
-				Columns: []*schema.Column{NotificationSubscriptionsColumns[10], NotificationSubscriptionsColumns[7]},
-			},
-			{
-				Name:    "idx_notification_subscription_tenant_event",
-				Unique:  false,
-				Columns: []*schema.Column{NotificationSubscriptionsColumns[9], NotificationSubscriptionsColumns[10]},
+				Columns: []*schema.Column{SysNotificationRulesColumns[9], SysNotificationRulesColumns[10]},
 			},
 		},
 	}
@@ -4222,7 +4195,6 @@ var (
 		SysNotificationDeliveriesTable,
 		NotificationPreferencesTable,
 		SysNotificationRulesTable,
-		NotificationSubscriptionsTable,
 		NotificationTemplatesTable,
 		SysOperationAuditLogsTable,
 		SysOrgUnitsTable,
@@ -4449,11 +4421,6 @@ func init() {
 	}
 	SysNotificationRulesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_notification_rules",
-		Charset:   "utf8mb4",
-		Collation: "utf8mb4_bin",
-	}
-	NotificationSubscriptionsTable.Annotation = &entsql.Annotation{
-		Table:     "notification_subscriptions",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

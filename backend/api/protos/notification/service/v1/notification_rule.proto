@@ -47,13 +47,79 @@ message NotificationRule {
 
   optional EventType event_type = 2 [
     json_name = "eventType",
-    (gnostic.openapi.v3.property) = { description: "业务事件类型（一张表内唯一）" }
+    (gnostic.openapi.v3.property) = { description: "业务事件类型（同一事件可建多条规则，多渠道扇出）" }
   ]; // 业务事件类型
 
   optional Channel channel = 3 [
     json_name = "channel",
     (gnostic.openapi.v3.property) = { description: "该事件投递走的渠道" }
   ]; // 投递渠道
+
+  // 归属租户（0=平台路由规则；>0=租户订阅规则）。服务端按操作者身份定，客户端不传。
+  optional int64 tenant_id = 4 [
+    json_name = "tenantId",
+    (gnostic.openapi.v3.property) = { description: "归属租户（0=平台规则）" }
+  ]; // 归属租户
+
+  // 凭证渠道行ID：SMS/EMAIL/EXT 规则指定用哪条渠道的账号（留空=首个启用的同类型渠道）；
+  // WEBHOOK 规则不需要（webhook 参数自带在规则上）。
+  optional int64 channel_id = 5 [
+    json_name = "channelId",
+    (gnostic.openapi.v3.property) = { description: "凭证渠道行ID（SMS/EMAIL/EXT 用）" }
+  ]; // 凭证渠道行ID
+
+  // Webhook 回调地址（仅 WEBHOOK 规则；替代渠道行同名字段）
+  optional string webhook_url = 6 [
+    json_name = "webhookUrl",
+    (gnostic.openapi.v3.property) = { description: "Webhook 回调地址（仅 WEBHOOK 规则）" }
+  ]; // Webhook 回调地址
+
+  // Webhook 签名密钥：读视图只有 hasWebhookSecret 布尔，写请求明文（服务端加密落库）
+  optional string webhook_secret = 7 [
+    json_name = "webhookSecret",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名密钥（写请求明文，读视图不下发）" }
+  ]; // Webhook 签名密钥
+
+  optional bool has_webhook_secret = 8 [
+    json_name = "hasWebhookSecret",
+    (gnostic.openapi.v3.property) = { description: "是否已配置签名密钥（读视图）" }
+  ]; // 是否已配置签名密钥
+
+  // Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）
+  optional string webhook_sign_style = 9 [
+    json_name = "webhookSignStyle",
+    (gnostic.openapi.v3.property) = { description: "Webhook 出站风格（仅 WEBHOOK 规则）" }
+  ]; // Webhook 出站风格
+
+  // Webhook 载荷模板（{{占位符}} 渲染；留空用该风格内置默认）
+  optional string webhook_payload_template = 11 [
+    json_name = "webhookPayloadTemplate",
+    (gnostic.openapi.v3.property) = { description: "Webhook 载荷模板（仅 WEBHOOK 规则）" }
+  ]; // Webhook 载荷模板
+
+  // 规则级短信模板 ID（仅 SMS 规则；覆盖渠道行同名值）
+  optional string sms_template_code = 12 [
+    json_name = "smsTemplateCode",
+    (gnostic.openapi.v3.property) = { description: "短信模板 ID（仅 SMS 规则）" }
+  ]; // 短信模板 ID
+
+  // 站内信订阅者用户ID列表（仅 INTERNAL 规则；逐人一条台账）
+  repeated int64 user_ids = 13 [
+    json_name = "userIds",
+    (gnostic.openapi.v3.property) = { description: "站内信订阅者用户ID（仅 INTERNAL 规则）" }
+  ]; // 站内信订阅者
+
+  // 邮箱订阅者列表（仅 EMAIL 规则；逐地址一条台账）
+  repeated string emails = 14 [
+    json_name = "emails",
+    (gnostic.openapi.v3.property) = { description: "邮箱订阅者（仅 EMAIL 规则）" }
+  ]; // 邮箱订阅者
+
+  // 手机号订阅者列表（仅 SMS 规则；逐号码一条台账）
+  repeated string phones = 15 [
+    json_name = "phones",
+    (gnostic.openapi.v3.property) = { description: "手机号订阅者（仅 SMS 规则）" }
+  ]; // 手机号订阅者
 
   // 异步 = 入队 asynq、请求立刻拿到 SENDING；同步 = 当场拨号并回写结论。
   // 判据是"调用方需不需要这次投递的结论"，与渠道无关（见 §4 P2-3）。

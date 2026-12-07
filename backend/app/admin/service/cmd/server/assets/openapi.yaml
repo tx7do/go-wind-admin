@@ -4904,182 +4904,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/TestDispatchNotificationResponse'
-    /admin/v1/notification-subscriptions:
-        get:
-            tags:
-                - NotificationSubscriptionService
-            description: 查询订阅列表
-            operationId: NotificationSubscriptionService_ListNotificationSubscription
-            parameters:
-                - name: page
-                  in: query
-                  description: 当前页码（从1开始，默认1）
-                  schema:
-                    type: integer
-                    format: uint32
-                - name: pageSize
-                  in: query
-                  description: 每页条数（默认10，建议设置上限如100）
-                  schema:
-                    type: integer
-                    format: uint32
-                - name: offset
-                  in: query
-                  description: 跳过的记录数（从0开始，默认0）
-                  schema:
-                    type: string
-                - name: limit
-                  in: query
-                  description: 最多返回的记录数（默认10，建议设置上限如100）
-                  schema:
-                    type: integer
-                    format: uint32
-                - name: token
-                  in: query
-                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
-                  schema:
-                    type: string
-                - name: noPaging
-                  in: query
-                  description: 是否不分页，如果为true，则page和pageSize参数无效。
-                  schema:
-                    type: boolean
-                - name: query
-                  in: query
-                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
-                  schema:
-                    type: string
-                - name: filter
-                  in: query
-                  description: Google AIP规范字符串过滤条件
-                  schema:
-                    type: string
-                - name: filterExpr.type
-                  in: query
-                  description: 过滤表达式类型
-                  schema:
-                    enum:
-                        - EXPR_TYPE_UNSPECIFIED
-                        - AND
-                        - OR
-                    type: string
-                    format: enum
-                - name: orderBy
-                  in: query
-                  description: 排序条件
-                  schema:
-                    type: string
-                - name: fieldMask
-                  in: query
-                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
-                  schema:
-                    type: string
-                    format: field-mask
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/ListNotificationSubscriptionResponse'
-        post:
-            tags:
-                - NotificationSubscriptionService
-            description: 创建订阅
-            operationId: NotificationSubscriptionService_CreateNotificationSubscription
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/CreateNotificationSubscriptionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/NotificationSubscription'
-    /admin/v1/notification-subscriptions/{id}:
-        get:
-            tags:
-                - NotificationSubscriptionService
-            description: 查询订阅详情
-            operationId: NotificationSubscriptionService_GetNotificationSubscription
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/NotificationSubscription'
-        put:
-            tags:
-                - NotificationSubscriptionService
-            description: 更新订阅
-            operationId: NotificationSubscriptionService_UpdateNotificationSubscription
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/UpdateNotificationSubscriptionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content: {}
-        delete:
-            tags:
-                - NotificationSubscriptionService
-            description: 删除订阅
-            operationId: NotificationSubscriptionService_DeleteNotificationSubscription
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content: {}
-    /admin/v1/notification-subscriptions/{id}/test-dispatch:
-        post:
-            tags:
-                - NotificationSubscriptionService
-            description: 测试投递：按这条订阅的受众当场走一遍扇出链
-            operationId: NotificationSubscriptionService_TestDispatchNotificationSubscription
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/TestDispatchSubscriptionRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/TestDispatchSubscriptionResponse'
     /admin/v1/notification-templates:
         get:
             tags:
@@ -10215,12 +10039,6 @@ components:
                 data:
                     $ref: '#/components/schemas/NotificationRule'
             description: 创建路由规则 - 请求
-        CreateNotificationSubscriptionRequest:
-            type: object
-            properties:
-                data:
-                    $ref: '#/components/schemas/NotificationSubscription'
-            description: 创建订阅 - 请求
         CreateNotificationTemplateRequest:
             type: object
             properties:
@@ -12007,16 +11825,6 @@ components:
                 total:
                     type: string
             description: 查询路由规则列表 - 回应
-        ListNotificationSubscriptionResponse:
-            type: object
-            properties:
-                items:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/NotificationSubscription'
-                total:
-                    type: string
-            description: 查询订阅列表 - 回应
         ListNotificationTemplateResponse:
             type: object
             properties:
@@ -13160,7 +12968,7 @@ components:
                         - QUOTA_EXCEEDED
                         - APPROVAL_FINISHED
                     type: string
-                    description: 业务事件类型（一张表内唯一）
+                    description: 业务事件类型（同一事件可建多条规则，多渠道扇出）
                     format: enum
                 channel:
                     enum:
@@ -13173,6 +12981,45 @@ components:
                     type: string
                     description: 该事件投递走的渠道
                     format: enum
+                tenantId:
+                    type: string
+                    description: 归属租户（0=平台规则）
+                channelId:
+                    type: string
+                    description: 凭证渠道行ID（SMS/EMAIL/EXT 用）
+                webhookUrl:
+                    type: string
+                    description: Webhook 回调地址（仅 WEBHOOK 规则）
+                webhookSecret:
+                    type: string
+                    description: Webhook 签名密钥（写请求明文，读视图不下发）
+                hasWebhookSecret:
+                    type: boolean
+                    description: 是否已配置签名密钥（读视图）
+                webhookSignStyle:
+                    type: string
+                    description: Webhook 出站风格（仅 WEBHOOK 规则）
+                webhookPayloadTemplate:
+                    type: string
+                    description: Webhook 载荷模板（仅 WEBHOOK 规则）
+                smsTemplateCode:
+                    type: string
+                    description: 短信模板 ID（仅 SMS 规则）
+                userIds:
+                    type: array
+                    items:
+                        type: string
+                    description: 站内信订阅者用户ID（仅 INTERNAL 规则）
+                emails:
+                    type: array
+                    items:
+                        type: string
+                    description: 邮箱订阅者（仅 EMAIL 规则）
+                phones:
+                    type: array
+                    items:
+                        type: string
+                    description: 手机号订阅者（仅 SMS 规则）
                 isAsync:
                     type: boolean
                     description: 是否异步派发
@@ -13193,72 +13040,6 @@ components:
                     type: string
                     format: date-time
             description: 一条业务事件类型 → 一行规则（event_type 唯一）
-        NotificationSubscription:
-            type: object
-            properties:
-                id:
-                    type: string
-                    description: 订阅ID
-                eventType:
-                    enum:
-                        - EVENT_TYPE_UNSPECIFIED
-                        - PASSWORD_RESET_CODE
-                        - CONTACT_BIND_CODE
-                        - CHANNEL_TEST_EMAIL
-                        - INTERNAL_MESSAGE
-                        - MONITOR_ALERT
-                        - CHANNEL_TEST_SMS
-                        - PHONE_BIND_CODE
-                        - CHANNEL_TEST_EXT
-                        - PLAN_EXPIRING
-                        - QUOTA_EXCEEDED
-                        - APPROVAL_FINISHED
-                    type: string
-                    description: 订阅的业务事件类型（白名单见服务层 subscribableEventTypes，服务端校验）
-                    format: enum
-                channel:
-                    enum:
-                        - CHANNEL_UNSPECIFIED
-                        - EMAIL
-                        - SMS
-                        - WEBHOOK
-                        - INTERNAL
-                        - EXT
-                    type: string
-                    description: 本行投递走的渠道（INTERNAL/EMAIL/WEBHOOK 三选一）
-                    format: enum
-                userIds:
-                    type: array
-                    items:
-                        type: string
-                    description: 站内信收件用户ID列表（仅 INTERNAL 渠道）
-                emails:
-                    type: array
-                    items:
-                        type: string
-                    description: 收件邮箱列表（仅 EMAIL 渠道）
-                channelId:
-                    type: string
-                    description: WEBHOOK 渠道配置ID（仅 WEBHOOK 渠道，派发时现读其 webhook_url）
-                isEnabled:
-                    type: boolean
-                    description: 是否启用
-                remark:
-                    type: string
-                    description: 备注
-                createdBy:
-                    type: string
-                updatedBy:
-                    type: string
-                createdAt:
-                    type: string
-                    format: date-time
-                updatedAt:
-                    type: string
-                    format: date-time
-            description: |-
-                一条订阅 = （租户, 事件, 渠道）→ 受众。同一事件允许多行（如同时发站内信和钉钉群），
-                 不设 DB 唯一约束：重复行=重复通知，列表页可见即可。
         NotificationTemplate:
             type: object
             properties:
@@ -15256,28 +15037,6 @@ components:
                     description: 投递结果
                     format: enum
             description: 测试投递 - 回应。台账行号一并回传：报错时拿它去投递记录页查这一条。
-        TestDispatchSubscriptionRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                    description: 订阅ID
-                title:
-                    type: string
-                    description: 通知标题，留空用测试文案
-                content:
-                    type: string
-                    description: 通知正文，留空用测试文案
-            description: 测试投递 - 请求。title/content 留空由服务端渲染一封测试文案。
-        TestDispatchSubscriptionResponse:
-            type: object
-            properties:
-                deliveryIds:
-                    type: array
-                    items:
-                        type: string
-                    description: 本次测试产生的台账ID列表
-            description: 测试投递 - 回应。扇出是逐收件人落台账，全部台账行号一并回传：报错时拿去投递记录页查。
         TestRunScriptRequest:
             type: object
             properties:
@@ -15621,17 +15380,6 @@ components:
                     type: string
                     format: field-mask
             description: 更新路由规则 - 请求
-        UpdateNotificationSubscriptionRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                data:
-                    $ref: '#/components/schemas/NotificationSubscription'
-                updateMask:
-                    type: string
-                    format: field-mask
-            description: 更新订阅 - 请求
         UpdateNotificationTemplateRequest:
             type: object
             properties:
@@ -16467,12 +16215,6 @@ tags:
          把它开放成端点等于给任意已登录操作员一个"向任意邮箱发信"的能力。
          两个刻意保留的手动触发口都是平台管理员专属、且只能发"测试文案"：
          渠道配置页的 send-test-email，与路由规则页的 notification-rules/{id}/test-dispatch。
-    - name: NotificationSubscriptionService
-      description: |-
-        通知订阅管理服务（租户级自服数据：租户管理员管本租户，平台管理员按平台视图
-         全量可见，与渠道/规则等平台级配置的 requirePlatformAdmin 口径不同）。
-         模块映射登记在 pkg/constants/module_mapping.go → Module_INTERNAL_MESSAGE（偏好服务同款），
-         路径不在 TenantManagerDeniedApiPrefixes 黑名单：租户闸门按套餐站内信白名单放行。
     - name: NotificationTemplateService
       description: 通知模板管理服务（平台管理员；租户由 notification_platform_guard 拒绝）
     - name: OnlineSessionService

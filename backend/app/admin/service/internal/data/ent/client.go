@@ -47,7 +47,6 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationpreference"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationsubscription"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationtemplate"
 	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
@@ -169,8 +168,6 @@ type Client struct {
 	NotificationPreference *NotificationPreferenceClient
 	// NotificationRule is the client for interacting with the NotificationRule builders.
 	NotificationRule *NotificationRuleClient
-	// NotificationSubscription is the client for interacting with the NotificationSubscription builders.
-	NotificationSubscription *NotificationSubscriptionClient
 	// NotificationTemplate is the client for interacting with the NotificationTemplate builders.
 	NotificationTemplate *NotificationTemplateClient
 	// OperationAuditLog is the client for interacting with the OperationAuditLog builders.
@@ -292,7 +289,6 @@ func (c *Client) init() {
 	c.NotificationDelivery = NewNotificationDeliveryClient(c.config)
 	c.NotificationPreference = NewNotificationPreferenceClient(c.config)
 	c.NotificationRule = NewNotificationRuleClient(c.config)
-	c.NotificationSubscription = NewNotificationSubscriptionClient(c.config)
 	c.NotificationTemplate = NewNotificationTemplateClient(c.config)
 	c.OperationAuditLog = NewOperationAuditLogClient(c.config)
 	c.OrgUnit = NewOrgUnitClient(c.config)
@@ -458,7 +454,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationPreference:   NewNotificationPreferenceClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
-		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
 		NotificationTemplate:     NewNotificationTemplateClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
@@ -551,7 +546,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		NotificationDelivery:     NewNotificationDeliveryClient(cfg),
 		NotificationPreference:   NewNotificationPreferenceClient(cfg),
 		NotificationRule:         NewNotificationRuleClient(cfg),
-		NotificationSubscription: NewNotificationSubscriptionClient(cfg),
 		NotificationTemplate:     NewNotificationTemplateClient(cfg),
 		OperationAuditLog:        NewOperationAuditLogClient(cfg),
 		OrgUnit:                  NewOrgUnitClient(cfg),
@@ -626,13 +620,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
 		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorAlertRule,
 		c.NotificationChannel, c.NotificationDelivery, c.NotificationPreference,
-		c.NotificationRule, c.NotificationSubscription, c.NotificationTemplate,
-		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.NotificationRule, c.NotificationTemplate, c.OperationAuditLog, c.OrgUnit,
+		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
+		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
+		c.PolicyEvaluationLog, c.Position, c.PrintTemplate, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User, c.UserCredential,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
 		c.WorkflowTask, c.WorkflowToken,
 	} {
@@ -652,13 +646,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Language, c.LoginAuditLog, c.LoginPolicy, c.Membership, c.MembershipOrgUnit,
 		c.MembershipPosition, c.MembershipRole, c.Menu, c.MonitorAlertRule,
 		c.NotificationChannel, c.NotificationDelivery, c.NotificationPreference,
-		c.NotificationRule, c.NotificationSubscription, c.NotificationTemplate,
-		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
+		c.NotificationRule, c.NotificationTemplate, c.OperationAuditLog, c.OrgUnit,
+		c.Permission, c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup,
+		c.PermissionMenu, c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota,
+		c.PolicyEvaluationLog, c.Position, c.PrintTemplate, c.Role,
+		c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit, c.RolePermission,
+		c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User, c.UserCredential,
+		c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
 		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
 		c.WorkflowTask, c.WorkflowToken,
 	} {
@@ -741,8 +735,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.NotificationPreference.mutate(ctx, m)
 	case *NotificationRuleMutation:
 		return c.NotificationRule.mutate(ctx, m)
-	case *NotificationSubscriptionMutation:
-		return c.NotificationSubscription.mutate(ctx, m)
 	case *NotificationTemplateMutation:
 		return c.NotificationTemplate.mutate(ctx, m)
 	case *OperationAuditLogMutation:
@@ -5890,140 +5882,6 @@ func (c *NotificationRuleClient) mutate(ctx context.Context, m *NotificationRule
 		return (&NotificationRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown NotificationRule mutation op: %q", m.Op())
-	}
-}
-
-// NotificationSubscriptionClient is a client for the NotificationSubscription schema.
-type NotificationSubscriptionClient struct {
-	config
-}
-
-// NewNotificationSubscriptionClient returns a client for the NotificationSubscription from the given config.
-func NewNotificationSubscriptionClient(c config) *NotificationSubscriptionClient {
-	return &NotificationSubscriptionClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `notificationsubscription.Hooks(f(g(h())))`.
-func (c *NotificationSubscriptionClient) Use(hooks ...Hook) {
-	c.hooks.NotificationSubscription = append(c.hooks.NotificationSubscription, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `notificationsubscription.Intercept(f(g(h())))`.
-func (c *NotificationSubscriptionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.NotificationSubscription = append(c.inters.NotificationSubscription, interceptors...)
-}
-
-// Create returns a builder for creating a NotificationSubscription entity.
-func (c *NotificationSubscriptionClient) Create() *NotificationSubscriptionCreate {
-	mutation := newNotificationSubscriptionMutation(c.config, OpCreate)
-	return &NotificationSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of NotificationSubscription entities.
-func (c *NotificationSubscriptionClient) CreateBulk(builders ...*NotificationSubscriptionCreate) *NotificationSubscriptionCreateBulk {
-	return &NotificationSubscriptionCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *NotificationSubscriptionClient) MapCreateBulk(slice any, setFunc func(*NotificationSubscriptionCreate, int)) *NotificationSubscriptionCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &NotificationSubscriptionCreateBulk{err: fmt.Errorf("calling to NotificationSubscriptionClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*NotificationSubscriptionCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &NotificationSubscriptionCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for NotificationSubscription.
-func (c *NotificationSubscriptionClient) Update() *NotificationSubscriptionUpdate {
-	mutation := newNotificationSubscriptionMutation(c.config, OpUpdate)
-	return &NotificationSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *NotificationSubscriptionClient) UpdateOne(_m *NotificationSubscription) *NotificationSubscriptionUpdateOne {
-	mutation := newNotificationSubscriptionMutation(c.config, OpUpdateOne, withNotificationSubscription(_m))
-	return &NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *NotificationSubscriptionClient) UpdateOneID(id int64) *NotificationSubscriptionUpdateOne {
-	mutation := newNotificationSubscriptionMutation(c.config, OpUpdateOne, withNotificationSubscriptionID(id))
-	return &NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for NotificationSubscription.
-func (c *NotificationSubscriptionClient) Delete() *NotificationSubscriptionDelete {
-	mutation := newNotificationSubscriptionMutation(c.config, OpDelete)
-	return &NotificationSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *NotificationSubscriptionClient) DeleteOne(_m *NotificationSubscription) *NotificationSubscriptionDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *NotificationSubscriptionClient) DeleteOneID(id int64) *NotificationSubscriptionDeleteOne {
-	builder := c.Delete().Where(notificationsubscription.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &NotificationSubscriptionDeleteOne{builder}
-}
-
-// Query returns a query builder for NotificationSubscription.
-func (c *NotificationSubscriptionClient) Query() *NotificationSubscriptionQuery {
-	return &NotificationSubscriptionQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeNotificationSubscription},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a NotificationSubscription entity by its id.
-func (c *NotificationSubscriptionClient) Get(ctx context.Context, id int64) (*NotificationSubscription, error) {
-	return c.Query().Where(notificationsubscription.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *NotificationSubscriptionClient) GetX(ctx context.Context, id int64) *NotificationSubscription {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *NotificationSubscriptionClient) Hooks() []Hook {
-	hooks := c.hooks.NotificationSubscription
-	return append(hooks[:len(hooks):len(hooks)], notificationsubscription.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *NotificationSubscriptionClient) Interceptors() []Interceptor {
-	return c.inters.NotificationSubscription
-}
-
-func (c *NotificationSubscriptionClient) mutate(ctx context.Context, m *NotificationSubscriptionMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&NotificationSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&NotificationSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&NotificationSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&NotificationSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown NotificationSubscription mutation op: %q", m.Op())
 	}
 }
 
@@ -11270,14 +11128,14 @@ type (
 		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
 		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, MonitorAlertRule,
 		NotificationChannel, NotificationDelivery, NotificationPreference,
-		NotificationRule, NotificationSubscription, NotificationTemplate,
-		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
+		NotificationRule, NotificationTemplate, OperationAuditLog, OrgUnit, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		PrintTemplate, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, Script, ScriptLog, SysConfig, Task, Tenant, User,
+		UserCredential, UserMfaFactor, UserOrgUnit, UserPosition, UserRole,
+		WorkflowDefinition, WorkflowDelegation, WorkflowInstance, WorkflowLog,
+		WorkflowTask, WorkflowToken []ent.Hook
 	}
 	inters struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
@@ -11287,13 +11145,13 @@ type (
 		InternalMessageRecipient, Language, LoginAuditLog, LoginPolicy, Membership,
 		MembershipOrgUnit, MembershipPosition, MembershipRole, Menu, MonitorAlertRule,
 		NotificationChannel, NotificationDelivery, NotificationPreference,
-		NotificationRule, NotificationSubscription, NotificationTemplate,
-		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
+		NotificationRule, NotificationTemplate, OperationAuditLog, OrgUnit, Permission,
+		PermissionApi, PermissionAuditLog, PermissionGroup, PermissionMenu,
+		PermissionPolicy, Plan, PlanModule, PlanQuota, PolicyEvaluationLog, Position,
+		PrintTemplate, Role, RoleFieldPermission, RoleMetadata, RoleOrgUnit,
+		RolePermission, Script, ScriptLog, SysConfig, Task, Tenant, User,
+		UserCredential, UserMfaFactor, UserOrgUnit, UserPosition, UserRole,
+		WorkflowDefinition, WorkflowDelegation, WorkflowInstance, WorkflowLog,
+		WorkflowTask, WorkflowToken []ent.Interceptor
 	}
 )

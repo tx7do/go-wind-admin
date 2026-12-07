@@ -32,6 +32,28 @@ type NotificationRule struct {
 	Id        *int64                 `protobuf:"varint,1,opt,name=id,proto3,oneof" json:"id,omitempty"`                                                                       // 规则ID
 	EventType *EventType             `protobuf:"varint,2,opt,name=event_type,json=eventType,proto3,enum=notification.service.v1.EventType,oneof" json:"event_type,omitempty"` // 业务事件类型
 	Channel   *Channel               `protobuf:"varint,3,opt,name=channel,proto3,enum=notification.service.v1.Channel,oneof" json:"channel,omitempty"`                        // 投递渠道
+	// 归属租户（0=平台路由规则；>0=租户订阅规则）。服务端按操作者身份定，客户端不传。
+	TenantId *int64 `protobuf:"varint,4,opt,name=tenant_id,json=tenantId,proto3,oneof" json:"tenant_id,omitempty"` // 归属租户
+	// 凭证渠道行ID：SMS/EMAIL/EXT 规则指定用哪条渠道的账号（留空=首个启用的同类型渠道）；
+	// WEBHOOK 规则不需要（webhook 参数自带在规则上）。
+	ChannelId *int64 `protobuf:"varint,5,opt,name=channel_id,json=channelId,proto3,oneof" json:"channel_id,omitempty"` // 凭证渠道行ID
+	// Webhook 回调地址（仅 WEBHOOK 规则；替代渠道行同名字段）
+	WebhookUrl *string `protobuf:"bytes,6,opt,name=webhook_url,json=webhookUrl,proto3,oneof" json:"webhook_url,omitempty"` // Webhook 回调地址
+	// Webhook 签名密钥：读视图只有 hasWebhookSecret 布尔，写请求明文（服务端加密落库）
+	WebhookSecret    *string `protobuf:"bytes,7,opt,name=webhook_secret,json=webhookSecret,proto3,oneof" json:"webhook_secret,omitempty"`             // Webhook 签名密钥
+	HasWebhookSecret *bool   `protobuf:"varint,8,opt,name=has_webhook_secret,json=hasWebhookSecret,proto3,oneof" json:"has_webhook_secret,omitempty"` // 是否已配置签名密钥
+	// Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）
+	WebhookSignStyle *string `protobuf:"bytes,9,opt,name=webhook_sign_style,json=webhookSignStyle,proto3,oneof" json:"webhook_sign_style,omitempty"` // Webhook 出站风格
+	// Webhook 载荷模板（{{占位符}} 渲染；留空用该风格内置默认）
+	WebhookPayloadTemplate *string `protobuf:"bytes,11,opt,name=webhook_payload_template,json=webhookPayloadTemplate,proto3,oneof" json:"webhook_payload_template,omitempty"` // Webhook 载荷模板
+	// 规则级短信模板 ID（仅 SMS 规则；覆盖渠道行同名值）
+	SmsTemplateCode *string `protobuf:"bytes,12,opt,name=sms_template_code,json=smsTemplateCode,proto3,oneof" json:"sms_template_code,omitempty"` // 短信模板 ID
+	// 站内信订阅者用户ID列表（仅 INTERNAL 规则；逐人一条台账）
+	UserIds []int64 `protobuf:"varint,13,rep,packed,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"` // 站内信订阅者
+	// 邮箱订阅者列表（仅 EMAIL 规则；逐地址一条台账）
+	Emails []string `protobuf:"bytes,14,rep,name=emails,proto3" json:"emails,omitempty"` // 邮箱订阅者
+	// 手机号订阅者列表（仅 SMS 规则；逐号码一条台账）
+	Phones []string `protobuf:"bytes,15,rep,name=phones,proto3" json:"phones,omitempty"` // 手机号订阅者
 	// 异步 = 入队 asynq、请求立刻拿到 SENDING；同步 = 当场拨号并回写结论。
 	// 判据是"调用方需不需要这次投递的结论"，与渠道无关（见 §4 P2-3）。
 	IsAsync       *bool                  `protobuf:"varint,10,opt,name=is_async,json=isAsync,proto3,oneof" json:"is_async,omitempty"`       // 是否异步派发
@@ -94,6 +116,83 @@ func (x *NotificationRule) GetChannel() Channel {
 		return *x.Channel
 	}
 	return Channel_CHANNEL_UNSPECIFIED
+}
+
+func (x *NotificationRule) GetTenantId() int64 {
+	if x != nil && x.TenantId != nil {
+		return *x.TenantId
+	}
+	return 0
+}
+
+func (x *NotificationRule) GetChannelId() int64 {
+	if x != nil && x.ChannelId != nil {
+		return *x.ChannelId
+	}
+	return 0
+}
+
+func (x *NotificationRule) GetWebhookUrl() string {
+	if x != nil && x.WebhookUrl != nil {
+		return *x.WebhookUrl
+	}
+	return ""
+}
+
+func (x *NotificationRule) GetWebhookSecret() string {
+	if x != nil && x.WebhookSecret != nil {
+		return *x.WebhookSecret
+	}
+	return ""
+}
+
+func (x *NotificationRule) GetHasWebhookSecret() bool {
+	if x != nil && x.HasWebhookSecret != nil {
+		return *x.HasWebhookSecret
+	}
+	return false
+}
+
+func (x *NotificationRule) GetWebhookSignStyle() string {
+	if x != nil && x.WebhookSignStyle != nil {
+		return *x.WebhookSignStyle
+	}
+	return ""
+}
+
+func (x *NotificationRule) GetWebhookPayloadTemplate() string {
+	if x != nil && x.WebhookPayloadTemplate != nil {
+		return *x.WebhookPayloadTemplate
+	}
+	return ""
+}
+
+func (x *NotificationRule) GetSmsTemplateCode() string {
+	if x != nil && x.SmsTemplateCode != nil {
+		return *x.SmsTemplateCode
+	}
+	return ""
+}
+
+func (x *NotificationRule) GetUserIds() []int64 {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+func (x *NotificationRule) GetEmails() []string {
+	if x != nil {
+		return x.Emails
+	}
+	return nil
+}
+
+func (x *NotificationRule) GetPhones() []string {
+	if x != nil {
+		return x.Phones
+	}
+	return nil
 }
 
 func (x *NotificationRule) GetIsAsync() bool {
@@ -524,29 +623,52 @@ var File_notification_service_v1_notification_rule_proto protoreflect.FileDescri
 
 const file_notification_service_v1_notification_rule_proto_rawDesc = "" +
 	"\n" +
-	"/notification/service/v1/notification_rule.proto\x12\x17notification.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto\"\x81\x06\n" +
+	"/notification/service/v1/notification_rule.proto\x12\x17notification.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a*notification/service/v1/notification.proto\"\xa7\x0f\n" +
 	"\x10NotificationRule\x12#\n" +
-	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b规则IDH\x00R\x02id\x88\x01\x01\x12x\n" +
+	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b规则IDH\x00R\x02id\x88\x01\x01\x12\x96\x01\n" +
 	"\n" +
-	"event_type\x18\x02 \x01(\x0e2\".notification.service.v1.EventTypeB0\xbaG-\x92\x02*业务事件类型（一张表内唯一）H\x01R\teventType\x88\x01\x01\x12b\n" +
-	"\achannel\x18\x03 \x01(\x0e2 .notification.service.v1.ChannelB!\xbaG\x1e\x92\x02\x1b该事件投递走的渠道H\x02R\achannel\x88\x01\x01\x128\n" +
+	"event_type\x18\x02 \x01(\x0e2\".notification.service.v1.EventTypeBN\xbaGK\x92\x02H业务事件类型（同一事件可建多条规则，多渠道扇出）H\x01R\teventType\x88\x01\x01\x12b\n" +
+	"\achannel\x18\x03 \x01(\x0e2 .notification.service.v1.ChannelB!\xbaG\x1e\x92\x02\x1b该事件投递走的渠道H\x02R\achannel\x88\x01\x01\x12H\n" +
+	"\ttenant_id\x18\x04 \x01(\x03B&\xbaG#\x92\x02 归属租户（0=平台规则）H\x03R\btenantId\x88\x01\x01\x12R\n" +
+	"\n" +
+	"channel_id\x18\x05 \x01(\x03B.\xbaG+\x92\x02(凭证渠道行ID（SMS/EMAIL/EXT 用）H\x04R\tchannelId\x88\x01\x01\x12X\n" +
+	"\vwebhook_url\x18\x06 \x01(\tB2\xbaG/\x92\x02,Webhook 回调地址（仅 WEBHOOK 规则）H\x05R\n" +
+	"webhookUrl\x88\x01\x01\x12p\n" +
+	"\x0ewebhook_secret\x18\a \x01(\tBD\xbaGA\x92\x02>Webhook 签名密钥（写请求明文，读视图不下发）H\x06R\rwebhookSecret\x88\x01\x01\x12c\n" +
+	"\x12has_webhook_secret\x18\b \x01(\bB0\xbaG-\x92\x02*是否已配置签名密钥（读视图）H\aR\x10hasWebhookSecret\x88\x01\x01\x12e\n" +
+	"\x12webhook_sign_style\x18\t \x01(\tB2\xbaG/\x92\x02,Webhook 出站风格（仅 WEBHOOK 规则）H\bR\x10webhookSignStyle\x88\x01\x01\x12q\n" +
+	"\x18webhook_payload_template\x18\v \x01(\tB2\xbaG/\x92\x02,Webhook 载荷模板（仅 WEBHOOK 规则）H\tR\x16webhookPayloadTemplate\x88\x01\x01\x12Z\n" +
+	"\x11sms_template_code\x18\f \x01(\tB)\xbaG&\x92\x02#短信模板 ID（仅 SMS 规则）H\n" +
+	"R\x0fsmsTemplateCode\x88\x01\x01\x12T\n" +
+	"\buser_ids\x18\r \x03(\x03B9\xbaG6\x92\x023站内信订阅者用户ID（仅 INTERNAL 规则）R\auserIds\x12C\n" +
+	"\x06emails\x18\x0e \x03(\tB+\xbaG(\x92\x02%邮箱订阅者（仅 EMAIL 规则）R\x06emails\x12D\n" +
+	"\x06phones\x18\x0f \x03(\tB,\xbaG)\x92\x02&手机号订阅者（仅 SMS 规则）R\x06phones\x128\n" +
 	"\bis_async\x18\n" +
-	" \x01(\bB\x18\xbaG\x15\x92\x02\x12是否异步派发H\x03R\aisAsync\x88\x01\x01\x126\n" +
+	" \x01(\bB\x18\xbaG\x15\x92\x02\x12是否异步派发H\vR\aisAsync\x88\x01\x01\x126\n" +
 	"\n" +
-	"is_enabled\x18\x14 \x01(\bB\x12\xbaG\x0f\x92\x02\f是否启用H\x04R\tisEnabled\x88\x01\x01\x12)\n" +
-	"\x06remark\x18\x15 \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x05R\x06remark\x88\x01\x01\x12\"\n" +
+	"is_enabled\x18\x14 \x01(\bB\x12\xbaG\x0f\x92\x02\f是否启用H\fR\tisEnabled\x88\x01\x01\x12)\n" +
+	"\x06remark\x18\x15 \x01(\tB\f\xbaG\t\x92\x02\x06备注H\rR\x06remark\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03H\x06R\tcreatedBy\x88\x01\x01\x12\"\n" +
+	"created_by\x18d \x01(\x03H\x0eR\tcreatedBy\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03H\aR\tupdatedBy\x88\x01\x01\x12?\n" +
+	"updated_by\x18e \x01(\x03H\x0fR\tupdatedBy\x88\x01\x01\x12?\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\bR\tcreatedAt\x88\x01\x01\x12?\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x10R\tcreatedAt\x88\x01\x01\x12?\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\tR\tupdatedAt\x88\x01\x01B\x05\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x11R\tupdatedAt\x88\x01\x01B\x05\n" +
 	"\x03_idB\r\n" +
 	"\v_event_typeB\n" +
 	"\n" +
-	"\b_channelB\v\n" +
+	"\b_channelB\f\n" +
+	"\n" +
+	"_tenant_idB\r\n" +
+	"\v_channel_idB\x0e\n" +
+	"\f_webhook_urlB\x11\n" +
+	"\x0f_webhook_secretB\x15\n" +
+	"\x13_has_webhook_secretB\x15\n" +
+	"\x13_webhook_sign_styleB\x1b\n" +
+	"\x19_webhook_payload_templateB\x14\n" +
+	"\x12_sms_template_codeB\v\n" +
 	"\t_is_asyncB\r\n" +
 	"\v_is_enabledB\t\n" +
 	"\a_remarkB\r\n" +

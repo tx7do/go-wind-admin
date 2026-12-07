@@ -268,6 +268,36 @@ message SendDirectNotificationRequest {
     json_name = "params",
     (gnostic.openapi.v3.property) = { description: "渠道原生参数（SMS 验证码等）" }
   ]; // 渠道原生参数
+
+  // ---- 路由规则自带渠道参数（订阅已并入路由规则：参数跟着规则走）----
+  // 这组字段由规则扇出路径填充（SendRequest.Webhook / SmsTemplateCode 直通发送器）；
+  // 事件生产方一般不需要碰它们。
+
+  // Webhook 回调地址（规则自带，替代渠道行同名字段）
+  optional string webhook_url = 30 [
+    json_name = "webhookUrl",
+    (gnostic.openapi.v3.property) = { description: "Webhook 回调地址（规则自带时覆盖渠道行）" }
+  ];
+  // Webhook 签名密钥（明文入请求，服务端加密落库/使用）
+  optional string webhook_secret = 31 [
+    json_name = "webhookSecret",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名密钥（规则自带时覆盖渠道行）" }
+  ];
+  // Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）
+  optional string webhook_sign_style = 32 [
+    json_name = "webhookSignStyle",
+    (gnostic.openapi.v3.property) = { description: "Webhook 出站风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM，规则自带时覆盖渠道行）" }
+  ];
+  // Webhook 载荷模板
+  optional string webhook_payload_template = 33 [
+    json_name = "webhookPayloadTemplate",
+    (gnostic.openapi.v3.property) = { description: "Webhook 载荷模板（规则自带时覆盖渠道行）" }
+  ];
+  // 规则级短信模板 ID（覆盖渠道行同名字段）
+  optional string sms_template_code = 34 [
+    json_name = "smsTemplateCode",
+    (gnostic.openapi.v3.property) = { description: "短信模板 ID（规则自带时覆盖渠道行）" }
+  ];
 }
 
 // 直发通知 - 回应

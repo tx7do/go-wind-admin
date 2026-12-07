@@ -25,10 +25,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
-	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
-
-	"go-wind-admin/pkg/middleware/auth"
 )
 
 // recordingSubscriber TenantEventSubscriber 替身：记下每次定向扇出供断言。
@@ -88,20 +85,19 @@ func TestPlanQuotaWatermarkSqlite_PlanExpiringFanout(t *testing.T) {
 	offStatus := tenant.StatusExpired
 	offID := seed("已处置租户", now.Add(-1*24*time.Hour), &offStatus)
 
-	// 只有"即将到期租户"配了订阅（Create 走租户谓词强制落它自己的行）。
-	subCtx := auth.NewContext(
-		viewer.WithContext(context.Background(), viewer.NewUserContext(2101, expiringID, 0, "", nil)),
-		&authenticationV1.UserTokenPayload{UserId: 2101, TenantId: trans.Ptr(expiringID), IsTenantAdmin: trans.Ptr(true)},
+	// 只有"即将到期租户"配了订阅（订阅已并入路由规则：租户 5/租户 N 的订阅规则行）。
+	ruleRepo := data.NewNotificationRuleRepoForTest(entClient)
+	_, err := ruleRepo.Create(
+		viewer.WithSystemContext(context.Background()),
+		&notificationV1.NotificationRule{
+			EventType: notificationV1.EventType_PLAN_EXPIRING.Enum(),
+			Channel:   notificationV1.Channel_EMAIL.Enum(),
+			TenantId:  trans.Ptr(expiringID),
+			Emails:    []string{"expiring@example.com"},
+			IsEnabled: trans.Ptr(true),
+		}, 2101,
 	)
-	subRepo := data.NewNotificationSubscriptionRepoForTest(entClient)
-	subID, err := subRepo.Create(subCtx, &notificationV1.NotificationSubscription{
-		EventType: notificationV1.EventType_PLAN_EXPIRING.Enum(),
-		Channel:   notificationV1.Channel_EMAIL.Enum(),
-		Emails:    []string{"expiring@example.com"},
-		IsEnabled: trans.Ptr(true),
-	}, 2101)
 	require.NoError(t, err)
-	require.NotZero(t, subID)
 
 	svc.notifyPlanExpiringSubscribers(viewer.WithSystemContext(context.Background()), now)
 

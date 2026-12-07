@@ -69,6 +69,38 @@ func (m *NotificationRule) validate(all bool) error {
 		// no validation rules for Channel
 	}
 
+	if m.TenantId != nil {
+		// no validation rules for TenantId
+	}
+
+	if m.ChannelId != nil {
+		// no validation rules for ChannelId
+	}
+
+	if m.WebhookUrl != nil {
+		// no validation rules for WebhookUrl
+	}
+
+	if m.WebhookSecret != nil {
+		// no validation rules for WebhookSecret
+	}
+
+	if m.HasWebhookSecret != nil {
+		// no validation rules for HasWebhookSecret
+	}
+
+	if m.WebhookSignStyle != nil {
+		// no validation rules for WebhookSignStyle
+	}
+
+	if m.WebhookPayloadTemplate != nil {
+		// no validation rules for WebhookPayloadTemplate
+	}
+
+	if m.SmsTemplateCode != nil {
+		// no validation rules for SmsTemplateCode
+	}
+
 	if m.IsAsync != nil {
 		// no validation rules for IsAsync
 	}

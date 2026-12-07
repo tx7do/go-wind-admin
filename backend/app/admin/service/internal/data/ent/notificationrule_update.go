@@ -12,6 +12,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 )
 
@@ -190,6 +191,33 @@ func (_u *NotificationRuleUpdate) ClearRemark() *NotificationRuleUpdate {
 	return _u
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (_u *NotificationRuleUpdate) SetTenantID(v int64) *NotificationRuleUpdate {
+	_u.mutation.ResetTenantID()
+	_u.mutation.SetTenantID(v)
+	return _u
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableTenantID(v *int64) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetTenantID(*v)
+	}
+	return _u
+}
+
+// AddTenantID adds value to the "tenant_id" field.
+func (_u *NotificationRuleUpdate) AddTenantID(v int64) *NotificationRuleUpdate {
+	_u.mutation.AddTenantID(v)
+	return _u
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (_u *NotificationRuleUpdate) ClearTenantID() *NotificationRuleUpdate {
+	_u.mutation.ClearTenantID()
+	return _u
+}
+
 // SetEventType sets the "event_type" field.
 func (_u *NotificationRuleUpdate) SetEventType(v notificationrule.EventType) *NotificationRuleUpdate {
 	_u.mutation.SetEventType(v)
@@ -230,6 +258,33 @@ func (_u *NotificationRuleUpdate) ClearChannel() *NotificationRuleUpdate {
 	return _u
 }
 
+// SetChannelID sets the "channel_id" field.
+func (_u *NotificationRuleUpdate) SetChannelID(v int64) *NotificationRuleUpdate {
+	_u.mutation.ResetChannelID()
+	_u.mutation.SetChannelID(v)
+	return _u
+}
+
+// SetNillableChannelID sets the "channel_id" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableChannelID(v *int64) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetChannelID(*v)
+	}
+	return _u
+}
+
+// AddChannelID adds value to the "channel_id" field.
+func (_u *NotificationRuleUpdate) AddChannelID(v int64) *NotificationRuleUpdate {
+	_u.mutation.AddChannelID(v)
+	return _u
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (_u *NotificationRuleUpdate) ClearChannelID() *NotificationRuleUpdate {
+	_u.mutation.ClearChannelID()
+	return _u
+}
+
 // SetIsAsync sets the "is_async" field.
 func (_u *NotificationRuleUpdate) SetIsAsync(v bool) *NotificationRuleUpdate {
 	_u.mutation.SetIsAsync(v)
@@ -247,6 +302,160 @@ func (_u *NotificationRuleUpdate) SetNillableIsAsync(v *bool) *NotificationRuleU
 // ClearIsAsync clears the value of the "is_async" field.
 func (_u *NotificationRuleUpdate) ClearIsAsync() *NotificationRuleUpdate {
 	_u.mutation.ClearIsAsync()
+	return _u
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (_u *NotificationRuleUpdate) SetWebhookURL(v string) *NotificationRuleUpdate {
+	_u.mutation.SetWebhookURL(v)
+	return _u
+}
+
+// SetNillableWebhookURL sets the "webhook_url" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableWebhookURL(v *string) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetWebhookURL(*v)
+	}
+	return _u
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (_u *NotificationRuleUpdate) ClearWebhookURL() *NotificationRuleUpdate {
+	_u.mutation.ClearWebhookURL()
+	return _u
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (_u *NotificationRuleUpdate) SetWebhookSecret(v string) *NotificationRuleUpdate {
+	_u.mutation.SetWebhookSecret(v)
+	return _u
+}
+
+// SetNillableWebhookSecret sets the "webhook_secret" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableWebhookSecret(v *string) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetWebhookSecret(*v)
+	}
+	return _u
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (_u *NotificationRuleUpdate) ClearWebhookSecret() *NotificationRuleUpdate {
+	_u.mutation.ClearWebhookSecret()
+	return _u
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (_u *NotificationRuleUpdate) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleUpdate {
+	_u.mutation.SetWebhookSignStyle(v)
+	return _u
+}
+
+// SetNillableWebhookSignStyle sets the "webhook_sign_style" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableWebhookSignStyle(v *notificationrule.WebhookSignStyle) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetWebhookSignStyle(*v)
+	}
+	return _u
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (_u *NotificationRuleUpdate) ClearWebhookSignStyle() *NotificationRuleUpdate {
+	_u.mutation.ClearWebhookSignStyle()
+	return _u
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (_u *NotificationRuleUpdate) SetWebhookPayloadTemplate(v string) *NotificationRuleUpdate {
+	_u.mutation.SetWebhookPayloadTemplate(v)
+	return _u
+}
+
+// SetNillableWebhookPayloadTemplate sets the "webhook_payload_template" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableWebhookPayloadTemplate(v *string) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetWebhookPayloadTemplate(*v)
+	}
+	return _u
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (_u *NotificationRuleUpdate) ClearWebhookPayloadTemplate() *NotificationRuleUpdate {
+	_u.mutation.ClearWebhookPayloadTemplate()
+	return _u
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (_u *NotificationRuleUpdate) SetSmsTemplateCode(v string) *NotificationRuleUpdate {
+	_u.mutation.SetSmsTemplateCode(v)
+	return _u
+}
+
+// SetNillableSmsTemplateCode sets the "sms_template_code" field if the given value is not nil.
+func (_u *NotificationRuleUpdate) SetNillableSmsTemplateCode(v *string) *NotificationRuleUpdate {
+	if v != nil {
+		_u.SetSmsTemplateCode(*v)
+	}
+	return _u
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (_u *NotificationRuleUpdate) ClearSmsTemplateCode() *NotificationRuleUpdate {
+	_u.mutation.ClearSmsTemplateCode()
+	return _u
+}
+
+// SetUserIds sets the "user_ids" field.
+func (_u *NotificationRuleUpdate) SetUserIds(v []int64) *NotificationRuleUpdate {
+	_u.mutation.SetUserIds(v)
+	return _u
+}
+
+// AppendUserIds appends value to the "user_ids" field.
+func (_u *NotificationRuleUpdate) AppendUserIds(v []int64) *NotificationRuleUpdate {
+	_u.mutation.AppendUserIds(v)
+	return _u
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (_u *NotificationRuleUpdate) ClearUserIds() *NotificationRuleUpdate {
+	_u.mutation.ClearUserIds()
+	return _u
+}
+
+// SetEmails sets the "emails" field.
+func (_u *NotificationRuleUpdate) SetEmails(v []string) *NotificationRuleUpdate {
+	_u.mutation.SetEmails(v)
+	return _u
+}
+
+// AppendEmails appends value to the "emails" field.
+func (_u *NotificationRuleUpdate) AppendEmails(v []string) *NotificationRuleUpdate {
+	_u.mutation.AppendEmails(v)
+	return _u
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (_u *NotificationRuleUpdate) ClearEmails() *NotificationRuleUpdate {
+	_u.mutation.ClearEmails()
+	return _u
+}
+
+// SetPhones sets the "phones" field.
+func (_u *NotificationRuleUpdate) SetPhones(v []string) *NotificationRuleUpdate {
+	_u.mutation.SetPhones(v)
+	return _u
+}
+
+// AppendPhones appends value to the "phones" field.
+func (_u *NotificationRuleUpdate) AppendPhones(v []string) *NotificationRuleUpdate {
+	_u.mutation.AppendPhones(v)
+	return _u
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (_u *NotificationRuleUpdate) ClearPhones() *NotificationRuleUpdate {
+	_u.mutation.ClearPhones()
 	return _u
 }
 
@@ -292,6 +501,11 @@ func (_u *NotificationRuleUpdate) check() error {
 	if v, ok := _u.mutation.Channel(); ok {
 		if err := notificationrule.ChannelValidator(v); err != nil {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.channel": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.WebhookSignStyle(); ok {
+		if err := notificationrule.WebhookSignStyleValidator(v); err != nil {
+			return &ValidationError{Name: "webhook_sign_style", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.webhook_sign_style": %w`, err)}
 		}
 	}
 	return nil
@@ -369,6 +583,15 @@ func (_u *NotificationRuleUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(notificationrule.FieldRemark, field.TypeString)
 	}
+	if value, ok := _u.mutation.TenantID(); ok {
+		_spec.SetField(notificationrule.FieldTenantID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTenantID(); ok {
+		_spec.AddField(notificationrule.FieldTenantID, field.TypeInt64, value)
+	}
+	if _u.mutation.TenantIDCleared() {
+		_spec.ClearField(notificationrule.FieldTenantID, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.EventType(); ok {
 		_spec.SetField(notificationrule.FieldEventType, field.TypeEnum, value)
 	}
@@ -381,11 +604,83 @@ func (_u *NotificationRuleUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.ChannelCleared() {
 		_spec.ClearField(notificationrule.FieldChannel, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.ChannelID(); ok {
+		_spec.SetField(notificationrule.FieldChannelID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedChannelID(); ok {
+		_spec.AddField(notificationrule.FieldChannelID, field.TypeInt64, value)
+	}
+	if _u.mutation.ChannelIDCleared() {
+		_spec.ClearField(notificationrule.FieldChannelID, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.IsAsync(); ok {
 		_spec.SetField(notificationrule.FieldIsAsync, field.TypeBool, value)
 	}
 	if _u.mutation.IsAsyncCleared() {
 		_spec.ClearField(notificationrule.FieldIsAsync, field.TypeBool)
+	}
+	if value, ok := _u.mutation.WebhookURL(); ok {
+		_spec.SetField(notificationrule.FieldWebhookURL, field.TypeString, value)
+	}
+	if _u.mutation.WebhookURLCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.WebhookSecret(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSecret, field.TypeString, value)
+	}
+	if _u.mutation.WebhookSecretCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookSecret, field.TypeString)
+	}
+	if value, ok := _u.mutation.WebhookSignStyle(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSignStyle, field.TypeEnum, value)
+	}
+	if _u.mutation.WebhookSignStyleCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookSignStyle, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.WebhookPayloadTemplate(); ok {
+		_spec.SetField(notificationrule.FieldWebhookPayloadTemplate, field.TypeString, value)
+	}
+	if _u.mutation.WebhookPayloadTemplateCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookPayloadTemplate, field.TypeString)
+	}
+	if value, ok := _u.mutation.SmsTemplateCode(); ok {
+		_spec.SetField(notificationrule.FieldSmsTemplateCode, field.TypeString, value)
+	}
+	if _u.mutation.SmsTemplateCodeCleared() {
+		_spec.ClearField(notificationrule.FieldSmsTemplateCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.UserIds(); ok {
+		_spec.SetField(notificationrule.FieldUserIds, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedUserIds(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldUserIds, value)
+		})
+	}
+	if _u.mutation.UserIdsCleared() {
+		_spec.ClearField(notificationrule.FieldUserIds, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Emails(); ok {
+		_spec.SetField(notificationrule.FieldEmails, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedEmails(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldEmails, value)
+		})
+	}
+	if _u.mutation.EmailsCleared() {
+		_spec.ClearField(notificationrule.FieldEmails, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Phones(); ok {
+		_spec.SetField(notificationrule.FieldPhones, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPhones(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldPhones, value)
+		})
+	}
+	if _u.mutation.PhonesCleared() {
+		_spec.ClearField(notificationrule.FieldPhones, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -570,6 +865,33 @@ func (_u *NotificationRuleUpdateOne) ClearRemark() *NotificationRuleUpdateOne {
 	return _u
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (_u *NotificationRuleUpdateOne) SetTenantID(v int64) *NotificationRuleUpdateOne {
+	_u.mutation.ResetTenantID()
+	_u.mutation.SetTenantID(v)
+	return _u
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableTenantID(v *int64) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetTenantID(*v)
+	}
+	return _u
+}
+
+// AddTenantID adds value to the "tenant_id" field.
+func (_u *NotificationRuleUpdateOne) AddTenantID(v int64) *NotificationRuleUpdateOne {
+	_u.mutation.AddTenantID(v)
+	return _u
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (_u *NotificationRuleUpdateOne) ClearTenantID() *NotificationRuleUpdateOne {
+	_u.mutation.ClearTenantID()
+	return _u
+}
+
 // SetEventType sets the "event_type" field.
 func (_u *NotificationRuleUpdateOne) SetEventType(v notificationrule.EventType) *NotificationRuleUpdateOne {
 	_u.mutation.SetEventType(v)
@@ -610,6 +932,33 @@ func (_u *NotificationRuleUpdateOne) ClearChannel() *NotificationRuleUpdateOne {
 	return _u
 }
 
+// SetChannelID sets the "channel_id" field.
+func (_u *NotificationRuleUpdateOne) SetChannelID(v int64) *NotificationRuleUpdateOne {
+	_u.mutation.ResetChannelID()
+	_u.mutation.SetChannelID(v)
+	return _u
+}
+
+// SetNillableChannelID sets the "channel_id" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableChannelID(v *int64) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetChannelID(*v)
+	}
+	return _u
+}
+
+// AddChannelID adds value to the "channel_id" field.
+func (_u *NotificationRuleUpdateOne) AddChannelID(v int64) *NotificationRuleUpdateOne {
+	_u.mutation.AddChannelID(v)
+	return _u
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (_u *NotificationRuleUpdateOne) ClearChannelID() *NotificationRuleUpdateOne {
+	_u.mutation.ClearChannelID()
+	return _u
+}
+
 // SetIsAsync sets the "is_async" field.
 func (_u *NotificationRuleUpdateOne) SetIsAsync(v bool) *NotificationRuleUpdateOne {
 	_u.mutation.SetIsAsync(v)
@@ -627,6 +976,160 @@ func (_u *NotificationRuleUpdateOne) SetNillableIsAsync(v *bool) *NotificationRu
 // ClearIsAsync clears the value of the "is_async" field.
 func (_u *NotificationRuleUpdateOne) ClearIsAsync() *NotificationRuleUpdateOne {
 	_u.mutation.ClearIsAsync()
+	return _u
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (_u *NotificationRuleUpdateOne) SetWebhookURL(v string) *NotificationRuleUpdateOne {
+	_u.mutation.SetWebhookURL(v)
+	return _u
+}
+
+// SetNillableWebhookURL sets the "webhook_url" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableWebhookURL(v *string) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetWebhookURL(*v)
+	}
+	return _u
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (_u *NotificationRuleUpdateOne) ClearWebhookURL() *NotificationRuleUpdateOne {
+	_u.mutation.ClearWebhookURL()
+	return _u
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (_u *NotificationRuleUpdateOne) SetWebhookSecret(v string) *NotificationRuleUpdateOne {
+	_u.mutation.SetWebhookSecret(v)
+	return _u
+}
+
+// SetNillableWebhookSecret sets the "webhook_secret" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableWebhookSecret(v *string) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetWebhookSecret(*v)
+	}
+	return _u
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (_u *NotificationRuleUpdateOne) ClearWebhookSecret() *NotificationRuleUpdateOne {
+	_u.mutation.ClearWebhookSecret()
+	return _u
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (_u *NotificationRuleUpdateOne) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleUpdateOne {
+	_u.mutation.SetWebhookSignStyle(v)
+	return _u
+}
+
+// SetNillableWebhookSignStyle sets the "webhook_sign_style" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableWebhookSignStyle(v *notificationrule.WebhookSignStyle) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetWebhookSignStyle(*v)
+	}
+	return _u
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (_u *NotificationRuleUpdateOne) ClearWebhookSignStyle() *NotificationRuleUpdateOne {
+	_u.mutation.ClearWebhookSignStyle()
+	return _u
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (_u *NotificationRuleUpdateOne) SetWebhookPayloadTemplate(v string) *NotificationRuleUpdateOne {
+	_u.mutation.SetWebhookPayloadTemplate(v)
+	return _u
+}
+
+// SetNillableWebhookPayloadTemplate sets the "webhook_payload_template" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableWebhookPayloadTemplate(v *string) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetWebhookPayloadTemplate(*v)
+	}
+	return _u
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (_u *NotificationRuleUpdateOne) ClearWebhookPayloadTemplate() *NotificationRuleUpdateOne {
+	_u.mutation.ClearWebhookPayloadTemplate()
+	return _u
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (_u *NotificationRuleUpdateOne) SetSmsTemplateCode(v string) *NotificationRuleUpdateOne {
+	_u.mutation.SetSmsTemplateCode(v)
+	return _u
+}
+
+// SetNillableSmsTemplateCode sets the "sms_template_code" field if the given value is not nil.
+func (_u *NotificationRuleUpdateOne) SetNillableSmsTemplateCode(v *string) *NotificationRuleUpdateOne {
+	if v != nil {
+		_u.SetSmsTemplateCode(*v)
+	}
+	return _u
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (_u *NotificationRuleUpdateOne) ClearSmsTemplateCode() *NotificationRuleUpdateOne {
+	_u.mutation.ClearSmsTemplateCode()
+	return _u
+}
+
+// SetUserIds sets the "user_ids" field.
+func (_u *NotificationRuleUpdateOne) SetUserIds(v []int64) *NotificationRuleUpdateOne {
+	_u.mutation.SetUserIds(v)
+	return _u
+}
+
+// AppendUserIds appends value to the "user_ids" field.
+func (_u *NotificationRuleUpdateOne) AppendUserIds(v []int64) *NotificationRuleUpdateOne {
+	_u.mutation.AppendUserIds(v)
+	return _u
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (_u *NotificationRuleUpdateOne) ClearUserIds() *NotificationRuleUpdateOne {
+	_u.mutation.ClearUserIds()
+	return _u
+}
+
+// SetEmails sets the "emails" field.
+func (_u *NotificationRuleUpdateOne) SetEmails(v []string) *NotificationRuleUpdateOne {
+	_u.mutation.SetEmails(v)
+	return _u
+}
+
+// AppendEmails appends value to the "emails" field.
+func (_u *NotificationRuleUpdateOne) AppendEmails(v []string) *NotificationRuleUpdateOne {
+	_u.mutation.AppendEmails(v)
+	return _u
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (_u *NotificationRuleUpdateOne) ClearEmails() *NotificationRuleUpdateOne {
+	_u.mutation.ClearEmails()
+	return _u
+}
+
+// SetPhones sets the "phones" field.
+func (_u *NotificationRuleUpdateOne) SetPhones(v []string) *NotificationRuleUpdateOne {
+	_u.mutation.SetPhones(v)
+	return _u
+}
+
+// AppendPhones appends value to the "phones" field.
+func (_u *NotificationRuleUpdateOne) AppendPhones(v []string) *NotificationRuleUpdateOne {
+	_u.mutation.AppendPhones(v)
+	return _u
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (_u *NotificationRuleUpdateOne) ClearPhones() *NotificationRuleUpdateOne {
+	_u.mutation.ClearPhones()
 	return _u
 }
 
@@ -685,6 +1188,11 @@ func (_u *NotificationRuleUpdateOne) check() error {
 	if v, ok := _u.mutation.Channel(); ok {
 		if err := notificationrule.ChannelValidator(v); err != nil {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.channel": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.WebhookSignStyle(); ok {
+		if err := notificationrule.WebhookSignStyleValidator(v); err != nil {
+			return &ValidationError{Name: "webhook_sign_style", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.webhook_sign_style": %w`, err)}
 		}
 	}
 	return nil
@@ -779,6 +1287,15 @@ func (_u *NotificationRuleUpdateOne) sqlSave(ctx context.Context) (_node *Notifi
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(notificationrule.FieldRemark, field.TypeString)
 	}
+	if value, ok := _u.mutation.TenantID(); ok {
+		_spec.SetField(notificationrule.FieldTenantID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTenantID(); ok {
+		_spec.AddField(notificationrule.FieldTenantID, field.TypeInt64, value)
+	}
+	if _u.mutation.TenantIDCleared() {
+		_spec.ClearField(notificationrule.FieldTenantID, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.EventType(); ok {
 		_spec.SetField(notificationrule.FieldEventType, field.TypeEnum, value)
 	}
@@ -791,11 +1308,83 @@ func (_u *NotificationRuleUpdateOne) sqlSave(ctx context.Context) (_node *Notifi
 	if _u.mutation.ChannelCleared() {
 		_spec.ClearField(notificationrule.FieldChannel, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.ChannelID(); ok {
+		_spec.SetField(notificationrule.FieldChannelID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedChannelID(); ok {
+		_spec.AddField(notificationrule.FieldChannelID, field.TypeInt64, value)
+	}
+	if _u.mutation.ChannelIDCleared() {
+		_spec.ClearField(notificationrule.FieldChannelID, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.IsAsync(); ok {
 		_spec.SetField(notificationrule.FieldIsAsync, field.TypeBool, value)
 	}
 	if _u.mutation.IsAsyncCleared() {
 		_spec.ClearField(notificationrule.FieldIsAsync, field.TypeBool)
+	}
+	if value, ok := _u.mutation.WebhookURL(); ok {
+		_spec.SetField(notificationrule.FieldWebhookURL, field.TypeString, value)
+	}
+	if _u.mutation.WebhookURLCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.WebhookSecret(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSecret, field.TypeString, value)
+	}
+	if _u.mutation.WebhookSecretCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookSecret, field.TypeString)
+	}
+	if value, ok := _u.mutation.WebhookSignStyle(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSignStyle, field.TypeEnum, value)
+	}
+	if _u.mutation.WebhookSignStyleCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookSignStyle, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.WebhookPayloadTemplate(); ok {
+		_spec.SetField(notificationrule.FieldWebhookPayloadTemplate, field.TypeString, value)
+	}
+	if _u.mutation.WebhookPayloadTemplateCleared() {
+		_spec.ClearField(notificationrule.FieldWebhookPayloadTemplate, field.TypeString)
+	}
+	if value, ok := _u.mutation.SmsTemplateCode(); ok {
+		_spec.SetField(notificationrule.FieldSmsTemplateCode, field.TypeString, value)
+	}
+	if _u.mutation.SmsTemplateCodeCleared() {
+		_spec.ClearField(notificationrule.FieldSmsTemplateCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.UserIds(); ok {
+		_spec.SetField(notificationrule.FieldUserIds, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedUserIds(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldUserIds, value)
+		})
+	}
+	if _u.mutation.UserIdsCleared() {
+		_spec.ClearField(notificationrule.FieldUserIds, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Emails(); ok {
+		_spec.SetField(notificationrule.FieldEmails, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedEmails(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldEmails, value)
+		})
+	}
+	if _u.mutation.EmailsCleared() {
+		_spec.ClearField(notificationrule.FieldEmails, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Phones(); ok {
+		_spec.SetField(notificationrule.FieldPhones, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPhones(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, notificationrule.FieldPhones, value)
+		})
+	}
+	if _u.mutation.PhonesCleared() {
+		_spec.ClearField(notificationrule.FieldPhones, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &NotificationRule{config: _u.config}

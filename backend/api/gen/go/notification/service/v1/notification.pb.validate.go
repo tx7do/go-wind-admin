@@ -600,6 +600,26 @@ func (m *SendDirectNotificationRequest) validate(all bool) error {
 		// no validation rules for TemplateCode
 	}
 
+	if m.WebhookUrl != nil {
+		// no validation rules for WebhookUrl
+	}
+
+	if m.WebhookSecret != nil {
+		// no validation rules for WebhookSecret
+	}
+
+	if m.WebhookSignStyle != nil {
+		// no validation rules for WebhookSignStyle
+	}
+
+	if m.WebhookPayloadTemplate != nil {
+		// no validation rules for WebhookPayloadTemplate
+	}
+
+	if m.SmsTemplateCode != nil {
+		// no validation rules for SmsTemplateCode
+	}
+
 	if len(errors) > 0 {
 		return SendDirectNotificationRequestMultiError(errors)
 	}

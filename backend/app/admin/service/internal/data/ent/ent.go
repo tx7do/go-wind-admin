@@ -42,7 +42,6 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationdelivery"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationpreference"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
-	"go-wind-admin/app/admin/service/internal/data/ent/notificationsubscription"
 	"go-wind-admin/app/admin/service/internal/data/ent/notificationtemplate"
 	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
@@ -182,7 +181,6 @@ func checkColumn(t, c string) error {
 			notificationdelivery.Table:     notificationdelivery.ValidColumn,
 			notificationpreference.Table:   notificationpreference.ValidColumn,
 			notificationrule.Table:         notificationrule.ValidColumn,
-			notificationsubscription.Table: notificationsubscription.ValidColumn,
 			notificationtemplate.Table:     notificationtemplate.ValidColumn,
 			operationauditlog.Table:        operationauditlog.ValidColumn,
 			orgunit.Table:                  orgunit.ValidColumn,

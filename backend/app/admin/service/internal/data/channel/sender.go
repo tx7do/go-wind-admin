@@ -38,6 +38,13 @@ type SendRequest struct {
 	// （INTERNAL_MESSAGE → sys_internal_messages.id）。渠道自己用不上，
 	// 但站内信必须靠它知道往哪个消息本体上挂收件行。
 	RelatedID int64
+	// Webhook 规则自带账号参数（路由规则行的 webhook 四列解密组装）：非 nil 时
+	// webhook 发送器直接用它（跳过渠道行 pickAccount）——规则是"事件+渠道参数+
+	// 订阅者"的一体化配置点，参数跟着规则走。nil = 旧行为（按渠道行取账号）。
+	Webhook *WebhookParams
+	// SmsTemplateCode 规则级短信模板 ID：非空时覆盖账号行的 TemplateCode
+	// （模板跟着规则走，渠道行只留服务商账号/签名）。
+	SmsTemplateCode string
 	// EventType 这次投递属于哪个业务事件。SMTP 用不上它（主题与正文已经是这个事件的），
 	// WEBHOOK 必须带上：出站 JSON 是对端唯一的判据，而模板渲染排在 P3，
 	// 正文里此刻没有任何东西说明"这是找回密码还是换绑验证码"。
@@ -118,4 +125,14 @@ func (r *Registry) Register(sender Sender) {
 func (r *Registry) Sender(channel notificationV1.Channel) (Sender, bool) {
 	sender, ok := r.senders[channel]
 	return sender, ok
+}
+
+// WebhookParams 路由规则自带的 webhook 参数（与 data.WebhookAccount 同形；
+// 独立定义避免 channel → data 的循环依赖）。
+type WebhookParams struct {
+	ID              int64
+	URL             string
+	Secret          string
+	SignStyle       string
+	PayloadTemplate string
 }

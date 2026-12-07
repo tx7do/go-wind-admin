@@ -56,9 +56,9 @@ type NotificationChannel struct {
 	SMTPFromName *string `json:"smtp_from_name,omitempty"`
 	// 加密方式
 	SMTPTLS *notificationchannel.SMTPTLS `json:"smtp_tls,omitempty"`
-	// Webhook 回调地址（仅 WEBHOOK 渠道）
+	// Deprecated：已移到通知路由规则行
 	WebhookURL *string `json:"webhook_url,omitempty"`
-	// Webhook 签名密钥（EncryptIfNeeded 加密存储，仅 WEBHOOK 渠道）
+	// Deprecated：已移到通知路由规则行
 	WebhookSecret *string `json:"-"`
 	// Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 渠道）
 	WebhookSignStyle *notificationchannel.WebhookSignStyle `json:"webhook_sign_style,omitempty"`
@@ -72,7 +72,7 @@ type NotificationChannel struct {
 	SmsAccessSecret *string `json:"-"`
 	// 短信签名（服务商侧已备案的签名名，仅 SMS 渠道）
 	SmsSignName *string `json:"sms_sign_name,omitempty"`
-	// 短信验证码模板 ID（服务商侧审核通过的模板，仅 SMS 渠道）
+	// Deprecated：短信模板 ID 已移到通知路由规则行
 	SmsTemplateCode *string `json:"sms_template_code,omitempty"`
 	// 短信应用 ID（腾讯云 SmsSdkAppId 必填；阿里云留空）
 	SmsAppID *string `json:"sms_app_id,omitempty"`

@@ -272,9 +272,10 @@ func TestNotificationServiceSqlite_NoLedgerRowWhenNotAttempted(t *testing.T) {
 func (e *notificationSvcEnv) updateRule(t *testing.T, eventType notificationV1.EventType, data *notificationV1.NotificationRule, mask ...string) {
 	t.Helper()
 
-	rule, err := e.svc.ruleRepo.GetByEventType(e.ctx, eventType)
+	rules, err := e.svc.ruleRepo.ListEnabledByEventType(e.ctx, eventType)
 	require.NoError(t, err)
-	require.NotNil(t, rule, "默认路由里应当有 %s 这一行", eventType.String())
+	require.NotEmpty(t, rules, "默认路由里应当有 %s 这一行", eventType.String())
+	rule := rules[0]
 
 	require.NoError(t, e.svc.ruleRepo.Update(e.ctx, &notificationV1.UpdateNotificationRuleRequest{
 		Id:         rule.GetId(),
@@ -363,10 +364,10 @@ func TestNotificationServiceSqlite_DisabledRuleNeedsExplicitChannel(t *testing.T
 	require.Equal(t, notificationV1.DeliveryStatus_SENT, resp.GetStatus())
 
 	// 删掉整行：与停用同语义
-	rule, getErr := e.svc.ruleRepo.GetByEventType(e.ctx, notificationV1.EventType_CONTACT_BIND_CODE)
+	rules, getErr := e.svc.ruleRepo.ListEnabledByEventType(e.ctx, notificationV1.EventType_CONTACT_BIND_CODE)
 	require.NoError(t, getErr)
-	require.NotNil(t, rule)
-	require.NoError(t, e.svc.ruleRepo.Delete(e.ctx, rule.GetId()))
+	require.NotEmpty(t, rules)
+	require.NoError(t, e.svc.ruleRepo.Delete(e.ctx, rules[0].GetId()))
 
 	_, err = e.svc.SendDirect(e.ctx, directReq(notificationV1.EventType_CONTACT_BIND_CODE))
 	require.Error(t, err, "规则行被删掉后该事件不再通知，且要说人话")

@@ -328,7 +328,6 @@ func NewRestServer(
 	workflowService *service.WorkflowService,
 	printTemplateService *service.PrintTemplateService,
 	notificationRuleService *service.NotificationRuleService,
-	notificationSubscriptionService *service.NotificationSubscriptionService,
 	notificationPreferenceService *service.NotificationPreferenceService,
 	notificationTemplateService *service.NotificationTemplateService,
 	monitorAlertService *service.MonitorAlertService,
@@ -451,7 +450,6 @@ func NewRestServer(
 	adminV1.RegisterWorkflowServiceHTTPServer(srv, workflowService)
 	adminV1.RegisterPrintTemplateServiceHTTPServer(srv, printTemplateService)
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, notificationRuleService)
-	adminV1.RegisterNotificationSubscriptionServiceHTTPServer(srv, notificationSubscriptionService)
 	adminV1.RegisterNotificationPreferenceServiceHTTPServer(srv, notificationPreferenceService)
 	adminV1.RegisterNotificationTemplateServiceHTTPServer(srv, notificationTemplateService)
 	adminV1.RegisterMonitorAlertServiceHTTPServer(srv, monitorAlertService)

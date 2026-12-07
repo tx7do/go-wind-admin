@@ -78,6 +78,11 @@ func (s *SmsSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt, e
 		return nil, err
 	}
 
+	// 规则级短信模板 ID 覆盖账号行默认值：模板跟着规则走（渠道行只留账号/签名）。
+	if req.SmsTemplateCode != "" {
+		account.TemplateCode = req.SmsTemplateCode
+	}
+
 	svc, err := sms.New(nil, smsConfigOf(account))
 	if err != nil {
 		return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("send sms via channel [%d] failed: %w", account.ID, err)

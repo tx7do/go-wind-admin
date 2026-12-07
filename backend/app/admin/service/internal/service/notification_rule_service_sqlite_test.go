@@ -144,7 +144,7 @@ func TestNotificationRuleServiceSqlite_InitSeedsDefaults(t *testing.T) {
 	list, err := e.repo.List(e.ctx, &paginationV1.PagingRequest{
 		Page:     trans.Ptr(uint32(1)),
 		PageSize: trans.Ptr(uint32(20)),
-	})
+	}, 0)
 	require.NoError(t, err)
 	require.Equal(t, int64(len(constants.DefaultNotificationRules)), list.GetTotal(),
 		"播种行数必须与 constants 的行数一致（只有一份来源，不允许漂移）")
@@ -169,18 +169,18 @@ func TestNotificationRuleServiceSqlite_InitSeedsDefaults(t *testing.T) {
 
 	// 删掉 INTERNAL_MESSAGE 一行 = "这个事件不再通知"的决定，重启不该复活它。
 	// 代价同步钉住：新增事件类型时已部署实例不会自动多出这一行，只能手工加或重播空表。
-	rule, err := e.repo.GetByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
+	rules, err := e.repo.ListEnabledByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
-	require.NotNil(t, rule)
-	require.NoError(t, e.repo.Delete(e.ctx, rule.GetId()))
+	require.NotEmpty(t, rules)
+	require.NoError(t, e.repo.Delete(e.ctx, rules[0].GetId()))
 
 	e.seedViaInit(t)
 	cnt, err = e.repo.Count(e.ctx)
 	require.NoError(t, err)
 	require.Equal(t, len(constants.DefaultNotificationRules)-1, cnt, "被删掉的规则行不该在下次启动复活")
-	miss, err := e.repo.GetByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
+	miss, err := e.repo.ListEnabledByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
-	require.Nil(t, miss)
+	require.Empty(t, miss)
 }
 
 // TestNotificationRuleServiceSqlite_Crud 覆盖服务层的增删改查转发与入参守卫：
@@ -192,6 +192,7 @@ func TestNotificationRuleServiceSqlite_Crud(t *testing.T) {
 		Data: &notificationV1.NotificationRule{
 			EventType: notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
 			Channel:   notificationV1.Channel_EMAIL.Enum(),
+			Emails:    []string{"reset@example.com"},
 			IsAsync:   trans.Ptr(true),
 			IsEnabled: trans.Ptr(true),
 			Remark:    trans.Ptr("找回密码"),
@@ -210,14 +211,15 @@ func TestNotificationRuleServiceSqlite_Crud(t *testing.T) {
 	_, err = e.svc.CreateNotificationRule(e.opCtx, &notificationV1.CreateNotificationRuleRequest{})
 	require.Error(t, err, "nil Data 应被拒绝")
 
+	// 同一事件建第二行（WEBHOOK）：规则租户化后允许多渠道并存（重复行=重复投递）
 	_, err = e.svc.CreateNotificationRule(e.opCtx, &notificationV1.CreateNotificationRuleRequest{
 		Data: &notificationV1.NotificationRule{
-			EventType: notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
-			Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+			EventType:  notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
+			Channel:    notificationV1.Channel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://example.test/hook"),
 		},
 	})
-	require.Error(t, err, "同一事件的第二行应被拒")
-	require.Contains(t, err.Error(), "already has a routing rule")
+	require.NoError(t, err, "同一事件多渠道规则应允许并存（多渠道扇出）")
 
 	// 没有操作人上下文的写入必须失败（created_by 落不出一个存在的主人）。
 	// 这里现造一个裸 viewer ctx：env.ctx 现在是平台管理员 ctx（服务层 requirePlatformAdmin 要过它）。
@@ -260,17 +262,18 @@ func TestNotificationRuleServiceSqlite_Crud(t *testing.T) {
 	_, err = e.svc.UpdateNotificationRule(e.opCtx, &notificationV1.UpdateNotificationRuleRequest{Id: created.GetId()})
 	require.Error(t, err, "nil Data 的更新应被拒绝")
 
-	// List
+	// List（同事件两行并存：EMAIL 第一行 + WEBHOOK 第二行）
 	list, err := e.svc.ListNotificationRule(e.ctx, &paginationV1.PagingRequest{})
 	require.NoError(t, err)
-	require.Equal(t, int64(1), list.GetTotal())
+	require.Equal(t, int64(2), list.GetTotal())
 
 	// Delete
+	// 只删第一行（EMAIL）；同事件的 WEBHOOK 行是独立实体，不在这次删除范围
 	_, err = e.svc.DeleteNotificationRule(e.opCtx, &notificationV1.DeleteNotificationRuleRequest{Id: created.GetId()})
 	require.NoError(t, err)
 	list, err = e.svc.ListNotificationRule(e.ctx, &paginationV1.PagingRequest{})
 	require.NoError(t, err)
-	require.Zero(t, list.GetTotal(), "删除后不该剩行")
+	require.Equal(t, int64(1), list.GetTotal(), "只删掉了指定行（另一行是独立规则实体）")
 
 	_, err = e.svc.DeleteNotificationRule(e.opCtx, &notificationV1.DeleteNotificationRuleRequest{Id: 0})
 	require.Error(t, err, "id=0 的删除应被拒绝")
@@ -285,8 +288,10 @@ func TestNotificationRuleServiceSqlite_TestDispatchDelegatesToRule(t *testing.T)
 	e := newRuleSvcEnv(t)
 	e.seedViaInit(t)
 
-	rule, err := e.repo.GetByEventType(e.ctx, notificationV1.EventType_PASSWORD_RESET_CODE)
+	rules, err := e.repo.ListEnabledByEventType(e.ctx, notificationV1.EventType_PASSWORD_RESET_CODE)
 	require.NoError(t, err)
+	require.NotEmpty(t, rules)
+	rule := rules[0]
 
 	resp, err := e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{
 		Id:      rule.GetId(),
@@ -333,42 +338,28 @@ func TestNotificationRuleServiceSqlite_TestDispatchDelegatesToRule(t *testing.T)
 		"异步规则测出来就是 SENDING：管理员要看的是真投递会发生什么")
 }
 
-// TestNotificationRuleServiceSqlite_TestDispatchWebhookTarget 目标留空只有 WEBHOOK 兜得出默认值：
-// 取那条渠道登记的 webhook_url，并把 channel_id 钉成同一行——否则 sender 会另选一条启用的
-// WEBHOOK 配置，管理员在 A 行点测试、实际打到 B 行。
+// TestNotificationRuleServiceSqlite_TestDispatchWebhookTarget WEBHOOK 规则的目标兜底
+// = 规则行自己登记的 webhook_url（参数跟着规则走，渠道行同名列已废弃不再兜底）。
+// 显式填了目标则以它为准（"我要发到这个地址"是管理员的决定）。
 func TestNotificationRuleServiceSqlite_TestDispatchWebhookTarget(t *testing.T) {
 	e := newRuleSvcEnv(t)
 
 	ruleID, err := e.repo.Create(e.ctx, &notificationV1.NotificationRule{
-		EventType: notificationV1.EventType_CHANNEL_TEST_EMAIL.Enum(),
-		Channel:   notificationV1.Channel_WEBHOOK.Enum(),
-		IsEnabled: trans.Ptr(true),
+		EventType:  notificationV1.EventType_CHANNEL_TEST_EMAIL.Enum(),
+		Channel:    notificationV1.Channel_WEBHOOK.Enum(),
+		WebhookUrl: trans.Ptr("https://rule.example.test/hook"),
+		IsEnabled:  trans.Ptr(true),
 	}, 88)
 	require.NoError(t, err)
 
-	// 没有任何 WEBHOOK 渠道：报错要指回缺配置这件事
-	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{Id: ruleID})
-	require.Error(t, err, "一条 WEBHOOK 渠道都没配时不能凭空定出目标")
-
-	// 有渠道但没填地址：兜底目标定不出来，报错要指回那一格没填
-	blank := e.createWebhookChannel(t, "blank", "", true)
-	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{Id: ruleID})
-	require.Error(t, err, "渠道没填 webhook_url 时不能凭空定出目标")
-	require.Contains(t, err.Error(), "channel ["+strconv.FormatInt(blank, 10)+"] has no webhook_url configured",
-		"错误要点出是哪一条配置，否则管理员会去查所有渠道")
-
-	// 把这条停用，再放一条"启用 + 有地址"的行：自选只认启用的那条
-	e.setEnabled(t, blank, false)
-	idOn := e.createWebhookChannel(t, "live", "https://live.example.test/hook", true)
-
+	// 规则行登记了 URL：留空目标就用它；channel_id 不钉（发送器直接用规则参数）
 	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{Id: ruleID})
 	require.NoError(t, err)
 	call := e.notifier.calls[len(e.notifier.calls)-1]
-	require.Equal(t, "https://live.example.test/hook", call.GetTarget(), "留空的目标应取渠道登记的 webhook_url")
-	require.NotNil(t, call.ChannelId, "兜底出来的目标必须同时钉住渠道配置行")
-	require.Equal(t, idOn, call.GetChannelId(), "钉住的必须是兜底用的那一行，而不是 sender 另选的启用行")
+	require.Equal(t, "https://rule.example.test/hook", call.GetTarget(), "留空的目标应取规则行登记的 webhook_url")
+	require.Nil(t, call.ChannelId, "WEBHOOK 规则不需要渠道配置行")
 
-	// 显式填了目标：以它为准，不越权钉渠道（"我要发到这个地址"是管理员的决定）
+	// 显式填了目标：以它为准
 	const explicit = "https://other.example.test/hook"
 	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{
 		Id:     ruleID,
@@ -377,7 +368,18 @@ func TestNotificationRuleServiceSqlite_TestDispatchWebhookTarget(t *testing.T) {
 	require.NoError(t, err)
 	call = e.notifier.calls[len(e.notifier.calls)-1]
 	require.Equal(t, explicit, call.GetTarget())
-	require.Nil(t, call.ChannelId, "管理员自己填目标时不该替他选渠道配置")
+
+	// 规则行没登记 URL：报错指回规则本身（不再是渠道行）
+	blankID, err := e.repo.Create(e.ctx, &notificationV1.NotificationRule{
+		EventType: notificationV1.EventType_CHANNEL_TEST_SMS.Enum(),
+		Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+		IsEnabled: trans.Ptr(true),
+	}, 88)
+	require.NoError(t, err)
+	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{Id: blankID})
+	require.Error(t, err, "规则没登记 webhook_url 时不能凭空定出目标")
+	require.Contains(t, err.Error(), "rule ["+strconv.FormatInt(blankID, 10)+"] has no webhook_url configured",
+		"错误要点出是哪一条规则")
 }
 
 // TestNotificationRuleServiceSqlite_TestDispatchGuards 覆盖按钮的拒绝分支：
@@ -387,16 +389,20 @@ func TestNotificationRuleServiceSqlite_TestDispatchGuards(t *testing.T) {
 	e := newRuleSvcEnv(t)
 	e.seedViaInit(t)
 
-	emailRule, err := e.repo.GetByEventType(e.ctx, notificationV1.EventType_CHANNEL_TEST_EMAIL)
+	emailRules, err := e.repo.ListEnabledByEventType(e.ctx, notificationV1.EventType_CHANNEL_TEST_EMAIL)
 	require.NoError(t, err)
+	require.NotEmpty(t, emailRules)
+	emailRule := emailRules[0]
 	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{
 		Id: emailRule.GetId(),
 	})
 	require.Error(t, err, "EMAIL 渠道兜不出收件地址，必须要求填写")
 	require.Contains(t, err.Error(), "target is required")
 
-	internalRule, err := e.repo.GetByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
+	internalRules, err := e.repo.ListEnabledByEventType(e.ctx, notificationV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
+	require.NotEmpty(t, internalRules)
+	internalRule := internalRules[0]
 	_, err = e.svc.TestDispatchNotification(e.opCtx, &notificationV1.TestDispatchNotificationRequest{
 		Id:     internalRule.GetId(),
 		Target: trans.Ptr("1024"),

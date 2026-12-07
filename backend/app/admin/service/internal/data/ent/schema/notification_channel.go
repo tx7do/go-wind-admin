@@ -134,19 +134,18 @@ func (NotificationChannel) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
-		// WEBHOOK 渠道的两列：SMTP 那几列对它没有意义，见 docs §6 决策点 2（选 A：按渠道加列，
-		// 不上 settings JSON——SMTP 会因此变成两种真相源）。
+		// WEBHOOK 渠道四列（Deprecated 2026-12-07）：webhook 参数已移到通知路由规则
+		// 行（规则=事件+渠道参数+订阅者的一体化配置点），服务层不再读取本四列；
+		// ent 只加不删，列保留兼容存量数据。
 		field.String("webhook_url").
-			Comment("Webhook 回调地址（仅 WEBHOOK 渠道）").
+			Comment("Deprecated：已移到通知路由规则行").
 			Optional().
 			Nillable(),
 		field.String("webhook_secret").
-			Comment("Webhook 签名密钥（EncryptIfNeeded 加密存储，仅 WEBHOOK 渠道）").
+			Comment("Deprecated：已移到通知路由规则行").
 			Sensitive().
 			Optional().
 			Nillable(),
-		// 出站风格与载荷模板：同属"这一条 webhook 到底发成什么形状"，所以跟着渠道行走，
-		// 不进规则表（规则表答的是"这个事件走哪个渠道"）。见 docs §4 N。
 		field.Enum("webhook_sign_style").
 			Comment("Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 渠道）").
 			NamedValues(
@@ -189,7 +188,7 @@ func (NotificationChannel) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.String("sms_template_code").
-			Comment("短信验证码模板 ID（服务商侧审核通过的模板，仅 SMS 渠道）").
+			Comment("Deprecated：短信模板 ID 已移到通知路由规则行").
 			Optional().
 			Nillable(),
 		field.String("sms_app_id").

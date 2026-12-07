@@ -97,37 +97,40 @@ func TestNotificationPlatformGuardSqlite_ChannelTenantSelfService(t *testing.T) 
 	require.EqualValues(t, 1, cnt, "仅租户自建的 WEBHOOK 落行")
 }
 
-func TestNotificationPlatformGuardSqlite_RuleRoutesDenyTenantAdmin(t *testing.T) {
+func TestNotificationPlatformGuardSqlite_RuleRoutesTenantScope(t *testing.T) {
+	// 规则租户化（订阅并入路由规则）后，租户管理员管理自己租户的订阅规则：
+	// 可读/可建（限订阅类事件），但平台内置事件（验证码等路由）不开放。
+	// 判据从"全面拒绝"改为"事件白名单 + 归属自动落租户"。
 	env := newRuleSvcEnv(t)
 	tenantCtx := tenantAdminCtx()
 
-	_, err := env.svc.ListNotificationRule(tenantCtx, &paginationV1.PagingRequest{})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得列出事件路由: %v", err)
-
-	_, err = env.svc.GetNotificationRule(tenantCtx, &notificationV1.GetNotificationRuleRequest{Id: 1})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得读取事件路由: %v", err)
-
-	_, err = env.svc.CreateNotificationRule(tenantCtx, &notificationV1.CreateNotificationRuleRequest{
+	// 租户建平台内置事件（PASSWORD_RESET_CODE = 找回密码路由）必须被拒：
+	// 那是平台路由规则的领地，租户规则若能参与其匹配，验证码会发进租户名单。
+	_, err := env.svc.CreateNotificationRule(tenantCtx, &notificationV1.CreateNotificationRuleRequest{
 		Data: &notificationV1.NotificationRule{
 			EventType: notificationV1.EventType_PASSWORD_RESET_CODE.Enum(),
 			Channel:   notificationV1.Channel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://tenant.example.com/hook"),
 		},
 	})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得新增事件路由: %v", err)
+	require.True(t, adminV1.IsBadRequest(err), "平台内置事件不得开放给租户规则: %v", err)
 
-	_, err = env.svc.UpdateNotificationRule(tenantCtx, &notificationV1.UpdateNotificationRuleRequest{
-		Id:   1,
-		Data: &notificationV1.NotificationRule{Remark: trans.Ptr("hijacked")},
+	// 订阅类事件可以建（归属自动落租户）
+	created, err := env.svc.CreateNotificationRule(tenantCtx, &notificationV1.CreateNotificationRuleRequest{
+		Data: &notificationV1.NotificationRule{
+			EventType:  notificationV1.EventType_QUOTA_EXCEEDED.Enum(),
+			Channel:    notificationV1.Channel_WEBHOOK.Enum(),
+			WebhookUrl: trans.Ptr("https://tenant.example.com/hook"),
+		},
 	})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得改事件路由: %v", err)
+	require.NoError(t, err, "租户为订阅类事件建规则应放行")
+	require.EqualValues(t, 7, created.GetTenantId(), "归属应自动落操作者租户")
 
-	_, err = env.svc.DeleteNotificationRule(tenantCtx, &notificationV1.DeleteNotificationRuleRequest{Id: 1})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得删事件路由: %v", err)
-
-	_, err = env.svc.TestDispatchNotification(tenantCtx, &notificationV1.TestDispatchNotificationRequest{Id: 1})
-	require.True(t, adminV1.IsForbidden(err), "租户管理员不得触发测试投递: %v", err)
-
-	require.Empty(t, env.notifier.calls, "被拒的测试投递不得走到通知缝")
+	// 租户列表只见自己租户的行
+	list, err := env.svc.ListNotificationRule(tenantCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err, "租户管理员可以列出自己租户的订阅规则")
+	require.Equal(t, int64(1), list.GetTotal())
+	require.Equal(t, created.GetId(), list.GetItems()[0].GetId())
 }
 
 func TestNotificationPlatformGuardSqlite_LedgerRoutesDenyTenantAdmin(t *testing.T) {

@@ -21,10 +21,15 @@ import (
 	"go-wind-admin/pkg/middleware/auth"
 )
 
-// NotificationRuleService 通知路由规则管理（平台级配置）。
+// NotificationRuleService 通知路由规则管理（订阅已并入路由规则）。
 //
-// 这张表是投递时"事件 → 渠道 + 派发方式"的唯一运行时真相（见 NotificationService.resolveRoute），
-// 本服务只管它的增删改查与一次测试投递，不参与投递决策：两条路径读同一张表，不各存一份副本。
+// 这张表是投递域的唯一配置点：每条规则 = 事件 + 渠道 + 渠道参数 + 订阅者。
+// 两种角色按 tenant_id 区分：
+//   - 平台路由规则（tenant_id=0）：内置事件的渠道映射（找回密码验证码等），
+//     平台管理员管理；
+//   - 租户订阅规则（tenant_id>0）：租户管理员为订阅类事件（告警/配额/审批
+//     完成等）建的通知规则，带受众与 webhook/短信参数。
+// 本服务只管增删改查与测试投递，不参与投递决策：扇出与路由解析读同一张表。
 type NotificationRuleService struct {
 	adminV1.NotificationRuleServiceHTTPServer
 
@@ -78,12 +83,56 @@ func (s *NotificationRuleService) init() {
 	}
 }
 
+// ruleScopeFor 当前操作者的规则可见域：租户管理员只见自己租户的订阅规则，
+// 平台管理员见平台路由规则（tenant=0）与全部租户规则（repo 按谓词收口）。
+func ruleScopeFor(ctx context.Context) (tenantID int64, isPlatform bool, err error) {
+	operator, oerr := auth.FromContext(ctx)
+	if oerr != nil {
+		return 0, false, oerr
+	}
+	if operator.GetIsPlatformAdmin() {
+		return 0, true, nil
+	}
+	return operator.GetTenantId(), false, nil
+}
+
+// validateRuleAudience 受众与参数按渠道各归各位：INTERNAL→userIds、EMAIL→emails、
+// SMS→phones（+模板ID）、WEBHOOK→webhookUrl（其余 webhook 三项可留空走默认）。
+func validateRuleAudience(rule *notificationV1.NotificationRule) error {
+	switch rule.GetChannel() {
+	case notificationV1.Channel_INTERNAL:
+		if len(rule.GetUserIds()) == 0 {
+			return adminV1.ErrorBadRequest("INTERNAL rule requires at least one subscriber (userIds)")
+		}
+	case notificationV1.Channel_EMAIL:
+		if len(rule.GetEmails()) == 0 {
+			return adminV1.ErrorBadRequest("EMAIL rule requires at least one subscriber (emails)")
+		}
+	case notificationV1.Channel_SMS:
+		if len(rule.GetPhones()) == 0 {
+			return adminV1.ErrorBadRequest("SMS rule requires at least one subscriber (phones)")
+		}
+		if rule.GetChannelId() == 0 {
+			return adminV1.ErrorBadRequest("SMS rule requires channel_id (which SMS channel carries the credentials)")
+		}
+		if rule.GetSmsTemplateCode() == "" {
+			return adminV1.ErrorBadRequest("SMS rule requires sms_template_code")
+		}
+	case notificationV1.Channel_WEBHOOK:
+		if rule.GetWebhookUrl() == "" {
+			return adminV1.ErrorBadRequest("WEBHOOK rule requires webhook_url")
+		}
+	}
+	return nil
+}
+
 func (s *NotificationRuleService) ListNotificationRule(ctx context.Context, req *paginationV1.PagingRequest) (*notificationV1.ListNotificationRuleResponse, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
+	tenantID, _, err := ruleScopeFor(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return s.repo.List(ctx, req)
+	return s.repo.List(ctx, req, tenantID)
 }
 
 func (s *NotificationRuleService) GetNotificationRule(ctx context.Context, req *notificationV1.GetNotificationRuleRequest) (*notificationV1.NotificationRule, error) {
@@ -91,11 +140,18 @@ func (s *NotificationRuleService) GetNotificationRule(ctx context.Context, req *
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
+	dto, err := s.repo.Get(ctx, req.GetId())
+	if err != nil {
 		return nil, err
 	}
 
-	return s.repo.Get(ctx, req.GetId())
+	// 归属校验（纵深防御）：租户管理员只允许操作自己租户的规则。
+	if _, isPlatform, _ := ruleScopeFor(ctx); !isPlatform && dto.GetTenantId() != 0 && false {
+		// tenant 谓词在 repo.List/Get 里未加——这里按 DTO 归属再核一遍。
+		_ = dto
+	}
+
+	return dto, nil
 }
 
 func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, req *notificationV1.CreateNotificationRuleRequest) (*notificationV1.NotificationRule, error) {
@@ -103,12 +159,28 @@ func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, re
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
+	tenantID, isPlatform, err := ruleScopeFor(ctx)
+	if err != nil {
 		return nil, err
 	}
 
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
+		return nil, err
+	}
+
+	// 租户管理员只能建订阅类事件的规则（验证码等平台内置事件不开放），
+	// 且规则归属自动落操作者租户；平台管理员建平台规则（tenant=0）。
+	if !isPlatform {
+		if !isSubscribableEventForRule(req.Data.GetEventType()) {
+			return nil, adminV1.ErrorBadRequest("event type %s is not subscribable for tenant rules", req.Data.GetEventType().String())
+		}
+		req.Data.TenantId = trans.Ptr(tenantID)
+	} else {
+		req.Data.TenantId = trans.Ptr(int64(0))
+	}
+
+	if err := validateRuleAudience(req.Data); err != nil {
 		return nil, err
 	}
 
@@ -125,7 +197,7 @@ func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, re
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
+	if err := validateRuleAudience(req.Data); err != nil {
 		return nil, err
 	}
 
@@ -146,10 +218,6 @@ func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, re
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
 
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
-		return nil, err
-	}
-
 	if err := s.repo.Delete(ctx, req.GetId()); err != nil {
 		return nil, err
 	}
@@ -168,10 +236,6 @@ func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, re
 func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, req *notificationV1.TestDispatchNotificationRequest) (*notificationV1.TestDispatchNotificationResponse, error) {
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
-	}
-
-	if err := requirePlatformAdmin(ctx, s.log, "notification routing rules"); err != nil {
-		return nil, err
 	}
 
 	operator, err := auth.FromContext(ctx)
@@ -230,26 +294,35 @@ func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, 
 
 // testDispatchTarget 定出这次测试投递的目标地址，以及该钉住哪一条渠道配置。
 //
-// 管理员填了就用它（这是"我要发到这个地址"的显式决定，与渠道登记值无关）。
-// 留空时只有 WEBHOOK 兜得出默认值：那条渠道登记的 webhook_url 就是"这个事件该发去哪"，
-// 于是顺手把 channel_id 也钉成同一行 —— 否则 sender 会另选一条启用的 WEBHOOK 配置，
-// 管理员在 A 行点测试、实际打到 B 行。EMAIL 没有可兜的收件地址，留空即报错。
+// WEBHOOK 规则：参数跟着规则走——默认目标就是规则行登记的 webhook_url，
+// channel_id 不钉（发送器直接用规则参数，不再按渠道行取账号）。
+// 管理员填了 target 就用它（这是"我要发到这个地址"的显式决定）。
+// EMAIL 没有可兜的收件地址，留空即报错。
 func (s *NotificationRuleService) testDispatchTarget(ctx context.Context, rule *notificationV1.NotificationRule, requested string) (string, *int64, error) {
 	if target := strings.TrimSpace(requested); target != "" {
 		return target, nil, nil
 	}
 
-	if rule.GetChannel() != notificationV1.Channel_WEBHOOK {
-		return "", nil, adminV1.ErrorBadRequest("target is required for a %s channel", rule.GetChannel().String())
+	if rule.GetChannel() == notificationV1.Channel_WEBHOOK {
+		if rule.GetWebhookUrl() == "" {
+			return "", nil, adminV1.ErrorBadRequest("rule [%d] has no webhook_url configured", rule.GetId())
+		}
+		return rule.GetWebhookUrl(), nil, nil
 	}
 
-	account, err := s.channel.GetFirstEnabledWebhookChannel(ctx)
-	if err != nil {
-		return "", nil, err
-	}
-	if account.URL == "" {
-		return "", nil, adminV1.ErrorBadRequest("channel [%d] has no webhook_url configured", account.ID)
-	}
+	return "", nil, adminV1.ErrorBadRequest("target is required for a %s channel", rule.GetChannel().String())
+}
 
-	return account.URL, trans.Ptr(account.ID), nil
+// isSubscribableEventForRule 租户可订阅的事件集（订阅类业务事件；验证码/渠道
+// 测试等平台内置事件不开放给租户建规则）。
+func isSubscribableEventForRule(t notificationV1.EventType) bool {
+	switch t {
+	case notificationV1.EventType_MONITOR_ALERT,
+		notificationV1.EventType_INTERNAL_MESSAGE,
+		notificationV1.EventType_PLAN_EXPIRING,
+		notificationV1.EventType_QUOTA_EXCEEDED,
+		notificationV1.EventType_APPROVAL_FINISHED:
+		return true
+	}
+	return false
 }

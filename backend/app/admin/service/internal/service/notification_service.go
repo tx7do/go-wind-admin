@@ -28,8 +28,8 @@ import (
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/channel"
 	"go-wind-admin/app/admin/service/internal/data/ent"
-	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
+	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/pkg/mailtext"
 	"go-wind-admin/pkg/task"
 )
@@ -46,7 +46,6 @@ type NotificationService struct {
 	deliveryRepo    *data.NotificationDeliveryRepo
 	ruleRepo        *data.NotificationRuleRepo
 	templateRepo    *data.NotificationTemplateRepo
-	subscriptionRepo *data.NotificationSubscriptionRepo
 	channelRepo      *data.NotificationChannelRepo
 	channels         *channel.Registry
 	entClient        *entCrud.EntClient[*ent.Client]
@@ -81,7 +80,6 @@ func NewNotificationService(
 	deliveryRepo *data.NotificationDeliveryRepo,
 	ruleRepo *data.NotificationRuleRepo,
 	templateRepo *data.NotificationTemplateRepo,
-	subscriptionRepo *data.NotificationSubscriptionRepo,
 	channelRepo *data.NotificationChannelRepo,
 	channelRegistry *channel.Registry,
 	entClient *entCrud.EntClient[*ent.Client],
@@ -98,7 +96,6 @@ func NewNotificationService(
 		deliveryRepo:     deliveryRepo,
 		ruleRepo:         ruleRepo,
 		templateRepo:     templateRepo,
-		subscriptionRepo: subscriptionRepo,
 		channelRepo:      channelRepo,
 		channels:         channelRegistry,
 		entClient:        entClient,
@@ -134,18 +131,22 @@ type dispatchRoute struct {
 // 点了名的渠道 + 同步投递是一个完整决定，放它过去；两者都没有则必须报错——
 // 没有路由的事件不是"暂时没配好"，而是"没人决定过它该发去哪"，静默丢掉等于吞掉一条通知。
 func (s *NotificationService) resolveRoute(ctx context.Context, req *notificationV1.SendDirectNotificationRequest) (*dispatchRoute, error) {
-	rule, err := s.ruleRepo.GetByEventType(ctx, req.GetEventType())
+	// 规则租户化后同一事件可有多行（平台路由规则 + 各租户订阅规则）：
+	// 路由解析取首条——repo 按 tenant_id 升序排，平台规则排最前，
+	// 内置事件（验证码等只有平台一行）行为与旧版一致。
+	rules, err := s.ruleRepo.ListEnabledByEventType(ctx, req.GetEventType())
 	if err != nil {
 		return nil, err
 	}
 
-	if rule == nil || !rule.GetIsEnabled() {
+	if len(rules) == 0 {
 		if ch := req.GetChannel(); ch != notificationV1.Channel_CHANNEL_UNSPECIFIED {
 			return &dispatchRoute{channel: ch}, nil
 		}
 		return nil, fmt.Errorf("no enabled channel routing rule for event type %s: configure it on the notification-rules page", req.GetEventType().String())
 	}
 
+	rule := rules[0]
 	ch := req.GetChannel()
 	if ch == notificationV1.Channel_CHANNEL_UNSPECIFIED {
 		ch = rule.GetChannel()
@@ -252,95 +253,240 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notificationV
 // 无订阅行 = 什么都不发生——扇出不承担也不该承担主投递职责（fail-open，
 // 与偏好层同一哲学）。设计见 docs/notification_domain_design.md「订阅」一节。
 
-// DispatchToSubscribers 把一次事件按全部启用订阅行扇出。任何一行的失败只记日志、
-// 不中断其余行：订阅名单彼此独立，A 租户的 SMTP 坏了不该吞掉 B 租户的钉钉群。
-// 不返回错误——调用方（事件生产方）对扇出结论无事可做，台账已留全部痕迹。
+// DispatchToSubscribers 把一次事件按全部启用规则扇出（订阅已并入路由规则）。
+// 任何一条规则的失败只记日志、不中断其余行：规则彼此独立，A 租户的 webhook 坏了
+// 不该吞掉 B 租户的钉钉群。不返回错误——调用方（事件生产方）对扇出结论无事可做，
+// 台账已留全部痕迹。无匹配规则 = 什么都不发生——扇出不承担主投递职责（fail-open）。
 func (s *NotificationService) DispatchToSubscribers(ctx context.Context, eventType notificationV1.EventType, title, content string, relatedId int64) {
-	if s.subscriptionRepo == nil {
-		s.log.Errorf(ctx, "dispatch subscribers of event [%s] skipped: subscription repo is not wired", eventType.String())
-		return
-	}
-
-	subs, err := s.subscriptionRepo.ListEnabledByEventType(ctx, eventType)
+	rules, err := s.ruleRepo.ListEnabledByEventType(ctx, eventType)
 	if err != nil {
-		s.log.Errorf(ctx, "dispatch subscribers of event [%s] failed: %s", eventType.String(), err.Error())
-		return
-	}
-	if len(subs) == 0 {
+		s.log.Errorf(ctx, "dispatch rules of event [%s] failed: %s", eventType.String(), err.Error())
 		return
 	}
 
-	for _, sub := range subs {
-		if !sub.GetIsEnabled() {
-			continue
-		}
-		deliveryIDs, err := s.DispatchSubscription(ctx, sub, title, content, relatedId, 0)
+	for _, rule := range rules {
+		deliveryIDs, err := s.dispatchRuleWith(ctx, rule, relatedId, 0, func(mailtext.Locale) (string, string) {
+			return title, content
+		})
 		if err != nil {
-			s.log.Errorf(ctx, "dispatch subscribers of event [%s] via subscription [%d] (%s → %s) failed after [%d] deliveries: %v",
-				eventType.String(), sub.GetId(), sub.GetEventType().String(), sub.GetChannel().String(), len(deliveryIDs), err)
+			s.log.Errorf(ctx, "dispatch event [%s] via rule [%d] (%s → %s) failed after [%d] deliveries: %v",
+				eventType.String(), rule.GetId(), rule.GetEventType().String(), rule.GetChannel().String(), len(deliveryIDs), err)
 			continue
 		}
-		s.log.Infof(ctx, "dispatch subscribers of event [%s] via subscription [%d]: [%d] deliveries", eventType.String(), sub.GetId(), len(deliveryIDs))
+		s.log.Infof(ctx, "dispatch event [%s] via rule [%d]: [%d] deliveries", eventType.String(), rule.GetId(), len(deliveryIDs))
 	}
 }
 
-// DispatchToSubscribersForTenant 租户级事件的定向扇出：只发给当事租户自己的订阅行。
+// DispatchToSubscribersForTenant 租户级事件的定向扇出：只发给当事租户自己的规则。
 //
-// 与 DispatchToSubscribers（平台级事件、全租户行）的分工：PLAN_EXPIRING /
-// QUOTA_EXCEEDED 这类事件是"某个租户发生的事"，转发进别家租户的名单没有意义。
+// 与 DispatchToSubscribers（平台级事件）的分工：PLAN_EXPIRING / QUOTA_EXCEEDED /
+// APPROVAL_FINISHED 这类事件是"某个租户发生的事"，转发进别家租户的名单没有意义。
 // tenantID <= 0 直接返回——平台自身没有套餐/配额，租户级事件对它不适用；
-// 调用方（水位扫描任务）持 SystemContext，租户谓词由 repo 显式带参。
+// 调用方（水位扫描任务/工作流引擎）持 SystemContext，租户谓词由 repo 显式带参。
 func (s *NotificationService) DispatchToSubscribersForTenant(ctx context.Context, tenantID int64, eventType notificationV1.EventType, title, content string, relatedId int64) {
-	if s.subscriptionRepo == nil {
-		s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] skipped: subscription repo is not wired", eventType.String(), tenantID)
-		return
-	}
 	if tenantID <= 0 {
 		return
 	}
 
-	subs, err := s.subscriptionRepo.ListEnabledByEventTypeForTenant(ctx, tenantID, eventType)
+	rules, err := s.ruleRepo.ListEnabledByEventTypeForTenant(ctx, tenantID, eventType)
 	if err != nil {
-		s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] failed: %s", eventType.String(), tenantID, err.Error())
+		s.log.Errorf(ctx, "dispatch rules of event [%s] for tenant [%d] failed: %s", eventType.String(), tenantID, err.Error())
 		return
 	}
 
-	for _, sub := range subs {
-		if !sub.GetIsEnabled() {
-			continue
-		}
-		deliveryIDs, err := s.DispatchSubscription(ctx, sub, title, content, relatedId, 0)
+	for _, rule := range rules {
+		deliveryIDs, err := s.dispatchRuleWith(ctx, rule, relatedId, 0, func(mailtext.Locale) (string, string) {
+			return title, content
+		})
 		if err != nil {
-			s.log.Errorf(ctx, "dispatch subscribers of event [%s] for tenant [%d] via subscription [%d] failed after [%d] deliveries: %v",
-				eventType.String(), tenantID, sub.GetId(), len(deliveryIDs), err)
+			s.log.Errorf(ctx, "dispatch event [%s] for tenant [%d] via rule [%d] failed after [%d] deliveries: %v",
+				eventType.String(), tenantID, rule.GetId(), len(deliveryIDs), err)
 			continue
 		}
-		s.log.Infof(ctx, "dispatch subscribers of event [%s] for tenant [%d] via subscription [%d]: [%d] deliveries",
-			eventType.String(), tenantID, sub.GetId(), len(deliveryIDs))
+		s.log.Infof(ctx, "dispatch event [%s] for tenant [%d] via rule [%d]: [%d] deliveries",
+			eventType.String(), tenantID, rule.GetId(), len(deliveryIDs))
 	}
 }
 
-// ---- 配额硬限拒绝的即时通知（QUOTA_EXCEEDED 第二触发点）----
-//
-// 与水位扫描（每日提前告警）互补：这一条发生在"已经被拒绝"的当下。调用点在
-// 请求路径上，所以冷却、渲染、扇出全部不许等待——见 NotifyQuotaRejectedAsync。
+// DispatchToSubscribersLocalized 实现 Notifier 的本地化变体。行级扇出与
+// DispatchToSubscribers 完全同一条链（含失败语义），差别只在正文来源：
+// render 按收件人语言逐人生成（见 dispatchRuleWith）。
+func (s *NotificationService) DispatchToSubscribersLocalized(ctx context.Context, eventType notificationV1.EventType, relatedId int64, render func(mailtext.Locale) (string, string)) {
+	if render == nil {
+		s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] skipped: renderer not wired", eventType.String())
+		return
+	}
 
-// quotaRejectedCooldownTTL 硬限拒绝通知的冷却窗：持续超限期间每个被拒请求都会
-// 进本入口，24h 一报与水位扫描的每日节奏对齐（两路通知最坏叠加成一天两封）。
-const quotaRejectedCooldownTTL = 24 * time.Hour
+	rules, err := s.ruleRepo.ListEnabledByEventType(ctx, eventType)
+	if err != nil {
+		s.log.Errorf(ctx, "localized dispatch rules of event [%s] failed: %s", eventType.String(), err.Error())
+		return
+	}
 
-// NotifyQuotaRejectedAsync 配额硬限被拒的即时通知。实现 QuotaRejectionNotifier。
+	for _, rule := range rules {
+		deliveryIDs, err := s.dispatchRuleWith(ctx, rule, relatedId, 0, render)
+		if err != nil {
+			s.log.Errorf(ctx, "localized dispatch of event [%s] via rule [%d] failed after [%d] deliveries: %v",
+				eventType.String(), rule.GetId(), len(deliveryIDs), err)
+			continue
+		}
+		s.log.Infof(ctx, "localized dispatch of event [%s] via rule [%d]: [%d] deliveries",
+			eventType.String(), rule.GetId(), len(deliveryIDs))
+	}
+}
+
+// dispatchRuleWith 把一条规则扇出到全部订阅者，正文由 render 按需生成：
+//   - INTERNAL：逐订阅者查偏好语言后渲染（收件人是站内信用户，身份即语言锚）；
+//   - EMAIL / SMS / WEBHOOK：无收件人身份，按中文（框架默认语言）渲染一份。
 //
-// 三件事都不在调用路径上等待：
-//  1. 冷却 = Redis SETNX（每租户每配额类型 24h 一条），命中直接返回；
-//  2. 扇出在 goroutine 里跑，ctx 换 SystemContext（goroutine 不能持请求 ctx）；
-//  3. 文案按租户管理员偏好语言渲染（借偏好定语言，扇出不依赖管理员存在）。
-//
-// Redis 未接线（quotaNotifyRdb 为 nil）或 tenantID<=0 时整体跳过：前者是冷却
-// 依赖缺失——没有它在请求路径上挂 goroutine 等于拒绝风暴里再放一群投递
-// goroutine；后者是租户级事件对平台不发生（同 validateTenantScopedEvent 口径）。
+// 失败语义与正文来源解耦：遇错即停并带已完成台账返回（同行内订阅者失败通常是
+// 共享原因，逐个撞一遍只是复制错误 N 份），规则间互不影响由调用方保证。
+func (s *NotificationService) dispatchRuleWith(ctx context.Context, rule *notificationV1.NotificationRule, relatedId, operatorUserID int64, render func(mailtext.Locale) (string, string)) ([]int64, error) {
+	if render == nil {
+		return nil, adminV1.ErrorBadRequest("content renderer is required")
+	}
+	var deliveryIDs []int64
+
+	switch rule.GetChannel() {
+	case notificationV1.Channel_INTERNAL:
+		// 逐订阅者一条：台账 recipient_user_id 落到人（INTERNAL sender 还要求
+		// RelatedID != 0，生产方必须带关联对象 ID——审批即实例 ID）。
+		for _, uid := range rule.GetUserIds() {
+			title, content := render(s.userLocale(ctx, uid))
+			deliveryID, err := s.dispatchRuleToSubscriber(ctx, rule, strconv.FormatInt(uid, 10), trans.Ptr(uid), title, content, relatedId, operatorUserID, nil, "")
+			if err != nil {
+				return deliveryIDs, err
+			}
+			deliveryIDs = append(deliveryIDs, deliveryID)
+		}
+
+	case notificationV1.Channel_EMAIL:
+		// 逐地址一条而非一封多收件人：台账按收件人留状态（谁成了谁败一眼可查），
+		// maskTarget 的脱敏口径也是按单地址设计的。
+		title, content := render(mailtext.LocaleZhCN)
+		for _, mail := range rule.GetEmails() {
+			deliveryID, err := s.dispatchRuleToSubscriber(ctx, rule, mail, nil, title, content, relatedId, operatorUserID, nil, "")
+			if err != nil {
+				return deliveryIDs, err
+			}
+			deliveryIDs = append(deliveryIDs, deliveryID)
+		}
+
+	case notificationV1.Channel_SMS:
+		// 逐手机号一条：模板 ID 用规则级 sms_template_code（覆盖渠道行同名值）。
+		title, content := render(mailtext.LocaleZhCN)
+		for _, phone := range rule.GetPhones() {
+			deliveryID, err := s.dispatchRuleToSubscriber(ctx, rule, phone, nil, title, content, relatedId, operatorUserID, nil, rule.GetSmsTemplateCode())
+			if err != nil {
+				return deliveryIDs, err
+			}
+			deliveryIDs = append(deliveryIDs, deliveryID)
+		}
+
+	case notificationV1.Channel_WEBHOOK:
+		// webhook 参数跟规则走：地址/密钥/风格/模板全部来自规则行。
+		// 密钥按 EncryptIfNeeded 解出明文；地址缺失在这里显式报错进台账与日志。
+		title, content := render(mailtext.LocaleZhCN)
+		secret := ""
+		if rule.GetHasWebhookSecret() {
+			// 规则行的密钥已在读取侧（mapper）解出明文——同渠道行 WebhookAccount 的口径。
+			secret = rule.GetWebhookSecret()
+		}
+		if rule.GetWebhookUrl() == "" {
+			return nil, adminV1.ErrorBadRequest("rule [%d] has no webhook_url configured", rule.GetId())
+		}
+		deliveryID, err := s.dispatchRuleToSubscriber(ctx, rule, rule.GetWebhookUrl(), nil, title, content, relatedId, operatorUserID, &channel.WebhookParams{
+			ID:              rule.GetId(),
+			URL:             rule.GetWebhookUrl(),
+			Secret:          secret,
+			SignStyle:       rule.GetWebhookSignStyle(),
+			PayloadTemplate: rule.GetWebhookPayloadTemplate(),
+		}, "")
+		if err != nil {
+			return nil, err
+		}
+		deliveryIDs = append(deliveryIDs, deliveryID)
+
+	default:
+		return nil, adminV1.ErrorBadRequest("channel %s is not supported for rules", rule.GetChannel().String())
+	}
+
+	return deliveryIDs, nil
+}
+
+// userLocale 查站内信收件人的偏好语言。查询失败/未设置/未识别一律回落中文——
+// 与 mailtext 的全局兜底口径一致；语言只影响措辞不影响到达，查询抖动不值得
+// 让扇出为它停。
+func (s *NotificationService) userLocale(ctx context.Context, userID int64) mailtext.Locale {
+	if s.entClient == nil {
+		return mailtext.LocaleZhCN
+	}
+	u, err := s.entClient.Client().User.Query().
+		Where(user.IDEQ(userID)).
+		Only(ctx)
+	if err != nil || u == nil || u.Locale == nil || *u.Locale == "" {
+		return mailtext.LocaleZhCN
+	}
+	if l, ok := mailtext.LocaleOfTag(*u.Locale); ok {
+		return l
+	}
+	return mailtext.LocaleZhCN
+}
+
+// dispatchRuleToSubscriber 单订阅者投递：显式带规则行 = 完整决定（渠道/参数/
+// 订阅者一体），不经路由表（同 resolveRoute 对"请求点名渠道"的放行语义）。
+// 同步派发——生产方都在后台任务里，没有请求延迟要省；异步回放那套幂等
+// machinery 对逐人扇出是净复杂度。
+func (s *NotificationService) dispatchRuleToSubscriber(
+	ctx context.Context,
+	rule *notificationV1.NotificationRule,
+	target string,
+	recipientUserID *int64,
+	title, content string,
+	relatedId, operatorUserID int64,
+	webhook *channel.WebhookParams,
+	smsTemplateCode string,
+) (int64, error) {
+	req := &notificationV1.SendDirectNotificationRequest{
+		EventType:             rule.GetEventType(),
+		Channel:               rule.Channel,
+		ChannelId:             rule.ChannelId,
+		Target:                target,
+		RecipientUserId:       recipientUserID,
+		Title:                 title,
+		Content:               content,
+		RelatedId:             trans.Ptr(relatedId),
+		OperatorUserId:        trans.Ptr(operatorUserID),
+		WebhookUrl:            trans.Ptr(rule.GetWebhookUrl()),
+		WebhookSecret:         trans.Ptr(rule.GetWebhookSecret()),
+		WebhookSignStyle:      trans.Ptr(rule.GetWebhookSignStyle()),
+		WebhookPayloadTemplate: trans.Ptr(rule.GetWebhookPayloadTemplate()),
+		SmsTemplateCode:       trans.Ptr(smsTemplateCode),
+	}
+	// webhook 参数以"本次投递的目标"为准（dispatchRuleWith 已按规则行组装账号）
+	if webhook != nil {
+		req.WebhookUrl = trans.Ptr(webhook.URL)
+		req.WebhookSecret = trans.Ptr(webhook.Secret)
+		req.WebhookSignStyle = trans.Ptr(webhook.SignStyle)
+		req.WebhookPayloadTemplate = trans.Ptr(webhook.PayloadTemplate)
+	}
+	if smsTemplateCode == "" {
+		req.SmsTemplateCode = nil
+	}
+
+	resp, err := s.SendDirect(ctx, req)
+	if err != nil {
+		s.log.Errorf(ctx, "rule [%d] dispatch (%s → %s) failed (delivery=%d): %v",
+			rule.GetId(), rule.GetChannel().String(), maskTarget(rule.GetChannel(), target), resp.GetDeliveryId(), err)
+		return resp.GetDeliveryId(), err
+	}
+
+	return resp.GetDeliveryId(), nil
+}
+
+
 func (s *NotificationService) NotifyQuotaRejectedAsync(ctx context.Context, tenantID int64, quotaType string, limit, current int64) {
-	if s.quotaNotifyRdb == nil || s.subscriptionRepo == nil || tenantID <= 0 {
+	if s.quotaNotifyRdb == nil || tenantID <= 0 {
 		return
 	}
 	key := fmt.Sprintf("%d:%s", tenantID, quotaType)
@@ -486,9 +632,10 @@ func approvalFinishedStatusText(locale mailtext.Locale, status workflowV1.Workfl
 
 // DispatchApprovalFinished 审批单完结的租户级定向扇出（APPROVAL_FINISHED）：
 // 由 WorkflowNotifier 在引擎实例终结事件触发，发给该租户自己的订阅名单。
-// related_id 指向 sys_workflow_instances.id。静默条件：无订阅 repo / 租户无效。
+// related_id 指向 sys_workflow_instances.id。静默条件：租户无效
+// （订阅已并入路由规则——扇出改读规则表，repo 检查随订阅实体移除）。
 func (s *NotificationService) DispatchApprovalFinished(ctx context.Context, tenantID, instanceID int64, status workflowV1.WorkflowInstance_InstanceStatus) {
-	if s.subscriptionRepo == nil || tenantID <= 0 {
+	if tenantID <= 0 {
 		return
 	}
 	bg := viewer.WithSystemContext(context.Background())
@@ -499,158 +646,14 @@ func (s *NotificationService) DispatchApprovalFinished(ctx context.Context, tena
 	s.DispatchToSubscribersForTenant(bg, tenantID, notificationV1.EventType_APPROVAL_FINISHED, title, body, instanceID)
 }
 
-// DispatchSubscription 把一条订阅行扇出到它的全部受众（逐收件人一条 SendDirect、
-// 一条台账），返回成功入账的台账 ID 列表。遇错即停并带已完成的 ID 返回：
-// 同一行内收件人失败通常是共享原因（SMTP 配置错、webhook 渠道被删），逐个撞一遍
-// 只是把同一个错误复制 N 份。测试投递把 error 原样回给管理员，事件扇出侧只记日志。
-func (s *NotificationService) DispatchSubscription(ctx context.Context, sub *notificationV1.NotificationSubscription, title, content string, relatedId, operatorUserID int64) ([]int64, error) {
-	return s.dispatchSubscriptionWith(ctx, sub, relatedId, operatorUserID, func(mailtext.Locale) (string, string) {
-		return title, content
-	})
-}
-
-// DispatchToSubscribersLocalized 实现 Notifier 的本地化变体。行级扇出与
-// DispatchToSubscribers 完全同一条链（含失败语义），差别只在正文来源：
-// render 按收件人语言逐人生成（见 dispatchSubscriptionWith）。
-func (s *NotificationService) DispatchToSubscribersLocalized(ctx context.Context, eventType notificationV1.EventType, relatedId int64, render func(mailtext.Locale) (string, string)) {
-	if s.subscriptionRepo == nil || render == nil {
-		s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] skipped: repo or renderer not wired", eventType.String())
-		return
-	}
-
-	subs, err := s.subscriptionRepo.ListEnabledByEventType(ctx, eventType)
-	if err != nil {
-		s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] failed: %s", eventType.String(), err.Error())
-		return
-	}
-
-	for _, sub := range subs {
-		if !sub.GetIsEnabled() {
-			continue
-		}
-		deliveryIDs, err := s.dispatchSubscriptionWith(ctx, sub, relatedId, 0, render)
-		if err != nil {
-			s.log.Errorf(ctx, "localized subscriber dispatch of event [%s] via subscription [%d] failed after [%d] deliveries: %v",
-				eventType.String(), sub.GetId(), len(deliveryIDs), err)
-			continue
-		}
-		s.log.Infof(ctx, "localized subscriber dispatch of event [%s] via subscription [%d]: [%d] deliveries",
-			eventType.String(), sub.GetId(), len(deliveryIDs))
-	}
-}
-
-// dispatchSubscriptionWith 把一条订阅行扇出到全部受众，正文由 render 按需生成：
-//   - INTERNAL：逐收件人查偏好语言后渲染（收件人是站内信用户，身份即语言锚）；
-//   - EMAIL / WEBHOOK：无收件人身份，按中文（框架默认语言）渲染一份。
+// ---- 配额硬限拒绝的即时通知（QUOTA_EXCEEDED 第二触发点）----
 //
-// 失败语义与正文来源解耦：遇错即停并带已完成台账返回（同行内收件人失败通常是
-// 共享原因，逐个撞一遍只是复制错误 N 份），行间互不影响由调用方保证。
-func (s *NotificationService) dispatchSubscriptionWith(ctx context.Context, sub *notificationV1.NotificationSubscription, relatedId, operatorUserID int64, render func(mailtext.Locale) (string, string)) ([]int64, error) {
-	if render == nil {
-		return nil, adminV1.ErrorBadRequest("content renderer is required")
-	}
-	var deliveryIDs []int64
+// 与水位扫描（每日提前告警）互补：这一条发生在"已经被拒绝"的当下。调用点在
+// 请求路径上，所以冷却、渲染、扇出全部不许等待——见 NotifyQuotaRejectedAsync。
 
-	switch sub.GetChannel() {
-	case notificationV1.Channel_INTERNAL:
-		// 逐用户一条：台账 recipient_user_id 落到人（INTERNAL sender 还要求
-		// RelatedID != 0，生产方必须带关联对象 ID——告警即规则 ID）。
-		for _, uid := range sub.GetUserIds() {
-			title, content := render(s.userLocale(ctx, uid))
-			deliveryID, err := s.dispatchToSubscriber(ctx, sub, strconv.FormatInt(uid, 10), trans.Ptr(uid), title, content, relatedId, operatorUserID)
-			if err != nil {
-				return deliveryIDs, err
-			}
-			deliveryIDs = append(deliveryIDs, deliveryID)
-		}
-
-	case notificationV1.Channel_EMAIL:
-		// 逐地址一条而非一封多收件人：台账按收件人留状态（谁成了谁败一眼可查），
-		// maskTarget 的脱敏口径也是按单地址设计的。
-		title, content := render(mailtext.LocaleZhCN)
-		for _, mail := range sub.GetEmails() {
-			deliveryID, err := s.dispatchToSubscriber(ctx, sub, mail, nil, title, content, relatedId, operatorUserID)
-			if err != nil {
-				return deliveryIDs, err
-			}
-			deliveryIDs = append(deliveryIDs, deliveryID)
-		}
-
-	case notificationV1.Channel_WEBHOOK:
-		// 地址从订阅引用的渠道行现读（不存快照）：管理员改了渠道 URL，订阅下次
-		// 扇出就跟上；渠道行被删/类型不符/未配地址在这里显式报错进台账与日志。
-		title, content := render(mailtext.LocaleZhCN)
-		account, err := s.channelRepo.GetDecryptedWebhookAccount(ctx, sub.GetChannelId())
-		if err != nil {
-			return nil, err
-		}
-		if account.URL == "" {
-			return nil, adminV1.ErrorBadRequest("channel [%d] has no webhook_url configured", account.ID)
-		}
-		deliveryID, err := s.dispatchToSubscriber(ctx, sub, account.URL, nil, title, content, relatedId, operatorUserID)
-		if err != nil {
-			return nil, err
-		}
-		deliveryIDs = append(deliveryIDs, deliveryID)
-
-	default:
-		return nil, adminV1.ErrorBadRequest("channel %s is not supported for subscriptions", sub.GetChannel().String())
-	}
-
-	return deliveryIDs, nil
-}
-
-// userLocale 查站内信收件人的偏好语言。查询失败/未设置/未识别一律回落中文——
-// 与 mailtext 的全局兜底口径一致；语言只影响措辞不影响到达，查询抖动不值得
-// 让扇出为它停。
-func (s *NotificationService) userLocale(ctx context.Context, userID int64) mailtext.Locale {
-	if s.entClient == nil {
-		return mailtext.LocaleZhCN
-	}
-	u, err := s.entClient.Client().User.Query().
-		Where(user.IDEQ(userID)).
-		Only(ctx)
-	if err != nil || u == nil || u.Locale == nil || *u.Locale == "" {
-		return mailtext.LocaleZhCN
-	}
-	if l, ok := mailtext.LocaleOfTag(*u.Locale); ok {
-		return l
-	}
-	return mailtext.LocaleZhCN
-}
-
-// dispatchToSubscriber 单收件人投递：显式带订阅行的渠道 = 完整决定，不经路由表
-// （同 resolveRoute 对"请求点名渠道"的放行语义）。同步派发——生产方都在后台任务里，
-// 没有请求延迟要省；异步回放那套幂等 machinery 对逐人扇出是净复杂度。
-func (s *NotificationService) dispatchToSubscriber(
-	ctx context.Context,
-	sub *notificationV1.NotificationSubscription,
-	target string,
-	recipientUserID *int64,
-	title, content string,
-	relatedId, operatorUserID int64,
-) (int64, error) {
-	req := &notificationV1.SendDirectNotificationRequest{
-		EventType:      sub.GetEventType(),
-		Channel:        sub.Channel,
-		ChannelId:      sub.ChannelId,
-		Target:         target,
-		RecipientUserId: recipientUserID,
-		Title:          title,
-		Content:        content,
-		RelatedId:      trans.Ptr(relatedId),
-		OperatorUserId: trans.Ptr(operatorUserID),
-	}
-
-	resp, err := s.SendDirect(ctx, req)
-	if err != nil {
-		s.log.Errorf(ctx, "subscription [%d] dispatch (%s → %s) failed (delivery=%d): %v",
-			sub.GetId(), sub.GetChannel().String(), maskTarget(sub.GetChannel(), target), resp.GetDeliveryId(), err)
-		return resp.GetDeliveryId(), err
-	}
-
-	return resp.GetDeliveryId(), nil
-}
+// quotaRejectedCooldownTTL 硬限拒绝通知的冷却窗：持续超限期间每个被拒请求都会
+// 进本入口，24h 一报与水位扫描的每日节奏对齐（两路通知最坏叠加成一天两封）。
+const quotaRejectedCooldownTTL = 24 * time.Hour
 
 // resolveRequestId 台账的幂等锚：调用方给了就用，没给则服务端生成。
 //
@@ -734,7 +737,7 @@ func (s *NotificationService) sendOnce(
 	req *notificationV1.SendDirectNotificationRequest,
 	sender channel.Sender,
 ) (*data.DeliveryOutcome, error) {
-	receipt, sendErr := sender.Send(ctx, &channel.SendRequest{
+	sendReq := &channel.SendRequest{
 		Target:          req.GetTarget(),
 		Title:           req.GetTitle(),
 		Content:         req.GetContent(),
@@ -744,7 +747,23 @@ func (s *NotificationService) sendOnce(
 		OperatorUserID:  req.GetOperatorUserId(),
 		RelatedID:       req.GetRelatedId(),
 		Params:          req.GetParams(),
-	})
+		SmsTemplateCode: req.GetSmsTemplateCode(),
+	}
+	// 规则自带 webhook 参数：组装成账号参数直通发送器（参数跟着规则走）。
+	if req.GetWebhookUrl() != "" {
+		secret := req.GetWebhookSecret()
+		if secret != "" {
+			// 规则行的密钥在读取侧（mapper）已解出明文——这里只透传。
+			secret = req.GetWebhookSecret()
+		}
+		sendReq.Webhook = &channel.WebhookParams{
+			URL:             req.GetWebhookUrl(),
+			Secret:          secret,
+			SignStyle:       req.GetWebhookSignStyle(),
+			PayloadTemplate: req.GetWebhookPayloadTemplate(),
+		}
+	}
+	receipt, sendErr := sender.Send(ctx, sendReq)
 	if sendErr == nil {
 		sentAt := time.Now()
 		return &data.DeliveryOutcome{

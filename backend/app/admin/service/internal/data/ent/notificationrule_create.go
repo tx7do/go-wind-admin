@@ -134,6 +134,20 @@ func (_c *NotificationRuleCreate) SetNillableRemark(v *string) *NotificationRule
 	return _c
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (_c *NotificationRuleCreate) SetTenantID(v int64) *NotificationRuleCreate {
+	_c.mutation.SetTenantID(v)
+	return _c
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableTenantID(v *int64) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetTenantID(*v)
+	}
+	return _c
+}
+
 // SetEventType sets the "event_type" field.
 func (_c *NotificationRuleCreate) SetEventType(v notificationrule.EventType) *NotificationRuleCreate {
 	_c.mutation.SetEventType(v)
@@ -162,6 +176,20 @@ func (_c *NotificationRuleCreate) SetNillableChannel(v *notificationrule.Channel
 	return _c
 }
 
+// SetChannelID sets the "channel_id" field.
+func (_c *NotificationRuleCreate) SetChannelID(v int64) *NotificationRuleCreate {
+	_c.mutation.SetChannelID(v)
+	return _c
+}
+
+// SetNillableChannelID sets the "channel_id" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableChannelID(v *int64) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetChannelID(*v)
+	}
+	return _c
+}
+
 // SetIsAsync sets the "is_async" field.
 func (_c *NotificationRuleCreate) SetIsAsync(v bool) *NotificationRuleCreate {
 	_c.mutation.SetIsAsync(v)
@@ -173,6 +201,94 @@ func (_c *NotificationRuleCreate) SetNillableIsAsync(v *bool) *NotificationRuleC
 	if v != nil {
 		_c.SetIsAsync(*v)
 	}
+	return _c
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (_c *NotificationRuleCreate) SetWebhookURL(v string) *NotificationRuleCreate {
+	_c.mutation.SetWebhookURL(v)
+	return _c
+}
+
+// SetNillableWebhookURL sets the "webhook_url" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableWebhookURL(v *string) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetWebhookURL(*v)
+	}
+	return _c
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (_c *NotificationRuleCreate) SetWebhookSecret(v string) *NotificationRuleCreate {
+	_c.mutation.SetWebhookSecret(v)
+	return _c
+}
+
+// SetNillableWebhookSecret sets the "webhook_secret" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableWebhookSecret(v *string) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetWebhookSecret(*v)
+	}
+	return _c
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (_c *NotificationRuleCreate) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleCreate {
+	_c.mutation.SetWebhookSignStyle(v)
+	return _c
+}
+
+// SetNillableWebhookSignStyle sets the "webhook_sign_style" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableWebhookSignStyle(v *notificationrule.WebhookSignStyle) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetWebhookSignStyle(*v)
+	}
+	return _c
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (_c *NotificationRuleCreate) SetWebhookPayloadTemplate(v string) *NotificationRuleCreate {
+	_c.mutation.SetWebhookPayloadTemplate(v)
+	return _c
+}
+
+// SetNillableWebhookPayloadTemplate sets the "webhook_payload_template" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableWebhookPayloadTemplate(v *string) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetWebhookPayloadTemplate(*v)
+	}
+	return _c
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (_c *NotificationRuleCreate) SetSmsTemplateCode(v string) *NotificationRuleCreate {
+	_c.mutation.SetSmsTemplateCode(v)
+	return _c
+}
+
+// SetNillableSmsTemplateCode sets the "sms_template_code" field if the given value is not nil.
+func (_c *NotificationRuleCreate) SetNillableSmsTemplateCode(v *string) *NotificationRuleCreate {
+	if v != nil {
+		_c.SetSmsTemplateCode(*v)
+	}
+	return _c
+}
+
+// SetUserIds sets the "user_ids" field.
+func (_c *NotificationRuleCreate) SetUserIds(v []int64) *NotificationRuleCreate {
+	_c.mutation.SetUserIds(v)
+	return _c
+}
+
+// SetEmails sets the "emails" field.
+func (_c *NotificationRuleCreate) SetEmails(v []string) *NotificationRuleCreate {
+	_c.mutation.SetEmails(v)
+	return _c
+}
+
+// SetPhones sets the "phones" field.
+func (_c *NotificationRuleCreate) SetPhones(v []string) *NotificationRuleCreate {
+	_c.mutation.SetPhones(v)
 	return _c
 }
 
@@ -221,9 +337,17 @@ func (_c *NotificationRuleCreate) defaults() {
 		v := notificationrule.DefaultIsEnabled
 		_c.mutation.SetIsEnabled(v)
 	}
+	if _, ok := _c.mutation.TenantID(); !ok {
+		v := notificationrule.DefaultTenantID
+		_c.mutation.SetTenantID(v)
+	}
 	if _, ok := _c.mutation.IsAsync(); !ok {
 		v := notificationrule.DefaultIsAsync
 		_c.mutation.SetIsAsync(v)
+	}
+	if _, ok := _c.mutation.WebhookSignStyle(); !ok {
+		v := notificationrule.DefaultWebhookSignStyle
+		_c.mutation.SetWebhookSignStyle(v)
 	}
 }
 
@@ -237,6 +361,11 @@ func (_c *NotificationRuleCreate) check() error {
 	if v, ok := _c.mutation.Channel(); ok {
 		if err := notificationrule.ChannelValidator(v); err != nil {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.channel": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.WebhookSignStyle(); ok {
+		if err := notificationrule.WebhookSignStyleValidator(v); err != nil {
+			return &ValidationError{Name: "webhook_sign_style", err: fmt.Errorf(`ent: validator failed for field "NotificationRule.webhook_sign_style": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
@@ -309,6 +438,10 @@ func (_c *NotificationRuleCreate) createSpec() (*NotificationRule, *sqlgraph.Cre
 		_spec.SetField(notificationrule.FieldRemark, field.TypeString, value)
 		_node.Remark = &value
 	}
+	if value, ok := _c.mutation.TenantID(); ok {
+		_spec.SetField(notificationrule.FieldTenantID, field.TypeInt64, value)
+		_node.TenantID = &value
+	}
 	if value, ok := _c.mutation.EventType(); ok {
 		_spec.SetField(notificationrule.FieldEventType, field.TypeEnum, value)
 		_node.EventType = &value
@@ -317,9 +450,45 @@ func (_c *NotificationRuleCreate) createSpec() (*NotificationRule, *sqlgraph.Cre
 		_spec.SetField(notificationrule.FieldChannel, field.TypeEnum, value)
 		_node.Channel = &value
 	}
+	if value, ok := _c.mutation.ChannelID(); ok {
+		_spec.SetField(notificationrule.FieldChannelID, field.TypeInt64, value)
+		_node.ChannelID = &value
+	}
 	if value, ok := _c.mutation.IsAsync(); ok {
 		_spec.SetField(notificationrule.FieldIsAsync, field.TypeBool, value)
 		_node.IsAsync = &value
+	}
+	if value, ok := _c.mutation.WebhookURL(); ok {
+		_spec.SetField(notificationrule.FieldWebhookURL, field.TypeString, value)
+		_node.WebhookURL = &value
+	}
+	if value, ok := _c.mutation.WebhookSecret(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSecret, field.TypeString, value)
+		_node.WebhookSecret = &value
+	}
+	if value, ok := _c.mutation.WebhookSignStyle(); ok {
+		_spec.SetField(notificationrule.FieldWebhookSignStyle, field.TypeEnum, value)
+		_node.WebhookSignStyle = &value
+	}
+	if value, ok := _c.mutation.WebhookPayloadTemplate(); ok {
+		_spec.SetField(notificationrule.FieldWebhookPayloadTemplate, field.TypeString, value)
+		_node.WebhookPayloadTemplate = &value
+	}
+	if value, ok := _c.mutation.SmsTemplateCode(); ok {
+		_spec.SetField(notificationrule.FieldSmsTemplateCode, field.TypeString, value)
+		_node.SmsTemplateCode = &value
+	}
+	if value, ok := _c.mutation.UserIds(); ok {
+		_spec.SetField(notificationrule.FieldUserIds, field.TypeJSON, value)
+		_node.UserIds = value
+	}
+	if value, ok := _c.mutation.Emails(); ok {
+		_spec.SetField(notificationrule.FieldEmails, field.TypeJSON, value)
+		_node.Emails = value
+	}
+	if value, ok := _c.mutation.Phones(); ok {
+		_spec.SetField(notificationrule.FieldPhones, field.TypeJSON, value)
+		_node.Phones = value
 	}
 	return _node, _spec
 }
@@ -517,6 +686,30 @@ func (u *NotificationRuleUpsert) ClearRemark() *NotificationRuleUpsert {
 	return u
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationRuleUpsert) SetTenantID(v int64) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldTenantID, v)
+	return u
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateTenantID() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldTenantID)
+	return u
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationRuleUpsert) AddTenantID(v int64) *NotificationRuleUpsert {
+	u.Add(notificationrule.FieldTenantID, v)
+	return u
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationRuleUpsert) ClearTenantID() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldTenantID)
+	return u
+}
+
 // SetEventType sets the "event_type" field.
 func (u *NotificationRuleUpsert) SetEventType(v notificationrule.EventType) *NotificationRuleUpsert {
 	u.Set(notificationrule.FieldEventType, v)
@@ -553,6 +746,30 @@ func (u *NotificationRuleUpsert) ClearChannel() *NotificationRuleUpsert {
 	return u
 }
 
+// SetChannelID sets the "channel_id" field.
+func (u *NotificationRuleUpsert) SetChannelID(v int64) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldChannelID, v)
+	return u
+}
+
+// UpdateChannelID sets the "channel_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateChannelID() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldChannelID)
+	return u
+}
+
+// AddChannelID adds v to the "channel_id" field.
+func (u *NotificationRuleUpsert) AddChannelID(v int64) *NotificationRuleUpsert {
+	u.Add(notificationrule.FieldChannelID, v)
+	return u
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (u *NotificationRuleUpsert) ClearChannelID() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldChannelID)
+	return u
+}
+
 // SetIsAsync sets the "is_async" field.
 func (u *NotificationRuleUpsert) SetIsAsync(v bool) *NotificationRuleUpsert {
 	u.Set(notificationrule.FieldIsAsync, v)
@@ -568,6 +785,150 @@ func (u *NotificationRuleUpsert) UpdateIsAsync() *NotificationRuleUpsert {
 // ClearIsAsync clears the value of the "is_async" field.
 func (u *NotificationRuleUpsert) ClearIsAsync() *NotificationRuleUpsert {
 	u.SetNull(notificationrule.FieldIsAsync)
+	return u
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (u *NotificationRuleUpsert) SetWebhookURL(v string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldWebhookURL, v)
+	return u
+}
+
+// UpdateWebhookURL sets the "webhook_url" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateWebhookURL() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldWebhookURL)
+	return u
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (u *NotificationRuleUpsert) ClearWebhookURL() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldWebhookURL)
+	return u
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (u *NotificationRuleUpsert) SetWebhookSecret(v string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldWebhookSecret, v)
+	return u
+}
+
+// UpdateWebhookSecret sets the "webhook_secret" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateWebhookSecret() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldWebhookSecret)
+	return u
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (u *NotificationRuleUpsert) ClearWebhookSecret() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldWebhookSecret)
+	return u
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (u *NotificationRuleUpsert) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldWebhookSignStyle, v)
+	return u
+}
+
+// UpdateWebhookSignStyle sets the "webhook_sign_style" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateWebhookSignStyle() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldWebhookSignStyle)
+	return u
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (u *NotificationRuleUpsert) ClearWebhookSignStyle() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldWebhookSignStyle)
+	return u
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (u *NotificationRuleUpsert) SetWebhookPayloadTemplate(v string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldWebhookPayloadTemplate, v)
+	return u
+}
+
+// UpdateWebhookPayloadTemplate sets the "webhook_payload_template" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateWebhookPayloadTemplate() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldWebhookPayloadTemplate)
+	return u
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (u *NotificationRuleUpsert) ClearWebhookPayloadTemplate() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldWebhookPayloadTemplate)
+	return u
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (u *NotificationRuleUpsert) SetSmsTemplateCode(v string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldSmsTemplateCode, v)
+	return u
+}
+
+// UpdateSmsTemplateCode sets the "sms_template_code" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateSmsTemplateCode() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldSmsTemplateCode)
+	return u
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (u *NotificationRuleUpsert) ClearSmsTemplateCode() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldSmsTemplateCode)
+	return u
+}
+
+// SetUserIds sets the "user_ids" field.
+func (u *NotificationRuleUpsert) SetUserIds(v []int64) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldUserIds, v)
+	return u
+}
+
+// UpdateUserIds sets the "user_ids" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateUserIds() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldUserIds)
+	return u
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (u *NotificationRuleUpsert) ClearUserIds() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldUserIds)
+	return u
+}
+
+// SetEmails sets the "emails" field.
+func (u *NotificationRuleUpsert) SetEmails(v []string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldEmails, v)
+	return u
+}
+
+// UpdateEmails sets the "emails" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdateEmails() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldEmails)
+	return u
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (u *NotificationRuleUpsert) ClearEmails() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldEmails)
+	return u
+}
+
+// SetPhones sets the "phones" field.
+func (u *NotificationRuleUpsert) SetPhones(v []string) *NotificationRuleUpsert {
+	u.Set(notificationrule.FieldPhones, v)
+	return u
+}
+
+// UpdatePhones sets the "phones" field to the value that was provided on create.
+func (u *NotificationRuleUpsert) UpdatePhones() *NotificationRuleUpsert {
+	u.SetExcluded(notificationrule.FieldPhones)
+	return u
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (u *NotificationRuleUpsert) ClearPhones() *NotificationRuleUpsert {
+	u.SetNull(notificationrule.FieldPhones)
 	return u
 }
 
@@ -790,6 +1151,34 @@ func (u *NotificationRuleUpsertOne) ClearRemark() *NotificationRuleUpsertOne {
 	})
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationRuleUpsertOne) SetTenantID(v int64) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetTenantID(v)
+	})
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationRuleUpsertOne) AddTenantID(v int64) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.AddTenantID(v)
+	})
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateTenantID() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateTenantID()
+	})
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationRuleUpsertOne) ClearTenantID() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearTenantID()
+	})
+}
+
 // SetEventType sets the "event_type" field.
 func (u *NotificationRuleUpsertOne) SetEventType(v notificationrule.EventType) *NotificationRuleUpsertOne {
 	return u.Update(func(s *NotificationRuleUpsert) {
@@ -832,6 +1221,34 @@ func (u *NotificationRuleUpsertOne) ClearChannel() *NotificationRuleUpsertOne {
 	})
 }
 
+// SetChannelID sets the "channel_id" field.
+func (u *NotificationRuleUpsertOne) SetChannelID(v int64) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetChannelID(v)
+	})
+}
+
+// AddChannelID adds v to the "channel_id" field.
+func (u *NotificationRuleUpsertOne) AddChannelID(v int64) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.AddChannelID(v)
+	})
+}
+
+// UpdateChannelID sets the "channel_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateChannelID() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateChannelID()
+	})
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (u *NotificationRuleUpsertOne) ClearChannelID() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearChannelID()
+	})
+}
+
 // SetIsAsync sets the "is_async" field.
 func (u *NotificationRuleUpsertOne) SetIsAsync(v bool) *NotificationRuleUpsertOne {
 	return u.Update(func(s *NotificationRuleUpsert) {
@@ -850,6 +1267,174 @@ func (u *NotificationRuleUpsertOne) UpdateIsAsync() *NotificationRuleUpsertOne {
 func (u *NotificationRuleUpsertOne) ClearIsAsync() *NotificationRuleUpsertOne {
 	return u.Update(func(s *NotificationRuleUpsert) {
 		s.ClearIsAsync()
+	})
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (u *NotificationRuleUpsertOne) SetWebhookURL(v string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookURL(v)
+	})
+}
+
+// UpdateWebhookURL sets the "webhook_url" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateWebhookURL() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookURL()
+	})
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (u *NotificationRuleUpsertOne) ClearWebhookURL() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookURL()
+	})
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (u *NotificationRuleUpsertOne) SetWebhookSecret(v string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookSecret(v)
+	})
+}
+
+// UpdateWebhookSecret sets the "webhook_secret" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateWebhookSecret() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookSecret()
+	})
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (u *NotificationRuleUpsertOne) ClearWebhookSecret() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookSecret()
+	})
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (u *NotificationRuleUpsertOne) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookSignStyle(v)
+	})
+}
+
+// UpdateWebhookSignStyle sets the "webhook_sign_style" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateWebhookSignStyle() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookSignStyle()
+	})
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (u *NotificationRuleUpsertOne) ClearWebhookSignStyle() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookSignStyle()
+	})
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (u *NotificationRuleUpsertOne) SetWebhookPayloadTemplate(v string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookPayloadTemplate(v)
+	})
+}
+
+// UpdateWebhookPayloadTemplate sets the "webhook_payload_template" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateWebhookPayloadTemplate() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookPayloadTemplate()
+	})
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (u *NotificationRuleUpsertOne) ClearWebhookPayloadTemplate() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookPayloadTemplate()
+	})
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (u *NotificationRuleUpsertOne) SetSmsTemplateCode(v string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetSmsTemplateCode(v)
+	})
+}
+
+// UpdateSmsTemplateCode sets the "sms_template_code" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateSmsTemplateCode() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateSmsTemplateCode()
+	})
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (u *NotificationRuleUpsertOne) ClearSmsTemplateCode() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearSmsTemplateCode()
+	})
+}
+
+// SetUserIds sets the "user_ids" field.
+func (u *NotificationRuleUpsertOne) SetUserIds(v []int64) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetUserIds(v)
+	})
+}
+
+// UpdateUserIds sets the "user_ids" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateUserIds() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateUserIds()
+	})
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (u *NotificationRuleUpsertOne) ClearUserIds() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearUserIds()
+	})
+}
+
+// SetEmails sets the "emails" field.
+func (u *NotificationRuleUpsertOne) SetEmails(v []string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetEmails(v)
+	})
+}
+
+// UpdateEmails sets the "emails" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdateEmails() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateEmails()
+	})
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (u *NotificationRuleUpsertOne) ClearEmails() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearEmails()
+	})
+}
+
+// SetPhones sets the "phones" field.
+func (u *NotificationRuleUpsertOne) SetPhones(v []string) *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetPhones(v)
+	})
+}
+
+// UpdatePhones sets the "phones" field to the value that was provided on create.
+func (u *NotificationRuleUpsertOne) UpdatePhones() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdatePhones()
+	})
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (u *NotificationRuleUpsertOne) ClearPhones() *NotificationRuleUpsertOne {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearPhones()
 	})
 }
 
@@ -1238,6 +1823,34 @@ func (u *NotificationRuleUpsertBulk) ClearRemark() *NotificationRuleUpsertBulk {
 	})
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (u *NotificationRuleUpsertBulk) SetTenantID(v int64) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetTenantID(v)
+	})
+}
+
+// AddTenantID adds v to the "tenant_id" field.
+func (u *NotificationRuleUpsertBulk) AddTenantID(v int64) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.AddTenantID(v)
+	})
+}
+
+// UpdateTenantID sets the "tenant_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateTenantID() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateTenantID()
+	})
+}
+
+// ClearTenantID clears the value of the "tenant_id" field.
+func (u *NotificationRuleUpsertBulk) ClearTenantID() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearTenantID()
+	})
+}
+
 // SetEventType sets the "event_type" field.
 func (u *NotificationRuleUpsertBulk) SetEventType(v notificationrule.EventType) *NotificationRuleUpsertBulk {
 	return u.Update(func(s *NotificationRuleUpsert) {
@@ -1280,6 +1893,34 @@ func (u *NotificationRuleUpsertBulk) ClearChannel() *NotificationRuleUpsertBulk 
 	})
 }
 
+// SetChannelID sets the "channel_id" field.
+func (u *NotificationRuleUpsertBulk) SetChannelID(v int64) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetChannelID(v)
+	})
+}
+
+// AddChannelID adds v to the "channel_id" field.
+func (u *NotificationRuleUpsertBulk) AddChannelID(v int64) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.AddChannelID(v)
+	})
+}
+
+// UpdateChannelID sets the "channel_id" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateChannelID() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateChannelID()
+	})
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (u *NotificationRuleUpsertBulk) ClearChannelID() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearChannelID()
+	})
+}
+
 // SetIsAsync sets the "is_async" field.
 func (u *NotificationRuleUpsertBulk) SetIsAsync(v bool) *NotificationRuleUpsertBulk {
 	return u.Update(func(s *NotificationRuleUpsert) {
@@ -1298,6 +1939,174 @@ func (u *NotificationRuleUpsertBulk) UpdateIsAsync() *NotificationRuleUpsertBulk
 func (u *NotificationRuleUpsertBulk) ClearIsAsync() *NotificationRuleUpsertBulk {
 	return u.Update(func(s *NotificationRuleUpsert) {
 		s.ClearIsAsync()
+	})
+}
+
+// SetWebhookURL sets the "webhook_url" field.
+func (u *NotificationRuleUpsertBulk) SetWebhookURL(v string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookURL(v)
+	})
+}
+
+// UpdateWebhookURL sets the "webhook_url" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateWebhookURL() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookURL()
+	})
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (u *NotificationRuleUpsertBulk) ClearWebhookURL() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookURL()
+	})
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (u *NotificationRuleUpsertBulk) SetWebhookSecret(v string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookSecret(v)
+	})
+}
+
+// UpdateWebhookSecret sets the "webhook_secret" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateWebhookSecret() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookSecret()
+	})
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (u *NotificationRuleUpsertBulk) ClearWebhookSecret() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookSecret()
+	})
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (u *NotificationRuleUpsertBulk) SetWebhookSignStyle(v notificationrule.WebhookSignStyle) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookSignStyle(v)
+	})
+}
+
+// UpdateWebhookSignStyle sets the "webhook_sign_style" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateWebhookSignStyle() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookSignStyle()
+	})
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (u *NotificationRuleUpsertBulk) ClearWebhookSignStyle() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookSignStyle()
+	})
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (u *NotificationRuleUpsertBulk) SetWebhookPayloadTemplate(v string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetWebhookPayloadTemplate(v)
+	})
+}
+
+// UpdateWebhookPayloadTemplate sets the "webhook_payload_template" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateWebhookPayloadTemplate() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateWebhookPayloadTemplate()
+	})
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (u *NotificationRuleUpsertBulk) ClearWebhookPayloadTemplate() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearWebhookPayloadTemplate()
+	})
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (u *NotificationRuleUpsertBulk) SetSmsTemplateCode(v string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetSmsTemplateCode(v)
+	})
+}
+
+// UpdateSmsTemplateCode sets the "sms_template_code" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateSmsTemplateCode() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateSmsTemplateCode()
+	})
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (u *NotificationRuleUpsertBulk) ClearSmsTemplateCode() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearSmsTemplateCode()
+	})
+}
+
+// SetUserIds sets the "user_ids" field.
+func (u *NotificationRuleUpsertBulk) SetUserIds(v []int64) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetUserIds(v)
+	})
+}
+
+// UpdateUserIds sets the "user_ids" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateUserIds() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateUserIds()
+	})
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (u *NotificationRuleUpsertBulk) ClearUserIds() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearUserIds()
+	})
+}
+
+// SetEmails sets the "emails" field.
+func (u *NotificationRuleUpsertBulk) SetEmails(v []string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetEmails(v)
+	})
+}
+
+// UpdateEmails sets the "emails" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdateEmails() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdateEmails()
+	})
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (u *NotificationRuleUpsertBulk) ClearEmails() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearEmails()
+	})
+}
+
+// SetPhones sets the "phones" field.
+func (u *NotificationRuleUpsertBulk) SetPhones(v []string) *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.SetPhones(v)
+	})
+}
+
+// UpdatePhones sets the "phones" field to the value that was provided on create.
+func (u *NotificationRuleUpsertBulk) UpdatePhones() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.UpdatePhones()
+	})
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (u *NotificationRuleUpsertBulk) ClearPhones() *NotificationRuleUpsertBulk {
+	return u.Update(func(s *NotificationRuleUpsert) {
+		s.ClearPhones()
 	})
 }
 
