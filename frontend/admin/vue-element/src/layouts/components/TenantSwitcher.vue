@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useQuery } from "@tanstack/vue-query";
 import { ElSelect, ElOption } from "element-plus";
 import { useAppUserStore } from "@go-wind/admin-element";
+import { PaginationQuery } from "@go-wind/admin-core";
 import { fetchListTenants } from "@/api/composables/tenant";
 import {
   getImpersonatedTenant,
@@ -30,7 +31,8 @@ const current = ref<{ id: string; name: string }>(
 const { data } = useQuery({
   queryKey: ["listTenants", "impersonate"],
   enabled: isPlatformAdmin,
-  queryFn: () => fetchListTenants({ paging: { page: 1, pageSize: 200 } } as any),
+  queryFn: () =>
+    fetchListTenants(new PaginationQuery({ paging: { page: 1, pageSize: 200 } })),
 });
 
 // 显式给出元素类型：getter 里 `data.value as any` 会把整条链污染成 any，
