@@ -12,7 +12,8 @@ import {
   Input,
   Select,
 } from 'antd';
-import { ListTable } from '@go-wind/admin-react';
+import { ListTable, useUserStore } from '@go-wind/admin-react';
+import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 import TableActions from '@/components/common/TableActions';
 import {
   DeleteOutlined,
@@ -54,6 +55,11 @@ const LEAVE_TYPES: LeaveType[] = ['PERSONAL', 'ANNUAL', 'SICK', 'COMPENSATORY'];
 export default function LeaveDemoPage() {
   const { t } = useTranslation('leave-demo');
   const { message } = App.useApp();
+  // 平台全域视图（无代租户 且 用户自身不属于任何租户）：请假是租户业务，
+  // 后端对 tid=0 的读写明确拒绝——前端不发请求、锁申请入口并给指引。
+  const platformScope =
+    useTenantImpersonateStore((s) => !s.tenantId) &&
+    !useUserStore((s) => s.isTenantUser());
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
 
@@ -222,6 +228,7 @@ export default function LeaveDemoPage() {
           search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
           pagination={{ defaultPageSize: 20, showSizeChanger: true }}
           request={async (params) => {
+            if (platformScope) return { data: [], total: 0, success: true };
             const { current, pageSize, ...rest } = params;
             const query = new PaginationQuery({
               paging: { page: current || 1, pageSize: pageSize || 20 },
@@ -231,15 +238,17 @@ export default function LeaveDemoPage() {
             return { data: res.items || [], total: Number(res.total ?? 0), success: true };
           }}
           toolBarRender={() => [
-            <Button
-              key="apply"
-              color="primary"
-              variant="outlined"
-              icon={<PlusOutlined />}
-              onClick={() => setApplyOpen(true)}
-            >
-              {t('apply')}
-            </Button>,
+            <Tooltip key="apply" title={platformScope ? t('workflow:platformScopeHint') : undefined}>
+              <Button
+                color="primary"
+                variant="outlined"
+                icon={<PlusOutlined />}
+                disabled={platformScope}
+                onClick={() => setApplyOpen(true)}
+              >
+                {t('apply')}
+              </Button>
+            </Tooltip>,
           ]}
           size="middle"
           bordered

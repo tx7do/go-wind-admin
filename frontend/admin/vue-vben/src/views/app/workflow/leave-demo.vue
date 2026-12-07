@@ -7,6 +7,7 @@ import { computed, h, reactive, ref } from 'vue';
 import { Page } from '@vben/common-ui';
 import { LucideRotateCcw, LucideTrash2 } from '@vben/icons';
 import { $t } from '@vben/locales';
+import { useUserStore } from '@vben/stores';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -18,6 +19,7 @@ import {
   withdrawLeave,
   PaginationQuery,
 } from '#/api';
+import { getImpersonatedTenant } from '#/utils/tenant-impersonate';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
@@ -30,6 +32,13 @@ import TableAddButton from '#/components/TableAddButton.vue';
  * service/leave_request_service.go；自举的 leave-demo 定义可在设计器改造。
  */
 const LEAVE_TYPES = ['PERSONAL', 'ANNUAL', 'SICK', 'COMPENSATORY'] as const;
+
+// 平台全域视图（无代租户 且 用户自身不属于任何租户）：请假是租户业务，
+// 后端对 tid=0 的读写明确拒绝——前端不发请求、锁申请入口并给指引。
+// Number 判 '0'：基座 isTenantUser() 不排平台租户 0，这里显式排。
+const platformScope =
+  getImpersonatedTenant() === null &&
+  !Number(useUserStore().userInfo?.tenantId ?? 0);
 type LeaveType = (typeof LEAVE_TYPES)[number];
 
 const statusToColor: Record<string, string> = {
@@ -77,6 +86,7 @@ const gridOptions: VxeGridProps<LeaveRequest> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        if (platformScope) return { items: [], total: 0 };
         const values = (formValues ?? {}) as Record<string, any>;
         return fetchListLeaveRequests(
           new PaginationQuery({
@@ -249,7 +259,9 @@ async function doDelete(row: LeaveRequest) {
   <Page auto-content-height>
     <Grid :table-title="$t('page.leaveDemo.moduleName')">
       <template #toolbar-tools>
-        <TableAddButton @click="openApply" />
+        <a-tooltip :title="platformScope ? $t('page.workflow.platformScopeHint') : ''">
+          <TableAddButton :disabled="platformScope" @click="openApply" />
+        </a-tooltip>
       </template>
       <template #status="{ row }">
         <a-tag v-if="row.status" :color="statusToColor[row.status]">

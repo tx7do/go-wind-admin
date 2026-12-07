@@ -21,7 +21,8 @@ import dayjs from "dayjs";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 import LeaveDemoDrawer from "./leave-demo-drawer.vue";
-import { useI18n } from "@go-wind/admin-element";
+import { useAppUserStore, useI18n } from "@go-wind/admin-element";
+import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
 import {
   deleteLeaveRequest,
   fetchListLeaveRequests,
@@ -50,6 +51,11 @@ const statusTagType: Record<string, "success" | "danger" | "warning" | "info" | 
 
 const LEAVE_TYPES = ["PERSONAL", "ANNUAL", "SICK", "COMPENSATORY"] as const;
 
+// 平台全域视图（无代租户 且 用户自身不属于任何租户）：请假是租户业务，
+// 后端对 tid=0 的读写明确拒绝——前端不发请求、收起申请入口并给指引。
+const platformScope =
+  getImpersonatedTenant() === null && !useAppUserStore().isTenantUser();
+
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   search: {
@@ -73,6 +79,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
 
   table: {
     listAction: async (query: any) => {
+      if (platformScope) return { items: [], total: 0 };
       const { page, pageSize, ...queryParams } = query;
       const result = await fetchListLeaveRequests(
         new PaginationQuery({
@@ -83,7 +90,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       return { items: result.items || [], total: result.total || 0 };
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: platformScope ? [] : ["add"],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true },
     emptyActionText: "common.button.add",

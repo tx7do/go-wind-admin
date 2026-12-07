@@ -4,6 +4,7 @@ import {
   Alert,
   Button,
   Card,
+  DatePicker,
   Descriptions,
   Divider,
   Drawer,
@@ -72,5 +73,8 @@ export function registerGlobComp(app: App) {
     .use(Empty)
     // Timeline：AI Agent 运行台账抽屉的逐节点轨迹用 <a-timeline>+<a-timeline-item>，
     // install 同时注册 ATimeline / ATimelineItem（同 Radio 模式），漏注册时轨迹整块不渲染
-    .use(Timeline);
+    .use(Timeline)
+    // DatePicker：请假 demo 申请抽屉的 <a-date-picker>（install 同时注册 ADatePicker
+    // 与 ARangePicker），漏注册时抽屉日期框整块不渲染且只有一条 Vue warn
+    .use(DatePicker);
 }
