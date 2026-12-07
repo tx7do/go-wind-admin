@@ -79,11 +79,12 @@ func newNotificationServiceForTest(t *testing.T) *notificationSvcEnv {
 	registry.Register(email)
 
 	svc := &NotificationService{
-		log:          bLogger.NewHelper(bLogger.NopLogger()),
-		deliveryRepo: data.NewNotificationDeliveryRepoForTest(entClient),
-		ruleRepo:     newSeededRuleRepoForTest(t, entClient),
-		templateRepo: data.NewNotificationTemplateRepoForTest(entClient),
-		channels:     registry,
+		log:                 bLogger.NewHelper(bLogger.NopLogger()),
+		deliveryRepo:        data.NewNotificationDeliveryRepoForTest(entClient),
+		ruleRepo:            newSeededRuleRepoForTest(t, entClient),
+		templateRepo:        data.NewNotificationTemplateRepoForTest(entClient),
+		channels:            registry,
+		internalMessageRepo: data.NewInternalMessageRepoForTest(entClient),
 	}
 
 	return &notificationSvcEnv{

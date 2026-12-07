@@ -203,7 +203,9 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	channelRegistry.Register(channel.NewWebhookSender(notificationChannelRepo))
 	channelRegistry.Register(channel.NewSmsSender(notificationChannelRepo))
 	channelRegistry.Register(channel.NewSettingsSender(notificationChannelRepo))
-	notificationService := service.NewNotificationService(ctx, notificationDeliveryRepo, notificationRuleRepo, notificationTemplateRepo, notificationChannelRepo, channelRegistry, entClient, redisClient)
+	// internalMessageRepo 传进来：INTERNAL 规则扇出到非消息类事件（审批完成等）时
+	// 要先建消息本体，收件行才有父消息可挂（见 dispatchRuleWith 的 internalMessageAnchor）。
+	notificationService := service.NewNotificationService(ctx, notificationDeliveryRepo, notificationRuleRepo, notificationTemplateRepo, notificationChannelRepo, channelRegistry, entClient, redisClient, internalMessageRepo)
 	notificationTemplateService := service.NewNotificationTemplateService(ctx, notificationTemplateRepo)
 	// 监控告警：评估器依赖通知出口，装配顺序在 NotificationService 之后
 	monitorAlertService := service.NewMonitorAlertService(ctx, monitorAlertRuleRepo, serverMonitorRepo, redisCacheMonitorRepo, entClient)

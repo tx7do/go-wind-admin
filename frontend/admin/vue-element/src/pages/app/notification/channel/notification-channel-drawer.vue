@@ -54,13 +54,17 @@
       <!-- 三类渠道各自的配置项分组显示：表单里同时摆几组，管理员要自己猜哪一组生效。
            编辑态 type 不可改（改类型等于换一条渠道实现），所以几组不会在同一个会话里来回切。 -->
       <template v-if="drawer.formData.type === 'WEBHOOK'">
+        <!-- webhook 参数（地址/密钥/风格/模板）已移到「通知路由规则」页——规则是
+             事件+参数+订阅者的一体化配置点；渠道只留账号级参数。这里保留输入框仅为
+             兼容存量行（服务层只在规则行参数为空时回落读它）。 -->
+        <div class="field-tip">{{ t("pages.notification_channel.webhookMovedHint") }}</div>
         <ElFormItem :label="t('pages.notification_channel.webhookUrl')" prop="webhookUrl">
           <ElInput
             v-model="drawer.formData.webhookUrl"
             placeholder="https://example.com/hooks/notification"
             clearable
           />
-          <div class="field-tip">{{ t("pages.notification_channel.webhookUrlHint") }}</div>
+          <div class="field-tip">{{ t("pages.notification_rule.webhookUrlHint") }}</div>
         </ElFormItem>
 
         <ElFormItem :label="t('pages.notification_channel.webhookSignStyle')" prop="webhookSignStyle">
@@ -93,7 +97,7 @@
           />
           <div class="field-tip">
             {{
-              t("pages.notification_channel.webhookPayloadTemplateHint", {
+              t("pages.notification_rule.webhookPayloadTemplateHint", {
                 vars: WEBHOOK_TEMPLATE_VARS,
               })
             }}
@@ -215,13 +219,14 @@
           <div class="field-tip">{{ t("pages.notification_channel.smsSignNameHint") }}</div>
         </ElFormItem>
 
+        <!-- 模板 ID 已移到「通知路由规则」页（跟着规则走）；这一格留给存量兼容 -->
         <ElFormItem :label="t('pages.notification_channel.smsTemplateCode')" prop="smsTemplateCode">
           <ElInput
             v-model="drawer.formData.smsTemplateCode"
             :placeholder="t('pages.notification_channel.smsTemplateCodePlaceholder')"
             clearable
           />
-          <div class="field-tip">{{ t("pages.notification_channel.smsTemplateCodeHint") }}</div>
+          <div class="field-tip">{{ t("pages.notification_rule.smsTemplateCodeHint") }}</div>
         </ElFormItem>
 
         <!-- 腾讯云两项必填、阿里云留空：必留必填差在 field-tip 里说清，
@@ -512,23 +517,14 @@ const extSchema = computed(() =>
 
 const formRules = computed(() => ({
   name: [{ required: true, message: t("pages.notification_channel.requiredName"), trigger: "blur" }],
-  // SMTP 密码不填等于建了个发不出信的渠道，故创建时必填；签名密钥始终可选（不签名是合法
-  // 配置），所以 WEBHOOK 组里只有 webhookUrl 在创建时必填。SMS 组的四个必填同理：
+  // SMTP 密码不填等于建了个发不出信的渠道，故创建时必填；SMS 组的四个必填同理：
   // 缺一项就是一条发不出验证码的渠道。各类规则按当前 type 生效。
   password:
     isCreate.value && drawer.formData.type === "EMAIL"
       ? [{ required: true, message: t("pages.notification_channel.requiredPassword"), trigger: "blur" }]
       : [],
-  webhookUrl:
-    isCreate.value && drawer.formData.type === "WEBHOOK"
-      ? [
-          {
-            required: true,
-            message: t("pages.notification_channel.requiredWebhookUrl"),
-            trigger: "blur",
-          },
-        ]
-      : [],
+  // webhookUrl 不再必填：参数跟着规则走，URL 记在规则行上（存量兼容才留这一格）
+  webhookUrl: [],
   smsProvider:
     drawer.formData.type === "SMS"
       ? [{ required: true, message: t("pages.notification_channel.requiredSmsProvider"), trigger: "change" }]
@@ -545,10 +541,8 @@ const formRules = computed(() => ({
     drawer.formData.type === "SMS"
       ? [{ required: true, message: t("pages.notification_channel.requiredSmsSignName"), trigger: "blur" }]
       : [],
-  smsTemplateCode:
-    drawer.formData.type === "SMS"
-      ? [{ required: true, message: t("pages.notification_channel.requiredSmsTemplateCode"), trigger: "blur" }]
-      : [],
+  // 模板 ID 跟着规则走（每条规则可不同），渠道行这一格仅作存量兼容
+  smsTemplateCode: [],
 }));
 
 // 包装 open：追踪创建/编辑模式（切换类型字段禁用态与密钥必填规则），

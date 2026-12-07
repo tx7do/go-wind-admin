@@ -240,7 +240,7 @@ app/admin/service/internal/service/notification_record_sqlite_test.go  回写失
 --- 以下为 C（规则表 + WEBHOOK + 测试投递）新增/改动 ---
 api/protos/notification/service/v1/notification_rule.proto       NotificationRule + CRUD/测试投递 RPC 源域契约
 api/protos/admin/service/v1/i_notification_rule.proto            BFF：/admin/v1/notification-rules 五条路由
-app/admin/service/internal/data/ent/schema/notification_rule.go  规则表（event_type 唯一 + channel + is_async + is_enabled）
+app/admin/service/internal/data/ent/schema/notification_rule.go  规则表（event_type + channel + is_async + is_enabled；2026-12-07 起事件+渠道参数+订阅者一体，见文末「订阅并入路由规则」）
 app/admin/service/internal/data/ent/schema/notification_channel.go  + webhook_url / webhook_secret（密文列）
 app/admin/service/internal/data/notification_rule_repo.go        规则读取 + 空表播种（§3.5）
 app/admin/service/internal/service/notification_rule_service.go  规则 CRUD + TestDispatch
@@ -283,6 +283,9 @@ P2 之后事件有了第四个（INTERNAL_MESSAGE）、渠道有了 WEBHOOK，"�
 
 - **表**：`sys_notification_rules`（`event_type` 唯一 + `channel` + `is_async` + `is_enabled` + `remark`）。
   一个事件只允许一行：路由有两个以上真相源的那天，"这次到底走哪条"就没人答得清。
+  > 2026-12-07 更新：**"一个事件一行"这条约束已撤销**——同一事件允许多条规则（每行=事件+渠道+
+  参数+订阅者），`uidx_sys_notification_rule_event_type` 由启动期迁移摘除；路由解析取首条启用行、
+  扇出遍历全部行。详见文末「订阅并入路由规则」一节。
 - **读取**：`resolveRoute` 每次投递现读（`notification_rule_repo.go`），**进程内不缓存**。这张表的全部价值
   就是"改完立刻生效"，加一层缓存等于把它换成"改完等重启"，而台账里那条 SENDING 的渠道归属会跟着错。
 - **播种**：只在空表时按 `pkg/constants.DefaultNotificationRules` 播一次（同 §「菜单/Api 表」的 count==0 口径）。
@@ -1249,7 +1252,65 @@ react 先行页面已落（/notification/templates，预览弹窗结果就地展
 三端 typecheck 退出码均 0。真实厂商出站需部署侧配好 AccessKey 后在渠道页"测试发送"验收
 （本地无厂商凭据，签名正确性由钉值单测锁定）。
 
+### 订阅并入路由规则 + 渠道参数归属重排（已完成 2026-12-07）
+
+上一节的订阅表只活了一天就被并掉了：**订阅本来就是对某条路由的订阅**，拆成两张表后
+管理员建一条「告警 → 钉钉群」要先去渠道页填 URL、再来订阅页选那条渠道，参数与受众隔着
+两个页面，且渠道行被多条订阅共享时改一次 URL 会静默改掉所有订阅的落点。
+
+**新形状**：`sys_notification_rules` 就是订阅本身——受众三列（`user_ids`/`emails`/`phones`）
+长在规则行上，订阅页与 `notification_subscriptions` 表整体消失（菜单行由启动期迁移删除）。
+配套的三条归属重排：
+
+| 参数 | 归属 | 理由 |
+|---|---|---|
+| webhook 地址/密钥/风格/载荷模板 | **规则行** | 它们决定"这次投递发成什么形状"，是投递语义不是账号 |
+| 短信模板 ID | **规则行** | 同事件不同规则可发不同模板；模板本就是事件级选择 |
+| SMTP 全套 / 短信服务商密钥与签名 / 扩展渠道 settings | 渠道行 | 账号级凭证与签名，多条规则共享一份 |
+
+渠道行的 `webhook_*` 四列与 `sms_template_code` 从此是 **Deprecated 列**：ent 只加不删，
+列保留但服务层只在规则行为空时回落读取（存量兼容），启动期迁移
+（`notification_rule_migrate.go` 的 `backfillRuleChannelParams`）把回落结果**落定**进
+所有引用该渠道的规则行。渠道页的 WEBHOOK 抽屉因此只剩一个"参数已移到规则页"的提示，
+SMS 抽屉不再摆模板 ID。
+
+**WEBHOOK 规则不再选渠道**：规则自带 URL 即自成一条出站通道，`channel_id` 可为空；
+`WebhookSender.pickAccount` 收到 `SendRequest.Webhook` 就整份用规则参数，不看渠道行。
+`SendDirect` 在请求没自带参数时（事件生产方直发、渠道页测试）用 `attachWebhookRuleParams`
+按事件补全首条启用 WEBHOOK 规则，参数由此对直发路径也生效。SMS 规则的 `channel_id`
+降为**可选**：只用来挑服务商账号与签名，留空取第一条启用 SMS 渠道。
+
+**同一事件多条规则**：`uidx_sys_notification_rule_event_type` 摘除，路由解析取首条启用行
+（`(tenant_id, id)` 升序 ⇒ 平台规则优先），扇出遍历全部行——多渠道通知不需要新机制。
+
+**测试投递**与真实扇出打同一份参数（webhook 四项 + 短信模板 ID 原样带上），否则会出现
+"测试通过、上线发不出去"；短信目标留空时取第一个订阅者的手机号。
+
+**INTERNAL 规则的收件锚点**：站内信收件行必须挂在一条真实消息本体上（收件箱按父消息回填
+标题正文）。`INTERNAL_MESSAGE` 事件的 `related_id` 本来就是生产方建好的消息 ID，订阅者直接
+挂上去；其余事件（审批完成/告警/配额）的 `related_id` 是业务对象（审批实例等），扇出在
+`internalMessageAnchor` 里**先建一条 PUBLISHED 消息本体**（一条规则一次扇出建一条，N 个
+订阅者共享），再把收件行挂到它下面——不修这一步时收件箱只会出现挂空父消息的空白条目。
+（2026-12-07 运行期实测发现并修，回归测试见
+`notification_dispatch_sqlite_test.go` 的 `InternalRuleFanoutCreatesMessageBody`。）
+
+**异步规则的参数回读**：异步载荷只带 `target/title/content` 与 `rule_id`，**不带规则参数**——
+webhook 密钥明文不该在 Redis 里多留一份。`AsyncNotificationDispatch` 按 `rule_id` 调
+`GetForDispatch`（未脱敏视图）现读规则，密钥按 `DecryptIfNeeded` 现解，SMS 模板 ID 一并
+补回；规则在队列期间被删/停用/换渠道则记 WARN 并按台账事实继续投递（发送器自己兜底），
+不为一次配置变更丢掉已入队的通知。同步扇出与异步回放打的是同一份规则参数
+（回归测试：`AsyncFanoutReloadsRuleParams`）。
+
+**派发方式跟随规则自己**：`dispatchRuleToSubscriber` 直接把该规则的
+`{channel, is_async}` 传给 `sendViaRoute`，不再让 `SendDirect` 按"事件首条规则"反查——
+同一事件多条规则各自开关不同，反查会用错派发方式（本规则同步时被别的规则改道进队列）。
+
 ### 订阅（租户级事件收件人补充名单，已完成 2026-12-06）
+
+> 本节描述的是并表之前的形态（独立订阅页/表）。语义部分（补充投递而非替代、事件白名单、
+> 遇错即停逐行独立、广播转发判据等）**仍然全部有效**，只是承载实体从订阅行换成了规则行；
+> 下文的 `DispatchSubscription` 现为规则扇出，`validateSubscription` 现为
+> `validateRuleAudience`。
 
 通知域的第四块拼图。渠道/规则/模板/偏好分别答了"走哪个渠道/内容长什么样/我不想收什么"，
 唯独"**每个事件通知谁**"一直由调用方写死（`SendDirect` 的 target 由各调用点自己解析）。

@@ -79,6 +79,7 @@ func (s *SmsSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt, e
 	}
 
 	// 规则级短信模板 ID 覆盖账号行默认值：模板跟着规则走（渠道行只留账号/签名）。
+	// 存量兼容：规则行未填时沿用渠道行的旧值，不会因迁移把老规则弄成发不出去。
 	if req.SmsTemplateCode != "" {
 		account.TemplateCode = req.SmsTemplateCode
 	}

@@ -129,6 +129,9 @@ func (r *Registry) Sender(channel notificationV1.Channel) (Sender, bool) {
 
 // WebhookParams 路由规则自带的 webhook 参数（与 data.WebhookAccount 同形；
 // 独立定义避免 channel → data 的循环依赖）。
+//
+// 2026-12-07 起这是 WEBHOOK 参数的**唯一**真相源：渠道行同名列只在参数缺失时
+// 作为存量回落值被读取（启动期迁移会把它回填到规则行）。
 type WebhookParams struct {
 	ID              int64
 	URL             string

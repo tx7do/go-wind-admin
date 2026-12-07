@@ -30,4 +30,8 @@ type NotificationDispatchTaskData struct {
 	// Params 渠道原生参数（当前只有 SMS 的 code）：台账没有这一列，与正文同理，
 	// 不进载荷异步路径就发不出去。明文验证码留在 Redis 的代价与 target/content 同一条，上文已认。
 	Params map[string]string `json:"params,omitempty"`
+	// RuleId 触发本次投递的路由规则行（0 = 非规则驱动的直发，如渠道页测试邮件）。
+	// 规则参数（webhook 四参数 / 短信模板 ID）不入载荷——**密钥明文不进 Redis**，
+	// handler 按本 ID 现读规则行再脱密；规则在队列期间被删/改则退回台账事实投递。
+	RuleId int64 `json:"rule_id,omitempty"`
 }

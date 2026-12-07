@@ -50,6 +50,10 @@ import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
  *
  * 同一事件允许多条规则（多渠道扇出）：删掉一行 = 少一条投递；某事件的全部
  * 规则都被删后，该事件的调用会拿到「没有启用路由规则」的报错（不静默丢通知）。
+ *
+ * 参数跟着规则走：webhook 地址/密钥/风格/模板、短信模板 ID 都长在规则行，
+ * 渠道行只剩账号级基础参数（SMTP 全套 / 短信服务商密钥与签名）。所以 WEBHOOK
+ * 规则不选渠道（地址就是它的渠道），SMS 规则的渠道是可选的服务商账号。
  */
 
 const CHANNEL_COLORS: Record<notificationservicev1_Channel, string> = {
@@ -442,6 +446,7 @@ const NotificationRulePage = () => {
                   <ProFormText
                     name="webhookUrl"
                     label={t('webhookUrl')}
+                    tooltip={t('webhookUrlHint')}
                     rules={[{ required: true, message: t('requiredWebhookUrl') }]}
                     fieldProps={{ placeholder: 'https://...' }}
                   />
@@ -461,7 +466,8 @@ const NotificationRulePage = () => {
                   <ProFormTextArea
                     name="webhookPayloadTemplate"
                     label={t('webhookPayloadTemplate')}
-                    fieldProps={{ rows: 3, placeholder: t('webhookPayloadTemplateHint') }}
+                    tooltip={t('webhookPayloadTemplateHint')}
+                    fieldProps={{ rows: 3, placeholder: '{"msgtype":"text","text":{"content":"{{title}}"}}' }}
                   />
                 </>
               )}
@@ -471,7 +477,7 @@ const NotificationRulePage = () => {
                   <ProFormSelect
                     name="channelId"
                     label={t('smsChannel')}
-                    rules={[{ required: true, message: t('requiredSmsChannel') }]}
+                    tooltip={t('smsChannelHint')}
                     request={async () => {
                       const resp = await fetchListNotificationChannels(
                         new PaginationQuery({ paging: { page: 1, pageSize: 200 } }),
@@ -486,6 +492,7 @@ const NotificationRulePage = () => {
                     name="smsTemplateCode"
                     label={t('smsTemplateCode')}
                     tooltip={t('smsTemplateCodeHint')}
+                    rules={[{ required: true, message: t('requiredSmsTemplateCode') }]}
                   />
                 </>
               )}

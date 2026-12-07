@@ -282,7 +282,7 @@ func TestNotificationRuleServiceSqlite_Crud(t *testing.T) {
 }
 
 // TestNotificationRuleServiceSqlite_TestDispatchDelegatesToRule 测试投递把决定权交回规则行：
-// 载荷带 EventType 与目标，唯独不带 Channel；异步规则原样回 SENDING + 台账 ID
+// 载荷带 EventType、目标与规则行的渠道/参数；异步规则原样回 SENDING + 台账 ID
 // （刻意不"顺手改成同步来测"，那样测的就不是这条规则了）。
 func TestNotificationRuleServiceSqlite_TestDispatchDelegatesToRule(t *testing.T) {
 	e := newRuleSvcEnv(t)
@@ -306,8 +306,8 @@ func TestNotificationRuleServiceSqlite_TestDispatchDelegatesToRule(t *testing.T)
 	require.Len(t, e.notifier.calls, 1)
 	sent := e.notifier.calls[0]
 	require.Equal(t, notificationV1.EventType_PASSWORD_RESET_CODE, sent.GetEventType())
-	require.Nil(t, sent.Channel, "渠道由规则行决定，测试投递不许覆盖")
-	require.Nil(t, sent.ChannelId, "没点名渠道配置时交由渠道自选")
+	require.Equal(t, rule.GetChannel(), sent.GetChannel(), "渠道由规则行决定，测试投递不许覆盖")
+	require.Nil(t, sent.ChannelId, "规则没钉渠道配置时交由渠道自选")
 	require.Equal(t, "bob@example.com", sent.GetTarget())
 	require.Equal(t, "手工标题", sent.GetTitle())
 	require.Equal(t, "手工正文", sent.GetContent())

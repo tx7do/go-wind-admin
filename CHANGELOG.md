@@ -35,6 +35,25 @@
   任意 `dataset.id` 兜底通用取数，按 id 注册可覆盖专属取数；错误走库层 fail-visible 不静默。
   约定详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md)「api 型数据集取数约定」。
 
+### 变更
+
+- **通知订阅并入路由规则（破坏性）**：独立「通知订阅」页/表/端点移除，**订阅 = 给一条路由规则
+  配订阅者**。每条规则 = 事件 + 渠道 + 渠道参数 + 订阅者（`user_ids`/`emails`/`phones`），
+  **同一事件允许多条规则**（多渠道通知不需要新机制）；规则表新增 `tenant_id`
+  （0=平台内置路由与"替租户配的通知"，>0=租户订阅规则）。参数归属重排：webhook 四项
+  （URL/密钥/签名风格/载荷模板）与短信模板 ID 从渠道行移到**规则行**，渠道行只保留账号级凭证
+  （SMTP 全套、短信服务商密钥与签名、扩展渠道 settings）；渠道页对应字段已移除（列保留为
+  Deprecated 兼容列）。INTERNAL 规则扇出到非「站内信」事件（审批完成/告警/配额）时自动建消息
+  本体，收件箱能看到标题正文；异步规则回放按规则 ID 现读参数（webhook 密钥不进 Redis 载荷）。
+  **升级注意**：重启即执行幂等迁移——摘除 `event_type` 全局唯一索引、存量启用订阅行原样转成
+  规则行（WEBHOOK 订阅连同引用渠道的 webhook 参数）、渠道参数回填进引用它的规则行、删除
+  「通知订阅」菜单行（`notification_subscriptions` 表保留不删）。已部署实例仍需在管理页
+  「接口同步」（订阅端点随 spec 删除）与各端「菜单同步」，并给租户管理员重新勾选菜单。
+  **`/admin/v1/notification-subscriptions*` 端点已删除**，自定义集成请改用
+  `/admin/v1/notification-rules`（测试投递：`POST /admin/v1/notification-rules/{id}/test-dispatch`）。
+  详设见 [docs/notification_domain_design.md](./docs/notification_domain_design.md)「订阅并入路由规则」，
+  采用者上手路径见 [教程 11 章](./docs/tutorial/11-notification-subscription.md)。
+
 ## [1.9.0] - 2026-12-06
 
 ### 安全

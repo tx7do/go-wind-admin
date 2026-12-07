@@ -534,8 +534,8 @@ func TestTaskService_RestartAllTask(t *testing.T) {
 	require.Equal(t, 1, stub.removeAllCount, "RestartAllTask 应先全量注销")
 	require.Equal(t, []string{"tasksvc_delay_all_type"}, stub.newTask,
 		"DELAY 任务应经一次性投递入口")
-	require.Len(t, stub.newPeriodicTask, 9,
-		"周期注册应为 9 次：同名 PERIODIC 两行各注册 + 系统级常驻 7 次（到期扫描/审计归档/台账清扫/归档清理/监控告警扫描/AI 日报/配额水位扫描）")
+	require.Len(t, stub.newPeriodicTask, 10,
+		"周期注册应为 10 次：同名 PERIODIC 两行各注册 + 系统级常驻 8 次（到期扫描/审计归档/工作流超时扫描/台账清扫/监控告警扫描/AI 日报/配额水位扫描/归档清理）")
 	dupCount := 0
 	for _, tn := range stub.newPeriodicTask {
 		if tn == "tasksvc_dup_type" {

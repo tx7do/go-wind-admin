@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/tx7do/go-utils/crypto"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -29,6 +30,7 @@ import (
 //     平台管理员管理；
 //   - 租户订阅规则（tenant_id>0）：租户管理员为订阅类事件（告警/配额/审批
 //     完成等）建的通知规则，带受众与 webhook/短信参数。
+//
 // 本服务只管增删改查与测试投递，不参与投递决策：扇出与路由解析读同一张表。
 type NotificationRuleService struct {
 	adminV1.NotificationRuleServiceHTTPServer
@@ -112,13 +114,13 @@ func validateRuleAudience(rule *notificationV1.NotificationRule) error {
 		if len(rule.GetPhones()) == 0 {
 			return adminV1.ErrorBadRequest("SMS rule requires at least one subscriber (phones)")
 		}
-		if rule.GetChannelId() == 0 {
-			return adminV1.ErrorBadRequest("SMS rule requires channel_id (which SMS channel carries the credentials)")
-		}
 		if rule.GetSmsTemplateCode() == "" {
-			return adminV1.ErrorBadRequest("SMS rule requires sms_template_code")
+			return adminV1.ErrorBadRequest("SMS rule requires sms_template_code (provider-side approved template, per rule)")
 		}
+		// channel_id 可空：账号/签名是渠道行的事，模板已跟着规则走；不钉渠道时
+		// 发送器取第一条启用的 SMS 渠道。只有真的没有任何启用渠道才会在投递时拦下。
 	case notificationV1.Channel_WEBHOOK:
+		// 参数全在规则行，连渠道行都不用——WEBHOOK 规则自成一条出站通道。
 		if rule.GetWebhookUrl() == "" {
 			return adminV1.ErrorBadRequest("WEBHOOK rule requires webhook_url")
 		}
@@ -243,9 +245,18 @@ func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, 
 		return nil, err
 	}
 
-	rule, err := s.repo.Get(ctx, req.GetId())
+	rule, err := s.repo.GetForDispatch(ctx, req.GetId())
 	if err != nil {
 		return nil, err
+	}
+
+	// 投递内部视图：密钥是落库态密文，测试投递要和真实扇出一样用明文签名。
+	if raw := rule.GetWebhookSecret(); raw != "" {
+		secret, decErr := crypto.DecryptIfNeeded(raw)
+		if decErr != nil {
+			return nil, adminV1.ErrorInternalServerError("decrypt webhook secret of rule [%d] failed", rule.GetId())
+		}
+		rule.WebhookSecret = trans.Ptr(secret)
 	}
 
 	eventType := rule.GetEventType()
@@ -269,11 +280,21 @@ func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, 
 	}
 
 	resp, err := s.notifier.SendDirect(ctx, &notificationV1.SendDirectNotificationRequest{
-		EventType:      eventType,
-		ChannelId:      channelID,
-		Target:         target,
-		Title:          title,
-		Content:        content,
+		EventType: eventType,
+		Channel:   trans.Ptr(rule.GetChannel()),
+		ChannelId: channelID,
+		Target:    target,
+		Title:     title,
+		Content:   content,
+
+		// 参数跟着规则走：webhook 四参数与短信模板 ID 原样带上，测试投递与真实扇出
+		// 打的是同一条规则参数（否则测试通过、上线照旧发不出去）。
+		WebhookUrl:             rule.WebhookUrl,
+		WebhookSecret:          rule.WebhookSecret,
+		WebhookSignStyle:       rule.WebhookSignStyle,
+		WebhookPayloadTemplate: rule.WebhookPayloadTemplate,
+		SmsTemplateCode:        rule.SmsTemplateCode,
+
 		OperatorUserId: trans.Ptr(operator.UserId),
 	})
 	if err != nil {
@@ -308,6 +329,14 @@ func (s *NotificationRuleService) testDispatchTarget(ctx context.Context, rule *
 			return "", nil, adminV1.ErrorBadRequest("rule [%d] has no webhook_url configured", rule.GetId())
 		}
 		return rule.GetWebhookUrl(), nil, nil
+	}
+
+	if rule.GetChannel() == notificationV1.Channel_SMS {
+		// 没填号码就拿第一个订阅者的手机号试：短信模板/签名/密钥全链路都能被这一次跑穿，
+		// 又不会往陌生号码发验证码。
+		if phones := rule.GetPhones(); len(phones) > 0 {
+			return phones[0], nil, nil
+		}
 	}
 
 	return "", nil, adminV1.ErrorBadRequest("target is required for a %s channel", rule.GetChannel().String())

@@ -23,7 +23,6 @@
   "tlsStartTls": "STARTTLS",
   "tlsSsl": "SSL/TLS",
   "webhookUrl": "Callback URL",
-  "webhookUrlHint": "Each delivery POSTs a JSON payload here. Private and loopback addresses are refused by default (SSRF guard); set NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 to allow them",
   "requiredWebhookUrl": "Callback URL is required",
   "webhookSecret": "Signing Secret",
   "webhookSecretPlaceholder": "Optional, lets the peer verify the sender",
@@ -38,7 +37,6 @@
   "signStyleWecom": "WeCom robot",
   "webhookSignStyleHint": "Decides how the signature is computed, where it travels, and how we tell that the peer really accepted the message. DingTalk, Feishu and WeCom all answer HTTP 200 even when they reject a message, so with those styles the body's errcode (code for Feishu) is checked as well and a non-zero value is recorded as a failed delivery. Legacy rows with an empty column behave as Custom",
   "webhookPayloadTemplate": "Payload Template",
-  "webhookPayloadTemplateHint": "Leave empty to use this style's built-in default body. Placeholders: {vars} (values are already escaped as JSON string content, so write the quotes yourself and leave numeric variables unquoted). A template that renders invalid JSON or uses an unsupported placeholder is rejected before the job is queued; under the Custom style the signature placeholder cannot be used (the signature covers the body, so referencing it is circular)",
   "smsProvider": "SMS Provider",
   "smsProviderHint": "Which provider API and signing algorithm to use: Aliyun (Dysmsapi) or Tencent Cloud (requires app ID and region)",
   "providerAliyun": "Alibaba Cloud",
@@ -55,7 +53,6 @@
   "smsSignNameHint": "The provider-approved signature name (company or app name)",
   "requiredSmsSignName": "Signature name is required",
   "smsTemplateCode": "Code Template ID",
-  "smsTemplateCodeHint": "A provider-approved verification-code template: Aliyun bodies use ${code}, Tencent Cloud bodies use {1}. SMS has no free-text channel — the system only fills the code into this template",
   "smsTemplateCodePlaceholder": "SMS_1234567",
   "requiredSmsTemplateCode": "Template ID is required",
   "smsAppId": "SMS App ID",
@@ -89,5 +86,6 @@
     "targetLabel": "Delivery target: {label} (required by test send and deliveries)",
     "secretKeepHint": "Leave empty to keep the stored value",
     "optionDefault": "default"
-  }
+  },
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
 }

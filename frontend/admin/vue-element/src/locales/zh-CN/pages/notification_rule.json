@@ -30,7 +30,7 @@
   "testDispatchTitle": "测试投递（{event}）",
   "testTarget": "投递目标",
   "testTargetPlaceholder": "收件邮箱 / Webhook 地址",
-  "testTargetHint": "Webhook 留空则取渠道配置里登记的回调地址；邮件必须填写",
+  "testTargetHint": "Webhook 留空则发到规则登记的地址；短信留空则发给第一个订阅者；邮件必须填写",
   "testDispatchSent": "已投递，台账 #{id}：结果去「通知投递记录」页按这个编号看",
   "testDispatchQueued": "已交给队列，台账 #{id}：这条规则是异步的，结论稍后回写投递记录",
   "testDispatchFailed": "测试投递失败",
@@ -43,8 +43,13 @@
   "webhookSecretKeep": "留空保留已存密钥",
   "webhookSignStyle": "出站风格",
   "webhookPayloadTemplate": "载荷模板",
-  "smsChannel": "短信渠道（凭证）",
+  "smsChannel": "短信渠道（可选）",
+  "smsChannelHint": "只用来挑服务商账号与签名；留空取第一条启用的短信渠道",
   "smsTemplateCode": "短信模板 ID",
-  "smsTemplateCodeHint": "服务商侧审核通过的模板；留空用渠道行配置",
-  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置"
+  "smsTemplateCodeHint": "服务商侧审核通过的验证码模板：阿里云正文含 ${code}，腾讯云正文含 {1}。短信没有自由文本通道，系统只往这个模板里填验证码",
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置",
+  "requiredWebhookUrl": "Webhook 地址必填",
+  "requiredSmsTemplateCode": "短信模板 ID 必填",
+  "webhookUrlHint": "投递时 POST 一份 JSON 到这个地址。内网/环回地址默认拒发（SSRF 防护），确需打到内网服务时设环境变量 NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 放行",
+  "webhookPayloadTemplateHint": "留空则用该风格的内置默认正文。可引用 {vars}（变量值已按 JSON 字符串内容转义，引号要自己写在模板里，数字类变量别加引号）。渲染出非 JSON、或引用了不支持的占位符，会在入队前当场拒绝；「自有方案」下不能引用签名变量（签名覆盖正文，引用它等于循环）"
 }

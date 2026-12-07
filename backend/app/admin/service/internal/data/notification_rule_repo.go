@@ -134,6 +134,25 @@ func (r *NotificationRuleRepo) Get(ctx context.Context, id int64) (*notification
 	return dto, nil
 }
 
+// GetForDispatch 投递内部视图：与 Get 同源但不脱敏。
+//
+// 投递路径（扇出组装 / 异步回放补参数）不经过 API 序列化，脱敏在这里只会把
+// webhook 密钥抹掉、让签名请求变成裸奔。返回的 webhook_secret 仍是落库态
+// （EncryptIfNeeded 加密后的密文），调用方按 DecryptIfNeeded 解出明文。
+func (r *NotificationRuleRepo) GetForDispatch(ctx context.Context, id int64) (*notificationV1.NotificationRule, error) {
+	if id == 0 {
+		return nil, adminV1.ErrorBadRequest("id is required")
+	}
+
+	entity, err := r.entClient.Client().NotificationRule.Get(ctx, id)
+	if err != nil {
+		r.log.Errorf(ctx, "get notification rule [%d] for dispatch failed: %s", id, err.Error())
+		return nil, adminV1.ErrorNotFound("notification rule not found")
+	}
+
+	return r.mapper.ToDTO(entity), nil
+}
+
 
 // ruleSignStyleNillable 出站风格：DTO 空串（未选）落库留 NULL，默认 CUSTOM 由
 // ent 列 Default 兜底；非空走同名校验（非法值由 ent 枚举校验报错，同渠道列口径）。

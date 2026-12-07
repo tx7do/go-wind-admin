@@ -52,6 +52,24 @@ import TableAddButton from '#/components/TableAddButton.vue';
  * 但那条事件的调用会拿到「没有启用路由规则」的报错（不静默丢通知）。
  */
 
+/**
+ * 载荷模板的可引用变量清单。不写进词条：这些名字是接口契约的一部分（三种语言都不译），
+ * 而且 vue-i18n 会把消息里的花括号当插值语法解析。
+ */
+const WEBHOOK_TEMPLATE_VARS = [
+  'title',
+  'content',
+  'event_type',
+  'timestamp',
+  'sign',
+  'nonce',
+  'recipient_user_id',
+  'related_id',
+  'delivered_at',
+]
+  .map((name) => `{{${name}}}`)
+  .join(' ');
+
 const userStore = useUserStore();
 const isPlatformAdmin = computed(
   () => (userStore.userInfo?.roles ?? []).includes('platform:admin'),
@@ -337,6 +355,15 @@ async function handleSave() {
     message.error($t('page.notificationRule.requiredChannel'));
     return;
   }
+  // 参数跟着规则走：WEBHOOK 地址 / 短信模板 ID 是规则行的必填项（渠道行只留账号与签名）
+  if (form.channel === 'WEBHOOK' && !form.webhookUrl) {
+    message.error($t('page.notificationRule.requiredWebhookUrl'));
+    return;
+  }
+  if (form.channel === 'SMS' && !form.smsTemplateCode) {
+    message.error($t('page.notificationRule.requiredSmsTemplateCode'));
+    return;
+  }
 
   editSaving.value = true;
   try {
@@ -555,6 +582,7 @@ async function handleTestDispatch() {
         <template v-if="form.channel === 'WEBHOOK'">
           <a-form-item :label="$t('page.notificationRule.webhookUrl')" required>
             <a-input v-model:value="form.webhookUrl" placeholder="https://..." />
+            <div class="field-tip">{{ $t('page.notificationRule.webhookUrlHint') }}</div>
           </a-form-item>
           <a-form-item :label="$t('page.notificationRule.webhookSecret')">
             <a-input-password
@@ -583,14 +611,18 @@ async function handleTestDispatch() {
               :rows="3"
               placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
             />
+            <div class="field-tip">
+              {{ $t('page.notificationRule.webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS }) }}
+            </div>
           </a-form-item>
         </template>
         <template v-else-if="form.channel === 'SMS'">
-          <a-form-item :label="$t('page.notificationRule.smsChannel')" required>
+          <a-form-item :label="$t('page.notificationRule.smsChannel')">
             <a-select
               v-model:value="form.channelId"
+              allow-clear
               :filter-option="filterSelectOption"
-              :placeholder="$t('ui.placeholder.select')"
+              :placeholder="$t('page.notificationRule.smsChannelHint')"
               show-search
             >
               <a-select-option
@@ -602,11 +634,12 @@ async function handleTestDispatch() {
               </a-select-option>
             </a-select>
           </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.smsTemplateCode')">
+          <a-form-item :label="$t('page.notificationRule.smsTemplateCode')" required>
             <a-input
               v-model:value="form.smsTemplateCode"
               :placeholder="$t('page.notificationRule.smsTemplateCodeHint')"
             />
+            <div class="field-tip">{{ $t('page.notificationRule.smsTemplateCodeHint') }}</div>
           </a-form-item>
           <a-form-item :label="$t('page.notificationRule.subscriberPhones')" required>
             <a-select

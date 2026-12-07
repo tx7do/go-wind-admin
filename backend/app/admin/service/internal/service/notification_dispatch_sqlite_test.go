@@ -15,12 +15,14 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
 
 	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/require"
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/trans"
 
 	"go-wind-admin/app/admin/service/internal/data/channel"
@@ -299,4 +301,71 @@ func TestNotificationServiceSqlite_AsyncDispatchUnknownDeliveryRetries(t *testin
 	require.Empty(t, e.email.calls)
 
 	require.Error(t, e.svc.AsyncNotificationDispatch(e.ctx, task.NotificationDispatchTaskType, nil), "空载荷不该被当成投递")
+}
+
+// TestNotificationServiceSqlite_AsyncFanoutReloadsRuleParams 异步扇出的规则参数不入载荷：
+// webhook 密钥明文不该在 Redis 多留一份，handler 按 rule_id 现读规则行（未脱敏视图）并现解。
+// 不修这一条时异步 webhook 会在回放时丢掉 URL/密钥，发出去的是裸奔请求或直接发不出。
+func TestNotificationServiceSqlite_AsyncFanoutReloadsRuleParams(t *testing.T) {
+	e := newDispatchEnv(t)
+	hook := &fakeSender{channel: notificationV1.Channel_WEBHOOK, receipt: &channel.SendReceipt{}}
+	e.svc.channels.Register(hook)
+
+	bg := viewer.WithSystemContext(context.Background())
+	ruleID, err := e.svc.ruleRepo.Create(bg, &notificationV1.NotificationRule{
+		EventType:     notificationV1.EventType_MONITOR_ALERT.Enum(),
+		Channel:       notificationV1.Channel_WEBHOOK.Enum(),
+		WebhookUrl:    trans.Ptr("https://example.com/hook"),
+		WebhookSecret: trans.Ptr("s3cret"),
+		IsAsync:       trans.Ptr(true),
+		IsEnabled:     trans.Ptr(true),
+	}, 0)
+	require.NoError(t, err)
+
+	e.svc.DispatchToSubscribers(bg, notificationV1.EventType_MONITOR_ALERT, "告警", "磁盘使用率 95%", 123)
+
+	require.Len(t, e.queue.calls, 1, "异步规则只入队不拨号")
+	payload := e.payload(t, 0)
+	require.Equal(t, ruleID, payload.RuleId, "载荷必须带规则 ID 供回放时回读参数")
+	require.NotContains(t, fmt.Sprint(payload), "s3cret", "密钥明文不该进 Redis 载荷")
+
+	require.NoError(t, e.svc.AsyncNotificationDispatch(bg, task.NotificationDispatchTaskType, payload))
+	require.Len(t, hook.calls, 1)
+	require.NotNil(t, hook.calls[0].Webhook)
+	require.Equal(t, "https://example.com/hook", hook.calls[0].Webhook.URL)
+	require.Equal(t, "s3cret", hook.calls[0].Webhook.Secret, "回放必须按规则行现读并解密密钥")
+}
+
+// TestNotificationServiceSqlite_InternalRuleFanoutCreatesMessageBody 规则驱动的站内信扇出
+// 必须先有消息本体：审批完成这类事件的 related_id 是业务对象（实例 ID），不是消息 ID。
+// 不修这一条时收件行会挂到不存在的消息行上，收件箱按父消息回填标题就只能看到空白。
+func TestNotificationServiceSqlite_InternalRuleFanoutCreatesMessageBody(t *testing.T) {
+	e := newDispatchEnv(t)
+	internal := &fakeSender{channel: notificationV1.Channel_INTERNAL, receipt: &channel.SendReceipt{}}
+	e.svc.channels.Register(internal)
+
+	bg := viewer.WithSystemContext(context.Background())
+	_, err := e.svc.ruleRepo.Create(bg, &notificationV1.NotificationRule{
+		EventType: notificationV1.EventType_APPROVAL_FINISHED.Enum(),
+		Channel:   notificationV1.Channel_INTERNAL.Enum(),
+		UserIds:   []int64{7},
+		IsEnabled: trans.Ptr(true),
+	}, 0)
+	require.NoError(t, err)
+
+	const instanceID = int64(9001)
+	e.svc.DispatchToSubscribersForTenant(bg, 5, notificationV1.EventType_APPROVAL_FINISHED,
+		"审批完成", "审批单 #9001 已通过", instanceID)
+
+	require.Len(t, internal.calls, 1)
+	call := internal.calls[0]
+	require.Equal(t, int64(7), call.RecipientUserID)
+	require.NotEqual(t, instanceID, call.RelatedID, "收件行不能挂在业务对象 ID（审批实例）上")
+	require.NotZero(t, call.RelatedID)
+
+	// 消息本体必须是真实落库的一行，且标题就是扇出文案——收件箱回填读的就是它。
+	messages, err := e.svc.internalMessageRepo.ListByIds(bg, []int64{call.RelatedID})
+	require.NoError(t, err)
+	require.Contains(t, messages, call.RelatedID, "INTERNAL 扇出必须先建消息本体")
+	require.Equal(t, "审批完成", messages[call.RelatedID].GetTitle())
 }

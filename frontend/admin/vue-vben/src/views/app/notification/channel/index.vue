@@ -413,7 +413,6 @@ function smsMissingField(): string | undefined {
   if (!form.smsProvider) return 'requiredSmsProvider';
   if (!form.smsAccessKeyId) return 'requiredSmsAccessKeyId';
   if (!form.smsSignName) return 'requiredSmsSignName';
-  if (!form.smsTemplateCode) return 'requiredSmsTemplateCode';
   if (form.smsProvider === 'TENCENT') {
     if (!form.smsAppId) return 'smsAppIdHint';
     if (!form.smsRegion) return 'smsRegionHint';
@@ -427,10 +426,6 @@ async function handleSave() {
     return;
   }
   if (editMode.value === 'create') {
-    if (form.type === 'WEBHOOK' && !form.webhookUrl) {
-      message.error($t('page.notificationChannel.requiredWebhookUrl'));
-      return;
-    }
     if (form.type === 'EMAIL' && !form.password) {
       message.error($t('page.notificationChannel.requiredPassword'));
       return;
@@ -691,10 +686,15 @@ async function handleTestSend() {
         <!-- 三类渠道各自的配置项分组显示：表单里同时摆几组，管理员要自己猜哪一组生效。
              编辑态 type 不可改，所以几组不会在同一个会话里来回切。 -->
         <template v-if="form.type === 'WEBHOOK'">
+          <!-- webhook 参数（地址/密钥/风格/模板）已移到「通知路由规则」页——规则是
+               事件+参数+订阅者的一体化配置点，渠道只留账号级参数。这里的几格仅为
+               存量兼容（服务层只在规则行参数为空时回落读它）。 -->
+          <div class="mb-2 text-xs opacity-60">
+            {{ $t('page.notificationChannel.webhookMovedHint') }}
+          </div>
           <a-form-item
             :label="$t('page.notificationChannel.webhookUrl')"
-            :help="$t('page.notificationChannel.webhookUrlHint')"
-            :required="editMode === 'create'"
+            :help="$t('page.notificationRule.webhookUrlHint')"
           >
             <a-input
               v-model:value="form.webhookUrl"
@@ -727,7 +727,7 @@ async function handleTestSend() {
                这里不复制一份，否则两处会漂）。 -->
           <a-form-item
             :label="$t('page.notificationChannel.webhookPayloadTemplate')"
-            :help="$t('page.notificationChannel.webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS })"
+            :help="$t('page.notificationRule.webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS })"
           >
             <a-textarea
               v-model:value="form.webhookPayloadTemplate"
@@ -843,10 +843,10 @@ async function handleTestSend() {
           >
             <a-input v-model:value="form.smsSignName" />
           </a-form-item>
+          <!-- 模板 ID 跟着规则走（每条规则可不同），渠道这一格仅作存量兼容 -->
           <a-form-item
             :label="$t('page.notificationChannel.smsTemplateCode')"
-            :help="$t('page.notificationChannel.smsTemplateCodeHint')"
-            required
+            :help="$t('page.notificationRule.smsTemplateCodeHint')"
           >
             <a-input
               v-model:value="form.smsTemplateCode"

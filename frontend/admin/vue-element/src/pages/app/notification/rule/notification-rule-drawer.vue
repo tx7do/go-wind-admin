@@ -80,6 +80,7 @@
       <template v-if="formData.channel === 'WEBHOOK'">
         <ElFormItem :label="t('pages.notification_rule.webhookUrl')" prop="webhookUrl" required>
           <ElInput v-model="formData.webhookUrl" placeholder="https://..." clearable />
+          <div class="field-tip">{{ t("pages.notification_rule.webhookUrlHint") }}</div>
         </ElFormItem>
         <ElFormItem :label="t('pages.notification_rule.webhookSecret')" prop="webhookSecret">
           <ElInput
@@ -107,12 +108,25 @@
             :rows="3"
             placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
           />
+          <div class="field-tip">
+            {{
+              t("pages.notification_rule.webhookPayloadTemplateHint", {
+                vars: WEBHOOK_TEMPLATE_VARS,
+              })
+            }}
+          </div>
         </ElFormItem>
       </template>
 
       <template v-else-if="formData.channel === 'SMS'">
-        <ElFormItem :label="t('pages.notification_rule.smsChannel')" prop="channelId" required>
-          <ElSelect v-model="formData.channelId" filterable style="width: 100%">
+        <ElFormItem :label="t('pages.notification_rule.smsChannel')" prop="channelId">
+          <ElSelect
+            v-model="formData.channelId"
+            filterable
+            clearable
+            :placeholder="t('pages.notification_rule.smsChannelHint')"
+            style="width: 100%"
+          >
             <ElOption
               v-for="c in smsChannels"
               :key="c.value"
@@ -121,7 +135,11 @@
             />
           </ElSelect>
         </ElFormItem>
-        <ElFormItem :label="t('pages.notification_rule.smsTemplateCode')">
+        <ElFormItem
+          :label="t('pages.notification_rule.smsTemplateCode')"
+          prop="smsTemplateCode"
+          required
+        >
           <ElInput
             v-model="formData.smsTemplateCode"
             :placeholder="t('pages.notification_rule.smsTemplateCodeHint')"
@@ -227,6 +245,24 @@ import {
   useUpdateNotificationRule,
 } from "@/api/composables";
 
+/**
+ * 载荷模板的可引用变量清单。不写进词条，两个原因：这些名字是接口契约的一部分
+ * （三种语言都不译），且 vue-i18n 会把消息里的花括号当插值语法解析。
+ */
+const WEBHOOK_TEMPLATE_VARS = [
+  "title",
+  "content",
+  "event_type",
+  "timestamp",
+  "sign",
+  "nonce",
+  "recipient_user_id",
+  "related_id",
+  "delivered_at",
+]
+  .map((name) => `{{${name}}}`)
+  .join(" ");
+
 const emit = defineEmits<{
   success: [];
 }>();
@@ -294,6 +330,12 @@ const formRules = {
   ],
   channel: [
     { required: true, message: t("pages.notification_rule.requiredChannel"), trigger: "change" },
+  ],
+  webhookUrl: [
+    { required: true, message: t("pages.notification_rule.requiredWebhookUrl"), trigger: "blur" },
+  ],
+  smsTemplateCode: [
+    { required: true, message: t("pages.notification_rule.requiredSmsTemplateCode"), trigger: "blur" },
   ],
 };
 

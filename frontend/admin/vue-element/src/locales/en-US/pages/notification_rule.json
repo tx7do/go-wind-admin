@@ -30,7 +30,7 @@
   "testDispatchTitle": "Test dispatch ({event})",
   "testTarget": "Target",
   "testTargetPlaceholder": "Recipient email / webhook URL",
-  "testTargetHint": "Webhook falls back to the callback URL on the channel config when left blank; email requires a value",
+  "testTargetHint": "Webhook left blank sends to the URL on the rule; SMS left blank goes to the first subscriber; email requires a value",
   "testDispatchSent": "Dispatched, ledger #{id} — open the delivery records page and look it up by this ID",
   "testDispatchQueued": "Handed to the queue, ledger #{id} — this rule is async, the conclusion lands in the delivery records shortly",
   "testDispatchFailed": "Test dispatch failed",
@@ -43,8 +43,13 @@
   "webhookSecretKeep": "Leave empty to keep the stored secret",
   "webhookSignStyle": "Sign style",
   "webhookPayloadTemplate": "Payload template",
-  "smsChannel": "SMS channel (credentials)",
+  "smsChannel": "SMS channel (optional)",
+  "smsChannelHint": "Only picks the provider account and signature; empty = first enabled SMS channel",
   "smsTemplateCode": "SMS template ID",
-  "smsTemplateCodeHint": "Provider-approved template; empty = use channel setting",
-  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
+  "smsTemplateCodeHint": "A provider-approved verification-code template: Aliyun bodies use ${code}, Tencent Cloud bodies use {1}. SMS has no free-text channel — the system only fills the code into this template",
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there",
+  "requiredWebhookUrl": "Webhook URL is required",
+  "requiredSmsTemplateCode": "SMS template code is required",
+  "webhookUrlHint": "Each delivery POSTs a JSON payload here. Private and loopback addresses are refused by default (SSRF guard); set NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 to allow them",
+  "webhookPayloadTemplateHint": "Leave empty to use this style's built-in default body. Placeholders: {vars} (values are already escaped as JSON string content, so write the quotes yourself and leave numeric variables unquoted). A template that renders invalid JSON or uses an unsupported placeholder is rejected before the job is queued; under the Custom style the signature placeholder cannot be used (the signature covers the body, so referencing it is circular)"
 }
