@@ -1,93 +1,96 @@
 <template>
-  <ElTable v-loading="loading" :data="rows" stripe>
-    <ElTableColumn :label="$t('pages.workflow.colInstanceId')" width="110">
-      <template #default="{ row }">{{ row.instanceId ?? "—" }}</template>
-    </ElTableColumn>
-    <ElTableColumn :label="$t('pages.workflow.colTaskId')" width="110">
-      <template #default="{ row }">{{ row.taskId ?? "—" }}</template>
-    </ElTableColumn>
-    <ElTableColumn :label="$t('pages.workflow.colStatus')" width="150">
-      <template #default="{ row }">{{ row.auditAction ?? row.statusLabel ?? "—" }}</template>
-    </ElTableColumn>
-    <ElTableColumn :label="$t('pages.workflow.colTime')" width="170">
-      <template #default="{ row }">{{ formatWorkflowTime(row.createdAt) }}</template>
-    </ElTableColumn>
-    <ElTableColumn :label="$t('pages.workflow.colAction')" width="150">
-      <template #default="{ row }">
-        <ElButton
-          v-if="listType === 'PENDING' && row.taskId"
-          link
-          type="primary"
-          :icon="DocumentChecked"
-          @click="emit('audit', Number(row.taskId))"
-        >
-          {{ $t("pages.workflow.audit") }}
-        </ElButton>
-        <ElButton
-          v-if="row.instanceId"
-          link
-          type="primary"
-          :icon="View"
-          @click="emit('detail', row.taskId ? Number(row.taskId) : undefined, Number(row.instanceId))"
-        >
-          {{ $t("pages.workflow.detailTitle") }}
-        </ElButton>
-      </template>
-    </ElTableColumn>
-  </ElTable>
-  <ElPagination
-    v-model:current-page="page"
-    v-model:page-size="pageSize"
-    :total="total"
-    layout="total, prev, pager, next"
-    @current-change="load"
-  />
+  <div class="h-full flex flex-col">
+    <ProPage ref="pageRef" :config="pageConfig" @operate="handleOperate" />
+  </div>
 </template>
 
 <script setup lang="ts">
 /**
- * 我的任务 pane（待办/已办/我的申请三态共用）：GetMyTasks 分页列表。
- * reload 经 defineExpose 供父级审批完成后刷新当前 tab。
+ * 我的任务 pane（待办/已办/我的申请三态共用）：ProPage 标准列表（ele 端定式，
+ * vxe 引擎），数据走 GetMyTasks 分页。reload 经 defineExpose 供父级审批完成
+ * 后刷新当前 tab。
+ *
+ * 操作列：cellType:"tool"（icon+text 定式）——审批（clipboard-check，仅
+ * PENDING+taskId）/详情（eye，有 instanceId 即可，双视图详情）。
  */
-import { onMounted, ref } from "vue";
-import { ElButton, ElPagination, ElTable, ElTableColumn } from "element-plus";
-import { DocumentChecked, View } from "@element-plus/icons-vue";
-import dayjs from "dayjs";
+import { computed, ref } from "vue";
+
+import { PaginationQuery } from "@go-wind/admin-core";
+import { $t } from "@go-wind/admin-element";
+
 import { apiClient } from "@/api/client";
-import type { workflowservicev1_MyTaskItem } from "@/api/generated/admin/service/v1";
+import ProPage from "@/components/Pro/ProPage/index.vue";
+import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 
 const props = defineProps<{ listType: "PENDING" | "DONE" | "SUBMITTED" }>();
 const emit = defineEmits<{ audit: [taskId: number]; detail: [taskId: number | undefined, instanceId: number] }>();
 
-const formatWorkflowTime = (value?: string | null) =>
-  value ? dayjs(value).format("YYYY-MM-DD HH:mm:ss") : "—";
+const pageRef = ref();
 
-const rows = ref<workflowservicev1_MyTaskItem[]>([]);
-const total = ref(0);
-const page = ref(1);
-const pageSize = ref(20);
-const loading = ref(false);
+const pageConfig = computed<ProPageConfig>(() => ({
+  skeleton: true,
+  rowKey: "instanceId",
+  table: {
+    columns: [
+      { prop: "instanceId", label: $t("pages.workflow.colInstanceId"), minWidth: 100 },
+      { prop: "taskId", label: $t("pages.workflow.colTaskId"), minWidth: 100 },
+      {
+        prop: "statusLabel",
+        label: $t("pages.workflow.colStatus"),
+        minWidth: 140,
+        formatter: (row: any) => row.auditAction ?? row.statusLabel ?? "—",
+      },
+      {
+        prop: "createdAt",
+        label: $t("pages.workflow.colTime"),
+        minWidth: 160,
+        cellType: "date",
+        dateFormat: "YYYY-MM-DD HH:mm:ss",
+      },
+      {
+        prop: "action",
+        label: $t("pages.workflow.colAction"),
+        fixed: "right",
+        width: 150,
+        cellType: "tool",
+        buttons: [
+          {
+            name: "audit",
+            label: $t("pages.workflow.audit"),
+            icon: "lucide:clipboard-check",
+            visible: (row: any) => props.listType === "PENDING" && !!row.taskId,
+          },
+          {
+            name: "detail",
+            label: $t("pages.workflow.detailTitle"),
+            icon: "lucide:eye",
+            visible: (row: any) => !!row.instanceId,
+          },
+        ],
+      },
+    ],
+    listAction: async (query: any) => {
+      const res = await apiClient.workflowService.GetMyTasks({
+        listType: props.listType,
+        page: query.page || 1,
+        pageSize: query.pageSize || 20,
+      });
+      return { items: res.items ?? [], total: Number(res.total ?? 0) };
+    },
+    pagination: true,
+    defaultToolbar: ["refresh"],
+  },
+}));
 
-async function load() {
-  loading.value = true;
-  try {
-    const res = await apiClient.workflowService.GetMyTasks({
-      listType: props.listType,
-      page: page.value,
-      pageSize: pageSize.value,
-    });
-    rows.value = res.items ?? [];
-    total.value = Number(res.total ?? 0);
-  } catch (err: any) {
-    // 原始错误留在控制台：表格只呈现空态
-    console.error("list workflow tasks failed", err);
-    rows.value = [];
-    total.value = 0;
-  } finally {
-    loading.value = false;
+function handleOperate(data: { name: string; row: any }) {
+  if (data.name === "audit" && data.row.taskId) {
+    emit("audit", Number(data.row.taskId));
+  }
+  if (data.name === "detail" && data.row.instanceId) {
+    // 有 taskId（待办行）走待办人视图；否则按实例查发起进展
+    emit("detail", data.row.taskId ? Number(data.row.taskId) : undefined, Number(data.row.instanceId));
   }
 }
 
-onMounted(load);
-defineExpose({ load });
+defineExpose({ refresh: () => pageRef.value?.refresh() });
 </script>

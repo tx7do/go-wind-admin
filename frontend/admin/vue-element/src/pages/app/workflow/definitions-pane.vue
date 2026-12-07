@@ -1,51 +1,6 @@
 <template>
-  <div>
-    <div class="def-toolbar">
-      <ElTooltip :content="$t('pages.workflow.platformScopeHint')" :disabled="!platformScope">
-        <span>
-          <ElButton type="primary" :disabled="platformScope" @click="openCreate">
-            {{ $t("pages.workflow.newDefinition") }}
-          </ElButton>
-        </span>
-      </ElTooltip>
-    </div>
-    <ElTable v-loading="loading" :data="rows" stripe>
-      <ElTableColumn :label="$t('pages.workflow.colCode')" prop="code" min-width="160" />
-      <ElTableColumn :label="$t('pages.workflow.colVersion')" width="90">
-        <template #default="{ row }">{{ row.version ?? "—" }}</template>
-      </ElTableColumn>
-      <ElTableColumn :label="$t('pages.workflow.colStatusDef')" width="110">
-        <template #default="{ row }">
-          <ElTag v-if="row.definitionStatus === 'ENABLED'" type="success">{{ $t("pages.workflow.defEnabled") }}</ElTag>
-          <ElTag v-else-if="row.definitionStatus === 'DISABLED'" type="danger">{{ $t("pages.workflow.defDisabled") }}</ElTag>
-          <ElTag v-else>{{ $t("pages.workflow.defDraft") }}</ElTag>
-        </template>
-      </ElTableColumn>
-      <ElTableColumn :label="$t('pages.workflow.colRemark')" prop="remark" min-width="220" />
-      <ElTableColumn :label="$t('pages.workflow.colCreatedAt')" width="170">
-        <template #default="{ row }">{{ formatWorkflowTime(row.createdAt) }}</template>
-      </ElTableColumn>
-      <ElTableColumn :label="$t('pages.workflow.colAction')" width="220">
-        <template #default="{ row }">
-          <ElButton v-if="row.definitionStatus === 'DRAFT'" size="small" @click="designerDef = row">
-            {{ $t("pages.workflow.design") }}
-          </ElButton>
-          <ElButton v-if="row.definitionStatus === 'DRAFT'" size="small" type="success" @click="toggleStatus(row, true)">
-            {{ $t("pages.workflow.publish") }}
-          </ElButton>
-          <ElButton v-if="row.definitionStatus === 'ENABLED'" size="small" type="danger" @click="toggleStatus(row, false)">
-            {{ $t("pages.workflow.disable") }}
-          </ElButton>
-        </template>
-      </ElTableColumn>
-    </ElTable>
-    <ElPagination
-      v-model:current-page="page"
-      v-model:page-size="pageSize"
-      :total="total"
-      layout="total, prev, pager, next"
-      @current-change="load"
-    />
+  <div class="h-full flex flex-col">
+    <ProPage ref="pageRef" :config="pageConfig" @operate="handleOperate" @toolbar="handleToolbar" />
 
     <!-- 新建定义弹窗：服务端强制落 DRAFT -->
     <ElDialog
@@ -82,66 +37,107 @@
 
 <script setup lang="ts">
 /**
- * 流程定义管理（M3 ele 移植，react 同构）：列表 + 新建（DRAFT）+ 设计器抽屉
- * （DRAFT 可编辑保存）+ 发布（服务端 flow.ValidateDefinition 校验）/禁用。
+ * 流程定义管理（M3 ele 移植，react 同构）：ProPage 标准列表（ele 端定式，
+ * vxe 引擎）+ 新建（DRAFT）+ 设计器抽屉（DRAFT 可编辑保存）+ 发布（服务端
+ * flow.ValidateDefinition 校验）/禁用。
  *
  * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（新建同名 code 自增
  * version）。平台全域视图（未选生效租户）禁用新建——tid=0 的定义无法被发起，
  * 属死数据（react 同口径门控）。
+ *
+ * 操作列：cellType:"tool"（icon+text 定式）——设计（pen-line，草稿）/
+ * 发布（circle-check，草稿）/禁用（circle-pause，已启用）。
  */
-import { onMounted, reactive, ref } from "vue";
-import {
-  ElButton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElMessage,
-  ElPagination,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-  ElTooltip,
-} from "element-plus";
-import type { FormInstance } from "element-plus";
-import dayjs from "dayjs";
-import { $t } from "@go-wind/admin-element";
-import { CircleCheck, EditPen, VideoPause } from "@element-plus/icons-vue";
-import { apiClient } from "@/api/client";
-import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
-import type { workflowservicev1_WorkflowDefinition as WorkflowDefinition } from "@/api/generated/admin/service/v1";
-import DesignerDrawer, { type DesignerDef } from "./designer-drawer.vue";
+import { computed, reactive, ref } from "vue";
 
-const formatWorkflowTime = (value?: string | null) =>
-  value ? dayjs(value).format("YYYY-MM-DD HH:mm:ss") : "—";
+import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage } from "element-plus";
+import type { FormInstance } from "element-plus";
+
+import { PaginationQuery } from "@go-wind/admin-core";
+import { $t } from "@go-wind/admin-element";
+
+import { apiClient } from "@/api/client";
+import ProPage from "@/components/Pro/ProPage/index.vue";
+import type { ProPageConfig } from "@/components/Pro/ProPage/types";
+import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
+import DesignerDrawer, { type DesignerDef } from "./designer-drawer.vue";
 
 // 代租户态读取一次即可：切换租户走整页重载
 const platformScope = getImpersonatedTenant() === null;
 
-const rows = ref<WorkflowDefinition[]>([]);
-const total = ref(0);
-const page = ref(1);
-const pageSize = ref(20);
-const loading = ref(false);
+const pageRef = ref();
+const designerDef = ref<DesignerDef>();
 
-async function load() {
-  loading.value = true;
-  try {
-    const res = await apiClient.workflowService.ListWorkflowDefinition({
-      page: page.value,
-      pageSize: pageSize.value,
-      sorting: [],
-    });
-    rows.value = res.items ?? [];
-    total.value = Number(res.total ?? 0);
-  } catch (err: any) {
-    console.error("list workflow definitions failed", err);
-    rows.value = [];
-    total.value = 0;
-  } finally {
-    loading.value = false;
-  }
-}
+const pageConfig = computed<ProPageConfig>(() => ({
+  skeleton: true,
+  rowKey: "id",
+  table: {
+    columns: [
+      { prop: "code", label: $t("pages.workflow.colCode"), minWidth: 160 },
+      { prop: "version", label: $t("pages.workflow.colVersion"), width: 90, formatter: (row: any) => (row.version ? `v${row.version}` : "—") },
+      {
+        prop: "definitionStatus",
+        label: $t("pages.workflow.colStatusDef"),
+        width: 110,
+        slotName: "status",
+      },
+      { prop: "remark", label: $t("pages.workflow.colRemark"), minWidth: 200 },
+      {
+        prop: "createdAt",
+        label: $t("pages.workflow.colCreatedAt"),
+        minWidth: 160,
+        cellType: "date",
+        dateFormat: "YYYY-MM-DD HH:mm:ss",
+      },
+      {
+        prop: "action",
+        label: $t("pages.workflow.colAction"),
+        fixed: "right",
+        width: 200,
+        cellType: "tool",
+        buttons: [
+          {
+            name: "design",
+            label: $t("pages.workflow.design"),
+            icon: "lucide:pen-line",
+            visible: (row: any) => row.definitionStatus === "DRAFT",
+          },
+          {
+            name: "publish",
+            label: $t("pages.workflow.publish"),
+            icon: "lucide:circle-check",
+            visible: (row: any) => row.definitionStatus === "DRAFT",
+          },
+          {
+            name: "disable",
+            label: $t("pages.workflow.disable"),
+            icon: "lucide:circle-pause",
+            attrs: { type: "danger" },
+            visible: (row: any) => row.definitionStatus === "ENABLED",
+          },
+        ],
+      },
+    ],
+    toolbar: [
+      {
+        name: "create",
+        label: $t("pages.workflow.newDefinition"),
+        icon: "lucide:plus",
+        attrs: { type: "primary", disabled: platformScope },
+      },
+    ],
+    defaultToolbar: ["refresh"],
+    listAction: async (query: any) => {
+      const res = await apiClient.workflowService.ListWorkflowDefinition({
+        page: query.page || 1,
+        pageSize: query.pageSize || 20,
+        sorting: [],
+      });
+      return { items: res.items ?? [], total: Number(res.total ?? 0) };
+    },
+    pagination: true,
+  },
+}));
 
 // ===================== 新建 =====================
 const createOpen = ref(false);
@@ -178,7 +174,7 @@ async function submitCreate() {
     });
     ElMessage.success($t("pages.workflow.created"));
     createOpen.value = false;
-    await load();
+    pageRef.value?.refresh();
   } catch (err: any) {
     console.error("create workflow definition failed", err);
     ElMessage.error(err?.message || $t("pages.workflow.saveFailed"));
@@ -188,7 +184,7 @@ async function submitCreate() {
 }
 
 // ===================== 发布/禁用 =====================
-async function toggleStatus(row: WorkflowDefinition, enable: boolean) {
+async function toggleStatus(row: any, enable: boolean) {
   if (!row.id) return;
   try {
     await apiClient.workflowService.UpdateWorkflowDefinition({
@@ -197,26 +193,26 @@ async function toggleStatus(row: WorkflowDefinition, enable: boolean) {
       updateMask: "definitionStatus",
     });
     ElMessage.success($t(enable ? "pages.workflow.published" : "pages.workflow.disabled"));
-    await load();
+    pageRef.value?.refresh();
   } catch (err: any) {
     console.error("toggle workflow definition status failed", err);
     ElMessage.error(err?.message || $t("pages.workflow.publishFailed"));
   }
 }
 
-// ===================== 设计器 =====================
-const designerDef = ref<DesignerDef>();
+// ===================== 操作分发 =====================
+function handleOperate(data: { name: string; row: any }) {
+  if (data.name === "design") designerDef.value = data.row;
+  if (data.name === "publish") toggleStatus(data.row, true);
+  if (data.name === "disable") toggleStatus(data.row, false);
+}
+
+function handleToolbar(name: string) {
+  if (name === "create") openCreate();
+}
 
 function onDesignerSaved() {
   designerDef.value = undefined;
-  load();
+  pageRef.value?.refresh();
 }
-
-onMounted(load);
 </script>
-
-<style scoped>
-.def-toolbar {
-  margin-bottom: 12px;
-}
-</style>

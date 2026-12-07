@@ -1,109 +1,109 @@
 <template>
-  <a-spin :spinning="loading">
-    <a-table
-      :columns="columns"
-      :data-source="rows"
-      :pagination="{
-        current: page,
-        pageSize,
-        total,
-        showSizeChanger: false,
-        onChange: (p: number) => ((page = p), load()),
-      }"
-      row-key="id"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'instanceId'">
-          {{ record.instanceId ?? '—' }}
-        </template>
-        <template v-else-if="column.dataIndex === 'taskId'">
-          {{ record.taskId ?? '—' }}
-        </template>
-        <template v-else-if="column.dataIndex === 'status'">
-          {{ record.auditAction ?? record.statusLabel ?? '—' }}
-        </template>
-        <template v-else-if="column.dataIndex === 'createdAt'">
-          {{ formatWorkflowTime(record.createdAt) }}
-        </template>
-        <template v-else-if="column.dataIndex === 'action'">
-          <a-button
-            v-if="listType === 'PENDING' && record.taskId"
-            type="link"
-            size="small"
-            @click="emit('audit', Number(record.taskId))"
-          >
-            <template #icon><LucideNotebookPen /></template>
-            {{ $t('page.workflow.audit') }}
-          </a-button>
-          <a-button
-            v-if="record.instanceId"
-            type="link"
-            size="small"
-            @click="emit('detail', record.taskId ? Number(record.taskId) : undefined, Number(record.instanceId))"
-          >
-            <template #icon><LucideEye /></template>
-            {{ $t('page.workflow.detailTitle') }}
-          </a-button>
-        </template>
-      </template>
-    </a-table>
-  </a-spin>
+  <Grid>
+    <template #action="{ row }">
+      <TableActions :row="row" :actions="buildActions(row)" />
+    </template>
+  </Grid>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 /**
- * 我的任务 pane（待办/已办/我的申请三态共用）：GetMyTasks 分页列表。
- * reload 经 defineExpose 供父级审批完成后刷新当前 tab。
+ * 我的任务 pane（待办/已办/我的申请三态共用）：useVbenVxeGrid 标准列表
+ * （vben 端定式，height auto 撑满 Page 内容区），数据走 GetMyTasks 分页。
+ * reload 经 defineExpose load() 供父级审批完成后刷新当前 tab。
+ *
+ * 操作列：TableActions icon+text 定式——审批（LucideNotebookPen，仅
+ * PENDING+taskId）/详情（LucideEye，有 instanceId 即可，双视图详情）。
  */
-import { computed, onMounted, ref } from 'vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import dayjs from 'dayjs';
+import { h } from 'vue';
+
 import { LucideEye, LucideNotebookPen } from '@vben/icons';
 
+import dayjs from 'dayjs';
+
+import TableActions from '#/components/TableActions.vue';
+import type { TableAction } from '#/components/TableActions.vue';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { apiClient } from '#/api/client';
 import { $t } from '#/locales';
-import type { workflowservicev1_MyTaskItem as MyTaskItem } from '#/api/generated/admin/service/v1';
 
 const props = defineProps<{ listType: 'PENDING' | 'DONE' | 'SUBMITTED' }>();
 const emit = defineEmits<{ audit: [taskId: number]; detail: [taskId: number | undefined, instanceId: number] }>();
 
-const formatWorkflowTime = (value?: string | null) =>
-  value ? dayjs(String(value)).format('YYYY-MM-DD HH:mm:ss') : '—';
-
-const columns = computed(() => [
-  { title: $t('page.workflow.colInstanceId'), dataIndex: 'instanceId', width: 110 },
-  { title: $t('page.workflow.colTaskId'), dataIndex: 'taskId', width: 110 },
-  { title: $t('page.workflow.colStatus'), dataIndex: 'status', width: 150 },
-  { title: $t('page.workflow.colTime'), dataIndex: 'createdAt', width: 170 },
-  { title: $t('page.workflow.colAction'), dataIndex: 'action', width: 150 },
-]);
-
-const rows = ref<MyTaskItem[]>([]);
-const total = ref(0);
-const page = ref(1);
-const pageSize = ref(20);
-const loading = ref(false);
-
-async function load() {
-  loading.value = true;
-  try {
-    const res = await apiClient.workflowService.GetMyTasks({
-      listType: props.listType,
-      page: page.value,
-      pageSize: pageSize.value,
-    });
-    rows.value = res.items ?? [];
-    total.value = Number(res.total ?? 0);
-  } catch (err: any) {
-    // 原始错误留在控制台：表格只呈现空态
-    console.error('list workflow tasks failed', err);
-    rows.value = [];
-    total.value = 0;
-  } finally {
-    loading.value = false;
-  }
+function buildActions(row: any): TableAction[] {
+  return [
+    ...(props.listType === 'PENDING' && row.taskId
+      ? [
+          {
+            key: 'audit',
+            label: $t('page.workflow.audit'),
+            icon: h(LucideNotebookPen),
+            onClick: () => emit('audit', Number(row.taskId)),
+          },
+        ]
+      : []),
+    ...(row.instanceId
+      ? [
+          {
+            key: 'detail',
+            label: $t('page.workflow.detailTitle'),
+            icon: h(LucideEye),
+            // 有 taskId（待办行）走待办人视图；否则按实例查发起进展
+            onClick: () =>
+              emit('detail', row.taskId ? Number(row.taskId) : undefined, Number(row.instanceId)),
+          },
+        ]
+      : []),
+  ];
 }
 
-onMounted(load);
-defineExpose({ load });
+const gridOptions: VxeGridProps = {
+  toolbarConfig: { refresh: true },
+  height: 'auto',
+  pagerConfig: {},
+  rowConfig: { isHover: true, keyField: 'instanceId' },
+  stripe: true,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }) => {
+        const res = await apiClient.workflowService.GetMyTasks({
+          listType: props.listType,
+          page: page.currentPage || 1,
+          pageSize: page.pageSize || 20,
+        });
+        return { items: res.items ?? [], total: Number(res.total ?? 0) };
+      },
+    },
+  },
+  columns: [
+    { title: $t('page.workflow.colInstanceId'), field: 'instanceId', minWidth: 100 },
+    { title: $t('page.workflow.colTaskId'), field: 'taskId', minWidth: 100 },
+    {
+      title: $t('page.workflow.colStatus'),
+      field: 'statusLabel',
+      minWidth: 140,
+      formatter: ({ row }) => row.auditAction ?? row.statusLabel ?? '—',
+    },
+    {
+      title: $t('page.workflow.colTime'),
+      field: 'createdAt',
+      minWidth: 160,
+      formatter: ({ cellValue }) => (cellValue ? dayjs(String(cellValue)).format('YYYY-MM-DD HH:mm:ss') : '—'),
+    },
+    {
+      title: $t('page.workflow.colAction'),
+      field: 'action',
+      fixed: 'right',
+      width: 150,
+      slots: { default: 'action' },
+    },
+  ],
+};
+
+const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
+
+// 保持父级 reloadActive 的 load() 契约
+defineExpose({ load: () => gridApi.reload() });
 </script>

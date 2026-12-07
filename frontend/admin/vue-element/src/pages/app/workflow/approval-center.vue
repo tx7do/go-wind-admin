@@ -186,9 +186,9 @@ async function submitAudit(action: AuditAction) {
 }
 
 function reloadActive() {
-  if (activeTab.value === "PENDING") pendingRef.value?.load();
-  if (activeTab.value === "DONE") doneRef.value?.load();
-  if (activeTab.value === "SUBMITTED") submittedRef.value?.load();
+  if (activeTab.value === "PENDING") pendingRef.value?.refresh();
+  if (activeTab.value === "DONE") doneRef.value?.refresh();
+  if (activeTab.value === "SUBMITTED") submittedRef.value?.refresh();
 }
 
 // ===================== 提交申请弹窗 =====================
@@ -230,7 +230,7 @@ async function submitApply() {
     ElMessage.success($t("pages.workflow.submitted"));
     applyOpen.value = false;
     activeTab.value = "SUBMITTED";
-    submittedRef.value?.load();
+    submittedRef.value?.refresh();
   } catch (err: any) {
     console.error("workflow submit apply failed", err);
     ElMessage.error(err?.message || $t("pages.workflow.submitFailed"));
@@ -272,6 +272,18 @@ async function openDetail(taskId: number | undefined, instanceId: number) {
 .approval-center {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 列表撑满高度链：tab 内容区吃满剩余高度，pane 满高（pane 内表格 height=100%） */
+.approval-center :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+}
+
+.approval-center :deep(.el-tab-pane) {
+  height: 100%;
 }
 
 .detail-form {
