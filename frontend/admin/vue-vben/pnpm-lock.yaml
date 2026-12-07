@@ -2918,10 +2918,6 @@ packages:
     peerDependencies:
       vue: 3.5.13
 
-  '@go-wind/flow-designer-core@0.2.4':
-    resolution: {integrity: sha512-lKLOiSXCbPezHE5FnASMjE82bludPntGY9n4Ntr60HQq8pQ6vE5uNIv99DzfEypGnz7EjJGhRWHB2F8tg/hOxA==}
-    engines: {node: '>=18'}
-
   '@go-wind/flow-designer-core@0.2.5':
     resolution: {integrity: sha512-se5F0G/R6+S91mZsBgMRiDJm+096GvZgypkXI+GEOHeyaj04bIFkzzX1a0Lww71ZLDXcEuxQ7vEyYlRZzUgMfA==}
     engines: {node: '>=18'}
@@ -12707,17 +12703,6 @@ snapshots:
       '@go-wind/locale': 0.2.3(vue@3.5.13(typescript@5.6.3))
       vue: 3.5.13(typescript@5.6.3)
 
-  '@go-wind/flow-designer-core@0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)':
-    dependencies:
-      '@bpmn-io/properties-panel': 3.60.3
-      bpmn-js: 17.9.0
-      bpmn-js-properties-panel: 5.65.4(@bpmn-io/properties-panel@3.60.3)(bpmn-js@17.9.0)(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
-      min-dash: 4.2.1
-    transitivePeerDependencies:
-      - camunda-bpmn-js-behaviors
-      - diagram-js
-      - preact-render-to-string
-
   '@go-wind/flow-designer-core@0.2.5(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
@@ -12732,7 +12717,7 @@ snapshots:
   '@go-wind/flow-designer-vue@0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)(vue@3.5.13(typescript@5.6.3))':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
-      '@go-wind/flow-designer-core': 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
+      '@go-wind/flow-designer-core': 0.2.5(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
       bpmn-js: 17.9.0
       vue: 3.5.13(typescript@5.6.3)
     transitivePeerDependencies:

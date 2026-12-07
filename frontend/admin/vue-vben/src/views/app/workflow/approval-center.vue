@@ -245,6 +245,22 @@ async function openDetail(taskId: number | undefined, instanceId: number) {
 <style scoped>
 .approval-center {
   height: 100%;
+  /* 列表撑满高度链：tabs 弹性列，内容区吃满，pane 满高（pane 内 Grid height auto） */
+  display: flex;
+  flex-direction: column;
+}
+
+.approval-center :deep(.ant-tabs-content-holder) {
+  flex: 1;
+  min-height: 0;
+}
+
+.approval-center :deep(.ant-tabs-content) {
+  height: 100%;
+}
+
+.approval-center :deep(.ant-tabs-tabpane) {
+  height: 100%;
 }
 
 .detail-form {
