@@ -41,8 +41,8 @@ importers:
         specifier: 0.2.4
         version: 0.2.4(@ant-design/icons@5.6.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@floating-ui/dom@1.7.6)(@tiptap/extension-code-block@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@tiptap/extension-list@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@tiptap/extensions@3.23.6(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(@tiptap/pm@3.23.6))(@types/react-dom@19.2.4(@types/react@19.2.15))(@types/react@19.2.15)(antd@6.6.8(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@go-wind/flow-designer-core':
-        specifier: 0.2.2
-        version: 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
+        specifier: 0.2.4
+        version: 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
       '@go-wind/flow-designer-react':
         specifier: 0.2.3
         version: 0.2.3(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -1213,8 +1213,8 @@ packages:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
 
-  '@go-wind/flow-designer-core@0.2.2':
-    resolution: {integrity: sha512-waFPNsqiKuK8cLVUDUydrwJ7s81y6lPSZj4GVBslP8P8uvCEm2MbiDM44sjMc46xrGzPy8UzfALDeTY+6N5iYQ==}
+  '@go-wind/flow-designer-core@0.2.4':
+    resolution: {integrity: sha512-lKLOiSXCbPezHE5FnASMjE82bludPntGY9n4Ntr60HQq8pQ6vE5uNIv99DzfEypGnz7EjJGhRWHB2F8tg/hOxA==}
     engines: {node: '>=18'}
 
   '@go-wind/flow-designer-react@0.2.3':
@@ -8170,7 +8170,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@go-wind/flow-designer-core@0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)':
+  '@go-wind/flow-designer-core@0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
       bpmn-js: 17.11.1
@@ -8184,7 +8184,7 @@ snapshots:
   '@go-wind/flow-designer-react@0.2.3(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
-      '@go-wind/flow-designer-core': 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
+      '@go-wind/flow-designer-core': 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.11.1)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.11.3)
       bpmn-js: 17.11.1
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)

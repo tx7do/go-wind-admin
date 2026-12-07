@@ -445,8 +445,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0(vue@3.5.13(typescript@5.6.3))
       '@go-wind/flow-designer-core':
-        specifier: 0.2.2
-        version: 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
+        specifier: 0.2.4
+        version: 0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
       '@go-wind/flow-designer-vue':
         specifier: 0.2.2
         version: 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)(vue@3.5.13(typescript@5.6.3))
@@ -2895,7 +2895,7 @@ packages:
     engines: {node: '>=6'}
 
   '@go-wind/admin-core@0.1.0':
-    resolution: {integrity: sha512-cnKFjoLC9pea5UqZPi4FN9ablHuecb8Aapdw3LYP/6Nwox4/yBlJtl5FURuVEZs7xtTOI1jqcD1qQalgHSZMUw==, tarball: https://registry.npmjs.org/@go-wind/admin-core/-/admin-core-0.1.0.tgz}
+    resolution: {integrity: sha512-cnKFjoLC9pea5UqZPi4FN9ablHuecb8Aapdw3LYP/6Nwox4/yBlJtl5FURuVEZs7xtTOI1jqcD1qQalgHSZMUw==}
 
   '@go-wind/admin-vben@0.1.6':
     resolution: {integrity: sha512-+pDlpVN2JqYjHZcoCgtXjC2Gg/T7ZSyLISwF7a+hoCHJfRIl6Bky6q/3sGkSYGC76KWdkzbSTbE4tkQxtUtjHw==}
@@ -2918,12 +2918,12 @@ packages:
     peerDependencies:
       vue: 3.5.13
 
-  '@go-wind/flow-designer-core@0.2.1':
-    resolution: {integrity: sha512-aEX4AKc4iKOi5mEAl7rAPMqoRDRVI74kp98+yeQRS6Ma71PmP58cJZ+KrGkfpZd///+b3FHaJRE4ywm9h7zeFA==}
-    engines: {node: '>=18'}
-
   '@go-wind/flow-designer-core@0.2.2':
     resolution: {integrity: sha512-waFPNsqiKuK8cLVUDUydrwJ7s81y6lPSZj4GVBslP8P8uvCEm2MbiDM44sjMc46xrGzPy8UzfALDeTY+6N5iYQ==}
+    engines: {node: '>=18'}
+
+  '@go-wind/flow-designer-core@0.2.4':
+    resolution: {integrity: sha512-lKLOiSXCbPezHE5FnASMjE82bludPntGY9n4Ntr60HQq8pQ6vE5uNIv99DzfEypGnz7EjJGhRWHB2F8tg/hOxA==}
     engines: {node: '>=18'}
 
   '@go-wind/flow-designer-vue@0.2.2':
@@ -2938,12 +2938,12 @@ packages:
       vue: 3.5.13
 
   '@go-wind/print-canvas@1.3.12':
-    resolution: {integrity: sha512-MvWSevn+Gpfu0PJ7Seo25FZAoutDhCAS0onLYblX1oFXP0w01cDforySrRlyIT+dxdxILzsE7XmSf38y51s1sg==, tarball: https://registry.npmjs.org/@go-wind/print-canvas/-/print-canvas-1.3.12.tgz}
+    resolution: {integrity: sha512-MvWSevn+Gpfu0PJ7Seo25FZAoutDhCAS0onLYblX1oFXP0w01cDforySrRlyIT+dxdxILzsE7XmSf38y51s1sg==}
     peerDependencies:
       vue: 3.5.13
 
   '@go-wind/print-core@1.3.12':
-    resolution: {integrity: sha512-OexZ8bZAhTCQKXutejgEgqLww5nZFiT5phzJOOjYHJebq/rTG9HQ1VHy6C1zYoENv1ENC+7Ej0bzt75N6PK/Ag==, tarball: https://registry.npmjs.org/@go-wind/print-core/-/print-core-1.3.12.tgz}
+    resolution: {integrity: sha512-OexZ8bZAhTCQKXutejgEgqLww5nZFiT5phzJOOjYHJebq/rTG9HQ1VHy6C1zYoENv1ENC+7Ej0bzt75N6PK/Ag==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3005,8 +3005,8 @@ packages:
     resolution: {integrity: sha512-DV+sYXIkHVd5yVb2mL7br/NEUwzUoLBsMkV3H0InefWgmYa34NLZUvMCGi5oWX+Hqr2Y2qUxnVrnOWF4aBlgWg==}
     engines: {node: '>= 16'}
 
-  '@intlify/message-compiler@12.0.0-alpha.12':
-    resolution: {integrity: sha512-Pnl8Zyp3TBJjomaUeALNqt3o8774RzP1+ByXfRQifDbq8gkq3OcGCUL7j0aFspW37mwSHhuUHC85vAgMoth8rQ==}
+  '@intlify/message-compiler@12.0.0-alpha.16':
+    resolution: {integrity: sha512-3ku2dA3d+2Uh5xqU4i7V3CE94VYxdEpPkTku/ub2wcfoFs4kcQ1208nf0Pd7Itrse5UFF95yDjHbQe5/cpoTSQ==}
     engines: {node: '>= 22'}
 
   '@intlify/shared@10.0.8':
@@ -3015,10 +3015,6 @@ packages:
 
   '@intlify/shared@11.4.25':
     resolution: {integrity: sha512-Q60EqIc54FZHxMNgsud9FwQywPwhCzcB02OTfD8s4popoZn6AV24sV8MQkDzBb0Ll27v3YBp4KGwbbjnEsFEag==}
-    engines: {node: '>= 22'}
-
-  '@intlify/shared@12.0.0-alpha.12':
-    resolution: {integrity: sha512-K8UN+YD+E+eJhsW3MdJ7tHmWOc6K5lsh1Qvqlctr0dscswAtptA25g7aOKE5HFCYnD1Q/6+V5L/ezKJ3/2csHg==}
     engines: {node: '>= 22'}
 
   '@intlify/shared@12.0.0-alpha.16':
@@ -3763,6 +3759,7 @@ packages:
   '@stylistic/stylelint-plugin@3.1.1':
     resolution: {integrity: sha512-XagAHHIa528EvyGybv8EEYGK5zrVW74cHpsjhtovVATbhDRuJYfE+X4HCaAieW9lCkwbX6L+X0I4CiUG3w/hFw==}
     engines: {node: ^18.12 || >=20.9}
+    deprecated: Please upgrade to v5 or later.
     peerDependencies:
       stylelint: ^16.8.0
 
@@ -6833,6 +6830,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   immediate@3.0.6:
@@ -7479,16 +7477,19 @@ packages:
 
   lucide-vue-next@0.507.0:
     resolution: {integrity: sha512-n0AZRmez4xq5vu5ZOfnrhC5wKBpu5tpwDHA6Ue2+sKyJv3USAPxqIerXLbdYbkHRW1tVZ3U9GE1MACsu6X/Z7Q==}
+    deprecated: Package deprecated. Please use @lucide/vue instead.
     peerDependencies:
       vue: 3.5.13
 
   lucide-vue-next@0.543.0:
     resolution: {integrity: sha512-Az5kpNm/koKAwSNIKjsZ4uHV2tVfmlQlcHwFBygQ8gc5/jFg7An9OrxgDy/aE5m+HLx7VfLYqDxLr8gWecZbQA==}
+    deprecated: Package deprecated. Please use @lucide/vue instead.
     peerDependencies:
       vue: 3.5.13
 
   lucide-vue-next@0.577.0:
     resolution: {integrity: sha512-py05bAfv9SHVJqscbiOnjcnLlEmOffA58a+7XhZuFxrs6txe1E8VoR1ngWGTYO+9aVKABAz8l3ee3PqiQN9QPA==}
+    deprecated: Package deprecated. Please use @lucide/vue instead.
     peerDependencies:
       vue: 3.5.13
 
@@ -7616,23 +7617,11 @@ packages:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
 
-  min-dash@4.1.0:
-    resolution: {integrity: sha512-wAOONxERkwcJQXJvrxsqyOFci4M0355GDS8feDfsSp8GhS4yontVfONYpFWXHjxQrnisRZdQHQ4ES2LO/1kCpw==}
-
-  min-dash@4.1.1:
-    resolution: {integrity: sha512-r+Z6vxXLSGr+otyCPx9NKPCSixw7LdfZREPTmqfd2a/d5D6w4NCdOxRJs+HyFO6v2pQkyHroGSiINWECK+OWPg==}
-
-  min-dash@4.2.0:
-    resolution: {integrity: sha512-2JlS7nyeFXF5lMpW+WVyDAZFZgbcd1nUl4boMLI1MHs3QgF/QlFH7nri1GtAfZC7Fyrj6GUfR0xBU748rDb2sA==}
-
   min-dash@4.2.1:
     resolution: {integrity: sha512-to+unsToePnm7cUeR9TrMzFlETHd/UXmU+ELTRfWZj5XGT41KF6X3L233o3E/GdEs3sk2Tbw/lOLD1avmWkg8A==}
 
   min-dash@5.1.0:
     resolution: {integrity: sha512-HAvN6XzmCQj+js43G9sJRRw8kj/7DvoxN7qhoIN9Xo5ZN1NMljtpyKs/NunXmw0QSWwlgZzNv6tLeEa4xaZ0tg==}
-
-  min-dom@4.1.0:
-    resolution: {integrity: sha512-1lj1EyoSwY/UmTeT/hhPiZTsq+vK9D+8FAJ/53iK5jT1otkG9rJTixSKdjmTieEvdfES+sKbbTptzaQJhnacjA==}
 
   min-dom@4.2.1:
     resolution: {integrity: sha512-TMoL8SEEIhUWYgkj7XMSgxmwSyGI+4fP2KFFGnN3FbHfbGHVdsLYSz8LoIsgPhz4dWRmLvxWWSMgzZMJW5sZuA==}
@@ -9537,6 +9526,7 @@ packages:
   tar@6.2.1:
     resolution: {integrity: sha512-DZ4yORTwrbTj/7MZYq2w+/ZFdI6OZ/f9SFHR+71gIVUZhOQPHzVCLpvRnPgyaMpfWxxk/4ONva3GQSyNIKRv6A==}
     engines: {node: '>=10'}
+    deprecated: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   tar@7.5.22:
     resolution: {integrity: sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==}
@@ -9577,9 +9567,6 @@ packages:
 
   tiny-emitter@2.1.0:
     resolution: {integrity: sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==}
-
-  tiny-svg@3.0.1:
-    resolution: {integrity: sha512-P8T4iwiW1t95vpHVHqrD36Brn7TqFYCPSHIWk9WLJtYK1X4aDd+5cgqcAADIWSjf1/i5idKnpCh9mim8hEdRBg==}
 
   tiny-svg@3.1.2:
     resolution: {integrity: sha512-qvNlv/4N48HqbNpwAhzQ9HKHlBUKgA4091x+aVfsrRXHIcQ9NA3W6ZYwdmYAIdwT+vfAAksrc9L/3RQBj5KwPw==}
@@ -9976,6 +9963,7 @@ packages:
 
   uuid@8.3.0:
     resolution: {integrity: sha512-fX6Z5o4m6XsXBdli9g7DtWgAx+osMsRRZFKma1mIUsLCz6vRvv+pz5VNbyu9UEDzpMWulZfvpgb/cmDXVulYFQ==}
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
   validate-npm-package-license@3.0.4:
@@ -11390,13 +11378,6 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@bpmn-io/cm-theme@0.2.2(@codemirror/state@6.5.4)(@codemirror/view@6.39.15)':
-    dependencies:
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.5.4
-      '@codemirror/view': 6.39.15
-      '@lezer/highlight': 1.2.5
-
   '@bpmn-io/cm-theme@0.2.2(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)':
     dependencies:
       '@codemirror/language': 6.13.1
@@ -11442,20 +11423,20 @@ snapshots:
       '@bpmn-io/feel-analyzer': 0.5.1
       '@bpmn-io/lezer-feel': 3.0.1
       '@bpmn-io/semver-compat': 0.1.0
-      '@codemirror/language': 6.12.2
+      '@codemirror/language': 6.13.1
 
   '@bpmn-io/feelers-editor@1.2.0':
     dependencies:
-      '@bpmn-io/cm-theme': 0.2.2(@codemirror/state@6.5.4)(@codemirror/view@6.39.15)
+      '@bpmn-io/cm-theme': 0.2.2(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)
       '@bpmn-io/feelers-lint': 1.0.0
       '@bpmn-io/lang-feelers': 1.0.0
       '@codemirror/autocomplete': 6.20.3
-      '@codemirror/commands': 6.10.2
-      '@codemirror/language': 6.12.2
-      '@codemirror/lint': 6.9.4
-      '@codemirror/state': 6.5.4
-      '@codemirror/view': 6.39.15
-      '@lezer/common': 1.5.1
+      '@codemirror/commands': 6.11.1
+      '@codemirror/language': 6.13.1
+      '@codemirror/lint': 6.9.8
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.5
       '@lezer/html': 1.3.13
       '@lezer/markdown': 1.6.3
       min-dom: 5.3.0
@@ -11464,8 +11445,8 @@ snapshots:
   '@bpmn-io/feelers-lint@1.0.0':
     dependencies:
       '@bpmn-io/feel-lint': 3.2.0
-      '@codemirror/language': 6.12.2
-      '@codemirror/lint': 6.9.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/lint': 6.9.8
 
   '@bpmn-io/lang-feel@4.0.2':
     dependencies:
@@ -11478,8 +11459,8 @@ snapshots:
     dependencies:
       '@bpmn-io/lezer-feel': 3.0.1
       '@bpmn-io/lezer-feelers': 1.0.0
-      '@codemirror/language': 6.12.2
-      '@lezer/common': 1.5.1
+      '@codemirror/language': 6.13.1
+      '@lezer/common': 1.5.5
 
   '@bpmn-io/lezer-feel@3.0.1':
     dependencies:
@@ -11489,9 +11470,9 @@ snapshots:
 
   '@bpmn-io/lezer-feelers@1.0.0':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.8
+      '@lezer/lr': 1.4.12
 
   '@bpmn-io/properties-panel@3.60.3':
     dependencies:
@@ -11500,10 +11481,10 @@ snapshots:
       '@codemirror/autocomplete': 6.20.3
       '@codemirror/commands': 6.11.1
       '@codemirror/lang-json': 6.0.2
-      '@codemirror/language': 6.12.2
+      '@codemirror/language': 6.13.1
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.39.15
+      '@codemirror/view': 6.43.15
       classnames: 2.5.1
       focus-trap: 8.2.6
       min-dash: 5.1.0
@@ -11559,10 +11540,10 @@ snapshots:
 
   '@codemirror/commands@6.11.1':
     dependencies:
-      '@codemirror/language': 6.12.2
+      '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.39.15
-      '@lezer/common': 1.5.1
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.5
 
   '@codemirror/lang-angular@0.1.4':
     dependencies:
@@ -11634,7 +11615,7 @@ snapshots:
 
   '@codemirror/lang-json@6.0.2':
     dependencies:
-      '@codemirror/language': 6.12.2
+      '@codemirror/language': 6.13.1
       '@lezer/json': 1.0.3
 
   '@codemirror/lang-less@6.0.2':
@@ -11776,12 +11757,12 @@ snapshots:
 
   '@codemirror/language@6.13.1':
     dependencies:
-      '@codemirror/state': 6.5.4
+      '@codemirror/state': 6.7.6
       '@codemirror/streamparser': 6.0.0
-      '@codemirror/view': 6.39.15
-      '@lezer/common': 1.5.1
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.8
+      '@lezer/lr': 1.4.12
       style-mod: 4.1.4
 
   '@codemirror/legacy-modes@6.5.5':
@@ -11796,7 +11777,7 @@ snapshots:
 
   '@codemirror/lint@6.9.8':
     dependencies:
-      '@codemirror/state': 6.5.4
+      '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
       crelt: 1.0.7
 
@@ -12726,23 +12707,23 @@ snapshots:
       '@go-wind/locale': 0.2.3(vue@3.5.13(typescript@5.6.3))
       vue: 3.5.13(typescript@5.6.3)
 
-  '@go-wind/flow-designer-core@0.2.1(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)':
-    dependencies:
-      '@bpmn-io/properties-panel': 3.60.3
-      bpmn-js: 17.9.0
-      bpmn-js-properties-panel: 5.65.4(@bpmn-io/properties-panel@3.60.3)(bpmn-js@17.9.0)(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
-      min-dash: 4.2.0
-    transitivePeerDependencies:
-      - camunda-bpmn-js-behaviors
-      - diagram-js
-      - preact-render-to-string
-
   '@go-wind/flow-designer-core@0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
       bpmn-js: 17.9.0
       bpmn-js-properties-panel: 5.65.4(@bpmn-io/properties-panel@3.60.3)(bpmn-js@17.9.0)(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
-      min-dash: 4.2.0
+      min-dash: 4.2.1
+    transitivePeerDependencies:
+      - camunda-bpmn-js-behaviors
+      - diagram-js
+      - preact-render-to-string
+
+  '@go-wind/flow-designer-core@0.2.4(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)':
+    dependencies:
+      '@bpmn-io/properties-panel': 3.60.3
+      bpmn-js: 17.9.0
+      bpmn-js-properties-panel: 5.65.4(@bpmn-io/properties-panel@3.60.3)(bpmn-js@17.9.0)(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
+      min-dash: 4.2.1
     transitivePeerDependencies:
       - camunda-bpmn-js-behaviors
       - diagram-js
@@ -12751,7 +12732,7 @@ snapshots:
   '@go-wind/flow-designer-vue@0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)(vue@3.5.13(typescript@5.6.3))':
     dependencies:
       '@bpmn-io/properties-panel': 3.60.3
-      '@go-wind/flow-designer-core': 0.2.1(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
+      '@go-wind/flow-designer-core': 0.2.2(camunda-bpmn-js-behaviors@1.18.0(bpmn-js@17.9.0)(camunda-bpmn-moddle@8.0.2)(zeebe-bpmn-moddle@2.0.1(moddle@8.2.1)))(diagram-js@14.7.2)
       bpmn-js: 17.9.0
       vue: 3.5.13(typescript@5.6.3)
     transitivePeerDependencies:
@@ -12819,7 +12800,7 @@ snapshots:
 
   '@intlify/bundle-utils@10.0.0(vue-i18n@10.0.8(vue@3.5.13(typescript@5.6.3)))':
     dependencies:
-      '@intlify/message-compiler': 12.0.0-alpha.12
+      '@intlify/message-compiler': 12.0.0-alpha.16
       '@intlify/shared': 12.0.0-alpha.16
       acorn: 8.18.0
       escodegen: 2.1.0
@@ -12841,16 +12822,14 @@ snapshots:
       '@intlify/shared': 10.0.8
       source-map-js: 1.2.2
 
-  '@intlify/message-compiler@12.0.0-alpha.12':
+  '@intlify/message-compiler@12.0.0-alpha.16':
     dependencies:
-      '@intlify/shared': 12.0.0-alpha.12
+      '@intlify/shared': 12.0.0-alpha.16
       source-map-js: 1.2.2
 
   '@intlify/shared@10.0.8': {}
 
   '@intlify/shared@11.4.25': {}
-
-  '@intlify/shared@12.0.0-alpha.12': {}
 
   '@intlify/shared@12.0.0-alpha.16': {}
 
@@ -12918,7 +12897,7 @@ snapshots:
 
   '@jridgewell/remapping@2.3.5':
     dependencies:
-      '@jridgewell/gen-mapping': 0.3.5
+      '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/resolve-uri@3.1.2': {}
@@ -12929,7 +12908,7 @@ snapshots:
 
   '@jridgewell/source-map@0.3.6':
     dependencies:
-      '@jridgewell/gen-mapping': 0.3.5
+      '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
@@ -12990,19 +12969,19 @@ snapshots:
 
   '@lezer/cpp@1.1.5':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/css@1.3.1':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/go@1.0.1':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
@@ -13012,31 +12991,31 @@ snapshots:
 
   '@lezer/html@1.3.13':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.8
+      '@lezer/lr': 1.4.12
 
   '@lezer/java@1.1.5':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/javascript@1.5.6':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/json@1.0.3':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.8
+      '@lezer/lr': 1.4.12
 
   '@lezer/lr@1.4.12':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
 
   '@lezer/lr@1.4.8':
     dependencies:
@@ -13049,37 +13028,37 @@ snapshots:
 
   '@lezer/php@1.0.6':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/python@1.1.19':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/rust@1.0.3':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/sass@1.1.0':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/xml@1.0.6':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
   '@lezer/yaml@1.0.4':
     dependencies:
-      '@lezer/common': 1.5.1
+      '@lezer/common': 1.5.5
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.8
 
@@ -13203,7 +13182,7 @@ snapshots:
       knitwork: 1.3.0
       mlly: 1.8.2
       pathe: 1.1.2
-      pkg-types: 1.2.1
+      pkg-types: 1.3.1
       scule: 1.3.0
       semver: 7.8.5
       ufo: 1.6.4
@@ -13224,7 +13203,7 @@ snapshots:
       defu: 6.1.7
       hookable: 5.5.3
       pathe: 1.1.2
-      pkg-types: 1.2.1
+      pkg-types: 1.3.1
       scule: 1.3.0
       std-env: 3.8.0
       ufo: 1.6.4
@@ -15059,7 +15038,7 @@ snapshots:
       diagram-js-direct-editing: 3.6.0(diagram-js@14.7.2)
       ids: 1.0.5
       inherits-browser: 0.1.0
-      min-dash: 4.1.1
+      min-dash: 4.2.1
       min-dom: 4.2.1
       tiny-svg: 3.1.2
     transitivePeerDependencies:
@@ -15073,7 +15052,7 @@ snapshots:
 
   bpmn-moddle@8.1.0:
     dependencies:
-      min-dash: 4.1.1
+      min-dash: 4.2.1
       moddle: 6.2.3
       moddle-xml: 10.1.0
 
@@ -15140,7 +15119,7 @@ snapshots:
       ohash: 1.1.4
       pathe: 1.1.2
       perfect-debounce: 1.0.0
-      pkg-types: 1.2.1
+      pkg-types: 1.3.1
       rc9: 2.1.2
     optionalDependencies:
       magicast: 0.5.4
@@ -15809,11 +15788,11 @@ snapshots:
       clsx: 2.1.1
       didi: 10.2.2
       inherits-browser: 0.1.0
-      min-dash: 4.1.0
-      min-dom: 4.1.0
+      min-dash: 4.2.1
+      min-dom: 4.2.1
       object-refs: 0.4.0
       path-intersection: 3.0.0
-      tiny-svg: 3.0.1
+      tiny-svg: 3.1.2
     transitivePeerDependencies:
       - preact-render-to-string
 
@@ -17859,21 +17838,9 @@ snapshots:
 
   mimic-function@5.0.1: {}
 
-  min-dash@4.1.0: {}
-
-  min-dash@4.1.1: {}
-
-  min-dash@4.2.0: {}
-
   min-dash@4.2.1: {}
 
   min-dash@5.1.0: {}
-
-  min-dom@4.1.0:
-    dependencies:
-      component-event: 0.2.1
-      domify: 1.4.1
-      min-dash: 4.1.0
 
   min-dom@4.2.1:
     dependencies:
@@ -17975,7 +17942,7 @@ snapshots:
 
   moddle-xml@10.1.0:
     dependencies:
-      min-dash: 4.1.1
+      min-dash: 4.2.1
       moddle: 6.2.3
       saxen: 8.1.2
 
@@ -17987,7 +17954,7 @@ snapshots:
 
   moddle@6.2.3:
     dependencies:
-      min-dash: 4.1.1
+      min-dash: 4.2.1
 
   moddle@8.2.1:
     dependencies:
@@ -18209,7 +18176,7 @@ snapshots:
       consola: 3.4.2
       execa: 8.0.1
       pathe: 1.1.2
-      pkg-types: 1.2.1
+      pkg-types: 1.3.1
       ufo: 1.6.4
     optional: true
 
@@ -19952,7 +19919,7 @@ snapshots:
       esrap: 2.2.3
       is-reference: 3.0.3
       locate-character: 3.0.0
-      magic-string: 0.30.14
+      magic-string: 0.30.21
       zimmerframe: 1.1.5
 
   sver@2.0.1: {}
@@ -20106,8 +20073,6 @@ snapshots:
   throttle-debounce@5.0.2: {}
 
   tiny-emitter@2.1.0: {}
-
-  tiny-svg@3.0.1: {}
 
   tiny-svg@3.1.2: {}
 
@@ -20341,10 +20306,10 @@ snapshots:
       estree-walker: 3.0.3
       fast-glob: 3.3.3
       local-pkg: 0.5.1
-      magic-string: 0.30.14
+      magic-string: 0.30.21
       mlly: 1.8.2
       pathe: 1.1.2
-      pkg-types: 1.2.1
+      pkg-types: 1.3.1
       scule: 1.3.0
       strip-literal: 2.1.1
       unplugin: 1.16.0
