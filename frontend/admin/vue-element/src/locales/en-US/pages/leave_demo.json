@@ -1,0 +1,42 @@
+{
+  "moduleName": "Leave Request",
+  "applyTitle": "Submit Leave Request",
+  "apply": "Apply for Leave",
+  "applySuccess": "Submitted, approval instance #{id} is on its way",
+  "applyFailed": "Submit failed",
+  "applicant": "Applicant",
+  "leaveTypeLabel": "Leave Type",
+  "leaveType": {
+    "PERSONAL": "Personal",
+    "ANNUAL": "Annual",
+    "SICK": "Sick",
+    "COMPENSATORY": "Compensatory"
+  },
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "dateRange": "Dates",
+  "requiredDate": "Please pick a date",
+  "days": "Days",
+  "daysPreview": "Days preview",
+  "daysValue": "{days} day(s) (server counts inclusive calendar days)",
+  "reason": "Reason",
+  "requiredReason": "Please fill in the reason",
+  "submit": "Submit",
+  "statusLabel": "Status",
+  "status": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "WITHDRAWN": "Withdrawn"
+  },
+  "instanceId": "Instance",
+  "createdAt": "Applied At",
+  "withdraw": "Withdraw",
+  "withdrawConfirmTitle": "Withdraw this request? It will be marked as withdrawn and cannot resume.",
+  "withdrawSuccess": "Withdrawn",
+  "withdrawFailed": "Withdraw failed",
+  "deleteConfirmTitle": "Delete this request?",
+  "deleteSuccess": "Deleted",
+  "deleteFailed": "Delete failed",
+  "fetchFailed": "Load failed"
+}

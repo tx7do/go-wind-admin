@@ -326,6 +326,7 @@ func NewRestServer(
 	// register:param ── 新模块服务形参在此行后注册(make register 工具锚点,勿删)
 	biDashboardService *service.BiDashboardService,
 	workflowService *service.WorkflowService,
+	leaveRequestService *service.LeaveRequestService,
 	printTemplateService *service.PrintTemplateService,
 	notificationRuleService *service.NotificationRuleService,
 	notificationPreferenceService *service.NotificationPreferenceService,
@@ -448,6 +449,7 @@ func NewRestServer(
 	// register:route ── 新模块路由在此行后注册(make register 工具锚点,勿删)
 	adminV1.RegisterBiDashboardServiceHTTPServer(srv, biDashboardService)
 	adminV1.RegisterWorkflowServiceHTTPServer(srv, workflowService)
+	adminV1.RegisterLeaveRequestServiceHTTPServer(srv, leaveRequestService)
 	adminV1.RegisterPrintTemplateServiceHTTPServer(srv, printTemplateService)
 	adminV1.RegisterNotificationRuleServiceHTTPServer(srv, notificationRuleService)
 	adminV1.RegisterNotificationPreferenceServiceHTTPServer(srv, notificationPreferenceService)

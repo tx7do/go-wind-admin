@@ -52,7 +52,10 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 
 	"PrintTemplateService": identityV1.Module_PRINT,
 
-	"WorkflowService":      identityV1.Module_WORKFLOW,
+	"WorkflowService": identityV1.Module_WORKFLOW,
+	// 请假 demo（M4 示例业务）：单据本身是工作流示例，跟着 WORKFLOW 模块走
+	// 套餐白名单——租户套餐不含工作流就不该看到请假入口（与审批中心同口径）。
+	"LeaveRequestService": identityV1.Module_WORKFLOW,
 
 	"TenantService":    identityV1.Module_TENANT,
 	"PlanService":      identityV1.Module_TENANT,
@@ -75,13 +78,10 @@ var ServiceTagToBusinessModule = map[string]identityV1.Module{
 	"NotificationTemplateService": identityV1.Module_SYSTEM,
 	"OnlineSessionService":        identityV1.Module_SYSTEM,
 
-	"InternalMessageService":            identityV1.Module_INTERNAL_MESSAGE,
-	"InternalMessageCategoryService":    identityV1.Module_INTERNAL_MESSAGE,
-	"InternalMessageRecipientService":   identityV1.Module_INTERNAL_MESSAGE,
-	"NotificationPreferenceService":     identityV1.Module_INTERNAL_MESSAGE,
-	// 订阅是租户级自服数据（守卫 requireTenantOrPlatformAdmin），跟着站内信模块
-	// 走套餐白名单——租户套餐不含站内信就不该有订阅入口，与偏好服务同一口径。
-	"NotificationSubscriptionService":   identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageService":          identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageCategoryService":  identityV1.Module_INTERNAL_MESSAGE,
+	"InternalMessageRecipientService": identityV1.Module_INTERNAL_MESSAGE,
+	"NotificationPreferenceService":   identityV1.Module_INTERNAL_MESSAGE,
 
 	"AuthenticationService": identityV1.Module_DASHBOARD,
 }

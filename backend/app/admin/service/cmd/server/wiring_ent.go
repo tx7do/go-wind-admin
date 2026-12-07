@@ -356,6 +356,10 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	workflowTimeoutScheduler := service.NewWorkflowTimeoutScheduler(ctx, workflowTaskRepo, workflowInstanceRepo, workflowResolverRepo, workflowLogRepo, internalMessageService, flowStore, workflowEngine)
 	aaAiAgentService.RegisterInternalMessageNotifier(internalMessageService)
 
+	// 请假 demo（M4 示例业务）：注册审批终结回调 + 自举 leave-demo 定义。
+	leaveRequestRepo := data.NewLeaveRequestRepo(ctx, entClient)
+	leaveRequestService := service.NewLeaveRequestService(ctx, leaveRequestRepo, workflowService, workflowInstanceRepo, workflowDefinitionRepo, workflowResolverRepo, workflowEventRegistry)
+
 	// ═══════════════════════ 五、传输层(internal/server) ═══════════════════════
 
 	restMiddlewares := server.NewRestMiddleware(ctx, accessTokenChecker, tenantAccessChecker, authz,
@@ -379,6 +383,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		// register:rest-arg ── 新模块服务实参在此行后追加(make register 工具锚点,勿删)
 		biDashboardService,
 		workflowService,
+		leaveRequestService,
 		printTemplateService,
 		notificationRuleService,
 		notificationPreferenceService,

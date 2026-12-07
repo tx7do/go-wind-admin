@@ -53,20 +53,26 @@ func TestServiceTagToBusinessModuleExactMapping(t *testing.T) {
 
 		"PrintTemplateService": identityV1.Module_PRINT,
 
+		// 请假 demo（M4 示例业务）跟着 WORKFLOW 模块走套餐白名单。
+		"WorkflowService":     identityV1.Module_WORKFLOW,
+		"LeaveRequestService": identityV1.Module_WORKFLOW,
+
 		"TenantService":    identityV1.Module_TENANT,
 		"PlanService":      identityV1.Module_TENANT,
 		"PlanQuotaService": identityV1.Module_TENANT,
 
-		"ApiAuditLogService":          identityV1.Module_LOG,
-		"LoginAuditLogService":        identityV1.Module_LOG,
-		"OperationAuditLogService":    identityV1.Module_LOG,
-		"DataAccessAuditLogService":   identityV1.Module_LOG,
-		"PermissionAuditLogService":   identityV1.Module_LOG,
-		"PolicyEvaluationLogService":  identityV1.Module_LOG,
-		"RedisCacheMonitorService":    identityV1.Module_LOG,
-		"ServerMonitorService":        identityV1.Module_SYSTEM,
-		"MonitorAlertService":         identityV1.Module_SYSTEM,
-		"NotificationChannelService":  identityV1.Module_SYSTEM,
+		"ApiAuditLogService":         identityV1.Module_LOG,
+		"LoginAuditLogService":       identityV1.Module_LOG,
+		"OperationAuditLogService":   identityV1.Module_LOG,
+		"DataAccessAuditLogService":  identityV1.Module_LOG,
+		"PermissionAuditLogService":  identityV1.Module_LOG,
+		"PolicyEvaluationLogService": identityV1.Module_LOG,
+		"RedisCacheMonitorService":   identityV1.Module_LOG,
+		"ServerMonitorService":       identityV1.Module_SYSTEM,
+		"MonitorAlertService":        identityV1.Module_SYSTEM,
+		// 渠道租户化（2026-12-06）：租户管理员自配 WEBHOOK/EXT 渠道，跟着站内信
+		// 模块走套餐白名单（渠道是订阅的弹药库，与偏好服务同一口径）。
+		"NotificationChannelService":  identityV1.Module_INTERNAL_MESSAGE,
 		"NotificationService":         identityV1.Module_SYSTEM,
 		"NotificationRuleService":     identityV1.Module_SYSTEM,
 		"NotificationTemplateService": identityV1.Module_SYSTEM,
@@ -90,14 +96,15 @@ func TestServiceTagToBusinessModuleReverseMapping(t *testing.T) {
 		identityV1.Module_OPM:              {"UserService", "OrgUnitService", "PositionService", "UserProfileService", "RoleService"},
 		identityV1.Module_PERMISSION:       {"MenuService", "ApiService", "PermissionService", "PermissionGroupService"},
 		identityV1.Module_DICT:             {"DictTypeService", "DictEntryService"},
-		identityV1.Module_SYSTEM:           {"LanguageService", "LoginPolicyService", "ConfigService", "AccessKeyService", "ServerMonitorService", "NotificationChannelService", "NotificationService", "NotificationRuleService", "NotificationTemplateService", "MonitorAlertService", "OnlineSessionService"},
+		identityV1.Module_SYSTEM:           {"LanguageService", "LoginPolicyService", "ConfigService", "AccessKeyService", "ServerMonitorService", "MonitorAlertService", "NotificationService", "NotificationRuleService", "NotificationTemplateService", "OnlineSessionService"},
 		identityV1.Module_FILE:             {"FileService", "FileTransferService"},
 		identityV1.Module_TASK:             {"TaskService", "TaskMonitorService"},
 		identityV1.Module_TENANT:           {"TenantService", "PlanService", "PlanQuotaService", "MyTenantUsageService"},
 		identityV1.Module_LOG:              {"ApiAuditLogService", "LoginAuditLogService", "OperationAuditLogService", "DataAccessAuditLogService", "PermissionAuditLogService", "PolicyEvaluationLogService", "RedisCacheMonitorService"},
-		identityV1.Module_INTERNAL_MESSAGE: {"InternalMessageService", "InternalMessageCategoryService", "InternalMessageRecipientService", "NotificationPreferenceService"},
+		identityV1.Module_INTERNAL_MESSAGE: {"InternalMessageService", "InternalMessageCategoryService", "InternalMessageRecipientService", "NotificationPreferenceService", "NotificationChannelService"},
 		identityV1.Module_AI:               {"AiProviderService", "AiConversationService", "AiMessageService", "AiChatService", "AiUsageLogService", "AiKnowledgeBaseService", "AiQueryService", "AiAgentService", "AiContentService"},
 		identityV1.Module_PRINT:            {"PrintTemplateService"},
+		identityV1.Module_WORKFLOW:         {"WorkflowService", "LeaveRequestService"},
 	}
 
 	actual := make(map[identityV1.Module][]string)

@@ -95,3 +95,6 @@ export * from './script';
 // 打印模板
 export * from './bi_dashboard';
 export * from './print_template';
+
+// 工作流示例业务（M4 请假 demo）
+export * from './leave_request';

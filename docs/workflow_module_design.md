@@ -4,8 +4,9 @@
 > [go-wind-flow](https://github.com/tx7do/go-wind-flow) v0.2.1（MIT，作者同源）；
 > 本仓只做集成：租户化数据模型、身份解析适配、BFF、三端审批中心与流程设计器接入。
 > 分期：M0 定版（本文档）→ M1 后端核心 → M2 三端审批中心 → M3 设计器接入 →
-> M4 示例业务 + 收口。**代码全量 MIT 照常推 main；release tag + 文章官宣压到 M3 齐备**
-> （2026-12-06 裁决：不做代码墙，商业化留在外围服务与下游行业模板）。
+> M4 示例业务 + 收口。**M0–M4 全部收官（M4 落地 2026-12-07，见 §5）**。代码全量
+> MIT 照常推 main；release tag + 文章官宣另起一轮（2026-12-06 裁决：不做代码墙，
+> 商业化留在外围服务与下游行业模板）。
 
 ## 1. 定位边界
 
@@ -87,6 +88,31 @@ TimeAt/OperatorID64/TenantID[int64]/Remark`）与 admin schema 惯例零差异�
 `Register(businessType, onTerminal)`，实例终结同步回调（panic 隔离、失败不影响状态机）；
 回调实现须自行校验 business_id 对应单据的 instance_id 防客户端伪造。发起 =
 普通进程内调用 `SubmitApply`。M4 示例业务（请假 demo）演示完整接线。
+
+**M4 已落地（2026-12-07）**——`sys_leave_requests` + `LeaveRequestService`
+（`/admin/v1/leave-requests`，三端页面挂 `/workflow/leave-demo`，菜单走前端路由
+meta，与审批中心同口径）。接线的四个要点，接新业务时照抄：
+
+1. **发起**：业务 service 建单（PENDING）→ 自组 formData 快照 →
+   `SubmitApply{code, version, formData, businessType, businessId}`，business
+   两项服务端填充，proto 不给客户端口子；失败单据标 REJECTED 留痕（申请意图
+   是事实，删行会让"我明明提交过"变成罗生门）。
+2. **终结回写走两条腿**：引擎终结回调（`onInstanceTerminal`）+ 发起后对账
+   （`reconcileTerminal`）。**为什么需要对账**：自审自动通过这类"发起即终结"
+   的路径里，引擎终结事件在 `SubmitApply` 内部就跑完（早于 `SetInstanceID`），
+   回调按 instance_id 查不到单据而跳过——发起方在 `SubmitApply` 返回后
+   `GetStatus` 对账，是那条路径的唯一写回窗口。两路写同一条件更新
+   （仅 PENDING 单据生效），天然幂等。
+3. **防伪造**：回调先按 (tenant, instance_id) 反查单据，再比对其主键与
+   business_id——不一致只记日志不回写。business 字段全部由服务端写入，这条
+   校验是纵深防御不是唯一防线。
+4. **自举定义**：`ensureLeaveDefinition` 每租户首次申请时创建 `leave-demo` v1
+   （ENABLED，审批人 = `tenant:manager` 角色成员，角色编码在创建期换算成 ID
+   焊进 node_config——admin 的 ROLE 规则按角色 ID 解析，与库注释"角色编码"
+   不同；角色缺失回落 LEADER）。不经 `CreateWorkflowDefinition` 服务入口
+   （它强制 DRAFT），直接走 definitionRepo。租户可在设计器随意改造。
+   套餐白名单：`LeaveRequestService` 归 `WORKFLOW` 模块
+   （`pkg/constants/module_mapping.go`），租户套餐不含工作流就看不到请假入口。
 
 ## 6. 多租户与配额
 

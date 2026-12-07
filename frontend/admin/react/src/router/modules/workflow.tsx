@@ -25,6 +25,16 @@ export const workflowRoutes: AppRouteObject[] = [
           order: 1,
         },
       },
+      {
+        name: 'workflow-leave-demo',
+        path: 'leave-demo', // /workflow/leave-demo
+        element: createLazyRoute(() => import('@/pages/app/workflow/leave-demo')),
+        meta: {
+          title: 'routes:workflow-leave-demo',
+          icon: 'lucide:plane',
+          order: 2,
+        },
+      },
     ],
   },
 ];

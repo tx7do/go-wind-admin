@@ -35,6 +35,21 @@
   任意 `dataset.id` 兜底通用取数，按 id 注册可覆盖专属取数；错误走库层 fail-visible 不静默。
   约定详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md)「api 型数据集取数约定」。
 
+### 新增
+
+- **工作流示例业务：请假 demo（M4 收官）**：`sys_leave_requests` +
+  `/admin/v1/leave-requests` 五端点（列表/详情/申请/撤回/删除），演示业务模块
+  与审批引擎的完整接线——服务端 `SubmitApply`（businessType/businessId 服务端
+  填充）、审批终结回调回写单据状态（防伪造校验 + 仅 PENDING 幂等）、**发起后
+  对账**（自审自动通过这类"发起即终结"路径的终结回调先于单据绑定实例，对账
+  是唯一写回窗口）。`leave-demo` 流程定义按租户**自举**（首次申请自动创建
+  ENABLED，审批人=租户管理员角色成员，可在设计器改造）；每租户每月实例数配额
+  闸门（WORKFLOW_INSTANCE）天然生效。三端页面挂 `/workflow/leave-demo`
+  （前端路由 meta 出菜单，无需菜单同步）；`LeaveRequestService` 归 WORKFLOW
+  套餐白名单模块。**部署注意**：新端点须重启后端并在管理页「接口同步」登记，
+  否则租户闸门 fail-closed 403。接线说明见
+  [docs/workflow_module_design.md](./docs/workflow_module_design.md) §5。
+
 ### 变更
 
 - **通知订阅并入路由规则（破坏性）**：独立「通知订阅」页/表/端点移除，**订阅 = 给一条路由规则

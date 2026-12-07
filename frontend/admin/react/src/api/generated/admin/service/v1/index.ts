@@ -5566,6 +5566,215 @@ export type dictservicev1_BatchCreateLanguagesRequest = {
   items: dictservicev1_Language[] | undefined;
 };
 
+// 请假申请（工作流示例业务，M4 demo）
+//
+// 演示一个普通业务模块怎么把审批交给工作流引擎：业务 RPC 在服务端创建单据后
+// 调 SubmitApply（businessType/businessId 服务端填充），审批终结由业务侧注册
+// 的终结回调回写单据状态。前端不需要理解引擎——只看见"申请 → 状态变了"。
+export interface LeaveRequestService {
+  // 查询请假申请列表
+  ListLeaveRequests(
+    request: pagination_PagingRequest,
+  ): Promise<demoservicev1_ListLeaveRequestsResponse>;
+  // 查询请假申请详情
+  GetLeaveRequest(
+    request: demoservicev1_GetLeaveRequestRequest,
+  ): Promise<demoservicev1_LeaveRequest>;
+  // 提交请假申请（创建单据 + 发起审批）
+  ApplyLeave(
+    request: demoservicev1_ApplyLeaveRequest,
+  ): Promise<demoservicev1_ApplyLeaveResponse>;
+  // 撤回申请（PENDING 才可撤）
+  WithdrawLeave(
+    request: demoservicev1_WithdrawLeaveRequest,
+  ): Promise<wellKnownEmpty>;
+  // 删除申请（APPROVED 单据不可删）
+  DeleteLeaveRequest(
+    request: demoservicev1_DeleteLeaveRequestRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createLeaveRequestServiceClient(
+  transport: ClientTransport,
+): LeaveRequestService {
+  return {
+    ListLeaveRequests(request) {
+      const path = `/admin/v1/leave-requests`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.page) {
+        queryParams.push(
+          `page=${encodeURIComponent(request.page.toString())}`,
+        );
+      }
+      if (request.pageSize) {
+        queryParams.push(
+          `pageSize=${encodeURIComponent(request.pageSize.toString())}`,
+        );
+      }
+      if (request.offset) {
+        queryParams.push(
+          `offset=${encodeURIComponent(request.offset.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      if (request.token) {
+        queryParams.push(
+          `token=${encodeURIComponent(request.token.toString())}`,
+        );
+      }
+      if (request.noPaging) {
+        queryParams.push(
+          `noPaging=${encodeURIComponent(request.noPaging.toString())}`,
+        );
+      }
+      if (request.query) {
+        queryParams.push(
+          `query=${encodeURIComponent(request.query.toString())}`,
+        );
+      }
+      if (request.filter) {
+        queryParams.push(
+          `filter=${encodeURIComponent(request.filter.toString())}`,
+        );
+      }
+      if (request.filterExpr?.type) {
+        queryParams.push(
+          `filterExpr.type=${encodeURIComponent(request.filterExpr.type.toString())}`,
+        );
+      }
+      if (request.orderBy) {
+        queryParams.push(
+          `orderBy=${encodeURIComponent(request.orderBy.toString())}`,
+        );
+      }
+      if (request.fieldMask) {
+        queryParams.push(
+          `fieldMask=${encodeURIComponent(request.fieldMask.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'LeaveRequestService',
+        method: 'ListLeaveRequests',
+      }) as Promise<demoservicev1_ListLeaveRequestsResponse>;
+    },
+    GetLeaveRequest(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/leave-requests/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'LeaveRequestService',
+        method: 'GetLeaveRequest',
+      }) as Promise<demoservicev1_LeaveRequest>;
+    },
+    ApplyLeave(request) {
+      const path = `/admin/v1/leave-requests/apply`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'LeaveRequestService',
+        method: 'ApplyLeave',
+      }) as Promise<demoservicev1_ApplyLeaveResponse>;
+    },
+    WithdrawLeave(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/leave-requests/${request.id}/withdraw`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'LeaveRequestService',
+        method: 'WithdrawLeave',
+      }) as Promise<wellKnownEmpty>;
+    },
+    DeleteLeaveRequest(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/leave-requests/${request.id}`;
+      const body = null;
+      return transport.unary(path, 'DELETE', body, {
+        service: 'LeaveRequestService',
+        method: 'DeleteLeaveRequest',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// 查询列表 - 回应
+export type demoservicev1_ListLeaveRequestsResponse = {
+  items: demoservicev1_LeaveRequest[] | undefined;
+  total: string | undefined;
+};
+
+// 请假申请单
+export type demoservicev1_LeaveRequest = {
+  applicantName?: string;
+  createdAt?: wellKnownTimestamp;
+  createdBy?: string;
+  days?: number;
+  endDate?: wellKnownTimestamp;
+  id?: string;
+  instanceId?: string;
+  leaveType?: demoservicev1_LeaveType;
+  reason?: string;
+  remark?: string;
+  startDate?: wellKnownTimestamp;
+  status?: demoservicev1_LeaveStatus;
+  tenantId?: string;
+};
+
+// 请假类型（demo 用开放枚举：OTHER 承接自定义字符串）
+export type demoservicev1_LeaveType =
+  | 'ANNUAL'
+  | 'COMPENSATORY'
+  | 'PERSONAL'
+  | 'SICK';
+// 申请单状态（与引擎实例终态一一对应；回写只发生在 PENDING 单据上）
+export type demoservicev1_LeaveStatus =
+  | 'APPROVED'
+  | 'PENDING'
+  | 'REJECTED'
+  | 'WITHDRAWN';
+// 查询详情 - 请求
+export type demoservicev1_GetLeaveRequestRequest = {
+  id: string | undefined;
+};
+
+// 提交请假申请 - 请求（天数不算入参：服务端按起止日历日计算，防客户端报假数）
+export type demoservicev1_ApplyLeaveRequest = {
+  endDate: undefined | wellKnownTimestamp;
+  leaveType: demoservicev1_LeaveType | undefined;
+  reason: string | undefined;
+  startDate: undefined | wellKnownTimestamp;
+};
+
+// 提交请假申请 - 回应
+export type demoservicev1_ApplyLeaveResponse = {
+  id: string | undefined;
+  instanceId: string | undefined;
+};
+
+// 撤回申请 - 请求
+export type demoservicev1_WithdrawLeaveRequest = {
+  id: string | undefined;
+};
+
+// 删除申请 - 请求
+export type demoservicev1_DeleteLeaveRequestRequest = {
+  id: string | undefined;
+};
+
 // 登录审计日志管理服务
 export interface LoginAuditLogService {
   // 查询登录审计日志列表
@@ -13222,6 +13431,7 @@ export class ApiClient {
   private _internalMessageRecipientService?: InternalMessageRecipientService;
   private _internalMessageService?: InternalMessageService;
   private _languageService?: LanguageService;
+  private _leaveRequestService?: LeaveRequestService;
   private _loginAuditLogService?: LoginAuditLogService;
   private _loginPolicyService?: LoginPolicyService;
   private _menuService?: MenuService;
@@ -13364,6 +13574,10 @@ export class ApiClient {
 
   get languageService(): LanguageService {
     return this._languageService ??= createLanguageServiceClient(this._transport);
+  }
+
+  get leaveRequestService(): LeaveRequestService {
+    return this._leaveRequestService ??= createLeaveRequestServiceClient(this._transport);
   }
 
   get loginAuditLogService(): LoginAuditLogService {

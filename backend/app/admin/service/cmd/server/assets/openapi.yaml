@@ -3493,6 +3493,159 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /admin/v1/leave-requests:
+        get:
+            tags:
+                - LeaveRequestService
+            description: 查询请假申请列表
+            operationId: LeaveRequestService_ListLeaveRequests
+            parameters:
+                - name: page
+                  in: query
+                  description: 当前页码（从1开始，默认1）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: pageSize
+                  in: query
+                  description: 每页条数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: offset
+                  in: query
+                  description: 跳过的记录数（从0开始，默认0）
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 最多返回的记录数（默认10，建议设置上限如100）
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: token
+                  in: query
+                  description: 上一页最后一条记录的游标（如ID/时间戳+ID，首次请求为空）
+                  schema:
+                    type: string
+                - name: noPaging
+                  in: query
+                  description: 是否不分页，如果为true，则page和pageSize参数无效。
+                  schema:
+                    type: boolean
+                - name: query
+                  in: query
+                  description: JSON字符串过滤条件，基础语法：{"field1":"val1", "field2___icontains":"val2"}，具体请参见：https://github.com/tx7do/go-crud/tree/main/pagination/filter/README.md
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Google AIP规范字符串过滤条件
+                  schema:
+                    type: string
+                - name: filterExpr.type
+                  in: query
+                  description: 过滤表达式类型
+                  schema:
+                    enum:
+                        - EXPR_TYPE_UNSPECIFIED
+                        - AND
+                        - OR
+                    type: string
+                    format: enum
+                - name: orderBy
+                  in: query
+                  description: 排序条件
+                  schema:
+                    type: string
+                - name: fieldMask
+                  in: query
+                  description: 字段掩码，其作用为SELECT中的字段，其语法为使用逗号分隔字段名，例如：id,realName,userName。如果为空则选中所有字段，即SELECT *。
+                  schema:
+                    type: string
+                    format: field-mask
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListLeaveRequestsResponse'
+    /admin/v1/leave-requests/apply:
+        post:
+            tags:
+                - LeaveRequestService
+            description: 提交请假申请（创建单据 + 发起审批）
+            operationId: LeaveRequestService_ApplyLeave
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ApplyLeaveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ApplyLeaveResponse'
+    /admin/v1/leave-requests/{id}:
+        get:
+            tags:
+                - LeaveRequestService
+            description: 查询请假申请详情
+            operationId: LeaveRequestService_GetLeaveRequest
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LeaveRequest'
+        delete:
+            tags:
+                - LeaveRequestService
+            description: 删除申请（APPROVED 单据不可删）
+            operationId: LeaveRequestService_DeleteLeaveRequest
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /admin/v1/leave-requests/{id}/withdraw:
+        post:
+            tags:
+                - LeaveRequestService
+            description: 撤回申请（PENDING 才可撤）
+            operationId: LeaveRequestService_WithdrawLeave
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/WithdrawLeaveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /admin/v1/login:
         post:
             tags:
@@ -9496,6 +9649,40 @@ components:
                     description: 日志创建时间
                     format: date-time
             description: 接口审计日志
+        ApplyLeaveRequest:
+            type: object
+            properties:
+                leaveType:
+                    enum:
+                        - PERSONAL
+                        - ANNUAL
+                        - SICK
+                        - COMPENSATORY
+                    type: string
+                    description: 请假类型
+                    format: enum
+                startDate:
+                    type: string
+                    description: 开始日期（含）
+                    format: date-time
+                endDate:
+                    type: string
+                    description: 结束日期（含）
+                    format: date-time
+                reason:
+                    type: string
+                    description: 请假事由
+            description: 提交请假申请 - 请求（天数不算入参：服务端按起止日历日计算，防客户端报假数）
+        ApplyLeaveResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 申请单ID
+                instanceId:
+                    type: string
+                    description: 审批实例ID
+            description: 提交请假申请 - 回应
         AskAiQueryRequest:
             type: object
             properties:
@@ -11472,6 +11659,65 @@ components:
                     description: 删除时间
                     format: date-time
             description: 语言
+        LeaveRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 申请单ID
+                tenantId:
+                    type: string
+                    description: 所属租户（只读，服务端按操作者落）
+                leaveType:
+                    enum:
+                        - PERSONAL
+                        - ANNUAL
+                        - SICK
+                        - COMPENSATORY
+                    type: string
+                    description: 请假类型
+                    format: enum
+                startDate:
+                    type: string
+                    description: 开始日期（含）
+                    format: date-time
+                endDate:
+                    type: string
+                    description: 结束日期（含）
+                    format: date-time
+                days:
+                    type: number
+                    description: 请假天数（服务端按日历日计算，只读）
+                    format: double
+                reason:
+                    type: string
+                    description: 请假事由
+                status:
+                    enum:
+                        - PENDING
+                        - APPROVED
+                        - REJECTED
+                        - WITHDRAWN
+                    type: string
+                    description: 单据状态（审批终结自动回写）
+                    format: enum
+                instanceId:
+                    type: string
+                    description: 关联审批实例ID（申请成功后回填，只读）
+                createdBy:
+                    type: string
+                    description: 申请人
+                createdAt:
+                    type: string
+                    description: 申请时间
+                    format: date-time
+                remark:
+                    type: string
+                    description: 备注
+                applicantName:
+                    type: string
+                    description: 申请人姓名（列表/详情读侧回填，非存储列）
+            description: 请假申请单
         ListAccessKeyResponse:
             type: object
             properties:
@@ -11748,6 +11994,16 @@ components:
                 total:
                     type: string
             description: 语言列表 - 答复
+        ListLeaveRequestsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LeaveRequest'
+                total:
+                    type: string
+            description: 查询列表 - 回应
         ListLoginAuditLogResponse:
             type: object
             properties:
@@ -15938,6 +16194,13 @@ components:
                     type: string
                     description: 实例ID
             description: 撤回申请 - 请求
+        WithdrawLeaveRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 申请单ID
+            description: 撤回申请 - 请求
         WorkflowDefinition:
             type: object
             properties:
@@ -16182,6 +16445,13 @@ tags:
       description: 站内信消息管理服务
     - name: LanguageService
       description: 语言管理服务
+    - name: LeaveRequestService
+      description: |-
+        请假申请（工作流示例业务，M4 demo）
+
+         演示一个普通业务模块怎么把审批交给工作流引擎：业务 RPC 在服务端创建单据后
+         调 SubmitApply（businessType/businessId 服务端填充），审批终结由业务侧注册
+         的终结回调回写单据状态。前端不需要理解引擎——只看见"申请 → 状态变了"。
     - name: LoginAuditLogService
       description: 登录审计日志管理服务
     - name: LoginPolicyService

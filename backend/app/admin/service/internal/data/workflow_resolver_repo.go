@@ -10,6 +10,7 @@ import (
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
+	"go-wind-admin/app/admin/service/internal/data/ent/role"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
@@ -96,6 +97,30 @@ func (r *WorkflowResolverRepo) ResolveRoleUsers(ctx context.Context, tenantID in
 		return nil, adminV1.ErrorBadRequest("no user found for role")
 	}
 	return userIDs, nil
+}
+
+// ResolveRoleIDByCode 按角色编码取本租户的角色 ID（LEAVE demo 自举定义用：
+// ROLE 审批人规则在 admin 的 IdentityProvider 里按**角色 ID** 解析
+// （FromFlowIDOrZero），与库注释的"角色编码"不同——编码在定义创建期就得
+// 换算成 ID 焊进 node_config）。查无此编码返回 0，由调用方决定回落。
+func (r *WorkflowResolverRepo) ResolveRoleIDByCode(ctx context.Context, tenantID int64, code string) (int64, error) {
+	entity, err := r.entClient.Client().Role.Query().
+		Where(
+			role.TenantIDEQ(tenantID),
+			role.CodeEQ(code),
+		).
+		First(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return 0, nil
+		}
+		r.log.Errorf(ctx, "query role id by code [%s] failed: %s", code, err.Error())
+		return 0, adminV1.ErrorInternalServerError("query role failed")
+	}
+	if entity.ID == 0 {
+		return 0, nil
+	}
+	return entity.ID, nil
 }
 
 // ResolveUsernames 批量解析用户姓名（sys_users.username），供列表展示回填。

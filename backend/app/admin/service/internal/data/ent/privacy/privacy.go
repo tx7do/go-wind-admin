@@ -687,6 +687,30 @@ func (f LanguageMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutati
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LanguageMutation", m)
 }
 
+// The LeaveRequestQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type LeaveRequestQueryRuleFunc func(context.Context, *ent.LeaveRequestQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f LeaveRequestQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.LeaveRequestQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.LeaveRequestQuery", q)
+}
+
+// The LeaveRequestMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type LeaveRequestMutationRuleFunc func(context.Context, *ent.LeaveRequestMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f LeaveRequestMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.LeaveRequestMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.LeaveRequestMutation", m)
+}
+
 // The LoginAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type LoginAuditLogQueryRuleFunc func(context.Context, *ent.LoginAuditLogQuery) error
@@ -1946,6 +1970,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.LanguageQuery:
 		return q.Filter(), nil
+	case *ent.LeaveRequestQuery:
+		return q.Filter(), nil
 	case *ent.LoginAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.LoginPolicyQuery:
@@ -2098,6 +2124,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.InternalMessageRecipientMutation:
 		return m.Filter(), nil
 	case *ent.LanguageMutation:
+		return m.Filter(), nil
+	case *ent.LeaveRequestMutation:
 		return m.Filter(), nil
 	case *ent.LoginAuditLogMutation:
 		return m.Filter(), nil

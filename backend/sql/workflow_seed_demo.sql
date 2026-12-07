@@ -203,3 +203,9 @@ SELECT setval('public.workflow_instances_id_seq', (SELECT max(id) FROM public.wo
 SELECT setval('public.workflow_tasks_id_seq', (SELECT max(id) FROM public.workflow_tasks));
 SELECT setval('public.workflow_logs_id_seq', (SELECT max(id) FROM public.workflow_logs));
 SELECT setval('public.workflow_tokens_id_seq', (SELECT max(id) FROM public.workflow_tokens));
+
+--- 以下为 M4 请假 demo 示例单据（挂 tenant 1；leave-demo 定义由后端在租户内自举，
+--- 种子不含该定义行——首次申请时 ensureLeaveDefinition 会按租户创建）---
+INSERT INTO public.sys_leave_requests (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, leave_type, start_date, end_date, days, reason, status, instance_id) VALUES (1, '2026-12-07 10:00:00+08', '2026-12-07 10:05:00+08', NULL, 2, 2, NULL, 1, NULL, 'ANNUAL', '2026-12-14 00:00:00+08', '2026-12-15 00:00:00+08', 2, '种子：年假两天（已通过）', 'APPROVED', NULL);
+INSERT INTO public.sys_leave_requests (id, created_at, updated_at, deleted_at, created_by, updated_by, deleted_by, tenant_id, remark, leave_type, start_date, end_date, days, reason, status, instance_id) VALUES (2, '2026-12-07 10:10:00+08', '2026-12-07 10:10:00+08', NULL, 2, NULL, NULL, 1, NULL, 'SICK', '2026-12-21 00:00:00+08', '2026-12-21 00:00:00+08', 1, '种子：病假一天（审批中）', 'PENDING', NULL);
+SELECT pg_catalog.setval('public.sys_leave_requests_id_seq', 2, true);

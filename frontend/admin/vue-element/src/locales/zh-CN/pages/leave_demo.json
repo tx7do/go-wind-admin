@@ -1,0 +1,42 @@
+{
+  "moduleName": "请假申请",
+  "applyTitle": "提交请假申请",
+  "apply": "申请请假",
+  "applySuccess": "申请已提交，审批单 #{id} 已进入审批流",
+  "applyFailed": "提交失败",
+  "applicant": "申请人",
+  "leaveTypeLabel": "请假类型",
+  "leaveType": {
+    "PERSONAL": "事假",
+    "ANNUAL": "年假",
+    "SICK": "病假",
+    "COMPENSATORY": "调休"
+  },
+  "startDate": "开始日期",
+  "endDate": "结束日期",
+  "dateRange": "请假日期",
+  "requiredDate": "请选择日期",
+  "days": "天数",
+  "daysPreview": "天数预估",
+  "daysValue": "{days} 天（服务端按起止日历日计算）",
+  "reason": "请假事由",
+  "requiredReason": "请填写请假事由",
+  "submit": "提交申请",
+  "statusLabel": "状态",
+  "status": {
+    "PENDING": "审批中",
+    "APPROVED": "已通过",
+    "REJECTED": "已驳回",
+    "WITHDRAWN": "已撤回"
+  },
+  "instanceId": "审批单号",
+  "createdAt": "申请时间",
+  "withdraw": "撤回",
+  "withdrawConfirmTitle": "确认撤回这笔申请吗？撤回后单据变为已撤回，不可恢复审批。",
+  "withdrawSuccess": "已撤回",
+  "withdrawFailed": "撤回失败",
+  "deleteConfirmTitle": "确认删除这笔申请吗？",
+  "deleteSuccess": "已删除",
+  "deleteFailed": "删除失败",
+  "fetchFailed": "加载失败"
+}

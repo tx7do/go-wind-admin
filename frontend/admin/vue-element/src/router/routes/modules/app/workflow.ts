@@ -24,6 +24,17 @@ const routes: RouteRecordRaw[] = [
           authority: ["sys:platform_admin", "sys:tenant_manager"],
         },
       },
+      {
+        name: "WorkflowLeaveDemo",
+        path: "/workflow/leave-demo",
+        component: () => import("@/pages/app/workflow/leave-demo.vue"),
+        meta: {
+          order: 2,
+          icon: "lucide:plane",
+          title: "routes.workflow.leaveDemo",
+          authority: ["sys:platform_admin", "sys:tenant_manager"],
+        },
+      },
     ],
   },
 ];

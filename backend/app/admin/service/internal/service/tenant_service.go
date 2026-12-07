@@ -19,6 +19,7 @@ import (
 
 	"github.com/tx7do/go-utils/authorizer"
 	"go-wind-admin/pkg/middleware/auth"
+	"go-wind-admin/pkg/passwordcrypto"
 )
 
 type TenantService struct {
@@ -338,13 +339,21 @@ func (s *TenantService) CreateTenantWithAdminUser(ctx context.Context, req *iden
 	}
 
 	// Create user credential
+	// 传输形态统一解密（与 user_service.Create 同款）：前端发的是 AES/rsa-v1
+	// 密文，直接落库会让这个管理员**永远无法登录**（登录侧先把传输密文解成
+	// 明文再比哈希，两边对不上）。解密失败按明文兜底（与创建用户表单的
+	// 历史形态一致）。
+	adminCredential := req.GetPassword()
+	if plain, derr := passwordcrypto.DecryptTransferPassword(adminCredential); derr == nil {
+		adminCredential = plain
+	}
 	if err = s.userCredentialsRepo.CreateWithTx(ctx, tx, &authenticationV1.UserCredential{
 		UserId:         adminUser.Id,
 		TenantId:       tenant.Id,
 		IdentityType:   authenticationV1.UserCredential_USERNAME.Enum(),
 		Identifier:     adminUser.Username,
 		CredentialType: authenticationV1.UserCredential_PASSWORD_HASH.Enum(),
-		Credential:     trans.Ptr(req.GetPassword()),
+		Credential:     trans.Ptr(adminCredential),
 		IsPrimary:      trans.Ptr(true),
 		Status:         authenticationV1.UserCredential_ENABLED.Enum(),
 	}); err != nil {

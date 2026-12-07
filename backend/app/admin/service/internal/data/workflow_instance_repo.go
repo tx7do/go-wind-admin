@@ -131,6 +131,33 @@ func (r *WorkflowInstanceRepo) GetState(ctx context.Context, id int64, tenantID 
 	return *entity.InstanceStatus == workflowinstance.InstanceStatusPending, nil
 }
 
+// GetStatus 取实例当前状态（业务单据在 SubmitApply 返回后对账用：自审自动
+// 通过这类"发起即终结"的路径里，引擎终结事件先于调用方回填 business 关联，
+// 终结回调查不到单据，发起方对账是唯一写回窗口）。
+func (r *WorkflowInstanceRepo) GetStatus(ctx context.Context, id int64, tenantID int64) (workflowV1.WorkflowInstance_InstanceStatus, error) {
+	entity, err := r.entClient.Client().WorkflowInstance.Query().
+		Where(
+			workflowinstance.IDEQ(id),
+			workflowinstance.TenantIDEQ(tenantID),
+		).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return workflowV1.WorkflowInstance_PENDING, adminV1.ErrorNotFound("workflow instance not found")
+		}
+		r.log.Errorf(ctx, "query instance status failed: %s", err.Error())
+		return workflowV1.WorkflowInstance_PENDING, adminV1.ErrorInternalServerError("query instance status failed")
+	}
+	if entity.InstanceStatus == nil {
+		return workflowV1.WorkflowInstance_PENDING, adminV1.ErrorConflict("instance state corrupt")
+	}
+	converted := r.instanceStatusConverter.ToDTO(entity.InstanceStatus)
+	if converted == nil {
+		return workflowV1.WorkflowInstance_PENDING, adminV1.ErrorConflict("instance state corrupt")
+	}
+	return *converted, nil
+}
+
 // UpdateStatus 切换实例状态（活跃↔终结态）。
 func (r *WorkflowInstanceRepo) UpdateStatus(
 	ctx context.Context,

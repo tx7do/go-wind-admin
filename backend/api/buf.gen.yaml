@@ -67,6 +67,9 @@ managed:
     - file_option: go_package
       path: ai/service/v1
       value: go-wind-admin/api/gen/go/ai/service/v1;aipb
+    - file_option: go_package
+      path: demo/service/v1
+      value: go-wind-admin/api/gen/go/demo/service/v1;demopb
 
 plugins:
   # generate go code

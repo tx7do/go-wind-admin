@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "pagination/v1/pagination.proto";
+
+import "demo/service/v1/leave_request.proto";
+
+// 请假申请（工作流示例业务，M4 demo）
+//
+// 演示一个普通业务模块怎么把审批交给工作流引擎：业务 RPC 在服务端创建单据后
+// 调 SubmitApply（businessType/businessId 服务端填充），审批终结由业务侧注册
+// 的终结回调回写单据状态。前端不需要理解引擎——只看见"申请 → 状态变了"。
+service LeaveRequestService {
+  // 查询请假申请列表
+  rpc ListLeaveRequests (pagination.PagingRequest) returns (demo.service.v1.ListLeaveRequestsResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/leave-requests"
+    };
+  }
+
+  // 查询请假申请详情
+  rpc GetLeaveRequest (demo.service.v1.GetLeaveRequestRequest) returns (demo.service.v1.LeaveRequest) {
+    option (google.api.http) = {
+      get: "/admin/v1/leave-requests/{id}"
+    };
+  }
+
+  // 提交请假申请（创建单据 + 发起审批）
+  rpc ApplyLeave (demo.service.v1.ApplyLeaveRequest) returns (demo.service.v1.ApplyLeaveResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/leave-requests/apply"
+      body: "*"
+    };
+  }
+
+  // 撤回申请（PENDING 才可撤）
+  rpc WithdrawLeave (demo.service.v1.WithdrawLeaveRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/admin/v1/leave-requests/{id}/withdraw"
+      body: "*"
+    };
+  }
+
+  // 删除申请（APPROVED 单据不可删）
+  rpc DeleteLeaveRequest (demo.service.v1.DeleteLeaveRequestRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/admin/v1/leave-requests/{id}"
+    };
+  }
+}

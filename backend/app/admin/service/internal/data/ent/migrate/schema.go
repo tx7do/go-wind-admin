@@ -1189,6 +1189,64 @@ var (
 			},
 		},
 	}
+	// SysLeaveRequestsColumns holds the columns for the "sys_leave_requests" table.
+	SysLeaveRequestsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
+		{Name: "leave_type", Type: field.TypeEnum, Nullable: true, Comment: "请假类型（demo 不做类型子表）", Enums: []string{"PERSONAL", "ANNUAL", "SICK", "COMPENSATORY"}},
+		{Name: "start_date", Type: field.TypeTime, Comment: "开始日期（含）"},
+		{Name: "end_date", Type: field.TypeTime, Comment: "结束日期（含）"},
+		{Name: "days", Type: field.TypeFloat64, Comment: "请假天数（服务端按日历日含首尾计算）", Default: 0},
+		{Name: "reason", Type: field.TypeString, Size: 512, Comment: "请假事由", Default: ""},
+		{Name: "status", Type: field.TypeEnum, Comment: "单据状态（审批终结由 WorkflowEventRegistry 回调回写）", Enums: []string{"PENDING", "APPROVED", "REJECTED", "WITHDRAWN"}, Default: "PENDING"},
+		{Name: "instance_id", Type: field.TypeInt64, Nullable: true, Comment: "关联工作流实例ID（SubmitApply 成功后回填）"},
+	}
+	// SysLeaveRequestsTable holds the schema information for the "sys_leave_requests" table.
+	SysLeaveRequestsTable = &schema.Table{
+		Name:       "sys_leave_requests",
+		Comment:    "工作流示例业务：请假申请单（M4 demo）",
+		Columns:    SysLeaveRequestsColumns,
+		PrimaryKey: []*schema.Column{SysLeaveRequestsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_sys_leave_requests_tenant_instance",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[8], SysLeaveRequestsColumns[15]},
+			},
+			{
+				Name:    "idx_sys_leave_requests_tenant_status",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[8], SysLeaveRequestsColumns[14]},
+			},
+			{
+				Name:    "idx_sys_leave_requests_tenant_creator",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[8], SysLeaveRequestsColumns[4]},
+			},
+			{
+				Name:    "idx_sys_leave_requests_tenant_id",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[8]},
+			},
+			{
+				Name:    "idx_sys_leave_requests_status",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[14]},
+			},
+			{
+				Name:    "idx_sys_leave_requests_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SysLeaveRequestsColumns[1]},
+			},
+		},
+	}
 	// SysLoginAuditLogsColumns holds the columns for the "sys_login_audit_logs" table.
 	SysLoginAuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
@@ -4183,6 +4241,7 @@ var (
 		InternalMessageCategoriesTable,
 		InternalMessageRecipientsTable,
 		SysLanguagesTable,
+		SysLeaveRequestsTable,
 		SysLoginAuditLogsTable,
 		SysLoginPoliciesTable,
 		SysMembershipsTable,
@@ -4360,6 +4419,11 @@ func init() {
 	}
 	SysLanguagesTable.Annotation = &entsql.Annotation{
 		Table:     "sys_languages",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	SysLeaveRequestsTable.Annotation = &entsql.Annotation{
+		Table:     "sys_leave_requests",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

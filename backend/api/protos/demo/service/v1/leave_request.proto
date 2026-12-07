@@ -1,0 +1,184 @@
+syntax = "proto3";
+
+package demo.service.v1;
+
+import "gnostic/openapi/v3/annotations.proto";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+import "pagination/v1/pagination.proto";
+
+// 工作流示例业务：请假申请（M4 demo）。
+//
+// 这个服务的意义不在业务本身，而在演示业务模块与工作流引擎的完整接线：
+// 单据创建在服务端完成后由服务自己调 SubmitApply（businessType/businessId 由
+// 服务端填充，客户端传了也无效——proto 上不给这两个字段），审批终结由
+// WorkflowEventRegistry 回调回写单据状态。接法见
+// service/leave_request_service.go；设计见 docs/workflow_module_design.md §5。
+service LeaveRequestService {
+  // 查询请假申请列表（分页；status 过滤）
+  rpc ListLeaveRequests (pagination.PagingRequest) returns (ListLeaveRequestsResponse) {}
+
+  // 查询请假申请详情
+  rpc GetLeaveRequest (GetLeaveRequestRequest) returns (LeaveRequest) {}
+
+  // 提交请假申请（创建单据 + 发起审批，一个事务面）
+  rpc ApplyLeave (ApplyLeaveRequest) returns (ApplyLeaveResponse) {}
+
+  // 撤回申请（PENDING 才可撤；终态由引擎回调回写）
+  rpc WithdrawLeave (WithdrawLeaveRequest) returns (google.protobuf.Empty) {}
+
+  // 删除申请（APPROVED 单据不可删——它是已达成的事实）
+  rpc DeleteLeaveRequest (DeleteLeaveRequestRequest) returns (google.protobuf.Empty) {}
+}
+
+// 请假类型（demo 用开放枚举：OTHER 承接自定义字符串）
+enum LeaveType {
+  PERSONAL = 0;   // 事假
+  ANNUAL = 1;     // 年假
+  SICK = 2;       // 病假
+  COMPENSATORY = 3; // 调休
+}
+
+// 申请单状态（与引擎实例终态一一对应；回写只发生在 PENDING 单据上）
+enum LeaveStatus {
+  PENDING = 0;    // 审批中
+  APPROVED = 1;   // 已通过
+  REJECTED = 2;   // 已驳回
+  WITHDRAWN = 3;  // 已撤回
+}
+
+// 请假申请单
+message LeaveRequest {
+  optional int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "申请单ID"}
+  ];
+
+  optional int64 tenant_id = 2 [
+    json_name = "tenantId",
+    (gnostic.openapi.v3.property) = {description: "所属租户（只读，服务端按操作者落）"}
+  ];
+
+  optional LeaveType leave_type = 3 [
+    json_name = "leaveType",
+    (gnostic.openapi.v3.property) = {description: "请假类型"}
+  ];
+
+  optional google.protobuf.Timestamp start_date = 4 [
+    json_name = "startDate",
+    (gnostic.openapi.v3.property) = {description: "开始日期（含）"}
+  ];
+
+  optional google.protobuf.Timestamp end_date = 5 [
+    json_name = "endDate",
+    (gnostic.openapi.v3.property) = {description: "结束日期（含）"}
+  ];
+
+  optional double days = 6 [
+    json_name = "days",
+    (gnostic.openapi.v3.property) = {description: "请假天数（服务端按日历日计算，只读）"}
+  ];
+
+  optional string reason = 7 [
+    json_name = "reason",
+    (gnostic.openapi.v3.property) = {description: "请假事由"}
+  ];
+
+  optional LeaveStatus status = 8 [
+    json_name = "status",
+    (gnostic.openapi.v3.property) = {description: "单据状态（审批终结自动回写）"}
+  ];
+
+  optional int64 instance_id = 9 [
+    json_name = "instanceId",
+    (gnostic.openapi.v3.property) = {description: "关联审批实例ID（申请成功后回填，只读）"}
+  ];
+
+  optional int64 created_by = 10 [
+    json_name = "createdBy",
+    (gnostic.openapi.v3.property) = {description: "申请人"}
+  ];
+
+  optional google.protobuf.Timestamp created_at = 11 [
+    json_name = "createdAt",
+    (gnostic.openapi.v3.property) = {description: "申请时间"}
+  ];
+
+  optional string remark = 12 [
+    json_name = "remark",
+    (gnostic.openapi.v3.property) = {description: "备注"}
+  ];
+
+  optional string applicant_name = 13 [
+    json_name = "applicantName",
+    (gnostic.openapi.v3.property) = {description: "申请人姓名（列表/详情读侧回填，非存储列）"}
+  ];
+}
+
+// 提交请假申请 - 请求（天数不算入参：服务端按起止日历日计算，防客户端报假数）
+message ApplyLeaveRequest {
+  LeaveType leave_type = 1 [
+    json_name = "leaveType",
+    (gnostic.openapi.v3.property) = {description: "请假类型"}
+  ]; // 请假类型
+
+  google.protobuf.Timestamp start_date = 2 [
+    json_name = "startDate",
+    (gnostic.openapi.v3.property) = {description: "开始日期（含）"}
+  ]; // 开始日期
+
+  google.protobuf.Timestamp end_date = 3 [
+    json_name = "endDate",
+    (gnostic.openapi.v3.property) = {description: "结束日期（含）"}
+  ]; // 结束日期
+
+  string reason = 4 [
+    json_name = "reason",
+    (gnostic.openapi.v3.property) = {description: "请假事由"}
+  ]; // 请假事由
+}
+
+// 提交请假申请 - 回应
+message ApplyLeaveResponse {
+  int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "申请单ID"}
+  ]; // 申请单ID
+
+  int64 instance_id = 2 [
+    json_name = "instanceId",
+    (gnostic.openapi.v3.property) = {description: "审批实例ID"}
+  ]; // 审批实例ID
+}
+
+// 查询列表 - 回应
+message ListLeaveRequestsResponse {
+  repeated LeaveRequest items = 1 [json_name = "items"]; // 申请单列表
+  int64 total = 2 [json_name = "total"];                 // 总数
+}
+
+// 查询详情 - 请求
+message GetLeaveRequestRequest {
+  int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "申请单ID"}
+  ]; // 申请单ID
+}
+
+// 撤回申请 - 请求
+message WithdrawLeaveRequest {
+  int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "申请单ID"}
+  ]; // 申请单ID
+}
+
+// 删除申请 - 请求
+message DeleteLeaveRequestRequest {
+  int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "申请单ID"}
+  ]; // 申请单ID
+}

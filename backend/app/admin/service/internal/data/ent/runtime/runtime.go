@@ -29,6 +29,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"go-wind-admin/app/admin/service/internal/data/ent/language"
+	"go-wind-admin/app/admin/service/internal/data/ent/leaverequest"
 	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
 	"go-wind-admin/app/admin/service/internal/data/ent/membership"
@@ -787,6 +788,40 @@ func init() {
 	languageDescID := languageMixinFields0[0].Descriptor()
 	// language.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	language.IDValidator = languageDescID.Validators[0].(func(int64) error)
+	leaverequestMixin := schema.LeaveRequest{}.Mixin()
+	leaverequest.Policy = privacy.NewPolicies(leaverequestMixin[4], schema.LeaveRequest{})
+	leaverequest.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := leaverequest.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	leaverequestMixinFields0 := leaverequestMixin[0].Fields()
+	_ = leaverequestMixinFields0
+	leaverequestMixinFields4 := leaverequestMixin[4].Fields()
+	_ = leaverequestMixinFields4
+	leaverequestFields := schema.LeaveRequest{}.Fields()
+	_ = leaverequestFields
+	// leaverequestDescTenantID is the schema descriptor for tenant_id field.
+	leaverequestDescTenantID := leaverequestMixinFields4[0].Descriptor()
+	// leaverequest.DefaultTenantID holds the default value on creation for the tenant_id field.
+	leaverequest.DefaultTenantID = leaverequestDescTenantID.Default.(int64)
+	// leaverequestDescDays is the schema descriptor for days field.
+	leaverequestDescDays := leaverequestFields[3].Descriptor()
+	// leaverequest.DefaultDays holds the default value on creation for the days field.
+	leaverequest.DefaultDays = leaverequestDescDays.Default.(float64)
+	// leaverequestDescReason is the schema descriptor for reason field.
+	leaverequestDescReason := leaverequestFields[4].Descriptor()
+	// leaverequest.DefaultReason holds the default value on creation for the reason field.
+	leaverequest.DefaultReason = leaverequestDescReason.Default.(string)
+	// leaverequest.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	leaverequest.ReasonValidator = leaverequestDescReason.Validators[0].(func(string) error)
+	// leaverequestDescID is the schema descriptor for id field.
+	leaverequestDescID := leaverequestMixinFields0[0].Descriptor()
+	// leaverequest.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	leaverequest.IDValidator = leaverequestDescID.Validators[0].(func(int64) error)
 	loginauditlogMixin := schema.LoginAuditLog{}.Mixin()
 	loginauditlog.Policy = privacy.NewPolicies(loginauditlogMixin[2], schema.LoginAuditLog{})
 	loginauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
