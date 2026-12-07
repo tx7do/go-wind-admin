@@ -71,12 +71,21 @@ export function useUpdateMenu(
   options?: UseMutationOptions<{}, Error, { id: string; values: Record<string, any> }>
 ) {
   return useMutation({
-    mutationFn: ({ id, values }: { id: string; values: Record<string, any> }) =>
-      apiClient.menuService.Update({
+    // meta 必须按 "meta.xxx" 点路径进掩码：后端 menu_repo 只从带 "meta." 前缀的
+    // 掩码路径提取 meta 子字段，裸 "meta" 会让 meta 整体静默不更新（图标/标题/
+    // 排序保存不生效）——对齐 react 端同款修法（2026-11-17）。
+    mutationFn: ({ id, values }: { id: string; values: Record<string, any> }) => {
+      const { meta, ...rest } = values ?? {};
+      const maskKeys = [
+        ...Object.keys(rest),
+        ...Object.keys(meta ?? {}).map((k) => `meta.${k}`),
+      ];
+      return apiClient.menuService.Update({
         id,
         data: { ...values } as any,
-        updateMask: makeUpdateMask(Object.keys(values ?? {})),
-      }),
+        updateMask: makeUpdateMask(maskKeys),
+      });
+    },
     ...options,
   });
 }
