@@ -54,7 +54,7 @@ import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage } from "elem
 import type { FormInstance } from "element-plus";
 
 import { PaginationQuery } from "@go-wind/admin-core";
-import { $t } from "@go-wind/admin-element";
+import { $t, useAppUserStore } from "@go-wind/admin-element";
 
 import { apiClient } from "@/api/client";
 import ProPage from "@/components/Pro/ProPage/index.vue";
@@ -63,7 +63,10 @@ import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
 import DesignerDrawer, { type DesignerDef } from "./designer-drawer.vue";
 
 // 代租户态读取一次即可：切换租户走整页重载
-const platformScope = getImpersonatedTenant() === null;
+// 平台全域视图 = 无代租户 且 用户自身不属于任何租户（租户用户直登时
+// 没有代租户记录，但 JWT 自带租户上下文，新建/提交按其租户生效）
+const platformScope =
+  getImpersonatedTenant() === null && !useAppUserStore().isTenantUser();
 
 const pageRef = ref();
 const designerDef = ref<DesignerDef>();

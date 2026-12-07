@@ -132,7 +132,7 @@ import {
 import type { FormInstance } from "element-plus";
 import dayjs from "dayjs";
 import { apiClient } from "@/api/client";
-import { $t } from "@go-wind/admin-element";
+import { $t, useAppUserStore } from "@go-wind/admin-element";
 import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
 import TaskListPane from "./task-list-pane.vue";
 import DefinitionsPane from "./definitions-pane.vue";
@@ -142,7 +142,10 @@ const formatWorkflowTime = (value?: string | null) =>
 
 // 平台全域视图（未选生效租户）发起审批被后端 fail-closed 拒绝（tid=0 解析
 // 不到定义）——按钮前置禁用。切租户走整页重载，读一次即可。
-const platformScope = getImpersonatedTenant() === null;
+// 平台全域视图 = 无代租户 且 用户自身不属于任何租户（租户用户直登时
+// 没有代租户记录，但 JWT 自带租户上下文，新建/提交按其租户生效）
+const platformScope =
+  getImpersonatedTenant() === null && !useAppUserStore().isTenantUser();
 
 type AuditAction = "APPROVE" | "REJECT" | "FORWARD" | "ADD_APPROVER";
 

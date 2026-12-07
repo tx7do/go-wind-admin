@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { ListTable, useI18n } from '@go-wind/admin-react';
+import { ListTable, useI18n, useUserStore } from '@go-wind/admin-react';
 import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline, Tooltip } from 'antd';
 import { AuditOutlined, CheckCircleOutlined, CloseCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -311,7 +311,11 @@ const ApprovalCenter = () => {
   const [applyOpen, setApplyOpen] = useState(false);
   // 平台全域视图（未选生效租户）发起审批会被后端 fail-closed 拒绝：
   // 定义按租户隔离，tid=0 解析不到任何定义。按钮前置禁用 + 指引文案。
-  const platformScope = useTenantImpersonateStore((s) => !s.tenantId);
+  // 平台全域视图 = 无代租户 且 用户自身不属于任何租户（租户用户直登时
+// 没有代租户记录，但 JWT 自带租户上下文，新建/提交按其租户生效）
+const platformScope =
+  useTenantImpersonateStore((s) => !s.tenantId) &&
+  !useUserStore((s) => s.isTenantUser());
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
