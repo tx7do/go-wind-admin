@@ -22,6 +22,12 @@
 
     <!-- ==================== 右侧区域 ==================== -->
     <div class="navbar__right">
+      <!-- 代租户操作切换器（仅平台管理员渲染；LeftLayout 此前无挂载点）。
+           位次对齐 react/vben：右区第一位、全局搜索之前 -->
+      <div class="navbar-action">
+        <TenantSwitcher />
+      </div>
+
       <!-- 全局搜索 -->
       <div v-if="widget.globalSearch" class="navbar-action navbar-action--search">
         <CommandPalette />
@@ -58,13 +64,6 @@
         <LayoutFullscreen />
       </div>
       </ElTooltip>
-
-      <!-- 代租户操作切换器（组件内部自判平台管理员；LeftLayout 此前无挂载点，
-           平台管理员在默认布局下全站无处切租户——TopLayout/MixLayout 经
-           LayoutToolbar 有，这里补齐） -->
-      <div class="navbar-action">
-        <TenantSwitcher />
-      </div>
 
       <!-- 通知 -->
       <ElTooltip :content="$t('common.header.notification')" placement="bottom">
