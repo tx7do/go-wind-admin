@@ -106,23 +106,8 @@ const signStyleKeyOf = (record: NotificationChannel): string | undefined =>
     : undefined;
 
 /**
- * 载荷模板可引用的占位符清单，作为词条的 `vars` 插值值传进去，而不是把花括号写进词条：
- * 一是这些名字属于接口契约（三种语言都不该翻译），二是 i18next 会把词条里的 `{{x}}`
- * 当成插值语法吃掉，写进去只会渲染成一串空白。
+ * （2026-12-07 起 webhook 参数与模板已移到通知路由规则页，此清单随使用点移除。）
  */
-const WEBHOOK_TEMPLATE_VARS = [
-  'title',
-  'content',
-  'event_type',
-  'timestamp',
-  'sign',
-  'nonce',
-  'recipient_user_id',
-  'related_id',
-  'delivered_at',
-]
-  .map((name) => `{{${name}}}`)
-  .join(' ');
 
 /**
  * 通知渠道管理页面（平台级配置）
@@ -211,7 +196,6 @@ const NotificationChannelManagement = () => {
         const req: notification_channelservicev1_CreateNotificationChannelRequest = {
           data,
           password: password || undefined,
-          webhookSecret: webhookSecret || undefined,
           smsAccessSecret: smsAccessSecret || undefined,
         };
         await createMutation.mutateAsync(req);
@@ -221,11 +205,10 @@ const NotificationChannelManagement = () => {
           id: selected.id,
           data,
           password: password || undefined,
-          webhookSecret: webhookSecret || undefined,
           smsAccessSecret: smsAccessSecret || undefined,
           updateMask: isExtType(data.type)
             ? 'name,type,settings,enabled,remark'
-            : 'name,type,smtpHost,smtpPort,smtpUsername,smtpFrom,smtpFromName,smtpTls,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsProvider,smsAccessKeyId,smsSignName,smsTemplateCode,smsAppId,smsRegion,enabled,remark',
+            : 'name,type,smtpHost,smtpPort,smtpUsername,smtpFrom,smtpFromName,smtpTls,smsProvider,smsAccessKeyId,smsSignName,smsAppId,smsRegion,enabled,remark',
         };
         await updateMutation.mutateAsync(req);
         message.success(t('updateSuccess'));
@@ -563,43 +546,11 @@ const NotificationChannelManagement = () => {
           {({ type }) =>
             type === 'WEBHOOK' ? (
               <>
-                <ProFormText
-                  name="webhookUrl"
-                  label={t('webhookUrl')}
-                  placeholder="https://example.com/hooks/notification"
-                  tooltip={t('webhookUrlHint')}
-                  rules={
-                    drawerMode === 'create'
-                      ? [{ required: true, message: t('requiredWebhookUrl') }]
-                      : []
-                  }
-                />
-                <ProFormSelect
-                  name="webhookSignStyle"
-                  label={t('webhookSignStyle')}
-                  tooltip={t('webhookSignStyleHint')}
-                  options={(
-                    ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM'] as const
-                  ).map((value) => ({ value, label: t(SIGN_STYLE_LABEL_KEY[value]) }))}
-                  rules={[{ required: true, message: t('requiredSignStyle') }]}
-                />
-                {/* 留空 = 用该风格的内置默认正文（内置形状由后端 webhook_style.go 持有，
-                    这里不复制一份，否则两处会漂）。 */}
-                <ProFormTextArea
-                  name="webhookPayloadTemplate"
-                  label={t('webhookPayloadTemplate')}
-                  tooltip={t('webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS })}
-                  placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
-                  fieldProps={{ rows: 3, style: { fontFamily: 'var(--font-mono, monospace)' } }}
-                />
-                <ProFormText.Password
-                  name="webhookSecret"
-                  label={t('webhookSecret')}
-                  placeholder={
-                    drawerMode === 'edit' ? t('webhookSecretKeepHint') : t('webhookSecretPlaceholder')
-                  }
-                  tooltip={t('webhookSecretHint')}
-                />
+                {/* webhook 参数（URL/密钥/风格/模板）已移到「通知路由规则」页——
+                    规则是事件+渠道参数+订阅者的一体化配置点；渠道只留账号级参数 */}
+                <div style={{ padding: '8px 0', color: 'var(--ant-color-text-tertiary)' }}>
+                  {t('webhookMovedHint')}
+                </div>
               </>
             ) : isExtType(type) ? (
               <SettingsFormFields schema={schemaByType.get(String(type))} />
@@ -636,13 +587,6 @@ const NotificationChannelManagement = () => {
                   label={t('smsSignName')}
                   tooltip={t('smsSignNameHint')}
                   rules={[{ required: true, message: t('requiredSmsSignName') }]}
-                />
-                <ProFormText
-                  name="smsTemplateCode"
-                  label={t('smsTemplateCode')}
-                  tooltip={t('smsTemplateCodeHint')}
-                  placeholder={t('smsTemplateCodePlaceholder')}
-                  rules={[{ required: true, message: t('requiredSmsTemplateCode') }]}
                 />
                 {/* 腾讯云两项必填、阿里云留空：必留必填差在 tooltip 里说清，
                     不按服务商切 required——否则选错服务商时表单先于后端把人拦在模糊的 red 星号上。 */}

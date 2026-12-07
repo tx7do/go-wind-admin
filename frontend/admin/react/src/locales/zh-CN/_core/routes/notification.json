@@ -3,6 +3,5 @@
   "notification-channels": "通知渠道",
   "notification-deliveries": "通知投递记录",
   "notification-rules": "通知路由规则",
-  "notification-subscriptions": "通知订阅",
   "notification-templates": "通知模板"
 }

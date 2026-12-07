@@ -61,17 +61,6 @@ export const notificationRoutes: AppRouteObject[] = [
           // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
         },
       },
-      {
-        name: 'notification-subscriptions',
-        path: 'subscriptions', // 相对路径，最终为 /notification/subscriptions
-        element: createLazyRoute(() => import('@/pages/app/notification/subscription')),
-        meta: {
-          title: 'routes:notification-subscriptions',
-          icon: 'lucide:bell-plus',
-          order: 5,
-          // 订阅是租户级自服数据：租户管理员也可见，与渠道/规则的平台专属口径不同
-        },
-      },
     ],
   },
 ];

@@ -120,5 +120,6 @@
     "required": "{{label}} is required",
     "secretKeepHint": "Leave empty to keep the stored value",
     "optionDefault": "default"
-  }
+  },
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
 }

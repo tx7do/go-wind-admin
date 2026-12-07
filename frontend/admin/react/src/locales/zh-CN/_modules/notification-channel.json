@@ -120,5 +120,6 @@
     "required": "请输入{{label}}",
     "secretKeepHint": "留空表示不修改已存值",
     "optionDefault": "默认"
-  }
+  },
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置"
 }
