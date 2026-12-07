@@ -41,5 +41,6 @@
   "deleteSuccess": "Deleted",
   "deleteFailed": "Delete failed",
   "fetchFailed": "Load failed",
-  "statusLabel": "Status"
+  "statusLabel": "Status",
+  "action": "Actions"
 }

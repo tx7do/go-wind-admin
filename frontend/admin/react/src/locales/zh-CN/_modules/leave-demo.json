@@ -41,5 +41,6 @@
   "deleteSuccess": "已删除",
   "deleteFailed": "删除失败",
   "fetchFailed": "加载失败",
-  "statusLabel": "状态"
+  "statusLabel": "状态",
+  "action": "操作"
 }
