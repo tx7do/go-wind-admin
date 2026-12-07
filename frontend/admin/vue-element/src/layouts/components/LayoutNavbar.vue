@@ -59,6 +59,13 @@
       </div>
       </ElTooltip>
 
+      <!-- 代租户操作切换器（组件内部自判平台管理员；LeftLayout 此前无挂载点，
+           平台管理员在默认布局下全站无处切租户——TopLayout/MixLayout 经
+           LayoutToolbar 有，这里补齐） -->
+      <div class="navbar-action">
+        <TenantSwitcher />
+      </div>
+
       <!-- 通知 -->
       <ElTooltip :content="$t('common.header.notification')" placement="bottom">
               <div v-if="widget.notification" class="navbar-action">
@@ -85,6 +92,7 @@ import ThemeSwitch from "@/components/ThemeSwitch/index.vue";
 import LangSelect from "@/components/LangSelect/index.vue";
 import LayoutFullscreen from "./LayoutFullscreen.vue";
 import NoticeDropdown from "@/components/NoticeDropdown/index.vue";
+import TenantSwitcher from "./TenantSwitcher.vue";
 import UserDropdown from "./UserDropdown.vue";
 
 // 偏好设置引用
