@@ -8,6 +8,10 @@
 
 ## [Unreleased]
 
+（暂无）
+
+## [1.10.0] - 2026-12-07
+
 ### 安全
 
 - **脚本 HTTP 出站 SSRF 防线升级**（go-scripts `hostmodule` v0.0.3）：此前
@@ -35,8 +39,17 @@
   任意 `dataset.id` 兜底通用取数，按 id 注册可覆盖专属取数；错误走库层 fail-visible 不静默。
   约定详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md)「api 型数据集取数约定」。
 
-### 新增
-
+- **工作流模块全量落地（M1–M3，go-wind-flow 引擎集成）**：引擎内核复用同作者
+  [go-wind-flow](https://github.com/tx7do/go-wind-flow)（MIT），本仓只做集成——六张业务表
+  （admin mixin 全套+租户注销级联）+ `flow.Store`/IdentityProvider/Listener 三适配器 +
+  BFF 13 RPC + 超时调度器 + **WORKFLOW_INSTANCE 每租户月度配额闸门**（未来分级计费现成闸门）
+  + APPROVAL_FINISHED 租户级订阅通知。**三端审批中心**（待办/已办/我的申请/流程定义四 tab，
+  审批四动作：通过/驳回/转办/加签；详情双视图=待办人/发起人）与**流程定义管理 + 可视化设计器**
+  （`@go-wind/flow-designer-{core,vue,react}`，DRAFT 发布门禁+服务端引擎校验、画布/审批树
+  双视图）。身份解析 LEADER/POSITION/ROLE（角色成员）+ 委托代办叠加；申请人自审自动通过、
+  待办站内信直发、业务单据终结回调三条引擎副作用齐备。**部署注意**：新端点须重启后端并
+  在管理页「接口同步」登记，租户套餐需含 WORKFLOW 模块白名单。设计详见
+  [docs/workflow_module_design.md](./docs/workflow_module_design.md)。
 - **工作流示例业务：请假 demo（M4 收官）**：`sys_leave_requests` +
   `/admin/v1/leave-requests` 五端点（列表/详情/申请/撤回/删除），演示业务模块
   与审批引擎的完整接线——服务端 `SubmitApply`（businessType/businessId 服务端
@@ -49,6 +62,18 @@
   套餐白名单模块。**部署注意**：新端点须重启后端并在管理页「接口同步」登记，
   否则租户闸门 fail-closed 403。接线说明见
   [docs/workflow_module_design.md](./docs/workflow_module_design.md) §5。
+
+### 修复
+
+- **三端菜单 meta 保存静默失效（ele/vben）**：`useUpdateMenu` 把嵌套 meta 当单键塞
+  updateMask——后端 menu_repo 只认 `meta.*` 点路径，裸键让图标/标题/排序保存不生效。
+  修为 meta 子键展平点路径（react 端 11-17 已修，本笔补齐 ele/vben）。
+- **租户用户直登被误判平台全域视图（三端）**：工作流「新建定义」「提交申请」的
+  platformScope 门控只看代租户记录——租户用户 tenant_code 直登无代租户记录，
+  按钮被误禁。修为"无代租户 且 用户自身非租户用户"。
+- **tenants:with-admin 建出的租户管理员无法登录**：传输密文原样落库（登录侧先解密
+  再比哈希，两边对不上）。补传输解密+明文兜底（同建用户口径）；此前创建的租户
+  管理员需重置密码。
 
 ### 变更
 
