@@ -100,7 +100,7 @@ const BiDashboardManagement = () => {
             src={record.thumbnail}
             width={72}
             style={{ borderRadius: 6, objectFit: 'cover' }}
-            preview={{ mask: <EyeOutlined /> }}
+            preview={{ cover: <EyeOutlined /> }}
           />
         ) : (
           <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
