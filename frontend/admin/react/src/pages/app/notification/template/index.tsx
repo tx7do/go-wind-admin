@@ -32,7 +32,6 @@ import {
   useRenderNotificationTemplate,
   useUpdateNotificationTemplate,
 } from '@/api/hooks/notification-template';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -53,8 +52,6 @@ const NotificationTemplatePage = () => {
   const { t } = useTranslation('notification-template');
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -230,7 +227,7 @@ const NotificationTemplatePage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationTemplate>
           actionRef={actionRef}
           columns={columns}
@@ -268,7 +265,7 @@ const NotificationTemplatePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY, x: 1200 }}
+          scroll={{ x: 1200 }}
         />
       </div>
 

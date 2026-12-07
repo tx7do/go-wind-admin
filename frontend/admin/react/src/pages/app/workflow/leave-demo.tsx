@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useMemo, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
   DatePicker,
@@ -36,7 +36,6 @@ import {
   useWithdrawLeave,
 } from '@/api/hooks/leave-request';
 import { toProtoTimestamp } from '@/utils/datetime';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 
@@ -57,8 +56,6 @@ export default function LeaveDemoPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [applyOpen, setApplyOpen] = useState(false);
   const [detail, setDetail] = useState<LeaveRequest>();
@@ -217,13 +214,12 @@ export default function LeaveDemoPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<LeaveRequest>
           actionRef={actionRef}
           columns={columns}
           rowKey="id"
           search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
-          scroll={{ y: tableScrollY }}
           pagination={{ defaultPageSize: 20, showSizeChanger: true }}
           request={async (params) => {
             const { current, pageSize, ...rest } = params;

@@ -12,7 +12,6 @@ import { TABLE } from '@go-wind/admin-react';
 import { fetchListLoginAuditLogs } from '@/api/hooks/login-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@go-wind/admin-react';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import {
   getStatusMap,
@@ -36,8 +35,6 @@ const LoginAuditLogPage = () => {
   const latestParamsRef = useRef<Record<string, any>>({});
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const statusMap = getStatusMap(t);
   const actionTypeMap = getActionTypeMap(t);
@@ -262,7 +259,7 @@ const LoginAuditLogPage = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<LoginAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -337,7 +334,7 @@ const LoginAuditLogPage = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1300,
             }}
           />

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useMemo, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -34,7 +34,6 @@ import {
   useCreateNotificationChannel,
 } from '@/api/hooks/notification-channel';
 import { useListChannelSchemas, type ChannelSchema } from '@/api/hooks/notification-channel-schema';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
@@ -118,8 +117,6 @@ const NotificationChannelManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // 扩展渠道 schema：展示名/分组/动态表单的唯一数据源
   const schemasQuery = useListChannelSchemas();
@@ -418,7 +415,7 @@ const NotificationChannelManagement = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationChannel>
           actionRef={actionRef}
           columns={columns}
@@ -457,7 +454,7 @@ const NotificationChannelManagement = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY, x: 2110 }}
+          scroll={{ x: 2110 }}
         />
       </div>
 

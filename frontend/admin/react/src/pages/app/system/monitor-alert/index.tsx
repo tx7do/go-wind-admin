@@ -33,7 +33,6 @@ import {
   useEvaluateMonitorAlerts,
   useUpdateMonitorAlertRule,
 } from '@/api/hooks/monitor-alert';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
@@ -68,8 +67,6 @@ const MonitorAlertPage = () => {
   const { t } = useTranslation('monitor-alert');
   const actionRef = useRef<ActionType>(null);
   const { message, modal } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -265,7 +262,7 @@ const MonitorAlertPage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<MonitorAlertRule>
           actionRef={actionRef}
           columns={columns}
@@ -313,7 +310,7 @@ const MonitorAlertPage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY, x: 1300 }}
+          scroll={{ x: 1300 }}
         />
       </div>
 

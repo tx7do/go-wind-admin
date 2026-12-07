@@ -25,7 +25,6 @@ import {
   useStopAllTasks,
   useRestartAllTasks,
 } from '@/api/hooks/task';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import SystemTasksModal from './SystemTasksModal';
 import { getTaskTypeMap, getTaskTypeOptions } from './constants';
@@ -42,8 +41,6 @@ const TaskManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
 const [sysTasksOpen, setSysTasksOpen] = useState(false);
@@ -288,7 +285,7 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Task>
             actionRef={actionRef}
             columns={columns}
@@ -387,7 +384,6 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

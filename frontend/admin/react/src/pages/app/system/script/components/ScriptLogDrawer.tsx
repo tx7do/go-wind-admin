@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import { Button, Drawer, Popconfirm, Tag, Tooltip, App } from 'antd';
@@ -8,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 import type { scriptservicev1_ScriptLog as ScriptLog } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListScriptLogs, usePurgeScriptLogs } from '@/api/hooks/script-log';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import { useRef } from 'react';
 
 interface ScriptLogDrawerProps {
   open: boolean;
@@ -32,8 +31,6 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const purgeMutation = usePurgeScriptLogs({
     onSuccess: (resp) => {
@@ -139,7 +136,7 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
       size={960}
       forceRender
     >
-      <div ref={containerRef} className="page-container-content h-full">
+      <div className="page-container-content h-full">
       <ListTable<ScriptLog>
         actionRef={actionRef}
         columns={columns}
@@ -193,7 +190,6 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
         ]}
         options={{ setting: { settingIcon: <ColumnSlidersIcon /> }, density: true, reload: true }}
         size="middle"
-        scroll={{ y: tableScrollY }}
       />
       </div>
     </Drawer>

@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import type { permissionservicev1_Role as Role } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListRoles, useDeleteRole } from '@/api/hooks/role';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getStatusMap, getStatusOptions, getDataScopeMap } from './constants';
 import RoleDrawer from './components/RoleDrawer';
@@ -32,8 +31,6 @@ const RoleManagement = () => {
   const isPlatformAdmin =
     useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -169,7 +166,7 @@ const RoleManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Role>
             actionRef={actionRef}
             columns={columns}
@@ -229,7 +226,6 @@ const RoleManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

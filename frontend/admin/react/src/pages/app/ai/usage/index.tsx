@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import { TableExportButton } from '@go-wind/admin-react';
@@ -7,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { useGetAiUsageSummary } from '@/api/hooks/ai-usage';
 import { fetchListAiUsageLogs } from '@/api/hooks/ai-usage';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@go-wind/admin-react';
+import { useRef } from 'react';
 
 interface UsageRow {
   id?: string; // uint64 → proto3 JSON 下为字符串
@@ -28,8 +27,6 @@ interface UsageRow {
 export default function AiUsagePage() {
   const { t } = useTranslation('aiUsage');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const summary = useGetAiUsageSummary();
 
   // 数字列等宽数位（docs/design-language.md:163 既有建议；此前全仓未落，实测 td 取 normal）。
@@ -85,7 +82,7 @@ export default function AiUsagePage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         {/* 汇总卡 */}
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {/* 与紧邻的 ListTable 卡片同档：描边/底色 token + 亮色静止投影（原 Tailwind gray 边框与无投影和列表卡不同档） */}
@@ -137,7 +134,7 @@ export default function AiUsagePage() {
               }}
             />,
           ]}
-          scroll={{ y: tableScrollY, x: 800 }}
+          scroll={{ x: 800 }}
           request={async (params) => {
             const { current, pageSize } = params;
             const query = new PaginationQuery({

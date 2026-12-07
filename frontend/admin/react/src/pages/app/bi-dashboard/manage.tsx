@@ -22,7 +22,6 @@ import {
   useCopyBiDashboard,
   useDeleteBiDashboard,
 } from '@/api/hooks/bi-dashboard';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import BiDesignerDrawer from './components/BiDesignerDrawer';
 import RevisionsDrawer from './components/RevisionsDrawer';
@@ -45,8 +44,6 @@ const BiDashboardManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [revisionsFor, setRevisionsFor] = useState<BiDashboard | undefined>();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -237,7 +234,7 @@ const BiDashboardManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<BiDashboard>
             actionRef={actionRef}
             columns={columns}
@@ -309,7 +306,7 @@ const BiDashboardManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1200,
             }}
           />

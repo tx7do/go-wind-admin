@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListDictTypes, useDeleteDictType } from '@/api/hooks/dict';
 import { enableBoolOptions, getEnableColor, getEnableLabel } from './constants';
 import DictTypeDrawer from './DictTypeDrawer';
@@ -27,8 +26,6 @@ interface DictTypeListProps {
 const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect }) => {
   const { t } = useTranslation('dict-type');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -108,7 +105,7 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<any>
           actionRef={actionRef}
           columns={columns}
@@ -170,7 +167,6 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
           onRow={(record) => ({
             onClick: () => {
               onTypeSelect(record.id);

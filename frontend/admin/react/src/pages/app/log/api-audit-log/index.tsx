@@ -13,7 +13,6 @@ import { TABLE } from '@go-wind/admin-react';
 import { fetchListApiAuditLogs } from '@/api/hooks/api-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@go-wind/admin-react';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import ApiAuditLogDetailDrawer from './DetailDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -57,8 +56,6 @@ const ApiAuditLog = () => {
   const latestParamsRef = useRef<Record<string, any>>({});
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const columns: ProColumns<ApiAuditLog>[] = [
     {
@@ -290,7 +287,7 @@ const ApiAuditLog = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<ApiAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -365,7 +362,7 @@ const ApiAuditLog = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1400,
             }}
           />

@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import { TableExportButton } from '@go-wind/admin-react';
@@ -12,10 +11,10 @@ import type {
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListNotificationDeliveries } from '@/api/hooks/notification-delivery';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import { useRef } from 'react';
 
 /**
  * 通知投递台账（只读）
@@ -72,8 +71,6 @@ const toSnakeCase = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerC
 const NotificationDeliveryPage = () => {
   const { t } = useTranslation('notification-delivery');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   // 当前搜索条件（服务端导出透传用，与列表 request 同源——"导出的就是当前搜索看到的"）
   const latestFormValuesRef = useRef<Record<string, unknown>>({});
 
@@ -202,7 +199,7 @@ const NotificationDeliveryPage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationDelivery>
           actionRef={actionRef}
           columns={columns}
@@ -269,7 +266,7 @@ const NotificationDeliveryPage = () => {
           bordered
           cardBordered={false}
           scroll={{
-            y: tableScrollY,
+
             x: 1670,
           }}
         />

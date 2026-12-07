@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import type { internal_messageservicev1_InternalMessageCategory as Category } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListMessageCategories, useDeleteMessageCategory } from '@/api/hooks/internal-message';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { enableBoolToColor, getEnableBoolMap } from './constants';
 import CategoryDrawer from './components/CategoryDrawer';
@@ -26,8 +25,6 @@ const InternalMessageCategoryManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -126,7 +123,7 @@ const InternalMessageCategoryManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Category>
             actionRef={actionRef}
             columns={columns}
@@ -178,7 +175,6 @@ const InternalMessageCategoryManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

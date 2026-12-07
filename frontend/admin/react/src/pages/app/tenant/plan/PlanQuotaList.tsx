@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListPlanQuotas, useDeletePlanQuota } from '@/api/hooks/plan';
 import { getQuotaTypeMap, getQuotaTypeOptions } from './constants';
 import PlanQuotaDrawer from './components/PlanQuotaDrawer';
@@ -27,8 +26,6 @@ interface PlanQuotaListProps {
 const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
   const { t } = useTranslation('plan');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -123,7 +120,7 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         {planId ? (
           <ListTable<any>
             actionRef={actionRef}
@@ -196,7 +193,6 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
             size="small"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>

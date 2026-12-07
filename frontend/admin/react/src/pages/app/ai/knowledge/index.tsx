@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiKnowledgeBase as AiKnowledgeBase } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListAiKnowledgeBases, useDeleteAiKnowledgeBase } from '@/api/hooks/ai-knowledge';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@go-wind/admin-react';
 import KnowledgeDrawer from './components/KnowledgeDrawer';
@@ -21,8 +20,6 @@ export default function AiKnowledgePage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<AiKnowledgeBase | undefined>(undefined);
@@ -92,12 +89,12 @@ export default function AiKnowledgePage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<AiKnowledgeBase>
           actionRef={actionRef}
           rowKey="id"
           search={false}
-          scroll={{ y: tableScrollY, x: 900 }}
+          scroll={{ x: 900 }}
           request={async (params) => {
             const { current, pageSize } = params;
             const query = new PaginationQuery({

@@ -15,7 +15,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListPermissionGroups, useDeletePermissionGroup } from '@/api/hooks/permission-group';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionGroupDrawer from './PermissionGroupDrawer';
@@ -35,8 +34,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 }) => {
   const { t } = useTranslation('permission-group');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -153,7 +150,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<any>
           actionRef={actionRef}
           columns={columns}
@@ -238,7 +235,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
           expandable={{
             expandedRowKeys,
             onExpandedRowsChange: (keys) => setExpandedRowKeys(keys),

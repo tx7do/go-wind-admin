@@ -13,7 +13,6 @@ import {
   fetchListInternalMessages,
   useDeleteInternalMessage,
 } from '@/api/hooks/internal-message';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getStatusMap, getStatusOptions, getTypeMap, getTypeOptions } from './constants';
 import MessageDrawer from './components/MessageDrawer';
@@ -29,8 +28,6 @@ const InternalMessageList = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -139,7 +136,7 @@ const InternalMessageList = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<InternalMessage>
             actionRef={actionRef}
             columns={columns}
@@ -195,7 +192,6 @@ const InternalMessageList = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

@@ -18,7 +18,6 @@ import type { permissionservicev1_Menu as Menu } from '@/api/generated/admin/ser
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListMenus, useDeleteMenu, useSyncMenus, buildSyncMenusRequest } from '@/api/hooks/menu';
 import { businessRoutes } from '@/router/business-routes';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getIconFromName } from '@/layouts/MainLayout/utils/iconResolver';
 import { getRandomColor } from '@go-wind/admin-react';
@@ -78,8 +77,6 @@ const MenuManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -356,7 +353,7 @@ const MenuManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Menu>
             actionRef={actionRef}
             columns={columns}
@@ -446,7 +443,7 @@ const MenuManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1100,
             }}
             expandable={{

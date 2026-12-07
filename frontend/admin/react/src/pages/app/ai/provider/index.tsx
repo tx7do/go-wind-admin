@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiProvider as AiProvider } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListAiProviders, useDeleteAiProvider } from '@/api/hooks/ai-provider';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@go-wind/admin-react';
 import AiProviderDrawer from './components/AiProviderDrawer';
@@ -21,8 +20,6 @@ export default function AiProviderPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<AiProvider | undefined>(undefined);
@@ -146,12 +143,12 @@ export default function AiProviderPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
       <ListTable<AiProvider>
         actionRef={actionRef}
         rowKey="id"
         search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
-        scroll={{ y: tableScrollY, x: 1000 }}
+        scroll={{ x: 1000 }}
         request={async (params) => {
           const { current, pageSize, ...rest } = params;
           const query = new PaginationQuery({

@@ -22,7 +22,6 @@ import {
   useCreateAiAgentApp,
   useUpdateAiAgentApp,
 } from '@/api/hooks/ai-agent';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import AgentCanvas from './agent-canvas';
 import AgentRunsDrawer from './agent-runs-drawer';
@@ -41,8 +40,6 @@ const AiAgentAppManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -172,7 +169,7 @@ const AiAgentAppManagement = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<AiAgentApp>
           actionRef={actionRef}
           columns={columns}
@@ -207,7 +204,6 @@ const AiAgentAppManagement = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY }}
         />
       </div>
 

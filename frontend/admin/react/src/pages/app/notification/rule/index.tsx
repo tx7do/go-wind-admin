@@ -33,7 +33,6 @@ import {
 import { fetchListNotificationChannels } from '@/api/hooks/notification-channel';
 import { fetchListUsers } from '@/api/hooks/user';
 
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -105,8 +104,6 @@ const NotificationRulePage = () => {
     useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -350,7 +347,7 @@ const NotificationRulePage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationRule>
           actionRef={actionRef}
           columns={columns}
@@ -388,7 +385,7 @@ const NotificationRulePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY, x: 1200 }}
+          scroll={{ x: 1200 }}
         />
       </div>
 

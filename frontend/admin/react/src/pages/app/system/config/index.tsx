@@ -11,7 +11,6 @@ import type { configservicev1_Config as Config } from '@/api/generated/admin/ser
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListConfigs, useDeleteConfig } from '@/api/hooks/config';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getValueTypeLabel, valueTypeToColor } from './constants';
 import ConfigDrawer from './components/ConfigDrawer';
@@ -27,8 +26,6 @@ const ConfigManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -147,7 +144,7 @@ const ConfigManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Config>
             actionRef={actionRef}
             columns={columns}
@@ -214,7 +211,7 @@ const ConfigManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1100,
             }}
           />

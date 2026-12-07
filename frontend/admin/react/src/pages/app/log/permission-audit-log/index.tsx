@@ -12,7 +12,6 @@ import { TABLE } from '@go-wind/admin-react';
 import { fetchListPermissionAuditLogs } from '@/api/hooks/permission-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@go-wind/admin-react';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getActionMap, getActionOptions } from './constants';
 import PermissionAuditLogDetailDrawer from './DetailDrawer';
@@ -30,8 +29,6 @@ const PermissionAuditLogPage = () => {
   const { message } = App.useApp();
   const [detailRecord, setDetailRecord] = useState<PermissionAuditLog | null>(null);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const actionMap = getActionMap(t);
   const actionOptions = getActionOptions(t);
@@ -229,7 +226,7 @@ const PermissionAuditLogPage = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<PermissionAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -302,7 +299,7 @@ const PermissionAuditLogPage = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1300,
             }}
           />

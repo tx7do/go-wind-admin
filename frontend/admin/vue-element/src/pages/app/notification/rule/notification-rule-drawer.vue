@@ -85,11 +85,15 @@
         <ElFormItem :label="t('pages.notification_rule.webhookSecret')" prop="webhookSecret">
           <ElInput
             v-model="formData.webhookSecret"
-            type="password"
-            show-password
+            :type="webhookSecretVisible ? 'text' : 'password'"
             :placeholder="!isCreate && hasWebhookSecret ? t('pages.notification_rule.webhookSecretKeep') : ''"
             clearable
-          />
+          >
+            <template #suffix>
+              <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
+              <PasswordToggle v-model="webhookSecretVisible" />
+            </template>
+          </ElInput>
         </ElFormItem>
         <ElFormItem :label="t('pages.notification_rule.webhookSignStyle')">
           <ElSelect v-model="formData.webhookSignStyle" style="width: 100%">
@@ -282,6 +286,8 @@ const isCreate = ref(true);
 const currentId = ref<string>();
 const formRef = ref();
 const hasWebhookSecret = ref(false);
+// webhook 密钥明文开关（PasswordToggle 眼睛，EP 2.14 show-password 空值不渲染图标）
+const webhookSecretVisible = ref(false);
 const smsChannels = ref<{ value: string; label: string }[]>([]);
 const userOptions = ref<{ value: string; label: string }[]>([]);
 

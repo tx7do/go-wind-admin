@@ -11,7 +11,6 @@ import type { dictservicev1_Language as Language } from '@/api/generated/admin/s
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListLanguages, useDeleteLanguage } from '@/api/hooks/language';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { enableBoolToColor } from './constants';
 import LanguageDrawer from './components/LanguageDrawer';
@@ -27,8 +26,6 @@ const LanguageManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -148,7 +145,7 @@ const LanguageManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Language>
             actionRef={actionRef}
             columns={columns}
@@ -215,7 +212,7 @@ const LanguageManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1100,
             }}
           />

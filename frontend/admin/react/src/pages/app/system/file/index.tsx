@@ -15,7 +15,6 @@ import type { storageservicev1_File as FileItem } from '@/api/generated/admin/se
 import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListFiles, useDeleteFile } from '@/api/hooks/file';
 import { useUploadFile, useDownloadFile } from '@/api/hooks/file-transfer';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getProviderMap, formatFileSize } from './constants';
 import FileDrawer from './components/FileDrawer';
@@ -31,8 +30,6 @@ const FileManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -178,7 +175,7 @@ const FileManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<FileItem>
             actionRef={actionRef}
             columns={columns}
@@ -242,7 +239,7 @@ const FileManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1000,
             }}
           />

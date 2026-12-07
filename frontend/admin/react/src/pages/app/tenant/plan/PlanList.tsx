@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListPlans, useDeletePlan } from '@/api/hooks/plan';
 import {
   getPlanVersionMap,
@@ -32,8 +31,6 @@ interface PlanListProps {
 const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
   const { t } = useTranslation('plan');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -147,7 +144,7 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<any>
           actionRef={actionRef}
           columns={columns}
@@ -216,7 +213,6 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
           onRow={(record) => ({
             onClick: () => {
               onPlanSelect(record.id);

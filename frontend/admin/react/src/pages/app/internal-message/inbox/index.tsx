@@ -16,7 +16,6 @@ import {
   useMarkNotificationAsRead,
   useDeleteNotificationFromInbox,
 } from '@/api/hooks/internal-message';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { InboxDetailDrawer } from './components/InboxDetailDrawer';
 import { getRecipientStatusMap, getRecipientStatusOptions } from './constants';
@@ -33,8 +32,6 @@ const InboxList = () => {
   const { message } = App.useApp();
   const userId = useAuthStore((s) => s.userInfo?.id);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const statusMap = getRecipientStatusMap(t);
 
@@ -246,7 +243,7 @@ const InboxList = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<InboxItem>
           actionRef={actionRef}
           columns={columns}
@@ -324,7 +321,6 @@ const InboxList = () => {
           size="middle"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
         />
       </div>
 

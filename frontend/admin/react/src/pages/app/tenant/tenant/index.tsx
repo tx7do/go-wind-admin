@@ -22,7 +22,6 @@ import {
   usePurgeTenant,
   useRestoreTenant,
 } from '@/api/hooks/tenant';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import {
   getTenantTypeMap,
@@ -46,8 +45,6 @@ const TenantList = () => {
 
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -271,7 +268,7 @@ const TenantList = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<identityservicev1_Tenant>
             actionRef={actionRef}
             columns={columns}
@@ -362,7 +359,7 @@ const TenantList = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
             }}
           />
         </div>

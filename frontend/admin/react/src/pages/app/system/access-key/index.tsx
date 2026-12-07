@@ -19,7 +19,6 @@ import {
   useDeleteAccessKey,
   useResetAccessKeySecret,
 } from '@/api/hooks/access-key';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import AccessKeyDrawer from './components/AccessKeyDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -29,8 +28,6 @@ export default function AccessKeyPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
@@ -151,13 +148,12 @@ export default function AccessKeyPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<AccessKey>
           actionRef={actionRef}
           columns={columns}
           rowKey="id"
           search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
-          scroll={{ y: tableScrollY }}
           pagination={{
             defaultPageSize: 20,
             showSizeChanger: true,

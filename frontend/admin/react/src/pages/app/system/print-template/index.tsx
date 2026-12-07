@@ -17,7 +17,6 @@ import type { printservicev1_PrintTemplate as PrintTemplate } from '@/api/genera
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListPrintTemplates, useDeletePrintTemplate } from '@/api/hooks/print-template';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { orientationLabel } from './constants';
 import TemplateDesignerDrawer from './components/TemplateDesignerDrawer';
@@ -34,8 +33,6 @@ const PrintTemplateManagement = () => {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -182,7 +179,7 @@ const PrintTemplateManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<PrintTemplate>
             actionRef={actionRef}
             columns={columns}
@@ -263,7 +260,7 @@ const PrintTemplateManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               // 与列宽总和保持一致（80+200+200+160+110+110+100+100+180+220）：声明值
               // 小于实际列宽时，rc-table 给表头/表体的宽度基准不一致，固定右列的
               // sticky 落点会差出一个滚动条宽度（表头比表体左偏，用户截图的「错位」）

@@ -12,7 +12,6 @@ import { PaginationQuery } from '@go-wind/admin-react';
 import { METHOD_LIST } from '@/config/constants';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListApis, useSyncApisApi, useDeleteApi } from '@/api/hooks/api';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getMethodColor } from './constants';
 import ApiDrawer from './components/ApiDrawer';
@@ -29,8 +28,6 @@ const ApiManagement = () => {
 
   const { message } = App.useApp();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -158,7 +155,7 @@ const ApiManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Api>
             actionRef={actionRef}
             columns={columns}
@@ -238,7 +235,7 @@ const ApiManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
             }}
           />
         </div>

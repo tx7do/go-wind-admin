@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListPermissions, useDeletePermission, useSyncPermissions } from '@/api/hooks/permission';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionDrawer from './PermissionDrawer';
@@ -27,8 +26,6 @@ interface PermissionListProps {
 const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
   const { t } = useTranslation('permission');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -134,7 +131,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         {groupId ? (
           <ListTable<any>
             actionRef={actionRef}
@@ -212,7 +209,6 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
             size="small"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>

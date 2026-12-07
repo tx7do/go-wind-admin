@@ -13,7 +13,6 @@ import { TABLE } from '@go-wind/admin-react';
 import { fetchListPolicyEvaluationLogs } from '@/api/hooks/policy-evaluation-log';
 import { exportAuditLogs, type AuditExportFormat } from '@go-wind/admin-react';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import PolicyEvaluationLogDetailDrawer from './DetailDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -56,8 +55,6 @@ const PolicyEvaluationLog = () => {
   const { message } = App.useApp();
   const [detailRecord, setDetailRecord] = useState<PolicyEvaluationLog | null>(null);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const columns: ProColumns<PolicyEvaluationLog>[] = [
     {
@@ -312,7 +309,7 @@ const PolicyEvaluationLog = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<PolicyEvaluationLog>
             actionRef={actionRef}
             columns={columns}
@@ -387,7 +384,7 @@ const PolicyEvaluationLog = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
+
               x: 1600,
             }}
           />

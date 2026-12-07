@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListDictEntries, useDeleteDictEntry } from '@/api/hooks/dict';
 import { enableBoolOptions, getEnableColor, getEnableLabel, getEntryLabel } from './constants';
 import DictEntryDrawer from './DictEntryDrawer';
@@ -28,8 +27,6 @@ interface DictEntryListProps {
 const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
   const { t } = useTranslation('dict-entry');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -136,7 +133,7 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         {typeId ? (
           <ListTable<any>
             actionRef={actionRef}
@@ -202,7 +199,6 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
             size="small"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>

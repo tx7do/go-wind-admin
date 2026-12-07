@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -14,10 +13,10 @@ import {
 } from '@/api/hooks/online-session';
 import { TableExportButton } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import { useRef } from 'react';
 
 /**
  * 在线用户（在线会话）页面
@@ -28,8 +27,6 @@ const OnlineSessionPage = () => {
   const { t } = useTranslation('online-session');
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const forceLogoutMutation = useForceLogoutSession({
     onSuccess: () => {
@@ -159,7 +156,7 @@ const OnlineSessionPage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<OnlineSession>
           actionRef={actionRef}
           columns={columns}
@@ -210,7 +207,7 @@ const OnlineSessionPage = () => {
           bordered
           cardBordered={false}
           scroll={{
-            y: tableScrollY,
+
             x: 1200,
           }}
         />

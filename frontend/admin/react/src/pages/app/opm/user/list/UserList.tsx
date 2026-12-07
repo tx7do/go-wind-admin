@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -13,7 +13,6 @@ import { usePrintTemplateDialog } from '@/components/common/PrintTemplatePrint';
 
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
-import { useProTableScrollY } from '@go-wind/admin-react';
 import { fetchListUsers, useDeleteUser } from '@/api/hooks/user';
 import { useAdminResetMfa } from '@/api/hooks/mfa';
 import { useAuthStore } from '@go-wind/admin-react';
@@ -35,8 +34,6 @@ interface UserListProps {
 const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
   const { t } = useTranslation('user');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -260,8 +257,8 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
   return (
     <>
       <div
-        ref={containerRef}
-        className="page-container-content"
+       
+        className="page-container-content flex flex-col"
         style={{ padding: '0 0 0 8px', height: '100%' }}
       >
         <ListTable<any>
@@ -348,7 +345,6 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
         />
       </div>
 
