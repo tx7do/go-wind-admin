@@ -25,6 +25,7 @@
 | [08 脚本系统入门](./tutorial/08-script-system.md) | 五类扩展点、安全模型、最小示例 | 02 | 会用脚本扩展平台行为而不发版 |
 | [09 部署上线](./tutorial/09-deployment.md) | 部署形态决策、SSE 网关、生产密钥、备份 | 02 |
 | [10 AI 模块](./tutorial/10-ai-module.md) | 模型提供商配置、流式对话、知识库 RAG、用量配额、脚本/任务集成 | 02（建议先读 05/06） | 把系统安全地放到生产 |
+| [11 通知订阅](./tutorial/11-notification-subscription.md) | 三件套分工（订阅并入路由规则）、四类事件与扇出方向、租户配置三步、测试投递排障 | 02（建议先读 06） | 配好租户级通知订阅并会排障 |
 
 ### 按角色的推荐路线
 
@@ -60,6 +61,7 @@
 | [script_system.md](./script_system.md) | 脚本级插件系统：五类扩展点、安全模型、运维 | 写脚本/改钩子点/接任务桥前 |
 | [backend_file_upload.md](./backend_file_upload.md) | 文件上传链路：对象存储部署（SeaweedFS）、`oss.yaml`、安全校验 | 涉及上传/下载/对象存储部署时 |
 | [backend_deploy.md](./backend_deploy.md) | 部署：Docker 两模式、PM2、SSE 网关、生产密钥、hosts | 部署或改部署脚本时 |
+| [backup-restore-drill.md](./backup-restore-drill.md) | 备份恢复演练：8 张核心身份/权限表备份/恢复的覆盖边界（空库整体恢复、保留原 ID）、不碰活库的演练流程与灾备恢复步骤 | 做备份/恢复演练、灾难恢复，或动 `BackupRepo` 导出/恢复链路前 |
 | [backend_development_environment_preparation.md](./backend_development_environment_preparation.md) | 后端开发工具安装、Go 模块代理配置 | 新机器搭后端环境时 |
 | [frontend_development_environment_preparation.md](./frontend_development_environment_preparation.md) | 前端开发工具安装、npm 镜像源 | 新机器搭前端环境时 |
 | [windows-startup-guide.md](./windows-startup-guide.md) | Windows 本地从零启动全流程与常见问题 | Windows 开发机首次搭建时（含 FAQ） |

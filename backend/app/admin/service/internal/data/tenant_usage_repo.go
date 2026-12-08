@@ -30,12 +30,15 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessage"
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagecategory"
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
+	"go-wind-admin/app/admin/service/internal/data/ent/leaverequest"
 	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/loginpolicy"
 	"go-wind-admin/app/admin/service/internal/data/ent/membership"
 	"go-wind-admin/app/admin/service/internal/data/ent/membershiporgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/membershipposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/membershiprole"
+	"go-wind-admin/app/admin/service/internal/data/ent/notificationchannel"
+	"go-wind-admin/app/admin/service/internal/data/ent/notificationrule"
 	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/orgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissionauditlog"
@@ -57,6 +60,11 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/userorgunit"
 	"go-wind-admin/app/admin/service/internal/data/ent/userposition"
 	"go-wind-admin/app/admin/service/internal/data/ent/userrole"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdefinition"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowdelegation"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowinstance"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
@@ -233,8 +241,10 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 	}
 
 	// 以下每个闭包删除一张带 tenant_id 的业务表。
-	// 列表对齐 ent.Client/Tx 中所有拥有 TenantIDEQ 谓词的包（共 44 张表）。
-	// 库级外键全部为 OnDelete Cascade（AI 链/字典链/菜单树/套餐链），删除顺序不敏感。
+	// 列表对齐 ent.Client/Tx 中所有拥有 TenantIDEQ 谓词的包（共 53 个：这里直接删 52 张，
+	// AiAgentRevision 经父行 AiAgentApp 的 OnDelete Cascade 级联覆盖；WorkflowToken
+	// 不带租户谓词，随 WorkflowInstance 级联）。完整性由
+	// TestTenantCleanupCoversAllTenantTables 对照 ent 包清单守卫。
 	// 注意：Tx 层的 Delete.Exec 返回 (int, error)，需丢弃 int 仅返回 error。
 	deleteFns := []func() error{
 		func() error { _, e := tx.AccessKey.Delete().Where(accesskey.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
@@ -285,6 +295,10 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 			return e
 		},
 		func() error {
+			_, e := tx.LeaveRequest.Delete().Where(leaverequest.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
 			_, e := tx.LoginAuditLog.Delete().Where(loginauditlog.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
@@ -306,6 +320,14 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 		},
 		func() error {
 			_, e := tx.MembershipRole.Delete().Where(membershiprole.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.NotificationChannel.Delete().Where(notificationchannel.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.NotificationRule.Delete().Where(notificationrule.TenantIDEQ(tenantId)).Exec(sysCtx)
 			return e
 		},
 		func() error {
@@ -362,6 +384,28 @@ func (r *TenantUsageRepo) CleanupTenantData(ctx context.Context, tenantId int64)
 			return e
 		},
 		func() error { _, e := tx.UserRole.Delete().Where(userrole.TenantIDEQ(tenantId)).Exec(sysCtx); return e },
+		// 工作流六表：definition 先删（DB 级 OnDelete Cascade 连带 instances →
+		// tasks/logs/tokens），显式的 instance/task/log 删除兜住无定义的孤儿行。
+		func() error {
+			_, e := tx.WorkflowDefinition.Delete().Where(workflowdefinition.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.WorkflowDelegation.Delete().Where(workflowdelegation.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.WorkflowInstance.Delete().Where(workflowinstance.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.WorkflowLog.Delete().Where(workflowlog.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
+		func() error {
+			_, e := tx.WorkflowTask.Delete().Where(workflowtask.TenantIDEQ(tenantId)).Exec(sysCtx)
+			return e
+		},
 	}
 
 	for _, fn := range deleteFns {

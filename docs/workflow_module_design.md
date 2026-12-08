@@ -119,14 +119,15 @@ meta，与审批中心同口径）。接线的四个要点，接新业务时照�
 - **租户隔离**：六表全走 `TenantID[int64]` mixin——读侧 TenantPrivacy 写侧
   TenantMutationGuard 自动覆盖；FlowStore 适配器的每个查询显式带 tenant 谓词
   （引擎 SPI 本身逐方法传 tenantID，天然对位）。
-- **配额闸门（M1，2026-12-06 新增条目）**：`SubmitApply` 前置检查**每租户每月审批
-  实例数**配额——接入既有 `quota_gate.go` / `plan_quota_repo`（新配额类型命名对齐
-  既有 USER_LIMIT/STORAGE/API_CALL 枚举，M1 编码时定），超限走
+- **配额闸门（已落地，类型 `WORKFLOW_INSTANCE`，2026-12-06 新增条目）**：`SubmitApply` 前置
+  检查**每租户每月审批实例数**配额（`workflow_service.go`，usage 查套餐配额条目
+  `PlanQuota_WORKFLOW_INSTANCE`——配额枚举第五类，见 plan_billing §2.3），超限走
   `NotifyQuotaRejectedAsync` 同款即时通知 + 双层冷却。**这也是未来任何分级计费的
   现成闸门**（免费功能演示企业级管控，架构上不预堵商业路径）。
-- **通知双轨（M1 先做第一轨）**：站内信照 trade（`NotifyManyAsync`，WithoutCancel
-  脱离请求生命周期）；第二轨 M1.5 补——审批事件接入通知订阅套件（新事件类型
-  APPROVAL，租户级定向扇出 + 按收件人语言本地化，1.9.0 的 INTERNAL 扇出现成）。
+- **通知双轨（均已落地）**：第一轨站内信照 trade（`NotifyManyAsync`，WithoutCancel
+  脱离请求生命周期）；第二轨 `NotifyApprovalFinishedAsync`——审批终结接入通知订阅
+  套件，`APPROVAL_FINISHED` 租户级事件扇出（`DispatchApprovalFinished`，对齐
+  quotaRejected 模式，按收件人语言本地化）。
 
 ## 7. BFF API 面（proto 草案，M1 交付）
 
@@ -144,24 +145,39 @@ SetWorkflowDelegation / ListWorkflowDelegation / DeleteWorkflowDelegation
 ```
 
 引擎复杂度（网关/子流程/会签）全部封在定义 JSON 里，BFF 面保持这 13 个 RPC 的扁平
-形态——三端页面只对着它开发。**部署注意**：新端点走管理页「接口同步」三步
-（与通知订阅同口径），否则租户闸门 fail-closed 403。
+形态——三端页面只对着它开发。
 
-## 8. 三端页面规划
+**版本语义（2026-12-07 定版）**：定义版本号由**服务端生成**——`NextVersion`（同租户
+同 code 最新行 version+1，空则 1，按 id 单调保 NULL 行安全）在 Create 时强制写入，
+客户端不传版本；`SubmitApply` 的"默认最新"（version 缺省 0）由 `GetByCodeVersion`
+解析为**最新 ENABLED 版本**后才传引擎（`workflow_service.go` Start 前）。把 0 直传
+会让实例携带 v0，引擎按 `(tenant, code, version)` 精确反查定义必 miss，实例直接落
+不了库——这是种子实录连环坑的根因，接新调用方时同样适用。
 
-- **M2 审批中心**（三端）：待办/已办/我发起的三 tab + 审批抽屉（通过/驳回/意见/
-  轨迹）；react 参照 trade `approval-center.tsx`（256 行）先做，ele/vben 移植；
-  待办入口挂顶栏铃铛红点（既有 NoticeDropdown 通道）。
-- **M3 设计器**：`@go-wind/flow-designer-core/vue/react` v0.2.1（**MIT 已核验**，
-  bpmn-js + 审批配置属性面板）——接入形态照 BI 设计器模式：管理页定义列表 +
-  全屏设计器抽屉；设计器产出 windjson 直接经 Create/Update 落库。运行时流程图
-  查看器（审批详情里的轨迹图）是 M3 待验证缺口——设计器为编辑态，若包内无
-  只读渲染组件则 M3 用节点轨迹列表降级（轨迹数据 `workflow_logs` 已有）。
-- **待办红点**：复用 SSE 事件（task.created → 推送）——M2 评估，不阻塞。
+**部署注意**：新端点走管理页「接口同步」三步（与通知订阅同口径），否则租户闸门
+fail-closed 403。
 
-## 9. 已知边界 / 后续
+## 8. 三端页面（M2/M3 已全落，2026-12-07 收官）
 
+- **审批中心**（三端）：待办/已办/我发起的 tab + 审批抽屉（通过/驳回/意见/轨迹）；
+  三端各落自己的标准表格栈，操作列统一 icon+text 定式；请假 demo 详情为双视角
+  （待办人看任务、发起人看实例进展）。
+- **设计器**：`@go-wind/flow-designer-core/vue/react`（**MIT 已核验**，bpmn-js +
+  审批配置属性面板），接入形态照 BI 设计器模式：管理页定义列表 + 全屏设计器
+  抽屉；产出 windjson 经 Create/Update 落库。**画布/审批树双视图**三端已齐
+  （react 1575a339 先行，ele/vben 25731f80/2b29d2bc 移植）：同一 DesignerDocument
+  换渲染器、保存链路完全复用；树表达不了的复杂拓扑走 `onUnsupported` 提示原因
+  并自动退回画布——原"运行时只读轨迹图缺口"由审批树视图兜住。
+
+## 9. 测试种子 / 已知边界 / 后续
+
+- **测试种子**：`backend/sql/workflow_seed_demo.sql`——全新（或重置后）的 gwa 库
+  一键铺审批中心测试场景：租户 t1 / tenant_admin、approval-demo v1（审批人=
+  tenant_admin）+ approval-self v2（发起人自审即过）+ leave-demo v1（预置后
+  `ensureLeaveDefinition` 跳过自举）、委托行、进行中+已通过双实例链、请假单
+  与实例 `instance_id`/`business_id` 双向挂链。须在**空库至少启动一次之后**执行
+  （Go 侧播种先铺平台默认），PG 16+ 兼容（已剔除 pg_dump 17 头部元命令）。
 - 引擎 M3（模板库/OPA）与 M4（独立部署）未启动——admin 跟随引擎版本升级即可；
-- 候选组语义（GROUP 规则 + Claim）admin 无组体系，M2 起如需再评估；
-- 「转办/加签」的 BFF 面 M2 按审批中心实操反馈补（引擎已支持，只差端点）；
+- 候选组语义（GROUP 规则 + Claim）admin 无组体系，如需再评估；
+- 「转办/加签」的 BFF 面按审批中心实操反馈补（引擎已支持，只差端点）；
 - 设计器依赖为独立 npm 包（@go-wind/flow-designer-*），版本钉死策略与 bi-* 同口径。

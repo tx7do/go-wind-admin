@@ -2,7 +2,7 @@
 
 > **定位**：本仓 asynq 任务调度体系的唯一权威说明——配置与启动链、任务数据模型、调度
 > 生命周期、系统级常驻任务（含跨链路的到期扫描 / 审计归档 / 备份 / 站内信广播 / 通知异步派发 /
-> 通知台账清扫）、脚本任务桥、管理页、多租户语义与运维排障。给任务系统加新类型、排"任务没跑"的问题、或接入新调度需求前先读它。
+> 通知台账清扫 / 工作流待办催办升级）、脚本任务桥、管理页、多租户语义与运维排障。给任务系统加新类型、排"任务没跑"的问题、或接入新调度需求前先读它。
 > 脚本任务桥的脚本侧语义（处理器注册/代际清理）见 [script_system.md](./script_system.md)；
 > 到期扫描与备份的业务语义分别见 [plan_billing.md](./plan_billing.md)、下文第 5.3 节。
 
@@ -199,6 +199,21 @@ cron `*/5 * * * *`（`pkg/task/notification_delivery_sweep.go`）。把 `sys_not
 `NOTIFICATION_ARCHIVED_RETENTION_HOURS`（小时），缺省 24、下限 1，坏值不静默采纳
 （口径同 5.6 的阈值解析）。asynq 未配置（纯同步投递）时 handler 直接 no-op——同步形态不会产生归档任务。
 谓词与队列名推导有单测（`notification_archived_cleanup_test.go`）。
+
+### 5.9 工作流待办超时扫描（`workflow_timeout_scan`）
+
+系统级常驻 periodic（每小时整点，`pkg/task/workflow_timeout.go`，`WorkflowTimeoutScanCronSpec`），
+不写入 `sys_tasks`；调度项在 `startAllTask` 末尾与其他系统级任务同构注册
+（task_service.go，`RestartAllTask` 后必然恢复），handler 为工作流域的
+`WorkflowTimeoutScheduler.AsyncTimeoutScan`。
+
+扫描全部 PENDING 待办按创建时间分级：超**催办阈值（默认 24h）**向审批人发催办站内信；
+超**升级阈值（默认 72h）**把待办转办给审批人的组织负责人（上级）并通知双方。
+`reminded_at` / `escalated_at` 非空即跳过——各只执行一次，防重复催办与升级转办后沿
+组织树连环上转。同一时点顺带驱动 go-wind-flow 引擎的两条宿主 cron 链路
+（`ResumeDueTimers` 定时器续跑 / `CheckDueTasks` 到期任务广播与 auto_approve/auto_reject；
+windjson 定义不产定时器节点，常态为空扫描）。审批语义见
+[workflow_module_design.md](./workflow_module_design.md)。
 
 ## 6. 脚本任务桥（`script_task`）
 

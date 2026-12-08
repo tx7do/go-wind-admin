@@ -10,7 +10,7 @@
 ```
 配置面    sys_plans（套餐目录：version / expiry_policy / data_retention_days / 描述）
           sys_plan_modules（套餐 → 功能模块白名单）
-          sys_plan_quotas（套餐 → 配额：USER_LIMIT / STORAGE / API_CALL / AI_TOKENS）
+          sys_plan_quotas（套餐 → 配额：USER_LIMIT / STORAGE / API_CALL / AI_TOKENS / WORKFLOW_INSTANCE）
                       │ 管理页维护（三端「租户管理 → 套餐管理 / 配额管理」）
                       ▼
 绑定面    sys_tenants.plan 边（plan_id 外键）+ expired_at（到期时间）
@@ -30,9 +30,9 @@
 | READONLY 执行 | 见 tenant_isolation §4.2 第 2 段 | 同上（中间件即时，不依赖扫描） |
 | BLOCK_LOGIN/FREEZE 执行 | 状态映射 + 令牌吊销 | `internal/data/tenant_usage_repo.go` `EnforceExpiryPolicies` + `internal/service/task_service.go` `AsyncTenantExpiryScan` |
 | 用量计量 | 用户数 / 存储字节 / API 调用次数聚合 | `tenant_usage_repo.go` `GetUsage`——**只有 ent 一套是真的**；gorm 镜像是未实现脚手架（见 §4 末） |
-| 配额硬执行 | 见 §7.2：USER_LIMIT / STORAGE 在资源创建入口、API_CALL 在租户闸门第 4 段（`internal/data/quota_gate.go`）；AI_TOKENS 在 AI 对话路径（[ai_module.md](./ai_module.md)） | `quota_enforcer.go`、`internal/data/quota_gate.go`、`ai_chat_service.go` `checkTokenQuota` |
+| 配额硬执行 | 见 §7.2：USER_LIMIT / STORAGE 在资源创建入口、API_CALL 在租户闸门第 4 段（`internal/data/quota_gate.go`）；AI_TOKENS 在 AI 对话路径（[ai_module.md](./ai_module.md)）；WORKFLOW_INSTANCE 在审批发起入口（[workflow_module_design.md](./workflow_module_design.md) §6） | `quota_enforcer.go`、`internal/data/quota_gate.go`、`ai_chat_service.go` `checkTokenQuota`、`workflow_service.go` `SubmitApply` |
 | 水位扫描与通知 | 见 §7.3：只读扫描（与 §7.1 计量同源）+ 站内信告警租户管理员；调度链见 [task_system.md](./task_system.md) §5.7 | `internal/data/quota_watermark_scan.go`、`plan_quota_watermark_service.go` |
-| 租户数据清理 | **29 张**带租户表事务硬删（全部 33 张里缺 4 张，见 §8） | `tenant_usage_repo.go` `CleanupTenantData` |
+| 租户数据清理 | **52 张**带租户表事务硬删（ent 53 个租户谓词包全量覆盖，唯一级联例外见 §8） | `tenant_usage_repo.go` `CleanupTenantData` |
 
 ## 2. 数据模型
 
@@ -66,13 +66,15 @@
 
 | 字段 | 说明 |
 |---|---|
-| `quota_type` | enum：USER_LIMIT / STORAGE / API_CALL / AI_TOKENS |
+| `quota_type` | enum：USER_LIMIT / STORAGE / API_CALL / AI_TOKENS / WORKFLOW_INSTANCE |
 | `quota_value` | uint64 |
 | `plan_id` | 外键（级联删除） |
 
-**硬执行现状**：四类配额全部接了执行点——USER_LIMIT（用户创建入口）、
+**硬执行现状**：五类配额全部接了执行点——USER_LIMIT（用户创建入口）、
 STORAGE（上传入口）、API_CALL（租户闸门）见第 7.2 节；AI_TOKENS（月度口径）
-在 AI 对话路径（[ai_module.md](./ai_module.md)「配额与租户门禁」）。
+在 AI 对话路径（[ai_module.md](./ai_module.md)「配额与租户门禁」）；
+WORKFLOW_INSTANCE（每租户当月审批实例数）在 `SubmitApply` 入口
+（[workflow_module_design.md](./workflow_module_design.md) §6）。
 
 ### 2.4 `sys_tenants` 侧的订阅字段
 
@@ -268,14 +270,16 @@ handler 为 `TaskService.AsyncTenantExpiryScan`。它**不在** sys_tasks 表（
 
 POST `/admin/v1/tenants/{id}/cleanup`：
 
-- 单事务内**硬删**该租户在 29 张带 `tenant_id` 业务表的数据（实现内按表逐张 `Delete`，
-  `tenant_usage_repo.go:189-217`）；
-- **有 4 张不在列表里**：ent 里共 33 个包带 `TenantIDEQ` 谓词，`CleanupTenantData` 只落了 29 个，
-  缺的是 `AccessKey`、`RoleFieldPermission`、`RoleOrgUnit`、`UserMfaFactor`。
-  清理后这四种行会**留在库里**指着一个已经不存在的租户。其中影响最直接的是 AK/SK：
-  令牌交换端点在免鉴权白名单里，且只校验 AK 自身的 `status` 与 `expires_at`
-  （`access_key_service.go:180-185`），不看租户状态——所以清理动作**不会让已发出的访问密钥失效**，
-  换到的机器令牌只是过不了下游租户闸门。要真正停用密钥，须在清理前显式删除或把 AK 置 OFF；
+- 单事务内**硬删**该租户在 52 张带 `tenant_id` 业务表的数据（实现内按表逐张 `Delete`，
+  `tenant_usage_repo.go` `deleteFns`）；
+- **覆盖口径**：ent 共 53 个包带 `TenantIDEQ` 谓词，`CleanupTenantData` 直接落 52 张；
+  唯一例外 `AiAgentRevision` 不直接删——随父行 `AiAgentApp`（在列表内）的 OnDelete
+  Cascade 级联清掉。`WorkflowToken` 不带租户谓词，随 `WorkflowInstance` Cascade，
+  不在口径内。完整性由 `TestTenantCleanupCoversAllTenantTables` **从 ent 生成包动态
+  推导全集**守卫（deleteFns 用的是手工清单曾两次静默漂移：套餐时代少删 4 张、
+  AI/BI/打印时代涨到 14 张、工作流/通知/请假落地又漏 8 张——2026-12-08 补齐并把
+  守卫改为动态推导，新表漏补立即红）。
+  （`AccessKey` 在列表内：AK/SK 随清理一并硬删，不存在"清理后密钥仍可换令牌"的旧账。）
 - 保留 `sys_tenants` 行，`status` 置 OFF；
 - 事务提交后吊销该租户全部用户双端令牌（用户 ID 列表在事务内先收集）。
 
