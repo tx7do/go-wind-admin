@@ -10,15 +10,17 @@
 }
 
 /* ========== Chrome 风格 ========== */
-/* 类似 Chrome 浏览器标签页：贴底对齐（docs/design-language.md §4） */
+/* 类似 Chrome 浏览器标签页：贴底对齐（docs/design-language.md §4）
+   注意：antd 的 `.ant-tabs` 本身已是 flex 纵向（nav 在上、内容在下）。这里若再写
+   `display: flex` 会把 flex-direction 留成默认 row，nav 与 body 变成左右排：nav 被挤到
+   最右侧、body 宽度塌成 0。只补高度，贴底用 nav 的 margin-top:auto 完成。 */
 .tabsbar-chrome {
   .ant-tabs {
     height: 100%;
-    display: flex;
-    align-items: flex-end;
   }
 
   .ant-tabs-nav {
+    margin-top: auto;
     margin-bottom: 0;
     
     .ant-tabs-tab {

@@ -5,6 +5,11 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* Tailwind v4 默认只扫项目目录、不扫 node_modules，而机制层包 @go-wind/admin-react
+   的组件（ThemeLoading 等）是用工具类写的（fixed inset-0 z-[1000] / bg-…/95）。
+   不显式声明 @source 这些类不会生成，全屏遮罩退化成普通块级元素缩在左上角。 */
+@source "../../node_modules/@go-wind/admin-react/dist";
+
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant light (&:where([data-theme=light], [data-theme=light] *));
 
