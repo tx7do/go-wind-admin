@@ -26,7 +26,8 @@
 - **微服务 + 单体自由切换**：基于 go-kratos 微服务框架，但支持单体架构模式开发与部署，灵活适配团队规模
 - **全栈代码生成**：Protobuf → Go API / TypeScript 客户端，Ent Schema → ORM，一键 CRUD 脚手架；配套桌面端可视化代码生成器与 CLI（[go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)，见[配套工具](#配套工具)）
 - **生产就绪**：JWT 鉴权、SSE 消息推送、异步任务调度、Swagger 文档、Docker 一键部署
-- **AI 能力开箱即用**：OpenAI 兼容多模型接入（云端/本地 Ollama）、SSE 流式对话、知识库 RAG（pgvector 向量检索 + 文件上传）、token 用量配额、脚本 `ai` 模块与定时 AI 任务，详见 [docs/ai_module.md](./docs/ai_module.md)
+- **AI 能力开箱即用**：OpenAI 兼容多模型接入（云端/本地 Ollama）、SSE 流式对话、知识库 RAG（pgvector 向量检索 + 文件上传）、token 用量配额、AI Agent 可视化编排（九种节点图 DSL + 工具市场）、智能问数、脚本 `ai` 模块与定时 AI 任务，详见 [docs/ai_module.md](./docs/ai_module.md)
+- **工作流审批开箱即用**：集成 [go-wind-flow](https://github.com/tx7do/go-wind-flow) 引擎（MIT、作者同源）：审批中心（待办/已办/我发起的）、可视化流程设计器（BPMN 画布 / 审批树双视图）、委托代理、租户级月度审批配额；示例业务"请假 demo"按租户自举、开箱即用，详见 [docs/workflow_module_design.md](./docs/workflow_module_design.md)
 
 ### 为什么是三套前端
 
@@ -40,7 +41,7 @@
 
 ## 从这里开始
 
-- **想系统上手**：读 [文档索引](./docs/README.md)——文档分**教程层**（[渐进教程](./docs/tutorial/README.md) 10 章：从空环境走到独立开发业务模块、AI 能力接入、安全部署上线）与**参考层**（每个子系统的唯一权威说明）两层，索引里按你的角色（全栈采用者 / 后端 / 前端 / 运维与安全）标好了推荐阅读路径。
+- **想系统上手**：读 [文档索引](./docs/README.md)——文档分**教程层**（[渐进教程](./docs/tutorial/README.md) 11 章：从空环境走到独立开发业务模块、AI 能力接入、安全部署上线）与**参考层**（每个子系统的唯一权威说明）两层，索引里按你的角色（全栈采用者 / 后端 / 前端 / 运维与安全）标好了推荐阅读路径。
 - **想先看到它跑起来**：往下依次是[演示地址](#演示地址)与[快速开始](#快速开始)。
 
 ---
@@ -234,8 +235,8 @@ cd frontend/admin/vue-vben   && pnpm install && pnpm dev             # 端口 15
 | 账号登录 | 支持用户名 / 邮箱 / 手机号多标识登录，可叠加图形验证码、登录策略与 TOTP 多因素认证 |
 | 多因素认证（MFA） | 基于 TOTP 的多因素认证，含登录挑战、个人中心绑定管理，以及管理员救援重置用户 MFA 的解锁路径 |
 | 找回密码 | 绑定邮箱验证码找回密码：验证码 10 分钟单次有效、重置成功即吊销全部会话，静默处理防用户枚举 |
-| 通知渠道 | 管理通知渠道，类型两选一：`EMAIL`（走 SMTP，密码加密存储、列表脱敏展示）或 `WEBHOOK`（HTTP 回调，签名风格五档：NONE / DINGTALK / FEISHU / WECOM / CUSTOM）；支持启用 / 停用与测试发送 |
-| 通知规则 | 管理通知路由规则（哪类事件投递到哪个渠道），支持启用 / 停用与按规则行的测试投递；内置默认规则随启动播种（仅空表补种），删行即生效 |
+| 通知渠道 | 管理通知渠道（厂商级连接参数）：内置 `EMAIL`（SMTP，密码加密存储、列表脱敏）/ `WEBHOOK` / `SMS`（阿里云/腾讯云）三类 + `EXT_*` 扩展渠道（钉钉/飞书/企业微信等 39 渠道，settings JSONB + schema 驱动动态表单，见 [docs/notify_channels_expansion.md](./docs/notify_channels_expansion.md)）；支持启用 / 停用与测试发送 |
+| 通知规则 | 管理通知路由规则，**规则即订阅**：事件 + 渠道 + 渠道参数（webhook URL/签名风格、短信模板 ID）+ 订阅者一体配置（2026-12 起独立订阅页移除，存量订阅行启动迁移自动转规则行）；支持启用 / 停用与按规则行的测试投递；内置默认规则随启动播种（仅空表补种），删行即生效 |
 | 通知投递台账 | 查看每条通知对每个渠道的投递结果（状态 / 渠道 / 尝试次数 / 失败原因 / 请求号），支持按接收人与状态筛选 |
 | 服务监控 | 只读展示服务运行时指标（CPU 核数、内存、goroutine 数、运行时长等），自动刷新 |
 | 在线用户 | 查看当前在线会话（用户、租户、客户端类型、登录 IP、User-Agent、设备 ID、登录时间），支持关键词过滤、分页（登录时间倒序）与单会话强制下线，30 秒自动刷新 |
@@ -245,6 +246,8 @@ cd frontend/admin/vue-vben   && pnpm install && pnpm dev             # 端口 15
 | 语言管理 | 管理系统支持的多语言，配置语言名称、语言代码、本地名称、启用与默认状态 |
 | 打印模板 | 单据打印设计器：可视化拖拽设计打印模板（文本/表格/条码/二维码，毫米精确布局，多页跨页表头），模板按资源绑定，任意列表行可一键打印或批量打印（勾选行合并为单文档）；支持浏览器打印与服务端 PDF（后端 Chromium 渲染，部署需启用打印浏览器层，见 [docs/print_template.md](./docs/print_template.md)） |
 | BI 仪表盘 | BI 设计器（@go-wind/bi-*，拖拽画布、跨图联动、下钻、主题预设），仪表盘/大屏持久化入库（`bi_dashboards`，乐观锁防并发覆盖、内置禁删可复制派生）；三端同构：仪表盘渲染、设计器编辑（管理抽屉或独立页 `?id=`）、管理页列表；演示数据 static 内嵌，真实业务由宿主注入数据集 resolver；详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md) |
+| AI 模块 | 模型提供商管理（OpenAI 兼容多模型，密钥加密存储）、SSE 流式对话、知识库 RAG（pgvector 向量检索、文件上传与重索引任务）、AI Agent 编排（九种节点图 DSL、frontier 波次执行、版本化留底/恢复、定时触发、工具市场）、智能问数（双白名单 + 租户谓词）；详见 [docs/ai_module.md](./docs/ai_module.md) |
+| 工作流与审批 | 审批中心（待办/已办/我发起的 + 通过/驳回/转办/加签）、可视化流程设计器（BPMN 画布 / 审批树双视图）、委托代理、租户级月度审批实例配额；引擎集成 go-wind-flow（MIT），示例业务"请假 demo"租户自举开箱即用；详见 [docs/workflow_module_design.md](./docs/workflow_module_design.md) |
 
 ### 消息与日志
 

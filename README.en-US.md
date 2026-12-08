@@ -26,7 +26,8 @@
 - **Microservice + Monolith**: Built on the go-kratos microservice framework, yet supports monolith-mode development and deployment — flexible for any team size
 - **Full-stack Code Generation**: Protobuf → Go API / TypeScript clients, Ent Schema → ORM, one-click CRUD scaffolding; companion desktop GUI generator and CLI ([go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp), see [Companion Tools](#companion-tools))
 - **Production-ready**: JWT auth, SSE push, async task scheduling, Swagger docs, one-click Docker deployment
-- **AI capabilities out of the box**: OpenAI-compatible multi-model access (cloud / local Ollama), SSE streaming chat, knowledge-base RAG (pgvector retrieval + file upload), token usage quotas, a script `ai` module and scheduled AI tasks — see [docs/ai_module.md](./docs/ai_module.md)
+- **AI capabilities out of the box**: OpenAI-compatible multi-model access (cloud / local Ollama), SSE streaming chat, knowledge-base RAG (pgvector retrieval + file upload), token usage quotas, visual AI Agent orchestration (nine-node graph DSL + tool marketplace), natural-language data queries, a script `ai` module and scheduled AI tasks — see [docs/ai_module.md](./docs/ai_module.md)
+- **Approval workflow out of the box**: integrates the [go-wind-flow](https://github.com/tx7do/go-wind-flow) engine (MIT, same author): approval center (to-do / done / mine), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval quotas; the "leave demo" sample business self-bootstraps per tenant — see [docs/workflow_module_design.md](./docs/workflow_module_design.md)
 
 ### Why three frontends
 
@@ -40,7 +41,7 @@ Keeping all three usable is a cost borne **upstream**; as an adopter you maintai
 
 ## Start Here
 
-- **Want to learn this codebase properly**: start from the [documentation index](./docs/README.md) (in Chinese). The docs split into a **tutorial layer** (a [10-chapter progressive tutorial](./docs/tutorial/README.md) taking you from an empty environment to building business modules and deploying safely) and a **reference layer** (the authoritative description of each subsystem), with recommended reading paths per role (full-stack adopter / backend / frontend / ops & security).
+- **Want to learn this codebase properly**: start from the [documentation index](./docs/README.md) (in Chinese). The docs split into a **tutorial layer** (an [11-chapter progressive tutorial](./docs/tutorial/README.md) taking you from an empty environment to building business modules and deploying safely) and a **reference layer** (the authoritative description of each subsystem), with recommended reading paths per role (full-stack adopter / backend / frontend / ops & security).
 - **Just want to see it run**: the [demo sites](#demo) and the [Quick Start](#quick-start) are right below.
 
 ---
@@ -234,8 +235,8 @@ Security capabilities are designed with reference to the technical requirements 
 | Account Login | Sign in with username / email / phone number, combinable with image captcha, login policies, and TOTP MFA. |
 | Multi-Factor Authentication (MFA) | TOTP-based MFA: login challenge, personal binding management, and admin rescue reset of a user's MFA. |
 | Password Recovery | Reset password via a code sent to the bound email: 10-minute single-use code, all sessions revoked on success, silent handling prevents user enumeration. |
-| Notification Channels | Manage notification channels, one of two types: `EMAIL` (over SMTP; password stored encrypted, masked in lists) or `WEBHOOK` (HTTP callback, five sign styles: NONE / DINGTALK / FEISHU / WECOM / CUSTOM); enable/disable and test sending supported. |
-| Notification Rules | Manage notification routing rules (which event is delivered to which channel); enable/disable and per-rule test dispatch supported; built-in default rules are seeded at startup (empty-table re-seed only), deleting a row takes effect immediately. |
+| Notification Channels | Manage notification channels (vendor-level connection settings): built-in `EMAIL` (over SMTP; password stored encrypted, masked in lists) / `WEBHOOK` / `SMS` (Alibaba Cloud / Tencent Cloud) plus `EXT_*` extension channels (DingTalk / Feishu / WeCom etc., 39 channels; JSONB settings with schema-driven dynamic forms, see [docs/notify_channels_expansion.md](./docs/notify_channels_expansion.md)); enable/disable and test sending supported. |
+| Notification Rules | Manage notification routing rules — **a rule is a subscription**: event + channel + channel-level settings (webhook URL / sign style, SMS template ID) + subscribers configured in one place (the standalone subscription page was removed in Dec 2026; existing subscription rows auto-migrate into rules at startup); enable/disable and per-rule test dispatch supported; built-in default rules are seeded at startup (empty-table re-seed only), deleting a row takes effect immediately. |
 | Delivery Ledger | Inspect per-notification, per-channel delivery results (status / channel / attempts / failure reason / request ID), filterable by recipient and status. |
 | Server Monitoring | Read-only view of runtime metrics (CPU cores, memory, goroutines, uptime, etc.) with auto refresh. |
 | Online Sessions | View currently online sessions (user, tenant, client type, login IP, User-Agent, device ID, login time), with keyword filtering, pagination (login time desc) and per-session forced logout; auto-refresh every 30s. |
@@ -245,6 +246,8 @@ Security capabilities are designed with reference to the technical requirements 
 | Language Management | Manage supported languages: name, code, native name, enabled and default status. |
 | Print Templates | Document print designer: drag-drop visual template design (text / table / barcode / QR code, millimeter-precise layout, multi-page with repeated headers across pages). Templates bind to resources, and any list row can be printed individually or in batch (checked rows merged into one document). Supports browser printing and server-side PDF (backend Chromium rendering; enable the print-browser image layer at deploy time — see [docs/print_template.md](./docs/print_template.md)). |
 | BI Dashboard | BI designer (@go-wind/bi-*, drag canvas, cross-chart linkage, drill-down, theme presets) with dashboards/screens persisted to the database (`bi_dashboards`, optimistic locking against concurrent overwrites, built-in rows are undeletable but duplicable). All three frontends share the same shape: dashboard render, designer edit (manage drawer or standalone page `?id=`), manage list. Demo data is static-embedded; real datasets are injected by the host via dataset resolvers. See [docs/bi_dashboard.md](./docs/bi_dashboard.md) |
+| AI Module | Model provider management (OpenAI-compatible multi-model, encrypted keys), SSE streaming chat, knowledge-base RAG (pgvector retrieval, file upload & re-index tasks), AI Agent orchestration (nine-node graph DSL, frontier wave execution, revision snapshots/restore, scheduled triggers, tool marketplace), natural-language data queries (dual whitelists + tenant predicates). See [docs/ai_module.md](./docs/ai_module.md) |
+| Workflow & Approval | Approval center (to-do / done / mine, approve / reject / transfer / countersign), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval-instance quota; engine integrated from go-wind-flow (MIT), with a self-bootstrapping "leave demo" sample business. See [docs/workflow_module_design.md](./docs/workflow_module_design.md) |
 
 ### Messaging & Logs
 
