@@ -16,8 +16,8 @@ body {
     margin: 0;
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 #root {
@@ -65,35 +65,31 @@ body {
     color: #f8fafc;
 }
 
-/* 卡片悬浮反馈：边框提亮 + 轻投影（暗色档） */
-[data-theme='dark'] .ant-card {
+/* 卡片悬浮反馈（§2.2 2026-12-08 修订）：仅作用于可交互卡片 .ant-card-hoverable，
+   静止展示卡（图表容器、欢迎横幅、只读面板）保持静止档，避免误导用户可点击。 */
+[data-theme='dark'] .ant-card-hoverable {
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
 
-[data-theme='dark'] .ant-card:hover {
-    border-color: rgba(255, 255, 255, 0.14);
+[data-theme='dark'] .ant-card-hoverable:hover {
+    border-color: rgba(255, 255, 255, 0.16);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-/* 浅色卡片层级（§2.2）：静止 0 1px 2px / 悬浮 0 4px 12px。
-   原先这里的注释写着"亮色卡片自带边框层次无需加"——实测不成立：antd 的带边框卡片
-   根本不给投影（antd/es/card/style/index.js 只给 :not(-bordered) 一个 boxShadowTertiary，
-   hoverable 才在 hover 用 boxShadowCard），于是浅色卡片只有 1px 描边、描边色还是派生的
-   #F0F0F0（对白底 1.045 倍 ≈ 隐形），整页没有任何纵深。
-   描边色本身在 lightThemeTokens.colorBorderSecondary 里提到 #E4E4E7，这里只补投影。 */
+/* 浅色卡片层级（§2.2）：静止 0 1px 2px（全卡统一）；悬浮 0 4px 12px 仅限 .ant-card-hoverable。 */
 [data-theme='light'] .ant-card {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .ant-card-hoverable {
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
 
-[data-theme='light'] .ant-card:hover {
-    /* 取 --ant-color-border（浅色 = antd 的 #D9D9D9，比静止档 #E4E4E7 重一档）而不是再写一个
-       字面 hex：§2.2 没有"悬浮边框"档，硬写就成了色板外的孤儿值，且用户换主题色时不跟。
-       作用域在卡片元素上、位于 antd 的 cssVar 包裹层内，var 能解析（<html> 作用域才会落空）。 */
+[data-theme='light'] .ant-card-hoverable:hover {
     border-color: var(--ant-color-border);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }

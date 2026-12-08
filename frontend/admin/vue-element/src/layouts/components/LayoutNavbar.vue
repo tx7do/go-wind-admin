@@ -161,14 +161,14 @@ function handleSettingsClick() {
 }
 
 // ==================== 通用操作按钮 ====================
-// 尺寸/间距基准对齐 react 顶栏（2026-11-08 实测：24×24 按钮、图标 14、pitch 28 = 24+gap4）
+// 尺寸/间距对齐 react 顶栏基准（docs/design-language.md §2.6：32×32 按钮 / 圆角 8px）
 .navbar-action {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
+  min-width: 32px;
+  height: 32px;
   padding: 0;
   cursor: pointer;
   border-radius: 8px;
@@ -187,11 +187,11 @@ function handleSettingsClick() {
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 24px;
+    height: 32px;
   }
 
   :deep(.svg-local-icon) {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1;
     color: var(--el-text-color-regular);
     transition: all 0.2s ease;

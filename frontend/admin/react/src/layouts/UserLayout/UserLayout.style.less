@@ -35,12 +35,12 @@
   z-index: 10;
 }
 
-/* 工具栏按钮 - 亮色模式 */
+/* 工具栏按钮 - 亮色模式（圆角遵循 §2.4 控件档 8px） */
 .user-toolbar-btn-light {
   color: rgba(0, 0, 0, 0.65) !important;
   background: rgba(0, 0, 0, 0.04) !important;
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 /* 工具栏按钮 - 暗黑模式 */
@@ -48,7 +48,7 @@
   color: #fff !important;
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 /* 左侧品牌展示区 */
@@ -191,18 +191,19 @@
   padding: 64px 56px;
   position: relative;
 
-  /* 亮色模式 */
+  /* 亮色模式：右半区取画布色 #F1F3F6（§2.2/§4），让内层白色 24px 表单卡自然浮起，
+     避免此前“白面板套白卡”的同色冗余叠层 */
   .user-layout-wrapper.light-mode & {
-    background: var(--app-bg-nav); /* 浅态 = #ffffff */
-    border-left: none;
-    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.05);
+    background: #f1f3f6;
+    border-left: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: none;
   }
 
-  /* 暗黑模式：表单面板用导航层色，极细描边与品牌区勾边 */
+  /* 暗黑模式：右半区取 L0 大底 #0B0F19（§2.3/§4），让内层 L1 #111827 表单卡自然浮起 */
   .user-layout-wrapper:not(.light-mode) & {
-    background: var(--app-bg-nav); /* 暗态 = #111827（§2.3 L1 表面） */
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.4);
+    background: #0b0f19;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
   }
 
   /* 表单内容容器 */

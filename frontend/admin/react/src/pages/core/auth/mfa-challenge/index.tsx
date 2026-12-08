@@ -56,7 +56,7 @@ const MfaChallenge: React.FC = () => {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
+      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         <Form name="mfa-challenge" onFinish={handleSubmit} size="large">
           <Form.Item
             name="totpCode"

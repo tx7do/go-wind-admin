@@ -18,18 +18,21 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
   const { t } = useI18n('dashboard');
   const { t: tAuditLog } = useI18n('operation-audit-log');
 
-  // 主色系扩展调色板：以 #006BE6 为核心的低饱和暗色友好序列（蓝→青→靛→绿→紫…）
-  const palette = [
-    '#006BE6',
-    '#22D3EE',
-    '#818CF8',
-    '#34D399',
-    '#A78BFA',
-    '#FBBF24',
-    '#F472B6',
-    '#2DD4BF',
-    '#94A3B8',
-  ];
+  // 主色系扩展调色板：首色随当前主题主色 token 联动，其余保持暗浅双态友好的扩展序列
+  const palette = useMemo(
+    () => [
+      token.colorPrimary,
+      '#22D3EE',
+      '#818CF8',
+      token.colorSuccess,
+      '#A78BFA',
+      token.colorWarning,
+      '#F472B6',
+      '#2DD4BF',
+      '#94A3B8',
+    ],
+    [token.colorPrimary, token.colorSuccess, token.colorWarning],
+  );
 
   // 操作类型枚举名 → 本地化文案，复用操作审计日志模块的 action.* 翻译。
   const actionLabel = (label?: string): string => {
@@ -122,7 +125,7 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
         },
       ],
     };
-  }, [data, token, t, tAuditLog]);
+  }, [data, token, palette, t, tAuditLog]);
 
   return (
     <Card title={t('charts.operationActionDistribution')} style={{ height: '100%' }}>

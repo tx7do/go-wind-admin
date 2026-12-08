@@ -51,10 +51,8 @@
      Descriptions 的标签列不吃全局 token（实测 7 处未跟着变），只能在这里补。 */
   --gowind-secondary-text: #676e7c;
 
-  /* AI 用量页汇总数字的强调色（24px/600，大字号门槛 3.0:1；与 vue-element 端同值）
-     浅色原值实测不可读：cyan-500 对白底 2.37:1，故降到 cyan-700 5.36:1 */
-  /* #3b82f6：白底 3.68 / 暗底 L1 4.82（24px 大字号档） */
-  --metric-blue: #3b82f6;
+  /* AI 用量页汇总数字的主强调色：随主题主色文字档联动（切换预设主色时自动跟随，且两态对比度 ≥ 5.1:1） */
+  --metric-blue: var(--gowind-primary-text);
   --metric-cyan: #0e7490;
   --metric-violet: #7c3aed;
 }

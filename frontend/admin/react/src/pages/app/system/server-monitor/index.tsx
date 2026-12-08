@@ -1,11 +1,11 @@
-import { Card, Descriptions, Spin, Tag, Typography, Empty, theme } from 'antd';
+import { Card, Descriptions, Skeleton, Tag, Typography, Empty } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { server_monitorservicev1_ServerMonitorInfo } from '@/api/generated/admin/service/v1';
 import { useServerMonitorInfo } from '@/api/hooks/server-monitor';
 import { formatDateTime } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 /**
  * 服务监控页面（只读）：Go 运行时 / 数据库连接池 / 主机信息。
@@ -13,7 +13,6 @@ const { Title, Text } = Typography;
  */
 const ServerMonitor = () => {
   const { t } = useTranslation('server-monitor');
-  const { token } = theme.useToken();
 
   const { data, isLoading } = useServerMonitorInfo({
     refetchInterval: 10_000, // 每 10 秒自动刷新
@@ -21,10 +20,12 @@ const ServerMonitor = () => {
 
   if (isLoading) {
     return (
-      <ContentContainer heightMode="auto" scrollable padding="16px">
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
-          <Spin size="large" />
-        </div>
+      <ContentContainer heightMode="fixed" scrollable padding="16px">
+        {[0, 1, 2].map((i) => (
+          <Card key={i} size="small" style={{ marginBottom: 16 }}>
+            <Skeleton active paragraph={{ rows: 3 }} />
+          </Card>
+        ))}
       </ContentContainer>
     );
   }
@@ -73,7 +74,7 @@ const ServerMonitor = () => {
             {renderRow(t('openConnections'), String(db.openConnections ?? '-'))}
             {renderRow(t('inUseConnections'), String(db.inUseConnections ?? '-'))}
             {renderRow(t('idleConnections'), String(db.idleConnections ?? '-'))}
-            {db.pingError ? renderRow(t('pingError'), <span style={{ color: token.colorError }}>{db.pingError}</span>) : null}
+            {db.pingError ? renderRow(t('pingError'), <span style={{ color: 'var(--gowind-danger-text)' }}>{db.pingError}</span>) : null}
           </Descriptions>
         ) : (
           <Empty description={t('noData')} />
@@ -110,9 +111,9 @@ const ServerMonitor = () => {
         )}
       </Card>
 
-      <Title level={5} type="secondary" style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 12, fontSize: 12, color: 'var(--gowind-secondary-text)' }}>
         {t('disclaimer')}
-      </Title>
+      </div>
     </ContentContainer>
   );
 };

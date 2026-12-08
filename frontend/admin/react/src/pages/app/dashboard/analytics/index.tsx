@@ -5,7 +5,7 @@ import {
   useOperationActionDistribution,
 } from '@/api/hooks/dashboard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { Row, Col, Spin } from 'antd';
+import { Card, Row, Col, Skeleton } from 'antd';
 import {
   UserOutlined,
   TeamOutlined,
@@ -18,7 +18,7 @@ import { AiInsightsCard, SourceDonutChart, SourcePieChart, StatsCard, TrendChart
 const Analytics = () => {
   const { t } = useI18n('dashboard');
 
-  // 概览卡：数值来自后端 GetOverview。加载中时整体返回 Spin。
+  // 概览卡：数值来自后端 GetOverview。首屏加载走骨架屏占位（docs/design-language.md §2.7 / §4）。
   const overviewQuery = useDashboardOverview();
   const trendQuery = useLoginTrend(7);
   const actionDistQuery = useOperationActionDistribution();
@@ -27,9 +27,21 @@ const Analytics = () => {
   if (overviewQuery.isLoading) {
     return (
       <ContentContainer heightMode="auto" scrollable padding="16px">
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
-          <Spin size="large" />
-        </div>
+        <Row gutter={[16, 16]}>
+          {[0, 1, 2, 3].map((i) => (
+            <Col xs={24} sm={12} lg={6} key={i}>
+              <Card styles={{ body: { padding: 20 } }}>
+                <Skeleton active title={{ width: '45%' }} paragraph={{ rows: 1, width: ['60%'] }} />
+              </Card>
+            </Col>
+          ))}
+        </Row>
+        <Card style={{ marginTop: 16 }} styles={{ body: { padding: 20 } }}>
+          <Skeleton active title={{ width: '30%' }} paragraph={{ rows: 2 }} />
+        </Card>
+        <Card style={{ marginTop: 16 }} styles={{ body: { padding: 20 } }}>
+          <Skeleton active title={{ width: '25%' }} paragraph={{ rows: 6 }} />
+        </Card>
       </ContentContainer>
     );
   }

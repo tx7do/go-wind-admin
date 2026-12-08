@@ -161,8 +161,6 @@ export const Index = () => {
     // 获取 hideInTab 配置
     const hideInTab = lastMatch?.handle?.hideInTab || lastMatch?.data?.hideInTab || false;
 
-    console.log('TabsBar - currentTab:', { rawTitle, title, icon, hideInTab, handle: lastMatch?.handle });
-
     return {
       key: location.pathname,
       path: location.pathname,
@@ -178,7 +176,6 @@ export const Index = () => {
   useEffect(() => {
     // 如果路由配置了 hideInTab，则不添加到标签页
     if (currentTab.hideInTab) {
-      console.log('TabsBar - skip tab (hideInTab):', currentTab.key);
       return;
     }
     addTab(currentTab);
@@ -583,10 +580,10 @@ export const Index = () => {
       className={tabbarClassName}
       style={{
         height: tabbarConfig.height,
-        borderBottom: '1px solid var(--ant-color-border)',
+        borderBottom: '1px solid var(--ant-color-border-secondary)',
         backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: tabbarConfig.styleType === 'chrome' ? 'flex-end' : 'center',
         padding: '0 8px',
         flexShrink: 0,
       }}
@@ -611,7 +608,14 @@ export const Index = () => {
       />
 
       {/* 右侧操作按钮 */}
-      <Space size={4} style={{ marginLeft: 8, flexShrink: 0 }}>
+      <Space
+        size={4}
+        style={{
+          marginLeft: 8,
+          flexShrink: 0,
+          alignSelf: 'center',
+        }}
+      >
         {/* 更多按钮（下拉菜单） */}
         {tabbarConfig.showMore && (
           <Dropdown menu={{ items: moreMenuItems }} trigger={['click']} placement="bottomRight">

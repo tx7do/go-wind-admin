@@ -117,9 +117,9 @@
 }
 
 // ============================================
-// 浅色模式配色（对齐 design-language.md §2.2/§4：表头 #F0F2F5 系、文字 zinc 系、边框 #E4E4E7）
+// 浅色模式配色（对齐 design-language.md §2.2/§4：表头冷灰 #F3F5F8、文字 zinc 系、边框 #E4E4E7）
 [data-vxe-ui-theme="light"] {
-  --vxe-ui-table-header-background-color: #F0F2F5;
+  --vxe-ui-table-header-background-color: #F3F5F8;
   --vxe-ui-table-header-font-color: #1F2937;
   --vxe-ui-table-body-background-color: #ffffff;
   --vxe-ui-table-row-striped-background-color: #f8f9fb;

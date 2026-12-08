@@ -10,14 +10,20 @@
 }
 
 /* ========== Chrome 风格 ========== */
-/* 类似 Chrome 浏览器标签页 */
+/* 类似 Chrome 浏览器标签页：贴底对齐（docs/design-language.md §4） */
 .tabsbar-chrome {
+  .ant-tabs {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+
   .ant-tabs-nav {
     margin-bottom: 0;
     
     .ant-tabs-tab {
       margin: 0 2px 0 0;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 8px 8px 0 0;
       background: transparent;
       border: 1px solid transparent;

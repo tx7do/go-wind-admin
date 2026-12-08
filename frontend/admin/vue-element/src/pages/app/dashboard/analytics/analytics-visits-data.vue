@@ -8,7 +8,7 @@ import type { ActionDistributionResponse } from "@/api/generated/admin/service/v
 import { EchartsUI, EchartsUIType, useEcharts } from "@/plugins/echarts";
 import { $t } from "@go-wind/admin-element";
 import { usePreferences } from "@go-wind/admin-element";
-import { CHART_PALETTE } from "@/utils/chart-palette";
+import { getChartPalette } from "@/utils/chart-palette";
 
 const props = defineProps<{
   data?: ActionDistributionResponse;
@@ -68,7 +68,7 @@ const chartOptions = computed(() => {
         animationEasing: "exponentialInOut",
         animationType: "scale",
         avoidLabelOverlap: false,
-        color: [...CHART_PALETTE],
+        color: getChartPalette(),
         data: items.map((it) => ({
           name: actionLabel(it.label),
           value: it.count,

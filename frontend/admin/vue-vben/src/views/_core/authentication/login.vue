@@ -242,7 +242,7 @@ async function handleSubmit(values: Record<string, any>) {
     </div>
 
     <div
-      class="rounded-3xl border border-border bg-card p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,hsl(var(--primary))_18%,transparent)]"
+      class="rounded-3xl border border-border bg-card p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
     >
       <AuthenticationLogin
         :form-schema="formSchema"

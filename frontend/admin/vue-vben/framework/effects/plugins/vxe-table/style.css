@@ -35,8 +35,8 @@
      遮罩内容自带背景（骨架实底 card / VbenLoading 的 overlay-content） */
   --vxe-ui-loading-background-color: transparent;
 
-  /* table */
-  --vxe-ui-table-header-background-color: hsl(var(--accent));
+  /* table（浅色表头统一冷灰 #F3F5F8，见 docs/design-language.md §4 2026-12-08 修订） */
+  --vxe-ui-table-header-background-color: #f3f5f8;
   --vxe-ui-table-border-color: hsl(var(--border));
   /* 表面四角直角（用户裁决 2026-10-21，见本文件 .vxe-grid--table-wrapper 处的说明）。
      vxe 配置了 round:true 后有一套滚动状态圆角矩阵（table.scss「圆角」节）：

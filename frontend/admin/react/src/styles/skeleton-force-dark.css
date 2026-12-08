@@ -73,9 +73,4 @@
   ) !important;
 }
 
-/* ========== 6. 亮色模式回退（防止干扰） ========== */
-[data-theme='light'] .ant-skeleton-title::after,
-[data-theme='light'] .ant-skeleton-paragraph > li::after {
-  background: none !important;
-  animation: none !important;
-}
+/* 亮色模式走 antd 原生流光动效，不再强制关闭 ::after 动画（docs/design-language.md §4） */

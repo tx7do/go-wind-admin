@@ -90,13 +90,13 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
             </Button>
           </Tooltip>
           <Tooltip
-            title={preferences.theme.mode === 'light' ? t('switchToDarkMode') : t('switchToLightMode')}
+            title={isLightMode ? t('switchToDarkMode') : t('switchToLightMode')}
           >
             <Button
               type="text"
-              icon={preferences.theme.mode === 'light' ? <MoonOutlined /> : <SunOutlined />}
+              icon={isLightMode ? <MoonOutlined /> : <SunOutlined />}
               onClick={(event) => {
-                const nextMode = preferences.theme.mode === 'light' ? 'dark' : 'light';
+                const nextMode = isLightMode ? 'dark' : 'light';
                 startThemeViewTransition({
                   origin: { x: event.clientX, y: event.clientY },
                   update: () => {

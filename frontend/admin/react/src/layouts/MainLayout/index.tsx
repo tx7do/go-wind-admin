@@ -313,7 +313,7 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
             style={{
               height: 50,
               backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
-              borderBottom: '1px solid var(--ant-color-border)',
+              borderBottom: '1px solid var(--ant-color-border-secondary)',
               padding: '0 12px',
               flexShrink: 0,
               zIndex: 100,

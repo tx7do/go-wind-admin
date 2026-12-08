@@ -15,7 +15,7 @@
           <LayoutSidebar :data="routes" base-path="" :collapse="!isSidebarActuallyOpen" />
         </el-scrollbar>
         <SidebarControlPanel
-          :collapsed="!isSidebarOpen"
+          :collapsed="!isSidebarActuallyOpen"
           :expand-on-hover="expandOnHover"
           @toggle-collapse="toggleCollapse"
           @toggle-expand-on-hover="toggleExpandOnHover"

@@ -384,9 +384,8 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* focus：暗色下只把边框换成主色，不带外发光 ring（发光高亮观感刺眼，
-   2026-08-24 按反馈去除）。色值必须走 var(--ant-color-primary)：
-   暗色下 antd 会把主色微调为暗调色阶，写死 hex 会与组件实际主色脱节。
+/* focus：暗色下主色边框 + 3px 12% 主色柔光（§2.3 主色 α 衍生，随主题预设主色联动）。
+   色值走 var(--ant-color-primary) 与 --app-color-primary，不写死 hex。
    antd v6 注意：
    - Select 聚焦选择器须叠 .ant-select.ant-select-focused 双类提到 (0,4,0)，
      否则打不过同为 !important 的 hover 规则（多一个 :hover 伪类）；
@@ -503,15 +502,12 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
 .ant-pro-table .ant-pro-table-search {
   margin-bottom: 16px;
 }
-.ant-pro-table .ant-pro-table-list-toolbar-container {
-  margin-bottom: 16px;
-  gap: 12px;
-}
 
 /* ========== 工具条与表头的间距 ========== */
 /* padding-top 归零：卡片描边画到宿主层后，顶部 20px 由卡片体 padding 承担（见下方卡片块），
    工具条再叠 8px 会让上方留白比左右多出一截 */
 .ant-pro-table .ant-pro-table-list-toolbar-container {
+  gap: 12px;
   padding-top: 0;
   padding-bottom: 12px;
   margin-bottom: 0;
@@ -588,22 +584,24 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* ========== 表格表头：文字加粗（通用），颜色按主题 ========== */
-.ant-pro-table .ant-table-thead > tr > th {
+/* ========== 表格表头：文字加粗（通用），颜色按主题（覆盖 ProTable 与独立 Table） ========== */
+.ant-table-wrapper .ant-table-thead > tr > th {
   font-weight: 600;
   border-bottom: 1px solid;
 }
 
 /* 表头：比卡片面稍深一档（#1F2937 = §2.3 表头独立次级色），标题加粗提亮。
    分隔线取 --ant-color-border-secondary（暗 8% 白 / 亮 #E4E4E7），两态同一条规则、不再各写一档 */
-[data-theme='dark'] .ant-pro-table .ant-table-thead > tr > th {
+[data-theme='dark'] .ant-table-wrapper .ant-table-thead > tr > th {
   background-color: #1f2937 !important;
   color: #f8fafc !important;
   border-bottom-color: var(--ant-color-border-secondary) !important;
 }
 
-[data-theme='light'] .ant-pro-table .ant-table-thead > tr > th {
-  background-color: #fafafa !important;
+/* 浅色表头取冷灰 #F3F5F8（§4 2026-12-08 修订）：与画布 #F1F3F6 同冷调体系，
+   告别原 #FAFAFA 与浅色斑马纹撞色的问题，与白色数据行拉开清晰锚点层级。 */
+[data-theme='light'] .ant-table-wrapper .ant-table-thead > tr > th {
+  background-color: #f3f5f8 !important;
   border-bottom-color: var(--ant-color-border-secondary) !important;
 }
 

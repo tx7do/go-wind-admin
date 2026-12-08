@@ -29,12 +29,35 @@ const readHsl = (varName: string): string => {
   return `hsl(${parts[0]}, ${parts[1]}, ${parts[2]})`;
 };
 
-/** 返回主题感知的系列色数组，用于 ECharts 多系列区分。 */
-export const getSeriesColors = (): string[] =>
-  THEME_VARS.map(readHsl);
+/** 返回主题感知的多分类系列色数组（对齐 react/ele 9 色序列，首色与语义色跟主题联动）。 */
+export const getSeriesColors = (): string[] => [
+  readHsl('--primary'),
+  '#22D3EE',
+  '#818CF8',
+  readHsl('--success'),
+  '#A78BFA',
+  readHsl('--warning'),
+  '#F472B6',
+  '#2DD4BF',
+  '#94A3B8',
+];
+
+/** 登录审计等状态饼图的语义色映射（成功=绿、失败=红、部分=警告，未知=中性灰）。 */
+export const getStatusColor = (status?: string): string => {
+  switch (status) {
+    case 'SUCCESS':
+      return readHsl('--success');
+    case 'FAILED':
+      return readHsl('--destructive');
+    case 'PARTIAL':
+      return readHsl('--warning');
+    default:
+      return '#94A3B8';
+  }
+};
 
 /** 返回主题感知的单一强调色（用于单系列 / axisPointer 等）。 */
 export const getAccentColor = (index: number): string => {
-  const colors = getSeriesColors();
-  return colors[index % colors.length] ?? 'transparent';
+  const base = THEME_VARS.map(readHsl);
+  return base[index % base.length] ?? 'transparent';
 };

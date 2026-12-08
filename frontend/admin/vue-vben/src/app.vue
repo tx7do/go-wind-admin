@@ -71,4 +71,7 @@ html.dark .ant-table-thead > tr > th {
   background-color: #1f2937;
   color: #f8fafc;
 }
+html:not(.dark) .ant-table-thead > tr > th {
+  background-color: #f3f5f8;
+}
 </style>
