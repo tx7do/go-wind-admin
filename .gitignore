@@ -57,3 +57,17 @@ login-resp.json
 
 # SeaweedFS 本机容器数据卷（docker bind mount，仅本机开发环境）
 .seaweedfs-data/
+
+# Agent 会话临时目录（截图/token/一次性调试小程序，本机产物）
+.zcodetmp/
+.zcode-tmp-submit.txt
+
+# 起服务时不同 CWD 落下的配置副本：正式配置是 backend/app/admin/service/configs/，
+# 这几份是 bootstrap 按 CWD 发现配置时留下的逐字节副本（含本机 DSN/口令）
+backend/configs/
+backend/app/configs/
+backend/app/admin/configs/
+backend/app/configs_tmp_probe/
+
+# 根目录空日志文件（程序 CWD 落盘产物）
+/log
