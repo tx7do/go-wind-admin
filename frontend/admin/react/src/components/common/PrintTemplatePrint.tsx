@@ -127,6 +127,9 @@ export function usePrintTemplateDialog() {
         paperHeightMm: dims.height,
         landscape: false,
         background: true,
+        // 输出链 v2：把行数据一并上送，服务端才有 print_template.render 钩子的挂点
+        templateCode: tpl.code,
+        printData: JSON.stringify(printDataRef.current),
       });
       // protojson：bytes 字段为 base64 字符串
       const bin = atob(resp.pdf as unknown as string);

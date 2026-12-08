@@ -14342,6 +14342,12 @@ components:
                 background:
                     type: boolean
                     description: 打印背景色/背景图
+                templateCode:
+                    type: string
+                    description: 模板编码（仅用于把模板身份传给 print_template.render 钩子，服务端不据此取模板）
+                printData:
+                    type: string
+                    description: 打印数据 JSON（行对象或数组）。非空时才触发 print_template.render 钩子；html 仍是权威产物，钩子只读数据不改 HTML
             description: 服务端 PDF 渲染 - 请求
         RenderPrintTemplateResponse:
             type: object
@@ -14353,6 +14359,9 @@ components:
                 filename:
                     type: string
                     description: 回显下载文件名（含 .pdf 扩展名）
+                scriptLogId:
+                    type: string
+                    description: 本次渲染前钩子的脚本执行台账 ID（无脚本挂载或未传 printData 时为空，便于排障跳转）
             description: 服务端 PDF 渲染 - 回应（pdf 为 base64；前端解码为 Blob 下载）
         ResetAccessKeySecretRequest:
             type: object

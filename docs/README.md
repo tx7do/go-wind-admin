@@ -70,7 +70,7 @@
 | [notify_channels_expansion.md](./notify_channels_expansion.md) | 通知渠道全量扩展：settings JSONB + schema 驱动动态表单 + 通用 Sender；39 渠道清单与 Target 语义 | 接新扩展渠道、改渠道配置表单/发送链路前 |
 | [ai_agent_orchestration.md](./ai_agent_orchestration.md) | AI Agent 编排：图 DSL（九种节点：start/knowledge/llm/http/script/parallel/subflow/condition/end）、frontier 波次执行（并行/循环合法）、工具市场（脚本工具→LLM）、版本化（revision 留底/恢复）、定时触发与对外 API（M3 全收官）；复用 AI 模块与脚本沙箱链路 | 做 Agent 编排相关改动（画布/引擎/运行台账/版本历史/定时触发/工具市场）前 |
 | [ai_module.md](./ai_module.md) | AI 模块：流式对话语义、提供商密钥、AI_TOKENS 配额与白名单、知识库 RAG（含文件上传/重索引任务）、脚本 ai 模块、审计日报、安全洞察（告警零文案 i18n 架构）、智能问数（双白名单+租户谓词）与 pgvector 部署要求 | 改 AI 相关代码（对话/提供商/知识库/配额/脚本 ai）前 |
-| [print_template.md](./print_template.md) | 打印模板（单据打印设计器）：定位边界、选型决策（fork 接管 MIT 内核 worm-vue3-print）、总体架构、数据模型、三端接入、输出链（浏览器打印/服务端 PDF/静默打印）与 M0–M4 分期 | 动打印模板相关代码、接列表行打印按钮或改模板数据模型前 |
+| [print_template.md](./print_template.md) | 打印模板（单据打印设计器）：定位边界、选型决策（fork 接管 MIT 内核 worm-vue3-print）、总体架构、数据模型、三端接入、输出链（浏览器打印/服务端 PDF/静默打印）、M0–M4 分期（全部收官）与渲染前脚本钩子 | 动打印模板相关代码、接列表行打印按钮或改模板数据模型前 |
 | [bi_dashboard.md](./bi_dashboard.md) | BI 仪表盘（设计器+大屏渲染）：定位边界、bi_dashboards 数据模型（乐观锁/内置种子/租户隔离）、三端入口（仪表盘/设计器/管理页）、主题跟随语义（auto vs 钉死）、全屏、库依赖与宿主集成注意 | 动 BI 模块（图表/设计器/持久化/主题）相关代码、接 api 数据集 resolver 前 |
 | [workflow_module_design.md](./workflow_module_design.md) | 工作流模块（**M0–M4 全部收官**，示例业务=请假 demo）：go-wind-flow 引擎集成边界（装配五件/Listener 三副作用）、六表数据模型（admin mixin 全套）、身份解析（LEADER/POSITION/ROLE+委托）、配额闸门、BFF 13 RPC 面、三端审批中心与设计器接入；集成复盘另见 [articles/2026-12-workflow-engine-integration.md](./articles/2026-12-workflow-engine-integration.md) | 动工作流相关代码（审批/流程定义/待办/委托/业务接线）前 |
 | [brand/](./brand/) | 品牌资产（logo / favicon / 锁版 / wordmark） | 换品牌或引用素材时 |

@@ -1,8 +1,8 @@
 # 打印模板（单据打印设计器）设计文档
 
-> **状态：M0 尖刺已验证通过（2026-10-27 实测），内核选型定案；M1 起未实施。** 本文档是打印模板模块的唯一权威说明：
+> **状态：M0–M4 全部收官（2026-12-08），含输出链 v2 的渲染前脚本钩子。** 本文档是打印模板模块的唯一权威说明：
 > 定位边界、选型决策记录、总体架构、数据模型、三端接入、输出链与分期计划。
-> 动打印模板相关代码前先读本文；实施后各阶段状态以文内标记为准。
+> 动打印模板相关代码前先读本文；各阶段落地记录以文内标记为准（§8 分期表与 §8 下方落地记录）。
 
 ## 1. 定位与边界
 
@@ -188,14 +188,18 @@ dev 策略例外说明：本模块**内核三端同一份**（设计器交互一
    模式，保存走 Create）。ele/vben 已同批移植（2026-11-07：ele `ai-generate-dialog.vue` +
    设计器 `ai` 模式 / vben `ai-generate-drawer.vue` + 设计器 `ai` 模式，工具栏入口与 react
    同构；ele 工具栏自定义按钮走 ProPage `@toolbar` 透传）。护栏单测 `print_template_generate_test.go`。
-2. **脚本渲染前钩子**（`print_template.render`）—— **2026-11-07 挂点分析：当前架构下不成立，需先立输出链 v2；
-   2026-11-09 评估裁决：暂缓**。渲染前改写 printData 的执行位置在浏览器内核 `bindData` 之前，
-   而 printData（行数据）完全在前端（`PrintTemplatePrint.tsx` 的 `renderHtmlPages(payload, printData, …)`），
-   服务端 RenderPdf 只收成品 HTML——后端脚本钩子够不着数据。唯一可硬做的位置是"脚本改写成品 HTML"，
-   那既要在 `sanitizePrintHTML` 清洗之后执行（等于给脚本开 HTML 注入面直送 Chromium），又没有真实调用方
-   （数据本就来自列表页，前端加工无需脚本）。**成立条件**：批量/服务端渲染演进为"行数据 + 模板
-   code 上送 → 服务端 bindData/generateHtml（内核 Go 移植或 headless 预处理）"的输出链 v2，
-   printData 届时经过后端，钩子才有正确挂点；需求驱动再立项。
+2. **脚本渲染前钩子**（`print_template.render`）—— **✅ 已落地（2026-12-08，输出链 v2）**。
+   v1 的阻塞点（printData 全在前端、后端只收成品 HTML）由输出链 v2 解开：
+   `RenderPrintTemplateRequest` 新增可选 `printData`（行数据 JSON）与 `templateCode`，
+   三端 `PrintTemplatePrint` 在服务端 PDF 时随 HTML 一并上送；后端在 `sanitizePrintHTML`
+   之后、送 Chromium 之前同步调 `ScriptRuntime.InvokeRenderHook`。
+   **定位收敛为旁路观察**：HTML 仍是权威产物，脚本拿到 printData 副本、改写不回写，
+   因此既不改变渲染结果，也不给 sanitize 之后开 HTML 注入面（原评估担心的那一格因此不存在了）。
+   失败 fail-open（只记 WARN + 失败台账，PDF 照常），printData 非法 JSON/超 1 MiB 只跳过钩子不拒单，
+   响应回 `scriptLogId` 供排障。语义与示例见 `docs/script_system.md` §1.1。
+   **遗留**：钩子目前只作用于服务端 PDF 通道，浏览器打印（纯前端）不经过后端、不触发钩子。
+   若日后要求浏览器打印也跑钩子，需改为「数据+模板上送 → 服务端 bindData/generateHtml」的完整 v3
+   （即内核 Go 移植或 headless 预处理），需求驱动再立项。
 3. **套餐配额 + 租户开放** —— **已落地（2026-11-09）**：`Module` 枚举新增 `PRINT=12`
    （proto + ent 三 schema + 租户闸门双映射），`ServiceTagToBusinessModule` 登记
    `PrintTemplateService → PRINT`（消除既有租户 403）；`QuotaType` 新增 `TEMPLATE_COUNT=5`，

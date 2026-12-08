@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"math"
+	"strconv"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
@@ -51,6 +53,12 @@ func (s *PrintTemplateService) RenderPdf(ctx context.Context, req *printV1.Rende
 		return nil, adminV1.ErrorBadRequest("html contains blocked content: %v", err)
 	}
 
+	// 输出链 v2：渲染前钩子 print_template.render。
+	// 挂点成立的前提是 printData 真正经过后端（v1 只有成品 HTML，数据全在前端，钩子够不着）。
+	// 定位是「旁路观察」：html 已是权威产物，钩子改写的数据不回写进 HTML，
+	// 因此不改变渲染结果，也不触碰 sanitizePrintHTML 之后的开注入面。
+	scriptLogID := s.invokeRenderHook(ctx, req)
+
 	select {
 	case printRenderSem <- struct{}{}:
 		defer func() { <-printRenderSem }()
@@ -77,9 +85,67 @@ func (s *PrintTemplateService) RenderPdf(ctx context.Context, req *printV1.Rende
 	filename += ".pdf"
 
 	return &printV1.RenderPrintTemplateResponse{
-		Pdf:      pdf,
-		Filename: filename,
+		Pdf:         pdf,
+		Filename:    filename,
+		ScriptLogId: scriptLogID,
 	}, nil
+}
+
+// printRenderHookPoint 打印渲染前钩子点（固定单点：钩子点按资源区分意义不大，
+// 模板身份已由 templateCode 传入，脚本侧据此分支）。
+const printRenderHookPoint = "print_template.render"
+
+// printRenderHookMaxData 钩子载荷的 printData 上限（字节）：
+// 脚本运行时是解释执行，把批量 100 行的大 JSON 完整克隆进上下文会明显拉长请求路径。
+// 超限**降级跳过钩子**而非拒单（出单比跑钩子重要）；也不截断——截断会让脚本拿到半份数据且无感知。
+const printRenderHookMaxData = 1 << 20 // 1 MiB
+
+// invokeRenderHook 触发渲染前钩子，返回脚本执行台账 ID（未触发时为空串）。
+//
+// fail-open：钩子自身出错只记日志、不阻断 PDF 生成——打印是出单主路径，
+// 与实体钩子同一取舍（实体钩子由 ent hook 兜 panic；这里在服务层显式兜）。
+// 载荷不可用（未传 / 非法 JSON / 超限）同样只降级跳过，不拒单。
+func (s *PrintTemplateService) invokeRenderHook(ctx context.Context, req *printV1.RenderPrintTemplateRequest) string {
+	if s == nil || s.scriptRuntime == nil || req.GetPrintData() == "" {
+		return ""
+	}
+
+	data := req.GetPrintData()
+	if len(data) > printRenderHookMaxData {
+		// 由调用方降级：超限就不跑钩子，不因此让整张单子打不出来
+		s.log.Warnf(ctx, "print render hook skipped: printData too large (%d bytes > %d)", len(data), printRenderHookMaxData)
+		return ""
+	}
+
+	var decoded any
+	if err := json.Unmarshal([]byte(data), &decoded); err != nil {
+		s.log.Warnf(ctx, "print render hook skipped: invalid printData json: %s", err.Error())
+		return ""
+	}
+
+	payload := map[string]any{
+		"templateCode": req.GetTemplateCode(),
+		"printData":    decoded,
+	}
+	if claims, err := auth.FromContext(ctx); err == nil {
+		payload["userId"] = claims.GetUserId()
+		payload["tenantId"] = claims.GetTenantId()
+		payload["username"] = claims.GetUsername()
+	}
+
+	// 钩子点上没挂脚本是常态：engineForHookPoint 已返回 nil 快速跳过
+	if s.scriptRuntime.engineForHookPoint(printRenderHookPoint) == nil {
+		return ""
+	}
+
+	logID, err := s.scriptRuntime.InvokeRenderHook(ctx, printRenderHookPoint, payload)
+	if err != nil {
+		s.log.Warnf(ctx, "print render hook failed (fail-open): %s", err.Error())
+	}
+	if logID == 0 {
+		return ""
+	}
+	return strconv.FormatInt(logID, 10)
 }
 
 type PrintTemplateService struct {
@@ -90,6 +156,8 @@ type PrintTemplateService struct {
 	aiProviderRepo    *data.AiProviderRepo
 	aiUsageRepo       *data.AiUsageLogRepo
 	tenantUsageRepo   *data.TenantUsageRepo
+	// scriptRuntime 为渲染前钩子 print_template.render 的执行入口（可选：nil 时钩子跳过）
+	scriptRuntime *ScriptRuntime
 }
 
 func NewPrintTemplateService(
@@ -98,6 +166,7 @@ func NewPrintTemplateService(
 	aiProviderRepo *data.AiProviderRepo,
 	aiUsageRepo *data.AiUsageLogRepo,
 	tenantUsageRepo *data.TenantUsageRepo,
+	scriptRuntime *ScriptRuntime,
 ) *PrintTemplateService {
 	svc := &PrintTemplateService{
 		log:               ctx.NewLoggerHelper("print-template/service/admin-service"),
@@ -105,6 +174,7 @@ func NewPrintTemplateService(
 		aiProviderRepo:    aiProviderRepo,
 		aiUsageRepo:       aiUsageRepo,
 		tenantUsageRepo:   tenantUsageRepo,
+		scriptRuntime:     scriptRuntime,
 	}
 
 	svc.init()

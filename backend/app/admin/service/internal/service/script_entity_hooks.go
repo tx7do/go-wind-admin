@@ -212,3 +212,29 @@ func (r *ScriptRuntime) engineForHookPoint(hookPoint string) *scripting.Engine {
 	}
 	return nil
 }
+
+// InvokeRenderHook 非实体类钩子（输出链）的执行入口：同步执行，返回脚本执行台账 ID。
+//
+// 与实体钩子的差别：
+//   - 不挂 ent hook，由业务服务在明确位置显式调用（当前唯一挂点 print_template.render，
+//     位置在 RenderPdf 的 sanitizePrintHTML 之后、送 Chromium 之前）。
+//   - 语义是**旁路观察**而非否决：产物（HTML）已经成型，脚本拿到的是渲染数据副本，
+//     改写不回写。因此执行失败不阻断出单，只记日志与失败台账。
+//   - 返回台账 ID 供调用方回给前端做排障跳转；无脚本挂载时返回 0 且不落台账
+//     （与实体钩子同一口径：空钩子点不是失败）。
+func (r *ScriptRuntime) InvokeRenderHook(ctx context.Context, hookPoint string, payload map[string]any) (int64, error) {
+	eng := r.engineForHookPoint(hookPoint)
+	if eng == nil {
+		return 0, nil
+	}
+
+	execCtx := scripting.NewContext(hookPoint)
+	for k, v := range payload {
+		execCtx.Set(k, v)
+	}
+
+	started := time.Now()
+	err := eng.ExecuteHook(ctx, hookPoint, execCtx)
+	logID := r.logExecution("hook", hookPoint, hookPoint, "", 0, started, err)
+	return logID, err
+}

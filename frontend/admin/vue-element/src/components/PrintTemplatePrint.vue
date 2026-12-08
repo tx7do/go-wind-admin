@@ -157,6 +157,9 @@ async function handleServerPdf() {
       paperHeightMm: dims.height,
       landscape: false,
       background: true,
+      // 输出链 v2：把行数据一并上送，服务端才有 print_template.render 钩子的挂点
+      templateCode: lastTemplate.value.code,
+      printData: JSON.stringify(printData.value),
     });
     const bin = atob(resp.pdf as unknown as string);
     const bytes = new Uint8Array(bin.length);

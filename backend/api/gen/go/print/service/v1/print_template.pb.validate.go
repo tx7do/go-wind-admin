@@ -1026,6 +1026,10 @@ func (m *RenderPrintTemplateRequest) validate(all bool) error {
 
 	// no validation rules for Background
 
+	// no validation rules for TemplateCode
+
+	// no validation rules for PrintData
+
 	if len(errors) > 0 {
 		return RenderPrintTemplateRequestMultiError(errors)
 	}
@@ -1131,6 +1135,8 @@ func (m *RenderPrintTemplateResponse) validate(all bool) error {
 	// no validation rules for Pdf
 
 	// no validation rules for Filename
+
+	// no validation rules for ScriptLogId
 
 	if len(errors) > 0 {
 		return RenderPrintTemplateResponseMultiError(errors)

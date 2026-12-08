@@ -10442,12 +10442,15 @@ export type printservicev1_RenderPrintTemplateRequest = {
   landscape: boolean | undefined;
   paperHeightMm: number | undefined;
   paperWidthMm: number | undefined;
+  printData: string | undefined;
+  templateCode: string | undefined;
 };
 
 // 服务端 PDF 渲染 - 回应（pdf 为 base64；前端解码为 Blob 下载）
 export type printservicev1_RenderPrintTemplateResponse = {
   filename: string | undefined;
   pdf: string | undefined;
+  scriptLogId: string | undefined;
 };
 
 // AI 一句话生成模板 - 请求（描述单据要素 → LLM 产出 TemplateData）

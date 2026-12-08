@@ -71,8 +71,10 @@ type ScriptLogRecord struct {
 }
 
 // Record 落一条执行日志。失败只记运维日志，不影响业务调用方。
-func (r *ScriptLogRepo) Record(ctx context.Context, rec ScriptLogRecord) {
-	err := r.entClient.Client().ScriptLog.Create().
+// Record 落一条脚本执行台账，返回新行 ID（落库失败返回 0 并记日志）。
+// 调用方通常忽略返回值；渲染前钩子拿它回给前端做排障跳转。
+func (r *ScriptLogRepo) Record(ctx context.Context, rec ScriptLogRecord) int64 {
+	created, err := r.entClient.Client().ScriptLog.Create().
 		SetNillableScriptID(nonZero(rec.ScriptID)).
 		SetNillableScriptName(nonEmptyStr(rec.ScriptName)).
 		SetNillableLanguage(nonEmptyStr(rec.Language)).
@@ -83,10 +85,12 @@ func (r *ScriptLogRepo) Record(ctx context.Context, rec ScriptLogRecord) {
 		SetDurationMs(rec.DurationMS).
 		SetNillableError(nonEmptyStr(rec.Error)).
 		SetCreatedAt(time.Now()).
-		Exec(ctx)
+		Save(ctx)
 	if err != nil {
 		r.log.Errorf(ctx, "record script log failed: %s", err.Error())
+		return 0
 	}
+	return created.ID
 }
 
 // PurgeBefore 删除指定时间之前的日志（滚动清理），返回删除行数。

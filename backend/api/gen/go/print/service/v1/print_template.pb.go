@@ -509,6 +509,8 @@ type RenderPrintTemplateRequest struct {
 	PaperHeightMm float64                `protobuf:"fixed64,4,opt,name=paper_height_mm,json=paperHeightMm,proto3" json:"paper_height_mm,omitempty"` // 纸张高
 	Landscape     bool                   `protobuf:"varint,5,opt,name=landscape,proto3" json:"landscape,omitempty"`                                 // 横向
 	Background    bool                   `protobuf:"varint,6,opt,name=background,proto3" json:"background,omitempty"`                               // 打印背景
+	TemplateCode  string                 `protobuf:"bytes,7,opt,name=template_code,json=templateCode,proto3" json:"template_code,omitempty"`        // 模板编码
+	PrintData     string                 `protobuf:"bytes,8,opt,name=print_data,json=printData,proto3" json:"print_data,omitempty"`                 // 打印数据 JSON
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -585,11 +587,26 @@ func (x *RenderPrintTemplateRequest) GetBackground() bool {
 	return false
 }
 
+func (x *RenderPrintTemplateRequest) GetTemplateCode() string {
+	if x != nil {
+		return x.TemplateCode
+	}
+	return ""
+}
+
+func (x *RenderPrintTemplateRequest) GetPrintData() string {
+	if x != nil {
+		return x.PrintData
+	}
+	return ""
+}
+
 // 服务端 PDF 渲染 - 回应（pdf 为 base64；前端解码为 Blob 下载）
 type RenderPrintTemplateResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Pdf           []byte                 `protobuf:"bytes,1,opt,name=pdf,proto3" json:"pdf,omitempty"`           // PDF 字节
-	Filename      string                 `protobuf:"bytes,2,opt,name=filename,proto3" json:"filename,omitempty"` // 下载文件名
+	Pdf           []byte                 `protobuf:"bytes,1,opt,name=pdf,proto3" json:"pdf,omitempty"`                                      // PDF 字节
+	Filename      string                 `protobuf:"bytes,2,opt,name=filename,proto3" json:"filename,omitempty"`                            // 下载文件名
+	ScriptLogId   string                 `protobuf:"bytes,3,opt,name=script_log_id,json=scriptLogId,proto3" json:"script_log_id,omitempty"` // 脚本执行台账 ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -634,6 +651,13 @@ func (x *RenderPrintTemplateResponse) GetPdf() []byte {
 func (x *RenderPrintTemplateResponse) GetFilename() string {
 	if x != nil {
 		return x.Filename
+	}
+	return ""
+}
+
+func (x *RenderPrintTemplateResponse) GetScriptLogId() string {
+	if x != nil {
+		return x.ScriptLogId
 	}
 	return ""
 }
@@ -843,7 +867,7 @@ const file_print_service_v1_print_template_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03B\n" +
 	"\xbaG\a\x18\x01\x92\x02\x02IDH\x00R\x02idB\n" +
 	"\n" +
-	"\bquery_by\"\x8c\x04\n" +
+	"\bquery_by\"\xe5\x06\n" +
 	"\x1aRenderPrintTemplateRequest\x12^\n" +
 	"\x04html\x18\x01 \x01(\tBJ\xbaGG\x92\x02D前端内核产出的最终文档（已完成分页的完整 HTML）R\x04html\x12U\n" +
 	"\bfilename\x18\x02 \x01(\tB9\xbaG6\x92\x023下载文件名（不含扩展名，默认 print）R\bfilename\x12^\n" +
@@ -852,10 +876,14 @@ const file_print_service_v1_print_template_proto_rawDesc = "" +
 	"\tlandscape\x18\x05 \x01(\bB3\xbaG0\x92\x02-横向（前端已交换宽高时传 false）R\tlandscape\x12?\n" +
 	"\n" +
 	"background\x18\x06 \x01(\bB\x1f\xbaG\x1c\x92\x02\x19打印背景色/背景图R\n" +
-	"background\"\xb9\x01\n" +
+	"background\x12\x96\x01\n" +
+	"\rtemplate_code\x18\a \x01(\tBq\xbaGn\x92\x02k模板编码（仅用于把模板身份传给 print_template.render 钩子，服务端不据此取模板）R\ftemplateCode\x12\xbd\x01\n" +
+	"\n" +
+	"print_data\x18\b \x01(\tB\x9d\x01\xbaG\x99\x01\x92\x02\x95\x01打印数据 JSON（行对象或数组）。非空时才触发 print_template.render 钩子；html 仍是权威产物，钩子只读数据不改 HTMLR\tprintData\"\xda\x02\n" +
 	"\x1bRenderPrintTemplateResponse\x12I\n" +
 	"\x03pdf\x18\x01 \x01(\fB7\xbaG4\x92\x021PDF 字节（protojson 下为 base64 字符串）R\x03pdf\x12O\n" +
-	"\bfilename\x18\x02 \x01(\tB3\xbaG0\x92\x02-回显下载文件名（含 .pdf 扩展名）R\bfilename\"\xbd\x03\n" +
+	"\bfilename\x18\x02 \x01(\tB3\xbaG0\x92\x02-回显下载文件名（含 .pdf 扩展名）R\bfilename\x12\x9e\x01\n" +
+	"\rscript_log_id\x18\x03 \x01(\tBz\xbaGw\x92\x02t本次渲染前钩子的脚本执行台账 ID（无脚本挂载或未传 printData 时为空，便于排障跳转）R\vscriptLogId\"\xbd\x03\n" +
 	"\x1cGeneratePrintTemplateRequest\x12\x91\x01\n" +
 	"\vdescription\x18\x01 \x01(\tBo\xbaGl\x92\x02i单据要素的自然语言描述（必填，如：出库单，含单号/日期/物品明细表/合计）R\vdescription\x12E\n" +
 	"\n" +

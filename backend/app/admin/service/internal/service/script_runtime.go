@@ -76,9 +76,9 @@ type ScriptRuntime struct {
 const ScriptResyncNotifyChannel = "gowind:script:resync"
 
 // logExecution 落一条执行日志（nil logger 时 no-op）。
-func (r *ScriptRuntime) logExecution(trigger, hookPoint string, scriptName, language string, version uint32, started time.Time, err error) {
+func (r *ScriptRuntime) logExecution(trigger, hookPoint string, scriptName, language string, version uint32, started time.Time, err error) int64 {
 	if r.scriptLog == nil {
-		return
+		return 0
 	}
 	rec := data.ScriptLogRecord{
 		ScriptName: scriptName,
@@ -92,7 +92,7 @@ func (r *ScriptRuntime) logExecution(trigger, hookPoint string, scriptName, lang
 	if err != nil {
 		rec.Error = err.Error()
 	}
-	r.scriptLog.Record(context.Background(), rec)
+	return r.scriptLog.Record(context.Background(), rec)
 }
 
 // 脚本任务的 sys_tasks 约定：type=PERIODIC，type_name=task.ScriptTaskDispatchType

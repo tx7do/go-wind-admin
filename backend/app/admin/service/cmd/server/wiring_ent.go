@@ -332,7 +332,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ── register:service ── 新模块服务在此行后注册(make register 工具锚点,勿删)
 	biDashboardService := service.NewBiDashboardService(ctx, biDashboardRepo, biDashboardRevisionRepo)
-	printTemplateService := service.NewPrintTemplateService(ctx, printTemplateRepo, aiProviderRepo, aiUsageLogRepo, tenantUsageRepo)
+	printTemplateService := service.NewPrintTemplateService(ctx, printTemplateRepo, aiProviderRepo, aiUsageLogRepo, tenantUsageRepo, scriptRuntime)
 	notificationRuleService := service.NewNotificationRuleService(ctx, notificationRuleRepo, notificationChannelRepo, notificationService)
 	// 订阅扇出依赖 NotificationService，装配顺序在其之后（测试投递复用同一条扇出链）
 	accessKeyService := service.NewAccessKeyService(ctx, accessKeyRepo, authenticator, loginRateLimiter)

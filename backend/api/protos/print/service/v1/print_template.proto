@@ -185,6 +185,18 @@ message RenderPrintTemplateRequest {
     json_name = "background",
     (gnostic.openapi.v3.property) = {description: "打印背景色/背景图"}
   ]; // 打印背景
+
+  // ── 以下为输出链 v2（渲染前脚本钩子）专用，全部可选：都不传时行为与 v1 完全一致 ──
+
+  string template_code = 7 [
+    json_name = "templateCode",
+    (gnostic.openapi.v3.property) = {description: "模板编码（仅用于把模板身份传给 print_template.render 钩子，服务端不据此取模板）"}
+  ]; // 模板编码
+
+  string print_data = 8 [
+    json_name = "printData",
+    (gnostic.openapi.v3.property) = {description: "打印数据 JSON（行对象或数组）。非空时才触发 print_template.render 钩子；html 仍是权威产物，钩子只读数据不改 HTML"}
+  ]; // 打印数据 JSON
 }
 
 // 服务端 PDF 渲染 - 回应（pdf 为 base64；前端解码为 Blob 下载）
@@ -198,6 +210,11 @@ message RenderPrintTemplateResponse {
     json_name = "filename",
     (gnostic.openapi.v3.property) = {description: "回显下载文件名（含 .pdf 扩展名）"}
   ]; // 下载文件名
+
+  string script_log_id = 3 [
+    json_name = "scriptLogId",
+    (gnostic.openapi.v3.property) = {description: "本次渲染前钩子的脚本执行台账 ID（无脚本挂载或未传 printData 时为空，便于排障跳转）"}
+  ]; // 脚本执行台账 ID
 }
 
 // AI 一句话生成模板 - 请求（描述单据要素 → LLM 产出 TemplateData）

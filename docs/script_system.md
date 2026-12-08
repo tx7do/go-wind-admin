@@ -59,6 +59,34 @@ description 与参数 schema 决定调用，调用经 `ScriptRuntime.ExecuteScri
 
 上下文：`ctx.get("entity")`（实体类型）、`ctx.get("op")`、`ctx.get("id")`（实体 ID，update/delete 可得）。
 
+### 1.1 打印渲染前钩子（`print_template.render`）
+
+非实体钩子：由 `PrintTemplateService.RenderPdf` 在 `sanitizePrintHTML` 之后、送 Chromium 之前显式调用
+（`InvokeRenderHook`，**同步**）。它是输出链 v2 的产物——v1 的 RenderPdf 只收成品 HTML，
+打印数据全在前端，后端钩子根本够不着；v2 请求体加了可选的 `printData`（行数据 JSON，
+前端 `PrintTemplatePrint` 随预览 HTML 一并上送），钩子才有正确挂点。
+
+**语义是旁路观察，不是否决**：HTML 已是权威产物，脚本拿到的是 `printData` 的**结构副本**，
+改写不回写进 HTML（因此不改变渲染结果，也不给 sanitize 之后开注入面）。
+
+| 项 | 行为 |
+|---|---|
+| 触发条件 | 请求带非空 `printData` **且**该钩子点挂了脚本；两者缺一即完全跳过（零成本） |
+| 失败处置 | **fail-open**：脚本报错/超时只记 WARN 日志 + `sys_script_logs` 失败行，PDF 照常产出 |
+| 载荷 | `templateCode`（模板编码，据此分支）、`printData`（已解成结构）、`userId`/`tenantId`/`username`（调用人） |
+| 降级 | `printData` 非法 JSON 或超 **1 MiB** 都只跳过钩子，不拒单（截断会静默给半份数据，故不截断） |
+| 可发现性 | 响应 `scriptLogId` 回传本次台账 ID（无挂载时为空），排障直接按 ID 跳台账 |
+
+```lua
+function execute()
+    local ctx = __get_ctx()
+    local data = ctx.get("printData")   -- 行对象或数组（批量）
+    local code = ctx.get("templateCode")
+    -- 典型用途：落打印台账、按内容触发通知、给套打字段补算
+    return true
+end
+```
+
 ### 2. 定时任务
 
 脚本顶层调用 `task.register_handler(name, description, fn, opts)` 注册处理器（**当前仅 Lua 侧可实现**，
