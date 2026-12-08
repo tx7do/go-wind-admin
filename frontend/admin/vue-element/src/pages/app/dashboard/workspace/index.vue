@@ -1,24 +1,63 @@
 <template>
   <div class="workspace-page">
-    <!-- 欢迎横幅 -->
-    <el-card shadow="hover" class="welcome-card">
+    <!-- 欢迎横幅：左侧问候 + 右侧紧凑状态摘要（对齐 react 基准） -->
+    <el-card shadow="never" class="welcome-card">
       <div class="welcome-body">
-        <el-avatar :size="48" :src="userStore.userInfo?.avatar">
-          {{ (userStore.userInfo?.nickname || userStore.userInfo?.username || "?").slice(0, 1) }}
-        </el-avatar>
-        <div class="welcome-text">
-          <div class="welcome-greeting">{{ greetingText }}</div>
-          <div class="welcome-date">{{ todayText }}</div>
+        <div class="welcome-left">
+          <el-avatar
+            :size="52"
+            :src="userStore.userInfo?.avatar || preferences.app.defaultAvatar"
+          >
+            {{ (userStore.userInfo?.nickname || userStore.userInfo?.username || "?").slice(0, 1) }}
+          </el-avatar>
+          <div class="welcome-text">
+            <div class="welcome-greeting">{{ greetingText }}</div>
+            <div class="welcome-date">{{ todayText }}</div>
+          </div>
+        </div>
+        <div class="welcome-metrics">
+          <div
+            class="welcome-metric"
+            role="button"
+            tabindex="0"
+            @click="router.push('/internal-message/inbox')"
+            @keydown.enter="router.push('/internal-message/inbox')"
+          >
+            <div class="welcome-metric__label">
+              {{ $t("pages.dashboard.workspace.myMessages.title") }}
+            </div>
+            <div
+              class="welcome-metric__value"
+              :class="{ 'is-highlight': Number(unreadCount) > 0 }"
+            >
+              {{ unreadCount }}
+            </div>
+          </div>
+          <div class="welcome-metric__divider" />
+          <div
+            class="welcome-metric"
+            role="button"
+            tabindex="0"
+            @click="router.push('/system/online-sessions')"
+            @keydown.enter="router.push('/system/online-sessions')"
+          >
+            <div class="welcome-metric__label">
+              {{ $t("pages.dashboard.workspace.mySessions.title") }}
+            </div>
+            <div class="welcome-metric__value">
+              {{ (sessionsQuery.data.value?.items ?? []).length }}
+            </div>
+          </div>
         </div>
       </div>
     </el-card>
 
     <!-- 快捷入口 -->
-    <el-card shadow="hover" class="mb-5" :body-style="{ paddingTop: '12px' }">
+    <el-card shadow="never" class="mb-5" :body-style="{ paddingTop: '12px' }">
       <template #header>
         <span class="card-title">{{ $t("pages.dashboard.workspace.quickAccess.title") }}</span>
       </template>
-      <el-row :gutter="8">
+      <el-row :gutter="12">
         <el-col v-for="link in QUICK_LINKS" :key="link.path" :xs="12" :sm="8" :md="6">
           <div
             class="quick-item"
@@ -27,8 +66,11 @@
             @click="router.push(link.path)"
             @keydown.enter="router.push(link.path)"
           >
-            <SvgIcon :icon="link.icon" :size="20" class="quick-item__icon" />
+            <span class="quick-item__badge">
+              <SvgIcon :icon="link.icon" :size="18" class="quick-item__icon" />
+            </span>
             <span class="quick-item__label">{{ $t(link.labelKey) }}</span>
+            <SvgIcon icon="lucide:chevron-right" :size="14" class="quick-item__arrow" />
           </div>
         </el-col>
       </el-row>
@@ -39,7 +81,7 @@
           （el-row 默认 stretch，两列高度本就相同，卡片不撑满才显参差）；md 起给共同
            min-height 整体拉高（站内信 7 行正好填满，断点与 :md="12" 一致），窄屏单列不设免留白 -->
       <el-col :xs="24" :md="12" class="pane-col mb-5-xs">
-        <el-card shadow="hover" class="pane-card">
+        <el-card shadow="never" class="pane-card">
           <template #header>
             <div class="pane-header">
               <span class="card-title">{{ $t("pages.dashboard.workspace.myMessages.title") }}</span>
@@ -89,7 +131,7 @@
 
       <!-- 我的活跃会话 -->
       <el-col :xs="24" :md="12" class="pane-col">
-        <el-card shadow="hover" class="pane-card">
+        <el-card shadow="never" class="pane-card">
           <template #header>
             <div class="pane-header">
               <span class="card-title">{{ $t("pages.dashboard.workspace.mySessions.title") }}</span>
@@ -135,7 +177,7 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import SvgIcon from "@/components/SvgIcon/index.vue";
-import { $t, i18n } from "@go-wind/admin-element";
+import { $t, i18n, preferences } from "@go-wind/admin-element";
 import { useAppUserStore } from '@go-wind/admin-element';
 import { useListMyOnlineSessions } from "@/api/composables/online-session";
 import { useListUserInbox } from "@/api/composables/internal-message";
@@ -263,7 +305,17 @@ const sessionsQuery = useListMyOnlineSessions();
   .welcome-body {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 16px;
+  }
+
+  .welcome-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1 1 260px;
+    min-width: 0;
   }
 
   .welcome-greeting {
@@ -276,6 +328,41 @@ const sessionsQuery = useListMyOnlineSessions();
     margin-top: 4px;
     font-size: 13px;
     color: var(--el-text-color-secondary);
+  }
+
+  .welcome-metrics {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+
+  .welcome-metric {
+    cursor: pointer;
+    text-align: right;
+
+    &__label {
+      font-size: 12px;
+      color: var(--el-text-color-secondary);
+    }
+
+    &__value {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      color: var(--el-text-color-primary);
+
+      &.is-highlight {
+        color: var(--gowind-primary-text);
+      }
+    }
+
+    &__divider {
+      width: 1px;
+      height: 32px;
+      background: var(--el-border-color-lighter);
+    }
   }
 }
 
@@ -295,25 +382,48 @@ const sessionsQuery = useListMyOnlineSessions();
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
   cursor: pointer;
-  background: var(--el-fill-color-lighter);
-  border-radius: 8px;
-  transition: background 0.2s;
+  background: color-mix(in srgb, var(--el-color-primary) 3.5%, var(--el-bg-color));
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    background: var(--el-fill-color);
+    background: color-mix(in srgb, var(--el-color-primary) 8%, var(--el-bg-color));
+    border-color: color-mix(in srgb, var(--el-color-primary) 30%, var(--el-border-color-lighter));
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
   }
 
   &__icon {
     flex-shrink: 0;
-    color: var(--el-color-primary);
+    color: var(--gowind-primary-text);
   }
 
   &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 14px;
     color: var(--el-text-color-regular);
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    color: var(--el-text-color-placeholder);
   }
 }
 

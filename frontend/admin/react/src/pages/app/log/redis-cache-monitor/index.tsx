@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Descriptions, Spin, Table, Tag, Typography, Empty, theme } from 'antd';
+import { Card, Descriptions, Skeleton, Table, Tag, Typography, Empty, theme } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -10,7 +10,7 @@ import { useRedisCacheMonitorInfo } from '@/api/hooks/redis-cache-monitor';
 import { formatDateTime } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 /**
  * Redis 缓存监控页面（只读）
@@ -26,10 +26,12 @@ const RedisCacheMonitor = () => {
 
   if (isLoading) {
     return (
-      <ContentContainer heightMode="auto" scrollable padding="16px">
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
-          <Spin size="large" />
-        </div>
+      <ContentContainer heightMode="fixed" scrollable padding="16px">
+        {[0, 1, 2].map((i) => (
+          <Card key={i} size="small" style={{ marginBottom: 16 }}>
+            <Skeleton active paragraph={{ rows: 3 }} />
+          </Card>
+        ))}
       </ContentContainer>
     );
   }
@@ -146,9 +148,9 @@ const RedisCacheMonitor = () => {
         />
       </Card>
 
-      <Title level={5} type="secondary" style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 12, fontSize: 12, color: 'var(--gowind-secondary-text)' }}>
         {t('disclaimer')}
-      </Title>
+      </div>
     </ContentContainer>
   );
 };

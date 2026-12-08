@@ -52,17 +52,16 @@ vben 任务页"启动全部任务"= `#FAFAFA` on `#57D188` **1.85:1**；react �
 徽标数字一并回退**——react（antd）/ele（EP）删除浅色徽标暗墨规则，恢复库原生白字；vben 本就无此规则。
 暗墨（`--gowind-solid-ink`）只剩开关轨道这类**非按钮**小字；success/warning 实底不受本条影响（白字在那两档上 1.87/1.74 真不可读）。
 
-**语义色当文字用（Tag 文字态、link/text/plain 按钮、页签激活态、查询区折叠按钮、链接）不许直接用基准色**：
-基准色在白底上是 destructive **3.51** / success **1.93** / warning **1.74**（primary 4.95 也只是勉强过），
-统一改走"向中性墨（浅色）/ 向白（暗色）混色"的文字档，写成 `color-mix(in srgb, <语义色> P%, <中性基准>)`
-——用户换主题预设（主色变了）时档位自动跟随，不需要再手算一遍。
+**语义色当文字用（Tag 文字态、link/text/plain 按钮、页签激活态、查询区折叠按钮、链接）不许直接用基准色，也不许在 sRGB 中直接混黑墨 `#0B0F19`**：
+基准色在白底上是 destructive **3.51** / success **1.93** / warning **1.74**；而早期在 sRGB 里向 `#0B0F19` 混 30%–50% 黑墨会把饱和度直接揉塌（warning 变成泥土灰褐 `#7D6631`、success 变成枯草灰绿 `#317051`），是整站“灰度偏大、状态标签发脏”的主因（2026-12-08 修订）。
+统一改走 **OKLCH 空间同色相高纯度深锚点混色**（浅色保饱和压明度，暗色在 OKLCH 向白提亮）——用户换主题预设（主色变了）时依然自动跟随，且色彩清亮鲜润：
 
-| 档 | 浅色（向 `#0B0F19` 混） | 暗色（向 `#FFFFFF` 混） |
+| 档 | 浅色（OKLCH 高纯度文字档） | 暗色（OKLCH 向 `#FFFFFF` 提亮） |
 |---|---|---|
-| primary | 90% → `#0162D2`（白 5.71 / 画布 `#F1F3F6` 5.13 / 主色 light-9 淡底 `#E6F0FD` 4.96） | 70% → `#4D97EE`（L1 5.89） |
-| success | 50% → `#317051`（5.89） | 90% → `#68D694`（9.83） |
-| warning | 50% → `#7D6631`（5.50） | 90% → `#F1C45A`（10.80） |
-| destructive | 70% → `#B62C4B`（6.09） | 90% → `#FF4C70`（5.51） |
+| primary | `color-mix(in oklch, <primary> 92%, #002b66)` → `≈ #0062D6`（白 5.65 / 画布 `#F7F9FC` 5.36 / 淡底 `#E6F0FD` 4.91） | `color-mix(in oklch, <primary> 76%, #ffffff)` → `≈ #529BFF`（L1 6.34） |
+| success | `color-mix(in oklch, <success> 30%, #046c4e)` → `≈ #057A55`（鲜翡翠绿，白 5.36 / 淡底 `#F0FFF3` 5.18） | `color-mix(in oklch, <success> 92%, #ffffff)` → `≈ #64D891`（L1 9.9+） |
+| warning | `color-mix(in oklch, <warning> 20%, #a84900)` → `≈ #B45309`（琥珀焦糖橙，白 5.02 / 淡底 `#FFFBE6` 4.83） | `color-mix(in oklch, <warning> 92%, #ffffff)` → `≈ #F2C357`（L1 10.6+） |
+| destructive | `color-mix(in oklch, <destructive> 45%, #b80d34)` → `≈ #CE1B41`（鲜绯红，白 5.44 / 淡底 `#FFF0F3` 4.93） | `color-mix(in oklch, <destructive> 88%, #ffffff)` → `≈ #FF5476`（L1 5.7+） |
 
 比 2.1 基准色"更暗/更亮"是故意的：文字档只服务文字，实底按钮与徽标的前景看上一条。
 变量名三端统一 `--gowind-{primary,success,warning,danger}-text` + `--gowind-solid-ink`，落点见 §3。
@@ -110,9 +109,9 @@ vben 任务页"启动全部任务"= `#FAFAFA` on `#57D188` **1.85:1**；react �
 
 | Token | 值 | ≈HEX | 说明 |
 |---|---|---|---|
-| canvas（页面画布） | `hsl(216 20.11% 95.47%)` | `#F1F3F6` | 大底，卡片在其上"浮起" |
+| canvas（页面画布） | `hsl(216 45.5% 97.8%)` | **`#F7F9FC`** | 清透微蓝瓷白大底（2026-12-08 由偏沉水泥灰 `#F1F3F6` 提亮至 97.8% 明度，白卡轻盈浮起且不显灰闷） |
 | surface（卡片/容器） | `#FFFFFF` | — | 卡片、表格容器、顶栏、侧栏 |
-| 边框 | `hsl(240 5.9% 90%)` | `#E4E4E7` | 通用边框（≈ zinc-200） |
+| 边框 | `hsl(217 32% 92.4%)` | **`#E5EAF2`** | 清透冷灰蓝轻描边（2026-12-08 由零饱和度 `#E4E4E7` 升级为同色相冷调，与 `#F7F9FC` 画布统一色温） |
 | 文字-主 | `#1F2937` | — | 标题、重点（gray-800） |
 | 文字-常规 | `#374151` | — | 正文（gray-700） |
 | 文字-次要 | `#676E7C`（= `hsl(220 9.25% 44.51%)`） | — | 辅助说明、描述表标签。2026-09-29 由 `#6B7280`(gray-500) 提暗一档：旧值在白底 4.83 达标，但落在**实际容器底色**上就不够——antd 表头 `#F5F5F5` 4.43、vxe/EP 表头 `#F0F2F5` 4.31、画布 `#F1F3F6` 4.35；新值同底 4.70 / 4.57 / 4.61 |
@@ -157,7 +156,8 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
 按层叠第一步就压过 Tailwind v4 的 `@layer utilities` ⇒ 写在 EP 组件根上的 `text-*` 颜色工具类**一律不生效**
 （现证：同一 `<i class="el-icon">` 裸=白、加 `text-gray-400`=仍白、加 `text-[color:var(--el-text-color-secondary)]`=仍白、
 写 `style="--color: rgb(1,2,3)"`= **`rgb(1,2,3)`**）。要改 EP 组件的颜色走它自己的 `--color` 钩子，别写 `text-*`。
-浅色投影：卡片静止 `0 1px 2px rgba(0,0,0,.05)`，悬浮态 `0 4px 12px rgba(0,0,0,.08)`，克制不发光。
+浅色投影：卡片静止 `0 1px 2px rgba(0,0,0,.05)`，悬浮态 `0 4px 12px rgba(0,0,0,.08)`，克制不发光。**悬浮态仅作用于可交互卡片（`.ant-card-hoverable` 或显式可点击卡）**：静止信息容器卡（图表卡、欢迎横幅、只读面板、搜索/列表宿主卡）在鼠标划过时保持静止档、不得浮起或变框，避免产生“可点击”的错误信号（2026-12-08 修订）。
+**导航外壳分割线（侧栏右线、顶栏底线、页签栏底线、侧栏控制栏顶线）**：一律取 `border-secondary` 轻描边档（浅 `#E4E4E7` / 暗 `rgba(255,255,255,.08)`），不得用控件级 `border`（浅 `#D9D9D9` / 暗 `rgba(148,163,184,.28)`），保证框架线条与页面卡片描边同一视觉轻重（2026-12-08 补订）。
 
 > **投影只表达层级，不表达"这是块卡片"**（2026-10-16 定稿，react 已落）：同一层级、没有叠放关系的并列容器
 > 必须同档。此前 react 的列表页是**搜索卡浮、列表贴地**——搜索卡 `.ant-pro-table-search` 吃 Tailwind
@@ -276,7 +276,7 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
 
 | 端 | 落点 | 实测值 |
 |---|---|---|
-| react | `frontend/admin/react/src/styles/global.css:18-20` | `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`（无 PingFang / 雅黑，CJK 由 `Noto Sans` 与系统兜底） |
+| react | `frontend/admin/react/src/styles/global.css:18-20` | `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`（2026-12-08 补齐系统 CJK 字体栈兜底） |
 | vue-element | `frontend/admin/vue-element/src/styles/index.scss:43-44` | `'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif`（自托管 CJK 优先） |
 | vue-vben | `framework/base/design/design-tokens/default.css:2-4` | 与 react 同族、仅大小写写法不同：`-apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'` |
 
@@ -296,7 +296,10 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
 |---|---|---|
 | 侧栏宽度 | **224px** | vben `framework/core/preferences/config.ts:73`；ele `src/core/preferences/config/default.ts:75`（消费点 `src/layouts/LeftLayout.vue:93`）；react `src/layouts/MainLayout/components/SiderMenu/index.tsx:115` 的 224 兜底 |
 | 侧栏折叠 | **48px** | react 同文件 `:115`（`isCollapsed ? 48 : …`）；ele `src/layouts/LeftLayout.vue:57` 与 `src/layouts/MixLayout.vue:123` 的 `SIDEBAR_COLLAPSED_WIDTH = 48`；vben `layout-sidebar.vue:88` 的 `collapseWidth: 48` ✓ |
-| 顶栏高度 | **50px** | react `src/layouts/MainLayout/index.tsx:301`；ele `src/styles/_variables.scss:16` `$navbar-height: 50px`；vben 50 ✓ |
+| 顶栏高度 | **50px** | react `src/layouts/MainLayout/index.tsx`；ele `src/styles/_variables.scss:16` `$navbar-height: 50px`；vben 50 ✓ |
+| 侧栏 Logo 区高度 | **50px**（与顶栏等高对齐） | react `src/layouts/MainLayout/components/SiderMenu/index.tsx`（2026-12-08 由遗留 56px 修正为 50px，消除左上角 6px 错位，补齐底部分隔线） |
+| 顶栏图标按钮 | **32×32px / 圆角 8px** | react `HeaderContent.tsx`（2026-12-08 由 `size="small"` 24px 统一到 32px，与 32px 高搜索胶囊、租户切换器基线齐平；搜索胶囊改用 `fill-quaternary` 微填底 + `border-secondary` 轻描边） |
+| 侧栏折叠控制栏 / 悬浮覆盖态 | **48px 单钮不裁切 + 悬浮右侧投影** | react `SiderMenu/ControlPanel.tsx` 与 `SiderMenu/index.tsx`（2026-12-08 补订：折叠至 48px 时禁止横向并排两枚 32px 按钮，改为居中展示展开钮并换侧栏语义图标；`expandOnHover` 绝对定位浮出内容区上方时须补右侧层级投影） |
 | 页签栏高度 | **38px** | vben `config.ts:78`；ele `core/preferences/config/default.ts:80`；react `core/preferences/config/default.ts:80`（chrome 形态） |
 | 内容边距 | **16px** | 由各端页面容器统一施加；ele `src/styles/_layouts.scss:9-10` `.app-container { padding: 16px }` |
 | 表格 → 分页器 | **16px** | react `src/styles/pro-components-dark.css` 的 `.ant-pro-table .ant-pagination { margin: 16px 0 0 }`（2026-10-16 起；**antd 自带的 `margin: 16px 0` 在本项目落不了地**，见下方分页器条注）；ele `ProPagination/index.vue` 的 `padding: 16px 0 0`（暗色在 `_dark-mode.scss` 有一条同名 `!important` 覆写，两处必须一起改）；vben `framework/effects/plugins/vxe-table/style.css` 新增 `.vxe-grid--pager-wrapper { padding-top: 16px }`。**分页器到卡片底边不另写一份**：由该卡自己的内缩唯一提供（react/ele 20px、vben 8px 密度的 `p-2`），所以"上下对称"从来不是目标——上 16 是同级块间距、下 20 是卡片内缩 |
@@ -516,7 +519,7 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
 ## 4. 组件级视觉惯例（跨端一致）
 
 - **页面容器**：三端各自容器（react `PageContainer` / ele `ProPage` / vben `Page`），结构统一为：canvas 大底 → 搜索卡片（surface）→ 工具栏 → 表格卡片（surface + 阴影）。**两处口径本轮核准**：① 阴影按 §2.2 只在亮色铺卡片静止档，react 暗色实测 `none`（§2.3 暗色投影须黑 α，白 α 那条已从 `chat-page.css` 清掉）；ele 2026-10-17 起四张卡同取该档（2026-11-09 起 `.el-card` 亦同）、暗色沿用本端 `.el-card` 的黑 α 轻投影——**暗色一端 `none`、一端有轻投影，是两端各自内部一致造成的差异，不是漂移**，理由见 §2.2 末注；② 卡片圆角曾是 ele 离群（它写 8、react/vben 写 12），**2026-10-17 已抬 ele 到 §2.4 的 12px 档并实测明暗两态**，落点与"骨架卡是真卡镜像"这条约束见 §2.4 注。
-- **表格**：无边框 + 斑马纹可选；表头独立色（浅 `#F0F2F5` 系 / 暗 `#1F2937`）；行 hover 用主色 8% α；行高紧凑（≤40px，ele 30px 现状可保留）。**斑马纹值表（2026-10-18 定稿，明暗两态实测）**：ele/vben 的 vxe 全局默认开（ele `proTableConfig.ts:12` `stripe: true` 是共享 ProTable 默认值），react 原先全端唯一没条纹的一端，同日起 `ListTable` 加 `striped` **默认开**（`rowClassName` 挂 `ant-table-row-striped`，页面可显式关）。色值：亮 `var(--ant-color-fill-quaternary)`（≈`#FAFAFA`，与 vxe 亮档 `#F8F8F9` 同档，token 优先）；暗 `rgba(255,255,255,.03)` = §3 vxe 暗色斑马纹既有权威值——antd 同名 token 暗色是 `.06`、重一倍，故暗色显式落规范值不走 token。占位行（暂无数据）不吃条纹；固定列（sticky）的半透明条纹会透出压在下层的文字，与行 hover 透字同一处理：容器底色打底 + 条纹色走 `background-image`，hover 时 `background-image: none` 清掉（react 落点 `pro-components-dark.css`）。
+- **表格**：无边框 + 斑马纹可选；表头独立色（浅清透冰蓝灰 **`#F4F7FB`** / 暗 `#1F2937`——2026-12-08 去灰提亮修订：表头 `#F4F7FB` 与画布 `#F7F9FC` 同色相清透体系，主字 `#1F2937` 13.6:1、次要字 `#676E7C` 4.73:1 均达标）；**行 hover 两态统一走主色微光不透明合成色**（浅 `color-mix(in srgb, primary 6%, #ffffff)`、暗 `color-mix(in srgb, primary 11%, #111827)`——废除早先 `fill-secondary` 6% 纯黑灰条，鼠标扫过呈现清透品牌微光，且不透明底天然防 sticky 固定列透字）；行高紧凑（≤40px，ele 30px 现状可保留）。**斑马纹值表（2026-12-08 清透化修订）**：浅色改用极淡冷瓷白 `#FAFCFF`（取代零饱和度 `#FAFAFA`），暗色保持 `rgba(255,255,255,.03)`。占位行（暂无数据）不吃条纹；固定列（sticky）在 react `pro-components-dark.css` 同色不透明打底。
 - **表格工具栏右侧图标钮（2026-10-08 定稿，react ProTable options 为基准 / ele 已对齐）**：无边框裸图标（hover 才铺 fill 底），颜色 = **主文本色阶**（react `colorText` / ele `--el-text-color-primary`，暗 `#F8FAFC` / 亮 `#1F2937`），不用 secondary——次级灰是为次要文字设计的，做图标唯一内容会显虚。**每枚图标必须带 Tooltip**（刷新/密度/列设置/全屏……）。图标名义 16px 是 antd 口径：antd 图标墨迹占 viewBox ≈90%，EP 图标仅 ≈75%，故 ele 的 EP 图标要放到 **18px** 补偿（等效墨迹 13.5px ≈ antd 16px），vben 若用 lucide 同理注意留白差异。
 - **列表操作列（2026-10-21 定稿，react 基准 / ele / vben 三端已全量落地）**：
   - **行内按钮一律「图标 + 文本」的 link 弱化形态**，禁止纯图标（要靠 Tooltip 猜语义、暗色下高亮图标凌乱）也禁止纯文本（缺视觉锚点）。三端形态：react `Button type="link" size="small" icon={<XOutlined />}`（危险钮走 `danger`，不走内联颜色 style）；ele ToolCell `ElButton link size="small"` + `SvgIcon 14`；vben `a-button type="link" :icon="h(LucideX)"` + 文本子节点（vben 全局 `.ant-btn` flex 基座自带 8px 间距）。
@@ -572,8 +575,8 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
   **两个来源要分别修**（只修一个会留下"变量已解析对、底色纹丝不动"的假修复）：暗色 = 我们自己的 `_dark-mode.scss` 给 `.el-button--{type}` 刷 `!important` 实底时没排除 `is-disabled`（已补 `:not(.is-disabled)`，primary/success/warning/danger 各一处，嵌套的 `&:hover` 随之一起排除）；浅色 = EP 原生 `--el-button-disabled-bg-color: <type>-light-5` 且前景留白字（在 `vendors/_element-plus.scss` 把 `--el-button-disabled-*` 三件套指到中性 rgba，走变量而非直接改 `background-color`，因为 EP 原生就从这个变量取）。
   禁用件按 WCAG 1.4.3 属 inactive 豁免，不参与 4.5 判定（`style-sweep.mjs` 的 `dis()` 已按 `.is-disabled/[disabled]` 豁免——改这条前先确认量具跟上，否则全页扫测会凭空多出几十条"违规"）。
   **边界**：`is-loading` ≠ `is-disabled`（EP 只把 loading 记进 `ariaDisabled`/`disabled` 属性，类名不带 `is-disabled`），实测发送中按钮仍是 `#006BE6` 实底 + spinner，"去实底"不会把加载态一起画灰；`is-plain/is-text/is-link` 的禁用态走 EP 自己的淡档（light-9 底 + light-5 字，是显式声明不是变量），本次未接管（全仓仅 1 处 `plain` 按钮：`system/script/script-log-dialog.vue:37`）。
-- **认证页（登录/注册）**：画布深底 + 实底表面卡（24px 大圆角、主色柔影）；品牌插画带 vben 同款 float 动效（`translateY 0→-20px→0`，5s 循环，尊重 `prefers-reduced-motion`）。
-- **页签栏**：chrome 形态、38px。选中页签走"温和配方"（2026-09-16 修订，基准 = vben）：暗色 = 中性灰底（fill ≈ 白 10%）+ 正常亮文字，浅色 = 主色 15% 底 + 主色文字；**禁用主色描边 / 发光阴影 / 底部指示线 / 字重加粗**（形状本身即指示）；悬停 = 中性微底，关闭按钮跟随文字色不用主色。
+- **认证页（登录/注册）**：右侧表单区大底取画布色（浅 `#F7F9FC` / 暗 `#0B0F19`）承载实底表面卡（`#FFFFFF` / `#111827`，24px 大圆角 + 克制投影），**禁止“表面色面板套同色卡片”的冗余叠层**；**左侧品牌区浅色采用清透冰蓝渐变（`#F0F6FF → 主色 12% 混色 → #E6F0FD`）配中心柔光，禁止叠加黑色底部暗角遮罩**（2026-12-08 去灰修订）；右上角工具栏按钮圆角取 §2.4 控件档 `8px`；品牌插画由内部呼吸动效表达生命感，外层不整体跳动（尊重 `prefers-reduced-motion`）。
+- **页签栏**：chrome 形态、38px。**`chrome` 形态容器须贴底对齐（`align-items: flex-end`）**。选中页签走"清透微主色配方"（2026-12-08 去灰修订）：浅色 = 主色 12% 清透底（`≈ #E0EEFD`）+ 主色文字档（4.85:1），悬停 = 主色 6% 微底；暗色 = 主色 18% 混深蓝黑底（`color-mix(in srgb, primary 18%, #161f30)`）+ 微主色描边 + 亮文字 `#F8FAFC`（12.8:1，告别此前零色相纯灰块 `#262D3A`）；**禁用发光阴影 / 底部指示线 / 字重加粗**，关闭按钮跟随文字色。
   - **浅色这一档 react 曾长期写成中性灰（2026-10-18 收口）**：`tabsbar.css` 的 chrome/card 选中底是
     `rgba(128,128,128,.12)`，压白栏合成 **#F0F0F0**——与页面画布 #F1F3F6 只差 **1.008:1**（读出"白栏被抠了个洞"而不是
     "这页被选中"），且与 hover 的 `.08`（#F5F5F5）同色相、只差 α，选中与悬停糊成一片。ele 早已按本条走 `color-mix`
@@ -616,7 +619,7 @@ Tailwind 灰阶（`slate-400` 在白底 2.60、在 `#F5F5F5` 上 2.38，`zinc-50
   反向结论一并记下：**别用"淡底 + 主色文字"去降"面板内选中"这一档**——暗色淡底 `#121D29` 与面板 `#111827` 只差
   **1.04:1**（浅色 `#E6F0FD` vs 白 1.15:1），铺不出可辨的选中块，实底主色在这一档是必要的
   （把淡底加浓到文字对比仍 ≥4.5 的上限 ≈14% 主色：浅 4.67 / 暗 5.16，底色与面板差也只有 1.22:1 / 1.14:1）。
-- **图表**：数据色板 = 主色阶梯（-300~-700）+ 语义色；枚举分类名本地化复用既有 i18n 命名空间，不新增同义 key。
+- **图表与仪表盘卡片（2026-12-08 补订）**：数据色板首色与状态语义色一律读取组件库主题 token（`token.colorPrimary` / `colorSuccess` / `colorWarning` / `colorError`），禁止硬编码默认蓝或 Tailwind 语义色导致切换主题预设后脱节；仪表盘内 KPI 统计卡、AI 洞察卡与图表卡保持同一卡片静止表面档（浅色 `0 1px 2px rgba(0,0,0,.05)` + `#E4E4E7`，暗色无投影 + 8% 白），首屏加载遵循 §2.7 使用骨架屏而非居中 Spin；骨架屏在浅色与暗色两态均保持流光动效，禁止在浅色分支禁用 `::after` 动画。枚举分类名本地化复用既有 i18n 命名空间，不新增同义 key。
 - **空态**：文字性空态，不引入插画资源。
 - **错误/兜底页（401/403/404/500/offline/coming-soon）**（2026-09-16 定稿）：插画填色一律走 `--fb-*` 插画语义变量（`primary/ink/paper/mist/mist-2/line/navy/navy-deep/skin/skin-light` + 暖色件 `coral/flame/flame-core/star`，2026-10-13 补），SVG 内禁用裸色值。亮色为"纸墨日光"原色；暗色为"月夜"版——装饰件压暗至画布上方一档（mist `#182136` / mist-2 `#22304a` / line `#33405e`）、藏青物件提亮保形（navy `#46547a` / navy-deep `#38456a`）、主色提亮一档（`color-mix(in srgb, 主色 78%, white)`）；暖色四枚按 `paper`/`skin` 先例**两态同值**（`coral #FF6B6B` / `flame #FF9800` / `flame-core #FFEB3B` / `star #FFD700`，暗色块不覆写），暗色是否随"月夜"压暗另属 §5.1 决议。主色锚点接线：react 由 ThemeProvider 写 `--app-color-primary` 到 `<html>`，ele 复用 `--primary-hsl`。**插画里的 `<text>` 属"文字"，取 `--fb-ink`（两态各自取值，正逢其"线稿/数字 = 文字主色"的定义）或 `--gowind-*-text`，不得取 `--fb-navy`/`--fb-coral` 这类物件色**——2026-10-13 实读：`--fb-coral` 作离线页 `×` 在亮色只有 2.55（暗色 6.9），`--fb-navy` 作 Coming Soon 标题在暗色只有 2.56（亮色 9.57），两处都低于 §2.2 的大号/非文字 3.0 档；改墨色后 `×` = 亮 5.6 / 暗 5.94，标题 = 亮 13.46 / 暗 18.3。暖色四枚的两态同值决议（§5.1）不受影响，它们继续只管形状。插画后方垫主色柔光晕（radial-gradient `--fb-glow`，暗色更明显）；进场 fade+上浮 450ms 依次错峰 + 插画 6s 悬浮呼吸，动效尊重 `preferences.transition.enable` 与 `prefers-reduced-motion`。
 - **全局搜索面板（2026-10-02 定稿，基准 = vben SearchPanel/global-search）**：三端同形——
@@ -767,3 +770,7 @@ delivery/rule 两页的 `listAction` 自 catch 一并剥掉；`locales/{en-US,zh
 ③ **死规则清完了，但顺带证伪了一条旧判断**：`.custom-scrollbar`、`.ant-pro-menu-item`、`.ant-pro-menu-item-selected`、`.ant-pro-sider`、`.ant-pro-top-nav-header` 五组选择器现数命中 0 且全仓无引用（`BasicLayout` → 自定义 `AuthenticatedLayout`，ProLayout 从不挂载），已删——这也把上一批"未动②"里 `.ant-pro-top-nav-header` 取白投影的那半条一并解决（`chat-page.css:18` 的 `--ant-box-shadow-tertiary` 仍在）。但**上一批记的"`.ant-select-selection-item` 同属 v5 死类名"不成立**：`antd/es/select/style/index.js:26` 与 `select-input-multiple.js:71` 至今仍在生成它，命中 0 只是那次量测的页面上没有选中值 ⇒ 该规则保留。教训：类名"命中 0"只有在**该控件处于会渲染它的那个状态**时才等于死亡。
 ④ **暗色文字/描边越界值回单一真相**：`.ant-menu-dark` 的 `#f0f6fc`、`#fff`、`rgba(230,237,243,.72)`（GitHub 侧三档，都不在 §2.3 色板上）→ `var(--ant-color-text)` 与 `rgba(248,250,252,.72)`；`DARK_PALETTE.borderCard` 从 5% 白（§2.3 点名"糊成一片"那档、且与 token 实际生效值不一致）订正为 8% 白并让 `colorBorderSecondary` 直接引用它，同时删掉无人引用、与 §2.3 又差一档的 `borderLine: 6%`；表头分隔线 `#E5E7EB` → token。另删一条从未生效的 `.ant-pro-table .ant-table-tbody > tr > td { border-bottom: 1px solid }`——亮/暗两态实测行分隔线一直是 antd colorSplit（亮 `#F0F0F0`、暗 6% 白），这条 shorthand 被 antd 同权重且更晚注入的规则整体压过。
 两态实测零回归（暗：卡片 8% 白描边 + 投影 `none` + 表头 `#1F2937`；亮：静止投影 + `#E4E4E7` + 表头 `#FAFAFA`）。门禁 react `npm run typecheck` 0 错误。**仍留给用户点头**：暗色主色实底按钮与分页选中项用 antd 派生 `#035EC7` 还是品牌 `#006BE6`；`tabsbar.css` 标着"暗色模式适配"的死嵌套块是否清理；ele/vben 的暗色 placeholder、分页间距与本轮动效差异属跨端同步债。
+
+2026-12-08 第二笔（全站配色“去灰提亮”专项修订 + 三端同步）：针对用户实测反馈“整体灰度偏大”，定位并清除了四类灰闷源头——① **浅色大底与描边提亮清透化**：页面画布由 `#F1F3F6`（95.5% 水泥灰）提亮至清透瓷白 `#F7F9FC`（`hsl(216 45.5% 97.8%)`），轻描边由零饱和度 `#E4E4E7` 升级为冷灰蓝 `#E5EAF2`，表头调至冰蓝灰 `#F4F7FB`、斑马纹调至 `#FAFCFF`；② **语义文字与预设标签切 OKLCH 保饱和混色**：废除 `in srgb ... #0b0f19` 黑墨混色（曾把 warning 揉成泥土灰褐 `#7D6631`、success 揉成枯草灰绿 `#317051`），三端 `--gowind-{primary,success,warning,danger}-text` 统一改用 `color-mix(in oklch, ...)` 同色相高纯度深锚点（翡翠绿 `≈#057A55` / 焦糖琥珀橙 `≈#B45309` / 鲜绯红 `≈#CE1B41` / 皇家蓝 `≈#0062D6`），预设色标签 `gold/green/cyan/orange` 同步换高饱和深阶，全量保持 WCAG ≥ 4.8:1；③ **交互反馈由黑灰遮罩改主色微光**：表格行 hover 两态统一走不透明主色微光合成（浅 6% 主色+白、暗 11% 主色+`#111827`），页签栏 hover 改主色微底、暗色激活页签由纯灰 `#262D3A` 升级为 18% 主色深蓝黑微底，顶栏搜索胶囊与工作台快捷瓷砖同步去黑灰底；④ **登录页浅色品牌区去黑罩**：移除 `UserLayout` 底部 `rgba(0,0,0,0.1)` 黑灰遮罩，升级为清透冰蓝渐变与中心柔光。
+
+2026-12-08 第一笔（设计语言规范修订 + 三端布局/样式对齐）：① 导航外壳四条分割线（侧栏右线、顶栏底线、页签底线、侧栏底部控制栏顶线）统一降档至 `--ant-color-border-secondary`，消除框架过硬割裂感；② 侧栏 Logo 区高度统一为 50px（react 56→50、ele 64→50）与顶栏对齐并补底线，折叠态底部控制栏（react `ControlPanel`、ele `SidebarControlPanel`）改为 48px 居中单钮防裁切，react `expandOnHover` 悬浮态补右侧层级投影；③ react `chrome` 风格页签栏改贴底对齐并清理调试日志；④ 顶栏图标按钮（react / ele）统一 32×32px / 圆角 8px、搜索胶囊改微填底 + 轻描边；⑤ 卡片 `:hover` 浮起收口到可交互卡（react `.ant-card-hoverable`、ele 静态展示卡改 `shadow="never"`），移除 `skeleton-force-dark.css` 误杀浅色骨架流光的规则，补齐系统 CJK 字体栈；⑥ 三端浅色表格表头统一提档至冷灰 `#F3F5F8`（react `pro-components-dark.css`、ele `_vxe-table.scss`、vben `vxe-table/style.css` + `app.vue`）；⑦ 三端登录页右侧表单区统一改画布底色（`#F1F3F6` / `#0B0F19`）托起 24px 登录卡，消除“同色面套同色卡”冗余叠层并收敛阴影；⑧ 三端仪表盘 Analytics 首屏改骨架屏、ECharts 多分类调色板与登录状态饼图（成功/失败/部分成功）统一按语义 token 联动（修复 ele / vben 登录状态饼图按数组下标错配蓝/青/绿的缺陷），三端 Workspace 欢迎横幅统一补齐 `defaultAvatar` 兜底与右侧未读消息/在线会话紧凑摘要、快捷入口升级为带图标底色徽标与右箭头的交互瓷砖。

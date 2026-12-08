@@ -1,27 +1,35 @@
 <template>
-  <div class="sidebar-control-panel">
-    <!-- 折叠/展开按钮 -->
+  <div
+    class="sidebar-control-panel"
+    :class="{ 'sidebar-control-panel--collapsed': collapsed }"
+  >
+    <!-- 折叠/展开按钮（48px 折叠态仅居中展示此钮，避免横向并排裁切） -->
     <ElTooltip
       :content="collapsed ? t('common.sidebar.expandMenu') : t('common.sidebar.collapseMenu')"
-      placement="right"
+      :placement="collapsed ? 'right' : 'top'"
     >
       <div class="sidebar-control-panel__btn" @click="$emit('toggle-collapse')">
-        <ElIcon :size="16">
+        <ElIcon :size="15">
           <DArrowLeft v-if="!collapsed" />
           <DArrowRight v-else />
         </ElIcon>
       </div>
     </ElTooltip>
 
-    <!-- 固定/自动模式切换 -->
+    <!-- 固定/自动模式切换：仅展开态展示 -->
     <ElTooltip
+      v-if="!collapsed"
       :content="
         expandOnHover ? t('common.sidebar.switchToFixed') : t('common.sidebar.switchToAuto')
       "
-      placement="right"
+      placement="top"
     >
-      <div class="sidebar-control-panel__btn" @click="$emit('toggle-expand-on-hover')">
-        <ElIcon :size="16" :class="{ 'is-unpinned': expandOnHover }">
+      <div
+        class="sidebar-control-panel__btn"
+        :class="{ 'is-pinned': !expandOnHover }"
+        @click="$emit('toggle-expand-on-hover')"
+      >
+        <ElIcon :size="15" :class="{ 'is-unpinned': expandOnHover }">
           <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">
             <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
           </svg>
@@ -60,23 +68,31 @@ const { t } = useI18n();
   flex-shrink: 0;
   border-top: 1px solid var(--el-border-color-lighter);
 
+  &--collapsed {
+    justify-content: center;
+    padding: 6px 0;
+  }
+
   &__btn {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     cursor: pointer;
     border-radius: 8px;
     color: var(--el-text-color-secondary);
     background: transparent;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &.is-pinned {
+      color: var(--gowind-primary-text);
+    }
 
     &:hover {
       color: var(--gowind-primary-text);
       background: rgba(0, 0, 0, 0.04);
-      transform: scale(1.05);
     }
 
     // 自动模式：pin 旋转 45° 表示「未钉住」
@@ -92,6 +108,10 @@ const { t } = useI18n();
 
     .sidebar-control-panel__btn {
       color: rgba(255, 255, 255, 0.65);
+
+      &.is-pinned {
+        color: var(--gowind-primary-text);
+      }
 
       &:hover {
         color: #ffffff;

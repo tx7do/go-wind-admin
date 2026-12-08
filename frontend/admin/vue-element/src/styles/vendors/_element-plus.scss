@@ -31,7 +31,7 @@
     ),
   ),
   $bg-color: (
-    "page": #F1F3F6,
+    "page": #F7F9FC,
   ),
   // 圆角 — 现代大圆角
   $border-radius: (
@@ -47,12 +47,12 @@
     "lighter": (0 1px 4px rgba(0, 0, 0, 0.04)),
     "dark": (0 6px 16px rgba(0, 0, 0, 0.12)),
   ),
-  // 表格更清爽
+  // 表格更清爽（对齐 design-language.md §2.2/§4 2026-12-08 去灰修订）
   $table: (
     "header-font-color": #1F2937,
-    "header-bg-color": #F0F2F5,
-    "row-hover-bg-color": #F2F3F5,
-    "border-color": #E4E4E7,
+    "header-bg-color": #F4F7FB,
+    "row-hover-bg-color": #F0F6FF,
+    "border-color": #E5EAF2,
   ),
   // 填充色优化
   $fill-color: (
@@ -533,10 +533,13 @@ html:not(.dark) .el-card {
  * （实测 paints #909399，183 处空值单元格 + 98 处命令面板文字因此只有 3.08:1）。
  */
 :root {
-  --gowind-primary-text: color-mix(in srgb, var(--el-color-primary) 90%, #0b0f19);
-  --gowind-success-text: color-mix(in srgb, var(--el-color-success) 50%, #0b0f19);
-  --gowind-warning-text: color-mix(in srgb, var(--el-color-warning) 50%, #0b0f19);
-  --gowind-danger-text: color-mix(in srgb, var(--el-color-danger) 70%, #0b0f19);
+  /* OKLCH 高饱和深色锚点插值（docs/design-language.md §2.1 2026-12-08 去灰修订）：
+   * 淘汰早先 sRGB 混 30%~50% 纯黑导致饱和度坍塌（warning 发泥褐、success 发暗灰绿）的旧式，
+   * 改在 OKLCH 空间向同色相高饱和宝石深色收束，在白底与浅色标签软底上均稳定达成 4.8:1~5.8:1。 */
+  --gowind-primary-text: color-mix(in oklch, var(--el-color-primary) 92%, #002b66);
+  --gowind-success-text: color-mix(in oklch, var(--el-color-success) 30%, #046c4e);
+  --gowind-warning-text: color-mix(in oklch, var(--el-color-warning) 20%, #a84900);
+  --gowind-danger-text: color-mix(in oklch, var(--el-color-danger) 45%, #b80d34);
 
   /* 文字-主 / 文字-常规（§2.2 定稿 #1F2937 / #374151）。EP 出厂值是 zinc 中性系
    * （#303133 / #606266），对比度本身达标（白 13.02 / 7.03，2026-10-14 登录页实测），
@@ -573,30 +576,30 @@ html:not(.dark) .el-card {
    * `--el-table-border-color: var(--el-border-color-lighter)`，实测仍是 #EBEEF5）。
    * 这两条与 `--gowind-*-text` 同族（自建变量，base.css 里没有同名项，不需要 !important）。 */
   --gowind-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --gowind-card-border: #e4e4e7;
+  --gowind-card-border: #e5eaf2;
 }
 
-/* 页面画布（§2.2 定稿 #F1F3F6）：本文件 :34 的 Sass map `$bg-color: ("page": #F1F3F6)`
+/* 页面画布（§2.2 定稿 #F7F9FC 清透冷瓷白）：本文件 :34 的 Sass map `$bg-color: ("page": #F7F9FC)`
  * 到不了运行时——base.css 的 :root 把 --el-bg-color-page 写成出厂值 #F2F3F5 并胜出
  * （2026-10-14 实测读回 #f2f3f5）。必须限定 html:not(.dark)：_dark-mode.scss:71 的暗色档
  * 不带 !important，若把这条写进上面的 :root，!important 会压过暗色块、把
  * LayoutMain（:132 用 var(--el-bg-color-page)）整片刷成浅色——实测踩过。 */
 html:not(.dark) {
-  --el-bg-color-page: #f1f3f6 !important;
+  --el-bg-color-page: #f7f9fc !important;
 
-  /* 表格线（§2.2 边框档 #E4E4E7）：上面注释里说的 `$table: ("border-color")` 从未落地的
-   * 那一档，2026-11-08 补齐。只覆写表格 token、不动全局 --el-border-color-lighter
-   * （后者使用者众多，影响面不可控；表格线是 design-language.md 复测判定的唯一欠账）。
+  /* 表格线（§2.2 冷调微边 #E5EAF2）：上面注释里说的 `$table: ("border-color")` 从未落地的
+   * 那一档，2026-11-08 补齐、2026-12-08 随去灰提亮同步升级。只覆写表格 token、不动全局
+   * --el-border-color-lighter（后者使用者众多，影响面不可控）。
    * !important 与画布条同理压预编译 base.css 的 :root 注入顺序；必须限定 html:not(.dark)——
    * 暗色表格线已由 _dark-mode.scss:660 的 var(--dark-border) 接管，不能被浅色档外溢盖掉。 */
-  --el-table-border-color: #e4e4e7 !important;
+  --el-table-border-color: #e5eaf2 !important;
 }
 
 html.dark {
-  --gowind-primary-text: color-mix(in srgb, var(--el-color-primary) 70%, #ffffff);
-  --gowind-success-text: color-mix(in srgb, var(--el-color-success) 90%, #ffffff);
-  --gowind-warning-text: color-mix(in srgb, var(--el-color-warning) 90%, #ffffff);
-  --gowind-danger-text: color-mix(in srgb, var(--el-color-danger) 90%, #ffffff);
+  --gowind-primary-text: color-mix(in oklch, var(--el-color-primary) 76%, #ffffff);
+  --gowind-success-text: color-mix(in oklch, var(--el-color-success) 92%, #ffffff);
+  --gowind-warning-text: color-mix(in oklch, var(--el-color-warning) 92%, #ffffff);
+  --gowind-danger-text: color-mix(in oklch, var(--el-color-danger) 88%, #ffffff);
 
   /* 卡片暗色档：投影取本端 .el-card 早已采用的 `0 1px 2px rgba(0,0,0,.36)`（_dark-mode.scss:110
    * 的注释原话：EP 暗色的 `--el-box-shadow` 是 72% 黑晕，"窄间距卡片间叠出黑缝"——那一版已经

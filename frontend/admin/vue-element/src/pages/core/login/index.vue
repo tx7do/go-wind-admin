@@ -98,7 +98,7 @@ const formComponents = {
   background-color: #0b0f19;
 
   html:not(.dark) & {
-    background-color: #f5f7ff;
+    background-color: #f7f9fc;
   }
 }
 
@@ -149,7 +149,12 @@ const formComponents = {
   overflow: hidden;
 
   html:not(.dark) & {
-    background: radial-gradient(ellipse at center, #e8f0ff 0%, #f5f7ff 70%);
+    background: linear-gradient(
+      135deg,
+      #f0f6ff 0%,
+      color-mix(in srgb, var(--el-color-primary) 11%, #eef4fc) 50%,
+      #e6f0fd 100%
+    );
   }
 
   &::before {
@@ -228,7 +233,7 @@ const formComponents = {
   }
 }
 
-// 右侧登录表单（对齐 react UserLayout：面板占 48% 宽、表单内容居中，避免大屏下贴右缘）
+// 右侧登录表单（对齐 react UserLayout / design-language.md §4：右半区取画布色托起 24px 表单卡片，避免同色叠卡）
 .login-form-wrapper {
   width: 48%;
   min-width: 500px;
@@ -237,11 +242,13 @@ const formComponents = {
   align-items: center;
   justify-content: center;
   padding: 64px 56px;
-  background-color: #111827;
+  background-color: #0b0f19;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
 
   html:not(.dark) & {
-    background-color: #ffffff;
+    background-color: #f7f9fc;
+    border-left: 1px solid #e5eaf2;
   }
 
   .login-form-container {
@@ -277,17 +284,18 @@ const formComponents = {
     }
   }
 
-  // 登录表单卡片（对齐 react：实底表面色 + 24px 大圆角 + 主色柔影）
+  // 登录表单卡片（对齐 react / design-language.md §4：实底表面色 + 24px 大圆角 + 克制阴影）
   .form-card {
     padding: 32px;
     border-radius: 24px;
     background-color: #111827;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 12px 40px -8px color-mix(in srgb, var(--el-color-primary) 18%, transparent);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
 
     html:not(.dark) & {
       background-color: #ffffff;
-      border-color: rgba(0, 0, 0, 0.08);
+      border-color: #e5eaf2;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
     }
   }
 

@@ -71,6 +71,7 @@ const Workspace = () => {
 
   const userInfo = useUserStore((s) => s.userInfo);
   const locale = usePreferencesStore((s) => s.preferences.app.locale);
+  const defaultAvatar = usePreferencesStore((s) => s.preferences.app.defaultAvatar);
 
   const greetingKey = useMemo(() => greetingKeyByHour(new Date().getHours()), []);
   const displayName = userInfo?.nickname || userInfo?.username || '';
@@ -124,20 +125,94 @@ const Workspace = () => {
 
   return (
     <ContentContainer heightMode="auto" scrollable padding="16px">
-      {/* 欢迎横幅 */}
-      <Card styles={{ body: { display: 'flex', alignItems: 'center', gap: 16 } }}>
-        <Avatar size={48} src={userInfo?.avatar} icon={<UserOutlined />} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <Title level={4} style={{ margin: 0 }}>
-            {greetingText}
-          </Title>
-          <Text type="secondary">{todayText}</Text>
+      {/* 欢迎横幅：左侧问候 + 右侧紧凑待办/状态摘要 */}
+      <Card
+        styles={{
+          body: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 16,
+            padding: '20px 24px',
+          },
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 260px' }}>
+          <Avatar
+            size={52}
+            src={userInfo?.avatar || defaultAvatar || undefined}
+            icon={<UserOutlined />}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Title level={4} style={{ margin: '0 0 4px' }}>
+              {greetingText}
+            </Title>
+            <Text type="secondary">{todayText}</Text>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexShrink: 0 }}>
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/internal-message/inbox')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') navigate('/internal-message/inbox');
+            }}
+            style={{ cursor: 'pointer', textAlign: 'right' }}
+          >
+            <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
+              {t('workspace.myMessages.title')}
+            </div>
+            <div
+              style={{
+                fontSize: 22,
+                fontWeight: 600,
+                lineHeight: 1.3,
+                fontVariantNumeric: 'tabular-nums',
+                color: unreadCount > 0 ? 'var(--gowind-primary-text)' : 'var(--ant-color-text)',
+              }}
+            >
+              {unreadCount}
+            </div>
+          </div>
+          <div
+            style={{
+              width: 1,
+              height: 32,
+              background: 'var(--ant-color-border-secondary)',
+            }}
+          />
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/system/online-sessions')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') navigate('/system/online-sessions');
+            }}
+            style={{ cursor: 'pointer', textAlign: 'right' }}
+          >
+            <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
+              {t('workspace.mySessions.title')}
+            </div>
+            <div
+              style={{
+                fontSize: 22,
+                fontWeight: 600,
+                lineHeight: 1.3,
+                fontVariantNumeric: 'tabular-nums',
+                color: 'var(--ant-color-text)',
+              }}
+            >
+              {sessionItems.length}
+            </div>
+          </div>
         </div>
       </Card>
 
       {/* 快捷入口 */}
       <Card title={t('workspace.quickAccess.title')} style={{ marginTop: 16 }}>
-        <Row gutter={[8, 8]}>
+        <Row gutter={[12, 12]}>
           {QUICK_LINKS.map((link) => (
             <Col xs={12} sm={8} lg={6} key={link.path}>
               <div
@@ -151,29 +226,57 @@ const Workspace = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  padding: '14px 16px',
-                  borderRadius: 8,
+                  padding: '12px 14px',
+                  borderRadius: 10,
                   cursor: 'pointer',
-                  background: 'var(--ant-color-fill-quaternary)',
-                  transition: 'background 0.2s',
+                  background:
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 3.5%, var(--ant-color-bg-container))',
+                  border: '1px solid var(--ant-color-border-secondary)',
+                  transition: 'background-color 0.2s ease, border-color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--ant-color-fill-tertiary)';
+                  e.currentTarget.style.background =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 8%, var(--ant-color-bg-container))';
+                  e.currentTarget.style.borderColor =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 30%, var(--ant-color-border-secondary))';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'var(--ant-color-fill-quaternary)';
+                  e.currentTarget.style.background =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 3.5%, var(--ant-color-bg-container))';
+                  e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
                 }}
               >
                 <span
                   style={{
-                    fontSize: 20,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    fontSize: 18,
                     color: 'var(--gowind-primary-text)',
+                    background: 'var(--ant-color-primary-bg)',
                     display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
                   }}
                 >
                   {link.icon}
                 </span>
-                <Text style={{ fontSize: 14 }}>{tRoutes(link.labelKey)}</Text>
+                <Text
+                  style={{
+                    fontSize: 14,
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tRoutes(link.labelKey)}
+                </Text>
+                <RightOutlined
+                  style={{ fontSize: 11, color: 'var(--ant-color-text-tertiary)', flexShrink: 0 }}
+                />
               </div>
             </Col>
           ))}

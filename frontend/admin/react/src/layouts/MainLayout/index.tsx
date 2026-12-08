@@ -60,14 +60,28 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
   // 权限
   const { getAllPermissions } = useAccess();
 
-  // Theme
-  const themeConfig = useThemeConfig();
+  // Theme（覆盖浅色画布与轻描边为 2026-12-08 去灰提亮规范值 #F7F9FC / #E5EAF2）
+  const baseThemeConfig = useThemeConfig();
   const [isDark, setIsDark] = useState(() => {
     const { theme } = preferences;
     if (theme.mode === 'dark') return true;
     if (theme.mode === 'light') return false;
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
+  const themeConfig = useMemo(
+    () =>
+      isDark
+        ? baseThemeConfig
+        : {
+            ...baseThemeConfig,
+            token: {
+              ...baseThemeConfig.token,
+              colorBgLayout: '#F7F9FC',
+              colorBorderSecondary: '#E5EAF2',
+            },
+          },
+    [baseThemeConfig, isDark],
+  );
 
   // 监听系统主题变化
   useEffect(() => {
@@ -313,7 +327,7 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
             style={{
               height: 50,
               backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
-              borderBottom: '1px solid var(--ant-color-border)',
+              borderBottom: '1px solid var(--ant-color-border-secondary)',
               padding: '0 12px',
               flexShrink: 0,
               zIndex: 100,

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Input, Button, Checkbox, App } from 'antd';
-import { UserOutlined, LockOutlined, SafetyOutlined } from '@ant-design/icons';
+import { ApartmentOutlined, UserOutlined, LockOutlined, SafetyOutlined } from '@ant-design/icons';
 import { useAuthStore } from '@go-wind/admin-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fetchGenerateCaptcha } from '@/api/hooks/auth';
@@ -34,7 +34,7 @@ const CaptchaField: React.FC<{
 );
 
 const Login: React.FC = () => {
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const { login, loginLoading } = useAuthStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -234,8 +234,8 @@ const Login: React.FC = () => {
         )}
       </div>
 
-      {/* 登录表单卡片 —— 实底表面色 + 24px 大圆角 + 主色柔影（对齐 vben 认证面板） */}
-      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
+      {/* 登录表单卡片 —— 实底表面色坐在画布大底上 + 24px 大圆角 + 克制阴影（docs/design-language.md §4） */}
+      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         <Form
           name="login"
           onFinish={handleSubmit}
@@ -245,7 +245,7 @@ const Login: React.FC = () => {
         >
           <Form.Item name="tenant_code" className="login-form-item">
             <Input
-              prefix={<UserOutlined />}
+              prefix={<ApartmentOutlined />}
               aria-label={t('tenantCodeLabel')}
               placeholder={t('tenantCodePlaceholder')}
               autoComplete="off"
@@ -335,7 +335,9 @@ const Login: React.FC = () => {
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
               <div style={{ flex: 1, height: 1, background: 'var(--ant-color-split)' }} />
-              <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>或</span>
+              <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
+                {t('or', { defaultValue: i18n.language?.startsWith('zh') ? '或' : 'OR' })}
+              </span>
               <div style={{ flex: 1, height: 1, background: 'var(--ant-color-split)' }} />
             </div>
             <Button

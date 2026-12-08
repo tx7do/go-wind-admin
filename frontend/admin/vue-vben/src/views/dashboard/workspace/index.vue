@@ -115,17 +115,58 @@ const sessionItems = computed(
 <template>
   <Page>
     <div class="workspace-page">
-      <!-- 欢迎横幅 -->
+      <!-- 欢迎横幅：左侧问候 + 右侧紧凑状态摘要（对齐 react 基准） -->
       <Card class="mb-4">
-        <div class="flex items-center gap-4">
-          <Avatar :size="48" :src="userStore.userInfo?.avatar">
-            {{
-              (userStore.userInfo?.nickname || userStore.userInfo?.username || '?').slice(0, 1)
-            }}
-          </Avatar>
-          <div class="min-w-0 flex-1">
-            <div class="text-lg font-semibold">{{ greetingText }}</div>
-            <div class="mt-1 text-xs opacity-65">{{ todayText }}</div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex min-w-[260px] flex-1 items-center gap-4">
+            <Avatar
+              :size="52"
+              :src="userStore.userInfo?.avatar || preferences.app.defaultAvatar"
+            >
+              {{
+                (userStore.userInfo?.nickname || userStore.userInfo?.username || '?').slice(0, 1)
+              }}
+            </Avatar>
+            <div class="min-w-0 flex-1">
+              <div class="text-lg font-semibold">{{ greetingText }}</div>
+              <div class="mt-1 text-xs opacity-65">{{ todayText }}</div>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-6">
+            <div
+              class="cursor-pointer text-right"
+              role="button"
+              tabindex="0"
+              @click="router.push('/internal-message/inbox')"
+              @keydown.enter="router.push('/internal-message/inbox')"
+            >
+              <div class="text-muted-foreground text-xs">
+                {{ $t('page.workspace.myMessages.title') }}
+              </div>
+              <div
+                class="text-[22px] font-semibold leading-tight tabular-nums"
+                :style="{
+                  color: unreadCount > 0 ? 'var(--gowind-primary-text)' : undefined,
+                }"
+              >
+                {{ unreadCount }}
+              </div>
+            </div>
+            <div class="bg-border h-8 w-px"></div>
+            <div
+              class="cursor-pointer text-right"
+              role="button"
+              tabindex="0"
+              @click="router.push('/system/online-sessions')"
+              @keydown.enter="router.push('/system/online-sessions')"
+            >
+              <div class="text-muted-foreground text-xs">
+                {{ $t('page.workspace.mySessions.title') }}
+              </div>
+              <div class="text-[22px] font-semibold leading-tight tabular-nums">
+                {{ sessionItems.length }}
+              </div>
+            </div>
           </div>
         </div>
       </Card>
@@ -133,7 +174,7 @@ const sessionItems = computed(
       <!-- 快捷入口 -->
       <Card class="mb-4" :body-style="{ paddingTop: '12px' }">
         <template #title>{{ $t('page.workspace.quickAccess.title') }}</template>
-        <Row :gutter="8">
+        <Row :gutter="12">
           <Col
             v-for="link in QUICK_LINKS"
             :key="link.path"
@@ -148,13 +189,21 @@ const sessionItems = computed(
               @click="router.push(link.path)"
               @keydown.enter="router.push(link.path)"
             >
+              <span class="quick-item__badge">
+                <IconifyIcon
+                  :icon="link.icon"
+                  :width="18"
+                  :height="18"
+                  class="quick-item__icon"
+                />
+              </span>
+              <span class="min-w-0 flex-1 truncate text-sm">{{ $t(link.labelKey) }}</span>
               <IconifyIcon
-                :icon="link.icon"
-                :width="20"
-                :height="20"
-                class="quick-item__icon"
+                icon="lucide:chevron-right"
+                :width="14"
+                :height="14"
+                class="quick-item__arrow"
               />
-              <span class="text-sm">{{ $t(link.labelKey) }}</span>
             </div>
           </Col>
         </Row>
@@ -271,24 +320,39 @@ const sessionItems = computed(
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
   cursor: pointer;
-  border-radius: 8px;
-  transition: background 0.2s;
-  /* 底色=前景色低透明度水洗（react 基准同语义：antd color-fill-quaternary→tertiary，
-     暗态白 8%→12%、亮态黑 4%→6%；--foreground 自带明暗翻转，一处写平两态）。
-     不用实底 --accent：暗态 hsl(216 5% 19%) ≈ #2E3033 比 #111827 卡面亮一整档
-     且是低饱和中性灰，在藏蓝画布上整排灰块（灰度过大即此）。 */
-  background: hsl(var(--foreground) / 8%);
+  border-radius: 10px;
+  border: 1px solid hsl(var(--border));
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  /* 底色=主色极淡微光（对齐 react 基准去灰提亮：告别前景色中性灰块） */
+  background: hsl(var(--primary) / 4%);
 
   &:hover {
-    background: hsl(var(--foreground) / 12%);
+    background: hsl(var(--primary) / 9%);
+    border-color: hsl(var(--primary) / 30%);
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: hsl(var(--primary) / 12%);
   }
 
   &__icon {
     flex-shrink: 0;
     color: var(--gowind-primary-text);
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    opacity: 0.45;
   }
 }
 

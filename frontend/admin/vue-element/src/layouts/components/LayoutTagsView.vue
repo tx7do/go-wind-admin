@@ -752,9 +752,9 @@ $tab-gap: 6px;
 $chrome-radius: 7px;
 
 .tabs-bar {
-  --tabs-bar-border-color: #e5e6eb;
-  --tabs-bar-hover-bg: #f5f7fa;
-  --tabs-bar-hover-color: #1d2129;
+  --tabs-bar-border-color: #e5eaf2;
+  --tabs-bar-hover-bg: color-mix(in srgb, var(--el-color-primary) 6%, #ffffff);
+  --tabs-bar-hover-color: #1f2937;
   --tabs-bar-active-bg: #ffffff;
 
   display: flex;
@@ -937,7 +937,7 @@ $chrome-radius: 7px;
         }
 
         .tabs-bar__chrome-bg__content {
-          background-color: var(--el-fill-color-light);
+          background-color: color-mix(in srgb, var(--el-color-primary) 6%, var(--el-bg-color));
           margin: 0 2px;
           border-radius: 4px;
         }
@@ -998,16 +998,15 @@ $chrome-radius: 7px;
 
     .is-active & {
       &__content {
-        // 主色与当前主题底色混色：亮色→淡蓝、暗色→深蓝（html.dark 下被实色规则覆盖）。
-        // 不能用 primary-light-N：主题生成器以内联变量写死为暗色调值，亮色下会是深蓝块
-        background-color: rgba(26, 102, 255, 0.12);
-        background-color: color-mix(in srgb, var(--el-color-primary) 15%, var(--el-bg-color));
+        // 主色与当前主题底色混色（12% 清透冰蓝微光，design-language.md §4 2026-12-08 修订）；html.dark 下由暗色主色深蓝微光规则接管
+        background-color: rgba(0, 107, 230, 0.12);
+        background-color: color-mix(in srgb, var(--el-color-primary) 12%, var(--el-bg-color));
       }
 
       &__before,
       &__after {
-        fill: rgba(26, 102, 255, 0.12);
-        fill: color-mix(in srgb, var(--el-color-primary) 15%, var(--el-bg-color));
+        fill: rgba(0, 107, 230, 0.12);
+        fill: color-mix(in srgb, var(--el-color-primary) 12%, var(--el-bg-color));
       }
     }
   }
@@ -1212,11 +1211,11 @@ html.dark .tabs-bar {
     }
   }
 
-  // Card 激活态：底部主色指示线 + 微亮背景
+  // Card 激活态：底部主色指示线 + 主色深蓝微光底（告别中性灰块，design-language.md §4）
   .tabs-bar__item--card.is-active {
-    border-color: transparent;
+    border-color: color-mix(in srgb, var(--el-color-primary) 28%, rgba(255, 255, 255, 0.08));
     border-bottom-color: var(--el-color-primary);
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: color-mix(in srgb, var(--el-color-primary) 18%, #161f30);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
   }
 
@@ -1228,14 +1227,14 @@ html.dark .tabs-bar {
     border-radius: 0;
   }
 
-  // Chrome 激活态背景：中性灰（vben 温和配方，design-language.md §4）
+  // Chrome 激活态背景：18% 主色 + #161F30 合成深蓝微光（design-language.md §4 2026-12-08 去灰修订）
   .tabs-bar__item--chrome.is-active .tabs-bar__chrome-bg__content {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: color-mix(in srgb, var(--el-color-primary) 18%, #161f30);
   }
 
   .tabs-bar__item--chrome.is-active .tabs-bar__chrome-bg__before,
   .tabs-bar__item--chrome.is-active .tabs-bar__chrome-bg__after {
-    fill: rgba(255, 255, 255, 0.1);
+    fill: color-mix(in srgb, var(--el-color-primary) 18%, #161f30);
   }
 
   .tabs-bar__item--chrome:not(.is-active):hover .tabs-bar__chrome-bg__content {

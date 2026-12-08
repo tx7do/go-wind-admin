@@ -105,6 +105,7 @@ const OrgList: React.FC<OrgListProps> = ({
       setTreeData(tree);
       // 默认折叠全部节点，与 Vue 版一致
     } catch (error: any) {
+      console.error('fetch org units failed:', error);
       messageRef.current.error(error.message || tRef.current('fetchFailed'));
       setTreeData([]);
     }
@@ -212,6 +213,7 @@ const OrgList: React.FC<OrgListProps> = ({
 
   return (
     <div
+      className="shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -325,7 +327,9 @@ const OrgList: React.FC<OrgListProps> = ({
               return (
                 <span>
                   {title.substring(0, idx)}
-                  <span style={{ color: token.colorPrimary }}>{title.substring(idx, idx + q.length)}</span>
+                  <span style={{ color: 'var(--gowind-primary-text)', fontWeight: 600 }}>
+                    {title.substring(idx, idx + q.length)}
+                  </span>
                   {title.substring(idx + q.length)}
                 </span>
               );

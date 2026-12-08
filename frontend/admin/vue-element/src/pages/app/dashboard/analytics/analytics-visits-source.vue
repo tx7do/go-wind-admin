@@ -8,7 +8,7 @@ import type { StatusDistributionResponse } from "@/api/generated/admin/service/v
 import { EchartsUI, EchartsUIType, useEcharts } from "@/plugins/echarts";
 import { $t } from "@go-wind/admin-element";
 import { usePreferences } from "@go-wind/admin-element";
-import { CHART_PALETTE } from "@/utils/chart-palette";
+import { getChartStatusColor } from "@/utils/chart-palette";
 
 const props = defineProps<{
   data?: StatusDistributionResponse;
@@ -51,10 +51,10 @@ const chartOptions = computed(() => {
         animationEasing: "exponentialInOut",
         animationType: "scale",
         avoidLabelOverlap: false,
-        color: [...CHART_PALETTE],
         data: items.map((it) => ({
           name: statusLabel(it.label),
           value: it.count,
+          itemStyle: { color: getChartStatusColor(it.label) },
         })),
         emphasis: {
           label: {

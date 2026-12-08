@@ -9,6 +9,8 @@ import {
 import { SvgBellIcon, SvgCakeIcon, SvgCardIcon, SvgDownloadIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
+import { Skeleton } from 'ant-design-vue';
+
 import { computed } from 'vue';
 
 import {
@@ -85,7 +87,15 @@ const chartTabs = [
 
 <template>
   <div class="p-5">
-    <AnalysisOverview :items="overviewItems" />
+    <div
+      v-if="overviewQuery.isLoading.value"
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4"
+    >
+      <a-card v-for="i in 4" :key="i">
+        <Skeleton active :paragraph="{ rows: 2 }" />
+      </a-card>
+    </div>
+    <AnalysisOverview v-else :items="overviewItems" />
 
     <!-- AI 安全与异常洞察（行为模式挖掘，平台用户专属） -->
     <AnalyticsAiInsights

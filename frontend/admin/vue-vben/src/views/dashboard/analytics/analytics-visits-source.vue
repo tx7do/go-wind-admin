@@ -11,7 +11,7 @@ import {
   useEcharts,
 } from '@vben/plugins/echarts';
 
-import { getSeriesColors } from './chart-theme';
+import { getStatusColor } from './chart-theme';
 
 const props = defineProps<{
   data?: StatusDistributionResponse;
@@ -51,10 +51,10 @@ const buildOption = (): any => {
         animationEasing: 'exponentialInOut',
         animationType: 'scale',
         avoidLabelOverlap: false,
-        color: getSeriesColors(),
         data: items.map((it) => ({
           name: statusLabel(it.label),
           value: it.count,
+          itemStyle: { color: getStatusColor(it.label) },
         })),
         emphasis: {
           label: {

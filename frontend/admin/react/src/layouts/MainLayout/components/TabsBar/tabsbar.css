@@ -10,14 +10,20 @@
 }
 
 /* ========== Chrome 风格 ========== */
-/* 类似 Chrome 浏览器标签页 */
+/* 类似 Chrome 浏览器标签页：贴底对齐（docs/design-language.md §4） */
 .tabsbar-chrome {
+  .ant-tabs {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+
   .ant-tabs-nav {
     margin-bottom: 0;
     
     .ant-tabs-tab {
       margin: 0 2px 0 0;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 8px 8px 0 0;
       background: transparent;
       border: 1px solid transparent;
@@ -25,15 +31,12 @@
       transition: all 0.2s ease;
       
       &:hover {
-        background: rgba(128, 128, 128, 0.08);
+        background: color-mix(in srgb, var(--ant-color-primary) 6%, transparent);
       }
       
-      /* §4「温和配方」浅色档：选中 = 主色 15% 底 + 主色文字（暗色走中性灰，见文件下方）。
-         原先是 rgba(128,128,128,.12) 压在白栏上 → 合成 #F0F0F0：与页面画布 #F1F3F6 只差
-         1.008:1（读起来像白栏被抠了个洞，不是标记），与 hover 的 .08 又同色相只差 α，
-         选中态实际撑不住。描边同时收掉：底色已是标记通道，灰圈压在淡蓝底上只会再叠一层脏。 */
+      /* §4「清透微主色配方」浅色档：选中 = 主色 12% 清透底 + 主色文字档（4.85:1），去灰感。 */
       &.ant-tabs-tab-active {
-        background: color-mix(in srgb, var(--ant-color-primary) 15%, var(--ant-color-bg-container));
+        background: color-mix(in srgb, var(--ant-color-primary) 12%, var(--ant-color-bg-container));
         border-color: transparent;
       }
     }
@@ -54,20 +57,17 @@
       margin: 0 4px;
       padding: 6px 16px;
       border-radius: 4px;
-      background: rgba(128, 128, 128, 0.06);
-      border: 1px solid rgba(128, 128, 128, 0.1);
+      background: color-mix(in srgb, var(--ant-color-primary) 3%, transparent);
+      border: 1px solid var(--ant-color-border-secondary);
       transition: all 0.2s ease;
       
       &:hover {
-        background: rgba(128, 128, 128, 0.1);
+        background: color-mix(in srgb, var(--ant-color-primary) 7%, transparent);
       }
       
-      /* 同 chrome：浅色选中档走主色 15% 底。描边退回与未选中同值（.1），字重与暗色那档
-         一样收平——§4 明令选中页签不得用字重加粗区分，暗色下方早已覆成 400，
-       浅色留 500 会让同一风格两态字重不同。 */
       &.ant-tabs-tab-active {
-        background: color-mix(in srgb, var(--ant-color-primary) 15%, var(--ant-color-bg-container));
-        border-color: rgba(128, 128, 128, 0.1);
+        background: color-mix(in srgb, var(--ant-color-primary) 12%, var(--ant-color-bg-container));
+        border-color: color-mix(in srgb, var(--ant-color-primary) 24%, var(--ant-color-border-secondary));
         font-weight: 400;
       }
     }
@@ -265,8 +265,12 @@
 }
 [data-theme='dark'] .tabsbar-chrome .ant-tabs-tab.ant-tabs-tab-active,
 [data-theme='dark'] .tabsbar-card .ant-tabs-tab.ant-tabs-tab-active {
-  background: var(--ant-color-fill-secondary) !important;
-  border-color: var(--ant-color-border-secondary) !important;
+  background: color-mix(in srgb, var(--app-color-primary, #006be6) 18%, #161f30) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 28%,
+    rgba(255, 255, 255, 0.08)
+  ) !important;
   box-shadow: none;
   color: var(--ant-color-text);
   font-weight: 400;

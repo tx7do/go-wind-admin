@@ -58,25 +58,31 @@ const AiInsightsCard = () => {
   return (
     <div
       className={
-        'group relative h-full overflow-hidden rounded-xl border ' +
+        'relative h-full overflow-hidden rounded-xl border border-solid ' +
         'border-[color:var(--ant-color-border-secondary)] ' +
-        'bg-[color:var(--ant-color-bg-container)] p-5 transition-all duration-200 ' +
-        'hover:border-[color:var(--ant-color-primary-border-hover)] ' +
-        'hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
+        'bg-[color:var(--ant-color-bg-container)] p-5 ' +
+        'shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none'
       }
     >
-      {/* 左上角主色微光，与 StatsCard 同一装饰语言 */}
+      {/* 左上角主题主色微光：随主题预设联动，与 StatsCard 同一表面层级 */}
       <div
-        className={
-          'pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full ' +
-          'bg-gradient-to-br from-blue-500/10 to-transparent opacity-60 blur-2xl'
-        }
+        className="pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle, color-mix(in srgb, var(--app-color-primary, #006be6) 12%, transparent) 0%, transparent 70%)',
+        }}
       />
 
       {/* 头部 */}
       <div className="relative mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/12 text-blue-600 dark:text-blue-400">
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded-lg"
+            style={{
+              background: 'var(--ant-color-primary-bg)',
+              color: 'var(--gowind-primary-text)',
+            }}
+          >
             <RobotOutlined style={{ fontSize: 18 }} />
           </div>
           <div>

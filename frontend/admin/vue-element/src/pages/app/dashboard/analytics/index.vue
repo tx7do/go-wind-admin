@@ -1,9 +1,16 @@
 <template>
   <div class="analytics-page">
-    <!-- Overview Cards -->
-    <el-row :gutter="16" class="mb-5">
+    <!-- Overview Cards（首屏加载走骨架屏占位，对齐 design-language.md §2.7 / §4） -->
+    <el-row v-if="overviewQuery.isLoading.value" :gutter="16" class="mb-5">
+      <el-col v-for="i in 4" :key="i" :xs="24" :sm="12" :md="6">
+        <el-card shadow="never" class="overview-card">
+          <el-skeleton :rows="2" animated />
+        </el-card>
+      </el-col>
+    </el-row>
+    <el-row v-else :gutter="16" class="mb-5">
       <el-col v-for="(item, index) in overviewItems" :key="index" :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="overview-card">
+        <el-card shadow="never" class="overview-card">
           <div class="overview-header">
             <div class="overview-header__text">
               <div class="title">{{ item.title }}</div>
@@ -36,7 +43,7 @@
     />
 
     <!-- Login Trend Chart -->
-    <el-card shadow="hover" class="mb-5">
+    <el-card shadow="never" class="mb-5">
       <template #header>
         <div class="card-header-tabs">
           <span class="card-title">{{ $t("pages.dashboard.loginTrend") }}</span>
@@ -50,7 +57,7 @@
     <!-- Distribution Cards Grid -->
     <el-row :gutter="16">
       <el-col :xs="24" :sm="24" :md="12">
-        <el-card shadow="hover">
+        <el-card shadow="never">
           <template #header>
             <span class="card-title">{{ $t("pages.dashboard.operationActionDistribution") }}</span>
           </template>
@@ -60,7 +67,7 @@
         </el-card>
       </el-col>
       <el-col :xs="24" :sm="24" :md="12">
-        <el-card shadow="hover">
+        <el-card shadow="never">
           <template #header>
             <span class="card-title">{{ $t("pages.dashboard.loginStatusDistribution") }}</span>
           </template>
@@ -130,23 +137,12 @@ const statusDistQuery = useLoginStatusDistribution();
 
 .overview-card {
   border-radius: 12px;
-  transition: all 0.3s ease;
   border: 1px solid var(--el-border-color-lighter);
 
-  &:hover {
-    border-color: var(--el-color-primary-light-5);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-  }
-
-  // 暗黑模式 hover 阴影
+  // 暗黑模式图标微底（静止展示卡保持静止档，不做 hover 变框抬起，见 design-language.md §2.2）
   html.dark & {
-    &:hover {
-      border-color: var(--el-color-primary-light-3);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
     .overview-header__icon {
-      background: rgba(0, 107, 230, 0.15); // 主色 15% α（design-language.md §2.3）
+      background: color-mix(in srgb, var(--el-color-primary) 15%, transparent);
     }
   }
 

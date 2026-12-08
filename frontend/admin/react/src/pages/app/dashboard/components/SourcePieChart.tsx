@@ -17,12 +17,15 @@ export const SourcePieChart = ({ data }: SourcePieChartProps) => {
   const { t } = useI18n('dashboard');
   const { t: tAuditLog } = useI18n('login-audit-log');
 
-  // 状态语义色：绿=成功、红=失败、琥珀=部分成功，未知状态回退中性灰
-  const statusColors: Record<string, string> = {
-    SUCCESS: '#34D399',
-    FAILED: '#F87171',
-    PARTIAL: '#FBBF24',
-  };
+  // 状态语义色：走 antd 语义 token（docs/design-language.md §4），未知状态回退中性灰
+  const statusColors: Record<string, string> = useMemo(
+    () => ({
+      SUCCESS: token.colorSuccess,
+      FAILED: token.colorError,
+      PARTIAL: token.colorWarning,
+    }),
+    [token.colorSuccess, token.colorError, token.colorWarning],
+  );
   const fallbackColor = '#94A3B8';
 
   const option = useMemo(() => {
@@ -92,7 +95,7 @@ export const SourcePieChart = ({ data }: SourcePieChartProps) => {
         },
       ],
     };
-  }, [data, token, t, tAuditLog]);
+  }, [data, token, statusColors, t, tAuditLog]);
 
   return (
     <Card title={t('charts.loginStatusDistribution')} style={{ height: '100%' }}>

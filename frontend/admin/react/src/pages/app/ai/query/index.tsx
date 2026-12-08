@@ -250,6 +250,14 @@ function QueryChart({
   // 暗色卡片（#111827）上实测只有 1.4:1。这里与 LineChart 同一口径取 antd token。
   const { token } = theme.useToken();
   const option = {
+    color: [
+      token.colorPrimary,
+      '#22D3EE',
+      '#818CF8',
+      token.colorSuccess,
+      '#A78BFA',
+      token.colorWarning,
+    ],
     textStyle: { color: token.colorText },
     // echarts 6：containLabel 已废弃，不加载 LegacyGridContainLabel 时整条被忽略
     // （Grid.js 直接 log 报错），等价写法是 outerBoundsMode/outerBoundsContain。

@@ -26,8 +26,9 @@ defineProps({
 <style lang="scss" scoped>
 .logo {
   width: 100%;
-  height: 64px;
+  height: $navbar-height;
   background-color: $sidebar-logo-background;
+  border-bottom: 1px solid var(--sidebar-logo-border-color);
 
   .logo-icon {
     width: 32px;

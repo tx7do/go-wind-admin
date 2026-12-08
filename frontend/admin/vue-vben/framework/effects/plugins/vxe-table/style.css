@@ -35,8 +35,8 @@
      遮罩内容自带背景（骨架实底 card / VbenLoading 的 overlay-content） */
   --vxe-ui-loading-background-color: transparent;
 
-  /* table */
-  --vxe-ui-table-header-background-color: hsl(var(--accent));
+  /* table（浅色表头统一清透冷白 #F4F7FB，见 docs/design-language.md §4 2026-12-08 去灰修订） */
+  --vxe-ui-table-header-background-color: #f4f7fb;
   --vxe-ui-table-border-color: hsl(var(--border));
   /* 表面四角直角（用户裁决 2026-10-21，见本文件 .vxe-grid--table-wrapper 处的说明）。
      vxe 配置了 round:true 后有一套滚动状态圆角矩阵（table.scss「圆角」节）：
@@ -63,25 +63,31 @@
   /* --vxe-ui-table-fixed-scrolling-box-shadow-color: rgb(0 0 0 / 80%); */
 }
 
-/* 暗色表格配色对齐设计语言规范 §2.3/§3.3（ele styles/vendors/_vxe-table.scss 暗色块同值）：
-   表头独立次级色 #1F2937、行 hover 用主色 8% α、斑马纹 white 3%。
+/* 浅色表格去灰提亮（docs/design-language.md §4）：斑马纹极淡冷瓷白 #FAFCFF，行 hover 6% 主色微光 */
+html:not(.dark) .vxe-grid {
+  --vxe-ui-table-row-striped-background-color: #fafcff;
+  --vxe-ui-table-row-hover-background-color: hsl(var(--primary) / 6%);
+  --vxe-ui-table-row-hover-striped-background-color: hsl(var(--primary) / 6%);
+}
+
+/* 暗色表格配色对齐设计语言规范 §2.3/§4（ele styles/vendors/_vxe-table.scss 暗色块同值）：
+   表头独立次级色 #1F2937、行 hover 用主色 11% α、斑马纹 white 3%。
    不走上面那套 --accent 映射的原因：默认暗色块的 --accent 是中性灰
-   （216 5% 19% ≈ #2E3238），表头会浮出一条与蓝黑底色系脱节的灰带。
-   浅色不带 .dark 继续吃上面的 token 映射（--accent ≈ 规范浅表头 #F0F2F5 系）。 */
+   （216 5% 19% ≈ #2E3238），表头会浮出一条与蓝黑底色系脱节的灰带。 */
 .dark .vxe-grid {
   --vxe-ui-table-header-background-color: #1f2937;
   --vxe-ui-table-header-font-color: #e5eaf3;
   --vxe-ui-table-row-striped-background-color: rgb(255 255 255 / 3%);
-  --vxe-ui-table-row-hover-background-color: hsl(var(--primary) / 8%);
-  --vxe-ui-table-row-hover-striped-background-color: hsl(var(--primary) / 8%);
-  --vxe-ui-table-row-radio-checked-background-color: hsl(var(--primary) / 8%);
-  --vxe-ui-table-row-hover-radio-checked-background-color: hsl(var(--primary) / 8%);
-  --vxe-ui-table-row-checkbox-checked-background-color: hsl(var(--primary) / 8%);
+  --vxe-ui-table-row-hover-background-color: hsl(var(--primary) / 11%);
+  --vxe-ui-table-row-hover-striped-background-color: hsl(var(--primary) / 11%);
+  --vxe-ui-table-row-radio-checked-background-color: hsl(var(--primary) / 11%);
+  --vxe-ui-table-row-hover-radio-checked-background-color: hsl(var(--primary) / 11%);
+  --vxe-ui-table-row-checkbox-checked-background-color: hsl(var(--primary) / 11%);
   --vxe-ui-table-row-hover-checkbox-checked-background-color: hsl(
-    var(--primary) / 8%
+    var(--primary) / 11%
   );
-  --vxe-ui-table-row-current-background-color: hsl(var(--primary) / 8%);
-  --vxe-ui-table-row-hover-current-background-color: hsl(var(--primary) / 8%);
+  --vxe-ui-table-row-current-background-color: hsl(var(--primary) / 11%);
+  --vxe-ui-table-row-hover-current-background-color: hsl(var(--primary) / 11%);
 }
 
 /* vxe 把遮罩内容装进一个 top:50% + translateY(-50%) 的零高盒（.vxe-loading--wrapper），

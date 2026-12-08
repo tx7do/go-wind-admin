@@ -14,13 +14,13 @@ const ForgotPassword = () => {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const [form] = Form.useForm();
+  const [resetForm] = Form.useForm();
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState('');
   const [sending, setSending] = useState(false);
   const [resetting, setResetting] = useState(false);
 
-  const sendCode = async () => {
-    const values = await form.validateFields(['identifier']);
+  const sendCode = async (values: { identifier: string }) => {
     setSending(true);
     try {
       await apiClient.authenticationService.ForgotPassword({
@@ -30,6 +30,7 @@ const ForgotPassword = () => {
       setStep(2);
       message.success(t('codeSent'));
     } catch (error: any) {
+      console.error('forgot password send code failed:', error);
       message.error(error.message || t('sendFailed'));
     } finally {
       setSending(false);
@@ -47,6 +48,7 @@ const ForgotPassword = () => {
       message.success(t('resetSuccess'));
       navigate('/auth/login');
     } catch (error: any) {
+      console.error('reset password by code failed:', error);
       message.error(error.message || t('resetFailed'));
     } finally {
       setResetting(false);
@@ -64,7 +66,7 @@ const ForgotPassword = () => {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_12px_40px_-8px_color-mix(in_srgb,var(--app-color-primary,#006be6)_18%,transparent)]">
+      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         {step === 1 ? (
           <Form form={form} layout="vertical" onFinish={sendCode}>
             <Form.Item
@@ -74,12 +76,12 @@ const ForgotPassword = () => {
             >
               <Input placeholder={t('identifierPlaceholder')} size="large" />
             </Form.Item>
-            <Button type="primary" size="large" block loading={sending} onClick={sendCode}>
+            <Button type="primary" htmlType="submit" size="large" block loading={sending}>
               {t('sendCode')}
             </Button>
           </Form>
         ) : (
-          <Form layout="vertical" onFinish={resetByCode}>
+          <Form form={resetForm} layout="vertical" onFinish={resetByCode}>
             <Form.Item
               name="code"
               label={t('code')}
@@ -94,7 +96,7 @@ const ForgotPassword = () => {
             >
               <Input.Password placeholder={t('newPasswordPlaceholder')} size="large" />
             </Form.Item>
-            <Button type="primary" size="large" block loading={resetting} onClick={() => form.submit()}>
+            <Button type="primary" htmlType="submit" size="large" block loading={resetting}>
               {t('reset')}
             </Button>
           </Form>

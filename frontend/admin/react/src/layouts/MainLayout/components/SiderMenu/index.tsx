@@ -158,7 +158,14 @@ export const Index = ({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
-        borderRight: '1px solid var(--ant-color-border)',
+        borderRight: '1px solid var(--ant-color-border-secondary)',
+        // expandOnHover 浮出覆盖内容区时补右侧投影，明确浮层层级（docs/design-language.md §2.6）
+        boxShadow:
+          expandOnHover && !isCollapsed
+            ? isDark
+              ? '8px 0 24px rgba(0, 0, 0, 0.45)'
+              : '6px 0 20px rgba(0, 0, 0, 0.08)'
+            : 'none',
         transition: siderMotion,
         flexShrink: 0,
         overflow: 'hidden',
@@ -169,10 +176,10 @@ export const Index = ({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Logo 区域 */}
+      {/* Logo 区域：与顶栏等高 50px 对齐，底部发丝线与顶栏底线贯通 */}
       <div
         style={{
-          height: 56,
+          height: 50,
           display: 'flex',
           alignItems: 'center',
           // 折叠时把左右内距收到 8px（48 - 32 图标 = 16），图标正好落在轨道正中；
@@ -182,6 +189,7 @@ export const Index = ({
           cursor: 'pointer',
           flexShrink: 0,
           overflow: 'hidden',
+          borderBottom: '1px solid var(--ant-color-border-secondary)',
           transition: siderPaddingMotion,
         }}
         onClick={() => navigate('/')}
@@ -239,7 +247,7 @@ export const Index = ({
 
       {/* 底部控制面板 */}
       <ControlPanel
-        collapsed={sidebarCollapsed}
+        collapsed={isCollapsed}
         isDark={isDark}
         expandOnHover={expandOnHover}
         onToggleExpandOnHover={handleToggleExpandOnHover}

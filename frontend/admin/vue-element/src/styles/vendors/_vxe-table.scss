@@ -117,15 +117,16 @@
 }
 
 // ============================================
-// 浅色模式配色（对齐 design-language.md §2.2/§4：表头 #F0F2F5 系、文字 zinc 系、边框 #E4E4E7）
+// 浅色模式配色（对齐 design-language.md §2.2/§4 2026-12-08 去灰修订：
+// 表头清透冷白 #F4F7FB、斑马纹极淡瓷白 #FAFCFF、行 hover 6% 主色微光、冷调微边 #E5EAF2）
 [data-vxe-ui-theme="light"] {
-  --vxe-ui-table-header-background-color: #F0F2F5;
+  --vxe-ui-table-header-background-color: #F4F7FB;
   --vxe-ui-table-header-font-color: #1F2937;
   --vxe-ui-table-body-background-color: #ffffff;
-  --vxe-ui-table-row-striped-background-color: #f8f9fb;
-  --vxe-ui-table-row-hover-background-color: #f0f2f5;
-  --vxe-ui-table-row-hover-striped-background-color: #f0f2f5;
-  --vxe-ui-table-border-color: #E4E4E7;
+  --vxe-ui-table-row-striped-background-color: #FAFCFF;
+  --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 6%, #ffffff);
+  --vxe-ui-table-row-hover-striped-background-color: color-mix(in srgb, var(--el-color-primary) 6%, #ffffff);
+  --vxe-ui-table-border-color: #E5EAF2;
 }
 
 // ============================================
@@ -196,12 +197,12 @@
   --vxe-ui-table-body-background-color: #111827;
   // body wrapper 背景必须与表项背景一致
   --vxe-ui-layout-background-color: #111827;
-  // 斑马纹行：稍亮的灰色，形成对比
+  // 斑马纹行：稍亮的灰色，形成对比；行 hover 为 11% 主色与 #111827 的不透明合成色（跟随自定义主色且防固定列透字）
   --vxe-ui-table-row-striped-background-color: rgba(255, 255, 255, 0.03);
-  --vxe-ui-table-row-hover-background-color: rgba(0, 107, 230, 0.08);
+  --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
   --vxe-ui-table-row-current-background-color: var(--el-color-primary-light-9);
   --vxe-ui-table-row-hover-current-background-color: var(--el-color-primary-light-8);
-  --vxe-ui-table-row-hover-striped-background-color: rgba(0, 107, 230, 0.08);
+  --vxe-ui-table-row-hover-striped-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
   --vxe-ui-table-border-color: rgba(255, 255, 255, 0.08);
   --vxe-ui-table-header-border-color: rgba(255, 255, 255, 0.08);
   --vxe-ui-font-color: #cbd5e1;
@@ -217,7 +218,7 @@
   --vxe-table-border-color: rgba(255, 255, 255, 0.08);
   --vxe-table-header-background-color: #1F2937;
   --vxe-table-body-background-color: #111827;
-  --vxe-table-row-hover-background-color: rgba(0, 107, 230, 0.08);
+  --vxe-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
   --vxe-table-row-current-background-color: var(--el-color-primary-light-9);
   --vxe-table-row-hover-current-background-color: var(--el-color-primary-light-8);
   --vxe-table-header-font-color: #e5eaf3;

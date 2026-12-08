@@ -1,5 +1,5 @@
 <template>
-  <el-card shadow="hover" class="ai-insights-card mb-5">
+  <el-card shadow="never" class="ai-insights-card mb-5">
     <template #header>
       <div class="card-header-tabs">
         <span class="card-title">

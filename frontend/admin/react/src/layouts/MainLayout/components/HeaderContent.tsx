@@ -506,9 +506,12 @@ export const HeaderContent = ({
     onClick: () => setLogoutConfirmOpen(true),
   });
 
-  // 通用按钮样式
+  // 通用图标按钮样式：统一 32×32 热区与 8px 圆角，与 32px 搜索胶囊/租户切换器齐平（docs/design-language.md §2.6）
   const btnStyle: React.CSSProperties = {
     color: 'var(--ant-color-text-secondary)',
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -909,7 +912,6 @@ export const HeaderContent = ({
               type="text"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={onToggleCollapse}
-              size="small"
               style={btnStyle}
             />
           </Tooltip>
@@ -922,7 +924,6 @@ export const HeaderContent = ({
               type="text"
               icon={<ReloadOutlined />}
               onClick={onRefresh}
-              size="small"
               style={btnStyle}
             />
           </Tooltip>
@@ -932,9 +933,9 @@ export const HeaderContent = ({
         <div
           style={{
             width: 1,
-            height: 20,
-            backgroundColor: 'var(--ant-color-split)',
-            margin: '0 8px',
+            height: 18,
+            backgroundColor: 'var(--ant-color-border-secondary)',
+            margin: '0 6px',
           }}
         />
 
@@ -1184,18 +1185,25 @@ export const HeaderContent = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                padding: '6px 12px',
-                borderRadius: 20,
-                backgroundColor: 'var(--ant-color-bg-container)',
-                border: '1px solid var(--ant-color-border)',
+                height: 32,
+                padding: '0 10px 0 12px',
+                borderRadius: 999,
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f4f7fb',
+                border: '1px solid var(--ant-color-border-secondary)',
                 cursor: 'pointer',
-                transition: 'all 0.2s',
+                transition: 'background-color 0.2s, border-color 0.2s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--ant-color-fill-tertiary)';
+                e.currentTarget.style.backgroundColor =
+                  'color-mix(in srgb, var(--app-color-primary, #006be6) 6%, var(--ant-color-bg-container))';
+                e.currentTarget.style.borderColor =
+                  'color-mix(in srgb, var(--app-color-primary, #006be6) 28%, var(--ant-color-border-secondary))';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--ant-color-bg-container)';
+                e.currentTarget.style.backgroundColor = isDark
+                  ? 'rgba(255, 255, 255, 0.04)'
+                  : '#f4f7fb';
+                e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
               }}
             >
               <SearchOutlined
@@ -1238,7 +1246,6 @@ export const HeaderContent = ({
             type="text"
             icon={<SettingBoltIcon />}
             onClick={onOpenSettings}
-            size="small"
             style={btnStyle}
           />
         </Tooltip>
@@ -1250,7 +1257,6 @@ export const HeaderContent = ({
               type="text"
               icon={isDark ? <SunOutlined /> : <MoonOutlined />}
               onClick={onToggleTheme}
-              size="small"
               style={btnStyle}
             />
           </Tooltip>
@@ -1260,7 +1266,7 @@ export const HeaderContent = ({
         {widgetConfig.languageToggle && (
           <Dropdown menu={{ items: languageMenuItems }} trigger={['click']} placement="bottomRight">
             <Tooltip title={t('header.switchLanguage')}>
-              <Button type="text" icon={<LanguageTranslateIcon />} size="small" style={btnStyle} />
+              <Button type="text" icon={<LanguageTranslateIcon />} style={btnStyle} />
             </Tooltip>
           </Dropdown>
         )}
@@ -1272,7 +1278,6 @@ export const HeaderContent = ({
               type="text"
               icon={isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />}
               onClick={onToggleFullscreen}
-              size="small"
               style={btnStyle}
             />
           </Tooltip>
@@ -1286,12 +1291,11 @@ export const HeaderContent = ({
             placement="bottomRight"
             styles={{ body: { padding: '10px 10px 6px' } } as any}
           >
-            <Badge count={unreadCount} size="small" offset={[0, 4]}>
+            <Badge count={unreadCount} size="small" offset={[-4, 4]}>
               <Tooltip title={t('header.notification')}>
                 <Button
                   type="text"
                   icon={<BellOutlined />}
-                  size="small"
                   style={btnStyle}
                   className="header-bell-btn"
                 />
