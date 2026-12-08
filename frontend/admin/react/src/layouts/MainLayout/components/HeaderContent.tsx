@@ -1188,17 +1188,21 @@ export const HeaderContent = ({
                 height: 32,
                 padding: '0 10px 0 12px',
                 borderRadius: 999,
-                backgroundColor: 'var(--ant-color-fill-quaternary)',
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f4f7fb',
                 border: '1px solid var(--ant-color-border-secondary)',
                 cursor: 'pointer',
                 transition: 'background-color 0.2s, border-color 0.2s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--ant-color-fill-tertiary)';
-                e.currentTarget.style.borderColor = 'var(--ant-color-border)';
+                e.currentTarget.style.backgroundColor =
+                  'color-mix(in srgb, var(--app-color-primary, #006be6) 6%, var(--ant-color-bg-container))';
+                e.currentTarget.style.borderColor =
+                  'color-mix(in srgb, var(--app-color-primary, #006be6) 28%, var(--ant-color-border-secondary))';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--ant-color-fill-quaternary)';
+                e.currentTarget.style.backgroundColor = isDark
+                  ? 'rgba(255, 255, 255, 0.04)'
+                  : '#f4f7fb';
                 e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
               }}
             >

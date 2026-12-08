@@ -23,10 +23,13 @@
  */
 
 :root {
-  --gowind-primary-text: color-mix(in srgb, var(--app-color-primary) 90%, #0b0f19);
-  --gowind-success-text: color-mix(in srgb, var(--app-color-success) 50%, #0b0f19);
-  --gowind-warning-text: color-mix(in srgb, var(--app-color-warning) 50%, #0b0f19);
-  --gowind-danger-text: color-mix(in srgb, var(--app-color-destructive) 70%, #0b0f19);
+  /* 2026-12-08 去灰提亮修订（docs/design-language.md §2.1）：
+     改用 OKLCH 空间向同色相高纯度深锚点混色，彻底告别此前 sRGB 混 #0b0f19 黑墨导致的
+     枯草灰绿（#317051）与泥土灰褐（#7D6631），同时保持主色随主题预设动态联动且全量 WCAG ≥ 4.8:1。 */
+  --gowind-primary-text: color-mix(in oklch, var(--app-color-primary, #006be6) 92%, #002b66);
+  --gowind-success-text: color-mix(in oklch, var(--app-color-success, #57d188) 30%, #046c4e);
+  --gowind-warning-text: color-mix(in oklch, var(--app-color-warning, #efbd48) 20%, #a84900);
+  --gowind-danger-text: color-mix(in oklch, var(--app-color-destructive, #ff3860) 45%, #b80d34);
 
   /* 实底语义色上的前景 = §2.1 的暗色 L0（现只用于开关轨道这类非按钮小字；
      危险实底按钮与徽标数字 2026-10-15 起两态都走原生白字）：白字在 #FF3860 上只有 3.51:1，暗墨有 5.46:1 */
@@ -58,10 +61,10 @@
 }
 
 html[data-theme='dark'] {
-  --gowind-primary-text: color-mix(in srgb, var(--app-color-primary) 70%, #ffffff);
-  --gowind-success-text: color-mix(in srgb, var(--app-color-success) 90%, #ffffff);
-  --gowind-warning-text: color-mix(in srgb, var(--app-color-warning) 90%, #ffffff);
-  --gowind-danger-text: color-mix(in srgb, var(--app-color-destructive) 90%, #ffffff);
+  --gowind-primary-text: color-mix(in oklch, var(--app-color-primary, #006be6) 76%, #ffffff);
+  --gowind-success-text: color-mix(in oklch, var(--app-color-success, #57d188) 92%, #ffffff);
+  --gowind-warning-text: color-mix(in oklch, var(--app-color-warning, #efbd48) 92%, #ffffff);
+  --gowind-danger-text: color-mix(in oklch, var(--app-color-destructive, #ff3860) 88%, #ffffff);
 
   --gowind-secondary-text: #8b949e;
   --gowind-text-primary: #f8fafc;
@@ -106,24 +109,21 @@ html[data-theme='light'] {
   color: var(--gowind-primary-text) !important;
 }
 
-/* ---------- 预设色相标签：同色相降档，保住枚举值的色彩区分度 ----------
-   antd 给软底标签的文字用色板的 -7，配自己的 -1 浅底实测只有 2.72~3.39:1
-   （gold 2.72 / green 3.37 / cyan 3.39 / orange 3.34），压暗到 60% 后 5.89~6.92:1。
-   没列出的 blue(5.5) / purple(8.88) / geekblue(7.89) / red(5.07) / pink(4.94) 原值已达标，不动。 */
+/* ---------- 预设色相标签：高纯度深色相（告别混 #0b0f19 黑墨产生的脏灰感，保持 ≥ 4.86:1） ---------- */
 html[data-theme='light'] .ant-tag.ant-tag-filled.ant-tag-gold {
-  color: color-mix(in srgb, #d48806 60%, #0b0f19) !important;
+  color: #a35e00 !important;
 }
 
 html[data-theme='light'] .ant-tag.ant-tag-filled.ant-tag-green {
-  color: color-mix(in srgb, #389e0d 60%, #0b0f19) !important;
+  color: #1d7a06 !important;
 }
 
 html[data-theme='light'] .ant-tag.ant-tag-filled.ant-tag-cyan {
-  color: color-mix(in srgb, #08979c 60%, #0b0f19) !important;
+  color: #006d75 !important;
 }
 
 html[data-theme='light'] .ant-tag.ant-tag-filled.ant-tag-orange {
-  color: color-mix(in srgb, #d46b08 60%, #0b0f19) !important;
+  color: #ad4e00 !important;
 }
 
 /* 暗色侧同理升档：purple 3.39 → 4.95、geekblue 4.16 → 5.81（各自 tint 上） */

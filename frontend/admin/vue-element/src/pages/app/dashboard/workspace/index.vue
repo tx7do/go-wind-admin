@@ -385,14 +385,14 @@ const sessionsQuery = useListMyOnlineSessions();
   padding: 12px 14px;
   margin-bottom: 12px;
   cursor: pointer;
-  background: var(--el-fill-color-lighter);
-  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--el-color-primary) 3.5%, var(--el-bg-color));
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 10px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    background: var(--el-fill-color);
-    border-color: var(--el-border-color-lighter);
+    background: color-mix(in srgb, var(--el-color-primary) 8%, var(--el-bg-color));
+    border-color: color-mix(in srgb, var(--el-color-primary) 30%, var(--el-border-color-lighter));
   }
 
   &__badge {

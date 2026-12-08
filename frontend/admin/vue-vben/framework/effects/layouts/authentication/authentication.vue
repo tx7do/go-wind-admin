@@ -74,9 +74,8 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
 
     <!-- 系统介绍 -->
     <div v-if="!authPanelCenter" class="relative hidden w-0 flex-1 lg:block">
-      <!-- --background-deep 已随主题切换（亮 §2.2 画布 / 暗 §2.3 L0），再补一条暗色硬编码
-           会把大底从色板拉走 -->
-      <div class="bg-background-deep absolute inset-0 h-full w-full">
+      <!-- 浅色品牌区使用清透冰蓝渐变与右侧 #F7F9FC 表单区形成柔和层次，暗色回退 --background-deep -->
+      <div class="login-brand-panel bg-background-deep absolute inset-0 h-full w-full">
         <div class="login-background absolute left-0 top-0 size-full"></div>
         <div class="flex-col-center -enter-x mr-20 h-full">
           <template v-if="sloganImage">
@@ -134,6 +133,15 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
 </template>
 
 <style scoped>
+.login-brand-panel {
+  background: linear-gradient(
+    135deg,
+    #f0f6ff 0%,
+    color-mix(in srgb, hsl(var(--primary)) 11%, #eef4fc) 50%,
+    #e6f0fd 100%
+  );
+}
+
 /* #07070915 = 大底色 + 8.2% 不透明度（0x15/255）。改取 --background-deep 的等价
    透明度写法，色值仍来自色板；两态只差中心 primary 的浓度。 */
 .login-background {
@@ -147,6 +155,10 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
 }
 
 .dark {
+  .login-brand-panel {
+    background: hsl(var(--background-deep));
+  }
+
   .login-background {
     background: linear-gradient(
       154deg,

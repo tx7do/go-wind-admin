@@ -212,6 +212,10 @@ body {
 }
 [data-theme='light'] {
     --app-bg-nav: #ffffff;
+    background-color: #f7f9fc;
+}
+[data-theme='light'] body {
+    background-color: #f7f9fc !important;
 }
 
 /* ========== 品牌标识插画令牌（docs/brand/README.md 色板 · 三端同名） ==========
@@ -226,12 +230,12 @@ body {
     --brand-primary: var(--app-color-primary, #006be6);
 }
 
-/* 认证页左侧品牌面板：底色渐变 + 中心光晕，两态各一档 */
+/* 认证页左侧品牌面板：底色渐变 + 中心光晕，两态各一档（2026-12-08 浅色去灰提亮为清透冰蓝） */
 [data-theme='light'] {
-    --auth-panel-from: #e8ecf1;
-    --auth-panel-via: #d5e0ed;
-    --auth-panel-to: #e8ecf1;
-    --auth-panel-glow: rgba(255, 255, 255, 0.15);
+    --auth-panel-from: #f0f6ff;
+    --auth-panel-via: #e6f0fd;
+    --auth-panel-to: #f0f6ff;
+    --auth-panel-glow: rgba(255, 255, 255, 0.55);
 }
 [data-theme='dark'] {
     --auth-panel-from: #0a0a0a;

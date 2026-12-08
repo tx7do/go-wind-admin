@@ -229,17 +229,21 @@ const Workspace = () => {
                   padding: '12px 14px',
                   borderRadius: 10,
                   cursor: 'pointer',
-                  background: 'var(--ant-color-fill-quaternary)',
-                  border: '1px solid transparent',
+                  background:
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 3.5%, var(--ant-color-bg-container))',
+                  border: '1px solid var(--ant-color-border-secondary)',
                   transition: 'background-color 0.2s ease, border-color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--ant-color-fill-tertiary)';
-                  e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
+                  e.currentTarget.style.background =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 8%, var(--ant-color-bg-container))';
+                  e.currentTarget.style.borderColor =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 30%, var(--ant-color-border-secondary))';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'var(--ant-color-fill-quaternary)';
-                  e.currentTarget.style.borderColor = 'transparent';
+                  e.currentTarget.style.background =
+                    'color-mix(in srgb, var(--app-color-primary, #006be6) 3.5%, var(--ant-color-bg-container))';
+                  e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
                 }}
               >
                 <span

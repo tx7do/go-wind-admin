@@ -324,14 +324,14 @@ const sessionItems = computed(
   margin-bottom: 12px;
   cursor: pointer;
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: 1px solid hsl(var(--border));
   transition: background-color 0.2s ease, border-color 0.2s ease;
-  /* 底色=前景色低透明度水洗（react 基准同语义：antd color-fill-quaternary→tertiary） */
-  background: hsl(var(--foreground) / 6%);
+  /* 底色=主色极淡微光（对齐 react 基准去灰提亮：告别前景色中性灰块） */
+  background: hsl(var(--primary) / 4%);
 
   &:hover {
-    background: hsl(var(--foreground) / 10%);
-    border-color: hsl(var(--border));
+    background: hsl(var(--primary) / 9%);
+    border-color: hsl(var(--primary) / 30%);
   }
 
   &__badge {

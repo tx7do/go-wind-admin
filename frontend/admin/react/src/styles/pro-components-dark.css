@@ -13,40 +13,39 @@
 .ant-pro-table .ant-table {
   background-color: var(--ant-color-bg-container) !important;
 }
-/* 占位行（暂无数据）不参与行 hover：空态占位被撑满整个表体后，
-   行 hover 灰会涂满整块不可交互区域；antd 原生对占位行 hover 本就是容器白底 */
-.ant-pro-table .ant-table-tbody > tr:not(.ant-table-placeholder):hover > td {
-  background-color: var(--ant-color-fill-secondary) !important;
+/* 表格行 hover（docs/design-language.md §4 2026-12-08 去灰修订）：
+   废除早先 fill-secondary（浅 6% 纯黑灰条 / 暗 9% 纯白灰条），统一改用不透明的主色微光合成色
+   （浅 6% 主色 + 容器白底 / 暗 11% 主色 + #111827 底）。
+   既赋予鼠标滑过清透的品牌微光，又因直接合成进不透明容器底色，让 sticky 固定列天然防透字、
+   与普通单元格共享同一条 0.2s background-color 过渡时钟。占位行（暂无数据）不参与 hover。 */
+.ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-placeholder):hover > td,
+.ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-placeholder):hover > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 6%,
+    var(--ant-color-bg-container)
+  ) !important;
 }
-/* 固定列（右侧操作列 / 左侧固定列）hover 时必须仍是不透明底色。
-   上面这条 hover 底色是半透明 token（--ant-color-fill-secondary 暗色即
-   rgba(255,255,255,.09)），而固定列是 sticky + z-index，横向滚动时它底下压着
-   别的单元格文字：底色一旦只剩这层半透明色，下面的文字就透出来与操作按钮叠字
-   （列表页滚到日期列时最明显）。
-   选择器刻意用 .ant-table-wrapper 而非 .ant-pro-table：antd 自身的行 hover token
-   （--ant-table-row-hover-bg）同样半透明，普通 Table 的固定列也一样会漏字。
-   高亮必须走 background-color 而非 background-image 叠渐变：td 的过渡只有
-   `background-color .2s`，渐变不可动画只能瞬时通断——曾用渐变叠高亮时，鼠标
-   上下移动普通格还有 .2s 余晖，操作列却瞬间熄灭/点亮，观感即"操作列 hover
-   迟滞、与行脱节"。这里用 color-mix 把 fill-secondary 的构成比直接预合成进
-   不透明底色（亮 6% 黑 / 暗 9% 白，与两态 token 实测值一致），既保 sticky
-   不透明防透字，又与普通格共用同一条 .2s 过渡时钟。 */
-.ant-table-wrapper .ant-table-tbody > tr:hover > td.ant-table-cell-fix {
-  background-color: color-mix(in srgb, var(--ant-color-bg-container) 94%, #000 6%) !important;
-}
-[data-theme='dark'] .ant-table-wrapper .ant-table-tbody > tr:hover > td.ant-table-cell-fix {
-  background-color: color-mix(in srgb, var(--ant-color-bg-container) 91%, #fff 9%) !important;
+[data-theme='dark'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-placeholder):hover > td,
+[data-theme='dark']
+  .ant-table-wrapper
+  .ant-table-tbody
+  > tr:not(.ant-table-placeholder):hover
+  > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 11%,
+    var(--ant-color-bg-container)
+  ) !important;
 }
 
 /* ========== 列表斑马纹（ListTable striped 默认开，值表见 docs/design-language.md §4 表格条） ========== */
-/* 亮 var(--ant-color-fill-quaternary)（token，≈#FAFAFA，与 vxe 亮档 #F8F8F9 同档）；
-   暗 rgba(255,255,255,.03) = §3 vxe 暗色斑马纹既有权威值——antd 同名 token 暗色是 .06、
-   重一倍，故暗色显式落规范值不走 token。占位行（暂无数据）不吃条纹。 */
+/* 浅色改用极淡冷瓷白 #FAFCFF（告别零饱和度 #FAFAFA 灰感）；暗色保持 rgba(255,255,255,.03)。 */
 .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
   > td.ant-table-cell {
-  background-color: var(--ant-color-fill-quaternary);
+  background-color: #fafcff;
 }
 [data-theme='dark']
   .ant-table-wrapper
@@ -55,28 +54,19 @@
   > td.ant-table-cell {
   background-color: rgba(255, 255, 255, 0.03);
 }
-/* 固定列是 sticky，半透明条纹底会透出横向滚动时压在下层的文字：与上面行 hover 透字
-   同一处理——不透明容器底色打底，条纹色走 background-image 叠加。
-   选择器必须叠 .ant-table-cell 提特异度：暗色通用条纹规则带 [data-theme='dark'] 前缀
-   达 (0,5,2)，本条只写 td.ant-table-cell-fix 时仅 (0,4,2)，暗色下打不过它——固定列被
-   通用规则打回半透明 rgba(255,255,255,.03)，横向滚动时压在下层的单元格（如创建时间）
-   连字带底透出固定列，与操作链接叠字（实测暗色斑马纹行操作列必现，亮色因同特异度
-   靠源顺序侥幸未炸）。叠类后亮 (0,5,2)/暗 (0,6,2)，且源顺序在通用规则之后，稳赢。 */
+/* 固定列是 sticky，不透明打底防横向滚动透字 */
 .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
   > td.ant-table-cell.ant-table-cell-fix {
-  background-color: var(--ant-color-bg-container);
-  background-image: linear-gradient(
-    var(--ant-color-fill-quaternary),
-    var(--ant-color-fill-quaternary)
-  );
+  background-color: #fafcff;
 }
 [data-theme='dark']
   .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
   > td.ant-table-cell.ant-table-cell-fix {
+  background-color: var(--ant-color-bg-container);
   background-image: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03));
 }
 /* 选择器特异性比固定列的 hover 规则高，会把条纹带进 hover 态——悬停时应显回 hover 底色，
@@ -272,7 +262,7 @@
   border-bottom-color: rgba(255, 255, 255, 0.06) !important;
 }
 [data-theme='light'] .ant-pro-table .ant-table-tbody > tr > td {
-  border-bottom-color: #f0f0f0 !important;
+  border-bottom-color: #eef2f7 !important;
 }
 
 /* ============================================================
@@ -598,10 +588,10 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   border-bottom-color: var(--ant-color-border-secondary) !important;
 }
 
-/* 浅色表头取冷灰 #F3F5F8（§4 2026-12-08 修订）：与画布 #F1F3F6 同冷调体系，
-   告别原 #FAFAFA 与浅色斑马纹撞色的问题，与白色数据行拉开清晰锚点层级。 */
+/* 浅色表头取清透冰蓝灰 #F4F7FB（§4 2026-12-08 去灰提亮修订）：与画布 #F7F9FC 同色相体系，
+   清晰锚定表头且不发灰。 */
 [data-theme='light'] .ant-table-wrapper .ant-table-thead > tr > th {
-  background-color: #f3f5f8 !important;
+  background-color: #f4f7fb !important;
   border-bottom-color: var(--ant-color-border-secondary) !important;
 }
 

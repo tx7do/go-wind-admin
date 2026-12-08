@@ -98,7 +98,7 @@ const formComponents = {
   background-color: #0b0f19;
 
   html:not(.dark) & {
-    background-color: #f1f3f6;
+    background-color: #f7f9fc;
   }
 }
 
@@ -149,7 +149,12 @@ const formComponents = {
   overflow: hidden;
 
   html:not(.dark) & {
-    background: radial-gradient(ellipse at center, #e8f0ff 0%, #f5f7ff 70%);
+    background: linear-gradient(
+      135deg,
+      #f0f6ff 0%,
+      color-mix(in srgb, var(--el-color-primary) 11%, #eef4fc) 50%,
+      #e6f0fd 100%
+    );
   }
 
   &::before {
@@ -242,8 +247,8 @@ const formComponents = {
   position: relative;
 
   html:not(.dark) & {
-    background-color: #f1f3f6;
-    border-left: 1px solid rgba(15, 23, 42, 0.06);
+    background-color: #f7f9fc;
+    border-left: 1px solid #e5eaf2;
   }
 
   .login-form-container {
@@ -289,7 +294,7 @@ const formComponents = {
 
     html:not(.dark) & {
       background-color: #ffffff;
-      border-color: #e4e4e7;
+      border-color: #e5eaf2;
       box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
     }
   }
