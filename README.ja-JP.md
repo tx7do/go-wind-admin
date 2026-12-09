@@ -401,3 +401,13 @@ GoWind Admin コミュニティへの参加を歓迎します。以下のドキ�
 [![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://jb.gg/OpenSource)
 
 JetBrains により無料の GoLand & WebStorm オープンソースライセンスを提供いただいています。心より感謝申し上げます。
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=tx7do%2Fgo-wind-admin&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
+ </picture>
+</a>

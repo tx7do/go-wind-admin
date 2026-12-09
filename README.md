@@ -401,3 +401,13 @@ Bug 反馈、功能建议与使用问题请走 [Issue](../../issues)——公开
 [![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://jb.gg/OpenSource)
 
 感谢 JetBrains 提供免费的 GoLand & WebStorm 开源授权。
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=tx7do%2Fgo-wind-admin&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
+ </picture>
+</a>
