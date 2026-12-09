@@ -4,7 +4,7 @@
 
 # GoWind Admin
 
-**Out-of-the-box, enterprise-grade full-stack admin scaffold (Go backend + one of three frontends)**
+**Out-of-the-box, enterprise-grade admin scaffold: Go backend + one of three frontends (Vue3 Vben / Vue3 Element Plus / React19 Antd)**
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)](https://go.dev/)

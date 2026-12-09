@@ -4,7 +4,7 @@
 
 # GoWind Admin｜風行
 
-**すぐに使える企業級フロントエンド・バックエンド一体型管理システムスキャフォールド**
+**すぐに使える企業級管理スキャフォールド：Go バックエンド＋フロントエンドは三種から一つを選択（Vue3 Vben / Vue3 Element Plus / React19 Antd）**
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)](https://go.dev/)

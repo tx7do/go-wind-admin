@@ -4,7 +4,7 @@
 
 # GoWind Admin｜风行
 
-**开箱即用的企业级前后端一体管理脚手架（Go 后端 + 三选一前端）**
+**开箱即用的企业级管理脚手架：Go 后端 + 三选一前端（Vue3 Vben / Vue3 Element Plus / React19 Antd）**
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)](https://go.dev/)
