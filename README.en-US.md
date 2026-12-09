@@ -80,7 +80,7 @@ Three URLs, three parallel demos of the same backend capabilities — **open eac
 | Tool | Version |
 |------|---------|
 | Go | 1.26+ (follow `backend/go.mod`) |
-| Node.js | `^20.19.0 \|\| >=22.12.0` — the intersection of the three `engines` fields is set by vue-element (vue-vben only asks `>=20.11.0`, react declares none). **21.x is not covered**, nor is 20.18 and below |
+| Node.js | `^20.19.0 \|\| >=22.12.0` — the intersection of the three `engines` fields is set by vue-element (vue-vben only asks `>=20.11.0`). **21.x is not covered**, nor is 20.18 and below. ⚠️ react declares **no** `engines`: on react, still follow the intersection above — do not install 21.x just because react asks for nothing |
 | pnpm | `>= 9.12.0` (floor from vue-vben's `engines.pnpm`). vue-vben additionally pins `pnpm@11.18.0` via `packageManager`: enable corepack (`corepack enable`) to switch automatically, otherwise `npm i -g pnpm@11.18.0` — or at least match the major version |
 | Docker | 20.0+ |
 
@@ -291,7 +291,7 @@ go-wind-admin/
 │   │   ├── eventbus/               # Event bus
 │   │   └── ...                     # Other utility packages
 │   ├── scripts/                    # Deployment & backup scripts (env/docker/deploy/backup)
-│   └── sql/                        # Demo data SQL (default data is seeded automatically at service startup)
+│   └── sql/                        # Demo data SQL (system default data is NOT here — the Go service seeds it at startup, so do not look for seed scripts in sql/)
 ├── frontend/admin/                 # Frontend projects (pick one — you only maintain that one)
 │   ├── react/                      # React 19 + Ant Design V6
 │   ├── vue-element/                # Vue 3 + Element Plus

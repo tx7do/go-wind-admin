@@ -31,11 +31,7 @@
 
 ### 为什么是三套前端
 
-**因为不同团队的技术栈不一样——而不是为了服务"同时需要 React 和 Vue 的某一个团队"。**
-
-一套后端、一份接口契约、三种前端实现：用 React 的团队拿 `react` 那套，用 Vue 的团队拿 `vue-vben` 或 `vue-element` 那套。谁都不必为了用这个脚手架去换自己熟练的技术栈。
-
-把三套都维护到可用，这个成本由**上游**承担；你作为采用者只维护选中的那一套，另外两个目录删掉即可（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）。
+**因为不同团队的技术栈不一样——而不是为了服务“同时需要 React 和 Vue 的某一个团队”。** 一套后端、一份接口契约、三种前端实现，各拿顺手的那套；三套都维护到可用是**上游**的成本，你只维护选中的一套，另外两个目录删掉即可（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）。
 
 ---
 
@@ -80,7 +76,7 @@
 | 工具 | 版本 |
 |------|------|
 | Go | 1.26+（以 `backend/go.mod` 为准） |
-| Node.js | `^20.19.0 \|\| >=22.12.0`——三端 `engines` 的交集由 vue-element 决定（vue-vben 只要求 `>=20.11.0`，react 未声明）。**21.x 不满足**，20.18 及以下也不满足 |
+| Node.js | `^20.19.0 \|\| >=22.12.0`——三端 `engines` 的交集由 vue-element 决定（vue-vben 只要求 `>=20.11.0`）。**21.x 不满足**，20.18 及以下也不满足。⚠️ react 端**未声明** `engines`，用 react 时同样以上面这个交集为准，别按“它没要求”就装 21.x |
 | pnpm | `>= 9.12.0`（下限来自 vue-vben 的 `engines.pnpm`）。vue-vben 另用 `packageManager` 钉死 `pnpm@11.18.0`：启用 corepack（`corepack enable`）即自动切换，未启用则手动 `npm i -g pnpm@11.18.0` 或至少对齐 major |
 | Docker | 20.0+ |
 
@@ -291,7 +287,7 @@ go-wind-admin/
 │   │   ├── eventbus/               # 事件总线
 │   │   └── ...                     # 其他工具包
 │   ├── scripts/                    # 部署与备份脚本（env/docker/deploy/backup）
-│   └── sql/                        # 演示数据 SQL（默认数据由服务启动自动播种）
+│   └── sql/                        # 演示数据 SQL（系统默认数据不在这里，由 Go 侧服务启动时自动播种，别在 sql/ 找种子脚本）
 ├── frontend/admin/                 # 前端项目（三选一，只需维护你选中的那一套）
 │   ├── react/                      # React 19 + Ant Design V6
 │   ├── vue-element/                # Vue 3 + Element Plus
