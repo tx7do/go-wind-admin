@@ -10,6 +10,49 @@
 
 （暂无）
 
+## [1.11.0] - 2026-12-10
+
+### 新增
+
+- **打印输出链 v2：渲染前脚本钩子 `print_template.render`**：服务端 PDF 渲染在
+  `sanitizePrintHTML` 之后、送 Chromium 之前同步触发脚本钩子，请求体新增可选
+  `printData`（行数据 JSON）与 `templateCode`，三端打印随 HTML 一并上送。定位收敛为
+  **旁路观察**——HTML 仍是权威产物，脚本拿到 `printData` 结构副本、改写不回写，不在
+  sanitize 之后新开 HTML 注入面。失败一律 fail-open（脚本报错只记 WARN + 失败台账，
+  PDF 照常产出）；`printData` 非法 JSON / 超 1 MiB 只跳过钩子不拒单。响应回 `scriptLogId`
+  供排障跳转。**边界**：钩子只作用于服务端 PDF，浏览器打印不经过后端、不触发。
+  语义与示例见 [docs/script_system.md](./docs/script_system.md) §1.1。
+
+### 安全
+
+- **租户清理漏删 8 张表**：租户注销的数据清理手工清单已三次静默漂移，工作流/通知/
+  请假落地后又漏 8 张（LeaveRequest/NotificationChannel/NotificationRule/
+  WorkflowDefinition/Delegation/Instance/Log/Task），注销后残留租户数据。现补齐全集
+  （52 张直接删 + AiAgentRevision 父行级联），守卫测试改为扫描 ent 生成包**动态推导**
+  全集——新表漏补立即红灯，不再依赖手工维护。
+
+### 修复
+
+- **vue-element 平台管理员无处切换租户**：默认布局 LeftLayout 导航栏缺 `TenantSwitcher`
+  挂载点（只挂在 Top/Mix 布局），平台管理员用默认布局时全站只能靠租户编号直登。补进
+  导航栏右区；下拉同时修了租户列表恒空的 bug（裸对象传给 `fetchListTenants` 缺
+  `toRawParams`，查询抛错）与位次错置（对齐 react/vben 为右区第一位）。
+- **请假 demo 三端不可用（vben/react）**：vben `registerGlobComp` 是手挑清单，DatePicker
+  未注册导致申请抽屉整块不渲染；三端补平台全域视图门控（tid=0 时列表直接回空、申请
+  入口禁用并给出切租户指引，不再硬发 403 打满控制台）。
+- **请假列表回归 entCrud 标准 List 协议**：此前手搓迷你协议只认两档搜索，现走通用 query
+  协议（枚举直出、文本 contains、orderBy 透传）；申请人搜索三端补齐且真生效（DTO 瞬态
+  字段先解析候选用户 ID 挂 `created_by IN`）。
+- **react 页签栏整体右挤 + 刷新 loading 缩到左上角**：主题改版的 `display: flex` 覆盖了
+  antd 页签纵向布局；`ThemeLoading` 用 Tailwind 工具类书写而 v4 默认不扫 node_modules，
+  类未生成退化成普通块。
+- **react 请假 demo 操作列表头漏定义 `action` 键**（`t('action')` 原样漏出）。
+
+### 变更
+
+- **全站配色去灰提亮**：清透瓷白画布 + OKLCH 鲜活语义色 + 主色微光交互，设计语言规范
+  与三端布局/样式一并修订对齐（详见 [docs/design-language.md](./docs/design-language.md)）。
+
 ## [1.10.0] - 2026-12-07
 
 ### 安全
