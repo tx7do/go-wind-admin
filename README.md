@@ -14,6 +14,8 @@
 
 [English](./README.en-US.md) | **中文** | [日本語](./README.ja-JP.md)
 
+🏠 官网：<https://www.gowind.cloud/admin/intro.html>
+
 </div>
 
 ---
