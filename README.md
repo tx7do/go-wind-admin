@@ -11,6 +11,8 @@
 [![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vuedotjs)](https://vuejs.org/)
 [![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://www.docker.com/)
+[![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-admin?style=flat-square)](https://github.com/tx7do/go-wind-admin/commits/main)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
 [English](./README.en-US.md) | **中文** | [日本語](./README.ja-JP.md)
 
