@@ -22,6 +22,14 @@
 
 ---
 
+## The Core Architecture in 30 Seconds
+
+![Core architecture: one Protobuf contract is compiled by buf into the go-kratos server stubs and a TypeScript client for each of the three pick-one frontends; requests pass JWT auth, the tenant gate and the authorization engine; the data layer isolates tenants at compile time through Ent Privacy](./docs/images/architecture.en-US.svg)
+
+> **In one sentence**: a single Protobuf contract generates both the backend server stubs and the TS clients of all three frontends, and tenant isolation lives down in the Ent data layer — change an API without writing glue code, write business logic without hand-written tenant filters. Go deeper (docs in Chinese): [backend structure](./docs/backend_project_struct.md) · [tenant isolation](./docs/tenant_isolation.md) · [pick-one frontend guide](./docs/adopt-one-frontend.md)
+
+---
+
 ## Project Highlights
 
 - **Three frontends, pick one — not three in one**: `Vue3 Vben` (Ant Design Vue), `Vue3 Element Plus` and `React19 Antd` are **three parallel implementations of the same backend**, so that teams on different stacks each get the one they are fluent in — **one team takes one, one deployment runs one**. Each has its own package root, its own deploy scripts, and they share no dependencies; once you choose, the other two directories can be deleted (steps in [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only)

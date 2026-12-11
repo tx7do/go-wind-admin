@@ -22,6 +22,14 @@
 
 ---
 
+## 30 秒看懂核心架构
+
+![核心架构：一份 Protobuf 契约经 buf 同时生成 go-kratos 后端服务桩与前端三选一的 TypeScript 客户端；请求经 JWT 认证、租户闸门与鉴权引擎；数据层由 Ent Privacy 做编译级多租户隔离](./docs/images/architecture.zh-CN.svg)
+
+> **一句话**：一份 Protobuf 契约同时生成后端服务桩与三端 TS 客户端，租户隔离下沉到 Ent 数据层——改接口不手写胶水代码，写业务不手写租户过滤。想深入：[后端项目结构](./docs/backend_project_struct.md) · [多租户隔离](./docs/tenant_isolation.md) · [三选一裁剪指南](./docs/adopt-one-frontend.md)
+
+---
+
 ## 项目亮点
 
 - **前端三选一，不是三合一**：`Vue3 Vben`（Ant Design Vue）、`Vue3 Element Plus`、`React19 Antd` 是同一套后端的**三个并列实现**，为的是让用不同技术栈的团队都能拿到自己顺手的那一套——**每个团队只取一套，一次部署只跑一套**。三端各自独立包根、独立部署脚本、互不依赖，选定后另外两个目录可以直接删（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）
