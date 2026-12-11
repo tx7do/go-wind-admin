@@ -70,10 +70,11 @@ func newApp(
 }
 
 func runApp() error {
-	// 初始化全局加密器（供 task payload 等路径对敏感配置做 AES-GCM 加密）。
+	// 初始化全局加密器（供仓储层对敏感字段做 AES-GCM 加密：AI api_key、通知渠道
+	// 密码/密钥、MFA TOTP secret、渠道 settings 敏感项）。
 	// 通过环境变量 GOWIND_CRYPTO_KEY 提供密钥；未设置时加密功能禁用（no-op）。
-	// 注意：EncryptPayload 只在真正加密时才标记 IsEncryptedKey，因此未配置密钥
-	// 时 payload 以明文存储且不会被误判为已加密——调用方无需额外处理。
+	// 注意：task payload 目前不经此加密（EncryptPayload 无调用方）——通知投递载荷中的
+	// 一次性验证码会在 Redis 队列内明文停留至投递完成，取舍见 pkg/task/notification_dispatch.go。
 	initGlobalEncryptorFromEnv()
 	// 可信代理链（P2 修复）：审计 IP 与登录限流取真实客户端 IP 的依据。
 	// 未配置 GOWIND_TRUSTED_PROXIES 时 XFF 一律不信任（直连部署防伪造）。

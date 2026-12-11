@@ -198,11 +198,13 @@ cd frontend/admin/vue-vben   && pnpm install && pnpm dev             # 端口 15
 | **身份鉴别** | 口令复杂度（≥8 位、小写/大写/数字/符号四类取三）、历史口令复用检查（默认近 3 条）、口令有效期（默认 90 天），阈值经「参数管理」平台参数调整（内置参数启动时播种，环境变量配置已废弃）；TOTP 多因素认证（MFA）；图形验证码；Redis 登录失败限流（IP + 用户名双维度）；可配置登录限制策略 |
 | **访问控制** | 动态 RBAC 权限引擎（策略引擎可切换：Casbin / OPA），角色—权限—接口映射存于数据库，权限变更即时热更新生效；菜单/按钮级权限控制，角色级行数据权限范围（V1 试点：岗位表）与字段级权限（V1 试点：用户表，黑名单字段自响应裁剪）；每次鉴权判定落策略评估日志可追溯 |
 | **多租户隔离** | ent Privacy 策略编译级数据隔离：读查询自动注入租户过滤，Create 防伪造租户、Update / Delete 注入租户谓词（跨租户变更命中 0 行）；租户请求按 `(path, method)` 经 Api 表 fail-closed 校验（缺权限点即拒绝）；套餐模块白名单与到期只读策略 |
-| **数据保密性** | 登录口令应用层 AES 加密传输、bcrypt 哈希存储；敏感任务配置 AES-256-GCM 静态加密（Ent Hook 透明加解密）；JWT RS256 非对称签名；refresh token 走 HttpOnly Cookie；传输层 TLS 由部署层启用（后端 `server.rest.tls` 配置或 nginx / 负载均衡终止） |
+| **数据保密性** | 登录口令经 rsa-v1 混合信封传输（每次登录随机生成 AES-256-GCM 会话密钥加密口令，再用 RSA-2048 OAEP 包裹会话密钥；私钥仅服务端持有，可由 `GOWIND_PASSWORD_RSA_PRIVATE_KEY` 覆盖），bcrypt（cost 12）哈希存储；AI 提供商 api_key、通知渠道密码 / 密钥、MFA TOTP secret 等敏感字段经 AES-256-GCM 加密落库（`enc:` 前缀，密钥来自 `GOWIND_CRYPTO_KEY`，未设置时明文落库并告警）；通知投递载荷中的一次性验证码在 Redis 队列内为明文，已用入队预检 / 重试上限 / 最小载荷收敛（见 `backend/pkg/task/notification_dispatch.go`）；JWT RS256 非对称签名；refresh token 走 HttpOnly Cookie；传输层 TLS 由部署层启用（后端 `server.rest.tls` 配置或 nginx / 负载均衡终止） |
 | **数据备份恢复** | [`scripts/backup/pg_backup.sh`](./backend/scripts/backup/pg_backup.sh) 定时全量备份（pg_dump，默认保留 30 份自动轮换），支持 Docker 容器 / 本地直连双模式，附恢复操作文档 |
 | **前端安全** | 三端各自附带 `scripts/deploy/nginx.conf`，生产侧下发 X-Frame-Options / HSTS / Content-Security-Policy 响应头；react 与 vue-element 另在构建期向 `index.html` 注入 CSP `<meta>`（内联脚本按 sha256 白名单放行），换掉 web server 也仍有一层防护 |
 
 > **说明**：等保测评除技术要求外，还包含管理制度、物理环境、人员组织等非软件范畴的内容。本项目覆盖的是技术措施部分，可为私有化部署的等保测评准备提供直接支撑，但不能替代完整的等保测评流程。
+
+> **会话超时边界**：当前为令牌绝对有效期（access 1.5 小时 / refresh 12 小时）加手动锁屏；「登录连接超时自动退出」（无操作 N 分钟）未内置，需在前端补充空闲检测，或由网关 / 零信任接入层治理。
 
 ---
 

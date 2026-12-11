@@ -6,7 +6,7 @@
 
 ```
 登录页 → 图形验证码（Redis gowind:captcha:<captchaId> 校验）
-       → 口令 AES 应用层加密传输（前端 VITE_AES_KEY）
+       → 口令 rsa-v1 混合信封传输（AES-256-GCM 会话密钥 + RSA-2048 包裹；旧 AES 兼容）
        → 服务端 bcrypt 比对（登录失败按 IP+用户名双维度 Redis 限流）
        → 签发 JWT：access token（仅内存）+ refresh token（HttpOnly Cookie）
 ```

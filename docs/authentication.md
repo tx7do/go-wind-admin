@@ -35,7 +35,7 @@ POST /admin/v1/login（grant_type=password）
   ├─ 4  登录策略·全局段：target_id 为空的策略（IP/时间窗/设备），被封锁 IP 连 user 表都不查
   ├─ 5  identifier 反查：输入含 @ → email、纯数字 → mobile，反查真实 username；多行歧义拒绝
   ├─ 6  凭证校验（user_credential_repo.FindUserCredential）：
-  │      AES 解密（DefaultAESKey）→ 按 (tenant, USERNAME, username) 查凭证 → bcrypt 比对；
+  │      DecryptTransferPassword 解信封（rsa-v1 优先：AES-256-GCM 会话密钥 + RSA-2048 OAEP；兼容旧 AES-128-CBC）→ 按 (tenant, USERNAME, username) 查凭证 → bcrypt 比对；
   │      用户不存在时跑一次假 bcrypt（恒定时间防枚举）
   │      失败 → 限流计数自增 + 统一 INVALID_PASSWORD 文案（防用户名枚举，真实原因进日志/审计）
   ├─ 7  取用户行：按凭证返回的 user_id 精确 Get（避免同 identifier 多租户歧义）

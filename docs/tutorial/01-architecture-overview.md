@@ -79,7 +79,7 @@ PostgreSQL / MySQL
 
 | 系统 | 一句话 | 实现位置 | 深读 |
 |---|---|---|---|
-| 认证 | JWT（access 内存 + refresh HttpOnly Cookie），登录口令应用层 AES 加密传输 | `pkg/middleware/auth`、`internal/service` 认证服务 | 第 5 章 |
+| 认证 | JWT（access 内存 + refresh HttpOnly Cookie），登录口令经 rsa-v1 混合信封传输（AES-256-GCM 会话密钥 + RSA-2048 包裹，兼容旧 AES） | `pkg/middleware/auth`、`internal/service` 认证服务 | 第 5 章 |
 | 授权（接口级） | authz 引擎判定"该用户能否调该接口"，策略存 DB 可热更新 | `pkg/middleware/auth` 引擎接入 | 第 5 章 |
 | 租户隔离 | 行级 `tenant_id` 谓词，读写在数据层强制；HTTP 层另有 Api 表 `(path,method)` 闸门 | ent 隐私层 + `pkg/middleware` | 第 6 章 |
 | 数据范围 | 角色级行过滤（五档），令牌承载聚合结果 | ent 隐私层（逐表 opt-in） | [data_scope_design.md](../data_scope_design.md) |

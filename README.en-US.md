@@ -35,11 +35,7 @@
 
 ### Why three frontends
 
-**Because teams work in different stacks — not because one team needs React and Vue at the same time.**
-
-One backend, one API contract, three frontend implementations: React teams take `react`, Vue teams take `vue-vben` or `vue-element`. Nobody has to switch stacks just to adopt this scaffold.
-
-Keeping all three usable is a cost borne **upstream**; as an adopter you maintain only the one you picked and delete the other two directories (what to adjust: [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only).
+**Because teams work in different stacks — not because one team needs React and Vue at the same time.** One backend, one API contract, three frontend implementations: React teams take `react`, Vue teams take `vue-vben` or `vue-element`, and nobody has to switch stacks just to adopt this scaffold. Keeping all three usable is a cost borne **upstream**; as an adopter you maintain only the one you picked and delete the other two directories (what to adjust: [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only).
 
 ---
 
@@ -202,11 +198,13 @@ Security capabilities are designed with reference to the technical requirements 
 | **Identity Authentication** | Password complexity (≥8 chars, at least 3 of 4 character classes), password history reuse check (last 3 by default), password validity period (90 days by default) — thresholds are adjusted via the "Parameter Management" platform parameters (built-in keys seeded at startup; environment-variable configuration is deprecated); TOTP multi-factor authentication (MFA); image captcha; Redis login failure rate limiting (IP + username dual dimensions); configurable login restriction policies |
 | **Access Control** | Dynamic RBAC engine (switchable policy engine: Casbin / OPA); role–permission–API mappings stored in the database with instant hot-reload on changes; menu / button level permission control, plus role-scoped row-level data scope (V1 pilot: position table) and field-level permissions (V1 pilot: user table, blacklisted fields pruned from responses); every authorization decision is logged to policy evaluation logs for traceability |
 | **Multi-Tenant Isolation** | Compile-time ent Privacy data isolation: read queries get automatic tenant filtering; Create guards against forged tenants, Update / Delete inject tenant predicates (cross-tenant mutations match 0 rows); tenant requests are fail-closed validated against the Api table by `(path, method)`; plan module whitelists and expiry read-only policy |
-| **Data Confidentiality** | Login passwords encrypted at the application layer (AES) in transit and bcrypt-hashed at rest; sensitive task configs encrypted at rest with AES-256-GCM (transparent via Ent hooks); JWT RS256 asymmetric signing; refresh token in HttpOnly Cookie; transport-layer TLS enabled at deployment (backend `server.rest.tls` config, or nginx / load balancer termination) |
+| **Data Confidentiality** | Login passwords travel in an rsa-v1 hybrid envelope (a random AES-256-GCM session key encrypts the password, then RSA-2048 OAEP wraps that key; the private key stays server-side and can be overridden via `GOWIND_PASSWORD_RSA_PRIVATE_KEY`), bcrypt (cost 12) hashed at rest; sensitive fields — AI provider api_key, notification channel passwords / secrets, MFA TOTP secrets — are AES-256-GCM encrypted at rest (`enc:` prefix, key from `GOWIND_CRYPTO_KEY`; plaintext with a startup warning when unset); one-time verification codes in notification-dispatch payloads stay plaintext in the Redis queue until delivery, contained by enqueue pre-checks, retry caps and a minimal payload (see `backend/pkg/task/notification_dispatch.go`); JWT RS256 asymmetric signing; refresh token in HttpOnly Cookie; transport-layer TLS enabled at deployment (backend `server.rest.tls` config, or nginx / load balancer termination) |
 | **Data Backup & Recovery** | [`scripts/backup/pg_backup.sh`](./backend/scripts/backup/pg_backup.sh) scheduled full backups (pg_dump, 30 copies auto-rotation by default), Docker container / local direct-connect dual modes, with recovery documentation |
 | **Frontend Security** | Each of the three frontends ships its own `scripts/deploy/nginx.conf`, setting X-Frame-Options / HSTS / Content-Security-Policy response headers in production; react and vue-element additionally inject a CSP `<meta>` into `index.html` at build time (inline scripts allowlisted by sha256), so one layer survives a different web server |
 
 > **Note**: MLPS evaluation covers more than technical requirements — management policies, physical environment, personnel organization, etc. This project covers the technical measures portion, providing direct support for evaluation preparation in private deployments, but it does not replace the full MLPS certification process.
+
+> **Session timeout boundary**: the current behaviour is absolute token lifetime (access 1.5 h / refresh 12 h) plus a manual lock screen; idle auto-logout ("log out after N minutes of inactivity") is not built in — add idle detection in the frontend, or enforce it at the gateway / zero-trust access layer.
 
 ---
 
