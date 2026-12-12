@@ -30,6 +30,14 @@
 
 ---
 
+## Hands-On in 30 Seconds: Orchestrate an AI Agent
+
+![Screen recording of the AI Agent canvas: adding Start, Knowledge Retrieval, LLM and End nodes one by one, dragging them into a column, wiring them top-down, then entering a user prompt in the LLM node that references the retrieved context and the start question](./docs/images/agent-orchestration.gif)
+
+> **Everything on screen is a real interaction**: drag Start / Knowledge Retrieval / LLM / End nodes onto the canvas, wire them up and reference upstream variables (`{{knowledge_1.context}}`) in the prompt — a RAG Q&A Agent assembled visually, with the right-hand form applying instantly. Get started (docs in Chinese): [AI module](./docs/ai_module.md) · [tutorial ch. 10](./docs/tutorial/10-ai-module.md)
+
+---
+
 ## Project Highlights
 
 - **Three frontends, pick one — not three in one**: `Vue3 Vben` (Ant Design Vue), `Vue3 Element Plus` and `React19 Antd` are **three parallel implementations of the same backend**, so that teams on different stacks each get the one they are fluent in — **one team takes one, one deployment runs one**. Each has its own package root, its own deploy scripts, and they share no dependencies; once you choose, the other two directories can be deleted (steps in [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only)

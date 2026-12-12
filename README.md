@@ -30,6 +30,14 @@
 
 ---
 
+## 30 秒实操：编排一个 AI Agent
+
+![AI Agent 画布实操录制：依次添加 开始、知识检索、LLM、结束 节点，拖拽对齐成一列，自上而下连线，最后在 LLM 节点的用户提示词里引用知识库上下文与开始问题变量](./docs/images/agent-orchestration.gif)
+
+> **画面即真实操作**：拖入「开始 / 知识检索 / LLM / 结束」节点并连线，提示词引用上游变量（`{{knowledge_1.context}}`）——可视化编排一个 RAG 问答 Agent，右侧表单即时生效。上手：[AI 模块](./docs/ai_module.md) · [教程第 10 章](./docs/tutorial/10-ai-module.md)
+
+---
+
 ## 项目亮点
 
 - **前端三选一，不是三合一**：`Vue3 Vben`（Ant Design Vue）、`Vue3 Element Plus`、`React19 Antd` 是同一套后端的**三个并列实现**，为的是让用不同技术栈的团队都能拿到自己顺手的那一套——**每个团队只取一套，一次部署只跑一套**。三端各自独立包根、独立部署脚本、互不依赖，选定后另外两个目录可以直接删（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）
