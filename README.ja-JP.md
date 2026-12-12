@@ -429,3 +429,11 @@ JetBrains により無料の GoLand & WebStorm オープンソースライセン
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+<div align="center">
+
+**「其れ疾きこと風の如く」**——『孫子兵法』軍争篇
+
+</div>

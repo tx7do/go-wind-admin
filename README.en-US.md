@@ -429,3 +429,11 @@ Thanks to JetBrains for providing free GoLand & WebStorm open-source licenses.
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+<div align="center">
+
+**"Swift as the wind."** — Sun Tzu, *The Art of War* (「其疾如风」)
+
+</div>

@@ -429,3 +429,11 @@ Bug 反馈、功能建议与使用问题请走 [Issue](../../issues)——公开
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=tx7do/go-wind-admin&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+<div align="center">
+
+**其疾如风。**——《孙子兵法 · 军争篇》
+
+</div>
