@@ -16,8 +16,15 @@ func TestMenuConvertCodeEdges(t *testing.T) {
 	require.Equal(t, "", c.ConvertCode("", "t", permissionV1.Menu_BUTTON))
 	require.Equal(t, "", c.ConvertCode("   ", "t", permissionV1.Menu_BUTTON))
 	require.Equal(t, "", c.ConvertCode("/", "t", permissionV1.Menu_BUTTON))
-	// 多段路径先丢弃首段，剩余冒号前缀段全部被过滤 → 主体为空 + 默认动作
-	require.Equal(t, ":act", c.ConvertCode("a/:b/:c", "无关词", permissionV1.Menu_BUTTON))
+	// 单段路径没有可丢的首段，资源段必须幸存（issue #24）
+	require.Equal(t, "user:view", c.ConvertCode("/users", "用户", permissionV1.Menu_MENU))
+	require.Equal(t, "user:view", c.ConvertCode("users", "用户", permissionV1.Menu_MENU))
+	require.Equal(t, "system:dir", c.ConvertCode("/system", "系统", permissionV1.Menu_CATALOG))
+	// 单段参数路径：参数段被过滤，只剩默认动作
+	require.Equal(t, ":act", c.ConvertCode("/:b", "无关词", permissionV1.Menu_BUTTON))
+	// 多段路径首段（模块命名空间）保留，冒号前缀段全部被过滤
+	require.Equal(t, "a:act", c.ConvertCode("a/:b/:c", "无关词", permissionV1.Menu_BUTTON))
+	require.Equal(t, "sys:user:view", c.ConvertCode("/sys/users/:id", "用户", permissionV1.Menu_MENU))
 }
 
 // TestButtonActionArms buttonAction 关键词全臂与默认臂。

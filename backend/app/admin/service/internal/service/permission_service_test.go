@@ -246,7 +246,7 @@ func TestPermissionService_SyncPermissions_MenuAndApiDerived(t *testing.T) {
 		codes[*p.Code] = true
 	}
 	require.True(t, codes["bizgrp:dir"], "目录菜单应派生 <一级段>:dir 代码权限（转换器钉死语义）")
-	require.True(t, codes["childpg:view"], "子页面菜单应派生 <子段>:view 代码权限（首段丢弃语义）")
+	require.True(t, codes["bizgrp:childpg:view"], "子页面菜单应派生 <一级段>:<子段>:view 代码权限（首段作为模块命名空间保留，issue #25）")
 
 	// 关联行：权限-菜单两条、权限-接口一条（接口派生权限关联到接口行）
 	menuLinks, err := client.PermissionMenu.Query().Count(ctx)

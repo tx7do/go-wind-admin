@@ -17,7 +17,18 @@ func NewMenuPermissionConverter() *MenuPermissionConverter {
 	return &MenuPermissionConverter{}
 }
 
-// ConvertCode 将菜单的完整路径和类型转换为权限代码
+// ConvertCode 将菜单的完整路径和类型转换为权限代码。
+//
+// 路径的每个段都保留为权限主体（首段即模块命名空间），参数段（`:` 前缀）
+// 过滤，其余段单数化后用 `:` 连接，末尾按菜单类型追加动作后缀。
+//
+// 此处修复旧实现“无条件丢弃首段”的两个缺陷：
+//   - issue #24：单段路径（如 `/users`）没有可丢的首段，丢弃后资源段随之
+//     丢失，只能得到没有主体的 `:view`；
+//   - issue #25：一律丢首段使模块命名空间不可见，不同模块的同名资源相互
+//     撞码（`/erp/products` 与 `/crm/products` 同为 `product:view`）。
+//     保留命名空间后得到 `sys:user:view` / `erp:product:view`，不再跨模块
+//     相撞，也与模块自有权限码的 `module:rest` 形状一致。
 func (c *MenuPermissionConverter) ConvertCode(path, title string, typ permissionV1.Menu_Type) string {
 	path = strings.TrimSpace(path)
 	if path == "" {
@@ -35,14 +46,10 @@ func (c *MenuPermissionConverter) ConvertCode(path, title string, typ permission
 		return ""
 	}
 
-	if len(paths) > 1 {
-		paths = paths[1:]
-	}
-
 	newPaths := paths[:0]
 	for _, p := range paths {
 		p = strings.TrimSpace(p)
-		p = inflection.Singular(p)
+		p = singularizeSegment(p)
 		if p == "" {
 			continue
 		}
@@ -63,6 +70,16 @@ func (c *MenuPermissionConverter) ConvertCode(path, title string, typ permission
 	}
 
 	return permBase + ":" + action
+}
+
+// singularizeSegment 段单数化，但把 `sys` 钉成已经单数的命名空间：
+// inflection 会把尾部的 s 当成复数剥掉变成 `sy`，模块前缀就会写成
+// `sy:user:view`，而种子/文档/角色模板一致写成 `sys:user:view`（issue #25）。
+func singularizeSegment(segment string) string {
+	if segment == "sys" {
+		return segment
+	}
+	return inflection.Singular(segment)
 }
 
 // ComposeMenuPaths 递归拼接 menus 中每个菜单的 path 并写回菜单的 Path 字段（*string）。
