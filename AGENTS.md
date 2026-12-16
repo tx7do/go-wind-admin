@@ -46,7 +46,7 @@ docs/                       文档体系（总入口 docs/README.md：教程层 
 
 **CRUD 模块**：全流程手册在 `docs/crud_module_guide/`（后端 + 前端端到端流程）。
 
-**代码生成器**：配套工具 [go-wind-toolkit/gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)（桌面 GUI + CLI，从数据库表/SQL 生成前后端代码，含简单表单）。CLI（`gowind-cli`）非交互、JSON 输出，适合 Agent 调用。工具产物仍须按本仓铁律与约定验收补齐（`{ data: {...} }` 包裹、contains 搜索、已部署实例的新端点走管理页「接口同步」登记进 Api 表、`make ts` 生成三端 TS 等）。
+**代码生成器（新增 CRUD 一律 CLI 生成优先，别手写脚手架）**：`gow` 已内置前后端全套生成，AI 接到「新增 CRUD 模块/资源/管理页」按管线走 CLI：后端 `gow generate`（库 DSN / SQL 文件 / `ent://` / `gorm://` 源 → proto+ORM+service+server+wiring）→ `make openapi` + `make ts` → 前端 `gow frontend gen`（先 `--dry-run` 预览再落盘）。**完整命令序列、三端产物落点实测表与验收清单见 [docs/ai_collaboration.md](./docs/ai_collaboration.md)**；生成产物仍须按本仓铁律与 `docs/crud_module_guide/` 的验收清单补齐核对（`{ data: {...} }` 包裹、contains 搜索、已部署实例的新端点走管理页「接口同步」登记进 Api 表、router/locales 落盘前后 diff 审查等），生成器覆盖不了的部分（自定义 RPC、特殊交互）才手写。桌面 GUI [gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp) 面向采用者，Agent 直接用 CLI。
 
 > 系统默认数据（admin 用户、角色、菜单、权限、语言等）由服务启动时在 Go 侧自动播种（`pkg/constants/default_data.go` + 各 service 的 count==0 守卫；Api 表仅在空表时于启动期自动同步，**已部署实例新增端点须在管理页「接口同步」手动触发**，否则租户闸门 fail-closed 403；「接口同步」是按自然键 `(path, method)` 的**单事务 MERGE 增量对齐**——已有行的 id 与权限绑定永不漂移，spec 没了的端点删行并级联清其绑定；同步读的是**打进二进制的** `backend/app/admin/service/cmd/server/assets/openapi.yaml`，所以新 proto 必须先 `make openapi` 再重启进程，否则同步"成功"而新端点依旧不在表里。**授权绑定全部存身份键快照**：接口绑定存 `(path, method)`、菜单绑定存全路径 `full_path`（绝对路径子菜单如 /dashboard 下的 /analytics 按 path 原样，不做父链拼接）——端点/菜单的删除重建都不再漂移授权，历史 id 绑定由启动期一次性迁移回填。「权限同步」同为按 `code` 的单事务式 MERGE（业务权限行原位更新保 id：角色授权/策略联动/租户模板副本引用免于漂移；派生集消失的权限删行并级联清角色授权/端点/菜单绑定/策略行；管理端手工停用的权限不被重新启用）。种子不硬编码 id：模板权限的菜单/端点集在播种期动态解析（超管=当前全量；租户管理员=全部端点−`TenantManagerDeniedApiPrefixes` 黑名单），角色按 `DefaultRolePermissionCodes` 的 code 解析权限、分组按 GroupName 解析；**新增平台专属端点须把 path 前缀加进黑名单**。启动播种时序=构造顺序：菜单→接口→权限（内聚播默认组）→角色。菜单同步 REPLACE 重建后同路径照常命中绑定（快照免疫），MERGE 则保 id。新菜单同理：`count==0` 守卫意味着老库要靠各端「菜单同步」(MERGE) 才会多出这一行），**不要**找 SQL 种子脚本，`backend/sql/` 下只剩演示数据。
 
@@ -59,11 +59,12 @@ docs/                       文档体系（总入口 docs/README.md：教程层 
 | 运行服务 | `gow run admin` |
 | Ent 生成 | `gow ent`（全部服务）/ `gow ent admin` |
 | Proto / API Go 代码 | `gow api` |
-| 从数据库表生成 CRUD | `gow generate`（DSN 驱动；`--proto-only` 仅出 proto） |
+| 后端 CRUD 全套生成 | `gow generate`（库表 DSN / SQL 文件 / `ent://` / `gorm://` 源 → proto+ORM+service+server+wiring 锚点注入；`--dry-run` 预览、`--check` 漂移守卫、`--proto-only` 仅 proto、`--tests` 测试脚手架） |
+| 前端 CRUD 页面生成 | `gow frontend parse`（列出可生成的服务 tag）→ `gow frontend gen`（OpenAPI 3.0 → hooks/composables+列表页+编辑抽屉+路由+i18n；`--framework react\|vue-element\|vue-vben` 必填，`--dry-run`/`--stdout` 适合 Agent 消费） |
 
 项目已弃用 Wire（DI 为手写 `wiring_*.go`），不要运行 `gow wire`，也不要在新代码里引入 wire 依赖。
 
-gow 未覆盖的任务（三端 TS 生成 `make ts`、OpenAPI `make openapi`、`make test/lint` 等）才退回 Makefile（`backend/` 根目录执行）。
+gow 未覆盖或产物不合本仓约定的任务才退回 Makefile（`backend/` 根目录执行）：三端 TS 生成 `make ts`、OpenAPI `make openapi`（**`gow openapi` 走 protoc-gen-openapi 默认参数，与仓内调优产物不一致——enum 变 integer、多出默认 Status 响应，勿用**，2026-12-16 实测 3600 行 diff）、`make test/lint` 等。
 
 ## 本地验证要点
 
@@ -83,6 +84,7 @@ gow 未覆盖的任务（三端 TS 生成 `make ts`、OpenAPI `make openapi`、`
 - 查询/分页规则：`docs/list_query_rule.md`
 - **改一个字段速查**：`docs/field_change_guide.md`（给**已有**资源加字段的四档判定 + 命令数 + 文件清单，含"哪些事明确不用做"）——本仓最高频的任务，别套用 04 章的新模块流程；接到"加个字段/页面少一列"这类需求先读它
 - **新增 CRUD 模块全流程**：`docs/crud_module_guide/`（新增完整业务模块的端到端手册：README 跨端编排与通用陷阱、backend.md 后端全流程与样例镜像索引、三端各自的页面实现参考；正文为英文原稿）——接到「新增模块/新增资源/新建管理页」这类需求、动工新增整个模块前先读它；只给已有资源加字段读上面的速查，别套新模块流程
+- **AI 协同开发**：`docs/ai_collaboration.md`（CRUD 前后端 CLI 生成管线每步实测参数、三端产物落点表、产物验收清单、已知坑速查；上文「代码生成器」的管线细节版）——用 Agent 开发本仓、尤其新增 CRUD 时读它
 - **二开隔离契约**：`docs/adopt-one-frontend.md` §7（目录所有权：二开目录上游永不触碰；残留缝 = element/vben composables barrel 追加一行；merge 升级 runbook：lockfile/generated 不手解、modify/delete 统一 keep deleted）——改上游演示页、动残留缝文件或替二开排 merge 冲突前必读；上游新增演示模块一律"一模块一文件"
 - 脚本系统：`docs/script_system.md`（Lua/JS 脚本级插件：钩子点/定时任务/HTTP 出站/安全模型；改钩子点或模块先读它）
 - 认证与令牌链路：`docs/authentication.md`（登录全流程/令牌与刷新轮换/MFA/限流策略/会话吊销/已知问题；改登录、令牌、刷新、MFA、限流或登录策略前先读它）

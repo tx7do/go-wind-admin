@@ -11,6 +11,8 @@ This guide walks through scaffolding a **complete CRUD business module** across 
 
 The monorepo has one backend and three frontends — **three parallel alternatives for teams on different stacks, not a bundle anyone must consume whole** (an adopter typically keeps exactly one; see [docs/adopt-one-frontend.md](../adopt-one-frontend.md)). They differ enough in their list/form/refresh mechanisms that each has its own chapter file. **This file is the orchestrator — it does not contain the per-framework code templates.** Read the matching chapter file(s) in this directory before writing any code.
 
+> **Codegen-first (2026-12):** the `gow` CLI scaffolds most of this flow — `gow generate` emits the backend full stack (proto + ORM + service + server + wiring anchor injection) from a DB DSN / SQL file / `ent://` / `gorm://` source, and `gow frontend gen` emits the list page + edit drawer + hooks/composables + router + i18n per framework from `backend/app/admin/service/cmd/server/assets/openapi.yaml` (preview with `--dry-run` first; `gow frontend parse` lists the available service tags). **Prefer the CLI over hand-writing scaffolds, but generated output is NOT exempt from this guide**: every validation step below (`{ data: {...} }` wrapping, contains-not-EQ search, Api-table registration for deployed instances, router/locale merge checks, `make ts` for the three TypeScript trees) still applies to generated files. Write code by hand only for what the generator does not cover (custom RPCs, special interactions). The full command-by-command pipeline with per-framework output paths and verified parameters lives in [../ai_collaboration.md](../ai_collaboration.md).
+
 ## The three-layer architecture in one breath
 
 ```

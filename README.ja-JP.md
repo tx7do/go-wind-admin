@@ -44,7 +44,7 @@
 - **エンタープライズ級 RBAC**：マルチテナント、マルチロール、マルチ部署、メニュー / ボタン / データレベルの権限制御（ポリシーエンジン切り替え可：Casbin / OPA）
 - **セキュリティと等保コンプライアンス**：等保 2.0 の技術要求に準拠——監査ログの 180 日保持・アーカイブ、パスワードポリシー 3 点セット、TOTP MFA、パスワードのアプリケーション層暗号化、動的 RBAC とテナント分離、定時バックアップローテーション。詳しくは[セキュリティと等級保護コンプライアンス](#セキュリティと等級保護コンプライアンス等保-20) を参照
 - **マイクロサービス + モノリスの自由切替**：go-kratos マイクロサービスフレームワークベースでありながら、モノリス構成での開発・デプロイもサポートし、チーム規模に柔軟に対応
-- **フルスタックコード生成**：Protobuf → Go API / TypeScript クライアント、Ent Schema → ORM、ワンクリック CRUD スキャフォールド。デスクトップ GUI ジェネレーターと CLI（[go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)、[関連ツール](#関連ツール) 参照）を同梱
+- **フルスタックコード生成**：Protobuf → Go API / TypeScript クライアント、Ent Schema → ORM、ワンクリック CRUD スキャフォールド——バックエンドのマイクロサービスも三フロントエンドの管理ページも CLI で生成可能。デスクトップ GUI ジェネレーター（[go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)、[関連ツール](#関連ツール) 参照）を同梱
 - **本番即戦力**：JWT 認証、SSE プッシュ、非同期タスクスケジューリング、Swagger ドキュメント、Docker ワンクリックデプロイ
 - **AI 機能をすぐに使える**：OpenAI 互換のマルチモデル接続（クラウド / ローカル Ollama）、SSE ストリーミングチャット、ナレッジベース RAG（pgvector によるベクトル検索 + ファイルアップロード）、トークン使用量クォータ、AI Agent のビジュアルオーケストレーション（9 種ノードのグラフ DSL + ツールマーケット）、自然言語データ照会、スクリプト `ai` モジュール、定時 AI タスク。詳細は [docs/ai_module.md](./docs/ai_module.md)
 - **承認ワークフローをすぐに使える**：[go-wind-flow](https://github.com/tx7do/go-wind-flow) エンジン（MIT、同一作者）を統合：承認センター（TODO / 完了 / 自分の申請）、ビジュアルワークフローデザイナー（BPMN キャンバス / 承認ツリーのデュアルビュー）、委任、テナント別月次承認クォータ。サンプル業務「休暇デモ」はテナント初回申請時に自動作成。詳細は [docs/workflow_module_design.md](./docs/workflow_module_design.md)
@@ -383,13 +383,14 @@ go-wind-admin/
 ## 関連ツール
 
 - **[go-wind-toolkit / gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)** — クロスプラットフォームのデスクトップ型コードジェネレーター（Go + Wails）。SQL のインポートまたはデータベーステーブル（MySQL / PostgreSQL / SQLite / SQL Server / Oracle）への接続から、gRPC / RESTful などのテンプレートでサーバーサイド・フロントエンドのコード（簡易フォームを含む）を自動生成。非対話・JSON 出力の CLI（`gowind-cli`）も同梱しており、スクリプトや AI エージェントからの呼び出しに便利です。
-- **[gow — GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** — 本プロジェクトの推奨コマンドライン入口：`gow run admin` でサービス起動、`gow ent` / `gow api` でコード生成、`gow generate` でデータベース DSN から CRUD マイクロサービスを生成、`gow extract` でマイクロサービスのモジュール分割を行います。`backend/` 配下で実行すると `app/*/service` を自動検出します。日常開発では Makefile より優先的に使用してください。
+- **[gow — GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** — 本プロジェクトの推奨コマンドライン入口：`gow run admin` でサービス起動、`gow ent` / `gow api` でコード生成、`gow generate` でデータベース DSN / SQL / ent スキーマから CRUD マイクロサービスを生成、`gow frontend gen` で OpenAPI から三フロントエンド（react / vue-element / vue-vben）の CRUD 管理ページを生成、`gow extract` でマイクロサービスのモジュール分割を行います。`backend/` 配下で実行すると `app/*/service` を自動検出します。日常開発では Makefile より優先的に使用してください。
 
 ## コミュニティとコントリビューション
 
 GoWind Admin コミュニティへの参加を歓迎します。以下のドキュメントで、コードの貢献方法、Issue の報告、セキュリティ脆弱性の開示について説明しています：
 
 - [コントリビューションガイド](./CONTRIBUTING.md) — 開発環境、コード生成規約、コミット規約と PR フロー
+- [AGENTS.md](./AGENTS.md) — AI エージェント（Claude Code、Cursor など）の開発入口：全ポリシー、三フロントエンドのゲートと CRUD コード生成パイプライン。パイプラインの詳細は [docs/ai_collaboration.md](./docs/ai_collaboration.md)
 - [行動規範](./.github/CODE_OF_CONDUCT.md) — コミュニティでの交流に関する方針
 - [セキュリティポリシー](./SECURITY.md) — 脆弱性報告フローと適用範囲
 - [更新履歴](./CHANGELOG.md) — バージョン変更記録

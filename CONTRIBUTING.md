@@ -54,7 +54,7 @@
 
 > 漏跑 `make openapi` 的后果很费解：管理页「接口同步」读的是**打进二进制的** `openapi.yaml`，所以它会告诉你同步成功了，新端点却依旧不在 Api 表里；接口缺表项时租户闸门按 fail-closed 返回 403，而路由本身看起来完全正常。正确顺序是 `make api && make openapi` 后重启进程，再触发同步。详见根 [AGENTS.md](./AGENTS.md) 与 [docs/tenant_isolation.md](./docs/tenant_isolation.md)。
 
-> **提交三端生成产物 ≠ 三端都要写页面。** 业务页面 / 表单 / hook 属人工移植，PR **只需落一个端**即可进入评审（本仓以 react 为行为基准，见根 [AGENTS.md](./AGENTS.md)），另外两端由维护者后续补齐。愿意顺手多写一端的，请在 PR 描述里注明。
+> **提交三端生成产物 ≠ 三端都要写页面。** 业务页面 / 表单 / hook 可先用 `gow frontend gen` 从 OpenAPI 生成，再按 [docs/ai_collaboration.md](./docs/ai_collaboration.md) 的验收清单补齐，PR **只需落一个端**即可进入评审（本仓以 react 为行为基准，见根 [AGENTS.md](./AGENTS.md)），另外两端由维护者后续补齐。愿意顺手多写一端的，请在 PR 描述里注明。
 >
 > 另一种方向：你若只是想维护自己选中的那一端、准备删掉另外两端，见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)。
 

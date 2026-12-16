@@ -44,7 +44,7 @@
 - **Enterprise-grade RBAC**: Multi-tenant, multi-role, multi-department, menu / button / data-level permission control (switchable policy engine: Casbin / OPA)
 - **Security & MLPS Compliance**: Designed against China MLPS 2.0 (Level 2/3) technical requirements — 180-day audit log retention & archiving, password policy trio, TOTP MFA, application-layer password encryption, dynamic RBAC and tenant isolation, scheduled backup rotation. See [Security & Compliance](#security--compliance-mlps-20)
 - **Microservice + Monolith**: Built on the go-kratos microservice framework, yet supports monolith-mode development and deployment — flexible for any team size
-- **Full-stack Code Generation**: Protobuf → Go API / TypeScript clients, Ent Schema → ORM, one-click CRUD scaffolding; companion desktop GUI generator and CLI ([go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp), see [Companion Tools](#companion-tools))
+- **Full-stack Code Generation**: Protobuf → Go API / TypeScript clients, Ent Schema → ORM, one-click CRUD scaffolding — backend microservices and admin pages for all three frontends can be generated from the CLI; companion desktop GUI generator ([go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp), see [Companion Tools](#companion-tools))
 - **Production-ready**: JWT auth, SSE push, async task scheduling, Swagger docs, one-click Docker deployment
 - **AI capabilities out of the box**: OpenAI-compatible multi-model access (cloud / local Ollama), SSE streaming chat, knowledge-base RAG (pgvector retrieval + file upload), token usage quotas, visual AI Agent orchestration (nine-node graph DSL + tool marketplace), natural-language data queries, a script `ai` module and scheduled AI tasks — see [docs/ai_module.md](./docs/ai_module.md)
 - **Approval workflow out of the box**: integrates the [go-wind-flow](https://github.com/tx7do/go-wind-flow) engine (MIT, same author): approval center (to-do / done / mine), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval quotas; the "leave demo" sample business self-bootstraps per tenant — see [docs/workflow_module_design.md](./docs/workflow_module_design.md)
@@ -383,13 +383,14 @@ go-wind-admin/
 ## Companion Tools
 
 - **[go-wind-toolkit / gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)** — Cross-platform desktop code generator (Go + Wails). Import SQL or connect to your database (MySQL / PostgreSQL / SQLite / SQL Server / Oracle) to generate server-side and frontend code from gRPC / RESTful templates, including simple forms. Also ships a non-interactive, JSON-output CLI (`gowind-cli`) for scripts and AI agents.
-- **[gow — GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** — The recommended command-line entry for this project: `gow run admin` to run the service, `gow ent` / `gow api` for code generation, `gow generate` to scaffold CRUD microservices from a database DSN, and `gow extract` for progressive microservice extraction. Run it under `backend/`; it discovers `app/*/service` automatically. Prefer it over the Makefile for daily development.
+- **[gow — GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** — The recommended command-line entry for this project: `gow run admin` to run the service, `gow ent` / `gow api` for code generation, `gow generate` to scaffold CRUD microservices from a database DSN / SQL file / ent schemas, `gow frontend gen` to generate CRUD admin pages for all three frontends (react / vue-element / vue-vben) from OpenAPI, and `gow extract` for progressive microservice extraction. Run it under `backend/`; it discovers `app/*/service` automatically. Prefer it over the Makefile for daily development.
 
 ## Community & Contribution
 
 Welcome to join the GoWind Admin community. The documents below describe how to contribute code, report issues, and disclose security vulnerabilities:
 
 - [Contributing Guide](./CONTRIBUTING.md) — development environment, codegen conventions, commit conventions and the PR process
+- [AGENTS.md](./AGENTS.md) — the entry point for AI agents (Claude Code, Cursor, etc.): repo-wide policies, three-frontend gates and the CRUD codegen pipeline; pipeline reference in [docs/ai_collaboration.md](./docs/ai_collaboration.md)
 - [Code of Conduct](./.github/CODE_OF_CONDUCT.md) — community interaction expectations
 - [Security Policy](./SECURITY.md) — vulnerability disclosure process and scope
 - [Changelog](./CHANGELOG.md) — release notes
