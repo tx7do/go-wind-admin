@@ -250,7 +250,7 @@ require (
 	github.com/tx7do/go-scripts/hostmodule v0.0.3
 	github.com/tx7do/go-utils/auditutil v0.3.0
 	github.com/tx7do/go-utils/authorizer v0.1.0
-	github.com/tx7do/go-utils/converter v0.1.0
+	github.com/tx7do/go-utils/converter v0.2.0
 	github.com/tx7do/go-utils/ossutil v0.1.0
 	github.com/tx7do/go-utils/printrender v0.1.1
 	github.com/tx7do/go-wind-plugins/encoding v0.0.1 // indirect

@@ -111,6 +111,38 @@ func TestMenuPermissionConverter_ConvertCode(t *testing.T) {
 			typ:      permissionV1.Menu_MENU,
 			want:     "sys:user:view",
 		},
+		// 命名空间是专有名词，多段路径首段豁免单数化：fots 不得被咬成 fot
+		// （否则与模块自有权限码声明的 fots:* 族错位）
+		{
+			name:     "fots namespace keeps trailing s",
+			fullPath: "/fots/alarms",
+			title:    "告警",
+			typ:      permissionV1.Menu_MENU,
+			want:     "fots:alarm:view",
+		},
+		{
+			name:     "fots namespace with param segment",
+			fullPath: "/fots/alarms/:id",
+			title:    "告警",
+			typ:      permissionV1.Menu_MENU,
+			want:     "fots:alarm:view",
+		},
+		// 中段 sys 仍靠 sys 守卫（首段豁免不覆盖它）
+		{
+			name:     "mid-chain sys stays guarded",
+			fullPath: "/app/sys/users",
+			title:    "用户",
+			typ:      permissionV1.Menu_MENU,
+			want:     "app:sys:user:view",
+		},
+		// 独段路径首段即资源，照旧单数化（fots → fot 与 Rust 侧一致）
+		{
+			name:     "lone segment is a resource and singularizes",
+			fullPath: "/fots",
+			title:    "告警",
+			typ:      permissionV1.Menu_MENU,
+			want:     "fot:view",
+		},
 	}
 
 	for _, tt := range tests {

@@ -748,6 +748,8 @@ github.com/tx7do/go-utils/captcha v0.0.4 h1:Q5kKDNm+mN89uhz6O1f18B6UAI6DWAlJP9ic
 github.com/tx7do/go-utils/captcha v0.0.4/go.mod h1:r8NGDV0A0wqaDPN7/5RzkK/p4aj2lu1JoIaZmmSpnmQ=
 github.com/tx7do/go-utils/converter v0.1.0 h1:KxWLZNHW+oM5vzUBrK4iNlmYKDWuw65HhWg3hjbvN7M=
 github.com/tx7do/go-utils/converter v0.1.0/go.mod h1:YxBeM8VyB0W5JdhiGt99dzuuauoPyYS8pLHl8w1Xz00=
+github.com/tx7do/go-utils/converter v0.2.0 h1:/oZ3F8vk9DoTDbHRAfowGjhktTtKCJnqvSgBjBt/hxk=
+github.com/tx7do/go-utils/converter v0.2.0/go.mod h1:YxBeM8VyB0W5JdhiGt99dzuuauoPyYS8pLHl8w1Xz00=
 github.com/tx7do/go-utils/copierutil v0.0.8 h1:zH1qAEuJMO1xrO4A5A3xZllS4o6/E0F5q7xuaHHnRko=
 github.com/tx7do/go-utils/copierutil v0.0.8/go.mod h1:bCTuve4AbL++mRTmMCsizZy5M6eNG9qiwQz5Hs+pd54=
 github.com/tx7do/go-utils/crypto v0.0.6 h1:3MOdTkEaHAAayotkz077A83c3usbvtZOFmto0zHrpFg=

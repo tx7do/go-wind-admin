@@ -90,4 +90,41 @@ func TestComposeMenuPaths(t *testing.T) {
 		require.Equal(t, "a/b/a", *menus[0].Path)
 		require.Equal(t, "a/b", *menus[1].Path)
 	})
+
+	// 绝对子路径重根：种子的子菜单路径多为绝对形态，直接 parentFull + "/"
+	// + part 会双拼出冗余段（/notification//notification/channels），权限
+	// 码随之携带冗余段。
+	t.Run("绝对子路径重根不双拼", func(t *testing.T) {
+		menus := []*permissionV1.Menu{
+			menuNode(1, 0, "/notification"),
+			menuNode(2, 1, "/notification/channels"),
+		}
+		NewMenuPermissionConverter().ComposeMenuPaths(menus)
+		require.Equal(t, "/notification", *menus[0].Path)
+		require.Equal(t, "/notification/channels", *menus[1].Path)
+	})
+
+	t.Run("深层绝对子路径仍重根", func(t *testing.T) {
+		menus := []*permissionV1.Menu{
+			menuNode(1, 0, "/fots"),
+			menuNode(2, 1, "/fots/alarms"),
+			menuNode(3, 2, "detail"),
+		}
+		NewMenuPermissionConverter().ComposeMenuPaths(menus)
+		require.Equal(t, "/fots", *menus[0].Path)
+		require.Equal(t, "/fots/alarms", *menus[1].Path)
+		require.Equal(t, "/fots/alarms/detail", *menus[2].Path)
+	})
+
+	// 混合形态：重根之后相对孙段按新根追加
+	t.Run("重根后相对段按新根追加", func(t *testing.T) {
+		menus := []*permissionV1.Menu{
+			menuNode(1, 0, "/a"),
+			menuNode(2, 1, "/x/y"),
+			menuNode(3, 2, "z"),
+		}
+		NewMenuPermissionConverter().ComposeMenuPaths(menus)
+		require.Equal(t, "/x/y", *menus[1].Path)
+		require.Equal(t, "/x/y/z", *menus[2].Path)
+	})
 }

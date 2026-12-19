@@ -9,8 +9,8 @@ import (
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 )
 
-// TestMenuConvertCodeEdges ConvertCode 的空路径/全过滤段早退与
-// 冒号前缀段过滤（管道内路径段先 TrimSpace、单数化，再按规则过滤）。
+// TestMenuConvertCodeEdges ConvertCode 的空路径早退、参数段过滤
+// （先过滤后单数化——首段豁免要看过滤后的段数）与全参数路径裸动作。
 func TestMenuConvertCodeEdges(t *testing.T) {
 	c := NewMenuPermissionConverter()
 	require.Equal(t, "", c.ConvertCode("", "t", permissionV1.Menu_BUTTON))
@@ -20,8 +20,9 @@ func TestMenuConvertCodeEdges(t *testing.T) {
 	require.Equal(t, "user:view", c.ConvertCode("/users", "用户", permissionV1.Menu_MENU))
 	require.Equal(t, "user:view", c.ConvertCode("users", "用户", permissionV1.Menu_MENU))
 	require.Equal(t, "system:dir", c.ConvertCode("/system", "系统", permissionV1.Menu_CATALOG))
-	// 单段参数路径：参数段被过滤，只剩默认动作
-	require.Equal(t, ":act", c.ConvertCode("/:b", "无关词", permissionV1.Menu_BUTTON))
+	// 单段参数路径：参数段被过滤、主体为空，返回裸动作（与 Rust 侧一致，
+	// 旧形态是冒号前缀的 ":act"）
+	require.Equal(t, "act", c.ConvertCode("/:b", "无关词", permissionV1.Menu_BUTTON))
 	// 多段路径首段（模块命名空间）保留，冒号前缀段全部被过滤
 	require.Equal(t, "a:act", c.ConvertCode("a/:b/:c", "无关词", permissionV1.Menu_BUTTON))
 	require.Equal(t, "sys:user:view", c.ConvertCode("/sys/users/:id", "用户", permissionV1.Menu_MENU))
