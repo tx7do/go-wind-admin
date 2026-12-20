@@ -29,6 +29,8 @@ import (
 
 	"go-wind-admin/app/admin/service/internal/data/gorm/models"
 
+	"go-wind-admin/pkg/constants"
+
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 )
@@ -402,9 +404,16 @@ func (r *ApiRepo) SyncMerge(ctx context.Context, apis []*permissionV1.Api, opera
 			added++
 		}
 
-		// 删除段：库有 spec 无 → 删行 + 级联清绑定（同事务，防孤儿绑定）
+		// 删除段：库有 spec 无 → 删行 + 级联清绑定（同事务，防孤儿绑定）。
+		// 只处理 admin 面行（与 ent 栈同口径）：派生集来自 admin OpenAPI
+		// （路径全 /admin 前缀），业务模块面与手动登记的自定义端点永远不在
+		// 派生集里，无范围过滤会把它们连同授权绑定一并误删。无身份行不进
+		// existingByKey，同样不归这里管。
 		for key, row := range existingByKey {
 			if _, ok := specKeys[key]; ok {
+				continue
+			}
+			if !constants.IsAdminFaceAPI(*row.Path) {
 				continue
 			}
 			if err := tx.Delete(&models.Api{}, row.ID).Error; err != nil {

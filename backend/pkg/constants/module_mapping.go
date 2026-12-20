@@ -1,8 +1,19 @@
 package constants
 
 import (
+	"strings"
+
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 )
+
+// IsAdminFaceAPI 判断一行 sys_apis 是否属于 admin 面——接口同步（SyncApis）
+// 派生集的来源面，也是其删除段的唯一所有权范围。契约文档（打进二进制的
+// OpenAPI）的路径全部走 /admin 前缀；业务模块面（fork 种子登记的
+// /module/v1/... 行）与控制台手动登记的自定义端点同住一张表、各有各的
+// 生命周期，不在本同步的删除段管辖内。
+func IsAdminFaceAPI(path string) bool {
+	return path == "/admin" || strings.HasPrefix(path, "/admin/")
+}
 
 // ServiceTagToBusinessModule 将 OpenAPI tag 名（gRPC 服务名）映射到业务功能模块。
 // 用于 sys_apis.business_module 的回填，供套餐模块白名单过滤使用。

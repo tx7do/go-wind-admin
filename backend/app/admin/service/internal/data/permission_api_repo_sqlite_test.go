@@ -295,10 +295,10 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 		Save(ctx)
 	require.NoError(t, err)
 
-	// 首轮同步：两行入库
+	// 首轮同步：两行入库（夹具走 admin 面——删除段只管辖 admin 面）
 	spec1 := []*permissionV1.Api{
-		{Path: trans.Ptr("/sync/alpha"), Method: trans.Ptr("GET"), Module: trans.Ptr("m1"), Description: trans.Ptr("alpha")},
-		{Path: trans.Ptr("/sync/beta"), Method: trans.Ptr("POST"), Module: trans.Ptr("m1")},
+		{Path: trans.Ptr("/admin/v1/sync/alpha"), Method: trans.Ptr("GET"), Module: trans.Ptr("m1"), Description: trans.Ptr("alpha")},
+		{Path: trans.Ptr("/admin/v1/sync/beta"), Method: trans.Ptr("POST"), Module: trans.Ptr("m1")},
 	}
 	added, updated, removed, err := repo.SyncMerge(ctx, spec1, 0)
 	require.NoError(t, err)
@@ -307,7 +307,7 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 	require.Zero(t, removed)
 
 	alpha, err := entClient.Client().Api.Query().
-		Where(api.PathEQ("/sync/alpha")).
+		Where(api.PathEQ("/admin/v1/sync/alpha")).
 		Only(ctx)
 	require.NoError(t, err)
 
@@ -320,8 +320,8 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 
 	// 二轮同步：beta 从 spec 消失、alpha 元数据变化、新增 gamma
 	spec2 := []*permissionV1.Api{
-		{Path: trans.Ptr("/sync/alpha"), Method: trans.Ptr("GET"), Module: trans.Ptr("m1"), Description: trans.Ptr("alpha-v2")},
-		{Path: trans.Ptr("/sync/gamma"), Method: trans.Ptr("PUT"), Module: trans.Ptr("m2")},
+		{Path: trans.Ptr("/admin/v1/sync/alpha"), Method: trans.Ptr("GET"), Module: trans.Ptr("m1"), Description: trans.Ptr("alpha-v2")},
+		{Path: trans.Ptr("/admin/v1/sync/gamma"), Method: trans.Ptr("PUT"), Module: trans.Ptr("m2")},
 	}
 	added, updated, removed, err = repo.SyncMerge(ctx, spec2, 7)
 	require.NoError(t, err)
@@ -331,7 +331,7 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 
 	// alpha id 不变（零漂移）：重新取行核对 id 与元数据
 	alphaAfter, err := entClient.Client().Api.Query().
-		Where(api.PathEQ("/sync/alpha")).
+		Where(api.PathEQ("/admin/v1/sync/alpha")).
 		Only(ctx)
 	require.NoError(t, err)
 	require.Equal(t, alpha.ID, alphaAfter.ID, "MERGE 后同端点 id 必须不变")
@@ -346,7 +346,7 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 	require.Zero(t, updated)
 	require.Zero(t, removed)
 	alphaAgain, err := entClient.Client().Api.Query().
-		Where(api.PathEQ("/sync/alpha")).
+		Where(api.PathEQ("/admin/v1/sync/alpha")).
 		Only(ctx)
 	require.NoError(t, err)
 	require.Equal(t, int64(7), *alphaAgain.UpdatedBy, "无变化的行不应被 UPDATE（updated_by 保持上一轮）")
@@ -362,7 +362,7 @@ func TestApiRepoSqlite_SyncMergePreservesIDs(t *testing.T) {
 		Only(ctx)
 	require.NoError(t, err)
 	require.Equal(t, bindingID, binding.ID, "绑定行应原样存活")
-	require.Equal(t, "/sync/alpha", *binding.Path)
+	require.Equal(t, "/admin/v1/sync/alpha", *binding.Path)
 }
 
 // TestApiRepoSqlite_SyncMergeCascadeCleansBindings 验证同步删除段级联清绑定：
@@ -380,13 +380,13 @@ func TestApiRepoSqlite_SyncMergeCascadeCleansBindings(t *testing.T) {
 	require.NoError(t, err)
 
 	spec1 := []*permissionV1.Api{
-		{Path: trans.Ptr("/sync/doomed"), Method: trans.Ptr("GET")},
+		{Path: trans.Ptr("/admin/v1/sync/doomed"), Method: trans.Ptr("GET")},
 	}
 	_, _, _, err = repo.SyncMerge(ctx, spec1, 0)
 	require.NoError(t, err)
 
 	doomed, err := entClient.Client().Api.Query().
-		Where(api.PathEQ("/sync/doomed")).
+		Where(api.PathEQ("/admin/v1/sync/doomed")).
 		Only(ctx)
 	require.NoError(t, err)
 	require.NoError(t, paRepo.AssignApis(ctx, permRow.ID, []int64{doomed.ID}))
@@ -406,6 +406,84 @@ func TestApiRepoSqlite_SyncMergeCascadeCleansBindings(t *testing.T) {
 		Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, bindingCnt, "被移除端点的绑定应被同事务级联清理")
+}
+
+// TestApiRepoSqlite_SyncMergeLeavesNonAdminFaceRows 验证删除段的范围过滤：
+// 业务模块面（fork 种子登记的 /module/v1/... 行）与手动登记的非 admin 面
+// 端点不是本同步的财产——它们永远不会在派生集里，行与其授权绑定必须原样
+// 存活；admin 面下线端点仍正常删除并级联清绑定。
+func TestApiRepoSqlite_SyncMergeLeavesNonAdminFaceRows(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoWithBindingRepoSqlite(t, entClient)
+	paRepo := newPermissionApiRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	permRow, err := entClient.Client().Permission.Create().
+		SetName("模块面存活权限点").
+		SetCode("sqlite_pa_moduleface_perm").
+		Save(ctx)
+	require.NoError(t, err)
+
+	// 播种三类行：业务模块面（带绑定）、无身份历史行、admin 面待下线行（带绑定）。
+	// business_module 是闭集枚举（下游模块名不声明进基座 enum），面归属由
+	// path 本身表达——这正是删除段用 /admin 前缀判界的原因。
+	fots, err := entClient.Client().Api.Create().
+		SetPath("/fots/v1/pipelines").
+		SetMethod("GET").
+		Save(ctx)
+	require.NoError(t, err)
+
+	_, err = entClient.Client().Api.Create().
+		Save(ctx)
+	require.NoError(t, err, "无 path/method 的历史行应可落库（NULL 身份）")
+
+	retired, err := entClient.Client().Api.Create().
+		SetPath("/admin/v1/sync/retired").
+		SetMethod("GET").
+		Save(ctx)
+	require.NoError(t, err)
+
+	// 一次分配两个端点（AssignApis 是按权限替换语义，分两次调用会把前一次
+	// 的绑定清掉）
+	require.NoError(t, paRepo.AssignApis(ctx, permRow.ID, []int64{fots.ID, retired.ID}))
+
+	// 同步：spec 只剩一个在册 admin 端点
+	spec := []*permissionV1.Api{
+		{Path: trans.Ptr("/admin/v1/sync/kept"), Method: trans.Ptr("GET")},
+	}
+	_, _, removed, err := repo.SyncMerge(ctx, spec, 0)
+	require.NoError(t, err)
+	require.Equal(t, 1, removed, "只有 admin 面下线行被移除")
+
+	keptCnt, err := entClient.Client().Api.Query().
+		Where(api.PathEQ("/fots/v1/pipelines")).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, keptCnt, "业务模块面行应存活")
+
+	identitylessCnt, err := entClient.Client().Api.Query().
+		Where(api.PathIsNil()).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, identitylessCnt, "无身份历史行不归本同步管")
+
+	retiredCnt, err := entClient.Client().Api.Query().
+		Where(api.PathEQ("/admin/v1/sync/retired")).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, retiredCnt, "admin 面下线行仍被删除")
+
+	retiredBindings, err := entClient.Client().PermissionApi.Query().
+		Where(permissionapi.PathEQ("/admin/v1/sync/retired")).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, retiredBindings, "下线行的绑定仍被级联清理")
+
+	fotsBindings, err := entClient.Client().PermissionApi.Query().
+		Where(permissionapi.PathEQ("/fots/v1/pipelines")).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, fotsBindings, "业务模块面的绑定应存活")
 }
 
 // TestApiRepoSqlite_UpdateRejectsIdentityChange 验证身份不可变守卫：

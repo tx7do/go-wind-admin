@@ -21,6 +21,8 @@ import (
 
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
+
+	"go-wind-admin/pkg/constants"
 )
 
 type ApiRepo struct {
@@ -525,9 +527,17 @@ func (r *ApiRepo) SyncMerge(ctx context.Context, apis []*permissionV1.Api, opera
 		added++
 	}
 
-	// 删除段：库有 spec 无 → 删行 + 级联清绑定（同事务，防孤儿绑定）
+	// 删除段：库有 spec 无 → 删行 + 级联清绑定（同事务，防孤儿绑定）。
+	// 只处理 admin 面行：派生集来自 admin OpenAPI（路径全 /admin 前缀），
+	// 业务模块面（fork 种子登记的行）与手动登记的自定义端点永远不会在
+	// 派生集里，无范围过滤会把它们连同授权绑定一并误删（且 admin 种子每轮
+	// 启动都会同步，等于每轮启动清一次模块面）。无身份行本就不进
+	// existingByKey，同样不归这里管——由各自模块的 seed/迁移清理。
 	for key, row := range existingByKey {
 		if _, ok := specKeys[key]; ok {
+			continue
+		}
+		if !constants.IsAdminFaceAPI(*row.Path) {
 			continue
 		}
 		if err = client.Api.DeleteOneID(row.ID).Exec(ctx); err != nil {
