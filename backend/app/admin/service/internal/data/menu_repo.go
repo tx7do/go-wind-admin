@@ -514,10 +514,11 @@ func (r *MenuRepo) updateMetaField(builder *ent.MenuUpdate, meta *permissionV1.M
 		return
 	}
 	builder.Modify(func(u *sql.UpdateBuilder) {
-		u.Set(menu.FieldMeta, sql.ExprP(
-			fmt.Sprintf(`COALESCE("%s", '{}'::jsonb) || $1::jsonb`, menu.FieldMeta),
-			string(patchBytes),
-		))
+		u.Set(menu.FieldMeta, sql.ExprFunc(func(b *sql.Builder) {
+			b.WriteString(fmt.Sprintf(`COALESCE("%s", '{}'::jsonb) || `, menu.FieldMeta))
+			b.Arg(string(patchBytes))
+			b.WriteString("::jsonb")
+		}))
 	})
 }
 

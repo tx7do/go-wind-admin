@@ -328,6 +328,21 @@ func (r *NotificationRuleRepo) Update(ctx context.Context, req *notificationV1.U
 		encryptedSecret = encrypted
 	}
 
+	mask := req.GetUpdateMask()
+	hasPath := func(names ...string) bool {
+		if mask == nil || len(mask.GetPaths()) == 0 {
+			return true
+		}
+		for _, p := range mask.GetPaths() {
+			for _, n := range names {
+				if p == n {
+					return true
+				}
+			}
+		}
+		return false
+	}
+
 	builder := r.entClient.Client().NotificationRule.Update()
 	return r.repository.UpdateX(ctx, builder, req.Data, req.GetUpdateMask(),
 		func(dto *notificationV1.NotificationRule) {
@@ -342,11 +357,17 @@ func (r *NotificationRuleRepo) Update(ctx context.Context, req *notificationV1.U
 				SetNillableWebhookSignStyle(r.ruleSignStyleNillable(req.Data.GetWebhookSignStyle())).
 				SetNillableWebhookPayloadTemplate(req.Data.WebhookPayloadTemplate).
 				SetNillableSmsTemplateCode(req.Data.SmsTemplateCode).
-				SetUserIds(req.Data.UserIds).
-				SetEmails(req.Data.Emails).
-				SetPhones(req.Data.Phones).
 				SetNillableUpdatedBy(trans.Ptr(operatorID)).
 				SetUpdatedAt(time.Now())
+			if hasPath("user_ids", "userIds") {
+				builder.SetUserIds(req.Data.UserIds)
+			}
+			if hasPath("emails") {
+				builder.SetEmails(req.Data.Emails)
+			}
+			if hasPath("phones") {
+				builder.SetPhones(req.Data.Phones)
+			}
 			if encryptedSecret != "" {
 				builder.SetWebhookSecret(encryptedSecret)
 			}

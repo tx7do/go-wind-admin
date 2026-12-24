@@ -23,8 +23,8 @@ import (
 var (
 	tenantCondPattern    = regexp.MustCompile(`(?i)(?:([a-zA-Z_][a-zA-Z0-9_]*)\.)?tenant_id\s*=\s*([0-9]+)\b`)
 	whitelistRefPattern  = regexp.MustCompile(`(?i)\b(FROM|JOIN)\s+([a-zA-Z_][a-zA-Z0-9_.]*)`)
-	commaJoinPattern     = regexp.MustCompile(`(?i)\b(?:FROM|JOIN)\s+[^;\n]*,`)
-	negatedTenantPattern = regexp.MustCompile(`(?i)\bNOT\b[^;]*tenant_id|tenant_id\s*=\s*[0-9]+\s+IS\s+(?:NOT\s+)?(?:TRUE|FALSE|UNKNOWN)`)
+	commaJoinPattern     = regexp.MustCompile(`(?i)\b(?:FROM|JOIN)\s+(?:[a-zA-Z_][a-zA-Z0-9_.]*(?:\s+(?:AS\s+)?[a-zA-Z_][a-zA-Z0-9_]*)?\s*,)`)
+	negatedTenantPattern = regexp.MustCompile(`(?i)\bNOT\s+(?:[a-zA-Z_][a-zA-Z0-9_]*\.)?tenant_id\s*=|tenant_id\s*=\s*[0-9]+\s+IS\s+(?:NOT\s+)?(?:TRUE|FALSE|UNKNOWN)`)
 )
 
 // queryBlock 一个查询块（顶层或括号子块）的结构统计。
