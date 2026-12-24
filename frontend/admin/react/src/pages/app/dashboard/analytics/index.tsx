@@ -5,7 +5,7 @@ import {
   useOperationActionDistribution,
 } from '@/api/hooks/dashboard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { Card, Row, Col, Skeleton } from 'antd';
+import { Button, Card, Col, Empty, Row, Skeleton } from 'antd';
 import {
   UserOutlined,
   TeamOutlined,
@@ -41,6 +41,20 @@ const Analytics = () => {
         </Card>
         <Card style={{ marginTop: 16 }} styles={{ body: { padding: 20 } }}>
           <Skeleton active title={{ width: '25%' }} paragraph={{ rows: 6 }} />
+        </Card>
+      </ContentContainer>
+    );
+  }
+
+  if (overviewQuery.isError) {
+    return (
+      <ContentContainer heightMode="auto" scrollable padding="16px">
+        <Card styles={{ body: { padding: '48px 24px', textAlign: 'center' } }}>
+          <Empty description={overviewQuery.error?.message || t('common:requestFailed', { defaultValue: 'Failed to load data' })}>
+            <Button type="primary" onClick={() => overviewQuery.refetch()}>
+              {t('common:button.retry', { defaultValue: 'Retry' })}
+            </Button>
+          </Empty>
         </Card>
       </ContentContainer>
     );

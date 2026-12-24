@@ -9,7 +9,7 @@ import {
   Empty,
   Listy,
   Row,
-  Spin,
+  Skeleton,
   Tag,
   Typography,
 } from 'antd';
@@ -157,7 +157,10 @@ const Workspace = () => {
             tabIndex={0}
             onClick={() => navigate('/internal-message/inbox')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') navigate('/internal-message/inbox');
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                navigate('/internal-message/inbox');
+              }
             }}
             style={{ cursor: 'pointer', textAlign: 'right' }}
           >
@@ -188,7 +191,10 @@ const Workspace = () => {
             tabIndex={0}
             onClick={() => navigate('/system/online-sessions')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') navigate('/system/online-sessions');
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                navigate('/system/online-sessions');
+              }
             }}
             style={{ cursor: 'pointer', textAlign: 'right' }}
           >
@@ -220,7 +226,10 @@ const Workspace = () => {
                 tabIndex={0}
                 onClick={() => navigate(link.path)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') navigate(link.path);
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(link.path);
+                  }
                 }}
                 style={{
                   display: 'flex',
@@ -307,11 +316,13 @@ const Workspace = () => {
             }
           >
             {inboxRecentQuery.isLoading ? (
-              <div style={{ textAlign: 'center', padding: 24 }}>
-                <Spin />
-              </div>
+              <Skeleton active paragraph={{ rows: 5 }} title={false} />
             ) : inboxRecentQuery.isError ? (
-              <Empty description={inboxRecentQuery.error.message} />
+              <Empty description={inboxRecentQuery.error.message}>
+                <Button onClick={() => inboxRecentQuery.refetch()}>
+                  {t('common:button.retry', { defaultValue: 'Retry' })}
+                </Button>
+              </Empty>
             ) : inboxItems.length === 0 ? (
               <Empty description={t('workspace.myMessages.empty')} />
             ) : (
@@ -393,11 +404,13 @@ const Workspace = () => {
             }
           >
             {sessionsQuery.isLoading ? (
-              <div style={{ textAlign: 'center', padding: 24 }}>
-                <Spin />
-              </div>
+              <Skeleton active paragraph={{ rows: 5 }} title={false} />
             ) : sessionsQuery.isError ? (
-              <Empty description={sessionsQuery.error.message} />
+              <Empty description={sessionsQuery.error.message}>
+                <Button onClick={() => sessionsQuery.refetch()}>
+                  {t('common:button.retry', { defaultValue: 'Retry' })}
+                </Button>
+              </Empty>
             ) : sessionItems.length === 0 ? (
               <Empty description={t('workspace.mySessions.empty')} />
             ) : (

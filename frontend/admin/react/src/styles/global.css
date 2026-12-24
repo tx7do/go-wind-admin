@@ -423,6 +423,12 @@ input:-webkit-autofill:active {
     transform-origin: top;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .header-bell-btn:hover .anticon svg {
+        animation: none;
+    }
+}
+
 @keyframes bell-ring {
     0%,
     100% {

@@ -25,7 +25,6 @@
           <div class="overview-footer">
             <span class="footer-label">{{ $t("pages.dashboard.total") }}</span>
             <span class="footer-total">
-              {{ $t("pages.dashboard.total") }}
               <strong>{{ item.totalValue.toLocaleString() }}</strong>
             </span>
           </div>

@@ -281,6 +281,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       }
       closeGuard.markClean();
       canvasDirty.value = false;
+      drawerApi.close();
     } catch (error) {
       console.error('save print template failed:', error);
       notification.error({
@@ -290,7 +291,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
             : $t('ui.notification.create_failed'),
       });
     } finally {
-      drawerApi.close();
       setLoading(false);
     }
   },

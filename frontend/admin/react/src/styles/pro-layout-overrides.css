@@ -91,7 +91,8 @@
 .sider-motion-off .ant-menu-item,
 .sider-motion-off .ant-menu-submenu-title,
 .sider-motion-off .ant-menu-title-content,
-.sider-motion-off .ant-menu-item-icon {
+.sider-motion-off .ant-menu-item-icon,
+.sider-motion-off .ant-menu-submenu-arrow {
     transition: none !important;
 }
 
@@ -101,7 +102,8 @@
     .app-sider .ant-menu-item,
     .app-sider .ant-menu-submenu-title,
     .app-sider .ant-menu-title-content,
-    .app-sider .ant-menu-item-icon {
+    .app-sider .ant-menu-item-icon,
+    .app-sider .ant-menu-submenu-arrow {
         transition: none !important;
     }
 }

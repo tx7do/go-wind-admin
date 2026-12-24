@@ -94,12 +94,16 @@ async function handleSubmit(values: Record<string, any>) {
   <!-- 对齐 react/ele 两步找回密码流；复用包内 AuthenticationForgetPassword 的
        标题/描述/提交钮/返回登录钮（loginPath 默认 /auth/login 与本端一致）。
        title 显式传入以避开包内默认文案自带的 emoji 后缀。 -->
-  <AuthenticationForgetPassword
-    :form-schema="formSchema"
-    :loading="loading"
-    :sub-title="$t('page.auth.forgotDesc')"
-    :submit-button-text="$t(step === 1 ? 'page.auth.forgotSendCode' : 'page.auth.forgotReset')"
-    :title="$t('page.auth.forgetPassword')"
-    @submit="handleSubmit"
-  />
+  <div
+    class="rounded-3xl border border-border bg-card p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+  >
+    <AuthenticationForgetPassword
+      :form-schema="formSchema"
+      :loading="loading"
+      :sub-title="$t('page.auth.forgotDesc')"
+      :submit-button-text="$t(step === 1 ? 'page.auth.forgotSendCode' : 'page.auth.forgotReset')"
+      :title="$t('page.auth.forgetPassword')"
+      @submit="handleSubmit"
+    />
+  </div>
 </template>

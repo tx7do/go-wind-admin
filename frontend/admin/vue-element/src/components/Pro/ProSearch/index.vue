@@ -81,16 +81,19 @@
           </ElButton>
 
           <!-- 展开/收起 -->
-          <span
+          <button
             v-if="isExpandable && hasHiddenFields"
+            type="button"
             class="pro-search__collapse-btn"
+            :aria-expanded="expanded"
+            :aria-label="expanded ? t('common.button.collapse') : t('common.button.expand')"
             @click="toggleExpand"
           >
             {{ expanded ? t("common.button.collapse") : t("common.button.expand") }}
             <ElIcon class="ml-1">
               <component :is="expanded ? ArrowUp : ArrowDown" />
             </ElIcon>
-          </span>
+          </button>
         </div>
       </ElFormItem>
     </ElForm>
@@ -379,6 +382,9 @@ defineExpose({
   user-select: none;
   white-space: nowrap;
   margin-left: 12px;
+  background: transparent;
+  border: none;
+  padding: 0;
 
   &:hover {
     opacity: 0.85;
@@ -395,7 +401,7 @@ defineExpose({
 :deep(.pro-search__actions) {
   .el-button {
     height: 32px;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 0 16px;
     font-size: 14px;
     line-height: normal;
@@ -427,7 +433,7 @@ defineExpose({
     // 此处仅保留尺寸规范，不覆盖其颜色/背景，确保 text 语义在亮/暗模式下都正确。
     &.is-text {
       height: 32px;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 0 16px;
       font-size: 14px;
       line-height: normal;

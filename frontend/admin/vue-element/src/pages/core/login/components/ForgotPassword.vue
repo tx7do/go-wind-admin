@@ -16,6 +16,7 @@
         <el-input
           v-model.trim="stepOneForm.identifier"
           :placeholder="t('core.login.forgotIdentifierPlaceholder')"
+          :aria-label="t('core.login.forgotIdentifierPlaceholder')"
           autocomplete="off"
           @keyup.enter="handleSendCode"
         >
@@ -44,6 +45,7 @@
         <el-input
           v-model.trim="stepTwoForm.code"
           :placeholder="t('core.login.forgotCodePlaceholder')"
+          :aria-label="t('core.login.forgotCodePlaceholder')"
           autocomplete="off"
           @keyup.enter="handleResetSubmit"
         >
@@ -56,6 +58,7 @@
         <el-input
           v-model.trim="stepTwoForm.newPassword"
           :placeholder="t('core.login.forgotNewPasswordPlaceholder')"
+          :aria-label="t('core.login.forgotNewPasswordPlaceholder')"
           :type="passwordVisible ? 'text' : 'password'"
           autocomplete="new-password"
           @keyup.enter="handleResetSubmit"

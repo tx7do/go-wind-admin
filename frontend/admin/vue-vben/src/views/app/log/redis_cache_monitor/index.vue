@@ -55,6 +55,7 @@ const slowLogColumns = [
     title: $t('page.redisCacheMonitor.slowlogId'),
     dataIndex: 'id',
     width: 80,
+    className: 'tabular-nums',
   },
   {
     title: $t('page.redisCacheMonitor.createdAt'),
@@ -66,6 +67,7 @@ const slowLogColumns = [
     title: $t('page.redisCacheMonitor.durationUsec'),
     dataIndex: 'durationUsec',
     width: 120,
+    className: 'tabular-nums',
   },
   {
     title: $t('page.redisCacheMonitor.clientAddr'),
@@ -95,7 +97,7 @@ const slowLogColumns = [
         </template>
         <Descriptions :column="1" bordered>
           <DescriptionsItem :label="$t('page.redisCacheMonitor.dbSize')">
-            <Tag :color="dbSize > 0 ? 'orange' : 'default'">
+            <Tag :color="dbSize > 0 ? 'orange' : 'default'" class="tabular-nums">
               {{ String(dbSize) }}
             </Tag>
           </DescriptionsItem>
@@ -122,7 +124,7 @@ const slowLogColumns = [
             @click="toggleSection(`${section.name}-${idx}`)"
           >
             <span class="card-title">{{ section.name }}</span>
-            <Tag>{{ section.entries.length }}</Tag>
+            <Tag class="tabular-nums">{{ section.entries.length }}</Tag>
             <span class="toggle-hint">
               {{
                 expandedSections[`${section.name}-${idx}`]
@@ -197,20 +199,21 @@ const slowLogColumns = [
 }
 .toggle-hint {
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
   margin-left: auto;
 }
 .collapsed-hint {
   padding: 4px 0;
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
 }
 .entry-value {
   word-break: break-all;
+  font-variant-numeric: tabular-nums;
 }
 .disclaimer {
   margin-top: 16px;
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
 }
 </style>

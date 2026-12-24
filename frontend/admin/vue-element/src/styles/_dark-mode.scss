@@ -23,7 +23,7 @@ html.dark {
   // 避免 Label/正文/标题全部同亮导致层次拉平
   --el-text-color-regular: #DCE3ED !important;     // 常规文字（表单 Label、表格正文）
   --el-text-color-secondary: #8B949E !important;   // 次要文字（冷调灰，对齐规范）
-  --el-text-color-placeholder: #9CA3AF !important; // 占位符文字（对齐 vben：提亮至 gray-400）
+  --el-text-color-placeholder: #6E7681 !important; // 占位符文字（对齐设计规范）
   
   // 暗黑模式下给文本增加极微小的字间距，强迫 Windows 浏览器重新对齐像素点
   // 移除：与亮色模式不一致，且 letter-spacing 差异会导致宽度偏移
@@ -56,7 +56,7 @@ html.dark {
   // 文本色层级体系（design-language.md §2.3）
   --dark-text-primary: #F8FAFC;       // 一级文本：表头主文本/选中菜单项/核心标题
   --dark-text-secondary: #8B949E;     // 二级文本：未选中菜单项/面包屑非当前页/辅助说明（冷调灰，WCAG 4.5:1）
-  --dark-text-placeholder: #9ca3af;   // 三级文本：占位符/时间戳/辅助说明
+  --dark-text-placeholder: #6E7681;   // 三级文本：占位符/时间戳/辅助说明
   --dark-text-data: #CFD3DC;          // 数据文本：表格数据行主体（柔和灰白，避免纯白光晕效应）
 
   // 2. 色彩体系（跟随用户主题色）
@@ -420,8 +420,7 @@ html.dark {
     .el-textarea__inner {
       background-color: var(--dark-bg-input) !important; // 输入框与表面同层（§2.3）
       border-color: var(--dark-border) !important;       // 加深边框
-      box-shadow: 0 0 0 1px var(--dark-border) inset, 
-                  inset 0 1px 2px rgba(255, 255, 255, 0.05) !important; // 1px 内阴影，替代纯边框，更有“浮起”的层级感
+      box-shadow: 0 0 0 1px var(--dark-border) inset !important;
       color: var(--dark-text-primary) !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important; // 平滑过渡动画
   
@@ -431,10 +430,9 @@ html.dark {
         color: var(--dark-text-placeholder) !important;
       }
   
-      // hover 态：背景色微亮，提升交互反馈
+      // hover 态：边框微亮
       &:hover {
-        border-color: rgba(255, 255, 255, 0.15) !important;
-        background-color: var(--dark-bg-hover) !important;
+        border-color: rgba(255, 255, 255, 0.2) !important;
       }
   
       // 聚焦态：边框用主色高亮 + 外发光，给用户明确的操作反馈
@@ -442,7 +440,6 @@ html.dark {
         border-color: var(--dark-primary) !important;
         box-shadow: 0 0 0 1px var(--dark-primary) inset,
                     0 0 0 3px rgba(0, 107, 230, 0.12) !important;
-        background-color: var(--dark-bg-hover) !important;
       }
   
       // 校验错误态：高饱和红
@@ -474,8 +471,7 @@ html.dark {
     .el-input__wrapper {
       background-color: var(--dark-bg-input) !important;
       border-color: var(--dark-border) !important;
-      box-shadow: 0 0 0 1px var(--dark-border) inset, 
-                  inset 0 1px 2px rgba(255, 255, 255, 0.05) !important;
+      box-shadow: 0 0 0 1px var(--dark-border) inset !important;
     }
 
     // select 的输入框
@@ -493,7 +489,6 @@ html.dark {
     // hover 态
     &:hover .el-input__wrapper {
       border-color: var(--dark-primary) !important;
-      background-color: var(--dark-bg-hover) !important;
     }
 
     // 聚焦态
@@ -502,7 +497,6 @@ html.dark {
       border-color: var(--dark-primary) !important;
       box-shadow: 0 0 0 1px var(--dark-primary) inset,
                   0 0 0 3px var(--el-color-primary-light-8) !important;
-      background-color: var(--dark-bg-hover) !important;
     }
   }
 
@@ -869,32 +863,32 @@ html.dark {
     // Tag 文字字重提粗：暗黑底上 450 偏细，500 厚实
     font-weight: 500 !important;
 
-    // 主色调（§2.1 主色 hsl(212 100% 45%) 的 α 衍生；文字提亮至 L65% 保证暗底可读）
+    // 主色调（§2.1 主色 hsl(212 100% 45%) 的 α 衍生；文字走 OKLCH 文字档）
     &.el-tag--primary {
       background-color: rgba(0, 107, 230, 0.15) !important;
       border-color: rgba(0, 107, 230, 0.35) !important;
-      color: hsl(212, 100%, 65%) !important;
+      color: var(--gowind-primary-text) !important;
     }
 
     // 成功态（§2.1 success hsl(144 57% 58%)）
     &.el-tag--success {
       background-color: rgba(87, 209, 136, 0.12) !important;
       border-color: rgba(87, 209, 136, 0.3) !important;
-      color: #57d188 !important;
+      color: var(--gowind-success-text) !important;
     }
 
     // 警告态（§2.1 warning hsl(42 84% 61%)）
     &.el-tag--warning {
       background-color: rgba(239, 189, 72, 0.12) !important;
       border-color: rgba(239, 189, 72, 0.3) !important;
-      color: #efbd48 !important;
+      color: var(--gowind-warning-text) !important;
     }
 
     // 危险态（§2.1 destructive hsl(348 100% 61%)）
     &.el-tag--danger {
       background-color: rgba(255, 56, 96, 0.12) !important;
       border-color: rgba(255, 56, 96, 0.3) !important;
-      color: #ff3860 !important;
+      color: var(--gowind-danger-text) !important;
     }
 
     // 信息态（石板灰，§2.2 灰阶 slate 族）

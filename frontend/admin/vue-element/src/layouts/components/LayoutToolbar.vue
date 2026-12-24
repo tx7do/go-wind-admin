@@ -17,7 +17,12 @@
       <div
         v-if="preferences.app.enablePreferences"
         class="navbar-actions__item"
+        role="button"
+        tabindex="0"
+        :aria-label="$t('common.header.settings')"
         @click="handleSettingsClick"
+        @keydown.enter="handleSettingsClick"
+        @keydown.space.prevent="handleSettingsClick"
       >
         <SvgIcon icon="setting" />
       </div>
@@ -114,16 +119,17 @@ function handleSettingsClick() {
 .navbar-actions {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 32px;
+  gap: 4px;
 
   &__item {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px; /* 增加最小点击区域到44px，符合人机交互标准 */
-    height: 44px;
-    padding: 0 8px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
     text-align: center;
     cursor: pointer;
     border-radius: 8px;
@@ -144,21 +150,20 @@ function handleSettingsClick() {
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 44px;
+      height: 32px;
     }
 
     // 图标样式
     :deep(.svg-local-icon) {
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
       color: var(--el-text-color-regular);
       transition: all 0.2s ease;
     }
 
-    // hover 态：柔和背景 + 图标主色高亮 + 轻微放大
+    // hover 态：柔和背景 + 图标主色高亮
     &:hover {
       background: rgba(0, 0, 0, 0.04);
-      transform: scale(1.05);
 
       :deep(.svg-local-icon) {
         color: var(--gowind-primary-text);
@@ -209,7 +214,6 @@ function handleSettingsClick() {
 
     &:hover {
       background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.05);
 
       :deep(.svg-local-icon) {
         color: #ffffff;
@@ -229,17 +233,17 @@ function handleSettingsClick() {
   }
 
   // 租户选择器在白色文字模式下的样式
-  ::v-deep(.tenant-switcher__trigger) {
+  :deep(.tenant-switcher__trigger) {
     color: rgba(255, 255, 255, 0.85);
   }
-  ::v-deep(.tenant-switcher__trigger .tenant-switcher__icon) {
+  :deep(.tenant-switcher__trigger .tenant-switcher__icon) {
     color: rgba(255, 255, 255, 0.85);
   }
-  ::v-deep(.tenant-switcher__trigger:hover) {
+  :deep(.tenant-switcher__trigger:hover) {
     color: #ffffff;
     background: rgba(255, 255, 255, 0.08);
   }
-  ::v-deep(.tenant-switcher__trigger:hover .tenant-switcher__icon) {
+  :deep(.tenant-switcher__trigger:hover .tenant-switcher__icon) {
     color: #ffffff;
   }
 }
@@ -253,7 +257,6 @@ function handleSettingsClick() {
 
     &:hover {
       background: rgba(0, 0, 0, 0.04);
-      transform: scale(1.05);
 
       :deep(.svg-local-icon) {
         color: var(--gowind-primary-text) !important;
@@ -273,23 +276,23 @@ function handleSettingsClick() {
   }
 
   // 租户选择器在深色文字模式下的样式
-  ::v-deep(.tenant-switcher__trigger) {
+  :deep(.tenant-switcher__trigger) {
     color: var(--el-text-color-regular) !important;
   }
-  ::v-deep(.tenant-switcher__trigger .tenant-switcher__icon) {
+  :deep(.tenant-switcher__trigger .tenant-switcher__icon) {
     color: var(--el-text-color-regular) !important;
   }
-  ::v-deep(.tenant-switcher__trigger:hover) {
+  :deep(.tenant-switcher__trigger:hover) {
     color: var(--gowind-primary-text) !important;
     background: var(--el-fill-color-light);
   }
-  ::v-deep(.tenant-switcher__trigger:hover .tenant-switcher__icon) {
+  :deep(.tenant-switcher__trigger:hover .tenant-switcher__icon) {
     color: var(--gowind-primary-text) !important;
   }
 }
 
 // 确保下拉菜单中的图标不受影响
-::v-deep(.el-dropdown-menu) {
+:deep(.el-dropdown-menu) {
   [class^="svg-local-icon"] {
     color: var(--el-text-color-regular) !important;
 

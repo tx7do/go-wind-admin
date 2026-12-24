@@ -7,6 +7,7 @@
         <el-input
           v-model.trim="mfaForm.code"
           :placeholder="t('core.login.mfaCodePlaceholder')"
+          :aria-label="t('core.login.mfaCodePlaceholder')"
           inputmode="numeric"
           maxlength="6"
           @keyup.enter="handleSubmit"

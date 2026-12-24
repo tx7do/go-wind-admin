@@ -4,7 +4,7 @@
     :title="`${$t('page.workflow.designerTitle')} · ${def?.code ?? ''} v${def?.version ?? '?'}`"
     width="92%"
     destroy-on-close
-    @close="emit('close')"
+    @close="requestClose"
   >
     <div v-if="def" class="designer-body">
       <div class="designer-mode-bar">
@@ -17,12 +17,18 @@
       </div>
       <!-- gwf-designer 根节点无内置高度：height="100%" 对 auto 父级塌陷，
            scoped 样式把画布容器首个子元素（组件根）撑到全高 -->
-      <div data-gwf-canvas class="designer-fill" style="flex: 1; min-height: 480px">
+      <div
+        data-gwf-canvas
+        class="designer-fill"
+        style="flex: 1; min-height: 480px"
+        @pointerdown.capture="dirty = true"
+        @keydown.capture="dirty = true"
+      >
         <FlowDesigner v-if="mode === 'canvas'" ref="designerRef" :document="doc" height="100%" />
         <ApprovalTree
           v-else
           :document="doc"
-          @change="doc = $event"
+          @change="onTreeChange"
           @unsupported="onTreeUnsupported"
         />
       </div>
@@ -55,9 +61,15 @@
  * 报 "no definitions loaded"——nodeConfig 空/坏 JSON 时给一棵 emptyTree 初始
  * 审批树（新建草稿的第一笔保存必须可用）。
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { Drawer as ADrawer, Button as AButton, Segmented as ASegmented, message } from 'ant-design-vue';
+import {
+  Drawer as ADrawer,
+  Button as AButton,
+  Modal,
+  Segmented as ASegmented,
+  message,
+} from 'ant-design-vue';
 
 import { ApprovalTree, FlowDesigner } from '@go-wind/flow-designer-vue';
 import '@go-wind/flow-designer-vue/style.css';
@@ -82,6 +94,7 @@ const emit = defineEmits<{ close: []; saved: [] }>();
 
 const designerRef = ref<InstanceType<typeof FlowDesigner>>();
 const saving = ref(false);
+const dirty = ref(false);
 
 function initialDoc(): DesignerDocument {
   const cfg = props.def?.nodeConfig;
@@ -98,6 +111,37 @@ function initialDoc(): DesignerDocument {
 const doc = ref<DesignerDocument>(initialDoc());
 const mode = ref<DesignerMode>('canvas');
 const treeLocked = ref<string | null>(null);
+
+watch(
+  () => props.def,
+  () => {
+    dirty.value = false;
+    doc.value = initialDoc();
+    mode.value = 'canvas';
+    treeLocked.value = null;
+  },
+);
+
+function onTreeChange(next: DesignerDocument) {
+  doc.value = next;
+  dirty.value = true;
+}
+
+function requestClose() {
+  if (!dirty.value) {
+    emit('close');
+    return;
+  }
+  Modal.confirm({
+    title: $t('ui.drawer.unsavedMessage'),
+    okText: $t('ui.drawer.discardButton'),
+    cancelText: $t('common.cancel'),
+    onOk: () => {
+      dirty.value = false;
+      emit('close');
+    },
+  });
+}
 // 代租户态读取一次即可（切租户走整页重载）
 getImpersonatedTenant();
 
@@ -146,6 +190,7 @@ async function save() {
       updateMask: 'nodeConfig',
     });
     message.success($t('page.workflow.saved'));
+    dirty.value = false;
     emit('saved');
   } catch (err: any) {
     console.error('save workflow design failed', err);
@@ -175,8 +220,7 @@ async function save() {
 }
 
 .tree-locked-hint {
-  color: var(--foreground);
-  opacity: 0.6;
+  color: hsl(var(--muted-foreground));
   font-size: 12px;
 }
 
@@ -188,8 +232,7 @@ async function save() {
 }
 
 .draft-hint {
-  color: var(--foreground);
-  opacity: 0.6;
+  color: hsl(var(--muted-foreground));
   font-size: 12px;
 }
 </style>

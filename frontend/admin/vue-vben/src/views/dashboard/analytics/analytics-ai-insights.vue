@@ -65,15 +65,14 @@ const failRate = computed(() => {
 });
 
 const ACTION_COLORS: Record<string, string> = {
-  // 语义可对应的动作用 §2.1 的语义 token；EXPORT/UPDATE 的紫/青是纯分类装饰色，
-  // 本仓 token 表里没有对应项，要收口得先扩 §2.1 再三端同补，故此处保留原值。
+  // 语义可对应的动作用 §2.1 的语义 token；EXPORT/UPDATE 复用同文件指标带的主题自适应变量
   ASSIGN: 'hsl(var(--success))',
   CREATE: 'hsl(var(--primary))',
   DELETE: 'hsl(var(--destructive))',
-  EXPORT: '#a78bfa',
+  EXPORT: 'var(--metric-violet)',
   IMPORT: 'hsl(var(--warning))',
   OTHER: 'hsl(var(--muted-foreground))',
-  UPDATE: '#22d3ee',
+  UPDATE: 'var(--metric-cyan)',
 };
 
 const actionBars = computed(() => {

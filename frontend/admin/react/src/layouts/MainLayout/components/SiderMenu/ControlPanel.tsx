@@ -1,7 +1,7 @@
 import { Button, Tooltip } from 'antd';
 import {
-  DoubleLeftOutlined,
-  DoubleRightOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
   PushpinOutlined,
   PushpinFilled,
 } from '@ant-design/icons';
@@ -43,7 +43,8 @@ export const ControlPanel = ({
       >
         <Button
           type="text"
-          icon={collapsed ? <DoubleRightOutlined /> : <DoubleLeftOutlined />}
+          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          aria-label={collapsed ? t('sidebar.expandMenu') : t('sidebar.collapseMenu')}
           onClick={onToggleCollapse}
           style={{
             color: 'var(--ant-color-text-secondary)',
@@ -65,6 +66,7 @@ export const ControlPanel = ({
           <Button
             type="text"
             icon={!expandOnHover ? <PushpinFilled /> : <PushpinOutlined />}
+            aria-label={expandOnHover ? t('sidebar.switchToManual') : t('sidebar.switchToAuto')}
             onClick={onToggleExpandOnHover}
             style={{
               color: !expandOnHover

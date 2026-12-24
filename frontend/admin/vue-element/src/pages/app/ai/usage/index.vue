@@ -3,7 +3,7 @@
     <!-- 汇总卡 -->
     <el-row :gutter="16" class="mb-4">
       <el-col v-for="m in metricItems" :key="m.label" :xs="24" :sm="8">
-        <el-card shadow="hover">
+        <el-card shadow="never">
           <div class="metric-label">{{ m.label }}</div>
           <div class="metric-value" :style="{ color: m.color }">{{ m.value }}</div>
           <el-progress

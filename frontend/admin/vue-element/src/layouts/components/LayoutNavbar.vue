@@ -4,14 +4,32 @@
     <div class="navbar__left">
       <!-- 侧边栏显示/隐藏按钮 -->
       <ElTooltip :content="$t('common.header.sidebar')" placement="bottom">
-              <div v-if="widget.sidebarToggle" class="navbar-action" @click="toggleSidebarVisibility">
+              <div
+        v-if="widget.sidebarToggle"
+        class="navbar-action"
+        role="button"
+        tabindex="0"
+        :aria-label="$t('common.header.sidebar')"
+        @click="toggleSidebarVisibility"
+        @keydown.enter="toggleSidebarVisibility"
+        @keydown.space.prevent="toggleSidebarVisibility"
+      >
         <SvgIcon icon="collapse" :class="{ 'is-active': isSidebarEnabled }" />
       </div>
       </ElTooltip>
 
       <!-- 刷新内容区按钮 -->
       <ElTooltip :content="$t('common.header.refresh')" placement="bottom">
-              <div v-if="widget.refresh" class="navbar-action" @click="handleRefresh">
+              <div
+        v-if="widget.refresh"
+        class="navbar-action"
+        role="button"
+        tabindex="0"
+        :aria-label="$t('common.header.refresh')"
+        @click="handleRefresh"
+        @keydown.enter="handleRefresh"
+        @keydown.space.prevent="handleRefresh"
+      >
         <SvgIcon icon="refresh" :class="{ 'is-spin': contentRefreshing }" />
       </div>
       </ElTooltip>
@@ -38,7 +56,12 @@
               <div
         v-if="preferences.app.enablePreferences"
         class="navbar-action"
+        role="button"
+        tabindex="0"
+        :aria-label="$t('common.header.preferences')"
         @click="handleSettingsClick"
+        @keydown.enter="handleSettingsClick"
+        @keydown.space.prevent="handleSettingsClick"
       >
         <SvgIcon icon="setting" />
       </div>

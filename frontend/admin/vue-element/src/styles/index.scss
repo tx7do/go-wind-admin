@@ -44,13 +44,6 @@
     sans-serif !important;
   // 正文 400（设计语言规范 2.5：正文 400 / 标题 600）
   --el-font-weight-primary: 400;
-  // 亮色文字加深，不用浅灰，避免发虚
-  // ⚠ 这三行是死声明：theme-chalk 的 base.css 由 unplugin 在本文件之后追加，等价选择器
-  //   反超（2026-10-14 浅色登录页实测 paints #303133 / #606266）。生效档在
-  //   vendors/_element-plus.scss 的 :root 块里，带 !important。
-  --el-text-color-primary: #1F2937;
-  --el-text-color-regular: #374151;
-  --el-text-color-secondary: #6B7280; // 辅助文字（创建时间、发送人等）加深，避免浅色页面过淡发飘
   --el-font-weight-bold: 600;
 }
 
@@ -202,4 +195,18 @@ input:-webkit-autofill:active {
   caret-color: var(--el-text-color-regular);
   -webkit-box-shadow: 0 0 0 1000px var(--el-input-bg-color, var(--el-fill-color-blank)) inset;
   transition: background-color 99999s ease-in-out 0s;
+}
+
+// ============================================
+// 5. 尊重系统“减少动态效果”偏好（a11y）
+// ============================================
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

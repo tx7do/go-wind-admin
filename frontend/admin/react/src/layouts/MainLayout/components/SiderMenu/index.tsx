@@ -178,6 +178,9 @@ export const Index = ({
     >
       {/* Logo 区域：与顶栏等高 50px 对齐，底部发丝线与顶栏底线贯通 */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={preferences.app.name || t('home')}
         style={{
           height: 50,
           display: 'flex',
@@ -193,6 +196,12 @@ export const Index = ({
           transition: siderPaddingMotion,
         }}
         onClick={() => navigate('/')}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigate('/');
+          }
+        }}
       >
         {preferences.logo.enable && (
           <img

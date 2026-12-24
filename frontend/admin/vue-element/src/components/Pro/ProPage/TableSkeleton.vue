@@ -1,18 +1,5 @@
 <template>
   <div class="table-skeleton">
-    <!-- 工具栏骨架 -->
-    <div class="ts-toolbar">
-      <div class="ts-toolbar__left">
-        <div class="ts-btn ts-btn--primary" />
-        <div class="ts-btn" />
-      </div>
-      <div class="ts-toolbar__right">
-        <div class="ts-btn-circle" />
-        <div class="ts-btn-circle" />
-        <div class="ts-btn-circle" />
-      </div>
-    </div>
-
     <!-- 搜索栏骨架 -->
     <div v-if="showSearch" class="ts-search">
       <div v-for="i in searchFields" :key="i" class="ts-field" :style="stagger(i * 0.06)">
@@ -25,49 +12,64 @@
       </div>
     </div>
 
-    <!-- 表格卡片骨架 -->
+    <!-- 表格卡片骨架（镜像 ProPage__content：工具栏 → 表头/行 → 分页） -->
     <div class="ts-table-card">
-      <!-- 表头 -->
-      <div class="ts-thead">
-        <div v-if="showSelection" class="ts-checkbox" />
-        <div v-if="showIndex" class="ts-th" style="width: 50px">#</div>
-        <div v-for="col in columns" :key="col.key" class="ts-th" :style="{ width: col.width }">
-          {{ col.label }}
+      <!-- 工具栏骨架 -->
+      <div class="ts-toolbar">
+        <div class="ts-toolbar__left">
+          <div class="ts-btn ts-btn--primary" />
+          <div class="ts-btn" />
         </div>
-        <div class="ts-th ts-th--end" />
-      </div>
-      <!-- 行 -->
-      <div v-for="i in rows" :key="i" class="ts-trow" :style="stagger(i * 0.04)">
-        <div v-if="showSelection" class="ts-checkbox" />
-        <div v-if="showIndex" class="ts-td">
-          <div class="ts-bar ts-bar--xs ts-bar--subtle" style="width: 24px" />
-        </div>
-        <div v-for="col in columns" :key="col.key" class="ts-td">
-          <div
-            class="ts-bar"
-            :class="col.barClass"
-            :style="{ width: col.barWidths[(i - 1) % col.barWidths.length] }"
-          />
-        </div>
-        <div class="ts-td ts-td--end">
-          <div class="ts-link-bar" />
-          <div class="ts-link-sep" />
-          <div class="ts-link-bar" />
+        <div class="ts-toolbar__right">
+          <div class="ts-btn-circle" />
+          <div class="ts-btn-circle" />
+          <div class="ts-btn-circle" />
         </div>
       </div>
-    </div>
 
-    <!-- 分页器骨架 -->
-    <div v-if="showPagination" class="ts-pagination">
-      <div class="ts-bar ts-bar--xs ts-bar--subtle" style="width: 120px" />
-      <div class="ts-pagi-pages">
-        <div
-          v-for="p in 5"
-          :key="p"
-          class="ts-pagi-btn"
-          :class="{ 'ts-pagi-btn--active': p === 1 }"
-        />
-        <div class="ts-pagi-btn ts-pagi-btn--nav" />
+      <!-- 表头 -->
+      <div class="ts-table-body">
+        <div class="ts-thead">
+          <div v-if="showSelection" class="ts-checkbox" />
+          <div v-if="showIndex" class="ts-th" style="width: 50px">#</div>
+          <div v-for="col in columns" :key="col.key" class="ts-th" :style="{ width: col.width }">
+            {{ col.label }}
+          </div>
+          <div class="ts-th ts-th--end" />
+        </div>
+        <!-- 行 -->
+        <div v-for="i in rows" :key="i" class="ts-trow" :style="stagger(i * 0.04)">
+          <div v-if="showSelection" class="ts-checkbox" />
+          <div v-if="showIndex" class="ts-td">
+            <div class="ts-bar ts-bar--xs ts-bar--subtle" style="width: 24px" />
+          </div>
+          <div v-for="col in columns" :key="col.key" class="ts-td">
+            <div
+              class="ts-bar"
+              :class="col.barClass"
+              :style="{ width: col.barWidths[(i - 1) % col.barWidths.length] }"
+            />
+          </div>
+          <div class="ts-td ts-td--end">
+            <div class="ts-link-bar" />
+            <div class="ts-link-sep" />
+            <div class="ts-link-bar" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 分页器骨架 -->
+      <div v-if="showPagination" class="ts-pagination">
+        <div class="ts-bar ts-bar--xs ts-bar--subtle" style="width: 120px" />
+        <div class="ts-pagi-pages">
+          <div
+            v-for="p in 5"
+            :key="p"
+            class="ts-pagi-btn"
+            :class="{ 'ts-pagi-btn--active': p === 1 }"
+          />
+          <div class="ts-pagi-btn ts-pagi-btn--nav" />
+        </div>
       </div>
     </div>
   </div>
@@ -153,7 +155,7 @@ function stagger(delay: number) {
 .table-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 // =============== 基础骨架条 ===============
@@ -299,6 +301,7 @@ function stagger(delay: number) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 8px;
 
   &__left {
     display: flex;
@@ -361,12 +364,22 @@ function stagger(delay: number) {
 
 // 表格卡片
 .ts-table-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   background: var(--el-bg-color);
   border-radius: 12px;
   border: 1px solid var(--gowind-card-border);
   overflow: hidden;
   box-shadow: var(--gowind-card-shadow);
   flex: 1;
+}
+
+.ts-table-body {
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 // 表头
@@ -424,7 +437,7 @@ function stagger(delay: number) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 2px;
+  margin-top: 16px;
 }
 
 .ts-pagi-pages {

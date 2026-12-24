@@ -1,12 +1,12 @@
 <template>
   <div class="server-monitor-page app-container">
     <template v-if="isLoading">
-      <el-card shadow="hover" class="mb-4">
+      <el-card shadow="never" class="mb-4">
         <div class="loading-wrap"><el-skeleton :rows="3" animated /></div>
       </el-card>
     </template>
     <template v-else>
-      <el-card shadow="hover" class="mb-4">
+      <el-card shadow="never" class="mb-4">
         <template #header>
           <div class="card-header">
             <span class="card-title">{{ $t("pages.server_monitor.database") }}</span>
@@ -26,7 +26,7 @@
         </el-descriptions>
       </el-card>
 
-      <el-card shadow="hover" class="mb-4">
+      <el-card shadow="never" class="mb-4">
         <template #header>
           <span class="card-title">{{ $t("pages.server_monitor.goRuntime") }}</span>
         </template>
@@ -40,7 +40,7 @@
         </el-descriptions>
       </el-card>
 
-      <el-card shadow="hover">
+      <el-card shadow="never">
         <template #header>
           <span class="card-title">{{ $t("pages.server_monitor.host") }}</span>
         </template>

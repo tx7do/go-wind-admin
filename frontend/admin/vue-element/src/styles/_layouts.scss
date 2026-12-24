@@ -292,7 +292,7 @@ html.dark .table-icon-btn {
   }
 
   &--primary {
-    color: var(--el-color-primary-light-3) !important;
+    color: var(--gowind-primary-text) !important;
 
     &:hover {
       background-color: var(--el-color-primary-light-9);
@@ -300,7 +300,7 @@ html.dark .table-icon-btn {
   }
 
   &--danger {
-    color: var(--el-color-danger-light-3) !important;
+    color: var(--gowind-danger-text) !important;
 
     &:hover {
       background-color: var(--el-color-danger-light-9);
@@ -308,7 +308,7 @@ html.dark .table-icon-btn {
   }
 
   &--success {
-    color: var(--el-color-success-light-3) !important;
+    color: var(--gowind-success-text) !important;
 
     &:hover {
       background-color: var(--el-color-success-light-9);
@@ -316,7 +316,7 @@ html.dark .table-icon-btn {
   }
 
   &--warning {
-    color: var(--el-color-warning-light-3) !important;
+    color: var(--gowind-warning-text) !important;
 
     &:hover {
       background-color: var(--el-color-warning-light-9);
@@ -360,18 +360,9 @@ html.dark .table-icon-btn {
 // ============================================
 
 // 信息态标签：文字色使用 Element Plus 主题 info 色（亮/暗模式自动切换）
+// primary/success/warning/danger 均已由 vendors/_element-plus.scss 的 OKLCH --gowind-*-text 统一管理。
 .el-tag--plain.el-tag--info {
-  --el-tag-text-color: var(--el-color-info);
-}
-
-// 成功态标签：文字色使用 Element Plus 主题 success 色（亮/暗模式自动切换）
-.el-tag--plain.el-tag--success {
-  --el-tag-text-color: var(--el-color-success);
-}
-
-// 主色调标签：文字加深至 primary-dark-2，自适应主题色
-.el-tag--plain.el-tag--primary {
-  --el-tag-text-color: var(--el-color-primary-dark-2);
+  --el-tag-text-color: var(--gowind-primary-text);
 }
 
 // ============================================

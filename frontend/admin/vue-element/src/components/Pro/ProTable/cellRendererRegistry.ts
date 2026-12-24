@@ -1,4 +1,4 @@
-import { defineComponent, h } from "vue";
+import { defineComponent, Fragment, h } from "vue";
 import type { Component, FunctionalComponent } from "vue";
 import { formatDate } from "@go-wind/admin-core";
 import {
@@ -41,21 +41,15 @@ function getTagType(
   return value ? "success" : "danger";
 }
 
-function getIconBtnVariant(btn: Record<string, any>): string {
-  const type = btn.attrs?.type;
-  if (type === "danger") return "danger";
-  if (type === "success") return "success";
-  if (type === "warning") return "warning";
-  return "primary";
-}
-
 const ImageCell: FunctionalComponent<CellRendererContext> = ({ col, row, field }) => {
   if (!field) return null;
   const val = row[field];
   const style = `width: ${col.imageWidth ?? 40}px; height: ${col.imageHeight ?? 40}px`;
 
   if (Array.isArray(val)) {
-    return h("template", [
+    return h(
+      Fragment,
+      null,
       val.map((item: string, idx: number) =>
         h(ElImage, {
           src: item,
@@ -64,8 +58,8 @@ const ImageCell: FunctionalComponent<CellRendererContext> = ({ col, row, field }
           previewTeleported: true,
           style,
         })
-      ),
-    ]);
+      )
+    );
   }
 
   return h(ElImage, {
@@ -193,6 +187,7 @@ const ToolCell = defineComponent({
                     type: "primary",
                     size: "small",
                     title: $t("common.button.more"),
+                    "aria-label": $t("common.button.more"),
                   },
                   () => [h(SvgIcon, { icon: "lucide:chevron-down", size: 14 })]
                 ),

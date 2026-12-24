@@ -154,7 +154,7 @@ const sidebarStyle = computed(() => ({
         position: "absolute" as const,
         zIndex: 1000,
         // 展开时添加阴影
-        ...(isHoverExpanded.value ? { boxShadow: "6px 0 16px rgba(0, 0, 0, 0.08)" } : {}),
+        ...(isHoverExpanded.value ? { boxShadow: "var(--el-box-shadow-light)" } : {}),
       }
     : {}),
 }));

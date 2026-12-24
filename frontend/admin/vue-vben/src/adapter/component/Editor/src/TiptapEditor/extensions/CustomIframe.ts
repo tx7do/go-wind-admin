@@ -86,7 +86,7 @@ export const CustomIframe = Node.create({
       mergeAttributes(HTMLAttributes, {
         frameborder: '0',
         style:
-          'max-width: 100%; border: 1px solid var(--border); border-radius: 6px; margin: 12px 0;',
+          'max-width: 100%; border: 1px solid hsl(var(--border)); border-radius: 6px; margin: 12px 0;',
       }),
     ];
   },

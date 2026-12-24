@@ -8,7 +8,15 @@
       :content="collapsed ? t('common.sidebar.expandMenu') : t('common.sidebar.collapseMenu')"
       :placement="collapsed ? 'right' : 'top'"
     >
-      <div class="sidebar-control-panel__btn" @click="$emit('toggle-collapse')">
+      <div
+        class="sidebar-control-panel__btn"
+        role="button"
+        tabindex="0"
+        :aria-label="collapsed ? t('common.sidebar.expandMenu') : t('common.sidebar.collapseMenu')"
+        @click="$emit('toggle-collapse')"
+        @keydown.enter="$emit('toggle-collapse')"
+        @keydown.space.prevent="$emit('toggle-collapse')"
+      >
         <ElIcon :size="15">
           <DArrowLeft v-if="!collapsed" />
           <DArrowRight v-else />
@@ -27,7 +35,14 @@
       <div
         class="sidebar-control-panel__btn"
         :class="{ 'is-pinned': !expandOnHover }"
+        role="button"
+        tabindex="0"
+        :aria-label="
+          expandOnHover ? t('common.sidebar.switchToFixed') : t('common.sidebar.switchToAuto')
+        "
         @click="$emit('toggle-expand-on-hover')"
+        @keydown.enter="$emit('toggle-expand-on-hover')"
+        @keydown.space.prevent="$emit('toggle-expand-on-hover')"
       >
         <ElIcon :size="15" :class="{ 'is-unpinned': expandOnHover }">
           <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">

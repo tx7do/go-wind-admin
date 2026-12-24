@@ -385,7 +385,7 @@ const NotificationRulePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ x: 1200 }}
+          scroll={{ x: 1370 }}
         />
       </div>
 

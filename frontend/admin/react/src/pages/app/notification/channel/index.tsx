@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -148,6 +148,15 @@ const NotificationChannelManagement = () => {
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<NotificationChannel | undefined>();
   const [testTarget, setTestTarget] = useState<NotificationChannel | undefined>();
+  const [hideRemarkColumn, setHideRemarkColumn] = useState(() => window.innerWidth < 1600);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1599px)');
+    const sync = () => setHideRemarkColumn(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const refresh = () => {
     actionRef.current?.reload();
@@ -170,6 +179,7 @@ const NotificationChannelManagement = () => {
     try {
       await deleteMutation.mutateAsync({ id: record.id });
     } catch (error: any) {
+      console.error('delete notification channel failed', error);
       message.error(error.message || t('deleteFailed'));
     }
   };
@@ -214,6 +224,7 @@ const NotificationChannelManagement = () => {
       refresh();
       return true;
     } catch (error: any) {
+      console.error('save notification channel failed', error);
       message.error(error.message || t('saveFailed'));
       return false;
     }
@@ -231,6 +242,7 @@ const NotificationChannelManagement = () => {
       setTestTarget(undefined);
       return true;
     } catch (error: any) {
+      console.error('send test notification channel failed', error);
       message.error(error.message || t('testSendFailed'));
       return false;
     }
@@ -367,7 +379,7 @@ const NotificationChannelManagement = () => {
       dataIndex: 'remark',
       width: 140,
       ellipsis: true,
-      hideInTable: window.innerWidth < 1600,
+      hideInTable: hideRemarkColumn,
       render: (_, record) => record.remark || '-',
     },
     {
@@ -454,7 +466,7 @@ const NotificationChannelManagement = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ x: 2110 }}
+          scroll={{ x: 2180 }}
         />
       </div>
 

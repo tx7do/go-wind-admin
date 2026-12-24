@@ -130,6 +130,7 @@ const SearchRow = ({
   onMouseEnter,
   onClick,
   onRemove,
+  removeLabel,
 }: {
   iconNode?: React.ReactNode;
   title: string;
@@ -137,11 +138,20 @@ const SearchRow = ({
   onMouseEnter: () => void;
   onClick: () => void;
   onRemove?: () => void;
+  removeLabel?: string;
 }) => (
   <div
     className="semantic-search-item"
+    role="button"
+    tabIndex={0}
     onMouseEnter={onMouseEnter}
     onClick={onClick}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClick();
+      }
+    }}
     style={{
       display: 'flex',
       alignItems: 'center',
@@ -178,12 +188,17 @@ const SearchRow = ({
       {title}
     </span>
     {onRemove && (
-      <span
-        role="button"
-        tabIndex={-1}
+      <button
+        type="button"
+        aria-label={removeLabel || 'Remove'}
         onClick={(e) => {
           e.stopPropagation();
           onRemove();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.stopPropagation();
+          }
         }}
         style={{
           display: 'inline-flex',
@@ -191,8 +206,10 @@ const SearchRow = ({
           fontSize: 11,
           lineHeight: 1,
           borderRadius: 4,
+          border: 'none',
+          cursor: 'pointer',
           color: active ? 'var(--ant-color-white)' : 'var(--ant-color-text-secondary)',
-          backgroundColor: active ? 'transparent' : 'transparent',
+          backgroundColor: 'transparent',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = active
@@ -204,7 +221,7 @@ const SearchRow = ({
         }}
       >
         <CloseOutlined />
-      </span>
+      </button>
     )}
   </div>
 );
@@ -911,6 +928,7 @@ export const HeaderContent = ({
             <Button
               type="text"
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              aria-label={collapsed ? t('header.expandSidebar') : t('header.collapseSidebar')}
               onClick={onToggleCollapse}
               style={btnStyle}
             />
@@ -923,6 +941,7 @@ export const HeaderContent = ({
             <Button
               type="text"
               icon={<ReloadOutlined />}
+              aria-label={t('header.refresh')}
               onClick={onRefresh}
               style={btnStyle}
             />
@@ -1174,8 +1193,10 @@ export const HeaderContent = ({
               </div>
             </Modal>
 
-            <div
+            <button
+              type="button"
               className="search-trigger-btn"
+              aria-label={t('header.search')}
               onClick={() => {
                 loadSearchHistory();
                 setActiveIndex(-1);
@@ -1188,7 +1209,7 @@ export const HeaderContent = ({
                 height: 32,
                 padding: '0 10px 0 12px',
                 borderRadius: 999,
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f4f7fb',
+                backgroundColor: 'var(--ant-color-fill-quaternary)',
                 border: '1px solid var(--ant-color-border-secondary)',
                 cursor: 'pointer',
                 transition: 'background-color 0.2s, border-color 0.2s',
@@ -1200,9 +1221,7 @@ export const HeaderContent = ({
                   'color-mix(in srgb, var(--app-color-primary, #006be6) 28%, var(--ant-color-border-secondary))';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = isDark
-                  ? 'rgba(255, 255, 255, 0.04)'
-                  : '#f4f7fb';
+                e.currentTarget.style.backgroundColor = 'var(--ant-color-fill-quaternary)';
                 e.currentTarget.style.borderColor = 'var(--ant-color-border-secondary)';
               }}
             >
@@ -1236,7 +1255,7 @@ export const HeaderContent = ({
               >
                 {t('header.searchShortcut')}
               </kbd>
-            </div>
+            </button>
           </>
         )}
 
@@ -1245,6 +1264,7 @@ export const HeaderContent = ({
           <Button
             type="text"
             icon={<SettingBoltIcon />}
+            aria-label={t('header.settings')}
             onClick={onOpenSettings}
             style={btnStyle}
           />
@@ -1256,6 +1276,7 @@ export const HeaderContent = ({
             <Button
               type="text"
               icon={isDark ? <SunOutlined /> : <MoonOutlined />}
+              aria-label={isDark ? t('header.switchToLight') : t('header.switchToDark')}
               onClick={onToggleTheme}
               style={btnStyle}
             />
@@ -1266,7 +1287,12 @@ export const HeaderContent = ({
         {widgetConfig.languageToggle && (
           <Dropdown menu={{ items: languageMenuItems }} trigger={['click']} placement="bottomRight">
             <Tooltip title={t('header.switchLanguage')}>
-              <Button type="text" icon={<LanguageTranslateIcon />} style={btnStyle} />
+              <Button
+                type="text"
+                icon={<LanguageTranslateIcon />}
+                aria-label={t('header.switchLanguage')}
+                style={btnStyle}
+              />
             </Tooltip>
           </Dropdown>
         )}
@@ -1277,6 +1303,7 @@ export const HeaderContent = ({
             <Button
               type="text"
               icon={isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />}
+              aria-label={isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}
               onClick={onToggleFullscreen}
               style={btnStyle}
             />
@@ -1296,6 +1323,7 @@ export const HeaderContent = ({
                 <Button
                   type="text"
                   icon={<BellOutlined />}
+                  aria-label={t('header.notification')}
                   style={btnStyle}
                   className="header-bell-btn"
                 />
@@ -1380,7 +1408,9 @@ export const HeaderContent = ({
             </div>
           )}
         >
-          <div
+          <button
+            type="button"
+            aria-label={userInfo?.realname || userInfo?.username || t('header.guest')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -1389,6 +1419,8 @@ export const HeaderContent = ({
               borderRadius: 6,
               padding: '2px 8px',
               marginLeft: 4,
+              border: 'none',
+              background: 'transparent',
               transition: 'background-color 0.2s',
             }}
             onMouseEnter={(e) => {
@@ -1413,7 +1445,7 @@ export const HeaderContent = ({
             >
               {userInfo?.realname || userInfo?.username || t('header.guest')}
             </span>
-          </div>
+          </button>
         </Dropdown>
 
         <LockScreenModal

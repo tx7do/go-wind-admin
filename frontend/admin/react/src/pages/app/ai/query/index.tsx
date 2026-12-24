@@ -127,7 +127,7 @@ export default function AiQueryPage() {
 
             {/* 结果卡片：左侧 */}
             <div className="flex items-start gap-3">
-              {/* 卡片走 §2.2 静止档：描边/底色取 token（亮 #E4E4E7 / 暗 8% 白），亮色补 1px 投影 */}
+              {/* 卡片走 §2.2 静止档：描边/底色取 token（亮 #E5EAF2 / 暗 8% 白），亮色补 1px 投影 */}
               <div className="min-w-0 flex-1 rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
                 {round.loading ? (
                   <div className="flex items-center gap-2 text-sm text-[color:var(--ant-color-text-secondary)]">

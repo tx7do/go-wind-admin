@@ -66,9 +66,6 @@ const sidebarVisible = computed(() => preferences.sidebar.enable);
 // 侧边栏 CSS 隐藏 (hidden)
 const sidebarHidden = computed(() => preferences.sidebar.hidden);
 
-// collapsedShowTitle: 折叠时是否显示标题
-const collapsedShowTitle = computed(() => preferences.sidebar.collapsedShowTitle);
-
 // expandOnHover: 折叠时鼠标悬停是否自动展开
 const expandOnHover = computed(() => preferences.sidebar.expandOnHover);
 
@@ -103,7 +100,6 @@ const sidebarActualWidth = computed(() =>
 
 const sidebarClass = computed(() => ({
   "layout__sidebar--collapsed": !isSidebarActuallyOpen.value,
-  "layout__sidebar--collapsed-show-title": collapsedShowTitle.value && !isSidebarActuallyOpen.value,
 }));
 
 // =====================
@@ -212,40 +208,6 @@ function toggleExpandOnHover() {
 
       :deep(.el-menu) {
         border: none;
-      }
-    }
-
-    // =====================
-    // collapsedShowTitle: 折叠时显示菜单标题
-    // =====================
-    &.layout__sidebar--collapsed-show-title {
-      :deep(.el-menu--collapse) {
-        .el-menu-item,
-        .el-sub-menu > .el-sub-menu__title {
-          height: auto !important;
-          line-height: normal !important;
-          padding: 8px 0 !important;
-          text-align: center;
-
-          .menu-title {
-            display: block !important;
-            visibility: visible !important;
-            width: auto !important;
-            height: auto !important;
-            overflow: visible !important;
-            margin-left: 0 !important;
-            font-size: 12px;
-            text-align: center;
-          }
-        }
-
-        // 让 el-tooltip 不触发（已有文字，不需要 tooltip）
-        .el-tooltip__trigger {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-        }
       }
     }
   }

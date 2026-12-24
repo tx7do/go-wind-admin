@@ -70,17 +70,8 @@ const renderCancel = () =>
     'button',
     {
       type: 'button',
+      class: 'mfa-cancel-btn',
       onClick: handleCancel,
-      style: {
-        marginTop: '8px',
-        width: '100%',
-        padding: '8px 0',
-        borderRadius: '6px',
-        border: '1px solid hsl(var(--border))',
-        background: 'transparent',
-        color: 'hsl(var(--muted-foreground))',
-        cursor: 'pointer',
-      },
     },
     $t('authentication.mfaCancel'),
   );
@@ -94,22 +85,63 @@ onMounted(() => {
 </script>
 
 <template>
-  <AuthenticationLogin
-    :form-schema="formSchema"
-    :loading="authStore.loginLoading"
-    :show-code-login="false"
-    :show-forget-password="false"
-    :show-qrcode-login="false"
-    :show-register="false"
-    :show-remember-me="false"
-    :show-third-party-login="false"
-    :submit-button-text="$t('authentication.mfaVerify')"
-    :sub-title="subtitle"
-    :title="$t('authentication.mfaTitle')"
-    @submit="handleSubmit"
-  >
-    <template #to-register>
-      <component :is="renderCancel" />
-    </template>
-  </AuthenticationLogin>
+  <div>
+    <div class="mb-7">
+      <h2
+        class="text-foreground mb-3 text-3xl font-bold leading-9 tracking-tight lg:text-4xl"
+      >
+        {{ $t('authentication.mfaTitle') }}
+      </h2>
+      <p class="text-muted-foreground text-sm lg:text-md">
+        {{ subtitle }}
+      </p>
+    </div>
+
+    <div
+      class="rounded-3xl border border-border bg-card p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+    >
+      <AuthenticationLogin
+        :form-schema="formSchema"
+        :loading="authStore.loginLoading"
+        :show-code-login="false"
+        :show-forget-password="false"
+        :show-qrcode-login="false"
+        :show-register="false"
+        :show-remember-me="false"
+        :show-third-party-login="false"
+        :submit-button-text="$t('authentication.mfaVerify')"
+        @submit="handleSubmit"
+      >
+        <!-- 内置标题已移到卡片外，置空默认标题块 -->
+        <template #title><span class="hidden"></span></template>
+        <template #to-register>
+          <component :is="renderCancel" />
+        </template>
+      </AuthenticationLogin>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+:deep(.mfa-cancel-btn) {
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px 0;
+  border-radius: 8px;
+  border: 1px solid hsl(var(--border));
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+:deep(.mfa-cancel-btn:hover) {
+  background: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
+
+:deep(.mfa-cancel-btn:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+</style>

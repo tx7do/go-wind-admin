@@ -277,14 +277,6 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
     );
   }, [userInfo, sidebarHidden, isFullscreen, logout, isDark, setPreferences, triggerPageRefresh, preferences.widget, menuData]);
 
-  // 主题切换
-  useCallback(() => {
-    setPreferences({
-      theme: {
-        mode: isDark ? 'light' : 'dark',
-      },
-    });
-  }, [isDark, setPreferences]);
   return (
     <ConfigProvider theme={themeConfig}>
       <div

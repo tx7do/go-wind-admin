@@ -1,9 +1,5 @@
 <template>
   <div class="auth-panel-form">
-    <!-- 隐藏“登录”标题，使用主页面的“欢迎回来”作为主标题 -->
-    <h3 class="auth-panel-form__title" text-center style="display: none">
-      {{ t("core.login.login") }}
-    </h3>
     <el-form
       ref="loginFormRef"
       :model="loginFormData"
@@ -16,6 +12,7 @@
         <el-input
           v-model.trim="loginFormData.tenant_code"
           :placeholder="t('core.login.tenantCode')"
+          :aria-label="t('core.login.tenantCode')"
           autocomplete="off"
         >
           <template #prefix>
@@ -29,6 +26,7 @@
         <el-input
           v-model.trim="loginFormData.username"
           :placeholder="t('core.login.username')"
+          :aria-label="t('core.login.username')"
           autocomplete="username"
         >
           <template #prefix>
@@ -43,6 +41,7 @@
           <el-input
             v-model.trim="loginFormData.password"
             :placeholder="t('core.login.password')"
+            :aria-label="t('core.login.password')"
             :type="passwordVisible ? 'text' : 'password'"
             autocomplete="current-password"
             @keyup="checkCapsLock"
@@ -68,6 +67,7 @@
           <el-input
             v-model.trim="loginFormData.captchaCode"
             :placeholder="t('core.login.captchaCode')"
+            :aria-label="t('core.login.captchaCode')"
             autocomplete="off"
             @keyup.enter="handleLoginSubmit"
           >
@@ -306,18 +306,6 @@ async function goForgotPassword() {
   flex-direction: column;
   gap: 0.75rem;
 }
-
-.auth-panel-form__title {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #8b9dc3;
-
-  html:not(.dark) & {
-    color: #1a1d28;
-  }
-}
-
 
 .captcha-row {
   display: flex;

@@ -1,12 +1,12 @@
 <template>
   <div class="redis-cache-monitor-page">
     <template v-if="isLoading">
-      <el-card shadow="hover" class="mb-4">
-        <el-empty :description="$t('common.loading')" />
+      <el-card shadow="never" class="mb-4">
+        <el-skeleton :rows="4" animated />
       </el-card>
     </template>
     <template v-else>
-      <el-card shadow="hover" class="mb-4">
+      <el-card shadow="never" class="mb-4">
         <template #header>
           <span class="card-title">{{ $t("pages.redis_cache_monitor.dbSizeCardTitle") }}</span>
         </template>
@@ -18,7 +18,7 @@
       </el-card>
 
       <template v-if="sections.length === 0">
-        <el-card shadow="hover" class="mb-4">
+        <el-card shadow="never" class="mb-4">
           <template #header>
             <span class="card-title">{{ $t("pages.redis_cache_monitor.infoCardTitle") }}</span>
           </template>
@@ -29,7 +29,7 @@
         <el-card
           v-for="(section, idx) in sections"
           :key="`${section.name}-${idx}`"
-          shadow="hover"
+          shadow="never"
           class="mb-4"
         >
           <template #header>
@@ -69,7 +69,7 @@
         </el-card>
       </template>
 
-      <el-card shadow="hover">
+      <el-card shadow="never">
         <template #header>
           <span class="card-title">{{ $t("pages.redis_cache_monitor.slowlogCardTitle") }}</span>
         </template>

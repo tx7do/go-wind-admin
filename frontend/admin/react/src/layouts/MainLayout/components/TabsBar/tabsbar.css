@@ -159,8 +159,10 @@
       padding: 0;
     }
     
-    .ant-tabs-tab-btn {
-      outline: none;
+    .ant-tabs-tab-btn:focus-visible {
+      outline: 2px solid var(--ant-color-primary);
+      outline-offset: 2px;
+      border-radius: 4px;
     }
     
     .ant-tabs-tab-remove {

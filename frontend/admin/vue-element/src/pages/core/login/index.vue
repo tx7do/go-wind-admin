@@ -348,9 +348,14 @@ const formComponents = {
       font-weight: 400;
 
       &::placeholder {
-        color: var(--el-text-color-placeholder) !important;
+        color: var(--el-text-color-secondary) !important;
       }
     }
+  }
+
+  :deep(input::placeholder),
+  :deep(textarea::placeholder) {
+    color: var(--el-text-color-secondary) !important;
   }
 
   // 输入框前缀图标颜色
@@ -383,7 +388,7 @@ const formComponents = {
   }
 
   :deep(.el-link) {
-    color: var(--el-color-primary-light-3) !important;
+    color: var(--gowind-primary-text) !important;
     font-weight: 500;
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--el-color-primary) 30%, transparent);
@@ -401,7 +406,7 @@ html:not(.dark) {
   .auth-panel__form {
     :deep(.el-input__wrapper) {
       background-color: #ffffff !important;
-      border: 1px solid #c0c4cc !important;
+      border: 1px solid var(--el-border-color) !important;
       box-shadow: none !important;
 
       &:hover {
@@ -414,7 +419,7 @@ html:not(.dark) {
       }
 
       .el-input__inner {
-        color: #1a1d28 !important;
+        color: var(--el-text-color-primary) !important;
 
         &::placeholder {
           color: var(--el-text-color-placeholder) !important;
@@ -422,17 +427,22 @@ html:not(.dark) {
       }
     }
 
+    :deep(input::placeholder),
+    :deep(textarea::placeholder) {
+      color: var(--el-text-color-placeholder) !important;
+    }
+
     // 输入框前缀图标颜色
     :deep(.el-input__prefix) {
       .el-icon {
-        color: #c0c4cc !important;
+        color: var(--el-text-color-secondary) !important;
       }
     }
 
     // 输入框后缀图标颜色
     :deep(.el-input__suffix) {
       .el-icon {
-        color: #c0c4cc !important;
+        color: var(--el-text-color-secondary) !important;
       }
     }
 
@@ -441,7 +451,7 @@ html:not(.dark) {
     }
 
     :deep(.el-checkbox__inner) {
-      border-color: #c0c4cc !important;
+      border-color: var(--el-border-color) !important;
       background-color: #ffffff !important;
     }
 

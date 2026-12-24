@@ -36,7 +36,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
 
 <template>
   <div
-    :class="[isDark]"
+    :class="{ dark: isDark }"
     class="flex min-h-full flex-1 select-none overflow-x-hidden"
   >
     <template v-if="toolbar">
@@ -91,7 +91,7 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
           <div class="text-1xl text-foreground mt-6 font-sans lg:text-2xl">
             {{ pageTitle }}
           </div>
-          <div class="dark:text-muted-foreground mt-2">
+          <div class="text-muted-foreground mt-2">
             {{ pageDescription }}
           </div>
         </div>
@@ -167,6 +167,10 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       hsl(var(--background-deep) / 8.2%) 64%
     );
     filter: blur(100px);
+  }
+
+  :deep(input::placeholder) {
+    color: hsl(var(--muted-foreground));
   }
 }
 </style>

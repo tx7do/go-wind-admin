@@ -220,7 +220,7 @@ const handleUnbind = () => {
 .mfa-desc {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
   line-height: 1.5;
 }
 
@@ -233,12 +233,12 @@ const handleUnbind = () => {
 .enroll-tip {
   margin: 4px 0;
   font-size: 13px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
 }
 
 .enroll-secret {
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: hsl(var(--muted-foreground));
   word-break: break-all;
   text-align: center;
 }

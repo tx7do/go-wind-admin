@@ -100,7 +100,8 @@ function handleClick() {
           {{ $t('ui.widgets.inboxTitle') }}
           <span
             v-if="count > 0"
-            class="bg-primary/10 text-primary rounded-full px-2 text-xs font-normal leading-[18px]"
+            class="bg-primary/10 rounded-full px-2 text-xs font-normal leading-[18px]"
+            style="color: var(--gowind-primary-text)"
           >
             {{ $t('ui.widgets.unreadCount', { count }) }}
           </span>
@@ -108,7 +109,8 @@ function handleClick() {
         <VbenButton
           :disabled="count <= 0"
           :loading="makeAllLoading"
-          class="text-primary shrink-0"
+          class="shrink-0"
+          style="color: var(--gowind-primary-text)"
           size="sm"
           variant="ghost"
           @click="handleMakeAll"

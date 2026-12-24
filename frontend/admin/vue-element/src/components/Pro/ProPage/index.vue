@@ -586,9 +586,8 @@ defineExpose({
 .pro-page {
   display: flex;
   flex-direction: column;
-  /* 搜索卡 → 列表卡 12px：8px 太挤，两块"贴一块"；16px 又让列表数据显示空间被压缩。
-     取中间值，既保留两张卡的独立感，又不浪费垂直空间。 */
-  gap: 12px;
+  /* 搜索卡 → 列表卡间距：对齐 docs/design-language.md §2.6（16px） */
+  gap: 16px;
   height: 100%;
 
   &__content {

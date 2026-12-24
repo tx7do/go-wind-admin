@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import { Tabs, Dropdown, Button, Space, type MenuProps, type TabsProps } from 'antd';
+import { Tabs, Dropdown, Button, Space, Tooltip, type MenuProps, type TabsProps } from 'antd';
 import { useLocation, useNavigate, useMatches } from 'react-router-dom';
 import {
   CloseOutlined,
@@ -282,18 +282,17 @@ export const Index = () => {
         icon: <ReloadOutlined />,
         onClick: () => {
           reloadTab(contextMenuTabKey);
-          // 触发页面刷新
+          // 触发 SPA 页面刷新（与 moreMenuItems 保持一致）
           if (contextMenuTabKey === location.pathname) {
-            // 刷新当前页面
-            window.location.reload();
+            triggerPageRefresh();
           }
         },
       },
       {
         key: 'maximize',
-        label: t('tabs.maximize'),
-        icon: <MaximizeBracketsIcon />,
-        // 最大化功能后续实现
+        label: isFullscreen ? t('tabs.exitMaximize') : t('tabs.maximize'),
+        icon: isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />,
+        onClick: () => toggleFullscreen(),
       },
       {
         key: 'newWindow',
@@ -355,10 +354,13 @@ export const Index = () => {
   }, [
     contextMenuTabKey,
     tabs,
+    isFullscreen,
     t,
     handleTabRemove,
     togglePinTab,
+    toggleFullscreen,
     reloadTab,
+    triggerPageRefresh,
     closeLeftTabs,
     closeRightTabs,
     closeOtherTabs,
@@ -623,6 +625,7 @@ export const Index = () => {
               type="text"
               size="small"
               icon={<DownOutlined />}
+              aria-label={t('tabs.more', { defaultValue: 'More tab actions' })}
               style={{
                 color: 'var(--ant-color-text-secondary)',
               }}
@@ -632,16 +635,18 @@ export const Index = () => {
 
         {/* 最大化按钮 */}
         {tabbarConfig.showMaximize && widgetConfig.fullscreen && (
-          <Button
-            type="text"
-            size="small"
-            icon={isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />}
-            onClick={toggleFullscreen}
-            style={{
-              color: 'var(--ant-color-text-secondary)',
-            }}
-            title={isFullscreen ? t('tabs.exitMaximize') : t('tabs.maximize')}
-          />
+          <Tooltip title={isFullscreen ? t('tabs.exitMaximize') : t('tabs.maximize')}>
+            <Button
+              type="text"
+              size="small"
+              icon={isFullscreen ? <MinimizeBracketsIcon /> : <MaximizeBracketsIcon />}
+              aria-label={isFullscreen ? t('tabs.exitMaximize') : t('tabs.maximize')}
+              onClick={toggleFullscreen}
+              style={{
+                color: 'var(--ant-color-text-secondary)',
+              }}
+            />
+          </Tooltip>
         )}
       </Space>
     </div>

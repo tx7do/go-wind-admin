@@ -190,10 +190,10 @@
      但上/左的前提是页面传 bordered，未传的列表页（组件定义/内容实验等
      十余页）只剩右/底两条线，盒子左侧敞开。这里四边一并画死，不再依赖
      页面传参；颜色走 antd bordered 容器上/左边同源 token（实测 =
-     --ant-color-border-secondary #E4E4E7），bordered 页与 antd 自绘上/左
+     --ant-color-border-secondary #E5EAF2），bordered 页与 antd 自绘上/左
      同色同宽、渲染无差，亮暗自适配；!important 理由同上：cssinjs 运行时
      注入顺序在打包 CSS 之后。 */
-  border: 1px solid var(--ant-color-border-secondary, #e4e4e7) !important;
+  border: 1px solid var(--ant-color-border-secondary, #e5eaf2) !important;
 }
 /* 表格内容区域直角 */
 .ant-pro-table .ant-table-container .ant-table-content {
@@ -541,7 +541,7 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   padding: 20px !important;
 }
 
-/* 描边回 token：亮 #E4E4E7 / 暗 8% 白（--ant-color-border-secondary 两态各解析到一档）。
+/* 描边回 token：亮 #E5EAF2 / 暗 8% 白（--ant-color-border-secondary 两态各解析到一档）。
    原写法是两套越界值——亮侧 Tailwind gray-200 `#E5E7EB`，暗侧 5% 白；
    5% 白正是 §2.3 点名"卡片与大底糊成一片"的那一档。 */
 .ant-pro-table-search,
@@ -581,7 +581,7 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
 }
 
 /* 表头：比卡片面稍深一档（#1F2937 = §2.3 表头独立次级色），标题加粗提亮。
-   分隔线取 --ant-color-border-secondary（暗 8% 白 / 亮 #E4E4E7），两态同一条规则、不再各写一档 */
+   分隔线取 --ant-color-border-secondary（暗 8% 白 / 亮 #E5EAF2），两态同一条规则、不再各写一档 */
 [data-theme='dark'] .ant-table-wrapper .ant-table-thead > tr > th {
   background-color: #1f2937 !important;
   color: #f8fafc !important;
@@ -713,32 +713,110 @@ html[data-theme='dark'] .ant-modal .ant-table-placeholder {
 
 /* ========== 暗黑模式：Alert 层次与对比度优化 ========== */
 html[data-theme='dark'] .ant-alert-info {
-  background-color: rgba(59, 130, 246, 0.12) !important;
-  border-color: rgba(96, 165, 250, 0.3) !important;
+  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-color-primary, #006be6) 35%, transparent) !important;
 }
 html[data-theme='dark'] .ant-alert-info .ant-alert-icon {
-  color: #60a5fa !important;
+  color: var(--gowind-primary-text) !important;
 }
 html[data-theme='dark'] .ant-alert-warning {
-  background-color: rgba(245, 158, 11, 0.12) !important;
-  border-color: rgba(251, 191, 36, 0.3) !important;
+  background-color: color-mix(in srgb, var(--app-color-warning, #efbd48) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-color-warning, #efbd48) 35%, transparent) !important;
 }
 html[data-theme='dark'] .ant-alert-warning .ant-alert-icon {
-  color: #fbbf24 !important;
+  color: var(--gowind-warning-text) !important;
 }
 html[data-theme='dark'] .ant-alert-success {
-  background-color: rgba(34, 197, 94, 0.12) !important;
-  border-color: rgba(74, 222, 128, 0.3) !important;
+  background-color: color-mix(in srgb, var(--app-color-success, #57d188) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-color-success, #57d188) 35%, transparent) !important;
 }
 html[data-theme='dark'] .ant-alert-success .ant-alert-icon {
-  color: #4ade80 !important;
+  color: var(--gowind-success-text) !important;
 }
 html[data-theme='dark'] .ant-alert-error {
-  background-color: rgba(239, 68, 68, 0.12) !important;
-  border-color: rgba(248, 113, 113, 0.3) !important;
+  background-color: color-mix(in srgb, var(--app-color-destructive, #ff3860) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--app-color-destructive, #ff3860) 35%, transparent) !important;
 }
 html[data-theme='dark'] .ant-alert-error .ant-alert-icon {
-  color: #f87171 !important;
+  color: var(--gowind-danger-text) !important;
+}
+
+/* ========== 暗黑模式：Segmented 层次与选中态优化 ========== */
+html[data-theme='dark'] .ant-segmented {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 2px !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item {
+  color: rgba(248, 250, 252, 0.65) !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+  color: #f8fafc !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item-selected,
+html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
+  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 22%, transparent) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-color-primary, #006be6) 42%, transparent) !important;
+}
+
+/* ========== 暗黑模式：Tag 预设色层次与描边优化 ========== */
+/* 语义状态标签（processing/success/warning/error）对齐 semantic-text.css 的 OKLCH 预设变量，
+   其余预设色（cyan/green/gold/orange/red/volcano）保留柔和暗底与描边以防对比度回退。 */
+html[data-theme='dark'] .ant-tag-default,
+html[data-theme='dark'] .ant-tag:not([class*='ant-tag-']):not([style*='background']) {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(248, 250, 252, 0.88) !important;
+}
+html[data-theme='dark'] .ant-tag-blue,
+html[data-theme='dark'] .ant-tag-processing {
+  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-primary, #006be6) 36%, transparent) !important;
+  color: var(--gowind-primary-text) !important;
+}
+html[data-theme='dark'] .ant-tag-success {
+  background-color: color-mix(in srgb, var(--app-color-success, #57d188) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-success, #57d188) 36%, transparent) !important;
+  color: var(--gowind-success-text) !important;
+}
+html[data-theme='dark'] .ant-tag-green {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  border: 1px solid rgba(74, 222, 128, 0.35) !important;
+  color: #86efac !important;
+}
+html[data-theme='dark'] .ant-tag-warning {
+  background-color: color-mix(in srgb, var(--app-color-warning, #efbd48) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-warning, #efbd48) 36%, transparent) !important;
+  color: var(--gowind-warning-text) !important;
+}
+html[data-theme='dark'] .ant-tag-gold,
+html[data-theme='dark'] .ant-tag-orange {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(251, 191, 36, 0.35) !important;
+  color: #fcd34d !important;
+}
+html[data-theme='dark'] .ant-tag-error {
+  background-color: color-mix(in srgb, var(--app-color-destructive, #ff3860) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-destructive, #ff3860) 36%, transparent) !important;
+  color: var(--gowind-danger-text) !important;
+}
+html[data-theme='dark'] .ant-tag-red,
+html[data-theme='dark'] .ant-tag-volcano {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme='dark'] .ant-tag-cyan {
+  background-color: rgba(6, 182, 212, 0.16) !important;
+  border: 1px solid rgba(34, 211, 238, 0.35) !important;
+  color: #67e8f9 !important;
+}
+html[data-theme='dark'] .ant-tag-purple,
+html[data-theme='dark'] .ant-tag-geekblue {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+  border: 1px solid rgba(167, 139, 250, 0.35) !important;
+  color: #c4b5fd !important;
 }
 
 /* ========== 暗黑模式：权限树/包裹区域背景 ========== */

@@ -404,8 +404,8 @@ defineExpose({
       top: 25%;
       width: 1px;
       height: 50%;
-      // 用 --el-border-color（亮 #dcdfe6 / 暗 --dark-border #3a3f4a）而非
-      // --el-border-color-lighter（亮 #ebeef5，与表头 #EBEDF0 几乎同色，不可见）。
+      // 使用 --el-border-color（亮 #dcdfe6 / 暗 --dark-border rgba(255,255,255,0.1)）
+      // 而非 --el-border-color-lighter（亮色下与表头底色过于接近）。
       background-color: var(--el-border-color);
     }
   }
@@ -421,7 +421,7 @@ defineExpose({
 
   // ======== 4. 表体行间横线 ========
   .vxe-body--column {
-    border-bottom: 1px solid var(--el-border-color-lighter) !important;
+    border-bottom: 1px solid var(--el-table-border-color) !important;
   }
 
   // ======== 5. 文本色 ========
@@ -487,12 +487,12 @@ defineExpose({
   align-items: center;
   justify-content: center;
   padding: 32px 0;
-  color: var(--el-text-color-placeholder);
+  color: var(--el-text-color-secondary);
 
   &-icon {
     font-size: 48px;
     margin-bottom: 12px;
-    color: var(--el-text-color-placeholder);
+    color: var(--el-text-color-secondary);
   }
 }
 </style>

@@ -159,7 +159,12 @@ function menuItems() {
   </template>
   <a-dropdown v-if="overflow.length > 0">
     <a-tooltip :title="$t('ui.button.more')">
-      <a-button type="link" size="small" @click.prevent>
+      <a-button
+        type="link"
+        size="small"
+        :aria-label="$t('ui.button.more')"
+        @click.prevent
+      >
         <LucideChevronDown class="size-4" />
       </a-button>
     </a-tooltip>
@@ -179,6 +184,10 @@ function menuItems() {
 }
 
 :deep(.ant-btn.success-link.success-link:hover) {
-  color: color-mix(in srgb, var(--gowind-success-text) 90%, white) !important;
+  color: color-mix(in srgb, var(--gowind-success-text) 85%, black) !important;
+}
+
+:global(html.dark) :deep(.ant-btn.success-link.success-link:hover) {
+  color: color-mix(in srgb, var(--gowind-success-text) 85%, white) !important;
 }
 </style>

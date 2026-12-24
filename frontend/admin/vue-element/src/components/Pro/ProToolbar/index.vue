@@ -283,9 +283,9 @@ defineExpose({
 
     // ======== 统一基础规范 ========
     height: 32px;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 0 16px;
-    font-size: 15px; // 从 14px 增大到 15px
+    font-size: 14px;
     line-height: normal;
     transition: all 0.2s ease;
     cursor: pointer;
