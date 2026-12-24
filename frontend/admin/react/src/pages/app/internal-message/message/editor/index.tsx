@@ -63,7 +63,7 @@ const InternalMessageEditor = () => {
 
   // 加载启用中的消息分类（平级列表，直接用 Select）
   useEffect(() => {
-    fetchListMessageCategories(new PaginationQuery({ formValues: { isEnabled: 'true' } }))
+    fetchListMessageCategories(new PaginationQuery({ formValues: { is_enabled: true } }))
       .then((res) => {
         const items = res?.items || [];
         setCategories(
@@ -165,7 +165,7 @@ const InternalMessageEditor = () => {
     ? statusWatch === 'DRAFT'
       ? t('saveDraft')
       : t('sendNow')
-    : t('common:button.save');
+    : t('common:button.submit');
 
   return (
     <ContentContainer heightMode="auto" scrollable padding="16px">

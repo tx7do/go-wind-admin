@@ -192,7 +192,7 @@ const BiDesignerDrawer: React.FC<BiDesignerDrawerProps> = ({
             loading={submitting}
             onClick={handleSave}
           >
-            {t('common:button.save')}
+            {t('common:button.submit')}
           </Button>
         </Space>
       }

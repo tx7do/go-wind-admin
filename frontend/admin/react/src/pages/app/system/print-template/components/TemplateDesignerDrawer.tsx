@@ -254,7 +254,7 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
               loading={submitting}
               onClick={handleSave}
             >
-              {t('common:button.save')}
+              {t('common:button.submit')}
             </Button>
           </Space>
         }
