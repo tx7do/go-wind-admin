@@ -1,7 +1,9 @@
 {
   "moduleName": "Task",
-  "type": "Schedule Type",
-  "typeName": "Schedule Method",
+  "name": "Task Name",
+  "namePlaceholder": "Defaults to task key if empty",
+  "type": "Schedule Mode",
+  "typeName": "Task Key",
   "taskPayload": "Task Data",
   "taskOptions": "Task Options",
   "taskOptionsMaxRetry": "Max Retries",

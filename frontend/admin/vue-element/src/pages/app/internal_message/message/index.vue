@@ -19,14 +19,12 @@
         </ElTag>
       </template>
     </ProPage>
-
-    <!-- 抽屉 -->
-    <InternalMessageDrawer ref="drawerRef" @success="handleSuccess" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { ElTag } from "element-plus";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
@@ -46,12 +44,10 @@ import {
 import { PaginationQuery } from "@go-wind/admin-core";
 import { $t } from "@go-wind/admin-element";
 
-import InternalMessageDrawer from "./internal-message-drawer.vue";
-
+const router = useRouter();
 const { mutateAsync: deleteMessage } = useDeleteInternalMessage();
 
 const pageRef = ref();
-const drawerRef = ref();
 
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
@@ -174,15 +170,11 @@ const pageConfig = computed<ProPageConfig>(() => ({
 }));
 
 function handleAdd() {
-  drawerRef.value?.open();
+  router.push("/internal-message/messages/create");
 }
 
 function handleEdit(row: any) {
-  drawerRef.value?.open(row);
-}
-
-function handleSuccess() {
-  pageRef.value?.refresh();
+  router.push(`/internal-message/messages/edit/${row.id}`);
 }
 </script>
 

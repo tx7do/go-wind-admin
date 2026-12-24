@@ -23,5 +23,14 @@
   "sendScope": "Send To",
   "sendScopeAll": "All Users",
   "sendScopeUsers": "Selected Users",
-  "targetUsers": "Recipients"
+  "targetUsers": "Recipients",
+  "requiredTargetUsers": "Please select recipients",
+  "publishSettings": "Publish Settings",
+  "backToList": "Back to List",
+  "saveDraft": "Save Draft",
+  "sendNow": "Send Now",
+  "sendAllWarning": "This message will be sent to all users immediately upon submission.",
+  "unsavedTitle": "Unsaved Changes",
+  "unsavedDesc": "Leaving this page will discard your unsaved changes. Continue?",
+  "leaveConfirm": "Leave"
 }

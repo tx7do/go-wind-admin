@@ -1,5 +1,7 @@
 {
   "moduleName": "站内消息",
   "internalMessage": "消息管理",
+  "internalMessageCreate": "新建消息",
+  "internalMessageEdit": "编辑消息",
   "internalMessageCategory": "消息分类"
 }

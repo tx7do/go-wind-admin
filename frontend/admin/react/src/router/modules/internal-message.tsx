@@ -29,6 +29,28 @@ export const internalMessageRoutes: AppRouteObject[] = [
         },
       },
       {
+        name: 'internal-message-create',
+        path: 'messages/create',
+        element: createLazyRoute(() => import('@/pages/app/internal-message/message/editor')),
+        meta: {
+          title: 'routes:internal-message-create',
+          hideInMenu: true,
+          hideInTab: false,
+          activeMenu: '/internal-message/messages',
+        },
+      },
+      {
+        name: 'internal-message-edit',
+        path: 'messages/edit/:id',
+        element: createLazyRoute(() => import('@/pages/app/internal-message/message/editor')),
+        meta: {
+          title: 'routes:internal-message-edit',
+          hideInMenu: true,
+          hideInTab: false,
+          activeMenu: '/internal-message/messages',
+        },
+      },
+      {
         name: 'internal-message-categories',
         path: 'categories', // 相对路径，最终为 /internal-message/categories
         element: createLazyRoute(() => import('@/pages/app/internal-message/category')),

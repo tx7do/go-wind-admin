@@ -137,8 +137,14 @@ const gridOptions: VxeGridProps<Task> = {
 
   columns: [
     { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.task.type'), field: 'type', slots: { default: 'type' } },
-    { title: $t('page.task.typeName'), field: 'typeName' },
+    {
+      title: $t('page.task.name'),
+      field: 'name',
+      minWidth: 160,
+      formatter: ({ row }) => row.name || row.typeName || '-',
+    },
+    { title: $t('page.task.typeName'), field: 'typeName', minWidth: 180 },
+    { title: $t('page.task.type'), field: 'type', slots: { default: 'type' }, width: 110 },
     { title: $t('page.task.taskPayload'), field: 'taskPayload' },
     { title: $t('page.task.cronSpec'), field: 'cronSpec' },
     {

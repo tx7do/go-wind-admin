@@ -1,7 +1,9 @@
 {
   "moduleName": "任务",
-  "type": "调度类型",
-  "typeName": "调度方法",
+  "name": "任务名称",
+  "namePlaceholder": "留空则默认使用任务标识",
+  "type": "调度方式",
+  "typeName": "任务标识",
   "taskPayload": "任务数据",
   "taskOptions": "任务选项",
   "taskOptionsMaxRetry": "重试次数",

@@ -50,5 +50,13 @@
   "targetUsers": "接收用户",
   "targetUsersPlaceholder": "请选择接收用户",
   "requiredTargetUsers": "请选择接收用户",
-  "requiredContent": "请输入消息内容"
+  "requiredContent": "请输入消息内容",
+  "publishSettings": "发布设置",
+  "backToList": "返回列表",
+  "saveDraft": "保存草稿",
+  "sendNow": "立即发送",
+  "sendAllWarning": "当前将向全员发送该消息，提交后立即生效。",
+  "unsavedTitle": "有未保存的修改",
+  "unsavedDesc": "离开当前页面将丢失未保存的内容，确定要离开吗？",
+  "leaveConfirm": "确定离开"
 }

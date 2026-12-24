@@ -50,5 +50,13 @@
   "targetUsers": "Recipients",
   "targetUsersPlaceholder": "Select recipients",
   "requiredTargetUsers": "Please select recipients",
-  "requiredContent": "Please enter the message content"
+  "requiredContent": "Please enter the message content",
+  "publishSettings": "Publish Settings",
+  "backToList": "Back to List",
+  "saveDraft": "Save Draft",
+  "sendNow": "Send Now",
+  "sendAllWarning": "This message will be sent to all users immediately upon submission.",
+  "unsavedTitle": "Unsaved Changes",
+  "unsavedDesc": "Leaving this page will discard your unsaved changes. Continue?",
+  "leaveConfirm": "Leave"
 }

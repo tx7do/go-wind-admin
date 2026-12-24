@@ -15,6 +15,15 @@
       <!-- 基本信息 -->
       <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
 
+      <ElFormItem :label="$t('pages.task.name')" prop="name">
+        <ElInput
+          v-model="formData.name"
+          :placeholder="$t('pages.task.namePlaceholder')"
+          maxlength="100"
+          clearable
+        />
+      </ElFormItem>
+
       <ElFormItem :label="$t('pages.task.type')" prop="type">
         <ElSelect
           v-model="formData.type"
@@ -190,6 +199,7 @@ const typeNameOptions = ref<Array<{ label: string; value: string }>>([]);
 
 // 表单数据
 const formData = reactive({
+  name: "",
   type: "PERIODIC",
   typeName: "",
   taskPayload: "",
@@ -244,6 +254,7 @@ async function open(row?: any) {
     isCreate.value = false;
     currentId.value = row.id;
     // 仅回填表单声明的字段，避免把 id/createdAt 等不可变字段灌入 formData
+    formData.name = row.name ?? "";
     formData.type = row.type ?? "PERIODIC";
     formData.typeName = row.typeName ?? "";
     formData.taskPayload = row.taskPayload ?? "";
@@ -277,6 +288,7 @@ function handleClose() {
 
 // 重置表单
 function resetForm() {
+  formData.name = "";
   formData.type = "PERIODIC";
   formData.typeName = "";
   formData.taskPayload = "";

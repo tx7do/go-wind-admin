@@ -2,8 +2,9 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
+import { Page, type VbenFormProps } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
 import { notification } from 'ant-design-vue';
@@ -28,8 +29,7 @@ import type { TableAction } from '#/components/TableActions.vue';
 import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
-import InternalMessageDrawer from './internal-message-drawer.vue';
-
+const router = useRouter();
 const { mutateAsync: deleteInternalMessage } = useDeleteInternalMessage();
 
 const formOptions: VbenFormProps = {
@@ -179,36 +179,14 @@ const exportFetcher = (page: number, pageSize: number) =>
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
-const [Drawer, drawerApi] = useVbenDrawer({
-  // 连接抽离的组件
-  connectedComponent: InternalMessageDrawer,
-
-  onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      // 关闭时，重载表格数据
-      gridApi.reload();
-    }
-  },
-});
-
-/* 打开模态窗口 */
-function openDrawer(create: boolean, row?: any) {
-  drawerApi.setData({
-    create,
-    row,
-  });
-
-  drawerApi.open();
-}
-
 /* 创建 */
 function handleCreate() {
-  openDrawer(true);
+  void router.push('/internal-message/messages/create');
 }
 
 /* 编辑 */
 function handleEdit(row: any) {
-  openDrawer(false, row);
+  void router.push(`/internal-message/messages/edit/${row.id}`);
 }
 
 /* 删除 */
@@ -275,6 +253,5 @@ function buildRowActions(): TableAction[] {
         <TableActions :row="row" :actions="buildRowActions()" />
       </template>
     </Grid>
-    <Drawer />
   </Page>
 </template>

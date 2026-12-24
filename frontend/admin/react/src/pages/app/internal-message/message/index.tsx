@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -15,7 +16,6 @@ import {
 } from '@/api/hooks/internal-message';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getStatusMap, getStatusOptions, getTypeMap, getTypeOptions } from './constants';
-import MessageDrawer from './components/MessageDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
@@ -24,15 +24,10 @@ import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
  */
 const InternalMessageList = () => {
   const { t } = useTranslation('internal-message');
+  const navigate = useNavigate();
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-
-  // Drawer 状态管理
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [selectedMessage, setSelectedMessage] = useState<InternalMessage | undefined>();
 
   const statusMap = getStatusMap(t);
   const typeMap = getTypeMap(t);
@@ -110,11 +105,7 @@ const InternalMessageList = () => {
               key: 'edit',
               label: t('common:button.edit'),
               icon: <EditOutlined />,
-              onClick: () => {
-                setDrawerMode('edit');
-                setSelectedMessage(record);
-                setDrawerOpen(true);
-              },
+              onClick: () => navigate(`/internal-message/messages/edit/${record.id}`),
             },
             {
               key: 'delete',
@@ -174,11 +165,7 @@ const InternalMessageList = () => {
                 color="primary"
                 variant="outlined"
                 icon={<PlusOutlined />}
-                onClick={() => {
-                  setDrawerMode('create');
-                  setSelectedMessage(undefined);
-                  setDrawerOpen(true);
-                }}
+                onClick={() => navigate('/internal-message/messages/create')}
               >
                 {t('common:button.add')}
               </Button>,
@@ -195,20 +182,6 @@ const InternalMessageList = () => {
           />
         </div>
       </ContentContainer>
-
-      {/* 消息编辑/创建 Drawer */}
-      <MessageDrawer
-        open={drawerOpen}
-        mode={drawerMode}
-        data={selectedMessage}
-        onClose={() => {
-          setDrawerOpen(false);
-          setSelectedMessage(undefined);
-        }}
-        onSuccess={() => {
-          actionRef.current?.reload();
-        }}
-      />
     </>
   );
 };

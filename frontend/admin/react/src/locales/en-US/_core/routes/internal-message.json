@@ -2,5 +2,7 @@
   "inbox": "Inbox",
   "internal-message": "Internal Messages",
   "internal-message-categories": "Message Categories",
-  "internal-message-list": "Message Management"
+  "internal-message-list": "Message Management",
+  "internal-message-create": "New Message",
+  "internal-message-edit": "Edit Message"
 }

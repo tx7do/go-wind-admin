@@ -1,7 +1,9 @@
 {
   "moduleName": "Task",
-  "type": "Task Type",
-  "typeName": "Task Name",
+  "name": "Task Name",
+  "namePlaceholder": "Defaults to task key if empty",
+  "type": "Schedule Mode",
+  "typeName": "Task Key",
   "taskPayload": "Task Payload",
   "cronSpec": "Cron Expression",
   "enable": "Enabled",

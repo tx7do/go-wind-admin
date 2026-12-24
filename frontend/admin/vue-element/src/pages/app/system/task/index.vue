@@ -19,6 +19,11 @@
         />
       </template>
 
+      <!-- 任务名称 -->
+      <template #name="scope: any">
+        {{ scope.row.name || scope.row.typeName || "-" }}
+      </template>
+
       <!-- 任务类型 -->
       <template #type="scope: any">
         <ElTag size="small" round :type="taskTypeToType(scope.row.type)">
@@ -152,12 +157,18 @@ const pageConfig = computed<ProPageConfig>(() => ({
     columns: [
       { type: "index", label: $t("common.table.seq"), width: 60 },
       {
+        prop: "name",
+        label: $t("pages.task.name"),
+        minWidth: 160,
+        slotName: "name",
+      },
+      { prop: "typeName", label: $t("pages.task.typeName"), minWidth: 180 },
+      {
         prop: "type",
         label: $t("pages.task.type"),
         width: 120,
         slotName: "type",
       },
-      { prop: "typeName", label: $t("pages.task.typeName"), minWidth: 150 },
       { prop: "taskPayload", label: $t("pages.task.taskPayload"), minWidth: 150 },
       { prop: "cronSpec", label: $t("pages.task.cronSpec"), minWidth: 150 },
       {

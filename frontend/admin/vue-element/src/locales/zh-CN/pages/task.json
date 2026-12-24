@@ -1,7 +1,9 @@
 {
   "moduleName": "任务",
-  "type": "任务类型",
-  "typeName": "任务名称",
+  "name": "任务名称",
+  "namePlaceholder": "留空则默认使用任务标识",
+  "type": "调度方式",
+  "typeName": "任务标识",
   "taskPayload": "任务参数",
   "cronSpec": "Cron表达式",
   "enable": "是否启用",

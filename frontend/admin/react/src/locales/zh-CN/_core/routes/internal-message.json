@@ -2,5 +2,7 @@
   "inbox": "收件箱",
   "internal-message": "站内消息",
   "internal-message-categories": "消息分类",
-  "internal-message-list": "消息管理"
+  "internal-message-list": "消息管理",
+  "internal-message-create": "新建消息",
+  "internal-message-edit": "编辑消息"
 }

@@ -29,6 +29,30 @@ const internal_message: RouteRecordRaw[] = [
         component: () =>
           import('#/views/app/internal_message/message/index.vue'),
       },
+      {
+        path: 'messages/create',
+        name: 'InternalMessageCreate',
+        meta: {
+          title: $t('menu.internalMessage.internalMessageCreate'),
+          hideInMenu: true,
+          activePath: '/internal-message/messages',
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+        component: () =>
+          import('#/views/app/internal_message/message/editor.vue'),
+      },
+      {
+        path: 'messages/edit/:id',
+        name: 'InternalMessageEdit',
+        meta: {
+          title: $t('menu.internalMessage.internalMessageEdit'),
+          hideInMenu: true,
+          activePath: '/internal-message/messages',
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+        component: () =>
+          import('#/views/app/internal_message/message/editor.vue'),
+      },
 
       {
         path: 'categories',

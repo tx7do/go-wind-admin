@@ -39,6 +39,17 @@ const [BaseForm, baseFormApi] = useVbenForm({
   },
   schema: [
     {
+      component: 'Input',
+      fieldName: 'name',
+      label: $t('page.task.name'),
+      componentProps: {
+        placeholder: $t('page.task.namePlaceholder'),
+        allowClear: true,
+        maxlength: 100,
+      },
+    },
+
+    {
       component: 'Select',
       fieldName: 'type',
       label: $t('page.task.type'),
