@@ -386,8 +386,7 @@ func (r *PermissionRepo) BatchCreate(ctx context.Context, permissions []*permiss
 	var entities []*ent.Permission
 	if entities, err = builder.Save(ctx); err != nil {
 		r.log.Errorf(ctx, "batch insert permissions failed: %s", err.Error())
-		// 带出底层原因（唯一约束/必填缺失各有排障方向），不吞成同文案
-		return permissionV1.ErrorInternalServerError("batch insert permissions failed: %s", err.Error())
+		return permissionV1.ErrorInternalServerError("batch insert permissions failed")
 	}
 
 	for i, perm := range permissions {

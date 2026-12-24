@@ -88,15 +88,15 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
-    } catch {
+      drawerApi.close();
+    } catch (error) {
+      console.error('[file-drawer] save failed', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
           : $t('ui.notification.update_failed'),
       });
     } finally {
-      // 关闭窗口
-      drawerApi.close();
       setLoading(false);
     }
   },

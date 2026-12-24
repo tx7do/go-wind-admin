@@ -24,7 +24,7 @@
             <ElInput
               v-model="formData.email"
               :placeholder="$t('common.placeholder.input')"
-              clearable
+              disabled
             />
           </ElFormItem>
 
@@ -32,7 +32,7 @@
             <ElInput
               v-model="formData.mobile"
               :placeholder="$t('common.placeholder.input')"
-              clearable
+              disabled
             />
           </ElFormItem>
 
@@ -272,7 +272,9 @@ async function handleSubmit() {
   submitLoading.value = true;
 
   try {
-    await updateUserProfile({ id: currentUserId.value!, values: formData });
+    // email/mobile 须经由账号绑定验证码流程修改，提交时剥离避免假成功
+    const { email: _email, mobile: _mobile, ...profileValues } = formData;
+    await updateUserProfile({ id: currentUserId.value!, values: profileValues });
     ElMessage.success($t("common.notification.updateSuccess"));
     refreshUserProfile();
   } catch (error: any) {

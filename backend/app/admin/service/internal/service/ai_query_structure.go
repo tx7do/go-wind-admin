@@ -21,9 +21,10 @@ import (
 // 逐块表/条件计数。字符串字面量与注释必须先剥离（stripSQLStringsAndComments）。
 
 var (
-	tenantCondPattern   = regexp.MustCompile(`(?i)(?:[a-zA-Z_][a-zA-Z0-9_]*\.)?tenant_id\s*=\s*([0-9]+)\b`)
-	whitelistRefPattern = regexp.MustCompile(`(?i)\b(FROM|JOIN)\s+([a-zA-Z_][a-zA-Z0-9_]*)`)
-	commaJoinPattern    = regexp.MustCompile(`(?i)\bFROM\s+[a-zA-Z_][a-zA-Z0-9_]*(?:\s+(?:AS\s+)?[a-zA-Z_][a-zA-Z0-9_]*)?\s*,`)
+	tenantCondPattern    = regexp.MustCompile(`(?i)(?:([a-zA-Z_][a-zA-Z0-9_]*)\.)?tenant_id\s*=\s*([0-9]+)\b`)
+	whitelistRefPattern  = regexp.MustCompile(`(?i)\b(FROM|JOIN)\s+([a-zA-Z_][a-zA-Z0-9_.]*)`)
+	commaJoinPattern     = regexp.MustCompile(`(?i)\b(?:FROM|JOIN)\s+[^;\n]*,`)
+	negatedTenantPattern = regexp.MustCompile(`(?i)\bNOT\b[^;]*tenant_id|tenant_id\s*=\s*[0-9]+\s+IS\s+(?:NOT\s+)?(?:TRUE|FALSE|UNKNOWN)`)
 )
 
 // queryBlock 一个查询块（顶层或括号子块）的结构统计。
@@ -95,20 +96,36 @@ func countBlock(b *queryBlock, whitelist map[string]string, tenantID int64) erro
 	} else if idx := strings.Index(upper, " JOIN "); idx >= 0 {
 		text = text[idx+1:]
 	}
+	if strings.Contains(text, "$") {
+		return fmt.Errorf("dollar-quoted strings are not allowed in tenant queries")
+	}
 	if commaJoinPattern.MatchString(text) {
 		return fmt.Errorf("comma joins are not allowed in tenant queries")
 	}
+	if negatedTenantPattern.MatchString(text) {
+		return fmt.Errorf("negated or boolean-wrapped tenant_id conditions are not allowed")
+	}
 	for _, m := range whitelistRefPattern.FindAllStringSubmatch(text, -1) {
 		t := strings.ToLower(m[2])
+		if strings.Contains(t, ".") {
+			return fmt.Errorf("schema-qualified table references are not allowed in tenant queries")
+		}
 		if _, ok := whitelist[t]; ok {
 			b.whitelistRefs++
 		}
 	}
 	want := fmt.Sprintf("%d", tenantID)
+	seenQualifiers := make(map[string]struct{})
 	for _, m := range tenantCondPattern.FindAllStringSubmatch(text, -1) {
-		if m[1] != want {
+		qual := strings.ToLower(m[1])
+		if m[2] != want {
 			return fmt.Errorf("cross-tenant tenant_id condition rejected")
 		}
+		// 同一前缀（或无前缀）重复出现 `tenant_id = X` 只算一次，防止重复谓词抵扣未过滤表
+		if _, dup := seenQualifiers[qual]; dup {
+			continue
+		}
+		seenQualifiers[qual] = struct{}{}
 		b.tenantConds++
 	}
 	return nil

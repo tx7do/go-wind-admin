@@ -89,6 +89,7 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 	req.Data.Provider = nil
 	req.Data.Size = nil
 	req.Data.ContentHash = nil
+	req.Data.TenantId = nil
 
 	req.Data.UpdatedBy = trans.Ptr(operator.UserId)
 	if req.UpdateMask != nil {
@@ -99,6 +100,7 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 			"provider",
 			"size",
 			"content_hash", "contentHash",
+			"tenant_id", "tenantId",
 		})
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "updated_by")
 	}
@@ -118,16 +120,17 @@ func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileReque
 		return nil, err
 	}
 
-	if err = s.fileRepo.Delete(ctx, req); err != nil {
-		return nil, err
-	}
-
+	// 先删 OSS 对象再删 DB 记录：若 OSS 删除失败则 DB 行仍在，可重试清理，避免永久孤儿对象。
 	if err = s.mc.DeleteFile(ctx,
 		f.GetBucketName(),
 		joinObjectPath(f.GetFileDirectory(), f.GetSaveFileName()),
 	); err != nil {
 		s.log.Errorf(ctx, "delete object from oss failed (bucket=%s, dir=%s, name=%s): %v",
 			f.GetBucketName(), f.GetFileDirectory(), f.GetSaveFileName(), err)
+		return nil, err
+	}
+
+	if err = s.fileRepo.Delete(ctx, req); err != nil {
 		return nil, err
 	}
 

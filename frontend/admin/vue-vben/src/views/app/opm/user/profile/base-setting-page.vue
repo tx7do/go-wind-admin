@@ -54,11 +54,13 @@ const [BaseForm, baseFormApi] = useVbenForm({
       fieldName: 'email',
       component: 'Input',
       label: $t('page.user.table.email'),
+      componentProps: { disabled: true },
     },
     {
       fieldName: 'mobile',
       component: 'Input',
       label: $t('page.user.table.mobile'),
+      componentProps: { disabled: true },
     },
     {
       fieldName: 'telephone',
@@ -115,8 +117,8 @@ async function handleSubmit() {
 
   setLoading(true);
 
-  // 获取表单数据
-  const values = await baseFormApi.getValues();
+  // 获取表单数据（email/mobile 须经由账号绑定验证码流程修改，提交时剥离避免假成功）
+  const { email: _email, mobile: _mobile, ...values } = await baseFormApi.getValues();
 
   try {
     await updateUserProfile({ id: data.value!.id!, values });

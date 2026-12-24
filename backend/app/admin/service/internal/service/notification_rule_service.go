@@ -246,7 +246,37 @@ func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, re
 		req.Data.TenantId = trans.Ptr(tenantID)
 	}
 
-	if err := validateRuleAudience(req.Data); err != nil {
+	// 按 update_mask 合并到现有记录副本后再做受众校验，避免局部更新误拒或清空受众绕过。
+	merged := &notificationV1.NotificationRule{
+		Channel:         existing.Channel,
+		UserIds:         existing.UserIds,
+		Emails:          existing.Emails,
+		Phones:          existing.Phones,
+		SmsTemplateCode: existing.SmsTemplateCode,
+		WebhookUrl:      existing.WebhookUrl,
+	}
+	mask := req.GetUpdateMask()
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "channel") {
+		if req.Data.Channel != nil {
+			merged.Channel = req.Data.Channel
+		}
+	}
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "user_ids", "userIds") {
+		merged.UserIds = req.Data.UserIds
+	}
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "emails") {
+		merged.Emails = req.Data.Emails
+	}
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "phones") {
+		merged.Phones = req.Data.Phones
+	}
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "sms_template_code", "smsTemplateCode") {
+		merged.SmsTemplateCode = req.Data.SmsTemplateCode
+	}
+	if mask == nil || len(mask.GetPaths()) == 0 || hasMaskPath(mask, "webhook_url", "webhookUrl") {
+		merged.WebhookUrl = req.Data.WebhookUrl
+	}
+	if err := validateRuleAudience(merged); err != nil {
 		return nil, err
 	}
 

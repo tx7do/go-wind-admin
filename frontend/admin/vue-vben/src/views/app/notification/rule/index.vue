@@ -105,11 +105,13 @@ const formOptions = {
       fieldName: 'eventType',
       label: $t('page.notificationRule.eventType'),
       componentProps: {
-        options: isPlatformAdmin.value
-          ? notificationRuleEventTypeList.value
-          : notificationRuleEventTypeList.value.filter((it) =>
-              (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value),
-            ),
+        options: computed(() =>
+          isPlatformAdmin.value
+            ? notificationRuleEventTypeList.value
+            : notificationRuleEventTypeList.value.filter((it) =>
+                (TENANT_SUBSCRIBABLE_EVENT_KEYS as string[]).includes(it.value),
+              ),
+        ),
         placeholder: $t('ui.placeholder.select'),
         filterOption: (input: string, option: any) =>
           option.label.toLowerCase().includes(input.toLowerCase()),

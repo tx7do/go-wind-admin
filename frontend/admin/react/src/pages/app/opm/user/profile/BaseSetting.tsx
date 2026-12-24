@@ -40,10 +40,10 @@ const BaseSetting = () => {
 
   const handleSave = async () => {
     try {
-      const values = await form.validateFields();
+      const { email: _email, mobile: _mobile, ...profileValues } = await form.validateFields();
       if (!user?.id) return;
       setSaving(true);
-      await updateMutation.mutateAsync({ id: user.id, values });
+      await updateMutation.mutateAsync({ id: user.id, values: profileValues });
     } catch {
       // 表单校验失败，Antd 已就地标红字段
     } finally {
@@ -133,10 +133,10 @@ const BaseSetting = () => {
             <Input placeholder={t('common:placeholder.input')} />
           </Form.Item>
           <Form.Item name="email" label={t('field.email')}>
-            <Input placeholder={t('common:placeholder.input')} />
+            <Input disabled placeholder={t('common:placeholder.input')} />
           </Form.Item>
           <Form.Item name="mobile" label={t('field.mobile')}>
-            <Input placeholder={t('common:placeholder.input')} />
+            <Input disabled placeholder={t('common:placeholder.input')} />
           </Form.Item>
           <Form.Item name="telephone" label={t('field.telephone')}>
             <Input placeholder={t('common:placeholder.input')} />

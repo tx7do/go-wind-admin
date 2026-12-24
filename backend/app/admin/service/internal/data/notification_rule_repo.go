@@ -302,7 +302,7 @@ func (r *NotificationRuleRepo) Create(ctx context.Context, req *notificationV1.N
 	created, err := builder.Save(ctx)
 	if err != nil {
 		r.log.Errorf(ctx, "insert notification rule failed: %s", err.Error())
-		return 0, adminV1.ErrorInternalServerError("insert notification rule failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("insert notification rule failed")
 	}
 
 	return created.ID, nil
@@ -314,6 +314,18 @@ func (r *NotificationRuleRepo) Update(ctx context.Context, req *notificationV1.U
 	}
 	if req.GetId() == 0 {
 		return adminV1.ErrorBadRequest("id is required")
+	}
+
+	// 签名密钥：写请求带非空明文才覆盖（留空 = 保留已存值，同渠道页口径）。
+	// 提前加密，避免加密失败在 UpdateX 回调中被静默吞掉。
+	var encryptedSecret string
+	if ws := req.Data.GetWebhookSecret(); ws != "" {
+		encrypted, encErr := crypto.EncryptIfNeeded(ws)
+		if encErr != nil {
+			r.log.Errorf(ctx, "encrypt webhook secret for rule [%d] failed: %v", req.GetId(), encErr)
+			return adminV1.ErrorInternalServerError("encrypt webhook secret failed")
+		}
+		encryptedSecret = encrypted
 	}
 
 	builder := r.entClient.Client().NotificationRule.Update()
@@ -335,11 +347,8 @@ func (r *NotificationRuleRepo) Update(ctx context.Context, req *notificationV1.U
 				SetPhones(req.Data.Phones).
 				SetNillableUpdatedBy(trans.Ptr(operatorID)).
 				SetUpdatedAt(time.Now())
-			// 签名密钥：写请求带非空明文才覆盖（留空 = 保留已存值，同渠道页口径）。
-			if ws := req.Data.GetWebhookSecret(); ws != "" {
-				if encrypted, encErr := crypto.EncryptIfNeeded(ws); encErr == nil {
-					builder.SetWebhookSecret(encrypted)
-				}
+			if encryptedSecret != "" {
+				builder.SetWebhookSecret(encryptedSecret)
 			}
 		},
 		func(s *sql.Selector) {

@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -12,11 +13,9 @@ import (
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
-	entgoUpdate "github.com/tx7do/go-crud/entgo/update"
 	"github.com/tx7do/go-crud/pagination"
 
 	"github.com/tx7do/go-utils/copierutil"
-	"github.com/tx7do/go-utils/fieldmaskutil"
 	"github.com/tx7do/go-utils/mapper"
 
 	"go-wind-admin/app/admin/service/internal/data/ent"
@@ -465,25 +464,59 @@ func (r *MenuRepo) refreshBindingFullPaths(ctx context.Context, nodeID int64, by
 	return r.permissionMenu.UpdateFullPaths(ctx, rewrites)
 }
 
+// allowedMenuMetaFields 允许通过 update_mask 局部更新的 MenuMeta jsonb 键白名单，
+// 防止客户端通过恶意 update_mask 注入任意 JSON 键或 SQL 片段。
+var allowedMenuMetaFields = map[string]struct{}{
+	"activeIcon": {}, "activePath": {}, "affixTab": {}, "affixTabOrder": {},
+	"authority": {}, "badge": {}, "badgeType": {}, "badgeVariants": {},
+	"hideChildrenInMenu": {}, "hideInBreadcrumb": {}, "hideInMenu": {}, "hideInTab": {},
+	"icon": {}, "iframeSrc": {}, "ignoreAccess": {}, "keepAlive": {},
+	"link": {}, "loaded": {}, "maxNumOfOpenTab": {}, "menuVisibleWithForbidden": {},
+	"openInNewWindow": {}, "order": {}, "title": {},
+}
+
 func (r *MenuRepo) updateMetaField(builder *ent.MenuUpdate, meta *permissionV1.MenuMeta, metaPaths []string) {
 	if meta == nil || len(metaPaths) == 0 {
 		return
 	}
 
-	// 掩码选中的子字段合并进 meta；掩码选中但值为空的子字段显式写 json null，
-	// 避免清空图标/标题后旧值残留。行内 meta 列可能为 NULL（老同步/API 直建的
-	// 菜单没有 meta），"meta" || jsonb_build_object(...) 对 NULL 列结果仍是 NULL，
-	// 合并会静默丢失，所以列先 COALESCE 成 '{}'。
-	keyValues := entgoUpdate.ExtractJsonFieldKeyValues(meta, metaPaths, false)
-	for _, p := range fieldmaskutil.NilValuePaths(meta, metaPaths) {
-		keyValues = append(keyValues, fmt.Sprintf("'%s'", p), "NULL")
+	// 仅保留白名单内的合法键；构造 JSON patch 对象并通过参数化占位符更新，
+	// 杜绝 fmt.Sprintf 拼 SQL 表达式导致的注入风险。
+	patch := make(map[string]any, len(metaPaths))
+	rawJSON, err := json.Marshal(meta)
+	if err != nil {
+		r.log.Errorf(context.Background(), "marshal menu meta failed: %v", err)
+		return
 	}
-	if len(keyValues) == 0 {
+	var metaMap map[string]any
+	if err = json.Unmarshal(rawJSON, &metaMap); err != nil {
+		r.log.Errorf(context.Background(), "unmarshal menu meta failed: %v", err)
+		return
+	}
+	for _, rawPath := range metaPaths {
+		key := strings.TrimSpace(rawPath)
+		if _, ok := allowedMenuMetaFields[key]; !ok {
+			continue
+		}
+		if val, exists := metaMap[key]; exists {
+			patch[key] = val
+		} else {
+			// 掩码选中但值为空时显式写 null，清空旧值
+			patch[key] = nil
+		}
+	}
+	if len(patch) == 0 {
+		return
+	}
+	patchBytes, err := json.Marshal(patch)
+	if err != nil {
+		r.log.Errorf(context.Background(), "marshal menu meta patch failed: %v", err)
 		return
 	}
 	builder.Modify(func(u *sql.UpdateBuilder) {
-		u.Set(menu.FieldMeta, sql.Expr(
-			fmt.Sprintf(`COALESCE("%s", '{}'::jsonb) || jsonb_build_object(%s)`, menu.FieldMeta, strings.Join(keyValues, ", ")),
+		u.Set(menu.FieldMeta, sql.ExprP(
+			fmt.Sprintf(`COALESCE("%s", '{}'::jsonb) || $1::jsonb`, menu.FieldMeta),
+			string(patchBytes),
 		))
 	})
 }

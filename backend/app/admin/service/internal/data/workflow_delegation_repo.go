@@ -157,7 +157,8 @@ func (r *WorkflowDelegationRepo) ResolveDelegate(
 			workflowdelegation.TenantIDEQ(tid),
 			workflowdelegation.DelegatorUserIDEQ(delegatorUserID),
 		).
-		Only(ctx)
+		Order(ent.Desc(workflowdelegation.FieldID)).
+		First(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return 0, nil

@@ -181,13 +181,15 @@ func (s *OrgUnitService) validateOrgUnitParent(ctx context.Context, parentId int
 }
 
 // ensureNoOrgUnitCycle 沿候选父部门上溯检测层级环（Update 改父时调用）。
+// 使用 visited 集合防环并避免硬编码深度上限遗漏深层环。
 func (s *OrgUnitService) ensureNoOrgUnitCycle(ctx context.Context, unitID, parentID int64) error {
-	const maxDepth = 32
+	visited := map[int64]struct{}{unitID: {}}
 	current := parentID
-	for depth := 0; current != 0 && depth < maxDepth; depth++ {
-		if current == unitID {
+	for current != 0 {
+		if _, seen := visited[current]; seen {
 			return adminV1.ErrorForbidden("circular org unit hierarchy detected")
 		}
+		visited[current] = struct{}{}
 		parent, err := s.orgUnitRepo.Get(ctx, &identityV1.GetOrgUnitRequest{
 			QueryBy: &identityV1.GetOrgUnitRequest_Id{Id: current},
 		})
@@ -234,8 +236,8 @@ func (s *OrgUnitService) Update(ctx context.Context, req *identityV1.UpdateOrgUn
 		return nil, err
 	}
 
-	// 仅在请求显式携带 parentId 时校验（repo SetNillableParentID 口径一致）
-	if req.Data.ParentId != nil {
+	// 仅在请求显式携带 parentId（且在 updateMask 中或未传 mask）时校验
+	if req.Data.ParentId != nil && (req.UpdateMask == nil || len(req.UpdateMask.GetPaths()) == 0 || hasMaskPath(req.UpdateMask, "parent_id", "parentId")) {
 		if err = s.validateOrgUnitParent(ctx, req.Data.GetParentId()); err != nil {
 			return nil, err
 		}

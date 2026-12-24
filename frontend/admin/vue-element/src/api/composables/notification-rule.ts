@@ -35,7 +35,8 @@ const LIST_KEY = "listNotificationRules";
  * 更新掩码固定列举业务字段：event_type 刻意不进掩码——改事件类型等于换一条路由，
  * 删旧建新才说得清（与 react 基准一致）。
  */
-const UPDATE_MASK = "channel,isAsync,isEnabled,remark";
+const UPDATE_MASK =
+  "channel,channelId,isAsync,isEnabled,remark,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsTemplateCode,userIds,emails,phones";
 
 /** 分页查询路由规则（组件 setup 中使用） */
 export function useListNotificationRules(
