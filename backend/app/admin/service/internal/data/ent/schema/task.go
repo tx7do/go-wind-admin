@@ -44,6 +44,11 @@ func (Task) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
+		field.String("name").
+			Comment("任务名称").
+			Optional().
+			Nillable(),
+
 		field.String("type_name").
 			Comment("任务执行类型名").
 			//Unique().

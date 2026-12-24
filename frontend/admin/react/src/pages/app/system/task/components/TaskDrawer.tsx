@@ -60,6 +60,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
       const taskOptions = (data as any).taskOptions || {};
       setTimeout(() => {
         formRef.current?.setFieldsValue({
+          name: data.name || '',
           type: data.type || 'PERIODIC',
           typeName: data.typeName || '',
           taskPayload: data.taskPayload || '',
@@ -105,6 +106,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
     try {
       // 聚合 taskOptions 嵌套字段
       const payload = {
+        name: values.name || '',
         type: values.type,
         typeName: values.typeName,
         taskPayload: values.taskPayload || '',
@@ -157,6 +159,13 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
       labelCol={{ flex: '0 0 120px' }}
       wrapperCol={{ flex: 'auto' }}
     >
+      <ProFormText
+        name="name"
+        label={t('name')}
+        placeholder={t('namePlaceholder')}
+        fieldProps={{ allowClear: true, maxLength: 100 }}
+      />
+
       <ProFormSelect
         name="type"
         label={t('type')}

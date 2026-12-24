@@ -11686,6 +11686,9 @@ export type taskservicev1_Task = {
   //
   // Behaviors: OPTIONAL
   id?: string;
+  //
+  // Behaviors: OPTIONAL
+  name?: string;
   remark?: string;
   //
   // Behaviors: OPTIONAL

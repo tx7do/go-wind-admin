@@ -1774,6 +1774,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			task.FieldRemark:      {Type: field.TypeString, Column: task.FieldRemark},
 			task.FieldTenantID:    {Type: field.TypeInt64, Column: task.FieldTenantID},
 			task.FieldType:        {Type: field.TypeEnum, Column: task.FieldType},
+			task.FieldName:        {Type: field.TypeString, Column: task.FieldName},
 			task.FieldTypeName:    {Type: field.TypeString, Column: task.FieldTypeName},
 			task.FieldTaskPayload: {Type: field.TypeString, Column: task.FieldTaskPayload},
 			task.FieldCronSpec:    {Type: field.TypeString, Column: task.FieldCronSpec},
@@ -9828,6 +9829,11 @@ func (f *TaskFilter) WhereTenantID(p entql.Int64P) {
 // WhereType applies the entql string predicate on the type field.
 func (f *TaskFilter) WhereType(p entql.StringP) {
 	f.Where(p.Field(task.FieldType))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *TaskFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(task.FieldName))
 }
 
 // WhereTypeName applies the entql string predicate on the type_name field.

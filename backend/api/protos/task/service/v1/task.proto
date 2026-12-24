@@ -192,6 +192,14 @@ message Task {
     json_name = "remark",
     (gnostic.openapi.v3.property) = {description: "备注"}
   ]; // 备注
+
+  optional string name = 12 [
+    json_name = "name",
+    (google.api.field_behavior) = OPTIONAL,
+    (gnostic.openapi.v3.property) = {
+      description: "任务名称（便于阅读的展示名）"
+    }
+  ]; // 任务名称
   
   optional int64 tenant_id = 20 [
     json_name = "tenantId",

@@ -188,6 +188,9 @@ body {
         0 12px 48px rgba(0, 0, 0, 0.55),
         0 2px 8px rgba(0, 0, 0, 0.4);
 }
+[data-theme='dark'] .ant-modal-container {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
 
 /* 表格行内操作链接 hover 底色已在上面统一处理；
    这里补抽屉/弹窗头部与内容的分割线弱化（8% 白与全局分隔线一致） */

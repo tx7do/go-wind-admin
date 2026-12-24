@@ -426,6 +426,10 @@ func (m *Task) validate(all bool) error {
 		// no validation rules for Remark
 	}
 
+	if m.Name != nil {
+		// no validation rules for Name
+	}
+
 	if m.TenantId != nil {
 		// no validation rules for TenantId
 	}

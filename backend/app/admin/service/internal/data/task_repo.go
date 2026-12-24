@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -145,13 +146,26 @@ func (r *TaskRepo) Get(ctx context.Context, req *taskV1.GetTaskRequest) (*taskV1
 	return dto, err
 }
 
+// defaultTaskName 任务名称为空时默认回退到任务标识（type_name）。
+func defaultTaskName(name, typeName *string) *string {
+	if name != nil && strings.TrimSpace(*name) != "" {
+		return name
+	}
+	if typeName != nil && strings.TrimSpace(*typeName) != "" {
+		return typeName
+	}
+	return name
+}
+
 func (r *TaskRepo) Create(ctx context.Context, req *taskV1.CreateTaskRequest) (*taskV1.Task, error) {
 	if req == nil || req.Data == nil {
 		return nil, taskV1.ErrorBadRequest("invalid parameter")
 	}
 
+	taskName := defaultTaskName(req.Data.Name, req.Data.TypeName)
 	builder := r.entClient.Client().Task.Create().
 		SetNillableTenantID(req.Data.TenantId).
+		SetNillableName(taskName).
 		SetNillableType(r.typeConverter.ToEntity(req.Data.Type)).
 		SetNillableTypeName(req.Data.TypeName).
 		SetNillableTaskPayload(req.Data.TaskPayload).
@@ -209,7 +223,9 @@ func (r *TaskRepo) Update(ctx context.Context, req *taskV1.UpdateTaskRequest) (*
 	builder := r.entClient.Client().Task.UpdateOneID(req.GetId())
 	result, err := r.repository.UpdateOne(ctx, builder, req.Data, req.GetUpdateMask(),
 		func(dto *taskV1.Task) {
+			taskName := defaultTaskName(req.Data.Name, req.Data.TypeName)
 			builder.
+				SetNillableName(taskName).
 				SetNillableType(r.typeConverter.ToEntity(req.Data.Type)).
 				SetNillableTypeName(req.Data.TypeName).
 				SetNillableTaskPayload(req.Data.TaskPayload).

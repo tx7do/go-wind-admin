@@ -15065,6 +15065,9 @@ components:
                 remark:
                     type: string
                     description: 备注
+                name:
+                    type: string
+                    description: 任务名称（便于阅读的展示名）
                 tenantId:
                     type: string
                     description: 租户ID，0代表系统全局角色

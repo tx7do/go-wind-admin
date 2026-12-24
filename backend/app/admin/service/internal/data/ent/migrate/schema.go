@@ -3373,6 +3373,7 @@ var (
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
 		{Name: "type", Type: field.TypeEnum, Nullable: true, Comment: "任务类型", Enums: []string{"PERIODIC", "DELAY", "WAIT_RESULT"}, Default: "PERIODIC"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "任务名称"},
 		{Name: "type_name", Type: field.TypeString, Nullable: true, Comment: "任务执行类型名"},
 		{Name: "task_payload", Type: field.TypeString, Nullable: true, Comment: "任务数据", SchemaType: map[string]string{"mysql": "json", "postgres": "jsonb"}},
 		{Name: "cron_spec", Type: field.TypeString, Nullable: true, Comment: "cron表达式"},
@@ -3389,7 +3390,7 @@ var (
 			{
 				Name:    "idx_sys_task_tenant_type_name",
 				Unique:  true,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[10]},
+				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[11]},
 			},
 			{
 				Name:    "idx_sys_task_tenant_type",
@@ -3399,7 +3400,7 @@ var (
 			{
 				Name:    "idx_sys_task_tenant_enable_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[14], SysTasksColumns[1]},
+				Columns: []*schema.Column{SysTasksColumns[8], SysTasksColumns[15], SysTasksColumns[1]},
 			},
 			{
 				Name:    "idx_sys_task_tenant_created_by_created_at",

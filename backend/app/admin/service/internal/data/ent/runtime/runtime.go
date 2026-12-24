@@ -1717,7 +1717,7 @@ func init() {
 	// task.DefaultTenantID holds the default value on creation for the tenant_id field.
 	task.DefaultTenantID = taskDescTenantID.Default.(int64)
 	// taskDescEnable is the schema descriptor for enable field.
-	taskDescEnable := taskFields[5].Descriptor()
+	taskDescEnable := taskFields[6].Descriptor()
 	// task.DefaultEnable holds the default value on creation for the enable field.
 	task.DefaultEnable = taskDescEnable.Default.(bool)
 	// taskDescID is the schema descriptor for id field.

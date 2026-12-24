@@ -191,6 +191,26 @@ func (_u *TaskUpdate) ClearType() *TaskUpdate {
 	return _u
 }
 
+// SetName sets the "name" field.
+func (_u *TaskUpdate) SetName(v string) *TaskUpdate {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *TaskUpdate) SetNillableName(v *string) *TaskUpdate {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
+}
+
+// ClearName clears the value of the "name" field.
+func (_u *TaskUpdate) ClearName() *TaskUpdate {
+	_u.mutation.ClearName()
+	return _u
+}
+
 // SetTypeName sets the "type_name" field.
 func (_u *TaskUpdate) SetTypeName(v string) *TaskUpdate {
 	_u.mutation.SetTypeName(v)
@@ -405,6 +425,12 @@ func (_u *TaskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.TypeCleared() {
 		_spec.ClearField(task.FieldType, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(task.FieldName, field.TypeString, value)
+	}
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(task.FieldName, field.TypeString)
+	}
 	if value, ok := _u.mutation.TypeName(); ok {
 		_spec.SetField(task.FieldTypeName, field.TypeString, value)
 	}
@@ -615,6 +641,26 @@ func (_u *TaskUpdateOne) SetNillableType(v *task.Type) *TaskUpdateOne {
 // ClearType clears the value of the "type" field.
 func (_u *TaskUpdateOne) ClearType() *TaskUpdateOne {
 	_u.mutation.ClearType()
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *TaskUpdateOne) SetName(v string) *TaskUpdateOne {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *TaskUpdateOne) SetNillableName(v *string) *TaskUpdateOne {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
+}
+
+// ClearName clears the value of the "name" field.
+func (_u *TaskUpdateOne) ClearName() *TaskUpdateOne {
+	_u.mutation.ClearName()
 	return _u
 }
 
@@ -861,6 +907,12 @@ func (_u *TaskUpdateOne) sqlSave(ctx context.Context) (_node *Task, err error) {
 	}
 	if _u.mutation.TypeCleared() {
 		_spec.ClearField(task.FieldType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(task.FieldName, field.TypeString, value)
+	}
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(task.FieldName, field.TypeString)
 	}
 	if value, ok := _u.mutation.TypeName(); ok {
 		_spec.SetField(task.FieldTypeName, field.TypeString, value)

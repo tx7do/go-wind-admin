@@ -32,6 +32,8 @@ const (
 	FieldTenantID = "tenant_id"
 	// FieldType holds the string denoting the type field in the database.
 	FieldType = "type"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
 	// FieldTypeName holds the string denoting the type_name field in the database.
 	FieldTypeName = "type_name"
 	// FieldTaskPayload holds the string denoting the task_payload field in the database.
@@ -58,6 +60,7 @@ var Columns = []string{
 	FieldRemark,
 	FieldTenantID,
 	FieldType,
+	FieldName,
 	FieldTypeName,
 	FieldTaskPayload,
 	FieldCronSpec,
@@ -169,6 +172,11 @@ func ByTenantID(opts ...sql.OrderTermOption) OrderOption {
 // ByType orders the results by the type field.
 func ByType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldType, opts...).ToFunc()
+}
+
+// ByName orders the results by the name field.
+func ByName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
 // ByTypeName orders the results by the type_name field.

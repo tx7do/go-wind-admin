@@ -149,6 +149,20 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
       },
     },
     {
+      title: t('name'),
+      dataIndex: 'name',
+      width: 180,
+      ellipsis: true,
+      render: (_, record) => record.name || record.typeName || '-',
+    },
+    {
+      title: t('typeName'),
+      dataIndex: 'typeName',
+      width: 200,
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
       title: t('type'),
       dataIndex: 'type',
       width: 110,
@@ -161,11 +175,6 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
         const config = taskTypeMap[type] || { text: type, color: 'default' };
         return <Tag color={config.color}>{config.text}</Tag>;
       },
-    },
-    {
-      title: t('typeName'),
-      dataIndex: 'typeName',
-      hideInSearch: true,
     },
     {
       title: t('taskPayload'),

@@ -149,6 +149,20 @@ func (_c *TaskCreate) SetNillableType(v *task.Type) *TaskCreate {
 	return _c
 }
 
+// SetName sets the "name" field.
+func (_c *TaskCreate) SetName(v string) *TaskCreate {
+	_c.mutation.SetName(v)
+	return _c
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_c *TaskCreate) SetNillableName(v *string) *TaskCreate {
+	if v != nil {
+		_c.SetName(*v)
+	}
+	return _c
+}
+
 // SetTypeName sets the "type_name" field.
 func (_c *TaskCreate) SetTypeName(v string) *TaskCreate {
 	_c.mutation.SetTypeName(v)
@@ -354,6 +368,10 @@ func (_c *TaskCreate) createSpec() (*Task, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.GetType(); ok {
 		_spec.SetField(task.FieldType, field.TypeEnum, value)
 		_node.Type = &value
+	}
+	if value, ok := _c.mutation.Name(); ok {
+		_spec.SetField(task.FieldName, field.TypeString, value)
+		_node.Name = &value
 	}
 	if value, ok := _c.mutation.TypeName(); ok {
 		_spec.SetField(task.FieldTypeName, field.TypeString, value)
@@ -568,6 +586,24 @@ func (u *TaskUpsert) UpdateType() *TaskUpsert {
 // ClearType clears the value of the "type" field.
 func (u *TaskUpsert) ClearType() *TaskUpsert {
 	u.SetNull(task.FieldType)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *TaskUpsert) SetName(v string) *TaskUpsert {
+	u.Set(task.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateName() *TaskUpsert {
+	u.SetExcluded(task.FieldName)
+	return u
+}
+
+// ClearName clears the value of the "name" field.
+func (u *TaskUpsert) ClearName() *TaskUpsert {
+	u.SetNull(task.FieldName)
 	return u
 }
 
@@ -880,6 +916,27 @@ func (u *TaskUpsertOne) UpdateType() *TaskUpsertOne {
 func (u *TaskUpsertOne) ClearType() *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.ClearType()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *TaskUpsertOne) SetName(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateName() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *TaskUpsertOne) ClearName() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearName()
 	})
 }
 
@@ -1373,6 +1430,27 @@ func (u *TaskUpsertBulk) UpdateType() *TaskUpsertBulk {
 func (u *TaskUpsertBulk) ClearType() *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.ClearType()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *TaskUpsertBulk) SetName(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateName() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *TaskUpsertBulk) ClearName() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearName()
 	})
 }
 

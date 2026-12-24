@@ -38,6 +38,8 @@ type Task struct {
 	TenantID *int64 `json:"tenant_id,omitempty"`
 	// 任务类型
 	Type *task.Type `json:"type,omitempty"`
+	// 任务名称
+	Name *string `json:"name,omitempty"`
 	// 任务执行类型名
 	TypeName *string `json:"type_name,omitempty"`
 	// 任务数据
@@ -62,7 +64,7 @@ func (*Task) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case task.FieldID, task.FieldCreatedBy, task.FieldUpdatedBy, task.FieldDeletedBy, task.FieldTenantID:
 			values[i] = new(sql.NullInt64)
-		case task.FieldRemark, task.FieldType, task.FieldTypeName, task.FieldTaskPayload, task.FieldCronSpec:
+		case task.FieldRemark, task.FieldType, task.FieldName, task.FieldTypeName, task.FieldTaskPayload, task.FieldCronSpec:
 			values[i] = new(sql.NullString)
 		case task.FieldCreatedAt, task.FieldUpdatedAt, task.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -149,6 +151,13 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Type = new(task.Type)
 				*_m.Type = task.Type(value.String)
+			}
+		case task.FieldName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field name", values[i])
+			} else if value.Valid {
+				_m.Name = new(string)
+				*_m.Name = value.String
 			}
 		case task.FieldTypeName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -265,6 +274,11 @@ func (_m *Task) String() string {
 	if v := _m.Type; v != nil {
 		builder.WriteString("type=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.Name; v != nil {
+		builder.WriteString("name=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.TypeName; v != nil {
