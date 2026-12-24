@@ -27,6 +27,7 @@ jobs:
           PKGS=$(go list ./... | grep -vE '/api/gen/|/internal/data/ent|/cmd/server')
           go test -timeout=5m -covermode=atomic -coverprofile=coverage.out $PKGS
       - name: Upload coverage to Codecov
+        if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v5
         with:
           files: backend/coverage.out
