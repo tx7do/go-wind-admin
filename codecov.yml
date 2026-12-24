@@ -1,0 +1,9 @@
+ignore:
+  - "backend/api/gen/**"
+  - "backend/app/**/internal/data/ent/**"
+  - "backend/app/**/cmd/**"
+  - "backend/tools/**"
+  - "**/*.pb.go"
+  - "**/*.pb.validate.go"
+  - "**/*_mock.go"
+  - "**/mock_*.go"
