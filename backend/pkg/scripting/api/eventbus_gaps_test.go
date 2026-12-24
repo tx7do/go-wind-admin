@@ -53,10 +53,12 @@ func TestEventBusAPI_SubscribeAsync(t *testing.T) {
 	// "脚本内 publish + 异步订阅"的并发形态正是生产上 serialize 要挡的竞争，
 	// 在单测里复现它会引入不可收敛的偶发崩溃，不放进常规回归。
 	var inflight atomic.Int32
+	var luaDone atomic.Int32
 	RegisterEventBus(L, manager, logger, func(fn func()) {
 		inflight.Add(1)
 		defer inflight.Add(-1)
 		fn()
+		luaDone.Add(1)
 	})
 
 	var count atomic.Int32
@@ -74,7 +76,7 @@ func TestEventBusAPI_SubscribeAsync(t *testing.T) {
 	require.NoError(t, manager.Publish(context.Background(), "global", eventbus.NewEvent("async.test", "payload")))
 
 	require.Eventually(t, func() bool {
-		return count.Load() >= 1
+		return count.Load() >= 1 && luaDone.Load() >= 1 && inflight.Load() == 0
 	}, 3*time.Second, 20*time.Millisecond, "async subscribers should receive the published event")
 
 	// 清理顺序（t.Cleanup LIFO）：先注册关 LState、后注册等在途 handler 清零——

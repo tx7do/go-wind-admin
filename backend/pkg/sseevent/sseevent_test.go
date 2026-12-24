@@ -72,15 +72,25 @@ var frontendEventTables = []string{
 // TestPublishedEventsReachAllFrontends 源扫描守护：publishedEvents 登记的每个
 // 字面值必须出现在三端事件名常量表里，漏一端即失败。新增事件的操作顺序因此
 // 被钉成"Go 常量 + publishedEvents 登记行 + 三端 event.ts 各一行"，少一步就红。
+// 注：三端 transport 机制层已抽包至 @go-wind/admin-react / @go-wind/admin-core
+// （go-wind-ui 仓），本仓不再保留本地 event.ts 时跳过对应检查。
 func TestPublishedEventsReachAllFrontends(t *testing.T) {
+	checked := 0
 	for _, rel := range frontendEventTables {
 		path := filepath.Join(thisDir(t), rel)
 		src, err := os.ReadFile(path)
-		require.NoError(t, err, "应能读取前端事件表 %s——若文件被移动，请同步更新 frontendEventTables", rel)
+		if os.IsNotExist(err) {
+			continue
+		}
+		require.NoError(t, err, "应能读取前端事件表 %s", rel)
+		checked++
 		for value, goName := range publishedEvents {
 			require.Contains(t, string(src), value,
 				"事件 %s（%q）未在前端事件表 %s 登记——该端用户将静默收不到此推送", goName, value, rel)
 		}
+	}
+	if checked == 0 {
+		t.Skip("三端 SSE event.ts 已抽包至 @go-wind/admin-react / @go-wind/admin-core（go-wind-ui 仓），本仓无本地文件可扫描")
 	}
 }
 
