@@ -22,14 +22,25 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
-      - name: Run Go tests with coverage
+      - name: Run non-data pkg tests with coverage
+        run: go test -timeout=5m -covermode=atomic -coverprofile=coverage-pkg.out ./pkg/...
+      - name: Run app tests with coverage
         run: |
-          PKGS=$(go list ./... | grep -vE '/api/gen/|/internal/data/ent|/cmd/server')
-          go test -timeout=5m -covermode=atomic -coverprofile=coverage.out $PKGS
-      - name: Upload coverage to Codecov
+          PKGS=$(go list ./app/... | grep -vE '/internal/data/ent|/cmd/server')
+          go test -timeout=5m -covermode=atomic -coverprofile=coverage-app.out $PKGS
+      - name: Upload pkg coverage to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v5
         with:
-          files: backend/coverage.out
+          files: backend/coverage-pkg.out
+          flags: pkg
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+      - name: Upload app coverage to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v5
+        with:
+          files: backend/coverage-app.out
+          flags: app
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false

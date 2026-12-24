@@ -7,3 +7,23 @@ ignore:
   - "**/*.pb.validate.go"
   - "**/*_mock.go"
   - "**/mock_*.go"
+
+flags:
+  pkg:
+    paths:
+      - backend/pkg/
+    carryforward: true
+  app:
+    paths:
+      - backend/app/
+    carryforward: true
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+      pkg:
+        flags:
+          - pkg
+        target: 80%
