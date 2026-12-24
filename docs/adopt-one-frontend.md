@@ -207,4 +207,4 @@ cd backend && make ts                        # 裁剪过的仓只跑保留端那
 
 - [tutorial/02 从零跑起来](./tutorial/02-get-it-running.md) —— 三端各自的启动命令与端口
 - [frontend_authority.md](./frontend_authority.md) —— 路由 `frontend` / `backend` 双模式的三端实现对照
-- [README.md](../README.md) 的「为什么是三套前端」（`README.md:28`） —— 三选一的能力声明
+- [README.zh-CN.md](../README.zh-CN.md) 的「为什么是三套前端」（`README.zh-CN.md:28`） —— 三选一的能力声明

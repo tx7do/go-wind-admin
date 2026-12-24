@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 // Trilingual README structural parity check.
 //
-// README.md / README.en-US.md / README.ja-JP.md are maintained as line-level
+// README.md / README.zh-CN.md / README.ja-JP.md are maintained as line-level
 // mirrors: every `##` section heading must sit on the same line number in all
 // three files, and total line counts must match. An edit applied to only one
 // language shifts the headings and fails this check — mirror the edit into the
 // other two files to fix.
 //
-// Usage: node scripts/check-readme-parity.mjs [zhPath enPath jaPath]
+// Usage: node scripts/check-readme-parity.mjs [enPath zhPath jaPath]
 //        (paths are optional; overriding them is for testing only)
 
 import { readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 if (args.length !== 0 && args.length !== 3) {
-  console.error('usage: node scripts/check-readme-parity.mjs [zhPath enPath jaPath]');
+  console.error('usage: node scripts/check-readme-parity.mjs [enPath zhPath jaPath]');
   process.exit(2);
 }
-const paths = args.length === 3 ? args : ['README.md', 'README.en-US.md', 'README.ja-JP.md'];
+const paths = args.length === 3 ? args : ['README.md', 'README.zh-CN.md', 'README.ja-JP.md'];
 
 function scan(path) {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);

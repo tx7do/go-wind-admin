@@ -2,9 +2,9 @@ name: docs-parity
 
 on:
   push:
-    paths: ['README.md', 'README.en-US.md', 'README.ja-JP.md']
+    paths: ['README.md', 'README.zh-CN.md', 'README.ja-JP.md']
   pull_request:
-    paths: ['README.md', 'README.en-US.md', 'README.ja-JP.md']
+    paths: ['README.md', 'README.zh-CN.md', 'README.ja-JP.md']
 
 jobs:
   readme-parity:

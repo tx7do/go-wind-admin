@@ -92,7 +92,7 @@ openssl pkey -in jwt_private_key.pem -pubout -out jwt_public_key.pem
 - [backend_deploy.md](../backend_deploy.md) —— 部署唯一权威：两模式、PM2、SSE 网关、密钥、hosts
 - [`backend/scripts/README.md`](../../backend/scripts/README.md) —— 脚本逐个用法
 - [backend_file_upload.md](../backend_file_upload.md) —— 对象存储的生产配置
-- 根 [README.md](../../README.md)「安全与等保合规」—— 安全能力矩阵（对外口径）
+- 根 [README.zh-CN.md](../../README.zh-CN.md)「安全与等保合规」—— 安全能力矩阵（对外口径）
 
 ---
 

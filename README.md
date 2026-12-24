@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/brand/vortex-tile.svg" width="120" alt="GoWind Admin｜风行" />
+<img src="docs/brand/vortex-tile.svg" width="120" alt="GoWind Admin" />
 
-# GoWind Admin｜风行
+# GoWind Admin
 
-**开箱即用的企业级管理脚手架：Go 后端 + 三选一前端（Vue3 Vben / Vue3 Element Plus / React19 Antd）**
+**Out-of-the-box, enterprise-grade admin scaffold: Go backend + one of three frontends (Vue3 Vben / Vue3 Element Plus / React19 Antd)**
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)](https://go.dev/)
@@ -14,412 +14,412 @@
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-admin?style=flat-square)](https://github.com/tx7do/go-wind-admin/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
-[English](./README.en-US.md) | **中文** | [日本語](./README.ja-JP.md)
+**English** | [中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
-🏠 官网：<https://www.gowind.cloud/admin/intro.html>
+🏠 Official website: <https://www.gowind.cloud/admin/intro.html>
 
 </div>
 
 ---
 
-## 30 秒看懂核心架构
+## The Core Architecture in 30 Seconds
 
-![核心架构：一份 Protobuf 契约经 buf 同时生成 go-kratos 后端服务桩与前端三选一的 TypeScript 客户端；请求经 JWT 认证、租户闸门与鉴权引擎；数据层由 Ent Privacy 做编译级多租户隔离](./docs/images/architecture.zh-CN.svg)
+![Core architecture: one Protobuf contract is compiled by buf into the go-kratos server stubs and a TypeScript client for each of the three pick-one frontends; requests pass JWT auth, the tenant gate and the authorization engine; the data layer isolates tenants at compile time through Ent Privacy](./docs/images/architecture.en-US.svg)
 
-> **一句话**：一份 Protobuf 契约同时生成后端服务桩与三端 TS 客户端，租户隔离下沉到 Ent 数据层——改接口不手写胶水代码，写业务不手写租户过滤。想深入：[后端项目结构](./docs/backend_project_struct.md) · [多租户隔离](./docs/tenant_isolation.md) · [三选一裁剪指南](./docs/adopt-one-frontend.md)
-
----
-
-## 30 秒实操：编排一个 AI Agent
-
-![AI Agent 画布实操录制：依次添加 开始、知识检索、LLM、结束 节点，拖拽对齐成一列，自上而下连线，最后在 LLM 节点的用户提示词里引用知识库上下文与开始问题变量](./docs/images/agent-orchestration.gif)
-
-> **画面即真实操作**：拖入「开始 / 知识检索 / LLM / 结束」节点并连线，提示词引用上游变量（`{{knowledge_1.context}}`）——可视化编排一个 RAG 问答 Agent，右侧表单即时生效。上手：[AI 模块](./docs/ai_module.md) · [教程第 10 章](./docs/tutorial/10-ai-module.md)
+> **In one sentence**: a single Protobuf contract generates both the backend server stubs and the TS clients of all three frontends, and tenant isolation lives down in the Ent data layer — change an API without writing glue code, write business logic without hand-written tenant filters. Go deeper (docs in Chinese): [backend structure](./docs/backend_project_struct.md) · [tenant isolation](./docs/tenant_isolation.md) · [pick-one frontend guide](./docs/adopt-one-frontend.md)
 
 ---
 
-## 项目亮点
+## Hands-On in 30 Seconds: Orchestrate an AI Agent
 
-- **前端三选一，不是三合一**：`Vue3 Vben`（Ant Design Vue）、`Vue3 Element Plus`、`React19 Antd` 是同一套后端的**三个并列实现**，为的是让用不同技术栈的团队都能拿到自己顺手的那一套——**每个团队只取一套，一次部署只跑一套**。三端各自独立包根、独立部署脚本、互不依赖，选定后另外两个目录可以直接删（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）
-- **企业级 RBAC**：支持多租户、多角色、多部门、菜单/按钮/数据级权限控制（策略引擎可切换：Casbin / OPA）
-- **安全与等保合规**：按等保 2.0 技术要求内置 180 天审计日志留存归档、口令策略三件套、TOTP MFA、口令应用层加密、动态 RBAC 与多租户隔离、定时备份轮换，详见[安全与等保合规](#安全与等保合规)
-- **微服务 + 单体自由切换**：基于 go-kratos 微服务框架，但支持单体架构模式开发与部署，灵活适配团队规模
-- **全栈代码生成**：Protobuf → Go API / TypeScript 客户端，Ent Schema → ORM，一键 CRUD 脚手架——后端微服务与三端管理页均可由 CLI 生成；配套桌面端可视化代码生成器（[go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)，见[配套工具](#配套工具)）
-- **生产就绪**：JWT 鉴权、SSE 消息推送、异步任务调度、Swagger 文档、Docker 一键部署
-- **AI 能力开箱即用**：OpenAI 兼容多模型接入（云端/本地 Ollama）、SSE 流式对话、知识库 RAG（pgvector 向量检索 + 文件上传）、token 用量配额、AI Agent 可视化编排（九种节点图 DSL + 工具市场）、智能问数、脚本 `ai` 模块与定时 AI 任务，详见 [docs/ai_module.md](./docs/ai_module.md)
-- **工作流审批开箱即用**：集成 [go-wind-flow](https://github.com/tx7do/go-wind-flow) 引擎（MIT、作者同源）：审批中心（待办/已办/我发起的）、可视化流程设计器（BPMN 画布 / 审批树双视图）、委托代理、租户级月度审批配额；示例业务"请假 demo"按租户自举、开箱即用，详见 [docs/workflow_module_design.md](./docs/workflow_module_design.md)
+![Screen recording of the AI Agent canvas: adding Start, Knowledge Retrieval, LLM and End nodes one by one, dragging them into a column, wiring them top-down, then entering a user prompt in the LLM node that references the retrieved context and the start question](./docs/images/agent-orchestration.gif)
 
-### 为什么是三套前端
-
-**因为不同团队的技术栈不一样——而不是为了服务“同时需要 React 和 Vue 的某一个团队”。** 一套后端、一份接口契约、三种前端实现，各拿顺手的那套；三套都维护到可用是**上游**的成本，你只维护选中的一套，另外两个目录删掉即可（改动点见 [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md)）。
+> **Everything on screen is a real interaction**: drag Start / Knowledge Retrieval / LLM / End nodes onto the canvas, wire them up and reference upstream variables (`{{knowledge_1.context}}`) in the prompt — a RAG Q&A Agent assembled visually, with the right-hand form applying instantly. Get started (docs in Chinese): [AI module](./docs/ai_module.md) · [tutorial ch. 10](./docs/tutorial/10-ai-module.md)
 
 ---
 
-## 从这里开始
+## Project Highlights
 
-- **想系统上手**：读 [文档索引](./docs/README.md)——文档分**教程层**（[渐进教程](./docs/tutorial/README.md) 11 章：从空环境走到独立开发业务模块、AI 能力接入、安全部署上线）与**参考层**（每个子系统的唯一权威说明）两层，索引里按你的角色（全栈采用者 / 后端 / 前端 / 运维与安全）标好了推荐阅读路径。
-- **想先看到它跑起来**：往下依次是[演示地址](#演示地址)与[快速开始](#快速开始)。
+- **Three frontends, pick one — not three in one**: `Vue3 Vben` (Ant Design Vue), `Vue3 Element Plus` and `React19 Antd` are **three parallel implementations of the same backend**, so that teams on different stacks each get the one they are fluent in — **one team takes one, one deployment runs one**. Each has its own package root, its own deploy scripts, and they share no dependencies; once you choose, the other two directories can be deleted (steps in [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only)
+- **Enterprise-grade RBAC**: Multi-tenant, multi-role, multi-department, menu / button / data-level permission control (switchable policy engine: Casbin / OPA)
+- **Security & MLPS Compliance**: Designed against China MLPS 2.0 (Level 2/3) technical requirements — 180-day audit log retention & archiving, password policy trio, TOTP MFA, application-layer password encryption, dynamic RBAC and tenant isolation, scheduled backup rotation. See [Security & Compliance](#security--compliance-mlps-20)
+- **Microservice + Monolith**: Built on the go-kratos microservice framework, yet supports monolith-mode development and deployment — flexible for any team size
+- **Full-stack Code Generation**: Protobuf → Go API / TypeScript clients, Ent Schema → ORM, one-click CRUD scaffolding — backend microservices and admin pages for all three frontends can be generated from the CLI; companion desktop GUI generator ([go-wind-toolkit](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp), see [Companion Tools](#companion-tools))
+- **Production-ready**: JWT auth, SSE push, async task scheduling, Swagger docs, one-click Docker deployment
+- **AI capabilities out of the box**: OpenAI-compatible multi-model access (cloud / local Ollama), SSE streaming chat, knowledge-base RAG (pgvector retrieval + file upload), token usage quotas, visual AI Agent orchestration (nine-node graph DSL + tool marketplace), natural-language data queries, a script `ai` module and scheduled AI tasks — see [docs/ai_module.md](./docs/ai_module.md)
+- **Approval workflow out of the box**: integrates the [go-wind-flow](https://github.com/tx7do/go-wind-flow) engine (MIT, same author): approval center (to-do / done / mine), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval quotas; the "leave demo" sample business self-bootstraps per tenant — see [docs/workflow_module_design.md](./docs/workflow_module_design.md)
+
+### Why three frontends
+
+**Because teams work in different stacks — not because one team needs React and Vue at the same time.** One backend, one API contract, three frontend implementations: React teams take `react`, Vue teams take `vue-vben` or `vue-element`, and nobody has to switch stacks just to adopt this scaffold. Keeping all three usable is a cost borne **upstream**; as an adopter you maintain only the one you picked and delete the other two directories (what to adjust: [docs/adopt-one-frontend.md](./docs/adopt-one-frontend.md), Chinese only).
 
 ---
 
-## 代码仓库
+## Start Here
 
-本项目在以下三个平台同步发布，内容一致，任选其一克隆 / Star 即可：
+- **Want to learn this codebase properly**: start from the [documentation index](./docs/README.md) (in Chinese). The docs split into a **tutorial layer** (an [11-chapter progressive tutorial](./docs/tutorial/README.md) taking you from an empty environment to building business modules and deploying safely) and a **reference layer** (the authoritative description of each subsystem), with recommended reading paths per role (full-stack adopter / backend / frontend / ops & security).
+- **Just want to see it run**: the [demo sites](#demo) and the [Quick Start](#quick-start) are right below.
 
-| 平台 | 地址 |
-|------|------|
+---
+
+## Code Repositories
+
+This project is published in sync on the three platforms below — identical content, clone or star whichever you prefer:
+
+| Platform | URL |
+|----------|-----|
 | GitHub | <https://github.com/tx7do/go-wind-admin> |
 | Gitee | <https://gitee.com/tx7do/go-wind-admin> |
 | AtomGit | <https://atomgit.com/tx7do/go-wind-admin> |
 
 ---
 
-## 演示地址
+## Demo
 
-三个地址是同一套后端能力的三个并列演示——**逐个点开对比，你只会要其中一套**：
+Three URLs, three parallel demos of the same backend capabilities — **open each, compare, you will want only one**:
 
-| 前端版本 | 演示地址 |
-|---------|--------|
+| Frontend Edition | Demo |
+|------------------|------|
 | Vue3 Vben | <https://vben.admin.gowind.cloud> |
 | Vue3 Element Plus | <https://ele.admin.gowind.cloud> |
 | React | <https://react.admin.gowind.cloud> |
 
-- 后端 Swagger：<https://api.demo.admin.gowind.cloud/docs/>
-- 默认账号密码：`admin` / `Abcd@1234`
+- Backend Swagger: <https://api.demo.admin.gowind.cloud/docs/>
+- Default account / password: `admin` / `Abcd@1234`
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 环境要求
+### Environment Requirements
 
-| 工具 | 版本 |
-|------|------|
-| Go | 1.26+（以 `backend/go.mod` 为准） |
-| Node.js | `^20.19.0 \|\| >=22.12.0`——三端 `engines` 的交集由 vue-element 决定（vue-vben 只要求 `>=20.11.0`）。**21.x 不满足**，20.18 及以下也不满足。⚠️ react 端**未声明** `engines`，用 react 时同样以上面这个交集为准，别按“它没要求”就装 21.x |
-| pnpm | `>= 9.12.0`（下限来自 vue-vben 的 `engines.pnpm`）。vue-vben 另用 `packageManager` 钉死 `pnpm@11.18.0`：启用 corepack（`corepack enable`）即自动切换，未启用则手动 `npm i -g pnpm@11.18.0` 或至少对齐 major |
+| Tool | Version |
+|------|---------|
+| Go | 1.26+ (follow `backend/go.mod`) |
+| Node.js | `^20.19.0 \|\| >=22.12.0` — the intersection of the three `engines` fields is set by vue-element (vue-vben only asks `>=20.11.0`). **21.x is not covered**, nor is 20.18 and below. ⚠️ react declares **no** `engines`: on react, still follow the intersection above — do not install 21.x just because react asks for nothing |
+| pnpm | `>= 9.12.0` (floor from vue-vben's `engines.pnpm`). vue-vben additionally pins `pnpm@11.18.0` via `packageManager`: enable corepack (`corepack enable`) to switch automatically, otherwise `npm i -g pnpm@11.18.0` — or at least match the major version |
 | Docker | 20.0+ |
 
-### 环境脚本选型
+### Environment Scripts
 
-- Linux / macOS 开发环境：`backend/scripts/env/install_unix_dev.sh`
-- Linux / macOS 生产环境：`backend/scripts/env/install_unix_prod.sh`
-- Windows 开发环境：`backend/scripts/env/install_windows_dev.ps1`
+- Linux / macOS Development: `backend/scripts/env/install_unix_dev.sh`
+- Linux / macOS Production: `backend/scripts/env/install_unix_prod.sh`
+- Windows Development: `backend/scripts/env/install_windows_dev.ps1`
 
-### Docker 两种部署模式
+### Docker Deployment Modes
 
-- **full_deploy 完整模式**：同步启动中间件+后端应用，适用于一键演示、生产部署
-- **libs_only 依赖模式（推荐开发）**：仅启动中间件，应用本地 IDE 运行调试
+- **full_deploy**: Starts middleware + backend application together, suitable for one-click demos or production deployment.
+- **libs_only (Recommended for development)**: Starts middleware only; run the application locally in your IDE for debugging.
 
-### 后端启动
+### Backend Startup
 
-> 后端命令统一走 `gow` CLI（安装：`go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest`，详见[配套工具](#配套工具)）。
+> Backend commands go through the `gow` CLI (install: `go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest`, see [Companion Tools](#companion-tools)).
 
-**Linux / macOS：**
+**Linux / macOS:**
 
 ```shell
-# 以下命令均在 backend/ 目录下执行（scripts/ 只在 backend/ 下）
+# All commands below run inside backend/ (scripts/ lives there)
 cd backend
 
-# 赋予脚本执行权限
-# scripts 下有三层子目录，glob 会漏掉 env/lib 与 deploy/sse，用 find 一次到位
+# Grant script execution permissions
+# scripts/ nests three levels; a glob misses env/lib and deploy/sse, so use find
 find ./scripts -name '*.sh' -exec chmod +x {} +
 
-# 开发环境（推荐）
+# Development (Recommended)
 ./scripts/env/install_unix_dev.sh
 ./scripts/docker/libs_only.sh
 gow run admin
 
-# 生产环境
+# Production
 ./scripts/env/install_unix_prod.sh
 ./scripts/docker/full_deploy.sh
 
-# PM2 进程托管（生产进阶）
+# PM2 Process Management (Advanced Production)
 ./scripts/deploy/pm2_service.sh
 ```
 
-**Windows（PowerShell 管理员）：**
+**Windows (PowerShell as Administrator):**
 
 ```powershell
-# 以下命令均在 backend/ 目录下执行（scripts/ 只在 backend/ 下）
+# All commands below run inside backend/ (scripts/ lives there)
 cd backend
 
-# 放行脚本策略（首次仅需执行一次）
+# Allow script execution (only needed once)
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 
-# 初始化环境
+# Initialize environment
 .\scripts\env\install_windows_dev.ps1
 
-# 本地开发
+# Local development
 .\scripts\docker\libs_only.ps1
 gow run admin
 
-# 一键完整部署
+# One-click full deployment
 .\scripts\docker\full_deploy.ps1
 ```
 
-### 前端启动
+### Frontend Startup
 
-前端统一存放于 `frontend/admin` 目录。**下表与下面的启动命令都是"三选一"**：任选你团队顺手的一套执行即可（三套的依赖安装命令都是 `pnpm install`）：
+All three live under the `frontend/admin` directory — **pick one**, install it the usual way, and ignore the other two:
 
-| 前端版本 | 目录 | 启动命令 | 端口 |
-|---------|------|---------|------|
+| Frontend Edition | Directory | Command | Port |
+|------------------|-----------|---------|------|
 | React | `frontend/admin/react` | `pnpm dev` | 15888 |
 | Vue Element | `frontend/admin/vue-element` | `pnpm dev` | 15777 |
 | Vue Vben | `frontend/admin/vue-vben` | `pnpm dev` | 15666 |
 
 ```shell
-# 三选一：先 cd 进你选的那一端，再装依赖、再启动。
-# 仓库根目录和 frontend/admin/ 下都没有 package.json，
-# 在这两处跑 pnpm install 只会得到 ENOENT 报错。
+# Pick ONE: cd into that frontend first, then install and start.
+# There is no package.json at the repo root or under frontend/admin/,
+# so running `pnpm install` there only fails with ENOENT.
 cd frontend/admin/react
 pnpm install
-pnpm dev                    # 端口 15888
+pnpm dev                    # port 15888
 
-# 换成另外两端：
-cd frontend/admin/vue-element && pnpm install && pnpm dev            # 端口 15777
-cd frontend/admin/vue-vben   && pnpm install && pnpm dev             # 端口 15666
+# The other two ends:
+cd frontend/admin/vue-element && pnpm install && pnpm dev            # port 15777
+cd frontend/admin/vue-vben   && pnpm install && pnpm dev             # port 15666
 ```
 
-> vue-vben 已由 Vben 5 官方的多包 monorepo（`apps/` + `packages/`）合并为**单包结构**：应用源码在 `src/`，框架壳在 `framework/`，`pnpm dev` 直接启动唯一应用。依赖仍必须装在它的**根目录**——`pnpm-workspace.yaml` 仍保留 catalog 版本锁定。
+> vue-vben has been merged from the upstream Vben 5 multi-package monorepo (`apps/` + `packages/`) into a **single-package** structure: app source lives in `src/`, the framework shell in `framework/`, and `pnpm dev` starts the single app directly. Dependencies still install at **its** root — `pnpm-workspace.yaml` keeps the catalog version pins.
 
 ---
 
-## 技术栈
+## Tech Stack
 
 <table>
-<tr><th>层级</th><th>技术</th></tr>
-<tr><td><strong>后端框架</strong></td><td><code>Golang</code> · <code>go-kratos v2</code> · <code>Protobuf / Buf</code></td></tr>
-<tr><td><strong>ORM</strong></td><td><code>Ent</code> / <code>GORM</code>（二选一，构建标签切换，默认 Ent） · <code>MySQL</code> · <code>PostgreSQL</code></td></tr>
-<tr><td><strong>中间件</strong></td><td><code>Redis</code>（compose 拉 <code>bitnami/redis:latest</code>，未固定版本；代码只用到 Set/Expire/Publish 一类的长期命令，未使用 Redis 8 专属命令） · <code>SeaweedFS</code>（S3 兼容对象存储，MinIO 社区版停维护后的替代，容器服务名沿用 minio）</td></tr>
-<tr><td><strong>认证授权</strong></td><td><code>JWT</code>（认证） · <code>Casbin</code> / <code>OPA</code>（鉴权引擎，二选一，默认 noop 全放行）</td></tr>
-<tr><td><strong>实时通信</strong></td><td><code>SSE</code>（服务端推送） · <code>Asynq</code>（异步任务）</td></tr>
-<tr><td><strong>脚本引擎</strong></td><td><code>go-scripts</code> · <code>Lua</code>（gopher-lua） · <code>JavaScript</code>（goja） · 多语言 Hook 插件系统</td></tr>
-<tr><td><strong>前端</strong></td><td><strong>三选一</strong>——下面三行是并列选项，各取其一，不需要同时采用</td></tr>
-<tr><td><strong>Vue Vben 版</strong></td><td><code>Vue 3</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Ant Design Vue</code> · <code>Vben Admin</code> · <code>Tailwind CSS</code></td></tr>
-<tr><td><strong>Vue Element 版</strong></td><td><code>Vue 3</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Element Plus</code>（轻量纯净版） · <code>Tailwind CSS</code></td></tr>
-<tr><td><strong>React 版</strong></td><td><code>React 19</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Zustand</code> · <code>Ant Design V6</code>（无 UMI） · <code>Tailwind CSS</code></td></tr>
-<tr><td><strong>部署运维</strong></td><td><code>Docker</code> · <code>Docker Compose</code> · <code>PM2</code> · <code>Swagger UI</code></td></tr>
+<tr><th>Layer</th><th>Technologies</th></tr>
+<tr><td><strong>Backend Framework</strong></td><td><code>Golang</code> · <code>go-kratos v2</code> · <code>Protobuf / Buf</code></td></tr>
+<tr><td><strong>ORM</strong></td><td><code>Ent</code> / <code>GORM</code> (choose one — switched by build tag, Ent by default) · <code>MySQL</code> · <code>PostgreSQL</code></td></tr>
+<tr><td><strong>Middleware</strong></td><td><code>Redis</code> (compose pulls <code>bitnami/redis:latest</code>, no version pin; the codebase uses only long-standing commands such as Set/Expire/Publish — nothing Redis-8-specific) · <code>SeaweedFS</code> (S3-compatible object storage — the replacement after MinIO Community went unmaintained; the container service name stays <code>minio</code>)</td></tr>
+<tr><td><strong>Authentication & Authorization</strong></td><td><code>JWT</code> (authentication) · <code>Casbin</code> / <code>OPA</code> (authorization engine — choose one; defaults to allow-all noop)</td></tr>
+<tr><td><strong>Realtime</strong></td><td><code>SSE</code> (server push) · <code>Asynq</code> (async tasks)</td></tr>
+<tr><td><strong>Scripting Engine</strong></td><td><code>go-scripts</code> · <code>Lua</code> (gopher-lua) · <code>JavaScript</code> (goja) · multi-language hook plugin system</td></tr>
+<tr><td><strong>Frontend</strong></td><td><strong>Pick one</strong> — the three rows below are parallel options, not something to adopt together</td></tr>
+<tr><td><strong>Vue Vben Edition</strong></td><td><code>Vue 3</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Ant Design Vue</code> · <code>Vben Admin</code> · <code>Tailwind CSS</code></td></tr>
+<tr><td><strong>Vue Element Edition</strong></td><td><code>Vue 3</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Element Plus</code> (lightweight pure edition) · <code>Tailwind CSS</code></td></tr>
+<tr><td><strong>React Edition</strong></td><td><code>React 19</code> · <code>TypeScript</code> · <code>Vite</code> · <code>Zustand</code> · <code>Ant Design V6</code> (no UMI) · <code>Tailwind CSS</code></td></tr>
+<tr><td><strong>Deployment & Ops</strong></td><td><code>Docker</code> · <code>Docker Compose</code> · <code>PM2</code> · <code>Swagger UI</code></td></tr>
 </table>
 
 ---
 
-## 安全与等保合规
+## Security & Compliance (MLPS 2.0)
 
-本项目的安全能力参照《网络安全等级保护 2.0》（二级/三级）技术要求设计，面向企业高隐私私有化部署场景开箱即用：
+Security capabilities are designed with reference to the technical requirements of China's Cybersecurity Multi-Level Protection Scheme 2.0 (MLPS 2.0, Level 2/3), ready out of the box for privacy-conscious private deployment scenarios:
 
-| 等保技术要求 | 落地实现 |
-|------------|---------|
-| **安全审计** | 六类审计日志全覆盖：登录 / 操作 / API / 数据访问 / 权限变更 / 策略评估，记录客户端 IP（登录 / 操作 / API 三类另解析归属地）与前端下发的 `X-Request-ID` 请求号。asynq 每日定时归档：库内留存 180 天（`AUDIT_RETENTION_DAYS` 可调），超期数据导出 JSONL 归档文件留痕，库瘦身与日志留存两不误 |
-| **身份鉴别** | 口令复杂度（≥8 位、小写/大写/数字/符号四类取三）、历史口令复用检查（默认近 3 条）、口令有效期（默认 90 天），阈值经「参数管理」平台参数调整（内置参数启动时播种，环境变量配置已废弃）；TOTP 多因素认证（MFA）；图形验证码；Redis 登录失败限流（IP + 用户名双维度）；可配置登录限制策略 |
-| **访问控制** | 动态 RBAC 权限引擎（策略引擎可切换：Casbin / OPA），角色—权限—接口映射存于数据库，权限变更即时热更新生效；菜单/按钮级权限控制，角色级行数据权限范围（V1 试点：岗位表）与字段级权限（V1 试点：用户表，黑名单字段自响应裁剪）；每次鉴权判定落策略评估日志可追溯 |
-| **多租户隔离** | ent Privacy 策略编译级数据隔离：读查询自动注入租户过滤，Create 防伪造租户、Update / Delete 注入租户谓词（跨租户变更命中 0 行）；租户请求按 `(path, method)` 经 Api 表 fail-closed 校验（缺权限点即拒绝）；套餐模块白名单与到期只读策略 |
-| **数据保密性** | 登录口令经 rsa-v1 混合信封传输（每次登录随机生成 AES-256-GCM 会话密钥加密口令，再用 RSA-2048 OAEP 包裹会话密钥；私钥仅服务端持有，可由 `GOWIND_PASSWORD_RSA_PRIVATE_KEY` 覆盖），bcrypt（cost 12）哈希存储；AI 提供商 api_key、通知渠道密码 / 密钥、MFA TOTP secret 等敏感字段经 AES-256-GCM 加密落库（`enc:` 前缀，密钥来自 `GOWIND_CRYPTO_KEY`，未设置时明文落库并告警）；通知投递载荷中的一次性验证码在 Redis 队列内为明文，已用入队预检 / 重试上限 / 最小载荷收敛（见 `backend/pkg/task/notification_dispatch.go`）；JWT RS256 非对称签名；refresh token 走 HttpOnly Cookie；传输层 TLS 由部署层启用（后端 `server.rest.tls` 配置或 nginx / 负载均衡终止） |
-| **数据备份恢复** | [`scripts/backup/pg_backup.sh`](./backend/scripts/backup/pg_backup.sh) 定时全量备份（pg_dump，默认保留 30 份自动轮换），支持 Docker 容器 / 本地直连双模式，附恢复操作文档 |
-| **前端安全** | 三端各自附带 `scripts/deploy/nginx.conf`，生产侧下发 X-Frame-Options / HSTS / Content-Security-Policy 响应头；react 与 vue-element 另在构建期向 `index.html` 注入 CSP `<meta>`（内联脚本按 sha256 白名单放行），换掉 web server 也仍有一层防护 |
+| Requirement | Implementation |
+|------------|----------------|
+| **Security Audit** | Full coverage of six audit log types: login / operation / API / data access / permission change / policy evaluation, recording the client IP (login / operation / API additionally resolve geolocation) and the `X-Request-ID` request id sent by the frontend. Daily scheduled archiving via asynq: 180-day in-database retention (`AUDIT_RETENTION_DAYS`, adjustable); expired rows are exported to JSONL archive files for long-term traceability |
+| **Identity Authentication** | Password complexity (≥8 chars, at least 3 of 4 character classes), password history reuse check (last 3 by default), password validity period (90 days by default) — thresholds are adjusted via the "Parameter Management" platform parameters (built-in keys seeded at startup; environment-variable configuration is deprecated); TOTP multi-factor authentication (MFA); image captcha; Redis login failure rate limiting (IP + username dual dimensions); configurable login restriction policies |
+| **Access Control** | Dynamic RBAC engine (switchable policy engine: Casbin / OPA); role–permission–API mappings stored in the database with instant hot-reload on changes; menu / button level permission control, plus role-scoped row-level data scope (V1 pilot: position table) and field-level permissions (V1 pilot: user table, blacklisted fields pruned from responses); every authorization decision is logged to policy evaluation logs for traceability |
+| **Multi-Tenant Isolation** | Compile-time ent Privacy data isolation: read queries get automatic tenant filtering; Create guards against forged tenants, Update / Delete inject tenant predicates (cross-tenant mutations match 0 rows); tenant requests are fail-closed validated against the Api table by `(path, method)`; plan module whitelists and expiry read-only policy |
+| **Data Confidentiality** | Login passwords travel in an rsa-v1 hybrid envelope (a random AES-256-GCM session key encrypts the password, then RSA-2048 OAEP wraps that key; the private key stays server-side and can be overridden via `GOWIND_PASSWORD_RSA_PRIVATE_KEY`), bcrypt (cost 12) hashed at rest; sensitive fields — AI provider api_key, notification channel passwords / secrets, MFA TOTP secrets — are AES-256-GCM encrypted at rest (`enc:` prefix, key from `GOWIND_CRYPTO_KEY`; plaintext with a startup warning when unset); one-time verification codes in notification-dispatch payloads stay plaintext in the Redis queue until delivery, contained by enqueue pre-checks, retry caps and a minimal payload (see `backend/pkg/task/notification_dispatch.go`); JWT RS256 asymmetric signing; refresh token in HttpOnly Cookie; transport-layer TLS enabled at deployment (backend `server.rest.tls` config, or nginx / load balancer termination) |
+| **Data Backup & Recovery** | [`scripts/backup/pg_backup.sh`](./backend/scripts/backup/pg_backup.sh) scheduled full backups (pg_dump, 30 copies auto-rotation by default), Docker container / local direct-connect dual modes, with recovery documentation |
+| **Frontend Security** | Each of the three frontends ships its own `scripts/deploy/nginx.conf`, setting X-Frame-Options / HSTS / Content-Security-Policy response headers in production; react and vue-element additionally inject a CSP `<meta>` into `index.html` at build time (inline scripts allowlisted by sha256), so one layer survives a different web server |
 
-> **说明**：等保测评除技术要求外，还包含管理制度、物理环境、人员组织等非软件范畴的内容。本项目覆盖的是技术措施部分，可为私有化部署的等保测评准备提供直接支撑，但不能替代完整的等保测评流程。
+> **Note**: MLPS evaluation covers more than technical requirements — management policies, physical environment, personnel organization, etc. This project covers the technical measures portion, providing direct support for evaluation preparation in private deployments, but it does not replace the full MLPS certification process.
 
-> **会话超时边界**：当前为令牌绝对有效期（access 1.5 小时 / refresh 12 小时）加手动锁屏；「登录连接超时自动退出」（无操作 N 分钟）未内置，需在前端补充空闲检测，或由网关 / 零信任接入层治理。
-
----
-
-## 功能列表
-
-> 各列表页（业务数据与审计日志）均支持按当前筛选条件分页聚合导出，格式可选 CSV / XLSX（上限 1 万行）。
-
-### 组织与权限
-
-| 功能 | 说明 |
-|------|-----|
-| 用户管理 | 管理和查询用户，支持高级查询和按部门联动用户，用户可禁用/启用、设置/取消主管、重置密码、配置多角色、多部门和上级主管、一键登录指定用户等功能 |
-| 租户管理 | 管理租户，新增租户后自动初始化租户部门、默认角色和管理员。支持配置套餐、禁用/启用、一键登录租户管理员功能 |
-| 套餐与配额管理 | 管理租户订阅套餐及其资源配额（如模块白名单、用量上限），支持套餐与配额项的增删改查 |
-| 角色管理 | 管理角色和角色分组，支持按角色联动用户，设置菜单授权、数据权限范围（五档 / 自定义组织单元集）与字段级权限（黑名单字段集），批量添加和移除员工 |
-| 权限管理 | 管理权限分组、菜单、权限点，支持树形列表展示 |
-| 组织管理 | 管理组织，支持树形列表展示 |
-| 职位管理 | 用户职务管理，职务可作为用户的一个标签；支持 Excel 导入（客户端模板下载、逐行走既有创建接口、行级错误回报）。**"所属组织"列只有 vue-element 的导入器解析**（按组织名称精确匹配回填组织单元，未命中记该行错误）；react 与 vue-vben 的导入字段清单里排除了 `orgUnitId`，代码注释标为"外键需名称解析，属后续演进" |
-| 菜单管理 | 配置系统菜单，操作权限，按钮权限标识等，包括目录、菜单、按钮；支持菜单同步（三端齐备，事务化清空重建或增量合并两种模式，合并模式按全路径匹配原位更新并保留既有菜单 ID 与角色授权） |
-
-### 系统功能
-
-| 功能 | 说明 |
-|------|-----|
-| 接口管理 | 管理接口，支持接口同步功能，主要用于新增权限点时选择接口，支持树形列表展示、操作日志请求参数和响应结果配置 |
-| 字典管理 | 管理数据字典大类及其小类，支持按字典大类联动字典小类、服务端多列排序、数据导入和导出 |
-| 任务调度 | 管理和查看任务及其任务运行日志，支持任务新增、修改、删除、启动、暂停、立即执行 |
-| 文件管理 | 管理文件上传，支持文件查询、上传到 OSS 或本地、下载、复制文件地址、删除文件、图片支持查看大图功能 |
-| 登录策略 | 管理登录限制策略，配置目标用户的限制类型、限制方式、限制值与限制原因 |
-| 账号登录 | 支持用户名 / 邮箱 / 手机号多标识登录，可叠加图形验证码、登录策略与 TOTP 多因素认证 |
-| 多因素认证（MFA） | 基于 TOTP 的多因素认证，含登录挑战、个人中心绑定管理，以及管理员救援重置用户 MFA 的解锁路径 |
-| 找回密码 | 绑定邮箱验证码找回密码：验证码 10 分钟单次有效、重置成功即吊销全部会话，静默处理防用户枚举 |
-| 通知渠道 | 管理通知渠道（厂商级连接参数）：内置 `EMAIL`（SMTP，密码加密存储、列表脱敏）/ `WEBHOOK` / `SMS`（阿里云/腾讯云）三类 + `EXT_*` 扩展渠道（钉钉/飞书/企业微信等 39 渠道，settings JSONB + schema 驱动动态表单，见 [docs/notify_channels_expansion.md](./docs/notify_channels_expansion.md)）；支持启用 / 停用与测试发送 |
-| 通知规则 | 管理通知路由规则，**规则即订阅**：事件 + 渠道 + 渠道参数（webhook URL/签名风格、短信模板 ID）+ 订阅者一体配置（2026-12 起独立订阅页移除，存量订阅行启动迁移自动转规则行）；支持启用 / 停用与按规则行的测试投递；内置默认规则随启动播种（仅空表补种），删行即生效 |
-| 通知投递台账 | 查看每条通知对每个渠道的投递结果（状态 / 渠道 / 尝试次数 / 失败原因 / 请求号），支持按接收人与状态筛选 |
-| 服务监控 | 只读展示服务运行时指标（CPU 核数、内存、goroutine 数、运行时长等），自动刷新 |
-| 在线用户 | 查看当前在线会话（用户、租户、客户端类型、登录 IP、User-Agent、设备 ID、登录时间），支持关键词过滤、分页（登录时间倒序）与单会话强制下线，30 秒自动刷新 |
-| 脚本系统 | 脚本级插件系统（Lua / JavaScript，数据库为事实源，管理页增改即时生效）：实体生命周期钩子（before 可否决 / after 异步）、定时任务（asynq 调度）、HTTP 出站（域名白名单 fail-closed）、试运行与执行日志；详见 [docs/script_system.md](./docs/script_system.md) |
-| 参数管理 | 平台全局系统参数的键值管理（区别于业务字典），内置参数启动时播种、禁删可改；服务侧经缓存 accessor 读取，多实例部署下参数变更经 Redis 发布订阅广播失效各实例缓存 |
-| 机器凭证（AK/SK） | 租户级 AccessKey / SecretKey 管理：创建时 Secret 一次性展示，支持启停、删除与密钥轮换重置（轮换后旧 Secret 立即失效）；AK / Secret 可经令牌交换端点换取租户作用域机器 JWT（machine 角色、仅签发 access 令牌），交换端点按 IP + AK 接入尝试限流 |
-| 语言管理 | 管理系统支持的多语言，配置语言名称、语言代码、本地名称、启用与默认状态 |
-| 打印模板 | 单据打印设计器：可视化拖拽设计打印模板（文本/表格/条码/二维码，毫米精确布局，多页跨页表头），模板按资源绑定，任意列表行可一键打印或批量打印（勾选行合并为单文档）；支持浏览器打印与服务端 PDF（后端 Chromium 渲染，部署需启用打印浏览器层，见 [docs/print_template.md](./docs/print_template.md)） |
-| BI 仪表盘 | BI 设计器（@go-wind/bi-*，拖拽画布、跨图联动、下钻、主题预设），仪表盘/大屏持久化入库（`bi_dashboards`，乐观锁防并发覆盖、内置禁删可复制派生）；三端同构：仪表盘渲染、设计器编辑（管理抽屉或独立页 `?id=`）、管理页列表；演示数据 static 内嵌，真实业务由宿主注入数据集 resolver；详见 [docs/bi_dashboard.md](./docs/bi_dashboard.md) |
-| AI 模块 | 模型提供商管理（OpenAI 兼容多模型，密钥加密存储）、SSE 流式对话、知识库 RAG（pgvector 向量检索、文件上传与重索引任务）、AI Agent 编排（九种节点图 DSL、frontier 波次执行、版本化留底/恢复、定时触发、工具市场）、智能问数（双白名单 + 租户谓词）；详见 [docs/ai_module.md](./docs/ai_module.md) |
-| 工作流与审批 | 审批中心（待办/已办/我发起的 + 通过/驳回/转办/加签）、可视化流程设计器（BPMN 画布 / 审批树双视图）、委托代理、租户级月度审批实例配额；引擎集成 go-wind-flow（MIT），示例业务"请假 demo"租户自举开箱即用；详见 [docs/workflow_module_design.md](./docs/workflow_module_design.md) |
-
-### 消息与日志
-
-| 功能 | 说明 |
-|------|-----|
-| 消息分类 | 管理消息分类，用于消息管理里的分类选择。分类是**平铺的一层**（`sys_internal_message_categories` 无 parent_id 列，删除也只删本行、不做树形级联） |
-| 消息管理 | 管理消息，支持按发送范围（全员 / 指定用户）发送与消息撤销，全员广播走异步任务队列投递（断点恢复、幂等），可查看用户是否已读和已读时间 |
-| 站内信 | 站内消息管理，支持消息详细查看、删除、标为已读、全部已读功能 |
-| 登录日志 | 登录日志列表查询，记录用户登录成功和失败日志，支持 IP 归属地记录 |
-| 操作日志 | 操作日志列表查询，记录用户操作正常和异常日志，支持 IP 归属地记录与资源对象定位，查看操作日志详情 |
-| API 日志 | API 日志列表查询，记录 API 请求的操作者、请求路径、方法与成功状态，支持 IP 归属地记录 |
-| 数据日志 | 数据访问日志列表查询，记录数据访问行为，SQL 词法脱敏，自动提取涉及表名与数据分类 |
-| 权限日志 | 权限变更日志列表查询，记录权限变更的操作者、目标对象与原因，留存请求快照 |
-| 策略评估日志 | 策略评估日志列表查询，记录每次鉴权判定的结果与评估上下文，支持 trace_id 关联排障 |
-| Redis 缓存监控 | Redis 缓存监控，只读展示 Redis INFO、DBSIZE 与慢日志数据，不执行写操作 |
-
-### 个人中心
-
-| 功能 | 说明 |
-|------|-----|
-| 个人中心 | 个人信息展示和修改，查看最后登录信息，密码修改、邮箱绑定 / 换绑（验证码校验）等功能 |
-| 我的活跃会话 | 查看本人当前在线的会话列表（登录 IP、设备、登录时间等），当前会话仅展示不可下线，其余会话可单独下线 |
+> **Session timeout boundary**: the current behaviour is absolute token lifetime (access 1.5 h / refresh 12 h) plus a manual lock screen; idle auto-logout ("log out after N minutes of inactivity") is not built in — add idle detection in the frontend, or enforce it at the gateway / zero-trust access layer.
 
 ---
 
-## 项目结构
+## Features
+
+> All list pages (business data and audit logs) support "Export" with paginated aggregation under the current filters, in CSV or XLSX format (up to 10,000 rows).
+
+### Organization & Permissions
+
+| Feature | Description |
+|---------|-------------|
+| User Management | Manage and query users with advanced search and department-linked users; enable/disable users, set/unset manager, reset password, configure multiple roles / departments / managers, one-click login as a specified user. |
+| Tenant Management | Manage tenants. Adding a tenant auto-initializes its departments, default roles, and admin. Supports plan configuration, enable/disable, and one-click login as the tenant admin. |
+| Plan & Quota Management | Manage tenant subscription plans and resource quotas (module whitelists, usage limits, etc.); CRUD for plans and quota items. |
+| Role Management | Manage roles and role groups; user selection by role; menu grants, data-scope configuration (five levels / custom organization-unit sets), and field-level permissions (blacklisted field sets); batch add/remove employees. |
+| Permission Management | Manage permission groups, menus, and permission points with tree-view listing. |
+| Organization Management | Manage organizations with tree-view listing. |
+| Position Management | Manage user positions; positions can serve as user labels. Excel import is supported: client-side template download, row-by-row processing through the existing create API with row-level error reporting. **The "organization" column is resolved only by the vue-element importer** (exact organization-name match; a miss is reported as that row's error) — the react and vue-vben field lists deliberately exclude `orgUnitId`, their comments mark foreign-key name resolution as future work. |
+| Menu Management | Configure system menus, operation permissions, and button permission identifiers — directories, menus, and buttons. Menu synchronization (available on all three frontends) supports two modes: transactional truncate-rebuild, or incremental merge, which matches existing entries by full path and updates them in place while preserving existing menu IDs and role grants. |
+
+### System Features
+
+| Feature | Description |
+|---------|-------------|
+| API Management | Manage APIs with API synchronization (mainly for picking endpoints when adding permission points), tree-view listing, and operation-log request/response configuration. |
+| Dictionary Management | Manage dictionary categories and entries; category-linked entries, server-side multi-column sorting, import/export. |
+| Task Scheduler | Manage tasks and task run logs; create, update, delete, start, pause, and run immediately. |
+| File Management | Manage uploads: search, upload to OSS or local storage, download, copy file address, delete, and image preview (large view). |
+| Login Policy | Manage login restriction policies; configure restriction type, method, value, and reason for target users. |
+| Account Login | Sign in with username / email / phone number, combinable with image captcha, login policies, and TOTP MFA. |
+| Multi-Factor Authentication (MFA) | TOTP-based MFA: login challenge, personal binding management, and admin rescue reset of a user's MFA. |
+| Password Recovery | Reset password via a code sent to the bound email: 10-minute single-use code, all sessions revoked on success, silent handling prevents user enumeration. |
+| Notification Channels | Manage notification channels (vendor-level connection settings): built-in `EMAIL` (over SMTP; password stored encrypted, masked in lists) / `WEBHOOK` / `SMS` (Alibaba Cloud / Tencent Cloud) plus `EXT_*` extension channels (DingTalk / Feishu / WeCom etc., 39 channels; JSONB settings with schema-driven dynamic forms, see [docs/notify_channels_expansion.md](./docs/notify_channels_expansion.md)); enable/disable and test sending supported. |
+| Notification Rules | Manage notification routing rules — **a rule is a subscription**: event + channel + channel-level settings (webhook URL / sign style, SMS template ID) + subscribers configured in one place (the standalone subscription page was removed in Dec 2026; existing subscription rows auto-migrate into rules at startup); enable/disable and per-rule test dispatch supported; built-in default rules are seeded at startup (empty-table re-seed only), deleting a row takes effect immediately. |
+| Delivery Ledger | Inspect per-notification, per-channel delivery results (status / channel / attempts / failure reason / request ID), filterable by recipient and status. |
+| Server Monitoring | Read-only view of runtime metrics (CPU cores, memory, goroutines, uptime, etc.) with auto refresh. |
+| Online Sessions | View currently online sessions (user, tenant, client type, login IP, User-Agent, device ID, login time), with keyword filtering, pagination (login time desc) and per-session forced logout; auto-refresh every 30s. |
+| Script System | Script-based plugin system (Lua / JavaScript, database as the source of truth, admin-UI changes take effect immediately): entity lifecycle hooks (before can veto / after is async), scheduled tasks (asynq), HTTP egress (domain allowlist, fail-closed), test runs and execution logs. See [docs/script_system.md](./docs/script_system.md). |
+| Parameter Management | Manage platform-wide system parameters as key/value pairs (distinct from business dictionaries); built-in parameters are seeded at startup and cannot be deleted; reads go through a server-side caching accessor, and in multi-instance deployments changes are broadcast over Redis pub/sub to invalidate every instance's cache. |
+| Machine Credentials (AK/SK) | Tenant-scoped AccessKey / SecretKey management: the Secret is shown exactly once at creation; enable/disable, delete, and secret rotation are supported (rotation immediately invalidates the previous Secret). An AK / Secret pair can be exchanged at the token-exchange endpoint for a tenant-scoped machine JWT (machine role, access token only); the exchange endpoint applies per-IP + per-AK failure rate limiting. |
+| Language Management | Manage supported languages: name, code, native name, enabled and default status. |
+| Print Templates | Document print designer: drag-drop visual template design (text / table / barcode / QR code, millimeter-precise layout, multi-page with repeated headers across pages). Templates bind to resources, and any list row can be printed individually or in batch (checked rows merged into one document). Supports browser printing and server-side PDF (backend Chromium rendering; enable the print-browser image layer at deploy time — see [docs/print_template.md](./docs/print_template.md)). |
+| BI Dashboard | BI designer (@go-wind/bi-*, drag canvas, cross-chart linkage, drill-down, theme presets) with dashboards/screens persisted to the database (`bi_dashboards`, optimistic locking against concurrent overwrites, built-in rows are undeletable but duplicable). All three frontends share the same shape: dashboard render, designer edit (manage drawer or standalone page `?id=`), manage list. Demo data is static-embedded; real datasets are injected by the host via dataset resolvers. See [docs/bi_dashboard.md](./docs/bi_dashboard.md) |
+| AI Module | Model provider management (OpenAI-compatible multi-model, encrypted keys), SSE streaming chat, knowledge-base RAG (pgvector retrieval, file upload & re-index tasks), AI Agent orchestration (nine-node graph DSL, frontier wave execution, revision snapshots/restore, scheduled triggers, tool marketplace), natural-language data queries (dual whitelists + tenant predicates). See [docs/ai_module.md](./docs/ai_module.md) |
+| Workflow & Approval | Approval center (to-do / done / mine, approve / reject / transfer / countersign), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval-instance quota; engine integrated from go-wind-flow (MIT), with a self-bootstrapping "leave demo" sample business. See [docs/workflow_module_design.md](./docs/workflow_module_design.md) |
+
+### Messaging & Logs
+
+| Feature | Description |
+|---------|-------------|
+| Message Categories | Manage the message categories offered in message management. They are **flat, one level deep** (`sys_internal_message_categories` has no parent_id column, and deletion removes only the row — no tree cascade). |
+| Message Management | Send by scope (all users / specified users) with revocation; broadcast fan-out runs on an async task queue (resumable, idempotent); view read status and read time. |
+| Internal Mail | Manage internal messages: view details, delete, mark as read, mark all as read. |
+| Login Logs | Query login logs for successful and failed logins; supports IP geolocation. |
+| Operation Logs | Query operation logs for normal and abnormal operations; supports IP geolocation, resource identification, and detail view. |
+| API Logs | Query API audit logs recording operator, path, method, and success status; supports IP geolocation. |
+| Data Logs | Query data access audit logs; SQL is lexically masked, with involved table names and data categories extracted automatically. |
+| Permission Logs | Query permission change audit logs recording operator, target object, and reason, with request snapshots retained. |
+| Policy Evaluation Logs | Query policy evaluation logs recording each authorization decision with its evaluation context; supports trace_id correlation for troubleshooting. |
+| Redis Cache Monitor | Read-only Redis monitoring displaying INFO, DBSIZE, and slowlog data; performs no write operations. |
+
+### Personal Center
+
+| Feature | Description |
+|---------|-------------|
+| Personal Center | View and edit personal info, check last-login info, change password, bind / rebind email (verification code), etc. |
+| My Active Sessions | View your own currently active sessions (login IP, device, login time, etc.); the current session is view-only, any other session can be signed out individually. |
+
+---
+
+## Project Structure
 
 ```
 go-wind-admin/
-├── backend/                        # 后端项目
-│   ├── api/                        # Protobuf API 定义与生成代码
-│   │   ├── protos/                 # .proto 源文件（按领域分层）
-│   │   └── gen/go/                 # buf 生成的 Go 代码
-│   ├── app/admin/service/          # Admin 服务应用
-│   │   ├── cmd/server/             # 入口 (main.go, wiring_ent.go 依赖装配)
-│   │   ├── configs/                # 配置文件 (YAML)
-│   │   └── internal/               # 业务核心（data/service/server）
-│   ├── pkg/                        # 公共包
-│   │   ├── scripting/              # 多语言脚本引擎（Lua + JavaScript）
-│   │   ├── oss/                    # 对象存储（S3 兼容：SeaweedFS）
-│   │   ├── eventbus/               # 事件总线
-│   │   └── ...                     # 其他工具包
-│   ├── scripts/                    # 部署与备份脚本（env/docker/deploy/backup）
-│   └── sql/                        # 演示数据 SQL（系统默认数据不在这里，由 Go 侧服务启动时自动播种，别在 sql/ 找种子脚本）
-├── frontend/admin/                 # 前端项目（三选一，只需维护你选中的那一套）
+├── backend/                        # Backend project
+│   ├── api/                        # Protobuf API definitions & generated code
+│   │   ├── protos/                 # .proto sources (layered by domain)
+│   │   └── gen/go/                 # Go code generated by buf
+│   ├── app/admin/service/          # Admin service application
+│   │   ├── cmd/server/             # Entry point (main.go, wiring_ent.go DI assembly)
+│   │   ├── configs/                # Configuration files (YAML)
+│   │   └── internal/               # Business core (data/service/server)
+│   ├── pkg/                        # Shared packages
+│   │   ├── scripting/              # Multi-language scripting engine (Lua + JavaScript)
+│   │   ├── oss/                    # Object storage (S3-compatible: SeaweedFS)
+│   │   ├── eventbus/               # Event bus
+│   │   └── ...                     # Other utility packages
+│   ├── scripts/                    # Deployment & backup scripts (env/docker/deploy/backup)
+│   └── sql/                        # Demo data SQL (system default data is NOT here — the Go service seeds it at startup, so do not look for seed scripts in sql/)
+├── frontend/admin/                 # Frontend projects (pick one — you only maintain that one)
 │   ├── react/                      # React 19 + Ant Design V6
 │   ├── vue-element/                # Vue 3 + Element Plus
 │   └── vue-vben/                   # Vue 3 + Ant Design Vue + Vben Admin
-└── docs/                           # 项目文档
+└── docs/                           # Project documentation
 ```
 
 ---
 
-## 截图展示
+## Screenshots
 
 <table>
     <tr>
-        <td><img src="./docs/images/admin_login_page.png" alt="后台用户登录界面"/></td>
-        <td><img src="./docs/images/admin_dashboard.png" alt="后台分析界面"/></td>
+        <td><img src="./docs/images/admin_login_page.png" alt="Backend user login page"/></td>
+        <td><img src="./docs/images/admin_dashboard.png" alt="Backend dashboard"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_user_list.png" alt="后台用户列表界面"/></td>
-        <td><img src="./docs/images/admin_user_create.png" alt="后台创建用户界面"/></td>
+        <td><img src="./docs/images/admin_user_list.png" alt="Backend user list page"/></td>
+        <td><img src="./docs/images/admin_user_create.png" alt="Backend create user page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_tenant_list.png" alt="后台租户列表界面"/></td>
-        <td><img src="./docs/images/admin_tenant_create.png" alt="后台创建租户界面"/></td>
+        <td><img src="./docs/images/admin_tenant_list.png" alt="Backend tenant list page"/></td>
+        <td><img src="./docs/images/admin_tenant_create.png" alt="Backend create tenant page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_org_unit_list.png" alt="组织单位列表界面"/></td>
-        <td><img src="./docs/images/admin_org_unit_create.png" alt="创建组织单位界面"/></td>
+        <td><img src="./docs/images/admin_org_unit_list.png" alt="Organization unit list page"/></td>
+        <td><img src="./docs/images/admin_org_unit_create.png" alt="Create organization unit page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_position_list.png" alt="后台职位列表界面"/></td>
-        <td><img src="./docs/images/admin_position_create.png" alt="后台创建职位界面"/></td>
+        <td><img src="./docs/images/admin_position_list.png" alt="Backend position list page"/></td>
+        <td><img src="./docs/images/admin_position_create.png" alt="Backend create position page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_role_list.png" alt="后台角色列表界面"/></td>
-        <td><img src="./docs/images/admin_role_create.png" alt="后台创建角色界面"/></td>
+        <td><img src="./docs/images/admin_role_list.png" alt="Backend role list page"/></td>
+        <td><img src="./docs/images/admin_role_create.png" alt="Backend create role page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_permission_list.png" alt="后台权限列表界面"/></td>
-        <td><img src="./docs/images/admin_permission_create.png" alt="后台创建权限界面"/></td>
+        <td><img src="./docs/images/admin_permission_list.png" alt="Backend permission list page"/></td>
+        <td><img src="./docs/images/admin_permission_create.png" alt="Backend create permission page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_menu_list.png" alt="后台目录列表界面"/></td>
-        <td><img src="./docs/images/admin_menu_create.png" alt="后台创建目录界面"/></td>
+        <td><img src="./docs/images/admin_menu_list.png" alt="Backend menu list page"/></td>
+        <td><img src="./docs/images/admin_menu_create.png" alt="Backend create menu page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_task_list.png" alt="后台调度任务列表界面"/></td>
-        <td><img src="./docs/images/admin_task_create.png" alt="后台创建调度任务界面"/></td>
+        <td><img src="./docs/images/admin_task_list.png" alt="Backend scheduled task list page"/></td>
+        <td><img src="./docs/images/admin_task_create.png" alt="Backend create scheduled task page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_dict_list.png" alt="后台数据字典列表界面"/></td>
-        <td><img src="./docs/images/admin_dict_entry_create.png" alt="后台创建数据字典条目界面"/></td>
+        <td><img src="./docs/images/admin_dict_list.png" alt="Backend dictionary list page"/></td>
+        <td><img src="./docs/images/admin_dict_entry_create.png" alt="Backend create dictionary entry page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_internal_message_list.png" alt="后台站内信消息列表界面"/></td>
-        <td><img src="./docs/images/admin_internal_message_publish.png" alt="后台发布站内信消息界面"/></td>
+        <td><img src="./docs/images/admin_internal_message_list.png" alt="Backend internal message list page"/></td>
+        <td><img src="./docs/images/admin_internal_message_publish.png" alt="Backend publish internal message page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_login_policy_list.png" alt="登录策略列表界面"/></td>
-        <td><img src="./docs/images/admin_login_policy_create.png" alt="登录策略创建界面"/></td>
+        <td><img src="./docs/images/admin_login_policy_list.png" alt="Login policy list page"/></td>
+        <td><img src="./docs/images/admin_login_policy_create.png" alt="Login policy create page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_login_audit_log_list.png" alt="后台登录日志界面"/></td>
-        <td><img src="./docs/images/admin_api_audit_log_list.png" alt="后台操作日志界面"/></td>
+        <td><img src="./docs/images/admin_login_audit_log_list.png" alt="Backend login audit log page"/></td>
+        <td><img src="./docs/images/admin_api_audit_log_list.png" alt="Backend operation audit log page"/></td>
     </tr>
     <tr>
-        <td><img src="./docs/images/admin_api_list.png" alt="API列表界面"/></td>
-        <td><img src="./docs/images/api_swagger_ui.png" alt="后端内置Swagger UI界面"/></td>
+        <td><img src="./docs/images/admin_api_list.png" alt="API list page"/></td>
+        <td><img src="./docs/images/api_swagger_ui.png" alt="Backend built-in Swagger UI page"/></td>
     </tr>
 </table>
 
-## 配套工具
+## Companion Tools
 
-- **[go-wind-toolkit / gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)** —— 跨平台桌面端代码生成器（Go + Wails）：一键导入 SQL 或直连数据库表（MySQL / PostgreSQL / SQLite / SQL Server / Oracle），自动生成服务端与前端代码，支持 gRPC / RESTful 等多种模板与简单表单生成；另提供非交互、JSON 输出的 CLI（`gowind-cli`），便于脚本与 AI Agent 调用。
-- **[gow —— GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** —— 本项目的推荐命令行入口：`gow run admin` 运行服务，`gow ent` / `gow api` 代码生成，`gow generate` 从数据库 DSN / SQL / ent schema 生成 CRUD 微服务，`gow frontend gen` 从 OpenAPI 生成三端 CRUD 管理页（react / vue-element / vue-vben），`gow extract` 微服务模块拆分演进。在 `backend/` 下执行，自动发现 `app/*/service`，日常开发优先于 Makefile 使用。
+- **[go-wind-toolkit / gowind-uiapp](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind-uiapp)** — Cross-platform desktop code generator (Go + Wails). Import SQL or connect to your database (MySQL / PostgreSQL / SQLite / SQL Server / Oracle) to generate server-side and frontend code from gRPC / RESTful templates, including simple forms. Also ships a non-interactive, JSON-output CLI (`gowind-cli`) for scripts and AI agents.
+- **[gow — GoWind CLI](https://github.com/tx7do/go-wind-toolkit/tree/main/gowind)** — The recommended command-line entry for this project: `gow run admin` to run the service, `gow ent` / `gow api` for code generation, `gow generate` to scaffold CRUD microservices from a database DSN / SQL file / ent schemas, `gow frontend gen` to generate CRUD admin pages for all three frontends (react / vue-element / vue-vben) from OpenAPI, and `gow extract` for progressive microservice extraction. Run it under `backend/`; it discovers `app/*/service` automatically. Prefer it over the Makefile for daily development.
 
-## 社区与贡献
+## Community & Contribution
 
-欢迎参与 GoWind Admin 的建设。以下文档说明如何贡献代码、报告问题与反馈安全漏洞：
+Welcome to join the GoWind Admin community. The documents below describe how to contribute code, report issues, and disclose security vulnerabilities:
 
-- [贡献指南](./CONTRIBUTING.md) —— 开发环境、代码生成约定、提交规范与 PR 流程
-- [AGENTS.md](./AGENTS.md) —— AI Agent（Claude Code / Cursor 等）开发入口：铁律、三端门禁与 CRUD 生成管线；管线手册见 [docs/ai_collaboration.md](./docs/ai_collaboration.md)
-- [行为准则](./.github/CODE_OF_CONDUCT.md) —— 社区互动预期
-- [安全策略](./SECURITY.md) —— 漏洞上报流程与覆盖范围
-- [更新日志](./CHANGELOG.md) —— 版本变更记录
-- Issue 模板：[Bug 报告](./.github/ISSUE_TEMPLATE/bug_report.md) · [功能请求](./.github/ISSUE_TEMPLATE/feature_request.md)
-- [PR 模板](./.github/PULL_REQUEST_TEMPLATE.md)
+- [Contributing Guide](./CONTRIBUTING.md) — development environment, codegen conventions, commit conventions and the PR process
+- [AGENTS.md](./AGENTS.md) — the entry point for AI agents (Claude Code, Cursor, etc.): repo-wide policies, three-frontend gates and the CRUD codegen pipeline; pipeline reference in [docs/ai_collaboration.md](./docs/ai_collaboration.md)
+- [Code of Conduct](./.github/CODE_OF_CONDUCT.md) — community interaction expectations
+- [Security Policy](./SECURITY.md) — vulnerability disclosure process and scope
+- [Changelog](./CHANGELOG.md) — release notes
+- Issue templates: [Bug Report](./.github/ISSUE_TEMPLATE/bug_report.md) · [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.md)
+- [PR Template](./.github/PULL_REQUEST_TEMPLATE.md)
 
-## 商业支持 / 定制服务
+## Commercial Support / Custom Development
 
-本项目以 MIT 协议开源、免费使用，这一点不会变。文档、演示站与 Issue 都向所有人开放。
+This project is MIT-licensed and free to use, and that will not change. The docs, live demos and Issue tracker are open to everyone.
 
-在此之上，若你在评估将它落地到企业项目，比起自己啃文档，还有一条更快的路——直接联系维护者。可承接的方向：
+That said, if you are evaluating it for an enterprise project and want a faster path than reading docs alone, feel free to contact the maintainer directly. Available engagements:
 
-- **私有化部署**：从中间件、后端到前端的整套装机、调优与升级方案
-- **等保 2.0 合规适配**：内置的审计日志、MFA、口令策略等技术措施按等保 2.0 技术要求设计，可提供落地咨询（不能替代等保测评本身）
-- **业务模块定制开发**：基于脚手架按需定制业务模块（后端 + 三端任选其一）
-- **AI 能力内网落地**：知识库 RAG（pgvector + 本地模型）等 AI 能力的私有化部署
+- **Private deployment**: full-stack installation (middleware, backend, frontends), tuning and upgrade planning
+- **MLPS 2.0 (等保 2.0) compliance**: the built-in audit logging, MFA and password policies are designed against MLPS 2.0 technical requirements; implementation consultation is available (it does not replace the formal assessment itself)
+- **Custom business modules**: develop modules on top of the scaffold (backend + any one of the three frontends)
+- **On-premises AI**: knowledge-base RAG (pgvector + local models) and other AI capabilities deployed inside your own network
 
-Bug 反馈、功能建议与使用问题请走 [Issue](../../issues)——公开讨论，答案能让更多人受益；私有化部署、定制开发等商务需求再看下方「联系我们」。
+For bug reports, feature requests and usage questions, please open an [Issue](../../issues) — public discussions help everyone; for private deployment and custom development, see [Contact](#contact) below.
 
-## 联系我们
+## Contact
 
-- 微信个人号：`yang_lin_bo`（备注：`go-wind-admin`）
-- 掘金专栏：[go-wind-admin](https://juejin.cn/column/7541283508041826367)
+- WeChat: `yang_lin_bo` (note: `go-wind-admin`)
+- Juejin column: [go-wind-admin](https://juejin.cn/column/7541283508041826367)
 
-## 致谢
+## Acknowledgements
 
 [![JetBrains](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://jb.gg/OpenSource)
 
-感谢 JetBrains 提供免费的 GoLand & WebStorm 开源授权。
+Thanks to JetBrains for providing free GoLand & WebStorm open-source licenses.
 
 ## Star History
 
@@ -435,6 +435,6 @@ Bug 反馈、功能建议与使用问题请走 [Issue](../../issues)——公开
 
 <div align="center">
 
-**其疾如风。**——《孙子兵法 · 军争篇》
+**"Swift as the wind."** — Sun Tzu, *The Art of War* (「其疾如风」)
 
 </div>

@@ -14,7 +14,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-admin?style=flat-square)](https://github.com/tx7do/go-wind-admin/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
-[English](./README.en-US.md) | [中文](./README.md) | **日本語**
+[English](./README.md) | [中文](./README.zh-CN.md) | **日本語**
 
 🏠 公式サイト：<https://www.gowind.cloud/admin/intro.html>
 

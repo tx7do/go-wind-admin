@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generator for the "core architecture in 30 seconds" diagram at the top of the three
-// READMEs (README.md / README.en-US.md / README.ja-JP.md).
+// READMEs (README.md / README.zh-CN.md / README.ja-JP.md).
 //
 // The SVGs under docs/images/ are build output — do not hand-edit them. Change the copy
 // or the layout here and re-run:
