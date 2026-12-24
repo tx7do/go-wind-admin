@@ -456,10 +456,16 @@ func (s *MfaService) DisableMFA(ctx context.Context, req *authenticationV1.Disab
 }
 
 // RevokeMFADevice 撤销指定 MFA 凭证（按 id），强制归属校验。
+// 注意：由于本接口协议未携带 totp_code，若用户存在启用中的 TOTP 因子，
+// 拒绝直接撤销以防绕过 DisableMFA 的 step-up 二次验证防线。
 func (s *MfaService) RevokeMFADevice(ctx context.Context, req *authenticationV1.RevokeMFADeviceRequest) (*emptypb.Empty, error) {
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if factorId, _, serr := s.mfaFactorRepo.FindEnabledTotpForUser(ctx, operator.GetTenantId(), operator.GetUserId()); serr == nil && factorId != 0 {
+		return nil, authenticationV1.ErrorBadRequest(
+			"step-up verification required: use DisableMFA with current totp_code to remove an enabled mfa device")
 	}
 	factorId, err := parseFactorId(req.GetCredentialId())
 	if err != nil {
@@ -520,11 +526,11 @@ func isASCII(s string) bool {
 
 // parseFactorId 将 proto 返回的字符串形式 credential_id 解析为 int64 主键。
 func parseFactorId(s string) (int64, error) {
-	v, err := strconv.ParseUint(s, 10, 32)
-	if err != nil {
-		return 0, err
+	v, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || v <= 0 {
+		return 0, fmt.Errorf("invalid factor id: %q", s)
 	}
-	return int64(v), nil
+	return v, nil
 }
 
 // totpQrDataUri 将 otp.Key 的二维码图渲染为 PNG data URI，供前端 <img> 展示。

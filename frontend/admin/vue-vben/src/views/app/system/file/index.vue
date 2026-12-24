@@ -157,7 +157,9 @@ async function handleUploadFile(options: any) {
 
     try {
       onError?.(error, file);
-    } catch {}
+    } catch (callbackError) {
+      console.warn('[file] upload onError callback failed', callbackError);
+    }
 
     notification.error({
       message: $t('ui.notification.upload_failed'),

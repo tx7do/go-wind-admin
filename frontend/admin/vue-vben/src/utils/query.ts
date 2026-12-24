@@ -171,7 +171,7 @@ export function makeQueryString(
   // 它们指向数字列且多为页面隐式固定参数，contains 会导致 SQL 报错或误匹配。
   const fuzzy = Object.fromEntries(
     Object.entries(cleaned).map(([key, value]) => [
-      typeof value === 'string' && !/(_id$|Id$|ID$|^id$)/.test(key)
+      typeof value === 'string' && !/(_id$|Id$|ID$|^id$|__)/.test(key)
         ? `${key}__contains`
         : key,
       value,

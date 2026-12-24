@@ -92,7 +92,9 @@ func (s *AiProviderService) Update(ctx context.Context, req *aiV1.UpdateAiProvid
 		if err = s.sealApiKey(req.Data); err != nil {
 			return nil, err
 		}
-		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "api_key_hint")
+		if req.UpdateMask != nil {
+			req.UpdateMask.Paths = append(req.UpdateMask.Paths, "api_key_hint")
+		}
 	} else {
 		req.Data.ApiKey = nil
 		req.Data.ApiKeyHint = nil

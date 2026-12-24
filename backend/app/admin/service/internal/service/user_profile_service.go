@@ -153,10 +153,8 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 		addField("realname", src.Realname != nil)
 		data.Avatar = src.Avatar
 		addField("avatar", src.Avatar != nil)
-		data.Email = src.Email
-		addField("email", src.Email != nil)
-		data.Mobile = src.Mobile
-		addField("mobile", src.Mobile != nil)
+		// email/mobile 必须经由 BindContact -> VerifyContact 验证码流程修改，
+		// 避免免验证直改 user 表导致与登录凭证表（找回密码）脱节。
 		data.Telephone = src.Telephone
 		addField("telephone", src.Telephone != nil)
 		data.Gender = src.Gender

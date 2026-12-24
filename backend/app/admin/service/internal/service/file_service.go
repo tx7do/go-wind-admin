@@ -14,6 +14,8 @@ import (
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	storageV1 "go-wind-admin/api/gen/go/storage/service/v1"
 
+	"github.com/tx7do/go-utils/sliceutil"
+
 	"go-wind-admin/pkg/middleware/auth"
 	"go-wind-admin/pkg/oss"
 )
@@ -80,8 +82,24 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 
 	req.Data.Id = trans.Ptr(req.GetId())
 
+	// 禁止修改不可变的存储定位字段，防止“先改桶/路径再删除”导致跨桶/跨租户删除任意 OSS 对象。
+	req.Data.BucketName = nil
+	req.Data.FileDirectory = nil
+	req.Data.SaveFileName = nil
+	req.Data.Provider = nil
+	req.Data.Size = nil
+	req.Data.ContentHash = nil
+
 	req.Data.UpdatedBy = trans.Ptr(operator.UserId)
 	if req.UpdateMask != nil {
+		req.UpdateMask.Paths = sliceutil.FilterBlacklist(req.UpdateMask.Paths, []string{
+			"bucket_name", "bucketName",
+			"file_directory", "fileDirectory",
+			"save_file_name", "saveFileName",
+			"provider",
+			"size",
+			"content_hash", "contentHash",
+		})
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "updated_by")
 	}
 
@@ -106,8 +124,10 @@ func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileReque
 
 	if err = s.mc.DeleteFile(ctx,
 		f.GetBucketName(),
-		f.GetFileDirectory()+"/"+f.GetSaveFileName(),
+		joinObjectPath(f.GetFileDirectory(), f.GetSaveFileName()),
 	); err != nil {
+		s.log.Errorf(ctx, "delete object from oss failed (bucket=%s, dir=%s, name=%s): %v",
+			f.GetBucketName(), f.GetFileDirectory(), f.GetSaveFileName(), err)
 		return nil, err
 	}
 

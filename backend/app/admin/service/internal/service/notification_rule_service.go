@@ -128,7 +128,25 @@ func validateRuleAudience(rule *notificationV1.NotificationRule) error {
 	return nil
 }
 
+func (s *NotificationRuleService) ensureRuleOwned(ctx context.Context, rule *notificationV1.NotificationRule) error {
+	tenantID, isPlatform, err := ruleScopeFor(ctx)
+	if err != nil {
+		return err
+	}
+	if isPlatform {
+		return nil
+	}
+	if rule.GetTenantId() == 0 || rule.GetTenantId() != tenantID {
+		return adminV1.ErrorForbidden("notification rule does not belong to current tenant")
+	}
+	return nil
+}
+
 func (s *NotificationRuleService) ListNotificationRule(ctx context.Context, req *paginationV1.PagingRequest) (*notificationV1.ListNotificationRuleResponse, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
 	tenantID, _, err := ruleScopeFor(ctx)
 	if err != nil {
 		return nil, err
@@ -138,6 +156,10 @@ func (s *NotificationRuleService) ListNotificationRule(ctx context.Context, req 
 }
 
 func (s *NotificationRuleService) GetNotificationRule(ctx context.Context, req *notificationV1.GetNotificationRuleRequest) (*notificationV1.NotificationRule, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
@@ -147,16 +169,18 @@ func (s *NotificationRuleService) GetNotificationRule(ctx context.Context, req *
 		return nil, err
 	}
 
-	// 归属校验（纵深防御）：租户管理员只允许操作自己租户的规则。
-	if _, isPlatform, _ := ruleScopeFor(ctx); !isPlatform && dto.GetTenantId() != 0 && false {
-		// tenant 谓词在 repo.List/Get 里未加——这里按 DTO 归属再核一遍。
-		_ = dto
+	if err := s.ensureRuleOwned(ctx, dto); err != nil {
+		return nil, err
 	}
 
 	return dto, nil
 }
 
 func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, req *notificationV1.CreateNotificationRuleRequest) (*notificationV1.NotificationRule, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -195,8 +219,31 @@ func (s *NotificationRuleService) CreateNotificationRule(ctx context.Context, re
 }
 
 func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, req *notificationV1.UpdateNotificationRuleRequest) (*emptypb.Empty, error) {
-	if req == nil || req.Data == nil {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
+	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	existing, err := s.repo.Get(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.ensureRuleOwned(ctx, existing); err != nil {
+		return nil, err
+	}
+
+	tenantID, isPlatform, err := ruleScopeFor(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !isPlatform {
+		if req.Data.EventType != nil && !isSubscribableEventForRule(req.Data.GetEventType()) {
+			return nil, adminV1.ErrorBadRequest("event type %s is not subscribable for tenant rules", req.Data.GetEventType().String())
+		}
+		req.Data.TenantId = trans.Ptr(tenantID)
 	}
 
 	if err := validateRuleAudience(req.Data); err != nil {
@@ -216,8 +263,20 @@ func (s *NotificationRuleService) UpdateNotificationRule(ctx context.Context, re
 }
 
 func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, req *notificationV1.DeleteNotificationRuleRequest) (*emptypb.Empty, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
+	}
+
+	existing, err := s.repo.Get(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.ensureRuleOwned(ctx, existing); err != nil {
+		return nil, err
 	}
 
 	if err := s.repo.Delete(ctx, req.GetId()); err != nil {
@@ -236,6 +295,10 @@ func (s *NotificationRuleService) DeleteNotificationRule(ctx context.Context, re
 // 失败时以 4xx 把原始错误回出去、不返回响应体（与 SendTestEmail 一致）：这个按钮唯一有用的
 // 输出就是"为什么没发出去"，把它塞进日志换一句"操作失败"等于没做这个功能。
 func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, req *notificationV1.TestDispatchNotificationRequest) (*notificationV1.TestDispatchNotificationResponse, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "notification rules"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("id is required")
 	}
@@ -247,6 +310,9 @@ func (s *NotificationRuleService) TestDispatchNotification(ctx context.Context, 
 
 	rule, err := s.repo.GetForDispatch(ctx, req.GetId())
 	if err != nil {
+		return nil, err
+	}
+	if err := s.ensureRuleOwned(ctx, rule); err != nil {
 		return nil, err
 	}
 

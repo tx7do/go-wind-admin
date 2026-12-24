@@ -95,6 +95,7 @@ func (s *AiAgentService) notifyAgentRun(ctx context.Context, run *aiV1.AiAgentRu
 	now := time.Now()
 	msg, err := s.internalMsgRepo.Create(ctx, &internalMessageV1.CreateInternalMessageRequest{
 		Data: &internalMessageV1.InternalMessage{
+			TenantId:  trans.Ptr(tenantID),
 			Title:     &title,
 			Content:   trans.Ptr(content),
 			Status:    trans.Ptr(internalMessageV1.InternalMessage_PUBLISHED),
@@ -107,8 +108,7 @@ func (s *AiAgentService) notifyAgentRun(ctx context.Context, run *aiV1.AiAgentRu
 		s.log.Errorf(ctx, "notify agent run: create message failed: %s", err.Error())
 		return
 	}
-	_ = tenantID
-	if err = s.internalMessages.sendNotification(ctx, msg.GetId(), notifyUserID, 0, &now, title, content); err != nil {
+	if err = s.internalMessages.sendNotification(ctx, msg.GetId(), notifyUserID, tenantID, &now, title, content); err != nil {
 		s.log.Errorf(ctx, "notify agent run: send to user [%d] failed: %s", notifyUserID, err.Error())
 	}
 }

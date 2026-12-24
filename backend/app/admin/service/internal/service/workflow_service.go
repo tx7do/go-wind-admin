@@ -211,22 +211,29 @@ func (s *WorkflowService) UpdateWorkflowDefinition(ctx context.Context, req *wor
 			statusChange = true
 		}
 	}
-	if statusChange && req.Data.GetDefinitionStatus() == workflowV1.WorkflowDefinition_ENABLED {
+	if statusChange {
 		row, rowErr := s.definitionRepo.Get(ctx, &workflowV1.GetWorkflowDefinitionRequest{
 			QueryBy: &workflowV1.GetWorkflowDefinitionRequest_Id{Id: req.GetId()},
 		})
 		if rowErr != nil {
 			return nil, rowErr
 		}
-		if row.NodeConfig == nil || *row.NodeConfig == "" {
-			return nil, adminV1.ErrorBadRequest("definition has no content to publish")
+		targetStatus := req.Data.GetDefinitionStatus()
+		if row.GetDefinitionStatus() == workflowV1.WorkflowDefinition_ENABLED &&
+			targetStatus == workflowV1.WorkflowDefinition_DRAFT {
+			return nil, adminV1.ErrorBadRequest("ENABLED definition cannot revert to DRAFT; create a new version instead")
 		}
-		def, parseErr := s.flowStore.ParseDefinitionRow(tid, row.GetCode(), int(row.GetVersion()), *row.NodeConfig)
-		if parseErr != nil {
-			return nil, adminV1.ErrorBadRequest("invalid definition: %s", parseErr.Error())
-		}
-		if verr := flow.ValidateDefinition(def); verr != nil {
-			return nil, adminV1.ErrorBadRequest("invalid definition: %s", verr.Error())
+		if targetStatus == workflowV1.WorkflowDefinition_ENABLED {
+			if row.NodeConfig == nil || *row.NodeConfig == "" {
+				return nil, adminV1.ErrorBadRequest("definition has no content to publish")
+			}
+			def, parseErr := s.flowStore.ParseDefinitionRow(tid, row.GetCode(), int(row.GetVersion()), *row.NodeConfig)
+			if parseErr != nil {
+				return nil, adminV1.ErrorBadRequest("invalid definition: %s", parseErr.Error())
+			}
+			if verr := flow.ValidateDefinition(def); verr != nil {
+				return nil, adminV1.ErrorBadRequest("invalid definition: %s", verr.Error())
+			}
 		}
 	}
 
@@ -639,11 +646,11 @@ func (s *WorkflowService) ListWorkflowDelegation(
 func (s *WorkflowService) DeleteWorkflowDelegation(
 	ctx context.Context, req *workflowV1.DeleteWorkflowDelegationRequest,
 ) (*emptypb.Empty, error) {
-	tid, _, ok := callerFromContext(ctx)
+	tid, uid, ok := callerFromContext(ctx)
 	if !ok {
 		return nil, adminV1.ErrorForbidden("missing viewer context")
 	}
-	if err := s.delegationRepo.DeleteByID(ctx, tid, req.GetId()); err != nil {
+	if err := s.delegationRepo.DeleteByID(ctx, tid, uid, req.GetId()); err != nil {
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil

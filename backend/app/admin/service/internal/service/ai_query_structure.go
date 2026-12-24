@@ -21,8 +21,9 @@ import (
 // 逐块表/条件计数。字符串字面量与注释必须先剥离（stripSQLStringsAndComments）。
 
 var (
-	tenantCondPattern = regexp.MustCompile(`(?i)(?:[a-zA-Z_][a-zA-Z0-9_]*\.)?tenant_id\s*=\s*[0-9]+\b`)
+	tenantCondPattern   = regexp.MustCompile(`(?i)(?:[a-zA-Z_][a-zA-Z0-9_]*\.)?tenant_id\s*=\s*([0-9]+)\b`)
 	whitelistRefPattern = regexp.MustCompile(`(?i)\b(FROM|JOIN)\s+([a-zA-Z_][a-zA-Z0-9_]*)`)
+	commaJoinPattern    = regexp.MustCompile(`(?i)\bFROM\s+[a-zA-Z_][a-zA-Z0-9_]*(?:\s+(?:AS\s+)?[a-zA-Z_][a-zA-Z0-9_]*)?\s*,`)
 )
 
 // queryBlock 一个查询块（顶层或括号子块）的结构统计。
@@ -82,15 +83,20 @@ func splitQueryBlocks(stripped string) (top string, blocks []queryBlock) {
 	return top, blocks
 }
 
-// countBlock 统计一个查询块的白名单表引用与租户条件数。
-// 两者均只统计**首个 FROM 之后**的本块直接层文本：SELECT 列表（含 CASE WHEN）
-// 里的谓词不构成对表的有效过滤，不得计入覆盖。
-func countBlock(b *queryBlock, whitelist map[string]string) {
+// countBlock 统计一个查询块的白名单表引用与**匹配当前 tenantID** 的租户条件数。
+// 两者均只统计**首个 FROM 之后**的本块直接层文本（大小写不敏感）：SELECT 列表
+// （含 CASE WHEN）里的谓词不构成对表的有效过滤，不得计入覆盖。
+// 若出现其他租户的 `tenant_id = <other>`，立即返回 error（fail-closed）。
+func countBlock(b *queryBlock, whitelist map[string]string, tenantID int64) error {
 	text := b.text
-	if idx := strings.Index(text, " FROM "); idx >= 0 {
+	upper := strings.ToUpper(text)
+	if idx := strings.Index(upper, " FROM "); idx >= 0 {
 		text = text[idx+1:]
-	} else if idx := strings.Index(text, " JOIN "); idx >= 0 {
+	} else if idx := strings.Index(upper, " JOIN "); idx >= 0 {
 		text = text[idx+1:]
+	}
+	if commaJoinPattern.MatchString(text) {
+		return fmt.Errorf("comma joins are not allowed in tenant queries")
 	}
 	for _, m := range whitelistRefPattern.FindAllStringSubmatch(text, -1) {
 		t := strings.ToLower(m[2])
@@ -98,16 +104,25 @@ func countBlock(b *queryBlock, whitelist map[string]string) {
 			b.whitelistRefs++
 		}
 	}
-	b.tenantConds = len(tenantCondPattern.FindAllString(text, -1))
+	want := fmt.Sprintf("%d", tenantID)
+	for _, m := range tenantCondPattern.FindAllStringSubmatch(text, -1) {
+		if m[1] != want {
+			return fmt.Errorf("cross-tenant tenant_id condition rejected")
+		}
+		b.tenantConds++
+	}
+	return nil
 }
 
 // enforcePerBlockTenantFilter 租户路径的结构化逐块强制：
-// 每个含白名单表引用的查询块，其 tenant_id = <租户ID> 合取条件数必须
-// 不小于表引用数。返回 error 即拒绝（fail-closed）。
+// 每个含白名单表引用的查询块，其 tenant_id = <精确当前租户ID> 合取条件数必须
+// 不小于表引用数，且不得出现其他租户ID。返回 error 即拒绝（fail-closed）。
 func enforcePerBlockTenantFilter(strippedSQL string, whitelist map[string]string, tenantID int64) error {
 	_, blocks := splitQueryBlocks(strippedSQL)
 	for i := range blocks {
-		countBlock(&blocks[i], whitelist)
+		if err := countBlock(&blocks[i], whitelist, tenantID); err != nil {
+			return err
+		}
 		b := &blocks[i]
 		if b.whitelistRefs > 0 && b.tenantConds < b.whitelistRefs {
 			return fmt.Errorf(
@@ -115,6 +130,5 @@ func enforcePerBlockTenantFilter(strippedSQL string, whitelist map[string]string
 				b.whitelistRefs, b.tenantConds)
 		}
 	}
-	_ = tenantID // 谓词值本身由既有正则出现性检查保证
 	return nil
 }

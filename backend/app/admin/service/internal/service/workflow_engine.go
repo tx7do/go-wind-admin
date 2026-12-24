@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"github.com/tx7do/go-utils/trans"
@@ -220,7 +221,7 @@ type workflowFlowListener struct {
 	store     *data.FlowStore
 	registry  *WorkflowEventRegistry
 	notifier  *WorkflowNotifier
-	autoDepth int // 自审自动通过的级联深度（防自环定义递归失控）
+	autoDepth atomic.Int32 // 自审自动通过的级联深度（防自环定义递归失控）
 }
 
 // autoApproveMaxDepth 自审自动通过级联深度上限。
@@ -245,7 +246,7 @@ func (l *workflowFlowListener) autoApproveIfSelf(ctx context.Context, ev *flow.E
 	if ev.ActorID == "" || ev.TaskID == "" {
 		return
 	}
-	if l.autoDepth >= autoApproveMaxDepth {
+	if l.autoDepth.Load() >= autoApproveMaxDepth {
 		l.log.Errorf(ctx, "auto-approve depth limit exceeded at instance %s node %s", ev.InstanceID, ev.NodeID)
 		return
 	}
@@ -257,8 +258,8 @@ func (l *workflowFlowListener) autoApproveIfSelf(ctx context.Context, ev *flow.E
 	if ev.ActorID != inst.StarterID {
 		return
 	}
-	l.autoDepth++
-	defer func() { l.autoDepth-- }()
+	l.autoDepth.Add(1)
+	defer l.autoDepth.Add(-1)
 	if err := l.engine.CompleteTask(ctx, flow.CompleteTaskRequest{
 		TaskID:  ev.TaskID,
 		ActorID: ev.ActorID,

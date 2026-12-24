@@ -53,6 +53,31 @@ func delegationToDTO(e *ent.WorkflowDelegation) *workflowV1.WorkflowDelegation {
 func (r *WorkflowDelegationRepo) Upsert(
 	ctx context.Context, tid, uid, delegatorUserID, delegateUserID int64,
 ) (*workflowV1.WorkflowDelegation, error) {
+	existing, err := r.entClient.Client().WorkflowDelegation.Query().
+		Where(
+			workflowdelegation.TenantIDEQ(tid),
+			workflowdelegation.DelegatorUserIDEQ(delegatorUserID),
+		).
+		Order(ent.Desc(workflowdelegation.FieldID)).
+		First(ctx)
+	if err == nil {
+		now := time.Now()
+		entity, uerr := existing.Update().
+			SetDelegateUserID(delegateUserID).
+			SetUpdatedBy(uid).
+			SetUpdatedAt(now).
+			Save(ctx)
+		if uerr != nil {
+			r.log.Errorf(ctx, "update workflow delegation failed: %s", uerr.Error())
+			return nil, adminV1.ErrorInternalServerError("upsert workflow delegation failed")
+		}
+		return delegationToDTO(entity), nil
+	}
+	if !ent.IsNotFound(err) {
+		r.log.Errorf(ctx, "query existing workflow delegation failed: %s", err.Error())
+		return nil, adminV1.ErrorInternalServerError("upsert workflow delegation failed")
+	}
+
 	builder := r.entClient.Client().WorkflowDelegation.Create().
 		SetTenantID(tid).
 		SetCreatedBy(uid).
@@ -103,12 +128,13 @@ func (r *WorkflowDelegationRepo) List(
 }
 
 func (r *WorkflowDelegationRepo) DeleteByID(
-	ctx context.Context, tid, id int64,
+	ctx context.Context, tid, uid, id int64,
 ) error {
 	n, err := r.entClient.Client().WorkflowDelegation.Delete().
 		Where(
 			workflowdelegation.IDEQ(id),
 			workflowdelegation.TenantIDEQ(tid),
+			workflowdelegation.DelegatorUserIDEQ(uid),
 		).
 		Exec(ctx)
 	if err != nil {

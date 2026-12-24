@@ -342,12 +342,16 @@ async function handleView(row: any) {
     if (userId && row.status !== "READ") {
       try {
         await markNotificationAsRead({ userId, recipientIds: [String(row.id)] });
+        detailStatus.value = "READ";
+        detailReadAt.value = new Date().toISOString();
         pageRef.value?.refresh();
-      } catch {
+      } catch (err) {
+        console.error("[inbox] auto mark read failed", err);
         ElMessage.error($t("common.message.operationFailed"));
       }
     }
-  } catch {
+  } catch (err) {
+    console.error("[inbox] get message detail failed", err);
     ElMessage.error($t("common.message.getDetailFailed"));
   }
 }
@@ -360,7 +364,8 @@ async function handleMarkRead(row: any) {
     await markNotificationAsRead({ userId, recipientIds: [String(row.id)] });
     ElMessage.success($t("common.notice.markedRead"));
     pageRef.value?.refresh();
-  } catch {
+  } catch (err) {
+    console.error("[inbox] mark read failed", err);
     ElMessage.error($t("common.message.operationFailed"));
   }
 }

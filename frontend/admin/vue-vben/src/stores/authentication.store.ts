@@ -248,8 +248,8 @@ export const useAuthStore = defineStore('auth', () => {
       if (accessStore.accessToken !== null && accessStore.accessToken !== '') {
         await logoutMutation.execute(undefined);
       }
-    } catch {
-      // 忽略错误
+    } catch (error) {
+      console.warn('[auth] logout request failed', error);
     }
 
     await _doLogout(redirect);

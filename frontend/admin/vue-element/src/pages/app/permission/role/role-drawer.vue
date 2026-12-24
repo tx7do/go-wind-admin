@@ -641,11 +641,18 @@ async function handleSubmit() {
       values.orgUnits = unitCheckedKeys;
     }
 
-    // 字段权限始终随表单提交（含清空场景）：抽屉所见即保存后的最终态。
+    // 字段权限随表单提交：保留当前表单未编辑的其他资源条目（如 Role），
+    // 避免在 vue-element 编辑保存时静默清空 React/Vben 配置好的 Role 字段权限。
+    const otherFieldPermissions = Array.isArray(editRow.value?.fieldPermissions)
+      ? editRow.value.fieldPermissions.filter((e: any) => e?.resource && e.resource !== "User")
+      : [];
     values.fieldPermissions =
       userHiddenFields.value.length > 0
-        ? [{ resource: "User", hiddenFields: [...userHiddenFields.value] }]
-        : [];
+        ? [
+            { resource: "User", hiddenFields: [...userHiddenFields.value] },
+            ...otherFieldPermissions,
+          ]
+        : otherFieldPermissions;
 
     if (isCreate.value) {
       await createRole(values);

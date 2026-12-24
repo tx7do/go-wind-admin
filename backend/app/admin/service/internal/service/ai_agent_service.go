@@ -98,6 +98,7 @@ func NewAiAgentService(
 		knowledgeRepo:  knowledgeRepo,
 		usageLogRepo:   usageLogRepo,
 		scriptRuntime:  scriptRuntime,
+		runPublisher:   noopAiAgentRunPublisher{},
 		revisionRepo:   revisionRepo,
 		internalMsgRepo: internalMsgRepo,
 	}
@@ -167,7 +168,9 @@ func (s *AiAgentService) Update(ctx context.Context, req *aiV1.UpdateAiAgentAppR
 		return nil, err
 	}
 
-	if current != nil && s.revisionRepo != nil && ptrStrOr(current.Graph, "") != req.Data.GetGraph() {
+	if current != nil && s.revisionRepo != nil &&
+		(len(mask) == 0 || hasMaskPath(req.UpdateMask, "graph")) &&
+		ptrStrOr(current.Graph, "") != req.Data.GetGraph() {
 		snapshot := &aiV1.AiAgentRevision{
 			AppId:     trans.Ptr(req.GetId()),
 			Graph:     current.Graph,

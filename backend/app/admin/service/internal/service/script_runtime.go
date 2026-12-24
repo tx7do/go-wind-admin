@@ -275,6 +275,7 @@ func (r *ScriptRuntime) StartResyncListener(ctx context.Context) {
 			}
 
 			sub := r.redisClient.Subscribe(ctx, ScriptResyncNotifyChannel)
+		readLoop:
 			for {
 				select {
 				case <-r.notifyStop:
@@ -282,12 +283,14 @@ func (r *ScriptRuntime) StartResyncListener(ctx context.Context) {
 					return
 				case msg, ok := <-sub.Channel():
 					if !ok {
-						// 连接断开：退避后重建订阅
+						// 连接断开：关闭旧订阅，退避后跳出内层循环重建订阅
+						_ = sub.Close()
 						select {
 						case <-r.notifyStop:
+							return
 						case <-time.After(3 * time.Second):
 						}
-						break
+						break readLoop
 					}
 					if msg == nil {
 						continue
@@ -408,23 +411,40 @@ func (r *ScriptRuntime) Resync(ctx context.Context) error {
 			continue
 		}
 
-		// 归属本轮新注册的任务处理器到对应引擎（决定执行时走哪条引擎锁）
+		// 归属本轮新注册的任务处理器与脚本工具到对应引擎（加锁避免与并发执行产生 map data race）
+		r.mu.Lock()
 		for name, h := range api.GetRegisteredHandlers() {
 			if h.Generation >= generation {
 				r.taskHandlerOwner[name] = gsEngine.Type(lang)
 			}
 		}
-		// 归属本轮新注册的脚本工具到对应引擎（AI 工具循环消费）
 		for name, h := range api.GetRegisteredTools() {
 			if h.Generation >= generation {
 				r.toolHandlerOwner[name] = gsEngine.Type(lang)
 			}
 		}
+		r.mu.Unlock()
 		loaded++
 	}
 
 	pruned := api.PruneStaleTaskHandlers(generation)
 	prunedTools := api.PruneStaleToolHandlers(generation)
+
+	// 同步清理已剪枝处理器/工具的 owner 映射
+	liveHandlers := api.GetRegisteredHandlers()
+	liveTools := api.GetRegisteredTools()
+	r.mu.Lock()
+	for name := range r.taskHandlerOwner {
+		if _, ok := liveHandlers[name]; !ok {
+			delete(r.taskHandlerOwner, name)
+		}
+	}
+	for name := range r.toolHandlerOwner {
+		if _, ok := liveTools[name]; !ok {
+			delete(r.toolHandlerOwner, name)
+		}
+	}
+	r.mu.Unlock()
 
 	r.log.Infof(ctx, "script resync done: %d loaded, %d failed, %d total enabled, %d task handlers pruned, %d script tools pruned",
 		loaded, failed, len(rows), pruned, prunedTools)

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 
 import { createAiAgentApp, updateAiAgentApp } from '#/api';
 
@@ -24,9 +24,31 @@ const form = ref<Record<string, any>>({
   graph: '',
   enabled: true,
 });
+let baselineSnapshot: string | null = null;
+
+function snapshotForm() {
+  return JSON.stringify(form.value);
+}
 
 const [Drawer, drawerApi] = useVbenDrawer({
   class: 'w-[560px]',
+  async onBeforeClose(): Promise<boolean> {
+    if (baselineSnapshot === null || snapshotForm() === baselineSnapshot) {
+      return true;
+    }
+    return new Promise<boolean>((resolve) => {
+      Modal.confirm({
+        title: $t('ui.drawer.unsavedMessage'),
+        okText: $t('ui.drawer.discardButton'),
+        cancelText: $t('common.cancel'),
+        onOk: () => {
+          baselineSnapshot = null;
+          resolve(true);
+        },
+        onCancel: () => resolve(false),
+      });
+    });
+  },
   onOpenChange(isOpen) {
     if (!isOpen) return;
     const data = drawerApi.getData<{ create: boolean; row?: any }>() ?? { create: true, row: {} };
@@ -38,6 +60,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       graph: row.value.graph || '',
       enabled: !!row.value.enabled,
     };
+    baselineSnapshot = snapshotForm();
   },
   onConfirm: async () => {
     if (!form.value.name) {
@@ -63,6 +86,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             ? $t('ui.notification.create_success')
             : $t('ui.notification.update_success'),
         );
+        baselineSnapshot = null;
         drawerApi.close();
         emit('success');
       }

@@ -188,11 +188,11 @@ func (s *InternalMessageService) HandleAuthorize(r *http.Request, token string) 
 	if streamParam == "" {
 		return authenticationV1.ErrorForbidden("stream user mismatch")
 	}
-	streamUserId, err := strconv.ParseUint(streamParam, 10, 32)
+	streamUserId, err := strconv.ParseInt(streamParam, 10, 64)
 	if err != nil {
 		return authenticationV1.ErrorForbidden("stream user mismatch")
 	}
-	if int64(streamUserId) != tokenUserId {
+	if streamUserId != tokenUserId {
 		s.log.Warnf(context.Background(), "stream user mismatch: token uid=%d, stream uid=%d", tokenUserId, streamUserId)
 		return authenticationV1.ErrorForbidden("stream user mismatch")
 	}

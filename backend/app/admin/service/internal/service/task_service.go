@@ -307,12 +307,16 @@ func (s *TaskService) ControlTask(ctx context.Context, req *taskV1.ControlTaskRe
 		}
 
 	case taskV1.ControlTaskRequest_Stop:
-		err = s.stopTask(t)
-		return nil, err
+		if err = s.stopTask(t); err != nil {
+			return nil, err
+		}
+		return &emptypb.Empty{}, nil
 
 	case taskV1.ControlTaskRequest_Start:
-		err = s.startTask(t)
-		return nil, err
+		if err = s.startTask(t); err != nil {
+			return nil, err
+		}
+		return &emptypb.Empty{}, nil
 
 	default:
 		// H8：未知控制类型必须明确拒绝，避免静默返回成功

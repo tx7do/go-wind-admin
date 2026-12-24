@@ -76,16 +76,9 @@ func NewPermissionService(
 
 func (s *PermissionService) init() {
 	ctx := viewer.WithSystemContext(context.Background())
-	if count, _ := s.permissionRepo.Count(ctx, nil); count.Count == 0 {
-		_ = s.createDefaultPermissions(ctx)
-
-		apiCount, _ := s.apiRepo.Count(ctx, nil)
-
-		var menusCount int
-		menusCount, _ = s.menuRepo.Count(ctx, []func(s *sql.Selector){})
-
-		if apiCount.Count > 0 && menusCount > 0 {
-			_, _ = s.SyncPermissions(ctx, &emptypb.Empty{})
+	if count, err := s.permissionRepo.Count(ctx, nil); err == nil && count.Count == 0 {
+		if err = s.createDefaultPermissions(ctx); err != nil {
+			s.log.Errorf(ctx, "create default permissions failed: %v", err)
 		}
 	}
 }
@@ -183,6 +176,9 @@ func (s *PermissionService) List(ctx context.Context, req *paginationV1.PagingRe
 }
 
 func (s *PermissionService) Count(ctx context.Context, req *paginationV1.PagingRequest) (*permissionV1.CountPermissionResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "permission count"); err != nil {
+		return nil, err
+	}
 	return s.permissionRepo.Count(ctx, req)
 }
 

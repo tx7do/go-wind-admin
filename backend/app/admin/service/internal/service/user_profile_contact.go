@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/tx7do/go-utils/trans"
+	"google.golang.org/genproto/protobuf/field_mask"
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
@@ -157,6 +158,24 @@ func (s *UserProfileService) VerifyContact(ctx context.Context, req *identityV1.
 	}); err != nil {
 		s.log.Errorf(ctx, "bind contact: create %s credential failed for user [%d]: %s", identityType.String(), operator.GetUserId(), err.Error())
 		return nil, err
+	}
+
+	// 同步更新 user 表的 email/mobile 字段，保证与登录凭证表一致。
+	userUpdate := &identityV1.UpdateUserRequest{
+		Id:         operator.GetUserId(),
+		Data:       &identityV1.User{Id: trans.Ptr(operator.GetUserId())},
+		UpdateMask: &field_mask.FieldMask{},
+	}
+	if kind == contactKindPhone {
+		userUpdate.Data.Mobile = trans.Ptr(contact)
+		userUpdate.UpdateMask.Paths = []string{"mobile"}
+	} else {
+		userUpdate.Data.Email = trans.Ptr(contact)
+		userUpdate.UpdateMask.Paths = []string{"email"}
+	}
+	if uerr := s.userRepo.Update(ctx, userUpdate); uerr != nil {
+		s.log.Errorf(ctx, "bind contact: sync user %s field failed for user [%d]: %v", kind, operator.GetUserId(), uerr)
+		return nil, uerr
 	}
 
 	s.log.Infof(ctx, "user [%d] bound %s [%s]", operator.GetUserId(), kind, contact)

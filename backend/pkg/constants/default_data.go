@@ -89,7 +89,7 @@ var DefaultPermissionGroups = []*permissionV1.PermissionGroup{
 // 黑名单口径 = 菜单种子（DefaultMenus）里 Authority 仅 sys:platform_admin 的域：
 // 租户管理/套餐计费、权限管理（角色管理除外，/roles 不在列）、审计日志族、
 // 通知域管理页、系统管理域的平台专属页（字典/登录策略/参数/脚本/在线会话/
-// AK/SK/服务器监控/监控告警/打印模板/Redis 监控/系统任务巡检）、AI 平台页
+// AK/SK/服务器监控/监控告警/Redis 监控/系统任务巡检）、AI 平台页
 // （模型提供商/智能问数）。
 //
 // 注意：新增端点默认对租户管理员模板可见（fail-open，与旧种子"全集减黑名单"

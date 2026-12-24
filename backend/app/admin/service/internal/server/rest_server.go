@@ -397,7 +397,6 @@ func NewRestServer(
 	// （角色权限集，权限体系的元权限）。
 	adminV1.RegisterRoleServiceHTTPServer(srv, service.NewFieldPermissionRoleServiceServer(roleService))
 	adminV1.RegisterOrgUnitServiceHTTPServer(srv, orgUnitService)
-	adminV1.RegisterRoleServiceHTTPServer(srv, roleService)
 	adminV1.RegisterPositionServiceHTTPServer(srv, positionService)
 	adminV1.RegisterTenantServiceHTTPServer(srv, tenantService)
 	adminV1.RegisterPlanServiceHTTPServer(srv, planService)

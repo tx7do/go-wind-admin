@@ -161,6 +161,9 @@ func validateAgentGraph(g *agentGraph) error {
 	out := make(map[string][]*agentGraphEdge, len(g.Nodes))
 	for i := range g.Edges {
 		e := &g.Edges[i]
+		if e.Source == e.Target {
+			return fmt.Errorf("edge %q cannot form a self-loop on node %q", e.ID, e.Source)
+		}
 		if _, ok := byID[e.Source]; !ok {
 			return fmt.Errorf("edge %q references unknown source node %q", e.ID, e.Source)
 		}

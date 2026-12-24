@@ -154,6 +154,10 @@ func (s *TenantService) List(ctx context.Context, req *paginationV1.PagingReques
 }
 
 func (s *TenantService) Count(ctx context.Context, req *paginationV1.PagingRequest) (*identityV1.CountTenantResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "tenant count"); err != nil {
+		return nil, err
+	}
+
 	count, err := s.tenantRepo.Count(ctx, req)
 	if err != nil {
 		return nil, err

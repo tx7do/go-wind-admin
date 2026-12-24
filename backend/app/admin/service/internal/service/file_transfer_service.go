@@ -128,11 +128,16 @@ func (s *FileTransferService) recordFile(
 	dir, fileName, ext := parseKey(info.Key)
 	//s.log.Debugf(context.Background(), "Parsed file - Dir: %s, FileName: %s, Ext: %s", dir, fileName, ext)
 
+	saveFileName := fileName
+	if ext != "" {
+		saveFileName = fileName + "." + ext
+	}
+
 	if err := s.fileServiceClient.Create(ctx, &storageV1.CreateFileRequest{
 		Data: &storageV1.File{
 			Provider:      trans.Ptr(storageV1.OSSProvider_MINIO),
 			BucketName:    trans.Ptr(info.Bucket),
-			SaveFileName:  trans.Ptr(fileName + "." + ext),
+			SaveFileName:  trans.Ptr(saveFileName),
 			ContentHash:   trans.Ptr(sha256Hex),
 			FileDirectory: trans.Ptr(dir),
 			FileName:      trans.Ptr(sourceFileName),

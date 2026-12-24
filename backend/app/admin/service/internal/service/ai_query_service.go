@@ -252,17 +252,19 @@ func (s *AiQueryService) Ask(ctx context.Context, req *aiV1.AskAiQueryRequest) (
 	}
 	resp.RowCount = uint32(len(rows))
 
+	var answerTokens uint32
 	// 4.（可选）结果 → 自然语言结论
-	if !req.GetWithAnswer() || len(rows) == 0 {
-		return resp, nil
-	}
-	answer, answerTokens, err := s.generateAnswer(ctx, client, provider, question, cleaned, columns, rows, lang)
-	if err != nil {
-		s.log.Errorf(ctx, "ai query answer failed, returning rows only: %v", err)
-	} else {
-		resp.Answer = trans.Ptr(answer)
+	if req.GetWithAnswer() && len(rows) > 0 {
+		answer, aTokens, err := s.generateAnswer(ctx, client, provider, question, cleaned, columns, rows, lang)
+		if err != nil {
+			s.log.Errorf(ctx, "ai query answer failed, returning rows only: %v", err)
+		} else {
+			resp.Answer = trans.Ptr(answer)
+			answerTokens = aTokens
+		}
 	}
 
+	// 无论是否生成自然语言结论，只要发生 LLM 调用即计入用量流水。
 	resp.TotalTokens = genTokens + answerTokens
 
 	// P1 修复：用量落库（此前 usageRepo 注入但零调用，Ask 全程不记用量）。

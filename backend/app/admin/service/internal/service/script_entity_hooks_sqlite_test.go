@@ -57,11 +57,10 @@ func TestMutationOpName(t *testing.T) {
 		want string
 	}{
 		{ent.OpCreate, "create"},
-		{ent.OpUpdate | ent.OpUpdateOne, "update"},
+		{ent.OpUpdate, "update"},
+		{ent.OpUpdateOne, "update"},
 		{ent.OpDelete, "delete"},
 		{ent.OpDeleteOne, "delete"},
-		{ent.OpUpdate, "opupdate"},             // default 分支：单值 OpUpdate 不命中组合 case
-		{ent.OpUpdateOne, "opupdateone"},       // default 分支：单值 OpUpdateOne 不命中组合 case
 		{ent.OpCreate | ent.OpDelete, "op(9)"}, // default 分支：未知组合的数值名
 	}
 	for _, c := range cases {

@@ -98,10 +98,11 @@ func TestParseFactorId(t *testing.T) {
 	}{
 		{"1", 1, false},
 		{"4294967295", 4294967295, false},
+		{"4294967296", 4294967296, false}, // int64 范围内合法
 		{"", 0, true},
 		{"abc", 0, true},
 		{"-1", 0, true},
-		{"4294967296", 0, true}, // 超 int64
+		{"9223372036854775808", 0, true}, // 超 int64
 	}
 	for _, c := range cases {
 		got, err := parseFactorId(c.in)

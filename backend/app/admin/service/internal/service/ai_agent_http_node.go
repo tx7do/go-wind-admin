@@ -145,8 +145,19 @@ func runAgentHTTPNode(ctx context.Context, node *agentGraphNode, vars map[string
 	timeoutCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	// 自定义 Transport 复用默认连接池参数，仅显式关闭自动解压差异与代理继承之外的改动。
-	client := &http.Client{Timeout: timeout}
+	// 每次重定向都重新校验目标 URL，防止 302 跳转至内网/元数据地址绕过 SSRF 防护。
+	client := &http.Client{
+		Timeout: timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 5 {
+				return fmt.Errorf("too many redirects")
+			}
+			if err := validateAgentOutboundURL(req.URL.String()); err != nil {
+				return fmt.Errorf("redirect target blocked: %w", err)
+			}
+			return nil
+		},
+	}
 	resp, err := client.Do(req.WithContext(timeoutCtx))
 	if err != nil {
 		return "", "", "", fmt.Errorf("request failed: %w", err)

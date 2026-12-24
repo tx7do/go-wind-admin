@@ -124,7 +124,7 @@ func mutationOpName(op ent.Op) string {
 	switch op {
 	case ent.OpCreate:
 		return "create"
-	case ent.OpUpdate | ent.OpUpdateOne:
+	case ent.OpUpdate, ent.OpUpdateOne:
 		return "update"
 	case ent.OpDelete:
 		return "delete"

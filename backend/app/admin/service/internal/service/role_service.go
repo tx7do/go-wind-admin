@@ -15,6 +15,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 
@@ -171,6 +172,34 @@ func hasMaskPath(mask *fieldmaskpb.FieldMask, names ...string) bool {
 	return false
 }
 
+// validateTenantOperatorPermissions 校验租户操作者为角色分配的权限集未超出其自身已拥有的权限集。
+// 当 parent_id=0（根角色）时，validateParentBinding 直接放行；此函数补齐该边界，
+// 防止租户管理员通过枚举平台权限 ID 给根角色越权赋权。
+func (s *RoleService) validateTenantOperatorPermissions(ctx context.Context, operator *authenticationV1.UserTokenPayload, wantPerms []int64) error {
+	if operator.GetTenantId() <= 0 || len(wantPerms) == 0 {
+		return nil
+	}
+	allowedIDs, err := s.roleRepo.ListPermissionIDsByRoleCodes(ctx, operator.GetRoles())
+	if err != nil {
+		s.log.Errorf(ctx, "list operator permission ids failed: %v", err)
+		return adminV1.ErrorInternalServerError("failed to verify operator permissions")
+	}
+	allowed := make(map[int64]struct{}, len(allowedIDs))
+	for _, id := range allowedIDs {
+		allowed[id] = struct{}{}
+	}
+	var exceeding int
+	for _, id := range wantPerms {
+		if _, ok := allowed[id]; !ok {
+			exceeding++
+		}
+	}
+	if exceeding > 0 {
+		return adminV1.ErrorForbidden("%d permission(s) exceed the operator's granted permission set", exceeding)
+	}
+	return nil
+}
+
 // validateParentBinding 校验父子角色绑定的合法性（权限继承核心约束，编辑时校验语义）。
 // parentID 为 0 表示根角色，直接放行。校验：
 //  1. 父角色存在；
@@ -313,6 +342,9 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 	if err = s.validateParentBinding(ctx, 0, req.Data.GetParentId(), roleTenantID, req.Data.GetPermissions()); err != nil {
 		return nil, err
 	}
+	if err = s.validateTenantOperatorPermissions(ctx, operator, req.Data.GetPermissions()); err != nil {
+		return nil, err
+	}
 
 	if err = s.roleRepo.Create(ctx, req); err != nil {
 		return nil, err
@@ -396,6 +428,11 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 		effectivePerms = req.Data.GetPermissions()
 	} else {
 		effectivePerms = r.GetPermissions()
+	}
+	if permsChanged {
+		if err = s.validateTenantOperatorPermissions(ctx, operator, req.Data.GetPermissions()); err != nil {
+			return nil, err
+		}
 	}
 	if effectiveParentID > 0 {
 		if parentIDChanged {

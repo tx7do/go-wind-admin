@@ -131,6 +131,9 @@ func (s *AiContentService) GenerateContent(ctx context.Context, req *aiV1.Genera
 		return nil, adminV1.ErrorInternalServerError("ai content generate failed: %v", err)
 	}
 
+	if len(resp.Choices) == 0 {
+		return nil, adminV1.ErrorInternalServerError("ai content generate returned empty choices")
+	}
 	content := strings.TrimSpace(resp.Choices[0].Message.Content)
 	tokens := uint32(resp.Usage.TotalTokens)
 	durationMs := uint32(time.Since(callStart).Milliseconds())
