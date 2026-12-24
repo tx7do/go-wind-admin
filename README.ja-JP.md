@@ -13,6 +13,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://www.docker.com/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-admin?style=flat-square)](https://github.com/tx7do/go-wind-admin/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
+[![codecov](https://codecov.io/gh/tx7do/go-wind-admin/graph/badge.svg?branch=main)](https://codecov.io/gh/tx7do/go-wind-admin)
 
 [English](./README.md) | [中文](./README.zh-CN.md) | **日本語**
 
