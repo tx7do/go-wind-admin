@@ -11,10 +11,11 @@ GoWind Admin 处于活跃开发中，仅对 `main` 分支最新版本提供安�
 
 ## 上报漏洞
 
-我们鼓励**私下上报**安全漏洞，避免在修复前被公开利用。请按以下任一方式联系：
+我们鼓励**私下上报**安全漏洞，避免在修复前被公开利用。**首选通过邮件上报**：
 
-- **微信个人号**：`yang_lin_bo`（备注：`go-wind-admin security`）
-- **掘金私信**：通过 [掘金专栏](https://juejin.cn/column/7541283508041826367) 联系维护者
+- **邮件（首选）**：[yanglinbo@gmail.com](mailto:yanglinbo@gmail.com)（主题建议注明 `go-wind-admin security`）
+- **微信个人号（备选）**：`yang_lin_bo`（备注：`go-wind-admin security`）
+- **掘金私信（备选）**：通过 [掘金专栏](https://juejin.cn/column/7541283508041826367) 联系维护者
 
 上报时请尽量包含：
 
