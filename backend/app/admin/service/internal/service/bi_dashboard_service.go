@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/id"
+	"github.com/tx7do/go-utils/ossutil"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -81,10 +83,30 @@ func (s *BiDashboardService) resolveThumbnails(items []*biV1.BiDashboard) {
 		if item.GetThumbnail() == "" {
 			continue
 		}
-		if signed := buildSignedMediaURL(resolveMediaStoragePath(item.GetThumbnail())); signed != "" {
+		mediaPath, signable := signableThumbnail(item.GetThumbnail())
+		if !signable {
+			item.Thumbnail = trans.Ptr(mediaPath)
+			continue
+		}
+		if signed := buildSignedMediaURL(mediaPath); signed != "" {
 			item.Thumbnail = trans.Ptr(signed)
 		}
 	}
+}
+
+// signableThumbnail 返回缩略图的存储路径及是否可签发免鉴权 URL。
+// 该字段由客户端填写，因此只为图片桶签发；其他桶（backups 等）返回空串。
+func signableThumbnail(raw string) (string, bool) {
+	mediaPath := resolveMediaStoragePath(raw)
+	for _, external := range []string{"http://", "https://", "data:"} {
+		if strings.HasPrefix(mediaPath, external) {
+			return mediaPath, false
+		}
+	}
+	if !strings.HasPrefix(strings.TrimPrefix(mediaPath, "/"), ossutil.BucketImages+"/") {
+		return "", false
+	}
+	return mediaPath, true
 }
 
 func (s *BiDashboardService) Create(ctx context.Context, req *biV1.CreateBiDashboardRequest) (*emptypb.Empty, error) {
