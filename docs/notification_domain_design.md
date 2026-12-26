@@ -723,6 +723,11 @@ vben `views/app/system/notification_rule/index.vue` + `api/composables/notificat
 `DefaultPermissions[].MenuIds` 这条改的是**全新安装**路径，当时本机没有干净库可验，只留下代码 + 现网等价手工勾选的证据。
 这一格在 C7 里换成了实测，见下一节。
 
+> **2026-12-26 更新**：上面"`DefaultPermissions[].MenuIds` 要同步维护"这条口径已作废——超管的菜单集本就是播种期取全量，
+> 租户管理员那份手抄 id 清单也已删除，改为播种期按路由权限契约 `RouteAuthority` 推导（`constants.TenantManagerMenuIDs`）。
+> 现在新增左侧菜单只需：`DefaultMenus` 加一行 + 契约登记权限码（`scripts/check-route-authority.mjs` 比对两者）。
+> 已部署实例的口径不变：权限行早已存在、播种不会再跑，新菜单仍在「权限管理」里勾上。
+
 **顺手挖出并修掉一个数据破坏 bug：编辑权限会清空它的全部授权**。排查"菜单为什么不亮"时撞上的。
 `PUT /admin/v1/permissions/{id}` 只要带 `updateMask` 且掩码里有 `menuIds`/`apiIds`（三端权限抽屉本来就是这个形状），
 链路会这样断：protojson 把掩码路径归一成蛇形 → go-crud 的 `UpdateOne` 用**过滤后的掩码**就地重写 `req.Data`

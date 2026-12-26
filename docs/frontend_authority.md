@@ -94,7 +94,14 @@ VITE_ROUTER_ACCESS_MODE=frontend
 > 三端静态路由与菜单种子 `DefaultMenus` 都是它的镜像，由 `scripts/check-route-authority.mjs` 对照校验
 > （CI `route-authority-parity`），`--write` 回写。新增页面先在契约里登记再跑 `--write`；各端 URL 写法
 > 不同的同一页面经 `RoutePathAliases` 归一。注意路由过滤按整棵子树生效：父路由受限时，子路由登记为开放
-> 也不可达（校验器会提示）。
+> 也不可达（校验器会提示）——个人页面（`/inbox`、`/profile`）因此是三端各自的**顶级**隐藏路由，不要嵌回
+> `/internal-message`、`/opm` 这类管理目录下。
+>
+> 契约还决定 backend 菜单模式下租户管理员能看到的菜单：播种期 `TenantManagerMenuIDs`（同文件）按
+> `RouteAuthority` 推导「租户管理员」模板权限绑定的菜单集（登记为开放或含 `sys:tenant_manager` 的），
+> 不再手抄菜单 id。新增左侧菜单 = `DefaultMenus` 加一行 + 契约登记，其余自动跟上
+> （BI 四页是有意的例外：`Module` 枚举没有 BI 档，进了种子就是不受套餐白名单约束的菜单，校验器以
+> `SEED_EXEMPT` 标注）。
 
 根据`src/store/auth`里面的代码显示：
 

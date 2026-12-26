@@ -94,7 +94,7 @@ export function useNotice() {
   }
 
   function goMore() {
-    router.push("/internal-message/inbox");
+    router.push("/inbox");
   }
 
   // SSE 实时通知：收到新站内信即整体重拉（不做增量插入，避免去重/截断逻辑分叉）

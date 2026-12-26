@@ -137,8 +137,8 @@ const sessionItems = computed(
               class="cursor-pointer text-right"
               role="button"
               tabindex="0"
-              @click="router.push('/internal-message/inbox')"
-              @keydown.enter="router.push('/internal-message/inbox')"
+              @click="router.push('/inbox')"
+              @keydown.enter="router.push('/inbox')"
             >
               <div class="text-muted-foreground text-xs">
                 {{ $t('page.workspace.myMessages.title') }}
@@ -220,7 +220,7 @@ const sessionItems = computed(
               <a-button
                 type="link"
                 size="small"
-                @click="router.push('/internal-message/inbox')"
+                @click="router.push('/inbox')"
               >
                 {{ $t('page.workspace.myMessages.viewAll') }}
                 <template v-if="unreadCount > 0">({{ unreadCount }})</template>
@@ -239,7 +239,7 @@ const sessionItems = computed(
                 v-for="item in inboxItems"
                 :key="item.id"
                 class="list-row cursor-pointer"
-                @click="router.push('/internal-message/inbox')"
+                @click="router.push('/inbox')"
               >
                 <span
                   class="list-row__dot"

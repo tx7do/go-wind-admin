@@ -63,16 +63,6 @@ export const internalMessageRoutes: AppRouteObject[] = [
           authority: ['sys:platform_admin'],
         },
       },
-      {
-        name: 'inbox',
-        path: 'inbox', // 相对路径，最终为 /internal-message/inbox
-        element: createLazyRoute(() => import('@/pages/app/internal-message/inbox')),
-        meta: {
-          title: 'routes:inbox',
-          hideInMenu: true, // 左侧菜单不可见，由顶部栏通知按钮触发
-          hideInTab: false,
-        },
-      },
     ],
   },
 ];

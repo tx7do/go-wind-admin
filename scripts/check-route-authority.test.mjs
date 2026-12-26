@@ -16,6 +16,7 @@ import {
   alignMetaBlock,
   applyEdits,
   appendPropEdits,
+  check,
   deletePropEdits,
   parseContract,
   parseSeed,
@@ -509,4 +510,70 @@ var RoutePathAliases = map[string]string{
 }
 `));
   assert.equal(handEdited.problems.length, 2);
+});
+
+// ---------------------------------------------------------------- check
+
+// A contract that is fully served by every frontend, so only the seed notices fire.
+function stateWith(seedSrc, contractRoutes) {
+  const frontends = Object.fromEntries(
+    ['react', 'vue-element', 'vue-vben'].map((id) => [
+      id,
+      [
+        {
+          file: 'fixture',
+          src: '',
+          routes: [...contractRoutes].map(([key, codes]) => ({
+            key,
+            fullPath: key,
+            codes,
+            obj: { start: 0 },
+            parentRoute: null,
+          })),
+        },
+      ],
+    ]),
+  );
+  const entries = parseSeed(seedSrc).map((e) => ({ ...e, key: e.fullPath }));
+  return { frontends, seed: { src: seedSrc, entries } };
+}
+
+const seededMenus = (paths) =>
+  L(`var DefaultMenus = []*permissionV1.Menu{
+${paths
+  .map(
+    (p, i) => `	{
+		Id:       trans.Ptr(int64(${i + 1})),
+		Name:     trans.Ptr("M${i}"),
+		Path:     trans.Ptr("${p}"),
+		Meta: &permissionV1.MenuMeta{
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+`,
+  )
+  .join('')}
+
+var DefaultConfigs = []*configV1.Config{}
+`);
+
+test('check: seed gaps split into overlooked and deliberate (SEED_EXEMPT); a stale exemption is reported', () => {
+  const routes = new Map([
+    ['/bi', [PA, TM]],
+    ['/bi/dashboard', [PA, TM]],
+    ['/demo', [PA, TM]],
+    ['/demo/extra', [PA, TM]],
+  ]);
+  const contract = { routes, aliases: new Map(), problems: [], canon: true };
+
+  // nothing seeded: /bi is deliberate, the other three are overlooked
+  let out = check(contract, stateWith(seededMenus(['/bi']), routes), new Set([PA, TM]));
+  assert.deepEqual(out.problems, []);
+  assert.match(out.notices.join('\n'), /contract paths the seed does not carry \(2\): \/demo, \/demo\/extra/);
+  assert.match(out.notices.join('\n'), /deliberately kept out of the seed \(1\): \/bi\/dashboard .*Module enum has no BI value/);
+
+  // /bi/dashboard in the seed: no longer "missing", but its exemption is stale
+  out = check(contract, stateWith(seededMenus(['/bi', '/bi/dashboard']), routes), new Set([PA, TM]));
+  assert.doesNotMatch(out.notices.join('\n'), /deliberately kept out/);
+  assert.match(out.notices.join('\n'), /SEED_EXEMPT still lists paths the seed now carries \(drop them\): \/bi, \/bi\/dashboard/);
 });

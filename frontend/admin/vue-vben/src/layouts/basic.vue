@@ -86,7 +86,7 @@ const menus = computed(() => [
     text: $t('menu.profile.settings'),
   },
   {
-    handler: () => router.push('/internal-message/inbox'),
+    handler: () => router.push('/inbox'),
     icon: LucideInbox,
     text: $t('menu.profile.internalMessage'),
   },
@@ -204,7 +204,7 @@ async function handleMakeAll() {
  * 查看所有消息，跳转至收件箱
  */
 function handleViewAllNotifications() {
-  router.push('/internal-message/inbox');
+  router.push('/inbox');
 }
 
 /**

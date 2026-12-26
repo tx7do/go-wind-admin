@@ -60,16 +60,6 @@ const opm: RouteRecordRaw[] = [
         },
         component: () => import("@/pages/app/opm/user/detail/index.vue"),
       },
-      {
-        path: "profile",
-        name: "UserProfile",
-        component: () => import("@/pages/app/opm/user/profile/index.vue"),
-        meta: {
-          title: "routes.profile.settings",
-          icon: "lucide:user-pen",
-          hideInMenu: true,
-        },
-      },
     ],
   },
 ];

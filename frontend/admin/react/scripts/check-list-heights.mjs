@@ -27,7 +27,7 @@ const REDIS_PASSWORD = process.env.REDIS_PASSWORD ?? '*Abcd123456';
 /** 有 ListTable 的列表路由（对照 src/router/modules/*.tsx；新增列表页请同步此表） */
 const LIST_ROUTES = [
   '/ai/agents', '/ai/knowledge', '/ai/providers', '/ai/usage',
-  '/internal-message/categories', '/internal-message/inbox', '/internal-message/messages',
+  '/inbox', '/internal-message/categories', '/internal-message/messages',
   '/log/api-audit-logs', '/log/data-access-audit-logs', '/log/login-audit-logs',
   '/log/operation-audit-logs', '/log/permission-audit-logs', '/log/policy-evaluation-logs',
   '/notification/channels', '/notification/deliveries', '/notification/rules', '/notification/templates',

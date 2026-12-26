@@ -27,7 +27,8 @@
 //
 // Notices are never fatal and describe the neighbours: seed menus whose URL
 // is not a registered route, contract paths the seed does not carry (a fresh
-// install will not seed that menu), and routes declared open below a
+// install will not seed that menu; paths listed in SEED_EXEMPT are reported as
+// deliberate with their reason), and routes declared open below a
 // restricted ancestor (route filtering drops the whole subtree, so the page
 // is unreachable regardless).
 //
@@ -53,6 +54,15 @@ const FRONTENDS = [
   { id: 'vue-element', dir: 'frontend/admin/vue-element/src/router/routes/modules', ext: '.ts' },
   { id: 'vue-vben', dir: 'frontend/admin/vue-vben/src/router/routes/modules', ext: '.ts' },
 ];
+
+// Contract paths that are knowingly absent from DefaultMenus: path → reason. They
+// are still reported (as deliberate, not overlooked) so the gap stays visible; a
+// path listed here that the seed does carry is reported as a stale entry.
+const BI_NOT_SEEDED =
+  'the identity Module enum has no BI value, so a seeded BI menu would carry module NULL and sit outside the plan whitelist (TestDefaultMenusModuleBackfillInvariant rejects it); adding the value touches proto, ent enums and the API module mapping and needs a product decision';
+const SEED_EXEMPT = new Map(
+  ['/bi', '/bi/dashboard', '/bi/designer', '/bi/manage'].map((path) => [path, BI_NOT_SEEDED]),
+);
 
 // ---------------------------------------------------------------- scanning
 
@@ -525,7 +535,16 @@ function check(contract, state, systemCodes) {
     }
     if (unknown.length) notices.push(`seed menus whose URL is not a registered route: ${unknown.join(', ')}`);
     const missing = [...contract.routes.keys()].filter((p) => !seeded.has(p));
-    if (missing.length) notices.push(`contract paths the seed does not carry (${missing.length}): ${missing.join(', ')}`);
+    const deliberate = missing.filter((p) => SEED_EXEMPT.has(p));
+    const overlooked = missing.filter((p) => !SEED_EXEMPT.has(p));
+    if (overlooked.length) notices.push(`contract paths the seed does not carry (${overlooked.length}): ${overlooked.join(', ')}`);
+    if (deliberate.length) {
+      notices.push(
+        `contract paths deliberately kept out of the seed (${deliberate.length}): ${deliberate.join(', ')} — ${SEED_EXEMPT.get(deliberate[0])}`,
+      );
+    }
+    const stale = [...SEED_EXEMPT.keys()].filter((p) => seeded.has(p));
+    if (stale.length) notices.push(`SEED_EXEMPT still lists paths the seed now carries (drop them): ${stale.join(', ')}`);
   }
   return { problems, notices };
 }

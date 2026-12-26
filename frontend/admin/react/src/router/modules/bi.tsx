@@ -3,7 +3,9 @@ import { createLazyRoute } from '@go-wind/admin-react';
 
 /**
  * BI 分析：仪表盘（渲染态）。order=2 紧跟概览之后，与 ele/vben 两端同序。
- * BI 页面不在后端种子菜单里，两端都靠前端路由自带 meta 出菜单项。
+ * BI 页面刻意不进后端种子菜单：Module 枚举（identity Module）没有 BI 档，进了种子就是
+ * 归不进套餐白名单的菜单（后端 TestDefaultMenusModuleBackfillInvariant 会拦）；补档要动
+ * proto/ent 枚举/接口模块映射，属需产品确认的契约变更。前端路由模式下菜单由这里的 meta 出。
  */
 export const biRoutes: AppRouteObject[] = [
   {

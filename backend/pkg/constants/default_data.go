@@ -141,9 +141,11 @@ func IsTenantManagerDeniedApiPath(path string) bool {
 // DefaultPermissions 系统初始化默认权限数据。
 //
 // 模板权限（平台管理员/租户管理员）的 MenuIds/ApiIds 不再硬编码 id——id 是
-// 顺序产物不是身份：超管的菜单/端点集在播种期动态取"当前全量"，租户管理员的
-// 端点集按 TenantManagerDeniedApiPrefixes 黑名单过滤、菜单集按本列表收敛到
-// 真实存在的行。解析逻辑见 permission_service.createDefaultPermissions。
+// 顺序产物不是身份：超管的菜单/端点集在播种期动态取"当前全量"；租户管理员的
+// 菜单集按路由权限契约 RouteAuthority 推导（constants.TenantManagerMenuIDs：登记为
+// 开放或含 sys:tenant_manager 的菜单），端点集按 TenantManagerDeniedApiPrefixes 黑名单
+// 过滤。解析逻辑见 permission_service.createDefaultPermissions。
+// 新增左侧菜单因此只需：DefaultMenus 加一行 + RouteAuthority 登记（校验器会比对两者）。
 var DefaultPermissions = []*permissionV1.Permission{
 	{
 		Name:        trans.Ptr("访问后台"),
@@ -170,16 +172,8 @@ var DefaultPermissions = []*permissionV1.Permission{
 		GroupName:   trans.Ptr("租户管理"),
 		Code:        trans.Ptr(SystemTenantManagerPermissionCode),
 		Status:      trans.Ptr(permissionV1.Permission_ON),
-		// 菜单集：租户管理员可见的菜单子集（引用 DefaultMenus 的显式 id，
-		// 播种期收敛到真实存在的行）；端点集 = 全部端点 − TenantManagerDeniedApiPrefixes。
-		MenuIds: []int64{
-			1, 2, 103,
-			20, 21, 22, 23, 24,
-			30, 32, 33, 34,
-			40, 41,
-			50, 51,
-			60, 61, 62, 63,
-		},
+		// 菜单集播种期按 RouteAuthority 推导（constants.TenantManagerMenuIDs），不在这里
+		// 手抄 id；端点集 = 全部端点 − TenantManagerDeniedApiPrefixes。
 	},
 
 	{
@@ -356,6 +350,8 @@ func ComponentToModule(component string) identityV1.Module {
 		return identityV1.Module_TASK
 	case len(component) >= 7 && component[:7] == "app/ai/":
 		return identityV1.Module_AI
+	case len(component) >= 13 && component[:13] == "app/workflow/":
+		return identityV1.Module_WORKFLOW
 	default:
 		return identityV1.Module_MODULE_UNSPECIFIED
 	}
@@ -715,6 +711,42 @@ var DefaultMenus = []*permissionV1.Menu{
 			Icon:      trans.Ptr("lucide:calendar-check"),
 			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
+		},
+	},
+	{
+		// 新建消息：隐藏菜单，入口在消息列表的操作列（三端路由同款 hideInMenu）
+		Id:        trans.Ptr(int64(43)),
+		ParentId:  trans.Ptr(int64(40)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("InternalMessageCreate"),
+		Path:      trans.Ptr("messages/create"),
+		Component: trans.Ptr("app/internal_message/message/editor.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.internalMessage.internalMessageCreate"),
+			Icon:       trans.Ptr("lucide:pen-line"),
+			Order:      trans.Ptr(int32(3)),
+			ActivePath: trans.Ptr("/internal-message/messages"),
+			HideInMenu: trans.Ptr(true),
+			Authority:  []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		// 编辑消息：隐藏菜单，带 :id 参数
+		Id:        trans.Ptr(int64(44)),
+		ParentId:  trans.Ptr(int64(40)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("InternalMessageEdit"),
+		Path:      trans.Ptr("messages/edit/:id"),
+		Component: trans.Ptr("app/internal_message/message/editor.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:      trans.Ptr("menu.internalMessage.internalMessageEdit"),
+			Icon:       trans.Ptr("lucide:pen-line"),
+			Order:      trans.Ptr(int32(4)),
+			ActivePath: trans.Ptr("/internal-message/messages"),
+			HideInMenu: trans.Ptr(true),
+			Authority:  []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
 
@@ -1100,25 +1132,6 @@ var DefaultMenus = []*permissionV1.Menu{
 		},
 	},
 	{
-		// 通知订阅：租户级自服数据（事件 → 补充收件名单），守卫是 requireTenantOrPlatformAdmin
-		// 而非平台专属——Authority 因此与站内信菜单同款双角色，不同于上面四行的仅平台管理员。
-		// 组件前缀同样落不进 ComponentToModule ⇒ 套餐白名单放行，租户闸门由
-		// NotificationSubscriptionService→Module_INTERNAL_MESSAGE 的接口模块映射把守。
-		Id:        trans.Ptr(int64(104)),
-		ParentId:  trans.Ptr(int64(74)),
-		Type:      permissionV1.Menu_MENU.Enum(),
-		Name:      trans.Ptr("NotificationSubscriptionManagement"),
-		Path:      trans.Ptr("subscriptions"),
-		Component: trans.Ptr("app/notification/subscription/index.vue"),
-		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
-		Meta: &permissionV1.MenuMeta{
-			Title:     trans.Ptr("menu.notification.subscriptions"),
-			Icon:      trans.Ptr("lucide:bell-plus"),
-			Order:     trans.Ptr(int32(5)),
-			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
-		},
-	},
-	{
 		// 监控告警规则：指标阈值 → 触发通知（联动通知域，平台管理员）
 		Id:        trans.Ptr(int64(102)),
 		ParentId:  trans.Ptr(int64(60)),
@@ -1244,6 +1257,53 @@ var DefaultMenus = []*permissionV1.Menu{
 			Title: trans.Ptr("menu.ai.usage"),
 			Icon:  trans.Ptr("lucide:bar-chart-3"),
 			Order: trans.Ptr(int32(4)),
+		},
+	},
+	{
+		// 工作流：审批中心（go-wind-flow 引擎集成）+ 请假演示。order=3 紧跟 BI 之后
+		Id:        trans.Ptr(int64(120)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("Workflow"),
+		Path:      trans.Ptr("/workflow"),
+		Redirect:  trans.Ptr("/workflow/approval-center"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(3)),
+			Title:     trans.Ptr("page.workflow.title"),
+			Icon:      trans.Ptr("lucide:git-branch"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(int64(121)),
+		ParentId:  trans.Ptr(int64(120)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("WorkflowApprovalCenter"),
+		Path:      trans.Ptr("approval-center"),
+		Component: trans.Ptr("app/workflow/approval-center.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(1)),
+			Title:     trans.Ptr("page.workflow.approvalCenter"),
+			Icon:      trans.Ptr("lucide:check-check"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		Id:        trans.Ptr(int64(122)),
+		ParentId:  trans.Ptr(int64(120)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("WorkflowLeaveDemo"),
+		Path:      trans.Ptr("leave-demo"),
+		Component: trans.Ptr("app/workflow/leave-demo.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(2)),
+			Title:     trans.Ptr("page.workflow.leaveDemo"),
+			Icon:      trans.Ptr("lucide:plane"),
+			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
 	{

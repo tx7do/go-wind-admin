@@ -60,16 +60,6 @@ export const opmRoutes: AppRouteObject[] = [
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
-      {
-        name: 'user-profile',
-        path: 'profile', // 相对路径，最终为 /opm/profile
-        element: createLazyRoute(() => import('@/pages/app/opm/user/profile')),
-        meta: {
-          title: 'routes:user-profile',
-          hideInMenu: true, // 左侧菜单不可见，由顶部栏下拉菜单触发
-          hideInTab: false,
-        },
-      },
     ],
   },
 ];

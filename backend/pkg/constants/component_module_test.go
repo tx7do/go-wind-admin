@@ -50,6 +50,10 @@ func TestComponentToModule(t *testing.T) {
 		// print_template 在 app/system/ 下但有独立归类（PRINT 模块，2026-11-09）
 		{"print template page", "app/system/print_template/index.vue", identityV1.Module_PRINT},
 
+		// 工作流（审批中心/请假演示）：页面 2026-12-26 进种子时一并登记，否则 module 落 NULL
+		{"workflow page", "app/workflow/approval-center.vue", identityV1.Module_WORKFLOW},
+		{"workflow bare prefix", "app/workflow/", identityV1.Module_WORKFLOW},
+
 		// 未登记的前缀 / 前缀变体一律 UNSPECIFIED
 		{"unknown top dir", "app/unknown/thing/index.vue", identityV1.Module_MODULE_UNSPECIFIED},
 		{"prefix without slash", "app/opm", identityV1.Module_MODULE_UNSPECIFIED},

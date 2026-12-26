@@ -489,7 +489,7 @@ export const HeaderContent = ({
       icon: <UserOutlined />,
       label: labeledItem(t('header.profile')),
       onClick: () => {
-        navigate('/opm/profile');
+        navigate('/profile');
       },
     },
     {
@@ -497,7 +497,7 @@ export const HeaderContent = ({
       icon: <InboxOutlined />,
       label: labeledItem(t('header.inbox')),
       onClick: () => {
-        navigate('/internal-message/inbox');
+        navigate('/inbox');
       },
     },
     { type: 'divider' },
@@ -676,7 +676,7 @@ export const HeaderContent = ({
                     cursor: 'pointer',
                     gap: 10,
                   }}
-                  onClick={() => navigate('/internal-message/inbox')}
+                  onClick={() => navigate('/inbox')}
                 >
                   <span
                     className="notification-item__dot"
@@ -749,7 +749,7 @@ export const HeaderContent = ({
           marginTop: 4,
         }}
       >
-        <Button type="link" size="small" onClick={() => navigate('/internal-message/inbox')}>
+        <Button type="link" size="small" onClick={() => navigate('/inbox')}>
           {tInbox('goToInbox')}
         </Button>
       </div>

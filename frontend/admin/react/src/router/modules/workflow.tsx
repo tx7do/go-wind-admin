@@ -3,7 +3,8 @@ import { createLazyRoute } from '@go-wind/admin-react';
 
 /**
  * 工作流：审批中心（go-wind-flow 引擎集成）。order=3 紧跟 BI 之后。
- * 页面不在后端种子菜单里，与 BI 同口径靠前端路由自带 meta 出菜单项。
+ * 后端种子菜单（DefaultMenus 的 /workflow 一棵）与本文件同为 route_authority.go 契约的镜像，
+ * 改权限先改契约再跑 scripts/check-route-authority.mjs --write。
  */
 export const workflowRoutes: AppRouteObject[] = [
   {

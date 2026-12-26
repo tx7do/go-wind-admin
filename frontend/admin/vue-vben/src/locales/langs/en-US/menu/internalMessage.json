@@ -3,6 +3,5 @@
   "internalMessage": "Message Management",
   "internalMessageCreate": "New Message",
   "internalMessageEdit": "Edit Message",
-  "internalMessageCategory": "Message Categories",
-  "inbox": "Inbox"
+  "internalMessageCategory": "Message Categories"
 }

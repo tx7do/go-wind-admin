@@ -1,5 +1,7 @@
 package constants
 
+import "slices"
+
 // RouteAuthority 路由（URL 路径）→ 进入该页面所需的权限码（角色码与权限码的混合数组，
 // 与三端路由 meta.authority 同构；空列表 = 登录即可访问）。
 //
@@ -89,8 +91,44 @@ var RouteAuthority = map[string][]string{
 // RoutePathAliases 各端 URL 写法与规范路径不同的同一页面：别名 → RouteAuthority 的规范路径。
 // 例：react 把分析页/工作台嵌在 /dashboard 下，vue 两端与菜单种子是 /analytics、/workspace。
 var RoutePathAliases = map[string]string{
-	"/dashboard/analytics":    "/analytics",
-	"/dashboard/workspace":    "/workspace",
-	"/internal-message/inbox": "/inbox",
-	"/opm/profile":            "/profile",
+	"/dashboard/analytics": "/analytics",
+	"/dashboard/workspace": "/workspace",
+}
+
+// MenuPathSource 是 TenantManagerMenuIDs 需要的菜单最小形状（*permissionV1.Menu 满足）。
+type MenuPathSource interface {
+	GetId() int64
+	GetPath() string
+}
+
+// MenuOpenToTenantManager 契约是否允许租户管理员进入该菜单：全路径登记为开放
+// （登录即可访问），或权限码含 sys:tenant_manager。未登记的路径（二开自建页）返回 false。
+func MenuOpenToTenantManager(fullPath string) bool {
+	codes, ok := RouteAuthority[RoutePathAliases[fullPath]]
+	if !ok {
+		codes, ok = RouteAuthority[fullPath]
+	}
+	if !ok {
+		return false
+	}
+	return len(codes) == 0 || slices.Contains(codes, SystemTenantManagerPermissionCode)
+}
+
+// TenantManagerMenuIDs 推导「租户管理员」模板权限在播种期应绑定的菜单 id：契约允许
+// 租户管理员进入的全部菜单，按 id 升序。传入的菜单须先经 converter.ComposeMenuPaths
+// 拼好全路径（GetPath 即全路径）。
+//
+// 后台左侧菜单（backend 菜单模式）读的是「角色 → 权限 → sys_permission_menus」这条链，
+// 这份集合因此是契约在播种期的落地——不要再手抄菜单 id（此前那份清单与契约漂移：
+// 绑了仅平台管理员可见的菜单管理/接口管理/审计日志/字典，却漏了双角色可见的通知渠道、
+// 打印模板）。未在契约登记的二开自建页不在此列，由采用者在「权限管理」里自行勾选。
+func TenantManagerMenuIDs[M MenuPathSource](menus []M) []int64 {
+	ids := make([]int64, 0, len(menus))
+	for _, menu := range menus {
+		if MenuOpenToTenantManager(menu.GetPath()) {
+			ids = append(ids, menu.GetId())
+		}
+	}
+	slices.Sort(ids)
+	return ids
 }

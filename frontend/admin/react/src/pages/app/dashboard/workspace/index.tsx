@@ -155,11 +155,11 @@ const Workspace = () => {
           <div
             role="button"
             tabIndex={0}
-            onClick={() => navigate('/internal-message/inbox')}
+            onClick={() => navigate('/inbox')}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                navigate('/internal-message/inbox');
+                navigate('/inbox');
               }
             }}
             style={{ cursor: 'pointer', textAlign: 'right' }}
@@ -308,7 +308,7 @@ const Workspace = () => {
                 size="small"
                 icon={<RightOutlined />}
                 iconPlacement="end"
-                onClick={() => navigate('/internal-message/inbox')}
+                onClick={() => navigate('/inbox')}
               >
                 {t('workspace.myMessages.viewAll')}
                 {unreadCount > 0 ? ` (${unreadCount})` : ''}
@@ -349,7 +349,7 @@ const Workspace = () => {
                             ? '1px solid var(--ant-color-split)'
                             : undefined,
                       }}
-                      onClick={() => navigate('/internal-message/inbox')}
+                      onClick={() => navigate('/inbox')}
                     >
                       <span
                         style={{

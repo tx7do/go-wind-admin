@@ -20,8 +20,8 @@
             class="welcome-metric"
             role="button"
             tabindex="0"
-            @click="router.push('/internal-message/inbox')"
-            @keydown.enter="router.push('/internal-message/inbox')"
+            @click="router.push('/inbox')"
+            @keydown.enter="router.push('/inbox')"
           >
             <div class="welcome-metric__label">
               {{ $t("pages.dashboard.workspace.myMessages.title") }}
@@ -88,7 +88,7 @@
               <el-button
                 link
                 type="primary"
-                @click="router.push('/internal-message/inbox')"
+                @click="router.push('/inbox')"
               >
                 {{ $t("pages.dashboard.workspace.myMessages.viewAll") }}
                 <template v-if="unreadCount > 0">({{ unreadCount }})</template>
@@ -111,7 +111,7 @@
               v-for="item in inboxItems"
               :key="item.id"
               class="inbox-item"
-              @click="router.push('/internal-message/inbox')"
+              @click="router.push('/inbox')"
             >
               <span
                 class="inbox-item__dot"

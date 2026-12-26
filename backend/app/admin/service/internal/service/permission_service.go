@@ -729,10 +729,17 @@ func (s *PermissionService) createDefaultPermissions(ctx context.Context) error 
 	if err != nil {
 		return err
 	}
-	menuIDSet := make(map[int64]struct{}, len(menuIDs))
-	for _, id := range menuIDs {
-		menuIDSet[id] = struct{}{}
+
+	// —— 租户管理员的菜单集按路由权限契约推导（constants.RouteAuthority）：契约登记为
+	// 开放或含 sys:tenant_manager 的菜单。此前是 DefaultPermissions 里手抄的 id 清单，
+	// 与契约漂移（见 constants.TenantManagerMenuIDs）。全路径由 ComposeMenuPaths 就地
+	// 拼进返回的 DTO，不落库。
+	allMenus, err := s.menuRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)}, false)
+	if err != nil {
+		return err
 	}
+	s.menuPermissionConverter.ComposeMenuPaths(allMenus.Items)
+	tenantMenuIDs := constants.TenantManagerMenuIDs(allMenus.Items)
 
 	// —— 端点引用语义化（A）：超管 = 全部端点；租户管理员 = 全部端点 −
 	// 平台专属黑名单（path 前缀，见 constants.TenantManagerDeniedApiPrefixes）。
@@ -772,17 +779,7 @@ func (s *PermissionService) createDefaultPermissions(ctx context.Context) error 
 			data.MenuIds = append(data.MenuIds[:0:0], menuIDs...)
 			data.ApiIds = append(data.ApiIds[:0:0], allApiIDs...)
 		case constants.SystemTenantManagerPermissionCode:
-			kept := make([]int64, 0, len(data.GetMenuIds()))
-			for _, id := range data.GetMenuIds() {
-				if _, ok := menuIDSet[id]; ok {
-					kept = append(kept, id)
-				}
-			}
-			if dropped := len(data.GetMenuIds()) - len(kept); dropped > 0 {
-				s.log.Warnf(ctx, "default permission [%s] drops %d stale menu id refs (seed binds existing menus only)",
-					d.GetCode(), dropped)
-			}
-			data.MenuIds = kept
+			data.MenuIds = tenantMenuIDs
 			data.ApiIds = tenantApiIDs
 		}
 
