@@ -209,7 +209,7 @@ const FileManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [

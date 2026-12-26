@@ -88,6 +88,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
       {
+        type: "input",
+        label: $t("pages.org_unit.code"),
+        field: "code",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: $t("common.table.status"),
         field: "status",

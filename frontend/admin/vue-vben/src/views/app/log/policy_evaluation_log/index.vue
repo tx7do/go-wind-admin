@@ -58,6 +58,15 @@ const formOptions: VbenFormProps = {
       },
     },
     {
+      component: 'Input',
+      fieldName: 'policyId',
+      label: $t('page.policyEvaluationLog.policyId'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
       component: 'Select',
       fieldName: 'result',
       label: $t('page.policyEvaluationLog.result'),

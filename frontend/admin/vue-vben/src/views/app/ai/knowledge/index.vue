@@ -31,18 +31,7 @@ const [BaseDrawer, baseDrawerApi] = useVbenDrawer({
 const docsVisible = ref(false);
 const docsTarget = ref<AiKnowledgeBase>();
 
-const formOptions = {
-  showCollapseButton: false,
-  submitOnEnter: true,
-  schema: [
-    {
-      component: 'Input',
-      fieldName: 'name',
-      label: $t('page.aiKnowledge.name'),
-      componentProps: { allowClear: true },
-    },
-  ],
-};
+const formOptions = undefined;
 
 const gridOptions: VxeGridProps<AiKnowledgeBase> = {
   toolbarConfig: {

@@ -134,6 +134,71 @@ html:not(.dark) .ant-table-thead > tr > th {
   background-color: #f4f7fb;
 }
 
+/* 暗黑模式空态降噪：避免 antdv 默认实心灰插画在深蓝卡面上发白刺眼 */
+html.dark .ant-empty-description {
+  color: #8b949e;
+}
+html.dark .ant-empty-image {
+  opacity: 0.48;
+  filter: saturate(0.6) brightness(0.82);
+}
+
+/* ========== §2.3 输入控件微浮起（2026-12-26 晚，三端同步） ==========
+   暗色输入框：微浮起冷灰蓝底 #161F30 + 冷蓝灰实色边 #263349（hover #3B4C66），focus 主色，
+   校验错误红边。原 #0B0F19 凹槽底嵌在 #111827 卡片上发黑“挖洞”。
+   1) shadcn 系（VbenInput/Select/Textarea 等）：边走 --input、底写 bg-background——
+      --input 直接改档（顺带 outline 按钮/toggle 的边一并转冷蓝灰）；底只能按 .border-input
+      元素单独覆盖，不动全局 --background。
+   2) antdv 系：常态/hover 规则全部用 :not() 避开 focused / status-* / disabled，
+      让 antd 自己的聚焦主色边与错误红边照常生效（不用 !important，cssinjs 是 :where 低权重）。 */
+html.dark {
+  --input: 218deg 32% 22%;
+}
+
+html.dark input.border-input:not([type='checkbox']):not([type='radio']),
+html.dark textarea.border-input,
+html.dark button.border-input[role='combobox'] {
+  background-color: #161f30;
+}
+html.dark input.border-input:not([type='checkbox']):not([type='radio']):not(:focus):hover,
+html.dark textarea.border-input:not(:focus):hover,
+html.dark button.border-input[role='combobox']:not(:focus):hover {
+  border-color: #3b4c66;
+}
+html.dark .border-input[aria-invalid='true'] {
+  border-color: hsl(var(--destructive));
+}
+
+html.dark .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):not(.ant-input-affix-wrapper-borderless),
+html.dark .ant-input:not(.ant-input-affix-wrapper .ant-input):not(.ant-input-disabled):not(.ant-input-borderless),
+html.dark .ant-input-number:not(.ant-input-number-disabled):not(.ant-input-number-borderless),
+html.dark .ant-picker:not(.ant-picker-disabled):not(.ant-picker-borderless),
+html.dark
+  .ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-select-borderless)
+  .ant-select-selector {
+  background-color: #161f30;
+}
+
+html.dark .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):not(.ant-input-affix-wrapper-focused):not(.ant-input-affix-wrapper-status-error):not(.ant-input-affix-wrapper-status-warning),
+html.dark .ant-input:not(.ant-input-affix-wrapper .ant-input):not(.ant-input-disabled):not(:focus):not(.ant-input-status-error):not(.ant-input-status-warning),
+html.dark .ant-input-number:not(.ant-input-number-disabled):not(.ant-input-number-focused):not(.ant-input-number-status-error):not(.ant-input-number-status-warning),
+html.dark .ant-picker:not(.ant-picker-disabled):not(.ant-picker-focused):not(.ant-picker-status-error):not(.ant-picker-status-warning),
+html.dark
+  .ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-select-focused):not(.ant-select-status-error):not(.ant-select-status-warning)
+  .ant-select-selector {
+  border-color: #263349;
+}
+
+html.dark .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):not(.ant-input-affix-wrapper-focused):not(.ant-input-affix-wrapper-status-error):not(.ant-input-affix-wrapper-status-warning):hover,
+html.dark .ant-input:not(.ant-input-affix-wrapper .ant-input):not(.ant-input-disabled):not(:focus):not(.ant-input-status-error):not(.ant-input-status-warning):hover,
+html.dark .ant-input-number:not(.ant-input-number-disabled):not(.ant-input-number-focused):not(.ant-input-number-status-error):not(.ant-input-number-status-warning):hover,
+html.dark .ant-picker:not(.ant-picker-disabled):not(.ant-picker-focused):not(.ant-picker-status-error):not(.ant-picker-status-warning):hover,
+html.dark
+  .ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-select-focused):not(.ant-select-status-error):not(.ant-select-status-warning):hover
+  .ant-select-selector {
+  border-color: #3b4c66;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

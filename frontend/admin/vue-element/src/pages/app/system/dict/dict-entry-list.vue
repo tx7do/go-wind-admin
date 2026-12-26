@@ -68,6 +68,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "entry_value",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
+      {
+        type: "select",
+        label: $t("common.table.status"),
+        field: "isEnabled",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: true, label: $t("enum.enable.true") },
+          { value: false, label: $t("enum.enable.false") },
+        ],
+      },
     ],
   },
 

@@ -33,7 +33,9 @@ html.dark {
   --dark-bg-primary: #111827;      // 页面主背景(微压暗基底,暗黑质感更高级)
   --dark-bg-page: #0B0F19;          // 内容区画布底色(比侧边栏亮 2 个灰度层级，拉开视觉层次)
   --dark-bg-table: #111827;         // 表格容器/输入框背景(与画布底色一致，保持统一)
-  --dark-bg-input: #111827;        // 输入类控件底（与表面同层，仅靠边框区分，对齐 vben）
+  --dark-bg-input: #161F30;        // 输入类控件底：微浮起冷灰蓝（design-language.md §2.3「输入控件微浮起」，2026-12-26 晚）
+  --dark-input-border: #263349;    // 输入类控件边：冷蓝灰实色
+  --dark-input-border-hover: #3B4C66; // 输入类控件 hover 边
   --dark-bg-hover: rgba(255, 255, 255, 0.08);         // 悬浮态/展开态/表头/行 hover(hover 态微高亮,给用户明确的交互反馈)
   --dark-border: rgba(255, 255, 255, 0.1);           // 输入框边框/分割线/表格边框(柔化降燥——旧值 #3a3f4a 过硬,纯黑背景下显得粗糙刺眼)
     
@@ -42,9 +44,9 @@ html.dark {
   --dark-bg-drawer: #111827;         // Drawer 主背景（L1 表面）
   --dark-bg-drawer-header: #111827;  // Drawer Header 背景
   --dark-bg-drawer-footer: #111827;  // Drawer Footer 背景
-  --dark-bg-drawer-input: #111827;   // Drawer 内输入框背景（与表面同层）
+  --dark-bg-drawer-input: #161F30;   // Drawer 内输入框背景（与页面输入框同为微浮起冷灰蓝）
   --dark-drawer-border: rgba(255, 255, 255, 0.08); // Drawer 分割线（§2.3 分隔线 α）
-  --dark-drawer-input-border: rgba(255, 255, 255, 0.1); // 输入框边框（§2.3 输入类 α 方案）
+  --dark-drawer-input-border: var(--dark-input-border); // 输入框边框（与页面同源）
   --dark-drawer-shadow: 
     -8px 0 32px rgba(0, 0, 0, 0.5),          // 主投影：左侧深黑阴影
     -2px 0 8px rgba(0, 0, 0, 0.3),            // 近投影：贴近边缘的紧凑阴影
@@ -191,8 +193,8 @@ html.dark {
       .el-date-editor {
         .el-input__wrapper {
           background-color: var(--dark-bg-input) !important;
-          border-color: var(--dark-border) !important;
-          box-shadow: 0 0 0 1px var(--dark-border) inset !important;
+          border-color: var(--dark-input-border) !important;
+          box-shadow: 0 0 0 1px var(--dark-input-border) inset !important;
 
           &:hover {
             border-color: var(--dark-primary) !important;
@@ -418,9 +420,9 @@ html.dark {
   .el-date-editor {
     .el-input__wrapper,
     .el-textarea__inner {
-      background-color: var(--dark-bg-input) !important; // 输入框与表面同层（§2.3）
-      border-color: var(--dark-border) !important;       // 加深边框
-      box-shadow: 0 0 0 1px var(--dark-border) inset !important;
+      background-color: var(--dark-bg-input) !important; // 输入框凹槽（§2.3）
+      border-color: var(--dark-input-border) !important;
+      box-shadow: 0 0 0 1px var(--dark-input-border) inset !important;
       color: var(--dark-text-primary) !important;
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important; // 平滑过渡动画
   
@@ -470,8 +472,8 @@ html.dark {
     // select 内部的所有可能背景元素
     .el-input__wrapper {
       background-color: var(--dark-bg-input) !important;
-      border-color: var(--dark-border) !important;
-      box-shadow: 0 0 0 1px var(--dark-border) inset !important;
+      border-color: var(--dark-input-border) !important;
+      box-shadow: 0 0 0 1px var(--dark-input-border) inset !important;
     }
 
     // select 的输入框
@@ -950,4 +952,56 @@ html.dark {
 
   // ---- 7. Tiptap Editor disabled 状态 ----
   // 已移至全局 _layouts.scss（明暗双模式通用），此处不再重复
+
+  // ============================================
+  // 输入控件凹槽：hover / select 新结构 / 校验错误（design-language.md §2.3，2026-12-26）
+  // EP 的输入框边是 inset box-shadow 画的，不是 border：上文各处 hover 写 border-color 全是空操作，
+  // `.el-input__wrapper.is-error` 也从不命中（EP 把 is-error 挂在 .el-form-item 上）——
+  // 导致校验失败时下方出红字、边框却被常态 !important 压成灰。本块放在文件末尾，
+  // 与上文最高的 (0,5,1)（搜索表单内联域）平特异性时靠源码顺序取胜。
+  // ============================================
+  .el-input .el-input__wrapper:hover:not(.is-focus),
+  .el-textarea .el-textarea__inner:hover:not(:focus) {
+    box-shadow: 0 0 0 1px var(--dark-input-border-hover) inset !important;
+  }
+
+  .el-textarea .el-textarea__inner:focus {
+    box-shadow: 0 0 0 1px var(--dark-primary) inset,
+                0 0 0 3px color-mix(in srgb, var(--el-color-primary) 12%, transparent) !important;
+  }
+
+  // EP 2.5+ 的 Select 改用 .el-select__wrapper（不再嵌 .el-input__wrapper），上文 select 规则对它不生效
+  .el-select .el-select__wrapper {
+    background-color: var(--dark-bg-input) !important;
+
+    &:not(.is-focused):not(.is-disabled) {
+      box-shadow: 0 0 0 1px var(--dark-input-border) inset !important;
+
+      &:hover {
+        box-shadow: 0 0 0 1px var(--dark-input-border-hover) inset !important;
+      }
+    }
+
+    &.is-focused {
+      box-shadow: 0 0 0 1px var(--dark-primary) inset,
+                  0 0 0 3px color-mix(in srgb, var(--el-color-primary) 12%, transparent) !important;
+    }
+  }
+
+  // 校验错误：放行语义红边（含 hover / 聚焦态）
+  .el-form .el-form-item.is-error .el-input__wrapper,
+  .el-form .el-form-item.is-error .el-input__wrapper:hover,
+  .el-form .el-form-item.is-error .el-select__wrapper,
+  .el-form .el-form-item.is-error .el-select__wrapper:hover,
+  .el-form .el-form-item.is-error .el-textarea__inner,
+  .el-form .el-form-item.is-error .el-textarea__inner:hover {
+    box-shadow: 0 0 0 1px var(--dark-error) inset !important;
+  }
+
+  .el-form .el-form-item.is-error .el-input__wrapper.is-focus,
+  .el-form .el-form-item.is-error .el-select__wrapper.is-focused,
+  .el-form .el-form-item.is-error .el-textarea__inner:focus {
+    box-shadow: 0 0 0 1px var(--dark-error) inset,
+                0 0 0 3px color-mix(in srgb, var(--el-color-danger) 14%, transparent) !important;
+  }
 }

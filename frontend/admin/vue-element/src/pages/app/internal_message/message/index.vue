@@ -82,28 +82,6 @@ const pageConfig = computed<ProPageConfig>(() => ({
         },
         options: internalMessageTypeList.value,
       },
-      {
-        type: "api-tree-select",
-        label: $t("pages.internal_message.categoryId"),
-        field: "category_id",
-        attrs: {
-          placeholder: $t("common.placeholder.select"),
-          clearable: true,
-          filterable: true,
-          nodeKey: "id",
-          props: {
-            label: "name",
-            children: "children",
-          },
-          defaultExpandAll: true,
-        },
-        api: async () => {
-          const result = await fetchListMessageCategories(
-            new PaginationQuery({ formValues: { is_enabled: true } })
-          );
-          return result.items || [];
-        },
-      },
     ],
   },
 

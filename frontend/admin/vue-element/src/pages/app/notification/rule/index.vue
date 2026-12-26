@@ -181,6 +181,26 @@ const pageConfig = computed<ProPageConfig>(() => ({
         },
         options: notificationRuleChannelOptionList.value,
       },
+      {
+        type: "select",
+        label: t("pages.notification_rule.isAsync"),
+        field: "isAsync",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { label: t("pages.notification_rule.isAsyncOn"), value: true },
+          { label: t("pages.notification_rule.isAsyncOff"), value: false },
+        ],
+      },
+      {
+        type: "select",
+        label: t("pages.notification_rule.isEnabled"),
+        field: "isEnabled",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { label: t("pages.notification_rule.enabledOn"), value: true },
+          { label: t("pages.notification_rule.enabledOff"), value: false },
+        ],
+      },
     ],
   },
 
@@ -193,6 +213,8 @@ const pageConfig = computed<ProPageConfig>(() => ({
           formValues: {
             eventType: queryParams.eventType,
             channel: queryParams.channel,
+            isAsync: queryParams.isAsync,
+            isEnabled: queryParams.isEnabled,
           },
         })
       );

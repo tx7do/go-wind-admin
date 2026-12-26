@@ -154,6 +154,45 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "name",
         attrs: { placeholder: t("common.placeholder.input"), clearable: true },
       },
+      {
+        type: "select",
+        label: t("pages.monitor_alert.metric"),
+        field: "metric",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: "GO_GOROUTINES", label: t("pages.monitor_alert.metricMap.GO_GOROUTINES") },
+          { value: "GO_MEM_ALLOC_MB", label: t("pages.monitor_alert.metricMap.GO_MEM_ALLOC_MB") },
+          { value: "DB_OPEN_CONNECTIONS", label: t("pages.monitor_alert.metricMap.DB_OPEN_CONNECTIONS") },
+          { value: "DB_PING_FAIL", label: t("pages.monitor_alert.metricMap.DB_PING_FAIL") },
+          { value: "REDIS_DB_SIZE", label: t("pages.monitor_alert.metricMap.REDIS_DB_SIZE") },
+        ],
+      },
+      {
+        type: "select",
+        label: t("pages.monitor_alert.channel"),
+        field: "channel",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: "EMAIL", label: t("pages.monitor_alert.channelMap.EMAIL") },
+          { value: "WEBHOOK", label: t("pages.monitor_alert.channelMap.WEBHOOK") },
+        ],
+      },
+      {
+        type: "input",
+        label: t("pages.monitor_alert.target"),
+        field: "target",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: t("pages.monitor_alert.isEnabled"),
+        field: "isEnabled",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: true, label: t("pages.monitor_alert.enabledOn") },
+          { value: false, label: t("pages.monitor_alert.enabledOff") },
+        ],
+      },
     ],
   },
   table: {
@@ -162,9 +201,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       const result = await fetchListMonitorAlertRules(
         new PaginationQuery({
           paging: { page: page || 1, pageSize: pageSize || 20 },
-          formValues: {
-            name: queryParams.name,
-          },
+          formValues: queryParams,
         })
       );
       return { items: result.items || [], total: result.total || 0 };

@@ -69,7 +69,9 @@ function channelToName(channel?: string) {
 }
 
 const formOptions = {
-  showCollapseButton: false,
+  showCollapseButton: true,
+  collapsed: true,
+  collapsedRows: 1,
   submitOnEnter: true,
   schema: [
     {
@@ -77,6 +79,45 @@ const formOptions = {
       fieldName: 'name',
       label: $t('page.monitorAlert.name'),
       componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
+    },
+    {
+      component: 'Select',
+      fieldName: 'metric',
+      label: $t('page.monitorAlert.metric'),
+      componentProps: {
+        allowClear: true,
+        options: metricOptions,
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'channel',
+      label: $t('page.monitorAlert.channel'),
+      componentProps: {
+        allowClear: true,
+        options: channelOptions,
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'target',
+      label: $t('page.monitorAlert.target'),
+      componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.monitorAlert.isEnabled'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { value: true, label: $t('page.monitorAlert.enabledOn') },
+          { value: false, label: $t('page.monitorAlert.enabledOff') },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
     },
   ],
 };
@@ -98,7 +139,7 @@ const gridOptions: VxeGridProps<MonitorAlertRule> = {
         return fetchListMonitorAlertRules(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
-            formValues: { name: values.name },
+            formValues: values,
           }),
         );
       },

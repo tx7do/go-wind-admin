@@ -43,6 +43,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     grid: true,
     fields: [
       {
+        type: "input",
+        label: $t("common.table.description"),
+        field: "description",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: $t("pages.api.method"),
         field: "method",

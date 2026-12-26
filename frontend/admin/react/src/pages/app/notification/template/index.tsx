@@ -162,16 +162,25 @@ const NotificationTemplatePage = () => {
       dataIndex: 'titleTemplate',
       width: 240,
       ellipsis: true,
+      hideInSearch: true,
     },
     {
       title: t('contentTemplate'),
       dataIndex: 'contentTemplate',
       ellipsis: true,
+      hideInSearch: true,
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
       width: 90,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? <Tag color="success">{t('enabledOn')}</Tag> : <Tag>{t('enabledOff')}</Tag>,
     },
@@ -242,7 +251,7 @@ const NotificationTemplatePage = () => {
             return { data: response.items || [], total: Number(response.total ?? 0), success: true };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,

@@ -24,6 +24,7 @@ import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 
 import { $t } from "@go-wind/admin-element";
 import {
+  internalMessageRecipientStatusList,
   internalMessageRecipientStatusToType,
   internalMessageRecipientStatusLabel,
   fetchListUserInbox,
@@ -45,6 +46,19 @@ const pageConfig = computed<ProPageConfig>(() => ({
   search: {
     grid: true,
     fields: [
+      {
+        type: "input",
+        label: $t("pages.internal_message.title"),
+        field: "title",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("common.table.status"),
+        field: "status",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: internalMessageRecipientStatusList.value,
+      },
       {
         type: "date-picker",
         label: $t("common.table.createdAt"),

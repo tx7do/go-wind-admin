@@ -261,9 +261,11 @@ const OrgUnitManagement = () => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false,
+              collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [

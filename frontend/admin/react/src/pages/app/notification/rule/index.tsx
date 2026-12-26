@@ -261,6 +261,13 @@ const NotificationRulePage = () => {
       dataIndex: 'isAsync',
       width: 110,
       tooltip: t('isAsyncHint'),
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('isAsyncOn'), value: true },
+          { label: t('isAsyncOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isAsync ? (
           <Tag color="geekblue">{t('isAsyncOn')}</Tag>
@@ -273,6 +280,13 @@ const NotificationRulePage = () => {
       dataIndex: 'isEnabled',
       width: 100,
       tooltip: t('isEnabledHint'),
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? (
           <Tag color="success">{t('enabledOn')}</Tag>
@@ -285,6 +299,7 @@ const NotificationRulePage = () => {
       dataIndex: 'remark',
       width: 220,
       ellipsis: true,
+      hideInSearch: true,
       render: (_, record) => record.remark || '-',
     },
     {
@@ -362,7 +377,7 @@ const NotificationRulePage = () => {
             return { data: response.items || [], total: Number(response.total ?? 0), success: true };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,

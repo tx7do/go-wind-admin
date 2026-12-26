@@ -42,9 +42,6 @@
       </template>
     </ProPage>
 
-    <!-- 设计器抽屉（create/edit 两态） -->
-    <DesignerDialog ref="designerRef" @success="handleSuccess" />
-
     <!-- 版本历史：每次保存留旧版快照，恢复可逆（恢复前服务端先留底当前版本） -->
     <RevisionsDialog ref="revisionsRef" />
   </div>
@@ -53,14 +50,14 @@
 <script lang="ts" setup>
 /**
  * BI 仪表盘管理页（ele 端）：设计器 schema 载体列表；
- * 「设计」进全屏抽屉画布；内置行禁删可复制派生。
+ * 「新建 / 设计」进入独立全屏 Studio 路由（/bi/designer）；内置行禁删可复制派生。
  */
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { ElImage, ElTag } from "element-plus";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
-import DesignerDialog from "./designer-dialog.vue";
 import RevisionsDialog from "./revisions-dialog.vue";
 
 import {
@@ -74,8 +71,8 @@ import { $t } from "@go-wind/admin-element";
 const { mutateAsync: deleteDashboard } = useDeleteBiDashboard();
 const { mutateAsync: copyDashboard } = useCopyBiDashboard();
 
+const router = useRouter();
 const pageRef = ref();
-const designerRef = ref();
 const revisionsRef = ref();
 
 const KIND_MAP: Record<string, { label: string; type: "primary" | "warning" | "success" }> = {
@@ -109,6 +106,17 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.biDashboard.code"),
         field: "code",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.biDashboard.kind"),
+        field: "kind",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: "DASHBOARD", label: $t("pages.biDashboard.kindDashboard") },
+          { value: "SCREEN", label: $t("pages.biDashboard.kindScreen") },
+          { value: "TEMPLATE", label: $t("pages.biDashboard.kindTemplate") },
+        ],
       },
     ],
   },
@@ -190,11 +198,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
 }));
 
 function handleAdd() {
-  designerRef.value?.open({});
+  void router.push({ path: "/bi/designer", query: { mode: "create" } });
 }
 
 function handleEdit(row: any) {
-  designerRef.value?.open({ row });
+  if (!row?.id) return;
+  void router.push({ path: "/bi/designer", query: { id: String(row.id) } });
 }
 
 /** ProPage 对未登记的 tool 按钮名走 operate 透传 */
@@ -209,15 +218,11 @@ function handleOperate(data: { name: string; row: any }) {
     });
   }
   // design 与 edit 同义（更醒目的入口）
-  if (data.name === "design") {
-    designerRef.value?.open({ row: data.row });
+  if (data.name === "design" && data.row?.id) {
+    void router.push({ path: "/bi/designer", query: { id: String(data.row.id) } });
   }
   if (data.name === "revisions" && data.row?.id) {
     revisionsRef.value?.open(data.row.id);
   }
-}
-
-function handleSuccess() {
-  pageRef.value?.refresh();
 }
 </script>

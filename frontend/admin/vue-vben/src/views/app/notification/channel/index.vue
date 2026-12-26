@@ -98,19 +98,6 @@ const visibleExtGroups = computed(() =>
 
 const userStore = useUserStore();
 
-const formOptions = {
-  showCollapseButton: false,
-  submitOnEnter: true,
-  schema: [
-    {
-      component: 'Input',
-      fieldName: 'name',
-      label: $t('page.notificationChannel.name'),
-      componentProps: { allowClear: true },
-    },
-  ],
-};
-
 const gridOptions: VxeGridProps<NotificationChannel> = {
   toolbarConfig: {
     custom: true,
@@ -212,7 +199,7 @@ const gridOptions: VxeGridProps<NotificationChannel> = {
 const exportFetcher = (page: number, pageSize: number) =>
   fetchListNotificationChannels({ page, pageSize });
 
-const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
 function tlsLabel(mode?: string): string {
   const map: Record<string, string> = {

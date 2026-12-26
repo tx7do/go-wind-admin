@@ -45,6 +45,12 @@ const formOptions = {
       },
     },
     {
+      component: 'Input',
+      fieldName: 'modelName',
+      label: $t('page.aiProvider.modelName'),
+      componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
+    },
+    {
       component: 'Select',
       fieldName: 'isEnabled',
       label: $t('page.aiProvider.isEnabled'),

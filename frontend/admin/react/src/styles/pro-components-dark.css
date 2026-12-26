@@ -272,7 +272,9 @@
       渲染舍入丢失 —— 必须用 border 简写强制四边完整 1px。
    2) antd v6 已移除 .ant-select-selector 内层元素，Select 的
       边框/背景必须打在 .ant-select 根元素上。
-   标准矩形：高 32px、圆角 4px、背景 #1E293B、边框 rgba(255,255,255,0.12)。
+   标准矩形：高 32px、圆角 8px、微浮起冷灰蓝底 #161F30、冷蓝灰实色边 #263349（hover #3B4C66）。
+   2026-12-26 晚由「凹槽底 #0B0F19 + #1E293B 边」调亮半档：#0B0F19 嵌在 #111827 卡片上过于黑沉，
+   见 docs/design-language.md §2.3「输入控件微浮起」。校验错误红边在本节末尾单独放行。
    ============================================================ */
 /* 文本输入：带图标/前后缀的 affix-wrapper + InputNumber + DatePicker */
 [data-theme='dark'] .ant-input-affix-wrapper,
@@ -280,9 +282,9 @@
 [data-theme='dark'] .ant-input-number,
 [data-theme='dark'] .ant-picker,
 [data-theme='dark'] textarea.ant-input:not(.ant-input-affix-wrapper textarea) {
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid #263349 !important;
   border-radius: 8px !important;
-  background-color: #111827 !important;
+  background-color: #161f30 !important;
   color: #f8fafc !important;
   /* 几何属性（min-height 等）不设主题专属值：亮暗控件高度必须一致 */
   box-shadow: none !important;
@@ -294,9 +296,9 @@
   border-radius: 8px;
 }
 [data-theme='dark'] .ant-select:not(.ant-select-disabled) {
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid #263349 !important;
   border-radius: 8px !important;
-  background-color: #111827 !important;
+  background-color: #161f30 !important;
   color: #f8fafc !important;
   box-shadow: none !important;
 }
@@ -306,9 +308,9 @@
    外层包装被撑高（暗色下曾达 41.3px，与亮色 31.3px 不一致）。 */
 html[data-theme='dark'] .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input),
 html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-input) {
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid #263349 !important;
   border-radius: 8px !important;
-  background-color: #111827 !important;
+  background-color: #161f30 !important;
   color: #f8fafc !important;
 }
 
@@ -371,7 +373,7 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
 [data-theme='dark'] .ant-select:not(.ant-select-disabled):hover,
 html[data-theme='dark'] .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input):hover,
 html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-input):hover {
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: #3b4c66 !important;
 }
 
 /* focus：暗色下主色边框 + 3px 12% 主色柔光（§2.3 主色 α 衍生，随主题预设主色联动）。
@@ -397,6 +399,26 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-color-primary, #006be6) 12%, transparent) !important;
 }
 
+/* 校验错误：放行语义红边。上方常态/hover/focus 三条都带 !important，
+   曾把 antd 自己的 *-status-error 边色整条压掉（字段下已出红字、边框仍灰）。
+   特异性必须压过 .ant-form 域 hover 那条 (0,5,1)，故统一叠 html + 双类 + :not 守卫。 */
+html[data-theme='dark'] .ant-input-affix-wrapper.ant-input-affix-wrapper-status-error:not(.ant-input-affix-wrapper-disabled),
+html[data-theme='dark'] .ant-input-outlined.ant-input-status-error:not(.ant-input-disabled),
+html[data-theme='dark'] .ant-input-number.ant-input-number-status-error:not(.ant-input-number-disabled),
+html[data-theme='dark'] .ant-picker.ant-picker-status-error:not(.ant-picker-disabled),
+html[data-theme='dark'] .ant-select.ant-select-status-error:not(.ant-select-disabled),
+html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-input-affix-wrapper .ant-input) {
+  border-color: var(--ant-color-error) !important;
+}
+html[data-theme='dark'] .ant-input-affix-wrapper.ant-input-affix-wrapper-status-error:focus-within,
+html[data-theme='dark'] .ant-input-outlined.ant-input-status-error:focus,
+html[data-theme='dark'] .ant-input-number.ant-input-number-status-error:focus-within,
+html[data-theme='dark'] .ant-picker.ant-picker-status-error:focus-within,
+html[data-theme='dark'] .ant-select.ant-select-status-error.ant-select-focused,
+html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-input-affix-wrapper .ant-input):focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-error) 14%, transparent) !important;
+}
+
 /* ========== 搜索按钮与输入框等高（通用） ========== */
 /* 全站搜索框/下拉均为 antd 默认 middle 高度（32px），按钮必须同高；
    原写 2.75rem(44px) 是把登录页大输入框的规格错搬到了列表搜索栏 */
@@ -404,37 +426,73 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   height: 32px;
 }
 
-/* ========== 搜索表单布局：回归 antd v6 原生栅格 ==========
-   历史版本在此叠过 flex:1 0 auto / gap:0 / align-items 等 hack，
-   与 v6 栅格打架导致 Col 塌缩（Select 缩成一条线）、form-item
-   退化为 block（标签堆到输入框上方）。现已全部拆除，只保留
-   以下保护性规则，布局交给 antd 默认（col-span 栅格 + 水平 form-item）。 */
+/* ========== 搜索表单布局：等宽响应式 CSS Grid（与 Vue-Element / Vue-Vben 同构） ==========
+   antd Pro QueryFilter 默认依赖 col-span + gutter + flex，但在 SplitPane 窄分栏
+   或列宽（width: 95 等）透传给 Select 时会出现「输入框占满、下拉框缩窄并紧贴下一个标签」。
+   改用 CSS Grid 后，每个可见字段严格等宽、列间恒定 20px 间距，按钮组始终贴齐末列右边缘。 */
+.ant-pro-table-search .ant-pro-query-filter-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px 20px;
+  align-items: center;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.ant-pro-table-search .ant-pro-query-filter-row > .ant-col {
+  min-width: 0;
+  width: 100%;
+  max-width: none !important;
+  flex: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* 宽范围日期选择器占 2 列，避免起止时间被截断 */
+.ant-pro-table-search .ant-pro-query-filter-row > .ant-col:has(.ant-picker-range) {
+  grid-column: span 2;
+}
 
-/* 输入类控件撑满所属 Col；min-width 保证"请输入/请选择"有呼吸空间 */
+/* 输入类控件撑满所属 Col；width: 100% !important 覆盖 ProTable 透传的列宽 inline style */
 .ant-pro-table-search .ant-picker,
 .ant-pro-table-search .ant-select,
 .ant-pro-table-search .ant-input-affix-wrapper,
-.ant-pro-table-search .ant-input {
-  width: 100%;
-  min-width: 160px;
+.ant-pro-table-search .ant-input-number,
+.ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+  width: 100% !important;
+  min-width: 0;
+}
+
+/* 折叠态隐藏：pro-form 的 QueryFilter 通过 .ant-form-item-hidden / .ant-col-0 隐藏字段。
+   上方规则若无条件写 `.ant-form-item { display: flex }`（0,3,0）会压掉 `.ant-form-item-hidden`（0,1,0），
+   导致点「展开/收起」毫无效果；同时隐藏外层 .ant-col 避免 CSS Grid 留下空白占位格。 */
+.ant-pro-table-search .ant-pro-query-filter-row > .ant-col:has(> .ant-form-item-hidden),
+.ant-pro-table-search .ant-pro-query-filter-row > .ant-col.ant-col-0,
+.ant-pro-table-search .ant-form-item.ant-form-item.ant-form-item-hidden {
+  display: none !important;
 }
 
 /* Label 不换行，与控件保持水平同行。
    双类选择器（.ant-form-item.ant-form-item）提特异性：antd v6 cssVar 层的
-   .ant-form-item { flex-wrap: wrap } 与单类规则平手且后注入会翻盘 */
-.ant-pro-table-search .ant-form-item.ant-form-item {
+   .ant-form-item { flex-wrap: wrap } 与单类规则平手且后注入会翻盘；
+   排除 .ant-form-item-hidden 以免覆写折叠隐藏态。 */
+.ant-pro-table-search .ant-form-item.ant-form-item:not(.ant-form-item-hidden) {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
+  margin-bottom: 0;
 }
 /* v6 的 .ant-form-item-row 是上面水平 flex form-item 的子项，默认宽=内容宽：
    不撑满 Col 的话，label+control 一起缩在列左侧，下方"控件撑满 Col"的
    width:100% 全部落空（列宽参差、区间控件撑爆列宽把标签挤到上一行） */
 .ant-pro-table-search .ant-form-item-row.ant-form-item-row {
+  display: flex;
+  flex-flow: row nowrap !important;
+  align-items: center;
   width: 100%;
 }
 .ant-pro-table-search .ant-form-item-label.ant-form-item-label {
   flex: 0 0 auto;
+  min-width: 76px;
+  text-align: right;
 }
 .ant-pro-table-search .ant-form-item-label > label {
   white-space: nowrap;
@@ -449,31 +507,100 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
    展开侧栏：消息标题/状态正常 inline，仅接收时间塌陷） */
 .ant-pro-table-search .ant-form-item-control-input-content {
   min-width: 0;
+  width: 100%;
 }
 
-/* 查询/重置按钮组：紧凑排列、贴齐行尾 */
-.ant-pro-query-filter .ant-pro-query-filter-collapse,
-.ant-pro-table-search .ant-form-item:last-child {
-  flex: 0 0 auto;
-  margin-left: auto;
+/* 查询/重置按钮组：无论同行还是折到第二行，始终贴齐搜索卡右边缘。
+   注意：绝不能用 `.ant-form-item:last-child`——QueryFilter 里每个字段都是各自
+   `.ant-col` 里的唯一 `.ant-form-item`，都会被命中导致 Select 缩成内容宽。 */
+.ant-pro-query-filter .ant-pro-query-filter-row > .ant-col:last-child {
+  grid-column: -2 / -1;
+  justify-self: end;
+  width: auto;
+  text-align: right;
 }
 .ant-pro-query-filter .ant-pro-query-filter-collapse {
-  display: flex;
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  white-space: nowrap;
+}
+.ant-pro-query-filter .ant-pro-query-filter-actions {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.ant-pro-query-filter .ant-pro-query-filter-collapse-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  white-space: nowrap;
+}
+
+/* 启用容器查询：SplitPane 右侧子列表即使在大屏下也可能窄于 760px，
+   单靠 @media 视口断点无法及时降级为垂直标签布局。 */
+.ant-pro-table-search {
+  container-type: inline-size;
+  container-name: search-bar;
 }
 
 /* ========== 窄容器响应式：搜索表单优雅降级为上下结构 ==========
-   Col 在窄屏下不足以水平容纳 label + 160px 输入框（antd v6 form-item
+   Col 在窄屏或窄分栏下不足以水平容纳 label + 输入框（antd v6 form-item
    默认 flex-wrap:wrap 会粗暴换行导致标签悬空）——主动切换为规范的
-   垂直结构（与 Drawer 表单同款：label 在上、8px 间距、灰色标签） */
-@media (max-width: 1024px) {
+   垂直结构（与 Drawer 表单同款：label 在上、6px 间距、灰色标签） */
+@container search-bar (max-width: 720px) {
+  .ant-pro-table-search .ant-pro-query-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ant-pro-table-search .ant-pro-query-filter-row > .ant-col:has(.ant-picker-range) {
+    grid-column: 1 / -1;
+  }
+  .ant-pro-table-search .ant-pro-query-filter-row > .ant-col:last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .ant-pro-table-search .ant-form-item-row.ant-form-item-row,
   .ant-pro-table-search .ant-form-item.ant-form-item {
-    flex-direction: column;
+    flex-direction: column !important;
     align-items: stretch;
     flex-wrap: nowrap;
   }
   .ant-pro-table-search .ant-form-item-label.ant-form-item-label {
-    padding-bottom: 8px;
+    min-width: 0;
+    padding-bottom: 6px;
+    text-align: left;
+  }
+  .ant-pro-table-search .ant-form-item-label > label {
+    height: auto;
+  }
+  [data-theme='dark'] .ant-pro-table-search .ant-form-item-label > label {
+    color: var(--ant-color-text-heading);
+  }
+  .ant-pro-table-search .ant-picker,
+  .ant-pro-table-search .ant-select,
+  .ant-pro-table-search .ant-input-affix-wrapper,
+  .ant-pro-table-search .ant-input-number,
+  .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ant-pro-table-search .ant-form-item-row.ant-form-item-row,
+  .ant-pro-table-search .ant-form-item.ant-form-item {
+    flex-direction: column !important;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+  .ant-pro-table-search .ant-form-item-label.ant-form-item-label {
+    min-width: 0;
+    padding-bottom: 6px;
     text-align: left;
   }
   .ant-pro-table-search .ant-form-item-label > label {
@@ -482,6 +609,35 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   [data-theme='dark'] .ant-pro-table-search .ant-form-item-label > label {
     /* §2.3 表单标签档 = token --ant-color-text-heading（#DCE3ED），与抽屉标签同口径 */
     color: var(--ant-color-text-heading);
+  }
+}
+
+@media (max-width: 640px) {
+  .ant-pro-table-search {
+    padding: 16px;
+  }
+  .ant-pro-table-search .ant-pro-query-filter-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ant-pro-table-search .ant-pro-query-filter-row > .ant-col:has(.ant-picker-range) {
+    grid-column: 1 / -1;
+  }
+  .ant-pro-query-filter .ant-pro-query-filter-row > .ant-col:last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-left: 0;
+  }
+  .ant-pro-query-filter .ant-pro-query-filter-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .ant-pro-table-search .ant-picker,
+  .ant-pro-table-search .ant-select,
+  .ant-pro-table-search .ant-input-affix-wrapper,
+  .ant-pro-table-search .ant-input-number,
+  .ant-pro-table-search .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+    min-width: 0;
   }
 }
 
@@ -651,29 +807,10 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-/* ========== Modal / 弹窗内输入类控件与弹窗面同层 ========== */
-/* 弹窗面是 L3 浮层色 #1C2128（colorBgElevated），而输入类控件的全局底是 L1
-   #111827（上文「暗黑模式：表单控件」三条 !important 规则）：放进抽屉（面同为
-   #111827）正好同层，放进弹窗就成了比面深一档的凹陷黑洞。此处让弹窗域内输入类
-   控件与弹窗面同层、仍靠边框区分（与 2026-09-08「控件与所在表面同层」定稿同一
-   教义）。必须 !important + html 前缀提特异性：对手是同文件上文同样带 !important
-   的三条规则（.ant-form 域那条达 (0,5,1)），非 important 规则特异性再高也整条
-   输掉；本段落居文件更后，平特异性靠后者胜。
-   :not() 守卫沿用上文口径——affix-wrapper 内层 input 仍保持透明（避免双边框）。
-   全局搜索输入的 transparent 形态由其 (0,4,0)!important 压过本条 (0,3,1)，
-   特异性天然正确。
-   antd v6 面载体实测（2026-10-28）：Select 的面就是根元素 .ant-select（v6 已无
-   .ant-select-selector），Input/TextArea 面在 .ant-input，带前后缀时面移到
-   .ant-input-affix-wrapper。下拉浮层挂 body portal、不在 .ant-modal 域内，
-   本就取 #1C2128 浮层色，不受影响。Picker/InputNumber 当下无弹窗使用，随同族
-   一并覆盖防后患。 */
-html[data-theme='dark'] .ant-modal .ant-input:not(.ant-input-affix-wrapper .ant-input),
-html[data-theme='dark'] .ant-modal .ant-input-affix-wrapper,
-html[data-theme='dark'] .ant-modal .ant-select:not(.ant-select-disabled),
-html[data-theme='dark'] .ant-modal .ant-picker,
-html[data-theme='dark'] .ant-modal .ant-input-number {
-  background-color: #1c2128 !important;
-}
+/* ========== Modal / 弹窗内输入类控件 ========== */
+/* 2026-12-26 晚起输入控件全站统一取 #161F30 微浮起冷灰蓝底（design-language.md §2.3），
+   弹窗里也是凹槽——原「与弹窗面 #1C2128 同层」的重涂规则已删除，否则弹窗内外两套形态。
+   下方默认按钮与内嵌表格仍按同层教义保留。 */
 
 /* 弹窗域默认（取消/次要）按钮：与弹窗面同层 #1C2128，仅靠边框区分——与上方输入类
    控件同一教义。全局版本的重涂块原在「默认/取消按钮」节，已随其死亡一并移除
@@ -741,23 +878,31 @@ html[data-theme='dark'] .ant-alert-error .ant-alert-icon {
   color: var(--gowind-danger-text) !important;
 }
 
-/* ========== 暗黑模式：Segmented 层次与选中态优化 ========== */
+/* ========== 暗黑模式：Segmented 层次与选中态优化（与登录页凹槽滑块同材质） ========== */
 html[data-theme='dark'] .ant-segmented {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 2px !important;
+  background-color: #0b0f19 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item,
+html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
+  border-radius: 7px !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item {
-  color: rgba(248, 250, 252, 0.65) !important;
+  color: #8b949e !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
   color: #f8fafc !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item-selected,
 html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
-  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 22%, transparent) !important;
+  background-color: #1e293b !important;
   color: #f8fafc !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-color-primary, #006be6) 42%, transparent) !important;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 /* ========== 暗黑模式：Tag 预设色层次与描边优化 ========== */

@@ -10,6 +10,7 @@ import {
   fetchListUserInbox,
   internalMessageRecipientStatusColor,
   internalMessageRecipientStatusLabel,
+  internalMessageRecipientStatusList,
   PaginationQuery,
 } from '#/api';
 import { type internal_messageservicev1_InternalMessageRecipient as InternalMessageRecipient } from '#/api';
@@ -26,6 +27,25 @@ const formOptions: VbenFormProps = {
   // 按下回车时是否提交表单
   submitOnEnter: true,
   schema: [
+    {
+      component: 'Input',
+      fieldName: 'title',
+      label: $t('page.internalMessage.title'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'status',
+      label: $t('ui.table.status'),
+      componentProps: {
+        allowClear: true,
+        options: internalMessageRecipientStatusList,
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
     {
       component: 'RangePicker',
       fieldName: 'createdAt',

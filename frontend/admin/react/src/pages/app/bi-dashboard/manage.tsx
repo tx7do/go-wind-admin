@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -23,7 +24,6 @@ import {
   useDeleteBiDashboard,
 } from '@/api/hooks/bi-dashboard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import BiDesignerDrawer from './components/BiDesignerDrawer';
 import RevisionsDrawer from './components/RevisionsDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
@@ -40,15 +40,12 @@ const KIND_TAGS: Record<string, { color: string; key: string }> = {
  */
 const BiDashboardManagement = () => {
   const { t } = useTranslation('biDashboard');
+  const navigate = useNavigate();
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
-
   const [revisionsFor, setRevisionsFor] = useState<BiDashboard | undefined>();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [selected, setSelected] = useState<BiDashboard | undefined>();
 
   const deleteMutation = useDeleteBiDashboard({
     onSuccess: () => {
@@ -195,11 +192,7 @@ const BiDashboardManagement = () => {
               key: 'design',
               label: t('openDesigner'),
               icon: <BgColorsOutlined />,
-              onClick: () => {
-                setDrawerMode('edit');
-                setSelected(record);
-                setDrawerOpen(true);
-              },
+              onClick: () => navigate(`/bi/designer?id=${record.id}`),
             },
             {
               key: 'revisions',
@@ -268,7 +261,7 @@ const BiDashboardManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -287,11 +280,7 @@ const BiDashboardManagement = () => {
                 color="primary"
                 variant="outlined"
                 icon={<PlusOutlined />}
-                onClick={() => {
-                  setDrawerMode('create');
-                  setSelected(undefined);
-                  setDrawerOpen(true);
-                }}
+                onClick={() => navigate('/bi/designer?mode=create')}
               >
                 {t('common:button.add')}
               </Button>,
@@ -317,20 +306,6 @@ const BiDashboardManagement = () => {
         open={!!revisionsFor}
         dashboardId={revisionsFor?.id}
         onClose={() => setRevisionsFor(undefined)}
-      />
-      <BiDesignerDrawer
-        open={drawerOpen}
-        mode={drawerMode}
-        data={selected}
-        onClose={() => {
-          setDrawerOpen(false);
-          setSelected(undefined);
-        }}
-        onSuccess={() => {
-          setDrawerOpen(false);
-          setSelected(undefined);
-          actionRef.current?.reload();
-        }}
       />
     </>
   );

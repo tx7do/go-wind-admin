@@ -48,6 +48,7 @@ import {
   deleteAccessKey,
   fetchListAccessKeys,
   resetAccessKeySecret,
+  statusList,
 } from "@/api/composables";
 import { PaginationQuery } from "@go-wind/admin-core";
 
@@ -68,6 +69,19 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: t("pages.access_key.name"),
         field: "name",
         attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
+        label: t("pages.access_key.accessKey"),
+        field: "accessKey",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: t("pages.access_key.status"),
+        field: "status",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: statusList.value,
       },
     ],
   },

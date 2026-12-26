@@ -119,6 +119,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "code",
         attrs: { placeholder: t("common.placeholder.input"), clearable: true },
       },
+      {
+        type: "select",
+        label: t("pages.notification_template.isEnabled"),
+        field: "isEnabled",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { label: t("pages.notification_template.enabledOn"), value: true },
+          { label: t("pages.notification_template.enabledOff"), value: false },
+        ],
+      },
     ],
   },
   table: {
@@ -130,6 +140,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
           formValues: {
             name: queryParams.name,
             code: queryParams.code,
+            isEnabled: queryParams.isEnabled,
           },
         })
       );

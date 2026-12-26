@@ -99,17 +99,6 @@ async function handleServerExport() {
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   exportFilename: "ai-usage-logs",
-  search: {
-    grid: true,
-    fields: [
-      {
-        type: "input",
-        label: t("pages.ai_usage.model"),
-        field: "modelName",
-        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
-      },
-    ],
-  },
   table: {
     // 服务端全量导出：导出全部下拉的第三项，错误处理在本页 handleServerExport
     exportServer: handleServerExport,

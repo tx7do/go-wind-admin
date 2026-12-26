@@ -39,6 +39,19 @@ const formOptions: VbenFormProps = {
         allowClear: true,
       },
     },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('ui.table.status'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { value: true, label: $t('enum.enable.true') },
+          { value: false, label: $t('enum.enable.false') },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
   ],
 };
 

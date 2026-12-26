@@ -55,6 +55,19 @@ const formOptions = {
       label: $t('page.notificationTemplate.code'),
       componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
     },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.notificationTemplate.isEnabled'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { label: $t('page.notificationTemplate.enabledOn'), value: true },
+          { label: $t('page.notificationTemplate.enabledOff'), value: false },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
   ],
 };
 
@@ -78,6 +91,7 @@ const gridOptions: VxeGridProps<NotificationTemplate> = {
             formValues: {
               code: values.code,
               name: values.name,
+              isEnabled: values.isEnabled,
             },
           }),
         );

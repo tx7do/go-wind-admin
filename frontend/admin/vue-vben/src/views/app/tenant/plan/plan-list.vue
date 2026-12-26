@@ -13,8 +13,10 @@ import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import {
   type identityservicev1_Plan as Plan,
+  planExpiryPolicyList,
   planExpiryPolicyToColor,
   planExpiryPolicyToName,
+  planVersionList,
   planVersionToColor,
   planVersionToName,
   useDeletePlan,
@@ -43,6 +45,26 @@ const formOptions: VbenFormProps = {
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'version',
+      label: $t('page.plan.version'),
+      componentProps: {
+        allowClear: true,
+        options: planVersionList,
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'expiryPolicy',
+      label: $t('page.plan.expiryPolicy'),
+      componentProps: {
+        allowClear: true,
+        options: planExpiryPolicyList,
+        placeholder: $t('ui.placeholder.select'),
       },
     },
   ],

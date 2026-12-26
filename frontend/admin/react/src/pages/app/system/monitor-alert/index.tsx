@@ -220,6 +220,13 @@ const MonitorAlertPage = () => {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
       width: 90,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? (
           <Tag color="success">{t('enabledOn')}</Tag>

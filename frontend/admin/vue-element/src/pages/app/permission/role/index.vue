@@ -75,6 +75,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
             },
           ] satisfies ProFormField[]
         : []),
+      {
+        type: "select",
+        label: $t("common.table.status"),
+        field: "status",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: statusList.value,
+      },
       ],
     },
 

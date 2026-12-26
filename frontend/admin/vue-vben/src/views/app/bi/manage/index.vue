@@ -2,6 +2,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
 import { LucideCopy, LucidePencil, LucideTrash2 , LucideHistory, LucideEye } from '@vben/icons';
@@ -23,7 +24,6 @@ import type { TableAction } from '#/components/TableActions.vue';
 import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
-import BiDesignerDrawer from './bi-designer-drawer.vue';
 import RevisionsDrawer from '../revisions-drawer.vue';
 
 const { mutateAsync: deleteDashboard } = useDeleteBiDashboard();
@@ -49,6 +49,20 @@ const formOptions: VbenFormProps = {
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'kind',
+      label: $t('page.bi.kind'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { value: 'DASHBOARD', label: $t('page.bi.kindDashboard') },
+          { value: 'SCREEN', label: $t('page.bi.kindScreen') },
+          { value: 'TEMPLATE', label: $t('page.bi.kindTemplate') },
+        ],
+        placeholder: $t('ui.placeholder.select'),
       },
     },
   ],
@@ -139,21 +153,18 @@ const exportFetcher = (page: number, pageSize: number) =>
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
-const designerRef = ref();
+const router = useRouter();
 const revisionsRef = ref();
-
-function handleSuccess() {
-  gridApi.reload();
-}
 
 /* 创建 */
 function handleCreate() {
-  designerRef.value?.open({});
+  void router.push({ path: '/bi/designer', query: { mode: 'create' } });
 }
 
 /* 编辑（= 设计） */
 function handleEdit(row: any) {
-  designerRef.value?.open({ row });
+  if (!row?.id) return;
+  void router.push({ path: '/bi/designer', query: { id: String(row.id) } });
 }
 
 /* 复制派生：服务端整份复制成新行 */
@@ -278,7 +289,6 @@ function rowActions(row: BiDashboard): TableAction[] {
         <TableActions :row="row" :actions="rowActions(row)" />
       </template>
     </Grid>
-    <BiDesignerDrawer ref="designerRef" @success="handleSuccess" />
     <RevisionsDrawer ref="revisionsRef" />
   </Page>
 </template>

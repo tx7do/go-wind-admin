@@ -16,11 +16,8 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { type identityservicev1_User as User } from '#/api';
 import {
   disableMfa,
-  fetchListPositions,
-  fetchListRoles,
   genderToColor,
   genderToName,
-  PaginationQuery,
   useDeleteUser,
   userStatusList,
   userStatusToColor,
@@ -75,6 +72,24 @@ const formOptions: VbenFormProps = {
     },
     {
       component: 'Input',
+      fieldName: 'nickname',
+      label: $t('page.user.form.nickname'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'email',
+      label: $t('page.user.form.email'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Input',
       fieldName: 'mobile',
       label: $t('page.user.form.mobile'),
       componentProps: {
@@ -93,68 +108,6 @@ const formOptions: VbenFormProps = {
           option.label.toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
-      },
-    },
-    {
-      component: 'ApiSelect',
-      fieldName: 'roleId',
-      label: $t('page.user.form.role'),
-      componentProps: {
-        allowClear: true,
-        showSearch: true,
-        placeholder: $t('ui.placeholder.select'),
-        filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
-        afterFetch: (data: { name: string; path: string }[]) => {
-          return data.map((item: any) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: async () => {
-          const result = await fetchListRoles(
-            new PaginationQuery({
-              formValues: {
-                status: 'ON',
-                type__not: 'TEMPLATE',
-                tenant_id: userViewStore.currentTenantId ?? '',
-              },
-            }),
-          );
-          return result.items;
-        },
-      },
-    },
-    {
-      component: 'ApiSelect',
-      fieldName: 'positionId',
-      label: $t('page.user.form.position'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.select'),
-        allowClear: true,
-        showSearch: true,
-        alwaysLoad: true,
-        immediate: true,
-        filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
-        afterFetch: (data: { name: string; path: string }[]) => {
-          return data.map((item: any) => ({
-            label: item.name,
-            value: item.id,
-          }));
-        },
-        api: async () => {
-          const result = await fetchListPositions(
-            new PaginationQuery({
-              formValues: {
-                status: 'ON',
-                org_unit_id: userViewStore.currentOrgUnitId,
-                tenant_id: userViewStore.currentTenantId ?? '',
-              },
-            }),
-          );
-          return result.items;
-        },
       },
     },
   ],

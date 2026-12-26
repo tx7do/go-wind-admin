@@ -134,7 +134,7 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
           rowKey="id"
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
+            defaultCollapsed: false, collapseRender: false,
             span: 12,
           }}
           pagination={{

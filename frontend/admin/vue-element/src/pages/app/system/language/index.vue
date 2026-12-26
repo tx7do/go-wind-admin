@@ -46,6 +46,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     fields: [
       {
         type: "input",
+        label: $t("pages.language.nativeName"),
+        field: "nativeName",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
         label: $t("pages.language.languageName"),
         field: "languageName",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },

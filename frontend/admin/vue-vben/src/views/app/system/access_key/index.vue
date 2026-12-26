@@ -49,6 +49,28 @@ const formOptions: VbenFormProps = {
         allowClear: true,
       },
     },
+    {
+      component: 'Input',
+      fieldName: 'accessKey',
+      label: $t('page.accessKey.accessKeyLabel'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'status',
+      label: $t('page.accessKey.status'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { label: $t('enum.status.ON'), value: 'ON' },
+          { label: $t('enum.status.OFF'), value: 'OFF' },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
   ],
 };
 

@@ -115,9 +115,6 @@ watch(
   () => [userViewStore.currentOrgUnitId, userViewStore.currentTenantId],
   () => {
     pageRef.value?.refresh();
-    // 角色/职位下拉选项依赖租户/组织，切换后必须重跑 initFn 刷新，
-    // 否则下拉里仍是旧租户/旧组织下的选项，按过期选项搜索会查不到人。
-    pageRef.value?.reloadFieldOptions(["roleId", "positionId"]);
   }
 );
 
@@ -140,6 +137,18 @@ const pageConfig = computed<ProPageConfig>(() => ({
       },
       {
         type: "input",
+        label: $t("pages.user.form.nickname"),
+        field: "nickname",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
+        label: $t("pages.user.form.email"),
+        field: "email",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
         label: $t("pages.user.form.mobile"),
         field: "mobile",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
@@ -150,62 +159,6 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "status",
         attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
         options: userStatusList.value,
-      },
-      {
-        type: "tree-select",
-        label: $t("pages.user.form.role"),
-        field: "roleId",
-        attrs: {
-          placeholder: $t("common.placeholder.select"),
-          clearable: true,
-          filterable: true,
-          nodeKey: "id",
-          props: { label: "name", value: "id", children: "children" },
-        },
-        initFn: async (item: any) => {
-          try {
-            const result = await fetchListRoles(
-              new PaginationQuery({
-                formValues: {
-                  status: "ON",
-                  type__not: "TEMPLATE",
-                  tenant_id: userViewStore.currentTenantId ?? 0,
-                },
-              })
-            );
-            item.attrs.data = result.items || [];
-          } catch (error) {
-            console.error("Failed to load roles:", error);
-          }
-        },
-      },
-      {
-        type: "tree-select",
-        label: $t("pages.user.form.position"),
-        field: "positionId",
-        attrs: {
-          placeholder: $t("common.placeholder.select"),
-          clearable: true,
-          filterable: true,
-          nodeKey: "id",
-          props: { label: "name", value: "id", children: "children" },
-        },
-        initFn: async (item: any) => {
-          try {
-            const result = await fetchListPositions(
-              new PaginationQuery({
-                formValues: {
-                  status: "ON",
-                  org_unit_id: userViewStore.currentOrgUnitId,
-                  tenant_id: userViewStore.currentTenantId ?? 0,
-                },
-              })
-            );
-            item.attrs.data = result.items || [];
-          } catch (error) {
-            console.error("Failed to load positions:", error);
-          }
-        },
       },
     ] satisfies ProFormField[]).filter(
       (f) => !userHiddenFields.value.has(f.field as string)

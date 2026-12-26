@@ -98,33 +98,6 @@ const pageConfig = computed<ProPageConfig>(() => {
         attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
         options: positionTypeList.value,
       },
-      {
-        type: "tree-select",
-        label: $t("pages.position.orgUnit"),
-        field: "orgUnitId",
-        attrs: {
-          placeholder: $t("common.placeholder.select"),
-          clearable: true,
-          filterable: true,
-          "default-expand-all": true,
-          nodeKey: "id",
-          props: {
-            label: "name",
-            value: "id",
-            children: "children",
-          },
-        },
-        initFn: async (item: any) => {
-          try {
-            const result = await fetchListOrgUnits(
-              new PaginationQuery({ formValues: { status: "ON" } })
-            );
-            item.attrs.data = result.items || [];
-          } catch (error) {
-            console.error("Failed to load org unit tree:", error);
-          }
-        },
-      },
     ],
   },
 

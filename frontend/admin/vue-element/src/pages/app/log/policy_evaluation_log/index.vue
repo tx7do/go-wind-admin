@@ -86,6 +86,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
       {
+        type: "input",
+        label: $t("pages.policy_evaluation_log.policyId"),
+        field: "policyId",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: $t("pages.policy_evaluation_log.result"),
         field: "result",

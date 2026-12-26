@@ -121,19 +121,6 @@ async function handleExportAll(info: { key: string | number }) {
   }
 }
 
-const formOptions = {
-  showCollapseButton: false,
-  submitOnEnter: true,
-  schema: [
-    {
-      component: 'Input',
-      fieldName: 'modelName',
-      label: $t('page.aiUsage.model'),
-      componentProps: { allowClear: true },
-    },
-  ],
-};
-
 const gridOptions: VxeGridProps<Record<string, any>> = {
   toolbarConfig: {
     custom: true,
@@ -199,7 +186,7 @@ const gridOptions: VxeGridProps<Record<string, any>> = {
   ],
 };
 
-const [Grid] = useVbenVxeGrid({ gridOptions, formOptions });
+const [Grid] = useVbenVxeGrid({ gridOptions });
 
 onMounted(() => {
   loadSummary();

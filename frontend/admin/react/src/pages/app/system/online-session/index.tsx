@@ -189,7 +189,7 @@ const OnlineSessionPage = () => {
           rowKey={(record) => `${record.clientType}-${record.userId}-${record.jti}`}
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
+            defaultCollapsed: false, collapseRender: false,
           }}
           polling={30}
           pagination={{

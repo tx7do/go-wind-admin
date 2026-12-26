@@ -10,7 +10,6 @@ import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  fetchListOrgUnits,
   fetchListPositions,
   PaginationQuery,
   positionTypeList,
@@ -84,30 +83,6 @@ const formOptions: VbenFormProps = {
           option.label.toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
-      },
-    },
-    {
-      component: 'ApiTreeSelect',
-      fieldName: 'orgUnitId',
-      label: $t('page.position.orgUnit'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.select'),
-        numberToString: true,
-        showSearch: true,
-        treeDefaultExpandAll: true,
-        allowClear: true,
-        childrenField: 'children',
-        labelField: 'name',
-        valueField: 'id',
-        treeNodeFilterProp: 'label',
-        api: async () => {
-          const result = await fetchListOrgUnits(
-            new PaginationQuery({
-              formValues: { status: 'ON' },
-            }),
-          );
-          return result.items;
-        },
       },
     },
   ],

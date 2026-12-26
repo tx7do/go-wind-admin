@@ -190,7 +190,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           rowKey="id"
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
+            defaultCollapsed: false, collapseRender: false,
             span: 12,
           }}
           pagination={false}

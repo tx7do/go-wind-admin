@@ -13,7 +13,6 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { type internal_messageservicev1_InternalMessage as InternalMessage } from '#/api';
 import {
   fetchListInternalMessages,
-  fetchListMessageCategories,
   internalMessageStatusColor,
   internalMessageStatusLabel,
   internalMessageStatusList,
@@ -70,31 +69,6 @@ const formOptions: VbenFormProps = {
         filterOption: (input: string, option: any) =>
           option.label.toLowerCase().includes(input.toLowerCase()),
         showSearch: true,
-      },
-    },
-    {
-      component: 'ApiTreeSelect',
-      fieldName: 'category_id',
-      label: $t('page.internalMessage.categoryId'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.select'),
-        numberToString: true,
-        showSearch: true,
-        treeDefaultExpandAll: true,
-        childrenField: 'children',
-        labelField: 'name',
-        valueField: 'id',
-        treeNodeFilterProp: 'label',
-        api: async () => {
-          const result = await fetchListMessageCategories(
-            new PaginationQuery({
-              formValues: {
-                is_enabled: true,
-              },
-            }),
-          );
-          return result.items;
-        },
       },
     },
   ],

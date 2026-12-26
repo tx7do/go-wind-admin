@@ -41,8 +41,10 @@ import { useProModal } from "@/components/Pro";
 import PlanDrawer from "./plan-drawer.vue";
 
 import {
+  planExpiryPolicyList,
   planExpiryPolicyToType,
   planExpiryPolicyToName,
+  planVersionList,
   planVersionToType,
   planVersionToName,
   useDeletePlan,
@@ -73,6 +75,20 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.plan.name"),
         field: "name",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.plan.version"),
+        field: "version",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: planVersionList.value,
+      },
+      {
+        type: "select",
+        label: $t("pages.plan.expiryPolicy"),
+        field: "expiryPolicy",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: planExpiryPolicyList.value,
       },
     ],
   },

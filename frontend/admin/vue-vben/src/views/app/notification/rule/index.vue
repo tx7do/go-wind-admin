@@ -132,6 +132,32 @@ const formOptions = {
         showSearch: true,
       },
     },
+    {
+      component: 'Select',
+      fieldName: 'isAsync',
+      label: $t('page.notificationRule.isAsync'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { label: $t('page.notificationRule.isAsyncOn'), value: true },
+          { label: $t('page.notificationRule.isAsyncOff'), value: false },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.notificationRule.isEnabled'),
+      componentProps: {
+        allowClear: true,
+        options: [
+          { label: $t('page.notificationRule.enabledOn'), value: true },
+          { label: $t('page.notificationRule.enabledOff'), value: false },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+      },
+    },
   ],
 };
 
@@ -158,6 +184,8 @@ const gridOptions: VxeGridProps<NotificationRule> = {
             formValues: {
               channel: values.channel,
               eventType: values.eventType,
+              isAsync: values.isAsync,
+              isEnabled: values.isEnabled,
             },
           }),
         );

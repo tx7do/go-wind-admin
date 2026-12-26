@@ -99,12 +99,13 @@ export default function AiProviderPage() {
       title: t('endpoint'),
       dataIndex: 'baseUrl',
       ellipsis: true,
+      hideInSearch: true,
       render: (_, record) =>
         record.modelType === 'CLOUD'
           ? record.baseUrl || '-'
           : `${record.localHost || 'localhost'}:${record.localPort ?? 11434}`,
     },
-    { title: t('remark'), dataIndex: 'remark', ellipsis: true },
+    { title: t('remark'), dataIndex: 'remark', ellipsis: true, hideInSearch: true },
     {
       title: t('action'),
       valueType: 'option',
@@ -147,7 +148,7 @@ export default function AiProviderPage() {
       <ListTable<AiProvider>
         actionRef={actionRef}
         rowKey="id"
-        search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+        search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
         scroll={{ x: 1000 }}
         request={async (params) => {
           const { current, pageSize, ...rest } = params;

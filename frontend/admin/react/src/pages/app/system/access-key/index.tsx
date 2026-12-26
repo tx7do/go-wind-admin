@@ -63,6 +63,13 @@ export default function AccessKeyPage() {
       title: t('status'),
       dataIndex: 'status',
       width: 90,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('statusMap.ON'), value: 'ON' },
+          { label: t('statusMap.OFF'), value: 'OFF' },
+        ],
+      },
       render: (_, record) => {
         const cfg = statusMap[record.status as string] ?? {
           text: record.status,
@@ -153,7 +160,7 @@ export default function AccessKeyPage() {
           actionRef={actionRef}
           columns={columns}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{
             defaultPageSize: 20,
             showSizeChanger: true,

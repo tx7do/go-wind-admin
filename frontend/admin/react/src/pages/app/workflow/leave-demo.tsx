@@ -223,14 +223,14 @@ export default function LeaveDemoPage() {
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       {platformScope && (
         // 平台全域视图（tid=0）看不到租户数据：给可见解释而不是静默空表
-        <Alert type="warning" showIcon message={t('workflow:platformScopeHint')} className="mb-2" />
+        <Alert type="warning" showIcon title={t('workflow:platformScopeHint')} className="mb-2" />
       )}
       <div className="page-container-content flex flex-col">
         <ListTable<LeaveRequest>
           actionRef={actionRef}
           columns={columns}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{ defaultPageSize: 20, showSizeChanger: true }}
           request={async (params) => {
             if (platformScope) return { data: [], total: 0, success: true };

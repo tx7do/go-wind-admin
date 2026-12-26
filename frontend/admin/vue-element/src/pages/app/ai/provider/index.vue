@@ -85,6 +85,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         ],
       },
       {
+        type: "input",
+        label: t("pages.ai_provider.modelName"),
+        field: "modelName",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: t("pages.ai_provider.isEnabled"),
         field: "isEnabled",

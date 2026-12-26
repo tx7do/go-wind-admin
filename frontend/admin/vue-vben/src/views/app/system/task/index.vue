@@ -15,9 +15,7 @@ import {
   type taskservicev1_Task as Task,
 } from '#/api';
 import {
-  enableList,
   fetchListTasks,
-  fetchListTaskTypeNames,
   PaginationQuery,
   taskTypeList,
   taskTypeToColor,
@@ -52,46 +50,21 @@ const formOptions: VbenFormProps = {
   submitOnEnter: true,
   schema: [
     {
+      component: 'Input',
+      fieldName: 'name',
+      label: $t('page.task.name'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
       component: 'Select',
       fieldName: 'type',
       label: $t('page.task.type'),
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
         options: taskTypeList,
-        filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
-        allowClear: true,
-        showSearch: true,
-      },
-    },
-
-    {
-      component: 'ApiSelect',
-      fieldName: 'typeName',
-      label: $t('page.task.typeName'),
-      componentProps: {
-        allowClear: true,
-        showSearch: true,
-        placeholder: $t('ui.placeholder.select'),
-        api: async () => {
-          const result = await fetchListTaskTypeNames();
-          return result.typeNames;
-        },
-        afterFetch: (data: { name: string; path: string }[]) => {
-          return data.map((item: any) => ({
-            label: item,
-            value: item,
-          }));
-        },
-      },
-    },
-    {
-      component: 'Select',
-      fieldName: 'enable',
-      label: $t('ui.table.status'),
-      componentProps: {
-        options: enableList,
-        placeholder: $t('ui.placeholder.select'),
         filterOption: (input: string, option: any) =>
           option.label.toLowerCase().includes(input.toLowerCase()),
         allowClear: true,

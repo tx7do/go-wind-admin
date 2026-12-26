@@ -82,6 +82,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     grid: true,
     fields: [
       {
+        type: "input",
+        label: $t("pages.task.name"),
+        field: "name",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: $t("pages.task.type"),
         field: "type",
@@ -91,23 +97,6 @@ const pageConfig = computed<ProPageConfig>(() => ({
           filterable: true,
         },
         options: taskTypeList.value,
-      },
-      {
-        type: "input",
-        label: $t("pages.task.typeName"),
-        field: "typeName",
-        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
-      },
-      {
-        type: "select",
-        label: $t("common.table.status"),
-        field: "enable",
-        attrs: {
-          placeholder: $t("common.placeholder.select"),
-          clearable: true,
-          filterable: true,
-        },
-        options: enableList.value,
       },
     ],
   },
