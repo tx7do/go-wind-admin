@@ -109,6 +109,7 @@ gow frontend gen --openapi ./app/admin/service/cmd/server/assets/openapi.yaml \
 4. **router / locale 落盘前后 diff 审查**：生成器直接写文件，与既有路由模块/词条文件的关系（合并还是覆盖）落盘前不确定——先 `git status` 建基线，落盘后 `git diff` 逐文件审，别盲信。
 5. **日期字段走 `toProtoTimestamp()`**（react ProForm 提交 `YYYY-MM-DD HH:mm:ss` 会被 protojson CODEC 400）；ID 全程字符串（int64 → TS string）。
 6. **三端门禁 typecheck 全绿**再声称完成；react i18n 用 `useI18n()` 注意默认 common 命名空间、`_modules` 下是扁平 key。
+7. **新增了错误 reason 就对表**：proto `*ErrorReason` 枚举加/改名后跑 `node scripts/check-error-reasons.mjs --write`，再人工翻它报告的占位符（英文没有源）；只改一端的表 CI `error-reasons-parity` 会红。
 
 ## AI 协同的其他约定（速查，细则见 AGENTS.md）
 
@@ -128,3 +129,4 @@ gow frontend gen --openapi ./app/admin/service/cmd/server/assets/openapi.yaml \
 | `frontend gen --tags` 生成 0 文件 | tag 是 proto 服务名（`DictTypeService`），先 `gow frontend parse` 查 |
 | 生成器直接写 router/locales | 落盘前 `git status` 基线、落盘后逐文件 `git diff` 审查 |
 | 新领域 `gow api` 不出包 | `buf.gen.yaml` 缺 `go_package` override，见 crud_module_guide/backend.md |
+| 新 reason 前端提示"未知错误" | 三端 reason→文案表没跟上 proto：`node scripts/check-error-reasons.mjs --write` 后补英文占位符（OpenAPI 不含错误枚举，`gow frontend gen` 生成不了这张表） |

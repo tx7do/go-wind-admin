@@ -1,0 +1,32 @@
+name: error-reasons-parity
+
+# 后端错误 reason（proto *ErrorReason 枚举）→ 三端 i18n 文案的镜像校验：
+# 键集覆盖 proto 全集、无死键、无未翻译占位符、三端逐条文案一致、宿主 resolver
+# 的命名空间钉死。新增/改名 reason 后先 `node scripts/check-error-reasons.mjs --write`
+# 再人工翻译占位符。
+on:
+  push:
+    paths:
+      - 'backend/api/protos/**'
+      - 'frontend/admin/react/src/locales/**'
+      - 'frontend/admin/react/src/bootstrap.ts'
+      - 'frontend/admin/vue-element/src/locales/**'
+      - 'frontend/admin/vue-vben/src/locales/**'
+      - 'frontend/admin/vue-vben/src/bootstrap.ts'
+      - 'scripts/check-error-reasons.mjs'
+  pull_request:
+    paths:
+      - 'backend/api/protos/**'
+      - 'frontend/admin/react/src/locales/**'
+      - 'frontend/admin/react/src/bootstrap.ts'
+      - 'frontend/admin/vue-element/src/locales/**'
+      - 'frontend/admin/vue-vben/src/locales/**'
+      - 'frontend/admin/vue-vben/src/bootstrap.ts'
+      - 'scripts/check-error-reasons.mjs'
+
+jobs:
+  error-reasons-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-error-reasons.mjs
