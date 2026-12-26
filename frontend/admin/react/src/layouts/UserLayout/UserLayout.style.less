@@ -71,9 +71,29 @@
     );
   }
 
-  /* 暗黑模式渐变 */
+  /* 暗黑模式渐变：主色微光居中发散，边缘回归 L0 #0B0F19 避免中线硬切 */
   .user-layout-wrapper:not(.light-mode) & {
-    background: linear-gradient(135deg, #0B0F19 0%, #111827 50%, #0B0F19 100%);
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 42%, color-mix(in srgb, var(--brand-primary) 12%, #0b0f19) 0%, #0b0f19 72%),
+      #0b0f19;
+  }
+
+  /* 细微点阵网格纹理（中心可见、边缘渐隐，增强科技质感不碰分割线） */
+  .user-brand-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 68% 62% at 50% 46%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 46%, #000 10%, transparent 80%);
+
+    .user-layout-wrapper.light-mode & {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    }
+
+    .user-layout-wrapper:not(.light-mode) & {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    }
   }
 
   /* 背景装饰层 */
@@ -95,59 +115,46 @@
     }
   }
 
-  /* 装饰圆形 */
-  .user-brand-circle {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-
-    &.circle-1 {
-      top: 10%;
-      right: 15%;
-      width: 300px;
-      height: 300px;
-
-      .user-layout-wrapper.light-mode & {
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-      }
-
-      .user-layout-wrapper:not(.light-mode) & {
-        background: radial-gradient(circle, color-mix(in srgb, var(--brand-primary) 15%, transparent) 0%, transparent 70%);
-      }
-    }
-
-    &.circle-2 {
-      bottom: 15%;
-      left: 10%;
-      width: 200px;
-      height: 200px;
-
-      .user-layout-wrapper.light-mode & {
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-      }
-
-      .user-layout-wrapper:not(.light-mode) & {
-        background: radial-gradient(circle, color-mix(in srgb, var(--brand-primary) 10%, transparent) 0%, transparent 70%);
-      }
-    }
+  /* 品牌主体内容容器 */
+  .user-brand-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 32px;
+    max-width: 520px;
   }
 
   /* 品牌图标容器 */
   .user-brand-icon {
-    width: 360px;
-    height: 360px;
-    margin-bottom: 36px;
+    width: 220px;
+    height: 220px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 品牌英文眉标（替代 SVG 内手绘描边字标，高分屏锐利且字距均衡） */
+  .user-brand-wordmark {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.36em;
+    padding-left: 0.36em; /* 抵消末字符右侧 letter-spacing，保证视觉绝对居中 */
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: var(--gowind-primary-text);
     position: relative;
     z-index: 1;
   }
 
   /* 品牌标题 */
   .user-brand-title {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     text-align: center;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     position: relative;
     z-index: 1;
 
@@ -166,6 +173,7 @@
     font-size: 15px;
     text-align: center;
     line-height: 1.6;
+    margin-bottom: 28px;
     position: relative;
     z-index: 1;
 
@@ -183,17 +191,76 @@
       text-shadow: none;
     }
   }
+
+  /* 核心特性胶囊标签（2x2 对称布局，避免中英文切换产生 3+1 孤行） */
+  .user-brand-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .user-brand-feature-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+
+    .anticon {
+      font-size: 13px;
+      color: var(--gowind-primary-text);
+    }
+
+    .user-layout-wrapper.light-mode & {
+      color: var(--gowind-text-regular);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .user-layout-wrapper:not(.light-mode) & {
+      color: var(--gowind-secondary-text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  /* 品牌区底部版权 */
+  .user-brand-copyright {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    z-index: 1;
+
+    .user-layout-wrapper.light-mode & {
+      color: var(--gowind-text-regular);
+      opacity: 0.78;
+    }
+
+    .user-layout-wrapper:not(.light-mode) & {
+      color: var(--gowind-secondary-text);
+    }
+  }
 }
 
 /* 右侧表单区 */
 .user-form-section {
-  width: 48%;
-  min-width: 500px;
+  width: 46%;
+  min-width: 480px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 64px 56px;
+  padding: 56px 48px;
   position: relative;
 
   /* 亮色模式：右半区取清透瓷白画布 #F7F9FC（§2.2/§4），让内层白色 24px 表单卡自然浮起 */
@@ -206,14 +273,14 @@
   /* 暗黑模式：右半区取 L0 大底 #0B0F19（§2.3/§4），让内层 L1 #111827 表单卡自然浮起 */
   .user-layout-wrapper:not(.light-mode) & {
     background: #0b0f19;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
   }
 
   /* 表单内容容器 */
   .user-form-content {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
   }
 
   /* 认证页的占位符**承担标签职责**（这几个字段没有 Form.Item label，提示语是字段的唯一
@@ -236,7 +303,7 @@
     }
   }
 
-  /* 底部版权信息 —— 文字色由 Tailwind dark: 类名提供，此处仅保留布局 */
+  /* 桌面端版权已移至左侧品牌区底部，此处仅窄屏显示 */
   .user-copyright {
     position: absolute;
     bottom: 20px;
@@ -244,6 +311,110 @@
     right: 0;
     text-align: center;
     font-size: 12px;
+  }
+
+  .user-copyright-mobile {
+    display: none;
+  }
+}
+
+/* 登录模式切换（Segmented）：同心圆角（外 10px - 3px padding = 内 7px）+ 凹槽轨道 + 干净实面滑块，
+   避免全局暗色样式中外框 1px 灰线与内块 1px 蓝线紧贴 2px 导致的边线发虚重影。 */
+.user-layout-wrapper .login-mode-segmented.ant-segmented {
+  padding: 3px !important;
+  border-radius: 10px !important;
+  border: none !important;
+
+  .ant-segmented-item,
+  .ant-segmented-thumb {
+    border-radius: 7px !important;
+  }
+
+  .ant-segmented-item-label {
+    min-height: 34px;
+    line-height: 34px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.user-layout-wrapper:not(.light-mode) .login-mode-segmented.ant-segmented {
+  background-color: #0b0f19 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+
+  .ant-segmented-item {
+    color: var(--gowind-secondary-text) !important;
+
+    &:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+      color: var(--gowind-text-primary) !important;
+    }
+  }
+
+  .ant-segmented-item-selected,
+  .ant-segmented-thumb {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+.user-layout-wrapper.light-mode .login-mode-segmented.ant-segmented {
+  background-color: #eef2f7 !important;
+
+  .ant-segmented-item {
+    color: var(--gowind-secondary-text) !important;
+
+    &:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+      color: var(--gowind-text-primary) !important;
+    }
+  }
+
+  .ant-segmented-item-selected,
+  .ant-segmented-thumb {
+    background-color: #ffffff !important;
+    color: var(--gowind-text-primary) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  }
+}
+
+/* 登录表单字段标签收紧：覆盖 antd Form size="large" 给 label 施加的固定 40px 高度，
+   保证标签紧贴自身输入框（6px），与表单项组间距（18px）形成清晰的亲密性层级。 */
+.user-layout-wrapper .login-form {
+  .ant-form-item-label {
+    padding: 0 0 6px !important;
+    line-height: 1.4 !important;
+
+    > label {
+      height: auto !important;
+      line-height: 1.4 !important;
+      font-weight: 500;
+      font-size: 13px;
+    }
+  }
+}
+
+/* 登录表单内部视觉增强：输入框底/边/hover/focus/错误态统一走全站暗色凹槽规范
+   （styles/pro-components-dark.css「表单控件」节，design-language.md §2.3），此处只补图标与标签色 */
+.user-layout-wrapper:not(.light-mode) .login-form {
+  .ant-input-prefix,
+  .ant-input-password-icon {
+    color: var(--gowind-secondary-text);
+
+    &:hover {
+      color: var(--gowind-text-primary);
+    }
+  }
+
+  .ant-form-item-label > label {
+    color: #dce3ed;
+  }
+}
+
+.user-layout-wrapper.light-mode .login-form {
+  .ant-form-item-label > label {
+    color: var(--gowind-text-regular);
   }
 }
 
@@ -268,7 +439,11 @@
     .user-form-section {
       width: 100%;
       min-width: 0;
-      padding: 32px 20px;
+      padding: 32px 20px 56px;
+
+      .user-copyright-mobile {
+        display: block;
+      }
     }
   }
 }

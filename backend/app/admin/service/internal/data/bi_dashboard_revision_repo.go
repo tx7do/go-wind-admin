@@ -42,7 +42,8 @@ func (r *BiDashboardRevisionRepo) Create(ctx context.Context, revision *biV1.BiD
 		SetNillableVersion(trans.Ptr(revision.GetVersion())).
 		SetNillableName(revision.Name).
 		SetNillablePayload(revision.Payload).
-		SetNillableCreatedBy(revision.CreatedBy)
+		SetNillableCreatedBy(revision.CreatedBy).
+		SetCreatedAt(time.Now())
 	if src := revision.GetSource(); src != "" {
 		builder = builder.SetSource(bidashboardrevision.Source(src))
 	}

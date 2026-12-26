@@ -1,4 +1,4 @@
-import { Card, theme } from 'antd';
+import { Button, Card, Empty, Skeleton, theme } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import { useMemo } from 'react';
 import type { ActionDistributionResponse } from '@/api/generated/admin/service/v1';
@@ -6,19 +6,19 @@ import { useI18n } from '@go-wind/admin-react';
 
 interface SourceDonutChartProps {
   data?: ActionDistributionResponse;
+  loading?: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
 }
 
 /**
- * 操作类型分布环形图。
- * 后端返回 action 枚举名（CREATE/UPDATE/...），这里经 i18n 转成本地化文案展示，
- * 复用操作审计日志模块的 action.* 翻译。
+ * 操作类型分布环形图（静止态环中心显示总操作数，悬停切换具体类型）。
  */
-export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
+export const SourceDonutChart = ({ data, loading, error, onRetry }: SourceDonutChartProps) => {
   const { token } = theme.useToken();
   const { t } = useI18n('dashboard');
   const { t: tAuditLog } = useI18n('operation-audit-log');
 
-  // 主色系扩展调色板：首色随当前主题主色 token 联动，其余保持暗浅双态友好的扩展序列
   const palette = useMemo(
     () => [
       token.colorPrimary,
@@ -34,7 +34,6 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
     [token.colorPrimary, token.colorSuccess, token.colorWarning],
   );
 
-  // 操作类型枚举名 → 本地化文案，复用操作审计日志模块的 action.* 翻译。
   const actionLabel = (label?: string): string => {
     switch (label) {
       case 'CREATE':
@@ -60,8 +59,10 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
     }
   };
 
+  const items = data?.items ?? [];
+  const total = items.reduce((sum, it) => sum + (it.count ?? 0), 0);
+
   const option = useMemo(() => {
-    const items = data?.items ?? [];
     return {
       tooltip: {
         trigger: 'item',
@@ -70,66 +71,87 @@ export const SourceDonutChart = ({ data }: SourceDonutChartProps) => {
         borderColor: token.colorBorder,
         textStyle: { color: token.colorText },
       },
-      // 悬停中心大字与全局画布文字一样不吃 CSS 层叠：不显式给色时 ECharts
-      // 用默认 #333，暗色卡片上读不出来；跟图例同口径取 token。
-      textStyle: {
-        color: token.colorText,
+      title: {
+        text: total.toLocaleString(),
+        subtext: t('analytics.totalOperations'),
+        left: 'center',
+        top: '35%',
+        itemGap: 4,
+        textStyle: {
+          color: token.colorText,
+          fontSize: 22,
+          fontWeight: 600,
+          fontFamily: 'inherit',
+        },
+        subtextStyle: {
+          color: token.colorTextSecondary,
+          fontSize: 12,
+          fontFamily: 'inherit',
+        },
       },
       legend: {
         orient: 'horizontal',
         bottom: 0,
+        type: 'scroll',
         data: items.map((it) => actionLabel(it.label)),
-        // 图例文字随主题取 token：原值 #94a3b8 是暗色档，浅色卡片上实测 2.56:1；
-        // 画布文字不吃 CSS 层叠，只能在这里跟 LineChart 一样显式引用 token。
         textStyle: {
           color: token.colorTextSecondary,
           fontSize: 12,
         },
+        pageTextStyle: { color: token.colorTextSecondary },
         itemWidth: 10,
         itemHeight: 10,
-        itemGap: 16,
+        itemGap: 12,
       },
       series: [
         {
           name: t('charts.operationActionDistribution'),
           type: 'pie',
-          radius: ['40%', '70%'],
-          center: ['50%', '48%'],
-          avoidLabelOverlap: false,
+          radius: ['54%', '76%'],
+          center: ['50%', '44%'],
           itemStyle: {
-            borderRadius: 10,
+            borderRadius: 6,
             borderColor: token.colorBgContainer,
             borderWidth: 2,
           },
-          label: {
-            show: false,
-            position: 'center',
-          },
-          emphasis: {
-            label: {
-              show: true,
-              fontSize: 20,
-              fontWeight: 'bold',
-              color: token.colorText,
-            },
-            scaleSize: 8,
-          },
-          labelLine: {
-            show: false,
-          },
+          label: { show: false },
+          labelLine: { show: false },
+          emphasis: { scaleSize: 5 },
           data: items.map((it, i) => ({
-            value: it.count,
+            value: it.count ?? 0,
             name: actionLabel(it.label),
             itemStyle: { color: palette[i % palette.length] },
           })),
         },
       ],
     };
-  }, [data, token, palette, t, tAuditLog]);
+  }, [items, total, token, palette, t, tAuditLog]);
 
   return (
-    <Card title={t('charts.operationActionDistribution')} style={{ height: '100%' }}>
-      <ReactECharts option={option} style={{ height: 280 }} />
+    <Card
+      title={t('charts.operationActionDistribution')}
+      style={{ height: '100%' }}
+      styles={{ body: { padding: 16 } }}
+    >
+      {loading ? (
+        <Skeleton active paragraph={{ rows: 6 }} />
+      ) : error ? (
+        <div className="flex h-[268px] items-center justify-center">
+          <Empty description={error.message}>
+            {onRetry && (
+              <Button size="small" type="primary" onClick={onRetry}>
+                {t('common:button.retry', { defaultValue: 'Retry' })}
+              </Button>
+            )}
+          </Empty>
+        </div>
+      ) : total === 0 ? (
+        <div className="flex h-[268px] items-center justify-center">
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('analytics.noData')} />
+        </div>
+      ) : (
+        <ReactECharts option={option} notMerge style={{ height: 268 }} />
+      )}
     </Card>
   );
 };

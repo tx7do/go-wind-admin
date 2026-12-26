@@ -1,0 +1,247 @@
+/* ============================================
+   BI Studio 全屏工作室样式覆写（vue-vben 端）
+   目标：消除多层嵌套框线，确立 L0 凹槽点阵画布 + L1 浮起图表卡 + 单发丝线侧栏，
+   让画布空间通透、工具栏分组清晰、暗色禁用图标可见。
+   ============================================ */
+
+.bi-studio {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: hsl(var(--background));
+  overflow: hidden;
+}
+
+.bi-studio:fullscreen {
+  background: hsl(var(--background));
+}
+
+/* Studio 单行顶栏 */
+.bi-studio__topbar {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: hsl(var(--card));
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.bi-studio__topbar-left,
+.bi-studio__topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bi-studio__topbar-divider {
+  width: 1px;
+  height: 18px;
+  background: hsl(var(--border));
+  flex-shrink: 0;
+}
+
+.bi-studio__title-input {
+  width: 220px;
+  max-width: 30vw;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bi-studio__draft-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.bi-studio__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 0 4px;
+  color: hsl(var(--muted-foreground));
+}
+
+.bi-studio__status.is-saved {
+  color: hsl(var(--success));
+}
+
+.bi-studio__status.is-conflict {
+  color: hsl(var(--destructive));
+}
+
+.bi-studio__status.is-unsaved {
+  color: hsl(var(--warning));
+}
+
+.bi-studio__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.bi-studio__body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ---- 覆写 @go-wind/bi-vue 容器：去外框、单线分割 ---- */
+.bi-studio .bi-designer {
+  height: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  gap: 0 !important;
+}
+
+/* 设计器内部工具栏：干净单底线 + 清晰分组 */
+.bi-studio .bi-designer__toolbar {
+  padding: 8px 14px !important;
+  background: hsl(var(--card)) !important;
+  border: none !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  border-radius: 0 !important;
+}
+
+.bi-studio .bi-designer__toolbar button,
+.bi-studio .bi-designer__theme-select {
+  border-radius: 8px !important;
+}
+
+/* 暗色下提亮工具栏禁用图标对比度，不再隐形 */
+html.dark .bi-studio .bi-designer__toolbar button:disabled {
+  opacity: 0.42 !important;
+  color: #8b949e !important;
+}
+
+/* 三栏主区域：零间隙贴边 */
+.bi-studio .bi-designer__body {
+  gap: 0 !important;
+  min-height: 0;
+}
+
+/* 左右侧栏：L1 表面 + 内侧单条分割线 */
+.bi-studio .bi-designer__panel {
+  border-radius: 0 !important;
+  background: hsl(var(--card)) !important;
+  border: none !important;
+  transition: width 0.2s ease, padding 0.2s ease, opacity 0.2s ease;
+}
+
+.bi-studio .bi-designer__panel--left {
+  border-right: 1px solid hsl(var(--border)) !important;
+}
+
+.bi-studio .bi-designer__panel--right {
+  border-left: 1px solid hsl(var(--border)) !important;
+}
+
+/* 面板折叠态 */
+.bi-studio--left-collapsed .bi-designer__panel--left {
+  display: none !important;
+}
+
+.bi-studio--right-collapsed .bi-designer__panel--right {
+  display: none !important;
+}
+
+/* 中间画布区：L0 凹槽底 + 极淡对齐点阵，去外边框 */
+.bi-studio .bi-designer__canvas-wrap {
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 16px !important;
+  background-color: #f4f7fb !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+html.dark .bi-studio .bi-designer__canvas-wrap {
+  background-color: #0b0f19 !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+.bi-studio .bi-designer__canvas {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* 图表卡片：浮起于点阵画布之上的 L1 卡片 */
+.bi-studio .bi-designer__card {
+  border-radius: 12px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background: hsl(var(--card)) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html.dark .bi-studio .bi-designer__card {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+.bi-studio .bi-designer__card:hover {
+  border-color: color-mix(in srgb, hsl(var(--primary)) 40%, #e5eaf2) !important;
+}
+
+html.dark .bi-studio .bi-designer__card:hover {
+  border-color: #334155 !important;
+}
+
+.bi-studio .bi-designer__card--selected {
+  border-color: hsl(var(--primary)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, hsl(var(--primary)) 22%, transparent) !important;
+}
+
+/* 左侧数据集条目：降低拥挤感，hover 时才显突出删除钮 */
+.bi-studio .bi-designer__ds-item {
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  border: 1px solid transparent !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bi-studio .bi-designer__ds-item:hover {
+  background: color-mix(in srgb, hsl(var(--primary)) 6%, transparent) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.bi-studio .bi-designer__ds-delete {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.bi-studio .bi-designer__ds-item:hover .bi-designer__ds-delete {
+  opacity: 1;
+}
+
+/* 右侧属性面板空态引导 */
+.bi-studio .bi-designer__empty-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 24px 16px !important;
+  text-align: center;
+  font-size: 13px !important;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+/* 表单输入项在 Studio 内同步暗色凹槽质感 */
+html.dark .bi-studio .bi-designer__panel input,
+html.dark .bi-studio .bi-designer__panel select,
+html.dark .bi-studio .bi-designer__panel textarea {
+  background-color: #0b0f19 !important;
+  border-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-radius: 8px !important;
+}

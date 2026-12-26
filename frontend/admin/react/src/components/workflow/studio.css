@@ -1,0 +1,186 @@
+/* ============================================
+   Workflow Studio 全屏工作室样式覆写
+   目标：消除暗色模式下右侧属性面板左侧的纯白竖线/原生滚动条穿帮，
+   确立 L0 凹槽点阵画布 + 圆角悬浮工具栏 + 单发丝线属性面板，
+   与 BI Studio 视觉语言保持完全一致。
+   ============================================ */
+
+.wf-studio {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ant-color-bg-layout);
+  overflow: hidden;
+}
+
+/* Studio 单行 52px 顶栏 */
+.wf-studio__topbar {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--ant-color-bg-container);
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.wf-studio__topbar-left,
+.wf-studio__topbar-center,
+.wf-studio__topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wf-studio__topbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--ant-color-border-secondary);
+  flex-shrink: 0;
+}
+
+.wf-studio__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wf-studio__body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.wf-studio__body > * {
+  height: 100%;
+}
+
+/* ---- 覆写 @go-wind/flow-designer-react 容器：零间隙、单分割线 ---- */
+.wf-studio .gwf-designer {
+  height: 100% !important;
+  gap: 0 !important;
+  background: transparent !important;
+}
+
+/* 画布区：L0 凹槽底 + 极淡对齐点阵，去外边框 */
+.wf-studio .gwf-canvas {
+  border: none !important;
+  border-radius: 0 !important;
+  height: 100% !important;
+  background-color: #f4f7fb !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+html[data-theme='dark'] .wf-studio .gwf-canvas {
+  background-color: #0b0f19 !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+/* 左侧 bpmn-js palette：圆角悬浮 L1 工具条 */
+.wf-studio .djs-palette {
+  top: 16px !important;
+  left: 16px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--ant-color-border-secondary) !important;
+  background: var(--ant-color-bg-container) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08) !important;
+  padding: 4px !important;
+}
+
+html[data-theme='dark'] .wf-studio .djs-palette {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+.wf-studio .djs-palette .separator {
+  border-bottom-color: var(--ant-color-border-secondary) !important;
+}
+
+/* 右侧属性面板：消除刺眼白竖线/原生滚动条，单发丝线分隔 */
+.wf-studio .gwf-panel {
+  width: 320px !important;
+  border: none !important;
+  border-left: 1px solid var(--ant-color-border-secondary) !important;
+  background: var(--ant-color-bg-container) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+html[data-theme='dark'] .wf-studio .gwf-panel {
+  background: #111827 !important;
+  border-left-color: #1e293b !important;
+  scrollbar-color: #334155 #0f172a;
+}
+
+.wf-studio .gwf-panel::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.wf-studio .gwf-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wf-studio .gwf-panel::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+}
+
+html[data-theme='dark'] .wf-studio .gwf-panel::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html[data-theme='dark'] .wf-studio .gwf-panel::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* 面板折叠态 */
+.wf-studio--panel-collapsed .gwf-panel {
+  display: none !important;
+}
+
+/* 覆写 @bpmn-io/properties-panel 内部背景与边框，杜绝暗色白线穿帮 */
+.wf-studio .bio-properties-panel-container,
+.wf-studio .bio-properties-panel,
+.wf-studio .bio-properties-panel-header,
+.wf-studio .bio-properties-panel-group-header,
+.wf-studio .bio-properties-panel-group-entries {
+  background: transparent !important;
+  border-color: var(--ant-color-border-secondary) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='dark'] .wf-studio .bio-properties-panel-container,
+html[data-theme='dark'] .wf-studio .bio-properties-panel,
+html[data-theme='dark'] .wf-studio .bio-properties-panel-header,
+html[data-theme='dark'] .wf-studio .bio-properties-panel-group-header,
+html[data-theme='dark'] .wf-studio .bio-properties-panel-group-entries {
+  color: #e2e8f0 !important;
+  border-color: #1e293b !important;
+}
+
+/* 审批树模式画布背景同步 */
+.wf-studio .gwf-tree-area {
+  min-height: 100%;
+  padding: 24px 16px;
+}
+
+html[data-theme='dark'] .wf-studio .gwf-designer[data-gwf-theme] {
+  background-color: #0b0f19 !important;
+}
+
+/* bpmn.io 水印弱化，减少视觉干扰 */
+.wf-studio .bjs-powered-by {
+  opacity: 0.35 !important;
+}

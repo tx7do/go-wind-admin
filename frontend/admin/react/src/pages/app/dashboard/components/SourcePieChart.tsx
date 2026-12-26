@@ -1,4 +1,4 @@
-import { Card, theme } from 'antd';
+import { Button, Card, Empty, Skeleton, theme } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import { useMemo } from 'react';
 import type { StatusDistributionResponse } from '@/api/generated/admin/service/v1';
@@ -6,18 +6,20 @@ import { useI18n } from '@go-wind/admin-react';
 
 interface SourcePieChartProps {
   data?: StatusDistributionResponse;
+  loading?: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
 }
 
 /**
- * 登录成功/失败占比饼图。
- * 后端返回 status 枚举名（SUCCESS/FAILED/...），这里经 i18n 转成本地化文案展示。
+ * 登录状态健康度环形图（替代容易产生面积误读的玫瑰图）。
+ * 环中心直接展示成功率 %，下方列出各状态明细与占比。
  */
-export const SourcePieChart = ({ data }: SourcePieChartProps) => {
+export const SourcePieChart = ({ data, loading, error, onRetry }: SourcePieChartProps) => {
   const { token } = theme.useToken();
   const { t } = useI18n('dashboard');
   const { t: tAuditLog } = useI18n('login-audit-log');
 
-  // 状态语义色：走 antd 语义 token（docs/design-language.md §4），未知状态回退中性灰
   const statusColors: Record<string, string> = useMemo(
     () => ({
       SUCCESS: token.colorSuccess,
@@ -28,23 +30,27 @@ export const SourcePieChart = ({ data }: SourcePieChartProps) => {
   );
   const fallbackColor = '#94A3B8';
 
+  const statusLabel = (label?: string): string => {
+    switch (label) {
+      case 'SUCCESS':
+        return tAuditLog('status.SUCCESS');
+      case 'FAILED':
+        return tAuditLog('status.FAILED');
+      case 'PARTIAL':
+        return tAuditLog('status.PARTIAL');
+      default:
+        return label ?? '';
+    }
+  };
+
+  const items = data?.items ?? [];
+  const total = items.reduce((sum, it) => sum + (it.count ?? 0), 0);
+  const successCount = items
+    .filter((it) => it.label === 'SUCCESS')
+    .reduce((sum, it) => sum + (it.count ?? 0), 0);
+  const successRate = total > 0 ? ((successCount / total) * 100).toFixed(1) : '0.0';
+
   const option = useMemo(() => {
-    const items = data?.items ?? [];
-
-    // 状态枚举名 → 本地化文案，复用登录审计日志模块的 status.* 翻译。
-    const statusLabel = (label?: string): string => {
-      switch (label) {
-        case 'SUCCESS':
-          return tAuditLog('status.SUCCESS');
-        case 'FAILED':
-          return tAuditLog('status.FAILED');
-        case 'PARTIAL':
-          return tAuditLog('status.PARTIAL');
-        default:
-          return label ?? '';
-      }
-    };
-
     return {
       tooltip: {
         trigger: 'item',
@@ -53,53 +59,105 @@ export const SourcePieChart = ({ data }: SourcePieChartProps) => {
         borderColor: token.colorBorder,
         textStyle: { color: token.colorText },
       },
-      legend: {
-        orient: 'horizontal',
-        bottom: 0,
-        data: items.map((it) => statusLabel(it.label)),
-        // 图例文字随主题取 token：原值 #94a3b8 是暗色档，浅色卡片上实测 2.56:1
+      title: {
+        text: `${successRate}%`,
+        subtext: t('analytics.loginSuccessRate'),
+        left: 'center',
+        top: '40%',
+        itemGap: 4,
         textStyle: {
+          color: token.colorText,
+          fontSize: 28,
+          fontWeight: 600,
+          fontFamily: 'inherit',
+        },
+        subtextStyle: {
           color: token.colorTextSecondary,
           fontSize: 12,
+          fontFamily: 'inherit',
         },
-        itemWidth: 10,
-        itemHeight: 10,
-        itemGap: 16,
       },
       series: [
         {
           name: t('charts.loginStatusDistribution'),
           type: 'pie',
-          radius: ['35%', '75%'],
-          center: ['50%', '48%'],
-          roseType: 'area',
+          radius: ['62%', '82%'],
+          center: ['50%', '50%'],
           itemStyle: {
-            borderRadius: 8,
+            borderRadius: 6,
             borderColor: token.colorBgContainer,
             borderWidth: 2,
           },
-          label: {
-            show: false,
-          },
-          labelLine: {
-            show: false,
-          },
-          emphasis: {
-            scaleSize: 8,
-          },
+          label: { show: false },
+          labelLine: { show: false },
+          emphasis: { scaleSize: 5 },
           data: items.map((it) => ({
-            value: it.count,
+            value: it.count ?? 0,
             name: statusLabel(it.label),
             itemStyle: { color: statusColors[it.label ?? ''] ?? fallbackColor },
           })),
         },
       ],
     };
-  }, [data, token, statusColors, t, tAuditLog]);
+  }, [items, successRate, token, statusColors, t, tAuditLog]);
 
   return (
-    <Card title={t('charts.loginStatusDistribution')} style={{ height: '100%' }}>
-      <ReactECharts option={option} style={{ height: 280 }} />
+    <Card
+      title={t('charts.loginStatusDistribution')}
+      style={{ height: '100%' }}
+      styles={{ body: { padding: 16 } }}
+    >
+      {loading ? (
+        <Skeleton active paragraph={{ rows: 7 }} />
+      ) : error ? (
+        <div className="flex h-[300px] items-center justify-center">
+          <Empty description={error.message}>
+            {onRetry && (
+              <Button size="small" type="primary" onClick={onRetry}>
+                {t('common:button.retry', { defaultValue: 'Retry' })}
+              </Button>
+            )}
+          </Empty>
+        </div>
+      ) : total === 0 ? (
+        <div className="flex h-[300px] items-center justify-center">
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('analytics.noData')} />
+        </div>
+      ) : (
+        <div className="flex h-[300px] flex-col justify-between">
+          <ReactECharts option={option} notMerge style={{ height: 210 }} />
+          <div
+            className="space-y-1.5 pt-2.5"
+            style={{ borderTop: '1px solid var(--ant-color-split)' }}
+          >
+            {items.map((it) => {
+              const count = it.count ?? 0;
+              const pct = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+              const color = statusColors[it.label ?? ''] ?? fallbackColor;
+              return (
+                <div
+                  key={it.label}
+                  className="flex items-center justify-between text-xs leading-5"
+                >
+                  <span className="inline-flex items-center gap-2 text-[color:var(--ant-color-text-secondary)]">
+                    <span
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: color }}
+                    />
+                    {statusLabel(it.label)}
+                  </span>
+                  <span className="tabular-nums text-[color:var(--ant-color-text)]">
+                    <span className="font-medium">{count.toLocaleString()}</span>
+                    <span className="ml-2 text-[color:var(--ant-color-text-secondary)]">
+                      {pct}%
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </Card>
   );
 };

@@ -1,5 +1,5 @@
 <template>
-  <Grid :table-title="$t('page.workflow.tabDefinitions')">
+  <Grid>
     <template #toolbar-tools>
       <a-tooltip :title="platformScope ? $t('page.workflow.platformScopeHint') : ''">
         <TableAddButton
@@ -42,20 +42,12 @@
       </a-form-item>
     </a-form>
   </a-modal>
-
-  <!-- 设计器抽屉：仅 DRAFT 可编辑（组件随 designerDef 出现/销毁） -->
-  <DesignerDrawer
-    v-if="designerDef"
-    :def="designerDef"
-    @close="designerDef = undefined"
-    @saved="onDesignerSaved"
-  />
 </template>
 
 <script lang="ts" setup>
 /**
  * 流程定义管理（M3 vben 移植，react/ele 同构）：useVbenVxeGrid 标准列表
- * （vben 端定式）+ 新建（DRAFT）+ 设计器抽屉（DRAFT 可编辑保存）+ 发布
+ * （vben 端定式）+ 新建（DRAFT）+ 独立全屏 Studio 设计页（/workflow/designer）+ 发布
  * （服务端 flow.ValidateDefinition 校验）/禁用。
  *
  * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本。平台全域视图
@@ -67,6 +59,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { h, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { LucideCheck, LucideFilePenLine, LucidePause } from '@vben/icons';
 
@@ -80,7 +73,6 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { apiClient } from '#/api/client';
 import { $t } from '#/locales';
 import { getImpersonatedTenant } from '#/utils/tenant-impersonate';
-import DesignerDrawer, { type DesignerDef } from './designer-drawer.vue';
 import { useUserStore } from '@vben/stores';
 
 const formatWorkflowTime = (value?: string | null) =>
@@ -94,7 +86,7 @@ const platformScope =
   getImpersonatedTenant() === null &&
   !Number(useUserStore().userInfo?.tenantId ?? 0);
 
-const designerDef = ref<DesignerDef>();
+const router = useRouter();
 
 const gridOptions: VxeGridProps = {
   toolbarConfig: { refresh: true, zoom: true },
@@ -213,7 +205,10 @@ function buildActions(row: any): TableAction[] {
             key: 'design',
             label: $t('page.workflow.design'),
             icon: h(LucideFilePenLine),
-            onClick: () => (designerDef.value = row),
+            onClick: () => {
+              if (!row?.id) return;
+              void router.push({ path: '/workflow/designer', query: { id: String(row.id) } });
+            },
           },
           {
             key: 'publish',
@@ -235,10 +230,5 @@ function buildActions(row: any): TableAction[] {
         ]
       : []),
   ];
-}
-
-function onDesignerSaved() {
-  designerDef.value = undefined;
-  gridApi.reload();
 }
 </script>

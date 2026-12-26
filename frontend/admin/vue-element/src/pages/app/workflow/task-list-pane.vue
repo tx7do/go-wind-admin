@@ -31,19 +31,24 @@ const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   rowKey: "instanceId",
   table: {
+    tableAttrs: { border: true, stripe: false },
     columns: [
-      { prop: "instanceId", label: $t("pages.workflow.colInstanceId"), minWidth: 100 },
-      { prop: "taskId", label: $t("pages.workflow.colTaskId"), minWidth: 100 },
+      { prop: "instanceId", label: $t("pages.workflow.colInstanceId"), minWidth: 100, align: "left", headerAlign: "left" },
+      { prop: "taskId", label: $t("pages.workflow.colTaskId"), minWidth: 100, align: "left", headerAlign: "left" },
       {
         prop: "statusLabel",
         label: $t("pages.workflow.colStatus"),
         minWidth: 140,
+        align: "left",
+        headerAlign: "left",
         formatter: (row: any) => row.auditAction ?? row.statusLabel ?? "—",
       },
       {
         prop: "createdAt",
         label: $t("pages.workflow.colTime"),
         minWidth: 160,
+        align: "left",
+        headerAlign: "left",
         cellType: "date",
         dateFormat: "YYYY-MM-DD HH:mm:ss",
       },

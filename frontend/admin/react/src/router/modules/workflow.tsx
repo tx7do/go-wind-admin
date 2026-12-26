@@ -29,6 +29,17 @@ export const workflowRoutes: AppRouteObject[] = [
         },
       },
       {
+        name: 'workflow-designer',
+        path: 'designer', // /workflow/designer?id=<id>
+        element: createLazyRoute(() => import('@/components/workflow/designer-page')),
+        meta: {
+          title: 'workflow:designerTitle',
+          icon: 'lucide:pencil-ruler',
+          hideInMenu: true,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+      },
+      {
         name: 'workflow-leave-demo',
         path: 'leave-demo', // /workflow/leave-demo
         element: createLazyRoute(() => import('@/pages/app/workflow/leave-demo')),

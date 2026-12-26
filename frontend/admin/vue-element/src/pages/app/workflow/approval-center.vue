@@ -1,29 +1,53 @@
 <template>
-  <div class="app-container h-full flex flex-1 flex-col">
-    <ElTabs v-model="activeTab" class="approval-center">
-      <ElTabPane :label="$t('pages.workflow.tabPending')" name="PENDING" lazy>
-        <TaskListPane ref="pendingRef" list-type="PENDING" @audit="openAudit" @detail="openDetail" />
-      </ElTabPane>
-      <ElTabPane :label="$t('pages.workflow.tabDone')" name="DONE" lazy>
-        <TaskListPane ref="doneRef" list-type="DONE" @detail="openDetail" />
-      </ElTabPane>
-      <ElTabPane :label="$t('pages.workflow.tabSubmitted')" name="SUBMITTED" lazy>
-        <TaskListPane ref="submittedRef" list-type="SUBMITTED" @detail="openDetail" />
-      </ElTabPane>
-      <ElTabPane :label="$t('pages.workflow.tabDefinitions')" name="DEFINITIONS" lazy>
-        <DefinitionsPane />
-      </ElTabPane>
+  <div class="app-container h-full flex flex-1 flex-col gap-3">
+    <ElAlert
+      v-if="platformScope"
+      type="warning"
+      show-icon
+      :closable="false"
+      :title="$t('pages.workflow.platformScopeHint')"
+    />
 
-      <template #tab-bar-extra-content>
+    <div class="approval-center-shell rounded-xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#111827]">
+      <div class="approval-center-topbar border-b border-slate-200 dark:border-white/[0.08]">
+        <ElTabs v-model="activeTab" class="approval-center-tabs">
+          <ElTabPane :label="$t('pages.workflow.tabPending')" name="PENDING" />
+          <ElTabPane :label="$t('pages.workflow.tabDone')" name="DONE" />
+          <ElTabPane :label="$t('pages.workflow.tabSubmitted')" name="SUBMITTED" />
+          <ElTabPane :label="$t('pages.workflow.tabDefinitions')" name="DEFINITIONS" />
+        </ElTabs>
         <ElTooltip :content="$t('pages.workflow.platformScopeHint')" :disabled="!platformScope">
-          <span>
+          <span class="inline-flex shrink-0">
             <ElButton type="primary" :disabled="platformScope" @click="openApply">
               {{ $t("pages.workflow.submitApply") }}
             </ElButton>
           </span>
         </ElTooltip>
-      </template>
-    </ElTabs>
+      </div>
+
+      <div class="approval-center-body">
+        <TaskListPane
+          v-if="activeTab === 'PENDING'"
+          ref="pendingRef"
+          list-type="PENDING"
+          @audit="openAudit"
+          @detail="openDetail"
+        />
+        <TaskListPane
+          v-else-if="activeTab === 'DONE'"
+          ref="doneRef"
+          list-type="DONE"
+          @detail="openDetail"
+        />
+        <TaskListPane
+          v-else-if="activeTab === 'SUBMITTED'"
+          ref="submittedRef"
+          list-type="SUBMITTED"
+          @detail="openDetail"
+        />
+        <DefinitionsPane v-else />
+      </div>
+    </div>
 
     <!-- 审批弹窗 -->
     <ElDialog
@@ -115,6 +139,7 @@
  */
 import { ref } from "vue";
 import {
+  ElAlert,
   ElButton,
   ElDialog,
   ElDrawer,
@@ -272,21 +297,47 @@ async function openDetail(taskId: number | undefined, instanceId: number) {
 </script>
 
 <style scoped>
-.approval-center {
+.approval-center-shell {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-/* 列表撑满高度链：tab 内容区吃满剩余高度，pane 满高（pane 内表格 height=100%） */
-.approval-center :deep(.el-tabs__content) {
+.approval-center-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.approval-center-tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.approval-center-tabs :deep(.el-tabs__header) {
+  margin: 0;
+  border-bottom: none;
+}
+
+.approval-center-tabs :deep(.el-tabs__nav-wrap::after) {
+  display: none;
+}
+
+.approval-center-tabs :deep(.el-tabs__item:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.approval-center-body {
   flex: 1;
   min-height: 0;
-}
-
-.approval-center :deep(.el-tab-pane) {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .detail-form {

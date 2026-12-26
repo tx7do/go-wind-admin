@@ -1,4 +1,28 @@
 {
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Platform activity, login health, and audit overview",
+    "range7d": "7 Days",
+    "range14d": "14 Days",
+    "range30d": "30 Days",
+    "refresh": "Refresh",
+    "updatedAt": "Updated at {{time}}",
+    "noData": "No data in the selected time range",
+    "vsYesterday": "vs yesterday",
+    "newUsers7d": "+{{count}} in 7d",
+    "successRate": "Success {{rate}}",
+    "failedCount": "{{count}} failed",
+    "tasksEnabled": "Tasks {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Login Success",
+    "seriesLoginFailed": "Login Failed",
+    "seriesOperation": "Operations",
+    "totalOperations": "Total Ops",
+    "loginSuccessRate": "Success Rate",
+    "topActiveUsers": "Top Active Users",
+    "topFailedIps": "Top Failed Login IPs",
+    "timesUnit": "{{count}}",
+    "failedBadge": "{{count}} failed"
+  },
   "stats": {
     "users": "Users",
     "visits": "Visits",
@@ -11,17 +35,19 @@
     "total": "Total",
     "userCount": "Total Users",
     "roleCount": "Total Roles",
+    "tenantCount": "Total Tenants",
+    "enabledTasks": "Enabled Tasks",
     "todayLoginCount": "Today's Logins",
-    "todayOperationCount": "Today's Operation Audits"
+    "todayOperationCount": "Today's Operations"
   },
   "charts": {
     "visitTrend": "Visit Trend",
     "monthlyVisits": "Monthly Visits",
     "visitCount": "Visit Count",
     "visitSource": "Visit Source",
-    "loginTrend": "Login Trend",
-    "operationActionDistribution": "Operation Action Distribution",
-    "loginStatusDistribution": "Login Success/Failure Ratio"
+    "loginTrend": "Login & Operation Activity",
+    "operationActionDistribution": "Operation Actions",
+    "loginStatusDistribution": "Login Health"
   },
   "sources": {
     "searchEngine": "Search Engine",
@@ -118,6 +144,15 @@
       "manage": "Manage sessions",
       "empty": "No active sessions",
       "current": "Current device"
-    }
+    },
+    "myTodos": {
+      "title": "My Pending Tasks",
+      "subtitle": "Workflow approvals awaiting you",
+      "viewAll": "Go to Approvals",
+      "empty": "No pending approvals",
+      "pendingStatus": "Pending",
+      "instancePrefix": "Instance"
+    },
+    "goAnalytics": "Analytics"
   }
 }

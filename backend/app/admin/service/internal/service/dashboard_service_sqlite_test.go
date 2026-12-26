@@ -49,10 +49,10 @@ func dashboardTodayZero() time.Time {
 	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 }
 
-// seedDashboardUser 造一个最小用户（username 是唯一必填列）。
+// seedDashboardUser 造一个最小用户（username 是唯一必填列，补 created_at 以覆盖近 7 天新增口径）。
 func seedDashboardUser(t *testing.T, client *ent.Client, ctx context.Context, username string) {
 	t.Helper()
-	require.NoError(t, client.User.Create().SetUsername(username).Exec(ctx),
+	require.NoError(t, client.User.Create().SetUsername(username).SetCreatedAt(time.Now()).Exec(ctx),
 		"播种用户 %s 应成功", username)
 }
 
@@ -105,7 +105,11 @@ func TestDashboardServiceSqlite_GetOverview(t *testing.T) {
 	require.Equal(t, uint32(2), resp.GetUserCount(), "用户计数应为 2")
 	require.Equal(t, uint32(1), resp.GetRoleCount(), "角色计数应为 1")
 	require.Equal(t, uint32(2), resp.GetTodayLoginCount(), "今日登录只数 LOGIN 两行：LOGOUT 与昨日 LOGIN 不算")
+	require.Equal(t, uint32(1), resp.GetTodayLoginFailedCount(), "今日登录失败应为 1")
+	require.Equal(t, uint32(1), resp.GetYesterdayLoginCount(), "昨日登录应为 1")
 	require.Equal(t, uint32(1), resp.GetTodayOperationCount(), "今日操作只数今天的一行")
+	require.Equal(t, uint32(1), resp.GetYesterdayOperationCount(), "昨日操作应为 1")
+	require.Equal(t, uint32(2), resp.GetRecentNewUserCount(), "近 7 天新增用户应为 2")
 }
 
 // TestDashboardServiceSqlite_GetLoginTrend 验证近 N 天趋势：
@@ -160,7 +164,7 @@ func TestDashboardServiceSqlite_Distributions(t *testing.T) {
 	seedDashboardOperation(t, entClient.Client(), ctx, now, operationauditlog.ActionCreate, "用户乙", false)
 	seedDashboardOperation(t, entClient.Client(), ctx, now, operationauditlog.ActionDelete, "用户甲", true)
 
-	actionDist, err := svc.GetOperationActionDistribution(ctx, nil)
+	actionDist, err := svc.GetOperationActionDistribution(ctx, &adminV1.DistributionRequest{})
 	require.NoError(t, err)
 	actionByLabel := map[string]uint32{}
 	for _, it := range actionDist.GetItems() {
@@ -174,7 +178,7 @@ func TestDashboardServiceSqlite_Distributions(t *testing.T) {
 	seedDashboardLogin(t, entClient.Client(), ctx, now, loginauditlog.ActionTypeLogin, loginauditlog.StatusSuccess, "用户乙")
 	seedDashboardLogin(t, entClient.Client(), ctx, now, loginauditlog.ActionTypeLogin, loginauditlog.StatusFailed, "用户丙")
 
-	statusDist, err := svc.GetLoginStatusDistribution(ctx, nil)
+	statusDist, err := svc.GetLoginStatusDistribution(ctx, &adminV1.DistributionRequest{})
 	require.NoError(t, err)
 	statusByLabel := map[string]uint32{}
 	for _, it := range statusDist.GetItems() {
@@ -183,6 +187,46 @@ func TestDashboardServiceSqlite_Distributions(t *testing.T) {
 	require.Len(t, statusByLabel, 2)
 	require.Equal(t, uint32(2), statusByLabel["SUCCESS"])
 	require.Equal(t, uint32(1), statusByLabel["FAILED"])
+}
+
+// TestDashboardServiceSqlite_GetTopRankings 验证高频活跃用户与失败登录 IP 排行。
+func TestDashboardServiceSqlite_GetTopRankings(t *testing.T) {
+	svc, entClient := newDashboardServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	now := time.Now()
+	seedDashboardOperation(t, entClient.Client(), ctx, now, operationauditlog.ActionCreate, "alice", true)
+	seedDashboardOperation(t, entClient.Client(), ctx, now, operationauditlog.ActionUpdate, "alice", false)
+	seedDashboardOperation(t, entClient.Client(), ctx, now, operationauditlog.ActionRead, "bob", true)
+
+	require.NoError(t, entClient.Client().LoginAuditLog.Create().
+		SetCreatedAt(now).
+		SetActionType(loginauditlog.ActionTypeLogin).
+		SetStatus(loginauditlog.StatusFailed).
+		SetIPAddress("10.0.0.1").
+		Exec(ctx))
+	require.NoError(t, entClient.Client().LoginAuditLog.Create().
+		SetCreatedAt(now).
+		SetActionType(loginauditlog.ActionTypeLogin).
+		SetStatus(loginauditlog.StatusFailed).
+		SetIPAddress("10.0.0.1").
+		Exec(ctx))
+	require.NoError(t, entClient.Client().LoginAuditLog.Create().
+		SetCreatedAt(now).
+		SetActionType(loginauditlog.ActionTypeLogin).
+		SetStatus(loginauditlog.StatusFailed).
+		SetIPAddress("10.0.0.2").
+		Exec(ctx))
+
+	resp, err := svc.GetTopRankings(ctx, &adminV1.GetTopRankingsRequest{Days: int32Ptr(7), Limit: int32Ptr(5)})
+	require.NoError(t, err)
+	require.Len(t, resp.GetActiveUsers(), 2)
+	require.Equal(t, "alice", resp.GetActiveUsers()[0].GetLabel())
+	require.Equal(t, uint32(2), resp.GetActiveUsers()[0].GetCount())
+	require.Equal(t, uint32(1), resp.GetActiveUsers()[0].GetFailedCount())
+	require.Len(t, resp.GetFailedLoginIps(), 2)
+	require.Equal(t, "10.0.0.1", resp.GetFailedLoginIps()[0].GetLabel())
+	require.Equal(t, uint32(2), resp.GetFailedLoginIps()[0].GetCount())
 }
 
 // TestDashboardServiceSqlite_GetAiInsightsGuards 验证 AI 洞察的权限闸：

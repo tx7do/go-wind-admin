@@ -56,56 +56,97 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="w-full max-w-[420px]">
-      <div className="mb-8">
-        <h2 className="mb-2.5 text-[32px] font-extrabold tracking-[-0.5px] text-[color:var(--ant-color-text)]">
-          {t('title')}
-        </h2>
-        <p className="text-[15px] leading-relaxed text-[color:var(--gowind-secondary-text)]">
-          {t('subtitle')}
-        </p>
-      </div>
+    <div className="w-full max-w-[440px]">
+      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div className="mb-6">
+          <h2 className="mb-1.5 text-[28px] font-bold leading-tight tracking-[-0.4px] text-[color:var(--ant-color-text)]">
+            {t('title')}
+          </h2>
+          <p className="text-[14px] leading-relaxed text-[color:var(--gowind-secondary-text)]">
+            {t('subtitle')}
+          </p>
+        </div>
 
-      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         {step === 1 ? (
-          <Form form={form} layout="vertical" onFinish={sendCode}>
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            size="large"
+            onFinish={sendCode}
+            className="login-form"
+          >
             <Form.Item
               name="identifier"
               label={t('identifier')}
+              className="login-form-item"
               rules={[{ required: true, message: t('requiredIdentifier') }]}
             >
-              <Input placeholder={t('identifierPlaceholder')} size="large" />
+              <Input placeholder={t('identifierPlaceholder')} className="h-11 rounded-lg" />
             </Form.Item>
-            <Button type="primary" htmlType="submit" size="large" block loading={sending}>
-              {t('sendCode')}
-            </Button>
+            <Form.Item className="!mb-0 mt-5">
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                block
+                loading={sending}
+                className="login-submit-btn"
+              >
+                {t('sendCode')}
+              </Button>
+            </Form.Item>
           </Form>
         ) : (
-          <Form form={resetForm} layout="vertical" onFinish={resetByCode}>
+          <Form
+            form={resetForm}
+            layout="vertical"
+            requiredMark={false}
+            size="large"
+            onFinish={resetByCode}
+            className="login-form"
+          >
             <Form.Item
               name="code"
               label={t('code')}
+              className="login-form-item"
               rules={[{ required: true, message: t('requiredCode') }]}
             >
-              <Input placeholder={t('codePlaceholder')} size="large" />
+              <Input placeholder={t('codePlaceholder')} className="h-11 rounded-lg" />
             </Form.Item>
             <Form.Item
               name="newPassword"
               label={t('newPassword')}
+              className="login-form-item"
               rules={[{ required: true, message: t('requiredNewPassword') }]}
             >
-              <Input.Password placeholder={t('newPasswordPlaceholder')} size="large" />
+              <Input.Password
+                placeholder={t('newPasswordPlaceholder')}
+                className="h-11 rounded-lg"
+              />
             </Form.Item>
-            <Button type="primary" htmlType="submit" size="large" block loading={resetting}>
-              {t('reset')}
-            </Button>
+            <Form.Item className="!mb-0 mt-5">
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                block
+                loading={resetting}
+                className="login-submit-btn"
+              >
+                {t('reset')}
+              </Button>
+            </Form.Item>
           </Form>
         )}
 
-        <div className="mt-4 text-center">
-          <Button type="link" size="small" onClick={() => navigate('/auth/login')}>
+        <div className="mt-5 text-center">
+          <a
+            className="gowind-auth-link text-[13px] hover:opacity-80 cursor-pointer"
+            onClick={() => navigate('/auth/login')}
+          >
             {t('backToLogin')}
-          </Button>
+          </a>
         </div>
       </div>
     </div>

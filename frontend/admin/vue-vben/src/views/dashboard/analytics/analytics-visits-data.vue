@@ -21,8 +21,6 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 const { isDark } = usePreferences();
 
-// 操作类型分布环形图。后端返回 action 枚举名（CREATE/UPDATE/...），
-// 这里经 i18n 转成本地化文案展示，复用操作审计日志模块的 action.* 翻译。
 const actionLabel = (label?: string): string => {
   switch (label) {
     case 'CREATE':
@@ -47,56 +45,79 @@ const actionLabel = (label?: string): string => {
       return label ?? '';
   }
 };
-const buildOption = (): any => {
+
+const total = computed(() =>
+  (props.data?.items ?? []).reduce((sum, it) => sum + (it.count ?? 0), 0),
+);
+
+const option = computed<any>(() => {
   const items = props.data?.items ?? [];
   return {
-    legend: {
-      bottom: '2%',
+    title: {
+      text: total.value.toLocaleString(),
+      subtext: $t('page.analytics.totalOperations'),
       left: 'center',
+      top: '35%',
+      itemGap: 4,
+      textStyle: {
+        color: isDark.value ? '#F8FAFC' : '#1F2937',
+        fontSize: 22,
+        fontWeight: 600,
+      },
+      subtextStyle: {
+        color: isDark.value ? '#8B949E' : '#676E7C',
+        fontSize: 12,
+      },
+    },
+    legend: {
+      bottom: 0,
+      left: 'center',
+      type: 'scroll',
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 12,
+      textStyle: {
+        color: isDark.value ? '#8B949E' : '#676E7C',
+        fontSize: 12,
+      },
+      pageTextStyle: {
+        color: isDark.value ? '#8B949E' : '#676E7C',
+      },
     },
     series: [
       {
-        animationDelay() {
-          return Math.random() * 100;
-        },
-        animationEasing: 'exponentialInOut',
-        animationType: 'scale',
         avoidLabelOverlap: false,
         color: getSeriesColors(),
         data: items.map((it) => ({
           name: actionLabel(it.label),
-          value: it.count,
+          value: it.count ?? 0,
         })),
-        emphasis: {
-          label: {
-            fontSize: '12',
-            fontWeight: 'bold',
-            show: true,
-          },
-        },
+        emphasis: { scaleSize: 5 },
         itemStyle: {
-          borderRadius: 10,
+          borderRadius: 6,
+          borderColor: isDark.value ? '#111827' : '#FFFFFF',
           borderWidth: 2,
         },
-        label: {
-          position: 'center',
-          show: false,
-        },
-        labelLine: {
-          show: false,
-        },
+        label: { show: false },
+        labelLine: { show: false },
         name: $t('page.analytics.operationActionDistribution'),
-        radius: ['40%', '65%'],
+        radius: ['54%', '76%'],
+        center: ['50%', '44%'],
         type: 'pie',
       },
     ],
     tooltip: {
       trigger: 'item',
+      formatter: '{b}: {c} ({d}%)',
+      backgroundColor: isDark.value ? '#1C2128' : 'rgba(255,255,255,0.96)',
+      borderColor: isDark.value ? 'rgba(255,255,255,0.12)' : '#E5EAF2',
+      textStyle: {
+        color: isDark.value ? '#F8FAFC' : '#1F2937',
+        fontSize: 12,
+      },
     },
   };
-};
-
-const option = computed(() => buildOption());
+});
 
 watch(
   option,
@@ -110,5 +131,5 @@ watch(isDark, () => renderEcharts(option.value));
 </script>
 
 <template>
-  <EchartsUI ref="chartRef" />
+  <EchartsUI ref="chartRef" height="100%" />
 </template>

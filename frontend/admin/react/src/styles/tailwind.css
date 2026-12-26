@@ -61,10 +61,14 @@
 
 /* 统一 Form.Item 间距，确保所有表单元素两端对齐 */
 .login-form .ant-form-item {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.125rem;
 }
 
 /* 记住账号行：减小 antd large 尺寸的默认 min-height */
+.login-form .login-remember-item {
+  margin-bottom: 1.25rem;
+}
+
 .login-form .login-remember-item .ant-form-item-control-input {
   min-height: auto;
 }

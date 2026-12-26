@@ -61,5 +61,12 @@
   "disabled": "已禁用",
   "platformScopeHint": "平台全域视图不属于任何租户，无法发起审批或新建定义——请先在右上角切换到具体租户",
   "modeCanvas": "画布",
-  "modeTree": "审批树"
+  "modeTree": "审批树",
+  "backToList": "返回审批中心",
+  "togglePanel": "折叠/展开属性面板",
+  "fullscreen": "全屏",
+  "exitFullscreen": "退出全屏",
+  "readOnlyHint": "已发布/已禁用，仅供查看",
+  "loadFailed": "加载流程定义失败",
+  "invalidId": "缺少流程定义 ID"
 }

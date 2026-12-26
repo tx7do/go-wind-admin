@@ -75,5 +75,12 @@
   "smsChannel": "短信渠道（凭证）",
   "smsTemplateCode": "短信模板 ID",
   "smsTemplateCodeHint": "服务商侧审核通过的模板；留空用渠道行配置",
-  "leaveDemo": "请假 Demo"
+  "leaveDemo": "请假 Demo",
+  "backToList": "返回审批中心",
+  "togglePanel": "折叠/展开属性面板",
+  "fullscreen": "全屏",
+  "exitFullscreen": "退出全屏",
+  "readOnlyHint": "已发布/已禁用，仅供查看",
+  "loadFailed": "加载流程定义失败",
+  "invalidId": "缺少流程定义 ID"
 }

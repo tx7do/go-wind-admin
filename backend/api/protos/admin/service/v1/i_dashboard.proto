@@ -22,14 +22,13 @@ service DashboardService {
     };
   }
 
-  // 操作审计按 action 分布
-  rpc GetOperationActionDistribution (google.protobuf.Empty) returns (ActionDistributionResponse) {
+  // 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+  rpc GetOperationActionDistribution (DistributionRequest) returns (ActionDistributionResponse) {
     option (google.api.http) = {
       get: "/admin/v1/dashboard/operation-action-distribution"
     };
   }
 
-  // 登录审计按 status 分布
   // AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
   rpc GetAiInsights (AiInsightsRequest) returns (AiInsightsResponse) {
     option (google.api.http) = {
@@ -38,19 +37,43 @@ service DashboardService {
     };
   }
 
-  rpc GetLoginStatusDistribution (google.protobuf.Empty) returns (StatusDistributionResponse) {
+  // 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+  rpc GetLoginStatusDistribution (DistributionRequest) returns (StatusDistributionResponse) {
     option (google.api.http) = {
       get: "/admin/v1/dashboard/login-status-distribution"
+    };
+  }
+
+  // 高频活跃用户与异常登录失败 IP Top N 排行
+  rpc GetTopRankings (GetTopRankingsRequest) returns (TopRankingsResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/dashboard/rankings"
     };
   }
 }
 
 // 概览统计 - 回应
 message DashboardOverviewResponse {
-  uint32 user_count = 1;            // 用户总数
-  uint32 role_count = 2;            // 角色总数
-  uint32 today_login_count = 3;     // 今日登录次数
-  uint32 today_operation_count = 4; // 今日操作审计条数
+  uint32 user_count = 1;                    // 用户总数
+  uint32 role_count = 2;                    // 角色总数
+  uint32 today_login_count = 3;             // 今日登录次数
+  uint32 today_operation_count = 4;         // 今日操作审计条数
+  uint32 yesterday_login_count = 5;         // 昨日登录次数
+  uint32 today_login_failed_count = 6;      // 今日登录失败次数
+  uint32 yesterday_operation_count = 7;     // 昨日操作审计条数
+  uint32 today_operation_failed_count = 8;  // 今日操作失败条数
+  uint32 tenant_count = 9;                  // 租户总数（租户视角为 0）
+  uint32 recent_new_user_count = 10;        // 近 7 天新增用户数
+  uint32 enabled_task_count = 11;           // 启用中的定时任务数
+  uint32 total_task_count = 12;             // 定时任务总数
+}
+
+// 分布查询 - 请求
+message DistributionRequest {
+  optional int32 days = 1 [
+    json_name = "days",
+    (gnostic.openapi.v3.property) = {description: "统计天数；不传或 <=0 表示全量"}
+  ];
 }
 
 // 登录趋势 - 请求
@@ -68,8 +91,36 @@ message LoginTrendResponse {
 
 // 趋势数据点
 message TrendPoint {
-  string date = 1;  // 日期，格式 YYYY-MM-DD
-  uint32 count = 2; // 当日次数
+  string date = 1;            // 日期，格式 YYYY-MM-DD
+  uint32 count = 2;           // 当日登录总次数
+  uint32 success_count = 3;   // 当日登录成功次数
+  uint32 failed_count = 4;    // 当日登录失败次数
+  uint32 operation_count = 5; // 当日操作审计次数
+}
+
+// 排行查询 - 请求
+message GetTopRankingsRequest {
+  optional int32 days = 1 [
+    json_name = "days",
+    (gnostic.openapi.v3.property) = {description: "统计天数，默认 7"}
+  ];
+  optional int32 limit = 2 [
+    json_name = "limit",
+    (gnostic.openapi.v3.property) = {description: "返回条数，默认 5，最大 20"}
+  ];
+}
+
+// 排行项
+message RankingItem {
+  string label = 1;        // 用户名或来源 IP
+  uint32 count = 2;        // 次数
+  uint32 failed_count = 3; // 失败次数（仅活跃用户排行使用）
+}
+
+// 排行查询 - 回应
+message TopRankingsResponse {
+  repeated RankingItem active_users = 1;     // 高频操作用户 Top N
+  repeated RankingItem failed_login_ips = 2; // 异常登录失败 IP Top N
 }
 
 // 操作类型分布 - 回应

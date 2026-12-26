@@ -27,6 +27,17 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'WorkflowDesigner',
+        path: '/workflow/designer',
+        component: () => import('#/views/app/workflow/designer.vue'),
+        meta: {
+          hideInMenu: true,
+          icon: 'lucide:pencil-ruler',
+          title: $t('page.workflow.designerTitle'),
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+      },
+      {
         name: 'WorkflowLeaveDemo',
         path: '/workflow/leave-demo',
         component: () => import('#/views/app/workflow/leave-demo.vue'),

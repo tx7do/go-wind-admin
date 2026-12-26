@@ -75,5 +75,12 @@
   "smsChannel": "SMS channel (credentials)",
   "smsTemplateCode": "SMS template ID",
   "smsTemplateCodeHint": "Provider-approved template; empty = use channel setting",
-  "leaveDemo": "Leave Demo"
+  "leaveDemo": "Leave Demo",
+  "backToList": "Back to Approval Center",
+  "togglePanel": "Toggle Properties Panel",
+  "fullscreen": "Fullscreen",
+  "exitFullscreen": "Exit Fullscreen",
+  "readOnlyHint": "Published / Disabled (read-only)",
+  "loadFailed": "Failed to load workflow definition",
+  "invalidId": "Missing workflow definition ID"
 }

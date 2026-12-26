@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { App, Button, Form, Input, Modal, Tag, Tooltip } from 'antd';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { CheckCircleOutlined, FormOutlined, PauseCircleOutlined, PlusOutlined } from '@ant-design/icons';
@@ -14,12 +15,8 @@ import { useTenantImpersonateStore } from '@/stores/tenant-impersonate';
 const formatDateTimeText = (value?: string) =>
   value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '—';
 
-// 设计器抽屉按需加载：放在 components/workflow/（pages/app/**/*.tsx 会被
-// router eager glob，bpmn-js 链在 bootstrap 阶段求值会卡死应用——2026-12-06 实测）。
-const DesignerDrawer = lazy(() => import('@/components/workflow/designer-drawer'));
-
 /**
- * 流程定义管理（M3 设计器接入）：列表（四态）+ 新建（DRAFT）+ 设计器抽屉
+ * 流程定义管理（M3 设计器接入）：列表（四态）+ 新建（DRAFT）+ 独立全屏 Studio 设计页
  * （DRAFT 可编辑保存）+ 发布（服务端 flow.ValidateDefinition 校验）/禁用。
  *
  * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（新建同名 code 自增
@@ -43,6 +40,7 @@ interface WorkflowDefinitionRow {
 
 export const DefinitionsManager = () => {
   const { t } = useI18n('workflow');
+  const navigate = useNavigate();
   const { message } = App.useApp();
   const actionRef = useRef<ActionType>(null);
   // 代租户态读取一次即可：切换租户走整页重载
@@ -55,8 +53,6 @@ const platformScope =
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm] = Form.useForm();
   const [creating, setCreating] = useState(false);
-
-  const [designerDef, setDesignerDef] = useState<WorkflowDefinitionRow | undefined>(undefined);
 
   async function createDefinition(values: { code: string; remark?: string }) {
     setCreating(true);
@@ -99,7 +95,7 @@ const platformScope =
 
   const columns: ProColumns<WorkflowDefinitionRow>[] = [
     { title: t('colCode'), dataIndex: 'code', width: 170 },
-    { title: t('colVersion'), dataIndex: 'version', width: 90, render: (_, row) => `v${row.version ?? '?'}` },
+    { title: t('colVersion'), dataIndex: 'version', width: 90, render: (_, row) => (row.version ? `v${row.version}` : '—') },
     {
       title: t('colStatusDef'),
       dataIndex: 'definitionStatus',
@@ -130,7 +126,15 @@ const platformScope =
           actions={[
             ...(row.definitionStatus === 'DRAFT'
               ? [
-                  { key: 'design', label: t('design'), icon: <FormOutlined />, onClick: () => setDesignerDef(row) },
+                  {
+                    key: 'design',
+                    label: t('design'),
+                    icon: <FormOutlined />,
+                    onClick: () => {
+                      if (!row.id) return;
+                      navigate(`/workflow/designer?id=${row.id}`);
+                    },
+                  },
                   { key: 'publish', label: t('publish'), icon: <CheckCircleOutlined />, onClick: () => toggleStatus(row, true) },
                 ]
               : []),
@@ -145,27 +149,25 @@ const platformScope =
 
   return (
     // ListTable 内置撑满接管要求 .listtable-fill 父级是 flex column
-    //（requireFlexParent）——与三个任务 tab 同构。
     <div className="h-full flex flex-col">
-      <div style={{ marginBottom: 12 }}>
-        <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={platformScope}
-            onClick={() => setCreateOpen(true)}
-          >
-            {t('newDefinition')}
-          </Button>
-        </Tooltip>
-      </div>
-      {/* ListTable 内置撑满接管（不传 scroll.y），页内不手写 useProTableScrollY 样板 */}
+      {/* ListTable 内置撑满接管（不传 scroll.y），新建按钮收敛进 toolBarRender */}
       <ListTable<WorkflowDefinitionRow>
-        headerTitle={t('tabDefinitions')}
         actionRef={actionRef}
         rowKey={(row) => String(row.id ?? row.code ?? '')}
         search={false}
         options={{ reload: true, density: false, setting: false }}
+        toolBarRender={() => [
+          <Tooltip key="create" title={platformScope ? t('platformScopeHint') : undefined}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={platformScope}
+              onClick={() => setCreateOpen(true)}
+            >
+              {t('newDefinition')}
+            </Button>
+          </Tooltip>,
+        ]}
         columns={columns}
         request={async (params: { current?: number; pageSize?: number }) => {
           const res = await apiClient.workflowService.ListWorkflowDefinition({
@@ -199,20 +201,6 @@ const platformScope =
           </Form.Item>
         </Form>
       </Modal>
-
-      {/* 设计器抽屉：React.lazy 按需加载（bpmn-js 不进首屏） */}
-      {designerDef && (
-        <Suspense fallback={null}>
-          <DesignerDrawer
-            def={designerDef}
-            onClose={() => setDesignerDef(undefined)}
-            onSaved={() => {
-              setDesignerDef(undefined);
-              actionRef.current?.reload();
-            }}
-          />
-        </Suspense>
-      )}
     </div>
   );
 };

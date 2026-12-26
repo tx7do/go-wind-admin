@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"database/sql"
+	"sort"
 	"time"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -13,6 +14,8 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/loginauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/operationauditlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/task"
+	"go-wind-admin/app/admin/service/internal/data/ent/user"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 )
@@ -28,10 +31,20 @@ type DistributionRow struct {
 	Count  int    `sql:"count"`
 }
 
-// TrendRow 是登录趋势按日分桶后的结果项（日期 + 次数），由 service 层使用。
+// TrendRow 是登录与操作趋势按日分桶后的结果项，由 service 层使用。
 type TrendRow struct {
-	Date  string
-	Count int
+	Date           string
+	Count          int
+	SuccessCount   int
+	FailedCount    int
+	OperationCount int
+}
+
+// RankingRow 是高频活跃用户或异常登录失败 IP 排行项。
+type RankingRow struct {
+	Label       string
+	Count       int
+	FailedCount int
 }
 
 // DashboardRepo 聚合多张表做只读统计。
@@ -104,10 +117,111 @@ func (r *DashboardRepo) CountTodayOperations(ctx context.Context) (int, error) {
 	return count, nil
 }
 
-// LoginTrend 统计近 days 天每日登录次数（action_type = LOGIN）。
-// ent 的 GroupBy 只支持已有列、不支持 DATE() 等原生表达式，且 prepareQuery 会校验列名，
-// 故这里只 Select 出 created_at 单列，在内存按天分桶补零。
-// 近 N 天登录审计数据量可控，单列查询开销可接受。
+// CountLoginsInRange 统计 [start, end) 窗口内的登录次数（action_type = LOGIN）。
+func (r *DashboardRepo) CountLoginsInRange(ctx context.Context, start, end time.Time) (int, error) {
+	count, err := r.entClient.Client().LoginAuditLog.Query().
+		Where(
+			loginauditlog.ActionTypeEQ(loginauditlog.ActionTypeLogin),
+			loginauditlog.CreatedAtGTE(start),
+			loginauditlog.CreatedAtLT(end),
+		).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count logins in range failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count logins in range failed")
+	}
+	return count, nil
+}
+
+// CountTodayLoginFailures 统计今日登录失败次数。
+func (r *DashboardRepo) CountTodayLoginFailures(ctx context.Context) (int, error) {
+	today := startOfToday()
+	count, err := r.entClient.Client().LoginAuditLog.Query().
+		Where(
+			loginauditlog.ActionTypeEQ(loginauditlog.ActionTypeLogin),
+			loginauditlog.StatusEQ(loginauditlog.StatusFailed),
+			loginauditlog.CreatedAtGTE(today),
+		).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count today login failures failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count today login failures failed")
+	}
+	return count, nil
+}
+
+// CountOperationsInRange 统计 [start, end) 窗口内的操作审计条数。
+func (r *DashboardRepo) CountOperationsInRange(ctx context.Context, start, end time.Time) (int, error) {
+	count, err := r.entClient.Client().OperationAuditLog.Query().
+		Where(
+			operationauditlog.CreatedAtGTE(start),
+			operationauditlog.CreatedAtLT(end),
+		).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count operations in range failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count operations in range failed")
+	}
+	return count, nil
+}
+
+// CountTodayOperationFailures 统计今日操作审计失败条数。
+func (r *DashboardRepo) CountTodayOperationFailures(ctx context.Context) (int, error) {
+	today := startOfToday()
+	count, err := r.entClient.Client().OperationAuditLog.Query().
+		Where(
+			operationauditlog.SuccessEQ(false),
+			operationauditlog.CreatedAtGTE(today),
+		).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count today operation failures failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count today operation failures failed")
+	}
+	return count, nil
+}
+
+// CountTenants 统计租户总数（仅平台视角调用）。
+func (r *DashboardRepo) CountTenants(ctx context.Context) (int, error) {
+	count, err := r.entClient.Client().Tenant.Query().Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count tenants failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count tenants failed")
+	}
+	return count, nil
+}
+
+// CountRecentUsers 统计 since 之后新增的用户数。
+func (r *DashboardRepo) CountRecentUsers(ctx context.Context, since time.Time) (int, error) {
+	count, err := r.entClient.Client().User.Query().
+		Where(user.CreatedAtGTE(since)).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count recent users failed: %s", err.Error())
+		return 0, adminV1.ErrorInternalServerError("count recent users failed")
+	}
+	return count, nil
+}
+
+// CountTasks 统计启用中的定时任务数与总数。
+func (r *DashboardRepo) CountTasks(ctx context.Context) (enabled int, total int, err error) {
+	total, err = r.entClient.Client().Task.Query().Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count total tasks failed: %s", err.Error())
+		return 0, 0, adminV1.ErrorInternalServerError("count tasks failed")
+	}
+	enabled, err = r.entClient.Client().Task.Query().
+		Where(task.EnableEQ(true)).
+		Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "count enabled tasks failed: %s", err.Error())
+		return 0, 0, adminV1.ErrorInternalServerError("count enabled tasks failed")
+	}
+	return enabled, total, nil
+}
+
+// LoginTrend 统计近 days 天每日登录（总/成功/失败）与操作审计次数。
+// ent 的 GroupBy 只支持已有列、不支持 DATE() 等原生表达式，故只 Select 必要列并在内存按天分桶补零。
 func (r *DashboardRepo) LoginTrend(ctx context.Context, days int) ([]TrendRow, error) {
 	if days <= 0 {
 		days = 7
@@ -115,20 +229,34 @@ func (r *DashboardRepo) LoginTrend(ctx context.Context, days int) ([]TrendRow, e
 	today := startOfToday()
 	start := today.AddDate(0, 0, -(days - 1))
 
-	type onlyCreated struct {
-		CreatedAt time.Time `sql:"created_at"`
+	type loginRow struct {
+		CreatedAt time.Time            `sql:"created_at"`
+		Status    loginauditlog.Status `sql:"status"`
 	}
-	var logs []onlyCreated
+	var loginLogs []loginRow
 	err := r.entClient.Client().LoginAuditLog.Query().
 		Where(
 			loginauditlog.ActionTypeEQ(loginauditlog.ActionTypeLogin),
 			loginauditlog.CreatedAtGTE(start),
 		).
-		Select(loginauditlog.FieldCreatedAt).
-		Scan(ctx, &logs)
+		Select(loginauditlog.FieldCreatedAt, loginauditlog.FieldStatus).
+		Scan(ctx, &loginLogs)
 	if err != nil {
 		r.log.Errorf(ctx, "login trend select failed: %s", err.Error())
 		return nil, adminV1.ErrorInternalServerError("login trend query failed")
+	}
+
+	type opRow struct {
+		CreatedAt time.Time `sql:"created_at"`
+	}
+	var opLogs []opRow
+	err = r.entClient.Client().OperationAuditLog.Query().
+		Where(operationauditlog.CreatedAtGTE(start)).
+		Select(operationauditlog.FieldCreatedAt).
+		Scan(ctx, &opLogs)
+	if err != nil {
+		r.log.Errorf(ctx, "operation trend select failed: %s", err.Error())
+		return nil, adminV1.ErrorInternalServerError("operation trend query failed")
 	}
 
 	// 按日期初始化桶，保证无记录的日期也有零值，结果按日期升序。
@@ -138,24 +266,38 @@ func (r *DashboardRepo) LoginTrend(ctx context.Context, days int) ([]TrendRow, e
 	for i := 0; i < days; i++ {
 		d := start.AddDate(0, 0, i).Format("2006-01-02")
 		idx[d] = i
-		buckets = append(buckets, TrendRow{Date: d, Count: 0})
+		buckets = append(buckets, TrendRow{Date: d})
 	}
-	for _, lg := range logs {
+	for _, lg := range loginLogs {
 		d := lg.CreatedAt.In(loc).Format("2006-01-02")
 		if i, ok := idx[d]; ok {
 			buckets[i].Count++
+			switch lg.Status {
+			case loginauditlog.StatusSuccess:
+				buckets[i].SuccessCount++
+			case loginauditlog.StatusFailed:
+				buckets[i].FailedCount++
+			}
+		}
+	}
+	for _, op := range opLogs {
+		d := op.CreatedAt.In(loc).Format("2006-01-02")
+		if i, ok := idx[d]; ok {
+			buckets[i].OperationCount++
 		}
 	}
 	return buckets, nil
 }
 
-// OperationActionDistribution 按操作类型（action）分组统计。
-// 返回的 Label 是 action 枚举值字符串（CREATE/UPDATE/...），由 service 层透传，前端做 i18n 映射。
-// GroupBy 的字段会被自动 select；用 ent.As(ent.Count(),"count") 给计数列起别名，
-// 配合 struct 的 sql tag 映射；分组列名即字段名 "action"，故 struct 用 Label `sql:"action"`。
-func (r *DashboardRepo) OperationActionDistribution(ctx context.Context) ([]DistributionRow, error) {
+// OperationActionDistribution 按操作类型（action）分组统计，days > 0 时限定近 days 天窗口。
+func (r *DashboardRepo) OperationActionDistribution(ctx context.Context, days ...int) ([]DistributionRow, error) {
+	q := r.entClient.Client().OperationAuditLog.Query()
+	if len(days) > 0 && days[0] > 0 {
+		start := startOfToday().AddDate(0, 0, -(days[0] - 1))
+		q = q.Where(operationauditlog.CreatedAtGTE(start))
+	}
 	var rows []DistributionRow
-	err := r.entClient.Client().OperationAuditLog.Query().
+	err := q.
 		GroupBy(operationauditlog.FieldAction).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &rows)
@@ -166,11 +308,15 @@ func (r *DashboardRepo) OperationActionDistribution(ctx context.Context) ([]Dist
 	return rows, nil
 }
 
-// LoginStatusDistribution 按登录状态（status）分组统计。
-// Label 为 status 枚举值字符串（SUCCESS/FAILED/...）。
-func (r *DashboardRepo) LoginStatusDistribution(ctx context.Context) ([]DistributionRow, error) {
+// LoginStatusDistribution 按登录状态（status）分组统计，days > 0 时限定近 days 天窗口。
+func (r *DashboardRepo) LoginStatusDistribution(ctx context.Context, days ...int) ([]DistributionRow, error) {
+	q := r.entClient.Client().LoginAuditLog.Query()
+	if len(days) > 0 && days[0] > 0 {
+		start := startOfToday().AddDate(0, 0, -(days[0] - 1))
+		q = q.Where(loginauditlog.CreatedAtGTE(start))
+	}
 	var rows []DistributionRow
-	err := r.entClient.Client().LoginAuditLog.Query().
+	err := q.
 		GroupBy(loginauditlog.FieldStatus).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &rows)
@@ -179,6 +325,120 @@ func (r *DashboardRepo) LoginStatusDistribution(ctx context.Context) ([]Distribu
 		return nil, adminV1.ErrorInternalServerError("login status distribution query failed")
 	}
 	return rows, nil
+}
+
+// TopActiveUsers 统计近 days 天内操作审计次数最多的前 limit 名用户（纯 Ent 查询，兼容 PG/SQLite）。
+func (r *DashboardRepo) TopActiveUsers(ctx context.Context, days, limit int) ([]RankingRow, error) {
+	if days <= 0 {
+		days = 7
+	}
+	if limit <= 0 {
+		limit = 5
+	}
+	if limit > 20 {
+		limit = 20
+	}
+	start := startOfToday().AddDate(0, 0, -(days - 1))
+
+	type opUserRow struct {
+		Username string `sql:"username"`
+		Success  bool   `sql:"success"`
+	}
+	var rows []opUserRow
+	err := r.entClient.Client().OperationAuditLog.Query().
+		Where(operationauditlog.CreatedAtGTE(start)).
+		Select(operationauditlog.FieldUsername, operationauditlog.FieldSuccess).
+		Scan(ctx, &rows)
+	if err != nil {
+		r.log.Errorf(ctx, "top active users select failed: %s", err.Error())
+		return nil, adminV1.ErrorInternalServerError("top active users query failed")
+	}
+
+	agg := make(map[string]*RankingRow)
+	for _, row := range rows {
+		name := row.Username
+		if name == "" {
+			continue
+		}
+		item, ok := agg[name]
+		if !ok {
+			item = &RankingRow{Label: name}
+			agg[name] = item
+		}
+		item.Count++
+		if !row.Success {
+			item.FailedCount++
+		}
+	}
+
+	out := make([]RankingRow, 0, len(agg))
+	for _, item := range agg {
+		out = append(out, *item)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Count != out[j].Count {
+			return out[i].Count > out[j].Count
+		}
+		return out[i].Label < out[j].Label
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
+// TopFailedLoginIPs 统计近 days 天内登录失败次数最多的前 limit 个来源 IP（纯 Ent 查询，兼容 PG/SQLite）。
+func (r *DashboardRepo) TopFailedLoginIPs(ctx context.Context, days, limit int) ([]RankingRow, error) {
+	if days <= 0 {
+		days = 7
+	}
+	if limit <= 0 {
+		limit = 5
+	}
+	if limit > 20 {
+		limit = 20
+	}
+	start := startOfToday().AddDate(0, 0, -(days - 1))
+
+	type ipRow struct {
+		IPAddress string `sql:"ip_address"`
+	}
+	var rows []ipRow
+	err := r.entClient.Client().LoginAuditLog.Query().
+		Where(
+			loginauditlog.ActionTypeEQ(loginauditlog.ActionTypeLogin),
+			loginauditlog.StatusEQ(loginauditlog.StatusFailed),
+			loginauditlog.CreatedAtGTE(start),
+		).
+		Select(loginauditlog.FieldIPAddress).
+		Scan(ctx, &rows)
+	if err != nil {
+		r.log.Errorf(ctx, "top failed login ips select failed: %s", err.Error())
+		return nil, adminV1.ErrorInternalServerError("top failed login ips query failed")
+	}
+
+	counts := make(map[string]int)
+	for _, row := range rows {
+		if row.IPAddress == "" {
+			continue
+		}
+		counts[row.IPAddress]++
+	}
+
+	out := make([]RankingRow, 0, len(counts))
+	for ip, c := range counts {
+		out = append(out, RankingRow{Label: ip, Count: c})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Count != out[j].Count {
+			return out[i].Count > out[j].Count
+		}
+		return out[i].Label < out[j].Label
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
 }
 
 // ── 安全与异常洞察（审计明细的行为模式挖掘，非页面聚合数字的复述） ──────

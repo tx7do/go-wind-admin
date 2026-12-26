@@ -1,68 +1,202 @@
 <template>
-  <div ref="rootRef" class="bi-designer-page">
-    <!-- 页级工具条：编辑目标 + 保存状态 + 预览/全屏 -->
-    <div class="bi-designer-page__bar">
-      <span class="bi-designer-page__target">{{ targetLabel }}</span>
-      <span v-if="realDashboardId" class="bi-designer-page__status" :class="`is-${saveStatus}`">
-        {{ statusText }}
-      </span>
-      <span class="bi-designer-page__spacer"></span>
-      <ElTooltip v-if="realDashboardId" :content="$t('pages.biDashboard.updateThumbnail')" placement="top">
-        <ElButton circle :loading="thumbBusy" @click="handleUpdateThumbnail">
-          <ElIcon><Picture /></ElIcon>
+  <div
+    ref="rootRef"
+    class="bi-studio"
+    :class="{
+      'bi-studio--left-collapsed': leftCollapsed,
+      'bi-studio--right-collapsed': rightCollapsed,
+    }"
+  >
+    <!-- 单行 Studio 顶栏（释放纵向画布空间） -->
+    <div class="bi-studio__topbar">
+      <div class="bi-studio__topbar-left">
+        <ElTooltip :content="$t('pages.biDashboard.backToManage')" placement="bottom">
+          <ElButton text circle @click="router.push('/bi/manage')">
+            <ElIcon><ArrowLeft /></ElIcon>
+          </ElButton>
+        </ElTooltip>
+        <span class="bi-studio__topbar-divider" />
+
+        <template v-if="realDashboardId || isCreateMode">
+          <ElInput
+            v-model="meta.name"
+            :placeholder="$t('pages.biDashboard.namePlaceholder')"
+            class="bi-studio__title-input"
+          />
+          <ElPopover
+            v-model:visible="settingsOpen"
+            trigger="click"
+            placement="bottom-start"
+            :width="300"
+            :title="$t('pages.biDashboard.settings')"
+          >
+            <template #reference>
+              <span class="inline-flex">
+                <ElTooltip :content="$t('pages.biDashboard.settings')" placement="bottom">
+                  <ElButton text circle>
+                    <ElIcon><Setting /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+              </span>
+            </template>
+            <ElForm label-position="top" size="small">
+              <ElFormItem :label="$t('pages.biDashboard.code')" required>
+                <ElInput
+                  v-model="meta.code"
+                  :placeholder="$t('pages.biDashboard.codePlaceholder')"
+                />
+              </ElFormItem>
+              <ElFormItem :label="$t('pages.biDashboard.remark')">
+                <ElInput v-model="meta.remark" type="textarea" :rows="2" />
+              </ElFormItem>
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-[color:var(--el-text-color-secondary)]">
+                    {{ $t("pages.biDashboard.isEnabled") }}
+                  </span>
+                  <ElSwitch v-model="meta.isEnabled" size="small" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-[color:var(--el-text-color-secondary)]">
+                    {{ $t("pages.biDashboard.isPublic") }}
+                  </span>
+                  <ElSwitch v-model="meta.isPublic" size="small" />
+                </div>
+              </div>
+            </ElForm>
+          </ElPopover>
+        </template>
+        <span v-else class="bi-studio__draft-title">
+          {{ $t("pages.biDashboard.localDraft") }}
+        </span>
+
+        <span
+          v-if="realDashboardId && saveStatus !== 'idle'"
+          class="bi-studio__status"
+          :class="`is-${saveStatus}`"
+        >
+          <span class="bi-studio__status-dot" />
+          {{ statusText }}
+        </span>
+        <span v-if="isCreateMode" class="bi-studio__status is-unsaved">
+          <span class="bi-studio__status-dot" />
+          {{ $t("pages.biDashboard.unsavedDraft") }}
+        </span>
+      </div>
+
+      <div class="bi-studio__topbar-right">
+        <ElTooltip :content="$t('pages.biDashboard.toggleLeftPanel')" placement="bottom">
+          <ElButton
+            :type="leftCollapsed ? 'default' : undefined"
+            :text="!leftCollapsed"
+            circle
+            @click="leftCollapsed = !leftCollapsed"
+          >
+            <ElIcon><Grid /></ElIcon>
+          </ElButton>
+        </ElTooltip>
+        <ElTooltip :content="$t('pages.biDashboard.toggleRightPanel')" placement="bottom">
+          <ElButton
+            :type="rightCollapsed ? 'default' : undefined"
+            :text="!rightCollapsed"
+            circle
+            @click="rightCollapsed = !rightCollapsed"
+          >
+            <ElIcon><Operation /></ElIcon>
+          </ElButton>
+        </ElTooltip>
+        <span class="bi-studio__topbar-divider" />
+
+        <template v-if="realDashboardId">
+          <ElTooltip :content="$t('pages.biDashboard.updateThumbnail')" placement="bottom">
+            <ElButton text circle :loading="thumbBusy" @click="handleUpdateThumbnail">
+              <ElIcon><Picture /></ElIcon>
+            </ElButton>
+          </ElTooltip>
+          <ElButton size="small" @click="goPreview">
+            <ElIcon class="mr-1"><View /></ElIcon>
+            {{ $t("pages.biDashboard.preview") }}
+          </ElButton>
+        </template>
+
+        <ElTooltip
+          :content="isFullscreen ? $t('pages.curd.toolbar.fullscreenExit') : $t('pages.curd.toolbar.fullscreen')"
+          placement="bottom"
+        >
+          <ElButton text circle @click="toggleFullscreen">
+            <SvgIcon :icon="isFullscreen ? 'fullscreen-exit' : 'fullscreen'" />
+          </ElButton>
+        </ElTooltip>
+
+        <ElButton
+          v-if="realDashboardId || isCreateMode"
+          type="primary"
+          size="small"
+          :loading="savingManual"
+          @click="handleSave"
+        >
+          <ElIcon class="mr-1"><DocumentChecked /></ElIcon>
+          {{ isCreateMode ? $t("pages.biDashboard.createAndSave") : $t("pages.biDashboard.save") }}
         </ElButton>
-      </ElTooltip>
-      <ElButton v-if="realDashboardId" size="small" @click="goPreview">
-        {{ $t("pages.biDashboard.preview") }}
-      </ElButton>
-      <ElTooltip :content="$t('pages.curd.toolbar.fullscreen')" placement="top">
-        <ElButton circle @click="toggleFullscreen">
-          <SvgIcon :icon="isFullscreen ? 'fullscreen-exit' : 'fullscreen'" />
-        </ElButton>
-      </ElTooltip>
+      </div>
     </div>
 
-    <div class="bi-designer-page__canvas">
-      <!-- ready 门：取数完成前不挂画布——BiDesigner 不回灌运行期 props，先挂会以演示 schema
-           落地且不随加载结果重挂（key 相同），自动保存会把演示内容覆盖进库 -->
-      <!-- 不能写 display:block：会压过组件 scoped 的 display:flex，
-           内部 __body flex:1 失效 → 画布塌成内容高、无法滚动、抽屉里不撑满 -->
+    <!-- 全高画布主体 -->
+    <div class="bi-studio__body">
       <BiDesigner
         v-if="ready"
         :key="canvasKey"
-        :demo="!initialSchema"
+        :demo="isCreateMode || !initialSchema"
         :initial-schema="initialSchema"
         style="height: 100%"
         @change="onSchemaChange"
-        />
-
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * BI 独立设计器页：
- * - ?id=N：加载库中仪表盘，画布改动防抖自动保存回写（version 乐观锁，409 后自动刷新版本）；
- *   「预览」跳仪表盘渲染页；加载失败真切到草稿模式（URL 换 ?id=draft，绝不用草稿内容回写服务端）
- * - 无 id / ?id=draft：本地草稿（localStorage，按租户+用户隔离键），保存落草稿，不进服务端
- * - 防抖尾窗在换目标 / 站内卸载时 flush；关页场景仅草稿可同步落盘（服务端尾窗放弃）
- * - 全屏：@vueuse/core useFullscreen，进入时把页面底色刷成布局底色（fullscreen 元素透出黑底）
+ * BI 独立全屏工作室页（/bi/designer，vue-element 端）：
+ * - ?mode=create：新建模式，顶栏内联编辑名称 + 齿轮弹层配置编码/备注/启用/共享，点击「创建并保存」落库并切换 URL 到 ?id=<newId>
+ * - ?id=N：编辑模式，支持防抖自动保存 + 手动保存 + 更新缩略图 + 预览 + 左右面板折叠 + 全屏
+ * - 无 id / ?id=draft：本地草稿模式
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElButton, ElIcon, ElMessage, ElTooltip } from "element-plus";
-import { Picture } from "@element-plus/icons-vue";
+import {
+  ElButton,
+  ElForm,
+  ElFormItem,
+  ElIcon,
+  ElInput,
+  ElMessage,
+  ElPopover,
+  ElSwitch,
+  ElTooltip,
+} from "element-plus";
+import {
+  ArrowLeft,
+  DocumentChecked,
+  Grid,
+  Operation,
+  Picture,
+  Setting,
+  View,
+} from "@element-plus/icons-vue";
 import { useFullscreen } from "@vueuse/core";
 import { BiDesigner, provideBiEnv, setBiLocale } from "@go-wind/bi-vue";
 import "@go-wind/bi-vue/style.css";
+import "./studio.css";
 import type { BiDashboardSchema } from "@go-wind/bi-core";
 
 import {
   fetchBiDashboard,
+  useCreateBiDashboard,
   useSaveBiDashboardPayload,
   useUpdateBiDashboard,
 } from "@/api/composables/bi_dashboard";
+import { queryClient } from "@/plugins/vue-query";
 import { useI18n } from "@go-wind/admin-element";
 import { biDraftStorageKey } from "../biDraft";
 import { biResolvers } from "../bi-resolvers";
@@ -71,15 +205,11 @@ import SvgIcon from "@/components/SvgIcon/index.vue";
 
 defineOptions({ name: "BiDesignerPage" });
 
-/** 本地草稿视图哨兵（与仪表盘页同语义） */
 const DRAFT_SENTINEL = "draft";
-/** 自动保存防抖 */
 const SAVE_DEBOUNCE_MS = 1200;
 
-/** 防抖挂起的待保存内容（flush 用；mode 决定落草稿还是服务端） */
 interface PendingSave {
   mode: "draft" | "server";
-  /** server 模式的目标 id（换目标 flush 时必须用记录里的 id，不能用当前路由的） */
   id?: string;
   schema: BiDashboardSchema;
   payloadStr: string;
@@ -90,76 +220,79 @@ const router = useRouter();
 const { t, locale } = useI18n();
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
 const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
-// 缩略图更新中（按钮 loading）
-const thumbBusy = ref(false);
+const { mutateAsync: createDashboard } = useCreateBiDashboard();
 
 provideBiEnv({ resolvers: biResolvers });
 
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);
 
-// 仪表盘 ID 已是字符串（uint64 → protojson 字符串），路由 query 直接透传；
-// 空串/0 视为无 id，'draft' 是哨兵（显式草稿模式），不是真实 id。
-// computed + watch：同路由不同 query 导航复用组件实例，非响应式取值会停在旧目标上
 const dashboardId = computed(() => {
   const id = route.query.id;
   return typeof id === "string" && id !== "" && id !== "0" ? id : undefined;
 });
+const isCreateMode = computed(
+  () => route.query.mode === "create" && !dashboardId.value,
+);
 const realDashboardId = computed(() =>
   dashboardId.value === DRAFT_SENTINEL ? undefined : dashboardId.value,
 );
 
 const initialSchema = ref<Partial<BiDashboardSchema> | undefined>(undefined);
-const targetName = ref("");
-/** 内容基线：首帧回显（normalizeSchema 会补默认值，与服务端原文永不字符串相等）
- *  定为画布首次 emit 的规范化串；此后内容与基线相同（如 select 类无内容变更）跳过保存 */
+const latestSchema = ref<BiDashboardSchema | null>(null);
 const baselinePayload = ref<string | null>(null);
-/** 乐观锁本地持有版本：保存成功后 +1，409 后从服务端刷新 */
 const versionRef = ref(1);
 const saveStatus = ref<"idle" | "saving" | "saved" | "conflict">("idle");
-/** 取数完成前不挂画布（见模板注释） */
+const savingManual = ref(false);
+const thumbBusy = ref(false);
+const leftCollapsed = ref(false);
+const rightCollapsed = ref(false);
+const settingsOpen = ref(false);
 const ready = ref(false);
-/** 防抖挂起的待保存内容（flush 用） */
 const pendingSave = ref<PendingSave | null>(null);
-/** 串行化守卫：快速连切目标时丢弃过期加载结果 */
 let loadToken = 0;
 
-const canvasKey = computed(() => `${realDashboardId.value ?? "draft"}`);
+const meta = reactive({
+  name: "",
+  code: "",
+  remark: "",
+  isEnabled: true,
+  isPublic: false,
+});
 
-const targetLabel = computed(() =>
-  realDashboardId.value
-    ? targetName.value || `#${realDashboardId.value}`
-    : t("pages.biDashboard.localDraft"),
+const canvasKey = computed(
+  () => `${realDashboardId.value ?? (isCreateMode.value ? "create" : "draft")}`,
 );
 
 const statusText = computed(() => {
   switch (saveStatus.value) {
-    case "saving": return t("pages.biDashboard.statusSaving");
-    case "saved": return t("pages.biDashboard.statusSaved");
-    case "conflict": return t("pages.biDashboard.statusConflict");
-    default: return "";
+    case "saving":
+      return t("pages.biDashboard.statusSaving");
+    case "saved":
+      return t("pages.biDashboard.statusSaved");
+    case "conflict":
+      return t("pages.biDashboard.statusConflict");
+    default:
+      return "";
   }
 });
 
-// ============ 全屏：进入时补页面底色（fullscreen 元素透出 UA 黑底） ============
 function toggleFullscreen() {
+  if (!rootRef.value) return;
   if (!isFullscreen.value) {
-    rootRef.value!.style.background = getComputedStyle(document.documentElement).backgroundColor;
+    rootRef.value.style.background = getComputedStyle(document.documentElement).backgroundColor;
   } else {
-    rootRef.value!.style.background = "";
+    rootRef.value.style.background = "";
   }
   void toggleFs();
 }
 
-// ============ 加载 ============
-// 目标切换：先 flush 上一目标尾窗，再重置加载门/内容/基线/版本/冲突状态
-// （initialSchema 是挂载快照，画布 key 随目标变化重挂载，必须等新内容就绪再放行）
 async function loadSchema() {
   const token = ++loadToken;
   flushPendingSave();
   ready.value = false;
   initialSchema.value = undefined;
-  targetName.value = "";
+  latestSchema.value = null;
   baselinePayload.value = null;
   versionRef.value = 1;
   conflictToasted = false;
@@ -170,7 +303,11 @@ async function loadSchema() {
     try {
       const row = await fetchBiDashboard(id);
       if (token !== loadToken) return;
-      targetName.value = row.name || "";
+      meta.name = row.name || "";
+      meta.code = row.code || "";
+      meta.remark = row.remark || "";
+      meta.isEnabled = row.isEnabled ?? true;
+      meta.isPublic = row.isPublic ?? false;
       versionRef.value = row.version ?? 1;
       if (row.payload) {
         initialSchema.value = JSON.parse(row.payload);
@@ -178,7 +315,6 @@ async function loadSchema() {
     } catch (error) {
       console.error("[bi-designer] 加载仪表盘失败，切换为本地草稿", error);
       ElMessage.error(t("pages.biDashboard.loadFailed"));
-      // 真切到草稿模式：URL 换哨兵触发 watch 重跑走草稿分支（ready 保持 false 等放行）
       void router.replace({ query: { ...route.query, id: DRAFT_SENTINEL } });
       return;
     }
@@ -186,6 +322,17 @@ async function loadSchema() {
     ready.value = true;
     return;
   }
+
+  if (isCreateMode.value) {
+    meta.name = "";
+    meta.code = "";
+    meta.remark = "";
+    meta.isEnabled = true;
+    meta.isPublic = false;
+    ready.value = true;
+    return;
+  }
+
   loadDraft();
   ready.value = true;
 }
@@ -204,21 +351,28 @@ function loadDraft() {
 
 onMounted(() => {
   setBiLocale(locale.value.startsWith("zh") ? "zh-CN" : "en-US");
-  // 关页/刷新：只有草稿能同步落盘（服务端尾窗放弃；站内导航由 onBeforeUnmount flush 兜住）
   window.addEventListener("pagehide", onPageHide);
   void loadSchema();
 });
 
-// 选择器/URL 驱动的目标变化都要重新加载（挂载由 onMounted 调一次，不 immediate 防重复）
-watch(dashboardId, () => {
+watch(locale, (val) => {
+  setBiLocale(val.startsWith("zh") ? "zh-CN" : "en-US");
+});
+
+watch([dashboardId, isCreateMode], () => {
   void loadSchema();
 });
 
-// ============ 自动保存 ============
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let conflictToasted = false;
 
-/** 防抖到期：按挂起记录分流（草稿同步落盘 / 服务端异步保存） */
+function clearTimer() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+}
+
 function firePendingSave() {
   const pending = pendingSave.value;
   saveTimer = null;
@@ -231,12 +385,8 @@ function firePendingSave() {
   }
 }
 
-/** 立即清掉防抖尾窗（切目标 / 卸载时调用，尾部编辑不丢） */
 function flushPendingSave() {
-  if (saveTimer) {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-  }
+  clearTimer();
   if (pendingSave.value) {
     firePendingSave();
   }
@@ -247,20 +397,20 @@ function onPageHide() {
 }
 
 function onSchemaChange(schema: BiDashboardSchema) {
+  latestSchema.value = schema;
   const payloadStr = JSON.stringify(schema);
 
   if (realDashboardId.value) {
-    // 首帧 emit = 加载内容的规范化形态，定为基线（原文与规范化串字符串永不相等，不能当基线）
     if (baselinePayload.value === null) {
       baselinePayload.value = payloadStr;
       return;
     }
     if (payloadStr === baselinePayload.value) return;
-    if (saveTimer) clearTimeout(saveTimer);
+    clearTimer();
     pendingSave.value = { mode: "server", id: realDashboardId.value, schema, payloadStr };
     saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
-  } else {
-    if (saveTimer) clearTimeout(saveTimer);
+  } else if (!isCreateMode.value) {
+    clearTimer();
     pendingSave.value = { mode: "draft", schema, payloadStr };
     saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
   }
@@ -282,7 +432,6 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
   } catch (error: any) {
     const msg = String(error?.message || "");
     if (msg.includes("modified by another session") || msg.includes("CONFLICT")) {
-      // 他人已保存：刷新版本后继续自动保存（后续编辑会用新版本落盘）
       saveStatus.value = "conflict";
       if (!conflictToasted) {
         conflictToasted = true;
@@ -302,13 +451,112 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
   }
 }
 
-function goPreview() {
-  if (!realDashboardId.value) return;
-  void router.push({ path: "/bi/dashboard", query: { id: realDashboardId.value } });
+async function handleSave() {
+  const trimmedName = meta.name.trim();
+  const trimmedCode = meta.code.trim();
+  if (!trimmedName) {
+    ElMessage.warning(t("pages.biDashboard.nameRequired"));
+    return;
+  }
+  if (!trimmedCode) {
+    ElMessage.warning(t("pages.biDashboard.codeRequired"));
+    settingsOpen.value = true;
+    return;
+  }
+  const schema = latestSchema.value;
+  if (!schema) {
+    ElMessage.warning(t("pages.biDashboard.designerNotReady"));
+    return;
+  }
+
+  const payload = JSON.stringify(schema);
+  const chartCount = schema.charts?.length ?? 0;
+  const themeKey = schema.theme?.key ?? "";
+
+  let thumbnail: string | undefined;
+  try {
+    const dataUrl = captureBiThumbnail(rootRef.value);
+    thumbnail = dataUrl ? (await uploadBiThumbnail(dataUrl)) ?? undefined : undefined;
+  } catch (thumbError) {
+    console.error("[bi-designer] 上传缩略图失败（不阻断保存）", thumbError);
+  }
+
+  savingManual.value = true;
+  clearTimer();
+  pendingSave.value = null;
+  try {
+    if (realDashboardId.value) {
+      await updateDashboard({
+        id: realDashboardId.value,
+        values: {
+          name: trimmedName,
+          code: trimmedCode,
+          remark: meta.remark,
+          isEnabled: meta.isEnabled,
+          isPublic: meta.isPublic,
+          version: versionRef.value,
+          payload,
+          chartCount,
+          themeKey,
+          ...(thumbnail ? { thumbnail } : {}),
+        },
+      });
+      versionRef.value += 1;
+      baselinePayload.value = payload;
+      saveStatus.value = "saved";
+      ElMessage.success(t("pages.biDashboard.updateSuccess"));
+      void queryClient.invalidateQueries({ queryKey: ["listBiDashboards"] });
+    } else {
+      const created: any = await createDashboard({
+        data: {
+          name: trimmedName,
+          code: trimmedCode,
+          kind: "DASHBOARD",
+          remark: meta.remark,
+          payload,
+          chartCount,
+          themeKey,
+          isEnabled: meta.isEnabled,
+          isPublic: meta.isPublic,
+          isBuiltIn: false,
+          sortOrder: 100,
+          ...(thumbnail ? { thumbnail } : {}),
+        } as any,
+      });
+      ElMessage.success(t("pages.biDashboard.createSuccess"));
+      void queryClient.invalidateQueries({ queryKey: ["listBiDashboards"] });
+      const newId = created?.id ?? created?.data?.id;
+      if (newId) {
+        void router.replace({ query: { id: String(newId) } });
+      } else {
+        void router.push("/bi/manage");
+      }
+    }
+  } catch (error: any) {
+    console.error("[bi-designer] 保存失败", error);
+    const msg = String(error?.message || "");
+    if (msg.includes("modified by another session") || msg.includes("CONFLICT")) {
+      ElMessage.error(t("pages.biDashboard.saveConflict"));
+    } else {
+      ElMessage.error(
+        msg ||
+          t(
+            realDashboardId.value
+              ? "pages.biDashboard.updateFailed"
+              : "pages.biDashboard.createFailed",
+          ),
+      );
+    }
+  } finally {
+    savingManual.value = false;
+  }
 }
 
-// 更新缩略图：画布组合成 PNG → 上传抽稳定路径 → 回写 thumbnail 列。
-// 后端 List/Get 读侧现签公开 URL，列里存路径永不过期。草稿态无目标行，不提供。
+function goPreview() {
+  if (!realDashboardId.value) return;
+  window.open(`/bi/dashboard?id=${realDashboardId.value}`, "_blank");
+}
+
 async function handleUpdateThumbnail() {
   if (!realDashboardId.value) return;
   thumbBusy.value = true;
@@ -341,49 +589,3 @@ onBeforeUnmount(() => {
   flushPendingSave();
 });
 </script>
-
-<style scoped lang="scss">
-.bi-designer-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 12px 16px;
-  box-sizing: border-box;
-
-  // 全屏元素默认透出 UA 黑底，进入时由脚本补布局底色
-  &:fullscreen {
-    background: var(--el-bg-color);
-  }
-
-  &__bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-    padding-bottom: 8px;
-  }
-
-  &__target {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--el-text-color-primary);
-  }
-
-  &__status {
-    font-size: 12px;
-
-    &.is-saving { color: var(--el-text-color-secondary); }
-    &.is-saved { color: var(--el-color-success); }
-    &.is-conflict { color: var(--el-color-danger); }
-  }
-
-  &__spacer {
-    flex: 1;
-  }
-
-  &__canvas {
-    flex: 1;
-    min-height: 0;
-  }
-}
-</style>

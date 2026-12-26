@@ -25,6 +25,7 @@ const (
 	DashboardService_GetOperationActionDistribution_FullMethodName = "/admin.service.v1.DashboardService/GetOperationActionDistribution"
 	DashboardService_GetAiInsights_FullMethodName                  = "/admin.service.v1.DashboardService/GetAiInsights"
 	DashboardService_GetLoginStatusDistribution_FullMethodName     = "/admin.service.v1.DashboardService/GetLoginStatusDistribution"
+	DashboardService_GetTopRankings_FullMethodName                 = "/admin.service.v1.DashboardService/GetTopRankings"
 )
 
 // DashboardServiceClient is the client API for DashboardService service.
@@ -37,12 +38,14 @@ type DashboardServiceClient interface {
 	GetOverview(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*DashboardOverviewResponse, error)
 	// 获取近 N 天每日登录次数趋势
 	GetLoginTrend(ctx context.Context, in *GetLoginTrendRequest, opts ...grpc.CallOption) (*LoginTrendResponse, error)
-	// 操作审计按 action 分布
-	GetOperationActionDistribution(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ActionDistributionResponse, error)
-	// 登录审计按 status 分布
+	// 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+	GetOperationActionDistribution(ctx context.Context, in *DistributionRequest, opts ...grpc.CallOption) (*ActionDistributionResponse, error)
 	// AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
 	GetAiInsights(ctx context.Context, in *AiInsightsRequest, opts ...grpc.CallOption) (*AiInsightsResponse, error)
-	GetLoginStatusDistribution(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*StatusDistributionResponse, error)
+	// 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+	GetLoginStatusDistribution(ctx context.Context, in *DistributionRequest, opts ...grpc.CallOption) (*StatusDistributionResponse, error)
+	// 高频活跃用户与异常登录失败 IP Top N 排行
+	GetTopRankings(ctx context.Context, in *GetTopRankingsRequest, opts ...grpc.CallOption) (*TopRankingsResponse, error)
 }
 
 type dashboardServiceClient struct {
@@ -73,7 +76,7 @@ func (c *dashboardServiceClient) GetLoginTrend(ctx context.Context, in *GetLogin
 	return out, nil
 }
 
-func (c *dashboardServiceClient) GetOperationActionDistribution(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ActionDistributionResponse, error) {
+func (c *dashboardServiceClient) GetOperationActionDistribution(ctx context.Context, in *DistributionRequest, opts ...grpc.CallOption) (*ActionDistributionResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ActionDistributionResponse)
 	err := c.cc.Invoke(ctx, DashboardService_GetOperationActionDistribution_FullMethodName, in, out, cOpts...)
@@ -93,10 +96,20 @@ func (c *dashboardServiceClient) GetAiInsights(ctx context.Context, in *AiInsigh
 	return out, nil
 }
 
-func (c *dashboardServiceClient) GetLoginStatusDistribution(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*StatusDistributionResponse, error) {
+func (c *dashboardServiceClient) GetLoginStatusDistribution(ctx context.Context, in *DistributionRequest, opts ...grpc.CallOption) (*StatusDistributionResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StatusDistributionResponse)
 	err := c.cc.Invoke(ctx, DashboardService_GetLoginStatusDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dashboardServiceClient) GetTopRankings(ctx context.Context, in *GetTopRankingsRequest, opts ...grpc.CallOption) (*TopRankingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TopRankingsResponse)
+	err := c.cc.Invoke(ctx, DashboardService_GetTopRankings_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -113,12 +126,14 @@ type DashboardServiceServer interface {
 	GetOverview(context.Context, *emptypb.Empty) (*DashboardOverviewResponse, error)
 	// 获取近 N 天每日登录次数趋势
 	GetLoginTrend(context.Context, *GetLoginTrendRequest) (*LoginTrendResponse, error)
-	// 操作审计按 action 分布
-	GetOperationActionDistribution(context.Context, *emptypb.Empty) (*ActionDistributionResponse, error)
-	// 登录审计按 status 分布
+	// 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+	GetOperationActionDistribution(context.Context, *DistributionRequest) (*ActionDistributionResponse, error)
 	// AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
 	GetAiInsights(context.Context, *AiInsightsRequest) (*AiInsightsResponse, error)
-	GetLoginStatusDistribution(context.Context, *emptypb.Empty) (*StatusDistributionResponse, error)
+	// 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+	GetLoginStatusDistribution(context.Context, *DistributionRequest) (*StatusDistributionResponse, error)
+	// 高频活跃用户与异常登录失败 IP Top N 排行
+	GetTopRankings(context.Context, *GetTopRankingsRequest) (*TopRankingsResponse, error)
 	mustEmbedUnimplementedDashboardServiceServer()
 }
 
@@ -135,14 +150,17 @@ func (UnimplementedDashboardServiceServer) GetOverview(context.Context, *emptypb
 func (UnimplementedDashboardServiceServer) GetLoginTrend(context.Context, *GetLoginTrendRequest) (*LoginTrendResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetLoginTrend not implemented")
 }
-func (UnimplementedDashboardServiceServer) GetOperationActionDistribution(context.Context, *emptypb.Empty) (*ActionDistributionResponse, error) {
+func (UnimplementedDashboardServiceServer) GetOperationActionDistribution(context.Context, *DistributionRequest) (*ActionDistributionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetOperationActionDistribution not implemented")
 }
 func (UnimplementedDashboardServiceServer) GetAiInsights(context.Context, *AiInsightsRequest) (*AiInsightsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetAiInsights not implemented")
 }
-func (UnimplementedDashboardServiceServer) GetLoginStatusDistribution(context.Context, *emptypb.Empty) (*StatusDistributionResponse, error) {
+func (UnimplementedDashboardServiceServer) GetLoginStatusDistribution(context.Context, *DistributionRequest) (*StatusDistributionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetLoginStatusDistribution not implemented")
+}
+func (UnimplementedDashboardServiceServer) GetTopRankings(context.Context, *GetTopRankingsRequest) (*TopRankingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTopRankings not implemented")
 }
 func (UnimplementedDashboardServiceServer) mustEmbedUnimplementedDashboardServiceServer() {}
 func (UnimplementedDashboardServiceServer) testEmbeddedByValue()                          {}
@@ -202,7 +220,7 @@ func _DashboardService_GetLoginTrend_Handler(srv interface{}, ctx context.Contex
 }
 
 func _DashboardService_GetOperationActionDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
+	in := new(DistributionRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -214,7 +232,7 @@ func _DashboardService_GetOperationActionDistribution_Handler(srv interface{}, c
 		FullMethod: DashboardService_GetOperationActionDistribution_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DashboardServiceServer).GetOperationActionDistribution(ctx, req.(*emptypb.Empty))
+		return srv.(DashboardServiceServer).GetOperationActionDistribution(ctx, req.(*DistributionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -238,7 +256,7 @@ func _DashboardService_GetAiInsights_Handler(srv interface{}, ctx context.Contex
 }
 
 func _DashboardService_GetLoginStatusDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
+	in := new(DistributionRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -250,7 +268,25 @@ func _DashboardService_GetLoginStatusDistribution_Handler(srv interface{}, ctx c
 		FullMethod: DashboardService_GetLoginStatusDistribution_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DashboardServiceServer).GetLoginStatusDistribution(ctx, req.(*emptypb.Empty))
+		return srv.(DashboardServiceServer).GetLoginStatusDistribution(ctx, req.(*DistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DashboardService_GetTopRankings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTopRankingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DashboardServiceServer).GetTopRankings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DashboardService_GetTopRankings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DashboardServiceServer).GetTopRankings(ctx, req.(*GetTopRankingsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -281,6 +317,10 @@ var DashboardService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetLoginStatusDistribution",
 			Handler:    _DashboardService_GetLoginStatusDistribution_Handler,
+		},
+		{
+			MethodName: "GetTopRankings",
+			Handler:    _DashboardService_GetTopRankings_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

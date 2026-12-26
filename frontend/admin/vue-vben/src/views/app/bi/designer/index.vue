@@ -1,105 +1,234 @@
 <template>
-  <div ref="rootRef" class="bi-designer-page">
-    <!-- 页级工具条：编辑目标 + 保存状态 + 预览/全屏 -->
-    <div class="bi-designer-page__bar">
-      <span class="bi-designer-page__target">{{ targetLabel }}</span>
-      <span v-if="realDashboardId" class="bi-designer-page__status" :class="`is-${saveStatus}`">
-        {{ statusText }}
-      </span>
-      <span class="bi-designer-page__spacer"></span>
-      <VbenTooltip v-if="realDashboardId" side="bottom">
-        <template #trigger>
-          <VbenIconButton :disabled="thumbBusy" @click="handleUpdateThumbnail">
-            <!-- lucide image 图标（@vben/icons 白名单无 image 族，手抄原生件路径） -->
-            <svg
-              class="text-foreground size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
-              <circle cx="9" cy="9" r="2"/>
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
-            </svg>
-          </VbenIconButton>
+  <div
+    ref="rootRef"
+    class="bi-studio"
+    :class="{
+      'bi-studio--left-collapsed': leftCollapsed,
+      'bi-studio--right-collapsed': rightCollapsed,
+    }"
+  >
+    <!-- 单行 Studio 顶栏（释放纵向画布空间） -->
+    <div class="bi-studio__topbar">
+      <div class="bi-studio__topbar-left">
+        <VbenTooltip side="bottom">
+          <template #trigger>
+            <VbenIconButton @click="router.push('/bi/manage')">
+              <svg class="text-foreground size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </VbenIconButton>
+          </template>
+          {{ $t('page.bi.backToManage') }}
+        </VbenTooltip>
+        <span class="bi-studio__topbar-divider" />
+
+        <template v-if="realDashboardId || isCreateMode">
+          <a-input
+            v-model:value="meta.name"
+            :placeholder="$t('page.bi.namePlaceholder')"
+            :bordered="false"
+            class="bi-studio__title-input"
+          />
+          <APopover
+            v-model:open="settingsOpen"
+            trigger="click"
+            placement="bottomLeft"
+            :title="$t('page.bi.settings')"
+          >
+            <template #content>
+              <div style="width: 280px">
+                <a-form layout="vertical" size="small">
+                  <a-form-item :label="$t('page.bi.code')" required>
+                    <a-input
+                      v-model:value="meta.code"
+                      :placeholder="$t('page.bi.codePlaceholder')"
+                    />
+                  </a-form-item>
+                  <a-form-item :label="$t('page.bi.remark')">
+                    <a-textarea v-model:value="meta.remark" :rows="2" />
+                  </a-form-item>
+                  <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-muted-foreground">
+                        {{ $t('page.bi.isEnabled') }}
+                      </span>
+                      <a-switch v-model:checked="meta.isEnabled" size="small" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-muted-foreground">
+                        {{ $t('page.bi.isPublic') }}
+                      </span>
+                      <a-switch v-model:checked="meta.isPublic" size="small" />
+                    </div>
+                  </div>
+                </a-form>
+              </div>
+            </template>
+            <VbenTooltip side="bottom">
+              <template #trigger>
+                <VbenIconButton>
+                  <svg class="text-foreground size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </VbenIconButton>
+              </template>
+              {{ $t('page.bi.settings') }}
+            </VbenTooltip>
+          </APopover>
         </template>
-        {{ $t('page.bi.updateThumbnail') }}
-      </VbenTooltip>
-      <a-button v-if="realDashboardId" size="small" @click="goPreview">
-        {{ $t('page.bi.preview') }}
-      </a-button>
-      <VbenTooltip side="bottom">
-        <template #trigger>
-          <VbenIconButton @click="toggleFullscreen">
-            <!-- 图标与框架顶栏 FullScreen 同款：Maximize 进 / 手抄 Minimize 出 -->
-            <svg
-              v-if="isFullscreen"
-              class="text-foreground size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+        <span v-else class="bi-studio__draft-title">
+          {{ $t('page.bi.localDraft') }}
+        </span>
+
+        <span
+          v-if="realDashboardId && saveStatus !== 'idle'"
+          class="bi-studio__status"
+          :class="`is-${saveStatus}`"
+        >
+          <span class="bi-studio__status-dot" />
+          {{ statusText }}
+        </span>
+        <span v-if="isCreateMode" class="bi-studio__status is-unsaved">
+          <span class="bi-studio__status-dot" />
+          {{ $t('page.bi.unsavedDraft') }}
+        </span>
+      </div>
+
+      <div class="bi-studio__topbar-right">
+        <VbenTooltip side="bottom">
+          <template #trigger>
+            <VbenIconButton
+              :class="{ 'bg-accent': leftCollapsed }"
+              @click="leftCollapsed = !leftCollapsed"
             >
-              <path d="M8 3v3a2 2 0 0 1-2 2H3" />
-              <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
-              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-            </svg>
-            <Maximize v-else class="text-foreground size-4" />
-          </VbenIconButton>
+              <svg class="text-foreground size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" />
+                <path d="M9 3v18" />
+              </svg>
+            </VbenIconButton>
+          </template>
+          {{ $t('page.bi.toggleLeftPanel') }}
+        </VbenTooltip>
+        <VbenTooltip side="bottom">
+          <template #trigger>
+            <VbenIconButton
+              :class="{ 'bg-accent': rightCollapsed }"
+              @click="rightCollapsed = !rightCollapsed"
+            >
+              <svg class="text-foreground size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" />
+                <path d="M15 3v18" />
+              </svg>
+            </VbenIconButton>
+          </template>
+          {{ $t('page.bi.toggleRightPanel') }}
+        </VbenTooltip>
+        <span class="bi-studio__topbar-divider" />
+
+        <template v-if="realDashboardId">
+          <VbenTooltip side="bottom">
+            <template #trigger>
+              <VbenIconButton :disabled="thumbBusy" @click="handleUpdateThumbnail">
+                <svg
+                  class="text-foreground size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+              </VbenIconButton>
+            </template>
+            {{ $t('page.bi.updateThumbnail') }}
+          </VbenTooltip>
+          <a-button size="small" @click="goPreview">
+            {{ $t('page.bi.preview') }}
+          </a-button>
         </template>
-        {{ isFullscreen ? $t('page.bi.exitFullscreen') : $t('page.bi.fullscreen') }}
-      </VbenTooltip>
+
+        <VbenTooltip side="bottom">
+          <template #trigger>
+            <VbenIconButton @click="toggleFullscreen">
+              <svg
+                v-if="isFullscreen"
+                class="text-foreground size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+              </svg>
+              <Maximize v-else class="text-foreground size-4" />
+            </VbenIconButton>
+          </template>
+          {{ isFullscreen ? $t('page.bi.exitFullscreen') : $t('page.bi.fullscreen') }}
+        </VbenTooltip>
+
+        <a-button
+          v-if="realDashboardId || isCreateMode"
+          type="primary"
+          size="small"
+          :loading="savingManual"
+          @click="handleSave"
+        >
+          {{ isCreateMode ? $t('page.bi.createAndSave') : $t('page.bi.save') }}
+        </a-button>
+      </div>
     </div>
 
-    <div class="bi-designer-page__canvas">
-      <!-- ready 门：取数完成前不挂画布——BiDesigner 不回灌运行期 props，先挂会以演示 schema
-           落地且不随加载结果重挂（key 相同），自动保存会把演示内容覆盖进库 -->
-      <!-- 不能写 display:block：会压过组件 scoped 的 display:flex，
-           内部 __body flex:1 失效 → 画布塌成内容高、无法滚动、抽屉里不撑满 -->
+    <!-- 全高画布主体 -->
+    <div class="bi-studio__body">
       <BiDesigner
         v-if="ready"
         :key="canvasKey"
-        :demo="!initialSchema"
+        :demo="isCreateMode || !initialSchema"
         :initial-schema="initialSchema"
         style="height: 100%"
         @change="onSchemaChange"
-        />
-
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * BI 独立设计器页（vben 端）：
- * - ?id=N：加载库中仪表盘，画布改动防抖自动保存回写（version 乐观锁，409 后自动刷新版本）；
- *   「预览」跳仪表盘渲染页；加载失败真切到草稿模式（URL 换 ?id=draft，绝不用草稿内容回写服务端）
- * - 无 id / ?id=draft：本地草稿（localStorage，按租户+用户隔离键），保存落草稿，不进服务端
- * - 防抖尾窗在换目标 / 站内卸载时 flush；关页场景仅草稿可同步落盘（服务端尾窗放弃）
- * - 全屏：@vueuse/core useFullscreen，进入时把页面底色刷成布局底色（fullscreen 元素透出黑底）
+ * BI 独立全屏工作室页（/bi/designer，vue-vben 端）：
+ * - ?mode=create：新建模式，顶栏内联编辑名称 + 齿轮弹层配置编码/备注/启用/共享，点击「创建并保存」落库并切换 URL 到 ?id=<newId>
+ * - ?id=N：编辑模式，支持防抖自动保存 + 手动保存 + 更新缩略图 + 预览 + 左右面板折叠 + 全屏
+ * - 无 id / ?id=draft：本地草稿模式
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useFullscreen } from '@vueuse/core';
 
-import { notification } from 'ant-design-vue';
+import { notification, Popover as APopover } from 'ant-design-vue';
 
 import { BiDesigner, provideBiEnv, setBiLocale } from '@go-wind/bi-vue';
 import '@go-wind/bi-vue/style.css';
+import './studio.css';
 import type { BiDashboardSchema } from '@go-wind/bi-core';
 import { biResolvers } from '../bi-resolvers';
 
 import {
   fetchBiDashboard,
+  useCreateBiDashboard,
   useSaveBiDashboardPayload,
   useUpdateBiDashboard,
 } from '#/api/composables/bi_dashboard';
+import { queryClient } from '#/plugins/vue-query';
 import { usePreferences } from '@vben/preferences';
 import { $t } from '#/locales';
 import { VbenIconButton, VbenTooltip } from '@vben-core/shadcn-ui';
@@ -109,15 +238,11 @@ import { captureBiThumbnail, uploadBiThumbnail } from '../bi-thumbnail';
 
 defineOptions({ name: 'BiDesignerPage' });
 
-/** 本地草稿视图哨兵（与仪表盘页同语义） */
 const DRAFT_SENTINEL = 'draft';
-/** 自动保存防抖 */
 const SAVE_DEBOUNCE_MS = 1200;
 
-/** 防抖挂起的待保存内容（flush 用；mode 决定落草稿还是服务端） */
 interface PendingSave {
   mode: 'draft' | 'server';
-  /** server 模式的目标 id（换目标 flush 时必须用记录里的 id，不能用当前路由的） */
   id?: string;
   schema: BiDashboardSchema;
   payloadStr: string;
@@ -131,48 +256,50 @@ const biLocale = computed(() =>
 );
 const { mutateAsync: savePayload } = useSaveBiDashboardPayload();
 const { mutateAsync: updateDashboard } = useUpdateBiDashboard();
-// 缩略图更新中（按钮 loading）
-const thumbBusy = ref(false);
+const { mutateAsync: createDashboard } = useCreateBiDashboard();
 
 provideBiEnv({ resolvers: biResolvers });
 
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);
 
-// 路由 id 本就是字符串（uint64 ID → proto3 JSON 为字符串）；空/0 视为无 id，
-// 'draft' 是哨兵（显式草稿模式），不是真实 id。
-// computed + watch：同路由不同 query 导航复用组件实例，非响应式取值会停在旧目标上
 const dashboardId = computed(() => {
   const raw = route.query.id;
   return typeof raw === 'string' && raw !== '' && raw !== '0'
     ? raw
     : undefined;
 });
+const isCreateMode = computed(
+  () => route.query.mode === 'create' && !dashboardId.value,
+);
 const realDashboardId = computed(() =>
   dashboardId.value === DRAFT_SENTINEL ? undefined : dashboardId.value,
 );
 
 const initialSchema = ref<Partial<BiDashboardSchema> | undefined>(undefined);
-const targetName = ref('');
-/** 内容基线：首帧回显（normalizeSchema 会补默认值，与服务端原文永不字符串相等）
- *  定为画布首次 emit 的规范化串；此后内容与基线相同（如 select 类无内容变更）跳过保存 */
+const latestSchema = ref<BiDashboardSchema | null>(null);
 const baselinePayload = ref<string | null>(null);
-/** 乐观锁本地持有版本：保存成功后 +1，409 后从服务端刷新 */
 const versionRef = ref(1);
 const saveStatus = ref<'idle' | 'saving' | 'saved' | 'conflict'>('idle');
-/** 取数完成前不挂画布（见模板注释） */
+const savingManual = ref(false);
+const thumbBusy = ref(false);
+const leftCollapsed = ref(false);
+const rightCollapsed = ref(false);
+const settingsOpen = ref(false);
 const ready = ref(false);
-/** 防抖挂起的待保存内容（flush 用） */
 const pendingSave = ref<PendingSave | null>(null);
-/** 串行化守卫：快速连切目标时丢弃过期加载结果 */
 let loadToken = 0;
 
-const canvasKey = computed(() => `${realDashboardId.value ?? 'draft'}`);
+const meta = reactive({
+  name: '',
+  code: '',
+  remark: '',
+  isEnabled: true,
+  isPublic: false,
+});
 
-const targetLabel = computed(() =>
-  realDashboardId.value
-    ? targetName.value || `#${realDashboardId.value}`
-    : $t('page.bi.localDraft'),
+const canvasKey = computed(
+  () => `${realDashboardId.value ?? (isCreateMode.value ? 'create' : 'draft')}`,
 );
 
 const statusText = computed(() => {
@@ -184,7 +311,6 @@ const statusText = computed(() => {
   }
 });
 
-// ============ 全屏：进入时补页面底色（fullscreen 元素透出 UA 黑底） ============
 function toggleFullscreen() {
   if (!rootRef.value) return;
   if (!isFullscreen.value) {
@@ -195,15 +321,12 @@ function toggleFullscreen() {
   void toggleFs();
 }
 
-// ============ 加载 ============
-// 目标切换：先 flush 上一目标尾窗，再重置加载门/内容/基线/版本/冲突状态
-// （initialSchema 是挂载快照，画布 key 随目标变化重挂载，必须等新内容就绪再放行）
 async function loadSchema() {
   const token = ++loadToken;
   flushPendingSave();
   ready.value = false;
   initialSchema.value = undefined;
-  targetName.value = '';
+  latestSchema.value = null;
   baselinePayload.value = null;
   versionRef.value = 1;
   conflictToasted = false;
@@ -214,7 +337,11 @@ async function loadSchema() {
     try {
       const row = await fetchBiDashboard(id);
       if (token !== loadToken) return;
-      targetName.value = row.name || '';
+      meta.name = row.name || '';
+      meta.code = row.code || '';
+      meta.remark = row.remark || '';
+      meta.isEnabled = row.isEnabled ?? true;
+      meta.isPublic = row.isPublic ?? false;
       versionRef.value = row.version ?? 1;
       if (row.payload) {
         initialSchema.value = JSON.parse(row.payload);
@@ -222,7 +349,6 @@ async function loadSchema() {
     } catch (error) {
       console.error('[bi-designer] 加载仪表盘失败，切换为本地草稿', error);
       notification.error({ message: $t('page.bi.loadFailed') });
-      // 真切到草稿模式：URL 换哨兵触发 watch 重跑走草稿分支（ready 保持 false 等放行）
       void router.replace({ query: { ...route.query, id: DRAFT_SENTINEL } });
       return;
     }
@@ -230,6 +356,17 @@ async function loadSchema() {
     ready.value = true;
     return;
   }
+
+  if (isCreateMode.value) {
+    meta.name = '';
+    meta.code = '';
+    meta.remark = '';
+    meta.isEnabled = true;
+    meta.isPublic = false;
+    ready.value = true;
+    return;
+  }
+
   loadDraft();
   ready.value = true;
 }
@@ -248,23 +385,26 @@ function loadDraft() {
 
 onMounted(() => {
   setBiLocale(biLocale.value);
-  // 关页/刷新：只有草稿能同步落盘（服务端尾窗放弃；站内导航由 onBeforeUnmount flush 兜住）
   window.addEventListener('pagehide', onPageHide);
   void loadSchema();
 });
 
 watch(biLocale, (locale) => setBiLocale(locale));
 
-// 选择器/URL 驱动的目标变化都要重新加载（挂载由 onMounted 调一次，不 immediate 防重复）
-watch(dashboardId, () => {
+watch([dashboardId, isCreateMode], () => {
   void loadSchema();
 });
 
-// ============ 自动保存 ============
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let conflictToasted = false;
 
-/** 防抖到期：按挂起记录分流（草稿同步落盘 / 服务端异步保存） */
+function clearTimer() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+}
+
 function firePendingSave() {
   const pending = pendingSave.value;
   saveTimer = null;
@@ -277,12 +417,8 @@ function firePendingSave() {
   }
 }
 
-/** 立即清掉防抖尾窗（切目标 / 卸载时调用，尾部编辑不丢） */
 function flushPendingSave() {
-  if (saveTimer) {
-    clearTimeout(saveTimer);
-    saveTimer = null;
-  }
+  clearTimer();
   if (pendingSave.value) {
     firePendingSave();
   }
@@ -293,20 +429,20 @@ function onPageHide() {
 }
 
 function onSchemaChange(schema: BiDashboardSchema) {
+  latestSchema.value = schema;
   const payloadStr = JSON.stringify(schema);
 
   if (realDashboardId.value) {
-    // 首帧 emit = 加载内容的规范化形态，定为基线（原文与规范化串字符串永不相等，不能当基线）
     if (baselinePayload.value === null) {
       baselinePayload.value = payloadStr;
       return;
     }
     if (payloadStr === baselinePayload.value) return;
-    if (saveTimer) clearTimeout(saveTimer);
+    clearTimer();
     pendingSave.value = { mode: 'server', id: realDashboardId.value, schema, payloadStr };
     saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
-  } else {
-    if (saveTimer) clearTimeout(saveTimer);
+  } else if (!isCreateMode.value) {
+    clearTimer();
     pendingSave.value = { mode: 'draft', schema, payloadStr };
     saveTimer = setTimeout(firePendingSave, SAVE_DEBOUNCE_MS);
   }
@@ -328,7 +464,6 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
   } catch (error: any) {
     const msg = String(error?.message || '');
     if (msg.includes('modified by another session') || msg.includes('CONFLICT')) {
-      // 他人已保存：刷新版本后继续自动保存（后续编辑会用新版本落盘）
       saveStatus.value = 'conflict';
       if (!conflictToasted) {
         conflictToasted = true;
@@ -348,13 +483,113 @@ async function saveToServer(targetId: string, schema: BiDashboardSchema, payload
   }
 }
 
-function goPreview() {
-  if (!realDashboardId.value) return;
-  void router.push({ path: '/bi/dashboard', query: { id: realDashboardId.value } });
+async function handleSave() {
+  const trimmedName = meta.name.trim();
+  const trimmedCode = meta.code.trim();
+  if (!trimmedName) {
+    notification.warning({ message: $t('page.bi.nameRequired') });
+    return;
+  }
+  if (!trimmedCode) {
+    notification.warning({ message: $t('page.bi.codeRequired') });
+    settingsOpen.value = true;
+    return;
+  }
+  const schema = latestSchema.value;
+  if (!schema) {
+    notification.warning({ message: $t('page.bi.designerNotReady') });
+    return;
+  }
+
+  const payload = JSON.stringify(schema);
+  const chartCount = schema.charts?.length ?? 0;
+  const themeKey = schema.theme?.key ?? '';
+
+  let thumbnail: string | undefined;
+  try {
+    const dataUrl = captureBiThumbnail(rootRef.value);
+    thumbnail = dataUrl ? (await uploadBiThumbnail(dataUrl)) ?? undefined : undefined;
+  } catch (thumbError) {
+    console.error('[bi-designer] 上传缩略图失败（不阻断保存）', thumbError);
+  }
+
+  savingManual.value = true;
+  clearTimer();
+  pendingSave.value = null;
+  try {
+    if (realDashboardId.value) {
+      await updateDashboard({
+        id: realDashboardId.value,
+        values: {
+          name: trimmedName,
+          code: trimmedCode,
+          remark: meta.remark,
+          isEnabled: meta.isEnabled,
+          isPublic: meta.isPublic,
+          version: versionRef.value,
+          payload,
+          chartCount,
+          themeKey,
+          ...(thumbnail ? { thumbnail } : {}),
+        },
+      });
+      versionRef.value += 1;
+      baselinePayload.value = payload;
+      saveStatus.value = 'saved';
+      notification.success({ message: $t('page.bi.updateSuccess') });
+      void queryClient.invalidateQueries({ queryKey: ['listBiDashboards'] });
+    } else {
+      const created: any = await createDashboard({
+        data: {
+          name: trimmedName,
+          code: trimmedCode,
+          kind: 'DASHBOARD',
+          remark: meta.remark,
+          payload,
+          chartCount,
+          themeKey,
+          isEnabled: meta.isEnabled,
+          isPublic: meta.isPublic,
+          isBuiltIn: false,
+          sortOrder: 100,
+          ...(thumbnail ? { thumbnail } : {}),
+        } as any,
+      });
+      notification.success({ message: $t('page.bi.createSuccess') });
+      void queryClient.invalidateQueries({ queryKey: ['listBiDashboards'] });
+      const newId = created?.id ?? created?.data?.id;
+      if (newId) {
+        void router.replace({ query: { id: String(newId) } });
+      } else {
+        void router.push('/bi/manage');
+      }
+    }
+  } catch (error: any) {
+    console.error('[bi-designer] 保存失败', error);
+    const msg = String(error?.message || '');
+    if (msg.includes('modified by another session') || msg.includes('CONFLICT')) {
+      notification.error({ message: $t('page.bi.saveConflict') });
+    } else {
+      notification.error({
+        message:
+          msg ||
+          $t(
+            realDashboardId.value
+              ? 'page.bi.updateFailed'
+              : 'page.bi.createFailed',
+          ),
+      });
+    }
+  } finally {
+    savingManual.value = false;
+  }
 }
 
-// 更新缩略图：画布组合成 PNG → 上传抽稳定路径 → 回写 thumbnail 列。
-// 后端 List/Get 读侧现签公开 URL，列里存路径永不过期。草稿态无目标行，不提供。
+function goPreview() {
+  if (!realDashboardId.value) return;
+  window.open(`/bi/dashboard?id=${realDashboardId.value}`, '_blank');
+}
+
 async function handleUpdateThumbnail() {
   if (!realDashboardId.value) return;
   thumbBusy.value = true;
@@ -387,56 +622,3 @@ onBeforeUnmount(() => {
   flushPendingSave();
 });
 </script>
-
-<style scoped>
-.bi-designer-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 12px 16px;
-  box-sizing: border-box;
-
-  /* 全屏元素默认透出 UA 黑底，进入时由脚本补布局底色 */
-  &:fullscreen {
-    background: hsl(var(--background));
-  }
-
-  &__bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-    padding-bottom: 8px;
-  }
-
-  &__target {
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  &__status {
-    font-size: 12px;
-
-    &.is-saving {
-      color: hsl(var(--secondary-foreground));
-    }
-
-    &.is-saved {
-      color: hsl(var(--success));
-    }
-
-    &.is-conflict {
-      color: hsl(var(--destructive));
-    }
-  }
-
-  &__spacer {
-    flex: 1;
-  }
-
-  &__canvas {
-    flex: 1;
-    min-height: 0;
-  }
-}
-</style>

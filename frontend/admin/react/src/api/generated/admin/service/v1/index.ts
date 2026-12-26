@@ -3548,10 +3548,23 @@ export type configservicev1_DeleteConfigRequest = {
 
 // 概览统计 - 回应
 export type DashboardOverviewResponse = {
+  enabledTaskCount: number | undefined;
+  recentNewUserCount: number | undefined;
   roleCount: number | undefined;
+  tenantCount: number | undefined;
   todayLoginCount: number | undefined;
+  todayLoginFailedCount: number | undefined;
   todayOperationCount: number | undefined;
+  todayOperationFailedCount: number | undefined;
+  totalTaskCount: number | undefined;
   userCount: number | undefined;
+  yesterdayLoginCount: number | undefined;
+  yesterdayOperationCount: number | undefined;
+};
+
+// 分布查询 - 请求
+export type DistributionRequest = {
+  days?: number;
 };
 
 // 登录趋势 - 请求
@@ -3568,6 +3581,28 @@ export type LoginTrendResponse = {
 export type TrendPoint = {
   count: number | undefined;
   date: string | undefined;
+  failedCount: number | undefined;
+  operationCount: number | undefined;
+  successCount: number | undefined;
+};
+
+// 排行查询 - 请求
+export type GetTopRankingsRequest = {
+  days?: number;
+  limit?: number;
+};
+
+// 排行项
+export type RankingItem = {
+  count: number | undefined;
+  failedCount: number | undefined;
+  label: string | undefined;
+};
+
+// 排行查询 - 回应
+export type TopRankingsResponse = {
+  activeUsers: RankingItem[] | undefined;
+  failedLoginIps: RankingItem[] | undefined;
 };
 
 // 操作类型分布 - 回应
@@ -3628,18 +3663,22 @@ export interface DashboardService {
   GetLoginTrend(
     request: GetLoginTrendRequest,
   ): Promise<LoginTrendResponse>;
-  // 操作审计按 action 分布
+  // 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
   GetOperationActionDistribution(
-    request: wellKnownEmpty,
+    request: DistributionRequest,
   ): Promise<ActionDistributionResponse>;
-  // 登录审计按 status 分布
   // AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
   GetAiInsights(
     request: AiInsightsRequest,
   ): Promise<AiInsightsResponse>;
+  // 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
   GetLoginStatusDistribution(
-    request: wellKnownEmpty,
+    request: DistributionRequest,
   ): Promise<StatusDistributionResponse>;
+  // 高频活跃用户与异常登录失败 IP Top N 排行
+  GetTopRankings(
+    request: GetTopRankingsRequest,
+  ): Promise<TopRankingsResponse>;
 }
 
 export function createDashboardServiceClient(
@@ -3672,10 +3711,20 @@ export function createDashboardServiceClient(
         method: 'GetLoginTrend',
       }) as Promise<LoginTrendResponse>;
     },
-    GetOperationActionDistribution(_request) {
+    GetOperationActionDistribution(request) {
       const path = `/admin/v1/dashboard/operation-action-distribution`;
       const body = null;
-      return transport.unary(path, 'GET', body, {
+      const queryParams: string[] = [];
+      if (request.days) {
+        queryParams.push(
+          `days=${encodeURIComponent(request.days.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
         service: 'DashboardService',
         method: 'GetOperationActionDistribution',
       }) as Promise<ActionDistributionResponse>;
@@ -3688,13 +3737,46 @@ export function createDashboardServiceClient(
         method: 'GetAiInsights',
       }) as Promise<AiInsightsResponse>;
     },
-    GetLoginStatusDistribution(_request) {
+    GetLoginStatusDistribution(request) {
       const path = `/admin/v1/dashboard/login-status-distribution`;
       const body = null;
-      return transport.unary(path, 'GET', body, {
+      const queryParams: string[] = [];
+      if (request.days) {
+        queryParams.push(
+          `days=${encodeURIComponent(request.days.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
         service: 'DashboardService',
         method: 'GetLoginStatusDistribution',
       }) as Promise<StatusDistributionResponse>;
+    },
+    GetTopRankings(request) {
+      const path = `/admin/v1/dashboard/rankings`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.days) {
+        queryParams.push(
+          `days=${encodeURIComponent(request.days.toString())}`,
+        );
+      }
+      if (request.limit) {
+        queryParams.push(
+          `limit=${encodeURIComponent(request.limit.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'DashboardService',
+        method: 'GetTopRankings',
+      }) as Promise<TopRankingsResponse>;
     },
   };
 }

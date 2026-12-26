@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable, useI18n, useUserStore } from '@go-wind/admin-react';
-import { App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Timeline, Tooltip } from 'antd';
+import { Alert, App, Button, Drawer, Form, Input, InputNumber, Modal, Space, Tabs, Tag, Timeline, Tooltip } from 'antd';
 import { AuditOutlined, CheckCircleOutlined, CloseCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
@@ -214,25 +214,59 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
   const [detailIds, setDetailIds] = useState<{ taskId?: number; instanceId?: number }>({});
 
   const isPending = listType === 'PENDING';
-  const header = isPending
-    ? t('listPendingHeader')
-    : listType === 'DONE'
-      ? t('listDoneHeader')
-      : t('listSubmittedHeader');
+
+  const statusTag = (raw: unknown) => {
+    const label = raw ? String(raw) : '';
+    if (!label) return '—';
+    const upper = label.toUpperCase();
+    const color =
+      upper.includes('APPROV') || upper.includes('DONE') || upper.includes('PASS')
+        ? 'green'
+        : upper.includes('REJECT') || upper.includes('DENY')
+          ? 'red'
+          : upper.includes('FORWARD')
+            ? 'purple'
+            : 'blue';
+    return (
+      <Tag color={color} variant="filled" className="!m-0 !rounded-md !text-xs">
+        {label}
+      </Tag>
+    );
+  };
 
   const columns: ProColumns[] = [
-    { title: t('colInstanceId'), dataIndex: 'instanceId', width: 110, render: (_: unknown, row: Record<string, unknown>) => String(row.instanceId ?? '—') },
-    { title: t('colTaskId'), dataIndex: 'taskId', width: 110, render: (_: unknown, row: Record<string, unknown>) => String(row.taskId ?? '—') },
+    {
+      title: t('colInstanceId'),
+      dataIndex: 'instanceId',
+      width: 120,
+      render: (_: unknown, row: Record<string, unknown>) => (
+        <span className="font-mono tabular-nums">{row.instanceId ? `#${row.instanceId}` : '—'}</span>
+      ),
+    },
+    {
+      title: t('colTaskId'),
+      dataIndex: 'taskId',
+      width: 120,
+      render: (_: unknown, row: Record<string, unknown>) => (
+        <span className="font-mono tabular-nums">{row.taskId ? `#${row.taskId}` : '—'}</span>
+      ),
+    },
     {
       title: t('colStatus'),
       dataIndex: 'statusLabel',
       width: 150,
-      render: (_: unknown, row: Record<string, unknown>) => {
-        const label = row.auditAction ?? row.statusLabel;
-        return label ? String(label) : '—';
-      },
+      render: (_: unknown, row: Record<string, unknown>) => statusTag(row.auditAction ?? row.statusLabel),
     },
-    { title: t('colTime'), dataIndex: 'createdAt', width: 170, render: (_: unknown, row: Record<string, unknown>) => formatDateTimeText(row.createdAt) },
+    {
+      title: t('colTime'),
+      dataIndex: 'createdAt',
+      width: 180,
+      render: (_: unknown, row: Record<string, unknown>) => (
+        <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--gowind-secondary-text)' }}>
+          {formatDateTimeText(row.createdAt)}
+        </span>
+      ),
+    },
     {
       title: t('colAction'),
       valueType: 'option',
@@ -272,7 +306,6 @@ const TaskList: React.FC<{ listType: ListType }> = ({ listType }) => {
     <div className="h-full flex flex-col">
       {/* ListTable 内置撑满接管（不传 scroll.y），页内不再手写 useProTableScrollY 样板 */}
       <ListTable
-        headerTitle={header}
         actionRef={actionRef}
         rowKey={(row: Record<string, unknown>) => `${row.taskId ?? 'i'}-${row.instanceId ?? 0}`}
         search={false}
@@ -319,31 +352,51 @@ const platformScope =
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div className="h-full flex flex-col">
-        <Tabs
-          className="workflow-tabs"
-          style={{ flex: 1, minHeight: 0 }}
-          defaultActiveKey="pending"
-          items={[
-            { key: 'pending', label: t('tabPending'), children: <TaskList listType="PENDING" /> },
-            { key: 'done', label: t('tabDone'), children: <TaskList listType="DONE" /> },
-            { key: 'submitted', label: t('tabSubmitted'), children: <TaskList listType="SUBMITTED" /> },
-            // M3：定义管理含设计器抽屉（DefinitionsManager），替换只读列表
-            { key: 'definitions', label: t('tabDefinitions'), children: <DefinitionsManager /> },
-          ]}
-          tabBarExtraContent={
-            <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
-              <Button
-                type="primary"
-                icon={<SendOutlined />}
-                disabled={platformScope}
-                onClick={() => setApplyOpen(true)}
-              >
-                {t('submitApply')}
-              </Button>
-            </Tooltip>
-          }
-        />
+      <div className="h-full flex flex-col gap-3">
+        {platformScope && (
+          <Alert
+            type="warning"
+            showIcon
+            title={t('platformScopeHint')}
+          />
+        )}
+
+        {/* 统一 L1 工作区卡片：将 Tabs 与表格收拢在同一平面，消除悬浮违和感 */}
+        <div
+          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
+          style={{
+            background: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <Tabs
+            className="workflow-tabs flex-1 min-h-0"
+            defaultActiveKey="pending"
+            tabBarStyle={{
+              margin: 0,
+              padding: '0 20px',
+              borderBottom: '1px solid var(--ant-color-border-secondary)',
+            }}
+            items={[
+              { key: 'pending', label: t('tabPending'), children: <TaskList listType="PENDING" /> },
+              { key: 'done', label: t('tabDone'), children: <TaskList listType="DONE" /> },
+              { key: 'submitted', label: t('tabSubmitted'), children: <TaskList listType="SUBMITTED" /> },
+              { key: 'definitions', label: t('tabDefinitions'), children: <DefinitionsManager /> },
+            ]}
+            tabBarExtraContent={
+              <Tooltip title={platformScope ? t('platformScopeHint') : undefined}>
+                <Button
+                  type="primary"
+                  icon={<SendOutlined />}
+                  disabled={platformScope}
+                  onClick={() => setApplyOpen(true)}
+                >
+                  {t('submitApply')}
+                </Button>
+              </Tooltip>
+            }
+          />
+        </div>
       </div>
       <SubmitApplyModal open={applyOpen} onCancel={() => setApplyOpen(false)} onDone={() => setApplyOpen(false)} />
     </ContentContainer>

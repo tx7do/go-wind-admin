@@ -1,6 +1,15 @@
 <template>
   <Page auto-content-height>
-    <a-tabs v-model:active-key="activeTab" class="approval-center">
+    <div class="flex h-full flex-col gap-3">
+      <a-alert
+        v-if="platformScope"
+        type="warning"
+        show-icon
+        :message="$t('page.workflow.platformScopeHint')"
+      />
+
+      <div class="approval-center-shell">
+        <a-tabs v-model:active-key="activeTab" class="approval-center">
       <a-tab-pane :tab="$t('page.workflow.tabPending')" key="PENDING" lazy>
         <TaskListPane ref="pendingRef" list-type="PENDING" @audit="openAudit" @detail="openDetail" />
       </a-tab-pane>
@@ -20,8 +29,10 @@
             {{ $t('page.workflow.submitApply') }}
           </a-button>
         </a-tooltip>
-      </template>
-    </a-tabs>
+          </template>
+        </a-tabs>
+      </div>
+    </div>
 
     <!-- 审批弹窗 -->
     <a-modal v-model:open="auditOpen" :title="`${$t('page.workflow.auditTitle')} #${auditTaskId ?? ''}`" width="480px">
@@ -108,6 +119,7 @@ import { reactive, ref } from 'vue';
 import { Page } from '@vben/common-ui';
 
 import {
+  Alert as AAlert,
   Tooltip as ATooltip,
   message,
 } from 'ant-design-vue';
@@ -243,11 +255,32 @@ async function openDetail(taskId: number | undefined, instanceId: number) {
 </script>
 
 <style scoped>
+.approval-center-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+}
+
 .approval-center {
   height: 100%;
   /* 列表撑满高度链：tabs 弹性列，内容区吃满，pane 满高（pane 内 Grid height auto） */
   display: flex;
   flex-direction: column;
+}
+
+.approval-center :deep(.ant-tabs-nav) {
+  margin: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.approval-center :deep(.ant-tabs-nav::before) {
+  display: none;
 }
 
 .approval-center :deep(.ant-tabs-content-holder) {

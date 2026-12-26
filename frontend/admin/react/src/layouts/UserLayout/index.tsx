@@ -1,7 +1,7 @@
 import React from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { ConfigProvider, Button, Tooltip } from 'antd';
-import { GlobalOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { GlobalOutlined, MoonOutlined, SunOutlined, SafetyCertificateOutlined, ClusterOutlined, RobotOutlined, AuditOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@go-wind/admin-react';
@@ -25,7 +25,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const preferences = usePreferencesStore((state) => state.preferences);
   const baseThemeConfig = useThemeConfig();
   const { locale, toggleLocale } = useLocale();
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation(['auth', 'login']);
 
   // 根据主题模式判断当前是否为亮色模式
   const isLightMode = React.useMemo(() => {
@@ -130,20 +130,47 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
 
         {/* 左侧品牌展示区 */}
         <div className="user-brand-section">
-          {/* 背景装饰 - 多层渐变 */}
+          {/* 背景装饰 - 网格与多层渐变 */}
+          <div className="user-brand-grid" />
           <div className="user-brand-overlay" />
 
-          {/* 装饰圆形 */}
-          <div className="user-brand-circle circle-1" />
-          <div className="user-brand-circle circle-2" />
+          {/* 品牌主视觉内容 */}
+          <div className="user-brand-body">
+            <div className="user-brand-icon">
+              <SloganIcon />
+            </div>
 
-          {/* 品牌图标 */}
-          <div className="user-brand-icon">
-            <SloganIcon />
+            <div className="user-brand-wordmark">GOWIND</div>
+            <h2 className="user-brand-title">{t('systemTitle')}</h2>
+            <p className="user-brand-description">{t('systemDescription')}</p>
+
+            {/* 核心特性标签（2x2 对称胶囊） */}
+            <div className="user-brand-features">
+              <span className="user-brand-feature-pill">
+                <ClusterOutlined />
+                <span>{t('login:brandFeatureTenant')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <SafetyCertificateOutlined />
+                <span>{t('login:brandFeatureRbac')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <RobotOutlined />
+                <span>{t('login:brandFeatureAi')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <AuditOutlined />
+                <span>{t('login:brandFeatureAudit')}</span>
+              </span>
+            </div>
           </div>
 
-          <h2 className="user-brand-title">{t('systemTitle')}</h2>
-          <p className="user-brand-description">{t('systemDescription')}</p>
+          {/* 桌面端版权信息置于品牌区底部，右侧专注表单 */}
+          {preferences.copyright.enable && (
+            <div className="user-brand-copyright">
+              Copyright © {preferences.copyright.date} {preferences.copyright.companyName}
+            </div>
+          )}
         </div>
 
         {/* 右侧表单区 */}
@@ -153,9 +180,9 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
             <Outlet />
           </div>
 
-          {/* 底部版权信息 */}
+          {/* 窄屏（品牌区隐藏时）保留版权信息 */}
           {preferences.copyright.enable && (
-            <div className="user-copyright text-[color:var(--gowind-secondary-text)]">
+            <div className="user-copyright user-copyright-mobile text-[color:var(--gowind-secondary-text)]">
               Copyright © {preferences.copyright.date} {preferences.copyright.companyName}
             </div>
           )}

@@ -1,13 +1,12 @@
 <script lang="ts" setup>
 import type {
   internal_messageservicev1_InternalMessageRecipient as InboxItem,
-} from '#/api/generated/admin/service/v1';
-import type {
   online_sessionservicev1_OnlineSession as OnlineSession,
 } from '#/api/generated/admin/service/v1';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useQuery } from '@tanstack/vue-query';
 
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -23,30 +22,43 @@ import {
   useListMyOnlineSessions,
   useListUserInbox,
 } from '#/api';
+import { apiClient } from '#/api/client';
 
-/**
- * 工作台：操作入口聚合页（概览组的第二页，与分析页的"数据洞察"分工）。
- * 与 react / vue-element 端同构：快捷入口 + 我的站内信 + 我的活跃会话。
- * 快捷入口不做权限过滤——与「菜单可见但禁止访问」口径一致，无权限由路由闸渲染 403。
- * 注意 Avatar/Row/Col/List/Empty 未在 registerGlobComp 全局注册，必须显式导入，
- * 否则 Vue 当未知元素静默不渲染（见 registerGlobComp.ts 注释）。
- */
+const simpleImage = Empty.PRESENTED_IMAGE_SIMPLE;
+
 const QUICK_LINKS = [
-  { path: '/opm/users', labelKey: 'menu.opm.user', icon: 'lucide:user' },
-  { path: '/permission/roles', labelKey: 'menu.permission.role', icon: 'lucide:users' },
-  { path: '/permission/menus', labelKey: 'menu.permission.menu', icon: 'lucide:menu' },
-  { path: '/system/dict', labelKey: 'menu.system.dict', icon: 'lucide:book-open' },
-  { path: '/system/tasks', labelKey: 'menu.system.task', icon: 'lucide:clock' },
-  { path: '/system/files', labelKey: 'menu.system.file', icon: 'lucide:folder' },
-  { path: '/system/online-sessions', labelKey: 'menu.system.onlineSessions', icon: 'lucide:globe' },
-  { path: '/log/login-audit-logs', labelKey: 'menu.log.loginAuditLog', icon: 'lucide:file-search' },
+  { path: '/opm/users', labelKey: 'menu.opm.user', icon: 'lucide:user', tone: 'blue' },
+  { path: '/permission/roles', labelKey: 'menu.permission.role', icon: 'lucide:users', tone: 'blue' },
+  { path: '/permission/menus', labelKey: 'menu.permission.menu', icon: 'lucide:menu', tone: 'blue' },
+  { path: '/workflow/approval-center', labelKey: 'menu.workflow.approvalCenter', icon: 'lucide:check-circle-2', tone: 'emerald' },
+  { path: '/system/dict', labelKey: 'menu.system.dict', icon: 'lucide:book-open', tone: 'cyan' },
+  { path: '/system/tasks', labelKey: 'menu.system.task', icon: 'lucide:clock', tone: 'cyan' },
+  { path: '/system/online-sessions', labelKey: 'menu.system.onlineSessions', icon: 'lucide:globe', tone: 'violet' },
+  { path: '/log/login-audit-logs', labelKey: 'menu.log.loginAuditLog', icon: 'lucide:file-search', tone: 'emerald' },
 ];
+
+function formatCompactTime(raw?: string): string {
+  if (!raw) return '-';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return formatDateTime(raw);
+  const now = new Date();
+  const isToday =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  if (isToday) {
+    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${mm}-${dd} ${hh}:${min}`;
+}
 
 const router = useRouter();
 const userStore = useUserStore();
 
-// 问候时段与日期：挂载/语言切换时计算一次，避免跨午夜渲染抖动。
-// vue-i18n 命名插值是单花括号（{name}），文案键已按此书写。
 const greetingKey = computed(() => {
   const hour = new Date().getHours();
   if (hour < 6) return 'night';
@@ -76,9 +88,6 @@ const todayText = computed(() => {
   return $t('page.workspace.today', { date });
 });
 
-// 站内信未读数与最近消息：queryKey 与顶栏通知弹层口径一致，缓存天然共享。
-// userInfo 未就绪时禁用查询：undefined 条目会被 PaginationQuery 剥掉，
-// 请求变成无 recipient 过滤的租户级查询，列出其他用户的收件记录。
 const hasUserId = computed(() => !!userStore.userInfo?.id);
 const unreadQuery = useListUserInbox(
   new PaginationQuery({
@@ -91,12 +100,11 @@ const unreadQuery = useListUserInbox(
   }),
   { enabled: hasUserId },
 );
-// total（uint64）经 protojson 是字符串：转数字供计数比较/展示
 const unreadCount = computed(() => Number(unreadQuery.data.value?.total ?? 0));
 
 const inboxRecentQuery = useListUserInbox(
   new PaginationQuery({
-    paging: { page: 1, pageSize: 7 },
+    paging: { page: 1, pageSize: 6 },
     formValues: { recipient_user_id: userStore.userInfo?.id.toString() },
     orderBy: ['-created_at'],
   }),
@@ -106,18 +114,51 @@ const inboxItems = computed(
   () => (inboxRecentQuery.data.value?.items ?? []) as InboxItem[],
 );
 
+const myTodosQuery = useQuery({
+  queryKey: computed(() => ['workspaceMyTodos', userStore.userInfo?.id]),
+  queryFn: () =>
+    apiClient.workflowService.GetMyTasks({
+      listType: 'PENDING',
+      page: 1,
+      pageSize: 6,
+    }),
+  enabled: hasUserId,
+  retry: 0,
+});
+const todoItems = computed(() => myTodosQuery.data.value?.items ?? []);
+const todoCount = computed(() => Number(myTodosQuery.data.value?.total ?? 0));
+
 const sessionsQuery = useListMyOnlineSessions();
 const sessionItems = computed(
   () => (sessionsQuery.data.value?.items ?? []) as OnlineSession[],
 );
+
+function badgeClass(tone: string): string {
+  if (tone === 'cyan') return 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-400';
+  if (tone === 'violet') return 'bg-violet-500/12 text-violet-600 dark:text-violet-400';
+  if (tone === 'emerald') return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400';
+  return 'bg-primary/12 text-[color:var(--gowind-primary-text)]';
+}
 </script>
 
 <template>
   <Page>
-    <div class="workspace-page">
-      <!-- 欢迎横幅：左侧问候 + 右侧紧凑状态摘要（对齐 react 基准） -->
-      <Card class="mb-4">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="w-full">
+      <!-- 欢迎横幅 -->
+      <div
+        class="border-border bg-card relative mb-4 overflow-hidden rounded-xl border px-6 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
+      >
+        <div
+          class="pointer-events-none absolute -left-12 -top-12 h-36 w-36 rounded-full opacity-70"
+          style="
+            background: radial-gradient(
+              circle,
+              color-mix(in srgb, hsl(var(--primary)) 14%, transparent) 0%,
+              transparent 70%
+            );
+          "
+        ></div>
+        <div class="relative flex flex-wrap items-center justify-between gap-4">
           <div class="flex min-w-[260px] flex-1 items-center gap-4">
             <Avatar
               :size="52"
@@ -128,13 +169,36 @@ const sessionItems = computed(
               }}
             </Avatar>
             <div class="min-w-0 flex-1">
-              <div class="text-lg font-semibold">{{ greetingText }}</div>
-              <div class="mt-1 text-xs opacity-65">{{ todayText }}</div>
+              <div class="text-foreground text-lg font-semibold">{{ greetingText }}</div>
+              <div class="text-muted-foreground mt-1 text-xs">{{ todayText }}</div>
             </div>
           </div>
-          <div class="flex shrink-0 items-center gap-6">
+
+          <div class="flex shrink-0 flex-wrap items-center gap-5">
             <div
-              class="cursor-pointer text-right"
+              class="cursor-pointer text-right transition-opacity hover:opacity-80"
+              role="button"
+              tabindex="0"
+              @click="router.push('/workflow/approval-center')"
+              @keydown.enter="router.push('/workflow/approval-center')"
+            >
+              <div class="text-muted-foreground text-xs">
+                {{ $t('page.workspace.myTodos.title') }}
+              </div>
+              <div
+                class="text-[22px] font-semibold leading-tight tabular-nums"
+                :style="{
+                  color: todoCount > 0 ? 'var(--gowind-warning-text)' : undefined,
+                }"
+              >
+                {{ todoCount }}
+              </div>
+            </div>
+
+            <div class="bg-border h-8 w-px"></div>
+
+            <div
+              class="cursor-pointer text-right transition-opacity hover:opacity-80"
               role="button"
               tabindex="0"
               @click="router.push('/inbox')"
@@ -152,9 +216,11 @@ const sessionItems = computed(
                 {{ unreadCount }}
               </div>
             </div>
+
             <div class="bg-border h-8 w-px"></div>
+
             <div
-              class="cursor-pointer text-right"
+              class="cursor-pointer text-right transition-opacity hover:opacity-80"
               role="button"
               tabindex="0"
               @click="router.push('/system/online-sessions')"
@@ -163,82 +229,148 @@ const sessionItems = computed(
               <div class="text-muted-foreground text-xs">
                 {{ $t('page.workspace.mySessions.title') }}
               </div>
-              <div class="text-[22px] font-semibold leading-tight tabular-nums">
+              <div class="text-foreground text-[22px] font-semibold leading-tight tabular-nums">
                 {{ sessionItems.length }}
               </div>
             </div>
+
+            <a-button
+              class="inline-flex items-center gap-1.5"
+              @click="router.push('/analytics')"
+            >
+              <IconifyIcon icon="lucide:bar-chart-2" :width="15" :height="15" />
+              <span>{{ $t('page.workspace.goAnalytics') }}</span>
+            </a-button>
           </div>
         </div>
-      </Card>
+      </div>
 
-      <!-- 快捷入口 -->
-      <Card class="mb-4" :body-style="{ paddingTop: '12px' }">
+      <!-- 快捷入口（语义色分组） -->
+      <Card class="mb-4" :body-style="{ padding: '16px 16px 4px' }">
         <template #title>{{ $t('page.workspace.quickAccess.title') }}</template>
         <Row :gutter="12">
-          <Col
-            v-for="link in QUICK_LINKS"
-            :key="link.path"
-            :xs="12"
-            :sm="8"
-            :lg="6"
-          >
+          <Col v-for="link in QUICK_LINKS" :key="link.path" :xs="12" :sm="8" :lg="6">
             <div
-              class="quick-item"
+              class="border-border group mb-3 flex cursor-pointer items-center gap-3 rounded-[10px] border px-3.5 py-3 transition-all duration-200 hover:border-primary/40"
+              style="background: hsl(var(--primary) / 3%)"
               role="button"
               tabindex="0"
               @click="router.push(link.path)"
               @keydown.enter="router.push(link.path)"
             >
-              <span class="quick-item__badge">
-                <IconifyIcon
-                  :icon="link.icon"
-                  :width="18"
-                  :height="18"
-                  class="quick-item__icon"
-                />
+              <span
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                :class="badgeClass(link.tone)"
+              >
+                <IconifyIcon :icon="link.icon" :width="17" :height="17" />
               </span>
               <span class="min-w-0 flex-1 truncate text-sm">{{ $t(link.labelKey) }}</span>
               <IconifyIcon
                 icon="lucide:chevron-right"
                 :width="14"
                 :height="14"
-                class="quick-item__arrow"
+                class="shrink-0 opacity-45 transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </div>
           </Col>
         </Row>
       </Card>
 
+      <!-- 三栏等高工作区：我的待办 / 我的站内信 / 我的活跃会话 -->
       <Row :gutter="16">
-        <!-- 我的站内信 / 我的活跃会话：两列等高——Col 转 flex 让 Card 纵向撑满（Row
-             默认 align-items:stretch，两 Col 高度本就相同，Card 不撑满才显参差）；
-             lg 起给共同 min-height 整体拉高（站内信 7 行正好填满），窄屏单列不设免留白 -->
-        <Col :xs="24" :lg="12" class="mb-4 flex lg:mb-0">
-          <Card class="w-full lg:min-h-[360px]">
-            <template #title>{{ $t('page.workspace.myMessages.title') }}</template>
+        <!-- 我的待办 -->
+        <Col :xs="24" :lg="8" class="mb-4 flex lg:mb-0">
+          <Card class="w-full lg:min-h-[340px]" :body-style="{ padding: '8px 16px 16px' }">
+            <template #title>{{ $t('page.workspace.myTodos.title') }}</template>
             <template #extra>
               <a-button
                 type="link"
                 size="small"
-                @click="router.push('/inbox')"
+                @click="router.push('/workflow/approval-center')"
               >
+                {{ $t('page.workspace.myTodos.viewAll') }}
+                <template v-if="todoCount > 0">({{ todoCount }})</template>
+              </a-button>
+            </template>
+            <a-skeleton v-if="myTodosQuery.isLoading.value" active :paragraph="{ rows: 5 }" />
+            <div
+              v-else-if="myTodosQuery.isError.value"
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="myTodosQuery.error.value?.message">
+                <a-button size="small" @click="() => myTodosQuery.refetch()">
+                  {{ $t('page.workspace.retry') }}
+                </a-button>
+              </Empty>
+            </div>
+            <div
+              v-else-if="todoItems.length === 0"
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="$t('page.workspace.myTodos.empty')" />
+            </div>
+            <div v-else>
+              <div
+                v-for="(item, idx) in todoItems"
+                :key="item.taskId || item.instanceId || idx"
+                class="list-row cursor-pointer transition-opacity hover:opacity-85"
+                role="button"
+                tabindex="0"
+                @click="router.push('/workflow/approval-center')"
+                @keydown.enter="router.push('/workflow/approval-center')"
+              >
+                <div class="flex min-w-0 flex-1 items-center gap-2">
+                  <Tag color="warning" class="!m-0 shrink-0">
+                    {{ item.statusLabel || $t('page.workspace.myTodos.pendingStatus') }}
+                  </Tag>
+                  <span class="text-foreground truncate font-mono text-xs">
+                    {{ $t('page.workspace.myTodos.instancePrefix') }} #{{ item.instanceId || item.taskId || '-' }}
+                  </span>
+                </div>
+                <span class="list-row__time">
+                  {{ formatCompactTime(item.createdAt as string | undefined) }}
+                </span>
+              </div>
+            </div>
+          </Card>
+        </Col>
+
+        <!-- 我的站内信 -->
+        <Col :xs="24" :lg="8" class="mb-4 flex lg:mb-0">
+          <Card class="w-full lg:min-h-[340px]" :body-style="{ padding: '8px 16px 16px' }">
+            <template #title>{{ $t('page.workspace.myMessages.title') }}</template>
+            <template #extra>
+              <a-button type="link" size="small" @click="router.push('/inbox')">
                 {{ $t('page.workspace.myMessages.viewAll') }}
                 <template v-if="unreadCount > 0">({{ unreadCount }})</template>
               </a-button>
             </template>
-            <Empty
-              v-if="inboxRecentQuery.isError.value"
-              :description="inboxRecentQuery.error.value?.message"
+            <a-skeleton
+              v-if="inboxRecentQuery.isLoading.value"
+              active
+              :paragraph="{ rows: 5 }"
             />
-            <Empty
+            <div
+              v-else-if="inboxRecentQuery.isError.value"
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="inboxRecentQuery.error.value?.message">
+                <a-button size="small" @click="() => inboxRecentQuery.refetch()">
+                  {{ $t('page.workspace.retry') }}
+                </a-button>
+              </Empty>
+            </div>
+            <div
               v-else-if="inboxItems.length === 0"
-              :description="$t('page.workspace.myMessages.empty')"
-            />
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="$t('page.workspace.myMessages.empty')" />
+            </div>
             <div v-else>
               <div
                 v-for="item in inboxItems"
                 :key="item.id"
-                class="list-row cursor-pointer"
+                class="list-row cursor-pointer transition-opacity hover:opacity-85"
                 @click="router.push('/inbox')"
               >
                 <span
@@ -252,7 +384,7 @@ const sessionItems = computed(
                   {{ item.title || '-' }}
                 </span>
                 <span class="list-row__time">
-                  {{ formatDateTime(item.createdAt ?? '') }}
+                  {{ formatCompactTime(item.createdAt ?? '') }}
                 </span>
               </div>
             </div>
@@ -260,8 +392,8 @@ const sessionItems = computed(
         </Col>
 
         <!-- 我的活跃会话 -->
-        <Col :xs="24" :lg="12" class="flex">
-          <Card class="w-full lg:min-h-[360px]">
+        <Col :xs="24" :lg="8" class="flex">
+          <Card class="w-full lg:min-h-[340px]" :body-style="{ padding: '8px 16px 16px' }">
             <template #title>{{ $t('page.workspace.mySessions.title') }}</template>
             <template #extra>
               <a-button
@@ -272,35 +404,40 @@ const sessionItems = computed(
                 {{ $t('page.workspace.mySessions.manage') }}
               </a-button>
             </template>
-            <Empty
-              v-if="sessionsQuery.isError.value"
-              :description="sessionsQuery.error.value?.message"
-            />
-            <Empty
+            <a-skeleton v-if="sessionsQuery.isLoading.value" active :paragraph="{ rows: 5 }" />
+            <div
+              v-else-if="sessionsQuery.isError.value"
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="sessionsQuery.error.value?.message">
+                <a-button size="small" @click="() => sessionsQuery.refetch()">
+                  {{ $t('page.workspace.retry') }}
+                </a-button>
+              </Empty>
+            </div>
+            <div
               v-else-if="sessionItems.length === 0"
-              :description="$t('page.workspace.mySessions.empty')"
-            />
+              class="flex h-[240px] items-center justify-center"
+            >
+              <Empty :image="simpleImage" :description="$t('page.workspace.mySessions.empty')" />
+            </div>
             <div v-else>
-              <div
-                v-for="item in sessionItems"
-                :key="item.jti"
-                class="list-row"
-              >
+              <div v-for="item in sessionItems" :key="item.jti" class="list-row">
                 <div class="flex min-w-0 flex-1 items-center gap-2">
-                  <Tag :color="item.clientType === 'app' ? 'purple' : 'blue'">
+                  <Tag :color="item.clientType === 'app' ? 'purple' : 'blue'" class="!m-0">
                     {{
                       item.clientType === 'app'
                         ? $t('page.onlineSession.clientApp')
                         : $t('page.onlineSession.clientAdmin')
                     }}
                   </Tag>
-                  <Tag v-if="item.current" color="success">
+                  <Tag v-if="item.current" color="success" class="!m-0">
                     {{ $t('page.onlineSession.currentSession') }}
                   </Tag>
-                  <span class="truncate text-sm">{{ item.ipAddress || '-' }}</span>
+                  <span class="truncate font-mono text-xs">{{ item.ipAddress || '-' }}</span>
                 </div>
                 <span class="list-row__time">
-                  {{ formatDateTime(item.loginAt ?? '') }}
+                  {{ formatCompactTime(item.loginAt ?? '') }}
                 </span>
               </div>
             </div>
@@ -312,89 +449,42 @@ const sessionItems = computed(
 </template>
 
 <style scoped>
-.workspace-page {
-  width: 100%;
-}
-
-.quick-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  cursor: pointer;
-  border-radius: 10px;
-  border: 1px solid hsl(var(--border));
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  /* 底色=主色极淡微光（对齐 react 基准去灰提亮：告别前景色中性灰块） */
-  background: hsl(var(--primary) / 4%);
-
-  &:hover {
-    background: hsl(var(--primary) / 9%);
-    border-color: hsl(var(--primary) / 30%);
-  }
-
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    background: hsl(var(--primary) / 12%);
-  }
-
-  &__icon {
-    flex-shrink: 0;
-    color: var(--gowind-primary-text);
-  }
-
-  &__arrow {
-    flex-shrink: 0;
-    opacity: 0.45;
-  }
-}
-
 .list-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 9px 4px;
-  border-bottom: 1px solid hsl(var(--border)) /* 分隔线走主题边框变量 */;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  &__dot {
-    flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    background: transparent;
-    border-radius: 50%;
-
-    &--unread {
-      background: hsl(var(--primary));
-    }
-  }
-
-  &__title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    &--unread {
-      font-weight: 600;
-    }
-  }
-
-  &__time {
-    flex-shrink: 0;
-    font-size: 12px;
-    opacity: 0.65;
-  }
+  padding: 10px 4px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.list-row:last-child {
+  border-bottom: none;
+}
+.list-row__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  background: transparent;
+  border-radius: 50%;
+}
+.list-row__dot--unread {
+  background: hsl(var(--primary));
+}
+.list-row__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.list-row__title--unread {
+  font-weight: 600;
+}
+.list-row__time {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
 }
 </style>

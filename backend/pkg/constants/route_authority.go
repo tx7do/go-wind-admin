@@ -84,6 +84,7 @@ var RouteAuthority = map[string][]string{
 	"/tenant/plans":                       {"sys:platform_admin"},
 	"/workflow":                           {"sys:platform_admin", "sys:tenant_manager"},
 	"/workflow/approval-center":           {"sys:platform_admin", "sys:tenant_manager"},
+	"/workflow/designer":                  {"sys:platform_admin", "sys:tenant_manager"},
 	"/workflow/leave-demo":                {"sys:platform_admin", "sys:tenant_manager"},
 	"/workspace":                          {"sys:platform_admin", "sys:tenant_manager"},
 }

@@ -26,13 +26,21 @@ const (
 
 // 概览统计 - 回应
 type DashboardOverviewResponse struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	UserCount           uint32                 `protobuf:"varint,1,opt,name=user_count,json=userCount,proto3" json:"user_count,omitempty"`                                 // 用户总数
-	RoleCount           uint32                 `protobuf:"varint,2,opt,name=role_count,json=roleCount,proto3" json:"role_count,omitempty"`                                 // 角色总数
-	TodayLoginCount     uint32                 `protobuf:"varint,3,opt,name=today_login_count,json=todayLoginCount,proto3" json:"today_login_count,omitempty"`             // 今日登录次数
-	TodayOperationCount uint32                 `protobuf:"varint,4,opt,name=today_operation_count,json=todayOperationCount,proto3" json:"today_operation_count,omitempty"` // 今日操作审计条数
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	UserCount                 uint32                 `protobuf:"varint,1,opt,name=user_count,json=userCount,proto3" json:"user_count,omitempty"`                                                     // 用户总数
+	RoleCount                 uint32                 `protobuf:"varint,2,opt,name=role_count,json=roleCount,proto3" json:"role_count,omitempty"`                                                     // 角色总数
+	TodayLoginCount           uint32                 `protobuf:"varint,3,opt,name=today_login_count,json=todayLoginCount,proto3" json:"today_login_count,omitempty"`                                 // 今日登录次数
+	TodayOperationCount       uint32                 `protobuf:"varint,4,opt,name=today_operation_count,json=todayOperationCount,proto3" json:"today_operation_count,omitempty"`                     // 今日操作审计条数
+	YesterdayLoginCount       uint32                 `protobuf:"varint,5,opt,name=yesterday_login_count,json=yesterdayLoginCount,proto3" json:"yesterday_login_count,omitempty"`                     // 昨日登录次数
+	TodayLoginFailedCount     uint32                 `protobuf:"varint,6,opt,name=today_login_failed_count,json=todayLoginFailedCount,proto3" json:"today_login_failed_count,omitempty"`             // 今日登录失败次数
+	YesterdayOperationCount   uint32                 `protobuf:"varint,7,opt,name=yesterday_operation_count,json=yesterdayOperationCount,proto3" json:"yesterday_operation_count,omitempty"`         // 昨日操作审计条数
+	TodayOperationFailedCount uint32                 `protobuf:"varint,8,opt,name=today_operation_failed_count,json=todayOperationFailedCount,proto3" json:"today_operation_failed_count,omitempty"` // 今日操作失败条数
+	TenantCount               uint32                 `protobuf:"varint,9,opt,name=tenant_count,json=tenantCount,proto3" json:"tenant_count,omitempty"`                                               // 租户总数（租户视角为 0）
+	RecentNewUserCount        uint32                 `protobuf:"varint,10,opt,name=recent_new_user_count,json=recentNewUserCount,proto3" json:"recent_new_user_count,omitempty"`                     // 近 7 天新增用户数
+	EnabledTaskCount          uint32                 `protobuf:"varint,11,opt,name=enabled_task_count,json=enabledTaskCount,proto3" json:"enabled_task_count,omitempty"`                             // 启用中的定时任务数
+	TotalTaskCount            uint32                 `protobuf:"varint,12,opt,name=total_task_count,json=totalTaskCount,proto3" json:"total_task_count,omitempty"`                                   // 定时任务总数
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *DashboardOverviewResponse) Reset() {
@@ -93,6 +101,107 @@ func (x *DashboardOverviewResponse) GetTodayOperationCount() uint32 {
 	return 0
 }
 
+func (x *DashboardOverviewResponse) GetYesterdayLoginCount() uint32 {
+	if x != nil {
+		return x.YesterdayLoginCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetTodayLoginFailedCount() uint32 {
+	if x != nil {
+		return x.TodayLoginFailedCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetYesterdayOperationCount() uint32 {
+	if x != nil {
+		return x.YesterdayOperationCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetTodayOperationFailedCount() uint32 {
+	if x != nil {
+		return x.TodayOperationFailedCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetTenantCount() uint32 {
+	if x != nil {
+		return x.TenantCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetRecentNewUserCount() uint32 {
+	if x != nil {
+		return x.RecentNewUserCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetEnabledTaskCount() uint32 {
+	if x != nil {
+		return x.EnabledTaskCount
+	}
+	return 0
+}
+
+func (x *DashboardOverviewResponse) GetTotalTaskCount() uint32 {
+	if x != nil {
+		return x.TotalTaskCount
+	}
+	return 0
+}
+
+// 分布查询 - 请求
+type DistributionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Days          *int32                 `protobuf:"varint,1,opt,name=days,proto3,oneof" json:"days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DistributionRequest) Reset() {
+	*x = DistributionRequest{}
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DistributionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DistributionRequest) ProtoMessage() {}
+
+func (x *DistributionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DistributionRequest.ProtoReflect.Descriptor instead.
+func (*DistributionRequest) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *DistributionRequest) GetDays() int32 {
+	if x != nil && x.Days != nil {
+		return *x.Days
+	}
+	return 0
+}
+
 // 登录趋势 - 请求
 type GetLoginTrendRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -103,7 +212,7 @@ type GetLoginTrendRequest struct {
 
 func (x *GetLoginTrendRequest) Reset() {
 	*x = GetLoginTrendRequest{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[1]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -115,7 +224,7 @@ func (x *GetLoginTrendRequest) String() string {
 func (*GetLoginTrendRequest) ProtoMessage() {}
 
 func (x *GetLoginTrendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[1]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -128,7 +237,7 @@ func (x *GetLoginTrendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLoginTrendRequest.ProtoReflect.Descriptor instead.
 func (*GetLoginTrendRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{1}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetLoginTrendRequest) GetDays() int32 {
@@ -148,7 +257,7 @@ type LoginTrendResponse struct {
 
 func (x *LoginTrendResponse) Reset() {
 	*x = LoginTrendResponse{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[2]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -160,7 +269,7 @@ func (x *LoginTrendResponse) String() string {
 func (*LoginTrendResponse) ProtoMessage() {}
 
 func (x *LoginTrendResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[2]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -173,7 +282,7 @@ func (x *LoginTrendResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginTrendResponse.ProtoReflect.Descriptor instead.
 func (*LoginTrendResponse) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{2}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *LoginTrendResponse) GetPoints() []*TrendPoint {
@@ -185,16 +294,19 @@ func (x *LoginTrendResponse) GetPoints() []*TrendPoint {
 
 // 趋势数据点
 type TrendPoint struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`    // 日期，格式 YYYY-MM-DD
-	Count         uint32                 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"` // 当日次数
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Date           string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`                                            // 日期，格式 YYYY-MM-DD
+	Count          uint32                 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`                                         // 当日登录总次数
+	SuccessCount   uint32                 `protobuf:"varint,3,opt,name=success_count,json=successCount,proto3" json:"success_count,omitempty"`       // 当日登录成功次数
+	FailedCount    uint32                 `protobuf:"varint,4,opt,name=failed_count,json=failedCount,proto3" json:"failed_count,omitempty"`          // 当日登录失败次数
+	OperationCount uint32                 `protobuf:"varint,5,opt,name=operation_count,json=operationCount,proto3" json:"operation_count,omitempty"` // 当日操作审计次数
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TrendPoint) Reset() {
 	*x = TrendPoint{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[3]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -206,7 +318,7 @@ func (x *TrendPoint) String() string {
 func (*TrendPoint) ProtoMessage() {}
 
 func (x *TrendPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[3]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -219,7 +331,7 @@ func (x *TrendPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrendPoint.ProtoReflect.Descriptor instead.
 func (*TrendPoint) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{3}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *TrendPoint) GetDate() string {
@@ -236,6 +348,194 @@ func (x *TrendPoint) GetCount() uint32 {
 	return 0
 }
 
+func (x *TrendPoint) GetSuccessCount() uint32 {
+	if x != nil {
+		return x.SuccessCount
+	}
+	return 0
+}
+
+func (x *TrendPoint) GetFailedCount() uint32 {
+	if x != nil {
+		return x.FailedCount
+	}
+	return 0
+}
+
+func (x *TrendPoint) GetOperationCount() uint32 {
+	if x != nil {
+		return x.OperationCount
+	}
+	return 0
+}
+
+// 排行查询 - 请求
+type GetTopRankingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Days          *int32                 `protobuf:"varint,1,opt,name=days,proto3,oneof" json:"days,omitempty"`
+	Limit         *int32                 `protobuf:"varint,2,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTopRankingsRequest) Reset() {
+	*x = GetTopRankingsRequest{}
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTopRankingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTopRankingsRequest) ProtoMessage() {}
+
+func (x *GetTopRankingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTopRankingsRequest.ProtoReflect.Descriptor instead.
+func (*GetTopRankingsRequest) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetTopRankingsRequest) GetDays() int32 {
+	if x != nil && x.Days != nil {
+		return *x.Days
+	}
+	return 0
+}
+
+func (x *GetTopRankingsRequest) GetLimit() int32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+// 排行项
+type RankingItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`                                 // 用户名或来源 IP
+	Count         uint32                 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`                                // 次数
+	FailedCount   uint32                 `protobuf:"varint,3,opt,name=failed_count,json=failedCount,proto3" json:"failed_count,omitempty"` // 失败次数（仅活跃用户排行使用）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RankingItem) Reset() {
+	*x = RankingItem{}
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RankingItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RankingItem) ProtoMessage() {}
+
+func (x *RankingItem) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RankingItem.ProtoReflect.Descriptor instead.
+func (*RankingItem) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *RankingItem) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *RankingItem) GetCount() uint32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *RankingItem) GetFailedCount() uint32 {
+	if x != nil {
+		return x.FailedCount
+	}
+	return 0
+}
+
+// 排行查询 - 回应
+type TopRankingsResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ActiveUsers    []*RankingItem         `protobuf:"bytes,1,rep,name=active_users,json=activeUsers,proto3" json:"active_users,omitempty"`            // 高频操作用户 Top N
+	FailedLoginIps []*RankingItem         `protobuf:"bytes,2,rep,name=failed_login_ips,json=failedLoginIps,proto3" json:"failed_login_ips,omitempty"` // 异常登录失败 IP Top N
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TopRankingsResponse) Reset() {
+	*x = TopRankingsResponse{}
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TopRankingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TopRankingsResponse) ProtoMessage() {}
+
+func (x *TopRankingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TopRankingsResponse.ProtoReflect.Descriptor instead.
+func (*TopRankingsResponse) Descriptor() ([]byte, []int) {
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TopRankingsResponse) GetActiveUsers() []*RankingItem {
+	if x != nil {
+		return x.ActiveUsers
+	}
+	return nil
+}
+
+func (x *TopRankingsResponse) GetFailedLoginIps() []*RankingItem {
+	if x != nil {
+		return x.FailedLoginIps
+	}
+	return nil
+}
+
 // 操作类型分布 - 回应
 type ActionDistributionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -246,7 +546,7 @@ type ActionDistributionResponse struct {
 
 func (x *ActionDistributionResponse) Reset() {
 	*x = ActionDistributionResponse{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[4]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -258,7 +558,7 @@ func (x *ActionDistributionResponse) String() string {
 func (*ActionDistributionResponse) ProtoMessage() {}
 
 func (x *ActionDistributionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[4]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -271,7 +571,7 @@ func (x *ActionDistributionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionDistributionResponse.ProtoReflect.Descriptor instead.
 func (*ActionDistributionResponse) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{4}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ActionDistributionResponse) GetItems() []*DistributionItem {
@@ -291,7 +591,7 @@ type StatusDistributionResponse struct {
 
 func (x *StatusDistributionResponse) Reset() {
 	*x = StatusDistributionResponse{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[5]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -303,7 +603,7 @@ func (x *StatusDistributionResponse) String() string {
 func (*StatusDistributionResponse) ProtoMessage() {}
 
 func (x *StatusDistributionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[5]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -316,7 +616,7 @@ func (x *StatusDistributionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusDistributionResponse.ProtoReflect.Descriptor instead.
 func (*StatusDistributionResponse) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{5}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *StatusDistributionResponse) GetItems() []*DistributionItem {
@@ -337,7 +637,7 @@ type DistributionItem struct {
 
 func (x *DistributionItem) Reset() {
 	*x = DistributionItem{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[6]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -349,7 +649,7 @@ func (x *DistributionItem) String() string {
 func (*DistributionItem) ProtoMessage() {}
 
 func (x *DistributionItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[6]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -362,7 +662,7 @@ func (x *DistributionItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DistributionItem.ProtoReflect.Descriptor instead.
 func (*DistributionItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{6}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DistributionItem) GetLabel() string {
@@ -391,7 +691,7 @@ type AiInsightsRequest struct {
 
 func (x *AiInsightsRequest) Reset() {
 	*x = AiInsightsRequest{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[7]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -403,7 +703,7 @@ func (x *AiInsightsRequest) String() string {
 func (*AiInsightsRequest) ProtoMessage() {}
 
 func (x *AiInsightsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[7]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -416,7 +716,7 @@ func (x *AiInsightsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiInsightsRequest.ProtoReflect.Descriptor instead.
 func (*AiInsightsRequest) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{7}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AiInsightsRequest) GetLang() string {
@@ -442,7 +742,7 @@ type AiInsightAlert struct {
 
 func (x *AiInsightAlert) Reset() {
 	*x = AiInsightAlert{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[8]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -454,7 +754,7 @@ func (x *AiInsightAlert) String() string {
 func (*AiInsightAlert) ProtoMessage() {}
 
 func (x *AiInsightAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[8]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -467,7 +767,7 @@ func (x *AiInsightAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiInsightAlert.ProtoReflect.Descriptor instead.
 func (*AiInsightAlert) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{8}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AiInsightAlert) GetSeverity() string {
@@ -511,7 +811,7 @@ type AiSensitiveOpItem struct {
 
 func (x *AiSensitiveOpItem) Reset() {
 	*x = AiSensitiveOpItem{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[9]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +823,7 @@ func (x *AiSensitiveOpItem) String() string {
 func (*AiSensitiveOpItem) ProtoMessage() {}
 
 func (x *AiSensitiveOpItem) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[9]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +836,7 @@ func (x *AiSensitiveOpItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiSensitiveOpItem.ProtoReflect.Descriptor instead.
 func (*AiSensitiveOpItem) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{9}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AiSensitiveOpItem) GetUsername() string {
@@ -578,7 +878,7 @@ type AiInsightsResponse struct {
 
 func (x *AiInsightsResponse) Reset() {
 	*x = AiInsightsResponse{}
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[10]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -590,7 +890,7 @@ func (x *AiInsightsResponse) String() string {
 func (*AiInsightsResponse) ProtoMessage() {}
 
 func (x *AiInsightsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[10]
+	mi := &file_admin_service_v1_i_dashboard_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -603,7 +903,7 @@ func (x *AiInsightsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiInsightsResponse.ProtoReflect.Descriptor instead.
 func (*AiInsightsResponse) Descriptor() ([]byte, []int) {
-	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{10}
+	return file_admin_service_v1_i_dashboard_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AiInsightsResponse) GetAlerts() []*AiInsightAlert {
@@ -624,23 +924,50 @@ var File_admin_service_v1_i_dashboard_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_dashboard_proto_rawDesc = "" +
 	"\n" +
-	"\"admin/service/v1/i_dashboard.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a$gnostic/openapi/v3/annotations.proto\"\xb9\x01\n" +
+	"\"admin/service/v1/i_dashboard.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a$gnostic/openapi/v3/annotations.proto\"\xd1\x04\n" +
 	"\x19DashboardOverviewResponse\x12\x1d\n" +
 	"\n" +
 	"user_count\x18\x01 \x01(\rR\tuserCount\x12\x1d\n" +
 	"\n" +
 	"role_count\x18\x02 \x01(\rR\troleCount\x12*\n" +
 	"\x11today_login_count\x18\x03 \x01(\rR\x0ftodayLoginCount\x122\n" +
-	"\x15today_operation_count\x18\x04 \x01(\rR\x13todayOperationCount\"W\n" +
+	"\x15today_operation_count\x18\x04 \x01(\rR\x13todayOperationCount\x122\n" +
+	"\x15yesterday_login_count\x18\x05 \x01(\rR\x13yesterdayLoginCount\x127\n" +
+	"\x18today_login_failed_count\x18\x06 \x01(\rR\x15todayLoginFailedCount\x12:\n" +
+	"\x19yesterday_operation_count\x18\a \x01(\rR\x17yesterdayOperationCount\x12?\n" +
+	"\x1ctoday_operation_failed_count\x18\b \x01(\rR\x19todayOperationFailedCount\x12!\n" +
+	"\ftenant_count\x18\t \x01(\rR\vtenantCount\x121\n" +
+	"\x15recent_new_user_count\x18\n" +
+	" \x01(\rR\x12recentNewUserCount\x12,\n" +
+	"\x12enabled_task_count\x18\v \x01(\rR\x10enabledTaskCount\x12(\n" +
+	"\x10total_task_count\x18\f \x01(\rR\x0etotalTaskCount\"h\n" +
+	"\x13DistributionRequest\x12H\n" +
+	"\x04days\x18\x01 \x01(\x05B/\xbaG,\x92\x02)统计天数；不传或 <=0 表示全量H\x00R\x04days\x88\x01\x01B\a\n" +
+	"\x05_days\"W\n" +
 	"\x14GetLoginTrendRequest\x126\n" +
 	"\x04days\x18\x01 \x01(\x05B\x1d\xbaG\x1a\x92\x02\x17统计天数，默认 7H\x00R\x04days\x88\x01\x01B\a\n" +
 	"\x05_days\"J\n" +
 	"\x12LoginTrendResponse\x124\n" +
-	"\x06points\x18\x01 \x03(\v2\x1c.admin.service.v1.TrendPointR\x06points\"6\n" +
+	"\x06points\x18\x01 \x03(\v2\x1c.admin.service.v1.TrendPointR\x06points\"\xa7\x01\n" +
 	"\n" +
 	"TrendPoint\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\rR\x05count\"V\n" +
+	"\x05count\x18\x02 \x01(\rR\x05count\x12#\n" +
+	"\rsuccess_count\x18\x03 \x01(\rR\fsuccessCount\x12!\n" +
+	"\ffailed_count\x18\x04 \x01(\rR\vfailedCount\x12'\n" +
+	"\x0foperation_count\x18\x05 \x01(\rR\x0eoperationCount\"\xa8\x01\n" +
+	"\x15GetTopRankingsRequest\x126\n" +
+	"\x04days\x18\x01 \x01(\x05B\x1d\xbaG\x1a\x92\x02\x17统计天数，默认 7H\x00R\x04days\x88\x01\x01\x12D\n" +
+	"\x05limit\x18\x02 \x01(\x05B)\xbaG&\x92\x02#返回条数，默认 5，最大 20H\x01R\x05limit\x88\x01\x01B\a\n" +
+	"\x05_daysB\b\n" +
+	"\x06_limit\"\\\n" +
+	"\vRankingItem\x12\x14\n" +
+	"\x05label\x18\x01 \x01(\tR\x05label\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\rR\x05count\x12!\n" +
+	"\ffailed_count\x18\x03 \x01(\rR\vfailedCount\"\xa0\x01\n" +
+	"\x13TopRankingsResponse\x12@\n" +
+	"\factive_users\x18\x01 \x03(\v2\x1d.admin.service.v1.RankingItemR\vactiveUsers\x12G\n" +
+	"\x10failed_login_ips\x18\x02 \x03(\v2\x1d.admin.service.v1.RankingItemR\x0efailedLoginIps\"V\n" +
 	"\x1aActionDistributionResponse\x128\n" +
 	"\x05items\x18\x01 \x03(\v2\".admin.service.v1.DistributionItemR\x05items\"V\n" +
 	"\x1aStatusDistributionResponse\x128\n" +
@@ -668,13 +995,14 @@ const file_admin_service_v1_i_dashboard_proto_rawDesc = "" +
 	"created_at\x18\x04 \x01(\tR\tcreatedAt\"h\n" +
 	"\x12AiInsightsResponse\x128\n" +
 	"\x06alerts\x18\x01 \x03(\v2 .admin.service.v1.AiInsightAlertR\x06alerts\x12\x18\n" +
-	"\asummary\x18\x02 \x01(\tR\asummary2\xde\x05\n" +
+	"\asummary\x18\x02 \x01(\tR\asummary2\x85\a\n" +
 	"\x10DashboardService\x12x\n" +
 	"\vGetOverview\x12\x16.google.protobuf.Empty\x1a+.admin.service.v1.DashboardOverviewResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/admin/v1/dashboard/overview\x12\x86\x01\n" +
-	"\rGetLoginTrend\x12&.admin.service.v1.GetLoginTrendRequest\x1a$.admin.service.v1.LoginTrendResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/admin/v1/dashboard/login-trend\x12\xa1\x01\n" +
-	"\x1eGetOperationActionDistribution\x12\x16.google.protobuf.Empty\x1a,.admin.service.v1.ActionDistributionResponse\"9\x82\xd3\xe4\x93\x023\x121/admin/v1/dashboard/operation-action-distribution\x12\x86\x01\n" +
-	"\rGetAiInsights\x12#.admin.service.v1.AiInsightsRequest\x1a$.admin.service.v1.AiInsightsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/admin/v1/dashboard/ai-insights\x12\x99\x01\n" +
-	"\x1aGetLoginStatusDistribution\x12\x16.google.protobuf.Empty\x1a,.admin.service.v1.StatusDistributionResponse\"5\x82\xd3\xe4\x93\x02/\x12-/admin/v1/dashboard/login-status-distributionB\xbc\x01\n" +
+	"\rGetLoginTrend\x12&.admin.service.v1.GetLoginTrendRequest\x1a$.admin.service.v1.LoginTrendResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/admin/v1/dashboard/login-trend\x12\xb0\x01\n" +
+	"\x1eGetOperationActionDistribution\x12%.admin.service.v1.DistributionRequest\x1a,.admin.service.v1.ActionDistributionResponse\"9\x82\xd3\xe4\x93\x023\x121/admin/v1/dashboard/operation-action-distribution\x12\x86\x01\n" +
+	"\rGetAiInsights\x12#.admin.service.v1.AiInsightsRequest\x1a$.admin.service.v1.AiInsightsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/admin/v1/dashboard/ai-insights\x12\xa8\x01\n" +
+	"\x1aGetLoginStatusDistribution\x12%.admin.service.v1.DistributionRequest\x1a,.admin.service.v1.StatusDistributionResponse\"5\x82\xd3\xe4\x93\x02/\x12-/admin/v1/dashboard/login-status-distribution\x12\x86\x01\n" +
+	"\x0eGetTopRankings\x12'.admin.service.v1.GetTopRankingsRequest\x1a%.admin.service.v1.TopRankingsResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/admin/v1/dashboard/rankingsB\xbc\x01\n" +
 	"\x14com.admin.service.v1B\x0fIDashboardProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var (
@@ -689,44 +1017,52 @@ func file_admin_service_v1_i_dashboard_proto_rawDescGZIP() []byte {
 	return file_admin_service_v1_i_dashboard_proto_rawDescData
 }
 
-var file_admin_service_v1_i_dashboard_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_admin_service_v1_i_dashboard_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_admin_service_v1_i_dashboard_proto_goTypes = []any{
 	(*DashboardOverviewResponse)(nil),  // 0: admin.service.v1.DashboardOverviewResponse
-	(*GetLoginTrendRequest)(nil),       // 1: admin.service.v1.GetLoginTrendRequest
-	(*LoginTrendResponse)(nil),         // 2: admin.service.v1.LoginTrendResponse
-	(*TrendPoint)(nil),                 // 3: admin.service.v1.TrendPoint
-	(*ActionDistributionResponse)(nil), // 4: admin.service.v1.ActionDistributionResponse
-	(*StatusDistributionResponse)(nil), // 5: admin.service.v1.StatusDistributionResponse
-	(*DistributionItem)(nil),           // 6: admin.service.v1.DistributionItem
-	(*AiInsightsRequest)(nil),          // 7: admin.service.v1.AiInsightsRequest
-	(*AiInsightAlert)(nil),             // 8: admin.service.v1.AiInsightAlert
-	(*AiSensitiveOpItem)(nil),          // 9: admin.service.v1.AiSensitiveOpItem
-	(*AiInsightsResponse)(nil),         // 10: admin.service.v1.AiInsightsResponse
-	nil,                                // 11: admin.service.v1.AiInsightAlert.FactsEntry
-	(*emptypb.Empty)(nil),              // 12: google.protobuf.Empty
+	(*DistributionRequest)(nil),        // 1: admin.service.v1.DistributionRequest
+	(*GetLoginTrendRequest)(nil),       // 2: admin.service.v1.GetLoginTrendRequest
+	(*LoginTrendResponse)(nil),         // 3: admin.service.v1.LoginTrendResponse
+	(*TrendPoint)(nil),                 // 4: admin.service.v1.TrendPoint
+	(*GetTopRankingsRequest)(nil),      // 5: admin.service.v1.GetTopRankingsRequest
+	(*RankingItem)(nil),                // 6: admin.service.v1.RankingItem
+	(*TopRankingsResponse)(nil),        // 7: admin.service.v1.TopRankingsResponse
+	(*ActionDistributionResponse)(nil), // 8: admin.service.v1.ActionDistributionResponse
+	(*StatusDistributionResponse)(nil), // 9: admin.service.v1.StatusDistributionResponse
+	(*DistributionItem)(nil),           // 10: admin.service.v1.DistributionItem
+	(*AiInsightsRequest)(nil),          // 11: admin.service.v1.AiInsightsRequest
+	(*AiInsightAlert)(nil),             // 12: admin.service.v1.AiInsightAlert
+	(*AiSensitiveOpItem)(nil),          // 13: admin.service.v1.AiSensitiveOpItem
+	(*AiInsightsResponse)(nil),         // 14: admin.service.v1.AiInsightsResponse
+	nil,                                // 15: admin.service.v1.AiInsightAlert.FactsEntry
+	(*emptypb.Empty)(nil),              // 16: google.protobuf.Empty
 }
 var file_admin_service_v1_i_dashboard_proto_depIdxs = []int32{
-	3,  // 0: admin.service.v1.LoginTrendResponse.points:type_name -> admin.service.v1.TrendPoint
-	6,  // 1: admin.service.v1.ActionDistributionResponse.items:type_name -> admin.service.v1.DistributionItem
-	6,  // 2: admin.service.v1.StatusDistributionResponse.items:type_name -> admin.service.v1.DistributionItem
-	11, // 3: admin.service.v1.AiInsightAlert.facts:type_name -> admin.service.v1.AiInsightAlert.FactsEntry
-	9,  // 4: admin.service.v1.AiInsightAlert.items:type_name -> admin.service.v1.AiSensitiveOpItem
-	8,  // 5: admin.service.v1.AiInsightsResponse.alerts:type_name -> admin.service.v1.AiInsightAlert
-	12, // 6: admin.service.v1.DashboardService.GetOverview:input_type -> google.protobuf.Empty
-	1,  // 7: admin.service.v1.DashboardService.GetLoginTrend:input_type -> admin.service.v1.GetLoginTrendRequest
-	12, // 8: admin.service.v1.DashboardService.GetOperationActionDistribution:input_type -> google.protobuf.Empty
-	7,  // 9: admin.service.v1.DashboardService.GetAiInsights:input_type -> admin.service.v1.AiInsightsRequest
-	12, // 10: admin.service.v1.DashboardService.GetLoginStatusDistribution:input_type -> google.protobuf.Empty
-	0,  // 11: admin.service.v1.DashboardService.GetOverview:output_type -> admin.service.v1.DashboardOverviewResponse
-	2,  // 12: admin.service.v1.DashboardService.GetLoginTrend:output_type -> admin.service.v1.LoginTrendResponse
-	4,  // 13: admin.service.v1.DashboardService.GetOperationActionDistribution:output_type -> admin.service.v1.ActionDistributionResponse
-	10, // 14: admin.service.v1.DashboardService.GetAiInsights:output_type -> admin.service.v1.AiInsightsResponse
-	5,  // 15: admin.service.v1.DashboardService.GetLoginStatusDistribution:output_type -> admin.service.v1.StatusDistributionResponse
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	4,  // 0: admin.service.v1.LoginTrendResponse.points:type_name -> admin.service.v1.TrendPoint
+	6,  // 1: admin.service.v1.TopRankingsResponse.active_users:type_name -> admin.service.v1.RankingItem
+	6,  // 2: admin.service.v1.TopRankingsResponse.failed_login_ips:type_name -> admin.service.v1.RankingItem
+	10, // 3: admin.service.v1.ActionDistributionResponse.items:type_name -> admin.service.v1.DistributionItem
+	10, // 4: admin.service.v1.StatusDistributionResponse.items:type_name -> admin.service.v1.DistributionItem
+	15, // 5: admin.service.v1.AiInsightAlert.facts:type_name -> admin.service.v1.AiInsightAlert.FactsEntry
+	13, // 6: admin.service.v1.AiInsightAlert.items:type_name -> admin.service.v1.AiSensitiveOpItem
+	12, // 7: admin.service.v1.AiInsightsResponse.alerts:type_name -> admin.service.v1.AiInsightAlert
+	16, // 8: admin.service.v1.DashboardService.GetOverview:input_type -> google.protobuf.Empty
+	2,  // 9: admin.service.v1.DashboardService.GetLoginTrend:input_type -> admin.service.v1.GetLoginTrendRequest
+	1,  // 10: admin.service.v1.DashboardService.GetOperationActionDistribution:input_type -> admin.service.v1.DistributionRequest
+	11, // 11: admin.service.v1.DashboardService.GetAiInsights:input_type -> admin.service.v1.AiInsightsRequest
+	1,  // 12: admin.service.v1.DashboardService.GetLoginStatusDistribution:input_type -> admin.service.v1.DistributionRequest
+	5,  // 13: admin.service.v1.DashboardService.GetTopRankings:input_type -> admin.service.v1.GetTopRankingsRequest
+	0,  // 14: admin.service.v1.DashboardService.GetOverview:output_type -> admin.service.v1.DashboardOverviewResponse
+	3,  // 15: admin.service.v1.DashboardService.GetLoginTrend:output_type -> admin.service.v1.LoginTrendResponse
+	8,  // 16: admin.service.v1.DashboardService.GetOperationActionDistribution:output_type -> admin.service.v1.ActionDistributionResponse
+	14, // 17: admin.service.v1.DashboardService.GetAiInsights:output_type -> admin.service.v1.AiInsightsResponse
+	9,  // 18: admin.service.v1.DashboardService.GetLoginStatusDistribution:output_type -> admin.service.v1.StatusDistributionResponse
+	7,  // 19: admin.service.v1.DashboardService.GetTopRankings:output_type -> admin.service.v1.TopRankingsResponse
+	14, // [14:20] is the sub-list for method output_type
+	8,  // [8:14] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_admin_service_v1_i_dashboard_proto_init() }
@@ -735,14 +1071,16 @@ func file_admin_service_v1_i_dashboard_proto_init() {
 		return
 	}
 	file_admin_service_v1_i_dashboard_proto_msgTypes[1].OneofWrappers = []any{}
-	file_admin_service_v1_i_dashboard_proto_msgTypes[7].OneofWrappers = []any{}
+	file_admin_service_v1_i_dashboard_proto_msgTypes[2].OneofWrappers = []any{}
+	file_admin_service_v1_i_dashboard_proto_msgTypes[5].OneofWrappers = []any{}
+	file_admin_service_v1_i_dashboard_proto_msgTypes[11].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_admin_service_v1_i_dashboard_proto_rawDesc), len(file_admin_service_v1_i_dashboard_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

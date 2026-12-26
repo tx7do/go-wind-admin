@@ -58,6 +58,7 @@ declare global {
   const defaultImageUpload: typeof import('../src/components/common/Editor/src/TiptapEditor/defaultImageUpload').defaultImageUpload
   const defaultUploadImage: typeof import('../src/components/common/Editor/index').defaultUploadImage
   const designerDrawer: typeof import('../src/components/workflow/designer-drawer').default
+  const designerPage: typeof import('../src/components/workflow/designer-page').default
   const disconnectSSEServer: typeof import('../src/hooks/useTokenRefresh').disconnectSSEServer
   const extractImageFiles: typeof import('../src/components/common/Editor/src/TiptapEditor/defaultImageUpload').extractImageFiles
   const fetchAllDictEntries: typeof import('../src/hooks/useDictCache').fetchAllDictEntries

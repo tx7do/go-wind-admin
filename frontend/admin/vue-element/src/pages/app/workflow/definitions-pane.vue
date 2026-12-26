@@ -1,6 +1,26 @@
 <template>
   <div class="h-full flex flex-col">
-    <ProPage ref="pageRef" :config="pageConfig" @operate="handleOperate" @toolbar="handleToolbar" />
+    <ProPage ref="pageRef" :config="pageConfig" @operate="handleOperate" @toolbar="handleToolbar">
+      <template #status="scope: any">
+        <ElTag
+          v-if="scope.row.definitionStatus === 'ENABLED'"
+          size="small"
+          type="success"
+        >
+          {{ $t("pages.workflow.defEnabled") }}
+        </ElTag>
+        <ElTag
+          v-else-if="scope.row.definitionStatus === 'DISABLED'"
+          size="small"
+          type="danger"
+        >
+          {{ $t("pages.workflow.defDisabled") }}
+        </ElTag>
+        <ElTag v-else size="small" type="info">
+          {{ $t("pages.workflow.defDraft") }}
+        </ElTag>
+      </template>
+    </ProPage>
 
     <!-- 新建定义弹窗：服务端强制落 DRAFT -->
     <ElDialog
@@ -24,21 +44,13 @@
         </ElButton>
       </template>
     </ElDialog>
-
-    <!-- 设计器抽屉：仅 DRAFT 可编辑（组件随 designerDef 出现/销毁，bpmn-js 不常驻） -->
-    <DesignerDrawer
-      v-if="designerDef"
-      :def="designerDef"
-      @close="designerDef = undefined"
-      @saved="onDesignerSaved"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 /**
  * 流程定义管理（M3 ele 移植，react 同构）：ProPage 标准列表（ele 端定式，
- * vxe 引擎）+ 新建（DRAFT）+ 设计器抽屉（DRAFT 可编辑保存）+ 发布（服务端
+ * vxe 引擎）+ 新建（DRAFT）+ 独立全屏 Studio 设计页（/workflow/designer）+ 发布（服务端
  * flow.ValidateDefinition 校验）/禁用。
  *
  * 定义不可变语义：ENABLED 后内容不可改，改动须新建版本（新建同名 code 自增
@@ -49,8 +61,9 @@
  * 发布（circle-check，草稿）/禁用（circle-pause，已启用）。
  */
 import { computed, reactive, ref } from "vue";
+import { useRouter } from "vue-router";
 
-import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage } from "element-plus";
+import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElTag } from "element-plus";
 import type { FormInstance } from "element-plus";
 
 import { PaginationQuery } from "@go-wind/admin-core";
@@ -60,7 +73,6 @@ import { apiClient } from "@/api/client";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 import { getImpersonatedTenant } from "@/utils/tenant-impersonate";
-import DesignerDrawer, { type DesignerDef } from "./designer-drawer.vue";
 
 // 代租户态读取一次即可：切换租户走整页重载
 // 平台全域视图 = 无代租户 且 用户自身不属于任何租户（租户用户直登时
@@ -68,27 +80,32 @@ import DesignerDrawer, { type DesignerDef } from "./designer-drawer.vue";
 const platformScope =
   getImpersonatedTenant() === null && !useAppUserStore().isTenantUser();
 
+const router = useRouter();
 const pageRef = ref();
-const designerDef = ref<DesignerDef>();
 
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   rowKey: "id",
   table: {
+    tableAttrs: { border: true, stripe: false },
     columns: [
-      { prop: "code", label: $t("pages.workflow.colCode"), minWidth: 160 },
-      { prop: "version", label: $t("pages.workflow.colVersion"), width: 90, formatter: (row: any) => (row.version ? `v${row.version}` : "—") },
+      { prop: "code", label: $t("pages.workflow.colCode"), minWidth: 160, align: "left", headerAlign: "left" },
+      { prop: "version", label: $t("pages.workflow.colVersion"), width: 90, align: "center", headerAlign: "center", formatter: (row: any) => (row.version ? `v${row.version}` : "—") },
       {
         prop: "definitionStatus",
         label: $t("pages.workflow.colStatusDef"),
         width: 110,
+        align: "center",
+        headerAlign: "center",
         slotName: "status",
       },
-      { prop: "remark", label: $t("pages.workflow.colRemark"), minWidth: 200 },
+      { prop: "remark", label: $t("pages.workflow.colRemark"), minWidth: 200, align: "left", headerAlign: "left" },
       {
         prop: "createdAt",
         label: $t("pages.workflow.colCreatedAt"),
         minWidth: 160,
+        align: "left",
+        headerAlign: "left",
         cellType: "date",
         dateFormat: "YYYY-MM-DD HH:mm:ss",
       },
@@ -205,17 +222,14 @@ async function toggleStatus(row: any, enable: boolean) {
 
 // ===================== 操作分发 =====================
 function handleOperate(data: { name: string; row: any }) {
-  if (data.name === "design") designerDef.value = data.row;
+  if (data.name === "design" && data.row?.id) {
+    void router.push({ path: "/workflow/designer", query: { id: String(data.row.id) } });
+  }
   if (data.name === "publish") toggleStatus(data.row, true);
   if (data.name === "disable") toggleStatus(data.row, false);
 }
 
 function handleToolbar(name: string) {
   if (name === "create") openCreate();
-}
-
-function onDesignerSaved() {
-  designerDef.value = undefined;
-  pageRef.value?.refresh();
 }
 </script>

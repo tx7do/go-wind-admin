@@ -16,6 +16,7 @@ import { fetchTenantBranding } from '#/api/composables/tenant-branding';
 defineOptions({ name: 'Login' });
 
 const authStore = useAuthStore();
+const authLoginRef = ref<InstanceType<typeof AuthenticationLogin>>();
 
 // 验证码状态。渐进式（issue #1）：初始不要求验证码，后端对同一
 // ip+用户名失败达阈值后的登录投递 CAPTCHA_REQUIRED reason，收到才亮
@@ -28,8 +29,19 @@ const captchaLoading = ref(false);
 // SSO 开关（后端未配置 OIDC 时按钮不渲染）
 const ssoOn = ref(false);
 
+// 登录模式：默认平台登录（避免选填租户框干扰心智与浏览器自动填充）
+const loginMode = ref<'platform' | 'tenant'>('platform');
+
 // 租户白标：租户编号输入失焦后拉取，命中替换欢迎标题
 const tenantBranding = ref<{ found: boolean; name: string; logoUrl: string } | null>(null);
+
+function handleModeChange(mode: 'platform' | 'tenant') {
+  if (loginMode.value === mode) return;
+  loginMode.value = mode;
+  if (mode === 'platform') {
+    tenantBranding.value = null;
+  }
+}
 
 async function applyTenantBranding(event: any) {
   const trimmed = (event?.target?.value ?? '').trim();
@@ -61,6 +73,9 @@ async function refreshCaptcha() {
 }
 
 onMounted(() => {
+  // 切换为垂直表单布局：标签紧贴输入框上方（对齐 react / vue-element），
+  // 避免 AuthenticationLogin 默认 horizontal 布局给 label 固定宽度挤成两行。
+  authLoginRef.value?.getFormApi()?.setState({ layout: 'vertical' });
   if (captchaRequired.value) {
     refreshCaptcha();
   }
@@ -136,25 +151,35 @@ const renderCaptchaImage = () =>
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
-    {
-      component: 'VbenInput',
-      componentProps: {
-        placeholder: $t('authentication.tenantCode'),
-        autocomplete: 'off',
-        onBlur: applyTenantBranding,
-      },
-      fieldName: 'tenant_code',
-      label: $t('authentication.tenantCode'),
-      rules: z.optional(z.string()),
-    },
+    ...(loginMode.value === 'tenant'
+      ? [
+          {
+            component: 'VbenInput',
+            componentProps: {
+              placeholder: $t('page.auth.tenantCodePlaceholder'),
+              autocomplete: 'organization',
+              class: 'h-11 rounded-lg',
+              onBlur: applyTenantBranding,
+            },
+            fieldName: 'tenant_code',
+            hideLabel: false,
+            label: $t('authentication.tenantCode'),
+            rules: z
+              .string()
+              .min(1, { message: $t('page.auth.tenantCodeRequired') }),
+          },
+        ]
+      : []),
     {
       component: 'VbenInput',
       componentProps: {
         placeholder: $t('authentication.usernameTip'),
         autocomplete: 'username',
+        class: 'h-11 rounded-lg',
       },
       fieldName: 'username',
-      label: $t('authentication.username'),
+      hideLabel: false,
+      label: $t('page.auth.usernameLabel'),
       rules: z.string().min(1, { message: $t('authentication.usernameTip') }),
     },
     {
@@ -162,8 +187,10 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: $t('authentication.password'),
         autocomplete: 'current-password',
+        class: 'h-11 rounded-lg',
       },
       fieldName: 'password',
+      hideLabel: false,
       label: $t('authentication.password'),
       rules: z.string().min(1, { message: $t('authentication.passwordTip') }),
     },
@@ -190,10 +217,12 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
-// 包装 authLogin：提交时把 captchaId 一并传入
+// 包装 authLogin：提交时把 captchaId 一并传入，平台模式不传 tenant_code
 async function handleSubmit(values: Record<string, any>) {
   const result = await authStore.authLogin({
     ...values,
+    tenant_code:
+      loginMode.value === 'tenant' ? values.tenant_code?.trim() : undefined,
     captchaId: captchaRequired.value ? captchaId.value : undefined,
   });
   // 渐进式验证码：后端要求验证码（CAPTCHA_REQUIRED）时点亮输入与图片；
@@ -212,41 +241,78 @@ async function handleSubmit(values: Record<string, any>) {
 </script>
 
 <template>
-  <!-- 对齐 react：标题/描述在卡片外，登录表单包一张 24px 圆角卡片（边框 + 主色柔影） -->
+  <!-- 对齐 react / vue-element：标题与表单统一收进 24px 圆角认证大面板 -->
   <div>
-    <div class="mb-7">
-      <template v-if="tenantBranding">
-        <img
-          v-if="tenantBranding.logoUrl"
-          :src="tenantBranding.logoUrl"
-          :alt="tenantBranding.name"
-          class="mb-3 max-h-12 max-w-[200px] object-contain"
-        />
-        <h2
-          class="text-foreground mb-3 text-3xl font-bold leading-9 tracking-tight lg:text-4xl"
-        >
-          {{ tenantBranding.name }}
-        </h2>
-        <p class="text-muted-foreground text-sm lg:text-md">
-          {{ $t('authentication.welcomeBack') }}
-        </p>
-      </template>
-      <template v-else>
-        <h2
-          class="text-foreground mb-3 text-3xl font-bold leading-9 tracking-tight lg:text-4xl"
-        >
-          {{ $t('authentication.welcomeBack') }}
-        </h2>
-        <p class="text-muted-foreground text-sm lg:text-md">
-          {{ $t('authentication.loginSubtitle') }}
-        </p>
-      </template>
-    </div>
-
     <div
-      class="rounded-3xl border border-border bg-card p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+      class="rounded-3xl border border-border bg-card p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
     >
+      <div class="mb-6">
+        <template v-if="tenantBranding">
+          <img
+            v-if="tenantBranding.logoUrl"
+            :src="tenantBranding.logoUrl"
+            :alt="tenantBranding.name"
+            class="mb-3 max-h-10 max-w-[200px] object-contain"
+          />
+          <h2
+            class="text-foreground mb-1.5 text-[28px] font-bold leading-tight tracking-[-0.4px]"
+          >
+            {{ tenantBranding.name }}
+          </h2>
+          <p class="text-muted-foreground text-[14px] leading-relaxed">
+            {{ $t('authentication.welcomeBack') }}
+          </p>
+        </template>
+        <template v-else>
+          <h2
+            class="text-foreground mb-1.5 text-[28px] font-bold leading-tight tracking-[-0.4px]"
+          >
+            {{ $t('authentication.welcomeBack') }}
+          </h2>
+          <p class="text-muted-foreground text-[14px] leading-relaxed">
+            {{ $t('authentication.loginSubtitle') }}
+          </p>
+        </template>
+      </div>
+
+      <!-- 平台登录 / 租户登录 分段切换（同心圆角 + 凹槽轨道 + 实面滑块） -->
+      <div
+        class="mb-6 grid grid-cols-2 rounded-[10px] bg-[#eef2f7] p-[3px] dark:bg-[#0b0f19] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]"
+        role="tablist"
+      >
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="loginMode === 'platform'"
+          :class="
+            loginMode === 'platform'
+              ? 'bg-white text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:bg-[#1e293b] dark:text-[#f8fafc] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]'
+              : 'bg-transparent text-muted-foreground hover:text-foreground'
+          "
+          class="min-h-[34px] cursor-pointer rounded-[7px] border-0 text-[13px] font-medium leading-[34px] transition-all duration-200"
+          @click="handleModeChange('platform')"
+        >
+          {{ $t('page.auth.platformLogin') }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="loginMode === 'tenant'"
+          :class="
+            loginMode === 'tenant'
+              ? 'bg-white text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:bg-[#1e293b] dark:text-[#f8fafc] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]'
+              : 'bg-transparent text-muted-foreground hover:text-foreground'
+          "
+          class="min-h-[34px] cursor-pointer rounded-[7px] border-0 text-[13px] font-medium leading-[34px] transition-all duration-200"
+          @click="handleModeChange('tenant')"
+        >
+          {{ $t('page.auth.tenantLogin') }}
+        </button>
+      </div>
+
       <AuthenticationLogin
+        ref="authLoginRef"
+        class="login-auth-form"
         :form-schema="formSchema"
         :loading="authStore.loginLoading"
         :show-code-login="false"
@@ -257,7 +323,7 @@ async function handleSubmit(values: Record<string, any>) {
         forget-password-path="/auth/forgot-password"
         @submit="handleSubmit"
       >
-        <!-- 内置标题已移到卡片外，置空默认标题块 -->
+        <!-- 标题已统一渲染在卡片顶部，置空默认标题块 -->
         <template #title><span class="hidden"></span></template>
       </AuthenticationLogin>
 
@@ -272,5 +338,27 @@ async function handleSubmit(values: Record<string, any>) {
         </a-button>
       </template>
     </div>
+
+    <div class="text-muted-foreground mt-5 text-center text-xs">
+      {{ $t('page.auth.contactAdminHint') }}
+    </div>
   </div>
 </template>
+
+<style>
+/* 对齐 react / vue-element：垂直布局由 formApi.setState({ layout: 'vertical' }) 原生驱动，
+   此处仅微调标签颜色/间距与登录按钮高度圆角。 */
+.login-auth-form form label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+html.dark .login-auth-form form label {
+  color: #dce3ed;
+}
+.login-auth-form button[aria-label='login'] {
+  height: 44px;
+  border-radius: 8px;
+}
+</style>

@@ -106,27 +106,26 @@
    * 每个 .vxe-cell 写内联 height=该值，两套表因此逐行同高；若被覆盖（见下方
    * 表体单元格注释），固定列行跟随自身内容变矮，hover/斑马纹背景就会错开。
    */
-  --vxe-ui-table-row-height-default: 34px;
-  --vxe-ui-table-row-height-medium: 34px;
-  --vxe-ui-table-row-height-small: 30px;
-  --vxe-ui-table-row-height-mini: 28px;
-  --vxe-ui-table-cell-padding-top: 1px;
-  --vxe-ui-table-cell-padding-bottom: 1px;
-  --vxe-ui-table-header-cell-padding-top: 1px;
-  --vxe-ui-table-header-cell-padding-bottom: 1px;
+  --vxe-ui-table-row-height-default: 40px;
+  --vxe-ui-table-row-height-medium: 40px;
+  --vxe-ui-table-row-height-small: 36px;
+  --vxe-ui-table-row-height-mini: 32px;
+  --vxe-ui-table-cell-padding-top: 4px;
+  --vxe-ui-table-cell-padding-bottom: 4px;
+  --vxe-ui-table-header-cell-padding-top: 4px;
+  --vxe-ui-table-header-cell-padding-bottom: 4px;
 }
 
 // ============================================
-// 浅色模式配色（对齐 design-language.md §2.2/§4 2026-12-08 去灰修订：
-// 表头清透冷白 #F4F7FB、斑马纹极淡瓷白 #FAFCFF、行 hover 6% 主色微光、冷调微边 #E5EAF2）
+// 浅色模式配色（轻盈表头 + 无生硬斑马纹 + 6% 主色 hover）
 [data-vxe-ui-theme="light"] {
-  --vxe-ui-table-header-background-color: #F4F7FB;
-  --vxe-ui-table-header-font-color: #1F2937;
+  --vxe-ui-table-header-background-color: #f8fafc;
+  --vxe-ui-table-header-font-color: #64748b;
   --vxe-ui-table-body-background-color: #ffffff;
-  --vxe-ui-table-row-striped-background-color: #FAFCFF;
+  --vxe-ui-table-row-striped-background-color: #ffffff;
   --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 6%, #ffffff);
   --vxe-ui-table-row-hover-striped-background-color: color-mix(in srgb, var(--el-color-primary) 6%, #ffffff);
-  --vxe-ui-table-border-color: #E5EAF2;
+  --vxe-ui-table-border-color: #f1f5f9;
 }
 
 // ============================================
@@ -190,39 +189,38 @@
 // ============================================
 // 暗色模式配色
 [data-vxe-ui-theme="dark"] {
-  // 表头：深灰背景
-  --vxe-ui-table-header-background-color: #1F2937;
-  --vxe-ui-table-header-font-color: #e5eaf3;
-  // 表项：深色背景（普通行）
+  // 表头：轻盈冷蓝灰，不抢主数据风头
+  --vxe-ui-table-header-background-color: #161f30;
+  --vxe-ui-table-header-font-color: #94a3b8;
+  // 表项：L1 卡片底色
   --vxe-ui-table-body-background-color: #111827;
-  // body wrapper 背景必须与表项背景一致
   --vxe-ui-layout-background-color: #111827;
-  // 斑马纹行：稍亮的灰色，形成对比；行 hover 为 11% 主色与 #111827 的不透明合成色（跟随自定义主色且防固定列透字）
-  --vxe-ui-table-row-striped-background-color: rgba(255, 255, 255, 0.03);
+  // 去生硬斑马纹：与表体同色，靠极细水平线 + 主色微光 hover 区分
+  --vxe-ui-table-row-striped-background-color: #111827;
   --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
   --vxe-ui-table-row-current-background-color: var(--el-color-primary-light-9);
   --vxe-ui-table-row-hover-current-background-color: var(--el-color-primary-light-8);
   --vxe-ui-table-row-hover-striped-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
-  --vxe-ui-table-border-color: rgba(255, 255, 255, 0.08);
+  --vxe-ui-table-border-color: rgba(255, 255, 255, 0.07);
   --vxe-ui-table-header-border-color: rgba(255, 255, 255, 0.08);
-  --vxe-ui-font-color: #cbd5e1;
+  --vxe-ui-font-color: #e2e8f0;
   --vxe-ui-pager-background-color: #111827;
 
-  // 行高：极简紧凑（显式赋值，禁止自引用）
-  --vxe-ui-table-cell-padding-top: 1px;
-  --vxe-ui-table-cell-padding-bottom: 1px;
-  --vxe-ui-table-header-cell-padding-top: 1px;
-  --vxe-ui-table-header-cell-padding-bottom: 1px;
+  // 行高：舒展呼吸感
+  --vxe-ui-table-cell-padding-top: 4px;
+  --vxe-ui-table-cell-padding-bottom: 4px;
+  --vxe-ui-table-header-cell-padding-top: 4px;
+  --vxe-ui-table-header-cell-padding-bottom: 4px;
 
   // vxe-table v3 兼容变量
-  --vxe-table-border-color: rgba(255, 255, 255, 0.08);
-  --vxe-table-header-background-color: #1F2937;
+  --vxe-table-border-color: rgba(255, 255, 255, 0.07);
+  --vxe-table-header-background-color: #161f30;
   --vxe-table-body-background-color: #111827;
   --vxe-table-row-hover-background-color: color-mix(in srgb, var(--el-color-primary) 11%, #111827);
   --vxe-table-row-current-background-color: var(--el-color-primary-light-9);
   --vxe-table-row-hover-current-background-color: var(--el-color-primary-light-8);
-  --vxe-table-header-font-color: #e5eaf3;
-  --vxe-table-body-font-color: #cbd5e1;
+  --vxe-table-header-font-color: #94a3b8;
+  --vxe-table-body-font-color: #e2e8f0;
 }
 
 // ============================================
@@ -251,22 +249,24 @@
 // 使用 vxe-table v4 属性选择器 + !important 兜底，确保不被内部样式覆盖
 // ============================================
 
-// 表项行高：~30px（1 + 28 + 1）
+// 表项行高：舒展 40px
 .vxe-table .vxe-body--column {
-  padding-top: 1px !important;
-  padding-bottom: 1px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
 }
 
-// 表头行高：~30px（1 + 28 + 1）
+// 表头行高：轻盈紧凑 38px
 .vxe-table .vxe-header--column {
-  padding-top: 1px !important;
-  padding-bottom: 1px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
 }
 
-// 表头字体加粗
+// 表头字体：12px 克制字重，微字距
 .vxe-table--render-default {
   .vxe-table--header-wrapper .vxe-header--column {
-    font-weight: var(--el-font-weight-bold, 600) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
   }
 
   // 数据行字重跟随全局变量

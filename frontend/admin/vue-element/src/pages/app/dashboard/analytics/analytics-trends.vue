@@ -6,7 +6,7 @@
 import type { LoginTrendResponse } from "@/api/generated/admin/service/v1";
 
 import { EchartsUI, EchartsUIType, useEcharts } from "@/plugins/echarts";
-import { usePreferences } from "@go-wind/admin-element";
+import { $t, usePreferences } from "@go-wind/admin-element";
 import { getChartPrimary, getChartSecondaryText, hexToRgba } from "@/utils/chart-palette";
 
 const props = defineProps<{
@@ -17,109 +17,149 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 const { isDark } = usePreferences();
 
-// 登录趋势单折线。数据由父组件从后端 GetLoginTrend 拉取后下发；
-// 后端已按日补零、升序返回 points。
 const chartOptions = computed(() => {
   const points = props.data?.points ?? [];
-  // 主色跟随运行时主题（对齐 react 端 LineChart 的 token.colorPrimary）
   const primary = getChartPrimary();
+  const opColor = "#8B5CF6";
+  const errColor = "#FF3860";
+  const dates = points.map((p) => {
+    const raw = p.date ?? "";
+    return raw.length >= 10 ? raw.slice(5) : raw;
+  });
+  const loginSuccessName = $t("pages.dashboard.seriesLoginSuccess");
+  const loginFailedName = $t("pages.dashboard.seriesLoginFailed");
+  const operationName = $t("pages.dashboard.seriesOperation");
+
   return {
-    color: [primary],
     grid: {
-      bottom: 24,
-      left: 40,
-      right: 16,
-      top: 16,
+      bottom: 8,
+      left: 8,
+      right: 12,
+      top: 36,
+      outerBoundsMode: "same",
+      outerBoundsContain: "axisLabel",
+    },
+    legend: {
+      top: 0,
+      right: 0,
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 16,
+      textStyle: {
+        color: getChartSecondaryText(),
+        fontSize: 12,
+      },
+      data: [operationName, loginSuccessName, loginFailedName],
     },
     series: [
       {
+        name: operationName,
+        type: "line",
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 5,
+        showSymbol: false,
         areaStyle: {
           color: {
-            colorStops: [
-              { offset: 0, color: hexToRgba(primary, 0.25) },
-              { offset: 1, color: hexToRgba(primary, 0.02) },
-            ],
+            type: "linear",
             x: 0,
-            x2: 0,
             y: 0,
+            x2: 0,
             y2: 1,
+            colorStops: [
+              { offset: 0, color: hexToRgba(opColor, 0.2) },
+              { offset: 1, color: hexToRgba(opColor, 0) },
+            ],
           },
         },
-        data: points.map((p) => p.count),
-        lineStyle: {
-          width: 2,
-        },
-        smooth: 0.4,
-        symbol: "none",
+        lineStyle: { width: 2, color: opColor },
+        itemStyle: { color: opColor },
+        data: points.map((p) => p.operationCount ?? 0),
+      },
+      {
+        name: loginSuccessName,
         type: "line",
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 5,
+        showSymbol: false,
+        areaStyle: {
+          color: {
+            type: "linear",
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: hexToRgba(primary, 0.22) },
+              { offset: 1, color: hexToRgba(primary, 0) },
+            ],
+          },
+        },
+        lineStyle: { width: 2.5, color: primary },
+        itemStyle: { color: primary },
+        data: points.map((p) => p.successCount ?? p.count ?? 0),
+      },
+      {
+        name: loginFailedName,
+        type: "line",
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 5,
+        showSymbol: false,
+        lineStyle: { width: 2, type: "dashed", color: errColor },
+        itemStyle: { color: errColor },
+        data: points.map((p) => p.failedCount ?? 0),
       },
     ],
     tooltip: {
-      backgroundColor: isDark.value ? "rgba(40,40,40,0.96)" : "rgba(255,255,255,0.96)",
-      borderColor: isDark.value ? "#4c4d4f" : "#eee",
+      trigger: "axis",
+      backgroundColor: isDark.value ? "#1C2128" : "rgba(255,255,255,0.96)",
+      borderColor: isDark.value ? "rgba(255,255,255,0.12)" : "#E5EAF2",
       borderRadius: 8,
-      padding: [12, 16],
       textStyle: {
-        color: isDark.value ? "#ffffff" : "#303133",
-        fontSize: 13,
+        color: isDark.value ? "#F8FAFC" : "#1F2937",
+        fontSize: 12,
       },
       axisPointer: {
+        type: "line",
         lineStyle: {
-          color: primary,
-          opacity: 0.3,
-          width: 1,
+          color: isDark.value ? "rgba(255,255,255,0.16)" : "#CBD5E1",
+          type: "dashed",
         },
       },
-      trigger: "axis",
     },
     xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: dates,
       axisLine: {
-        show: false,
+        lineStyle: { color: isDark.value ? "rgba(255,255,255,0.08)" : "#E5EAF2" },
       },
       axisLabel: {
-        color: isDark.value ? "#CFD3DC" : "#606266",
+        color: getChartSecondaryText(),
         fontSize: 11,
       },
-      axisTick: {
-        show: false,
-      },
-      boundaryGap: false,
-      data: points.map((p) => p.date),
-      splitLine: {
-        show: false,
-      },
-      type: "category",
+      axisTick: { show: false },
     },
-    yAxis: [
-      {
-        axisLine: {
-          show: false,
-        },
-        axisLabel: {
-          color: getChartSecondaryText(),
-          fontSize: 11,
-          formatter: (val: number) => {
-            if (val >= 1000) return `${Math.round(val / 1000)}k`;
-            return `${val}`;
-          },
-        },
-        axisTick: {
-          show: false,
-        },
-        splitArea: {
-          show: false,
-        },
-        splitLine: {
-          lineStyle: {
-            color: isDark.value ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
-            type: "solid",
-          },
-          show: true,
-        },
-        splitNumber: 4,
-        type: "value",
+    yAxis: {
+      type: "value",
+      min: 0,
+      max: (v: { max: number }) => (v.max < 4 ? 4 : null),
+      minInterval: 1,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        color: getChartSecondaryText(),
+        fontSize: 11,
       },
-    ],
+      splitLine: {
+        lineStyle: {
+          color: isDark.value ? "rgba(255,255,255,0.06)" : "#EEF2F7",
+          type: "dashed",
+        },
+      },
+    },
   };
 });
 

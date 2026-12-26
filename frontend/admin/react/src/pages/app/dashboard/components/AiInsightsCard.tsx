@@ -36,12 +36,17 @@ const AiInsightsCard = () => {
   const { message } = App.useApp();
   const [alerts, setAlerts] = useState<AiInsightAlert[] | null>(null);
   const [summary, setSummary] = useState('');
+  const [generatedAt, setGeneratedAt] = useState<string>('');
 
   const insightsMutation = useMutation({
     mutationFn: () => apiClient.dashboardService.GetAiInsights({ lang: i18n.language }),
     onSuccess: (resp) => {
       setAlerts(resp.alerts ?? []);
       setSummary(resp.summary ?? '');
+      const now = new Date();
+      setGeneratedAt(
+        now.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      );
     },
     onError: (error: Error) => {
       console.error('dashboard ai insights failed:', error);
@@ -91,6 +96,7 @@ const AiInsightsCard = () => {
             </div>
             <div className="text-xs text-[color:var(--ant-color-text-secondary)]">
               {t('aiInsights.subtitle')}
+              {generatedAt ? ` · ${t('aiInsights.generatedAt', { time: generatedAt })}` : ''}
             </div>
           </div>
         </div>
@@ -157,7 +163,10 @@ const AiInsightsCard = () => {
 
           {/* LLM 总体评估（按界面语言生成；告警为确定性事实，此处仅为措辞归纳） */}
           {summary && (
-            <div className="mt-3 border-t border-solid border-[color:var(--ant-color-border-secondary)] pt-3">
+            <div
+              className="mt-3 pt-3"
+              style={{ borderTop: '1px solid var(--ant-color-border-secondary)' }}
+            >
               <Typography.Text type="secondary" className="!text-xs">
                 {t('aiInsights.assessment')}
               </Typography.Text>

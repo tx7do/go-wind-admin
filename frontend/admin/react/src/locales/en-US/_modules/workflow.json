@@ -61,5 +61,12 @@
   "disabled": "Disabled",
   "platformScopeHint": "The platform-wide scope belongs to no tenant — approvals and new definitions require a tenant. Switch to one in the header first",
   "modeCanvas": "Canvas",
-  "modeTree": "Approval Tree"
+  "modeTree": "Approval Tree",
+  "backToList": "Back to Approval Center",
+  "togglePanel": "Toggle Properties Panel",
+  "fullscreen": "Fullscreen",
+  "exitFullscreen": "Exit Fullscreen",
+  "readOnlyHint": "Published / Disabled (read-only)",
+  "loadFailed": "Failed to load workflow definition",
+  "invalidId": "Missing workflow definition ID"
 }

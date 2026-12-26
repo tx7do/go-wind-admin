@@ -19,6 +19,7 @@ import {
   Popconfirm,
   Radio,
   Select,
+  Skeleton,
   Space,
   Switch,
   Table,
@@ -76,5 +77,7 @@ export function registerGlobComp(app: App) {
     .use(Timeline)
     // DatePicker：请假 demo 申请抽屉的 <a-date-picker>（install 同时注册 ADatePicker
     // 与 ARangePicker），漏注册时抽屉日期框整块不渲染且只有一条 Vue warn
-    .use(DatePicker);
+    .use(DatePicker)
+    // Skeleton：分析页各区块独立骨架屏用 <a-skeleton>
+    .use(Skeleton);
 }

@@ -2073,9 +2073,7 @@ paths:
         post:
             tags:
                 - DashboardService
-            description: |-
-                登录审计按 status 分布
-                 AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
+            description: AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
             operationId: DashboardService_GetAiInsights
             requestBody:
                 content:
@@ -2094,7 +2092,14 @@ paths:
         get:
             tags:
                 - DashboardService
+            description: 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
             operationId: DashboardService_GetLoginStatusDistribution
+            parameters:
+                - name: days
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
             responses:
                 "200":
                     description: OK
@@ -2125,8 +2130,14 @@ paths:
         get:
             tags:
                 - DashboardService
-            description: 操作审计按 action 分布
+            description: 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
             operationId: DashboardService_GetOperationActionDistribution
+            parameters:
+                - name: days
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
             responses:
                 "200":
                     description: OK
@@ -2147,6 +2158,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/DashboardOverviewResponse'
+    /admin/v1/dashboard/rankings:
+        get:
+            tags:
+                - DashboardService
+            description: 高频活跃用户与异常登录失败 IP Top N 排行
+            operationId: DashboardService_GetTopRankings
+            parameters:
+                - name: days
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TopRankingsResponse'
     /admin/v1/data-access-audit-logs:
         get:
             tags:
@@ -10344,6 +10379,30 @@ components:
                 todayOperationCount:
                     type: integer
                     format: uint32
+                yesterdayLoginCount:
+                    type: integer
+                    format: uint32
+                todayLoginFailedCount:
+                    type: integer
+                    format: uint32
+                yesterdayOperationCount:
+                    type: integer
+                    format: uint32
+                todayOperationFailedCount:
+                    type: integer
+                    format: uint32
+                tenantCount:
+                    type: integer
+                    format: uint32
+                recentNewUserCount:
+                    type: integer
+                    format: uint32
+                enabledTaskCount:
+                    type: integer
+                    format: uint32
+                totalTaskCount:
+                    type: integer
+                    format: uint32
             description: 概览统计 - 回应
         DataAccessAuditLog:
             type: object
@@ -14279,6 +14338,18 @@ components:
                     type: string
                     description: 配额上限值
             description: 配额用量项
+        RankingItem:
+            type: object
+            properties:
+                label:
+                    type: string
+                count:
+                    type: integer
+                    format: uint32
+                failedCount:
+                    type: integer
+                    format: uint32
+            description: 排行项
         RebuildSearchIndexResponse:
             type: object
             properties:
@@ -15336,12 +15407,33 @@ components:
                 durationMs:
                     type: string
             description: 试运行脚本 - 回应
+        TopRankingsResponse:
+            type: object
+            properties:
+                activeUsers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RankingItem'
+                failedLoginIps:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RankingItem'
+            description: 排行查询 - 回应
         TrendPoint:
             type: object
             properties:
                 date:
                     type: string
                 count:
+                    type: integer
+                    format: uint32
+                successCount:
+                    type: integer
+                    format: uint32
+                failedCount:
+                    type: integer
+                    format: uint32
+                operationCount:
                     type: integer
                     format: uint32
             description: 趋势数据点

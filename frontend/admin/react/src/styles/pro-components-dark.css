@@ -39,35 +39,28 @@
   ) !important;
 }
 
-/* ========== 列表斑马纹（ListTable striped 默认开，值表见 docs/design-language.md §4 表格条） ========== */
-/* 浅色改用极淡冷瓷白 #FAFCFF（告别零饱和度 #FAFAFA 灰感）；暗色保持 rgba(255,255,255,.03)。 */
+/* ========== 列表斑马纹（已去重：改用干净纯色底 + 极淡水平发丝线 + 主色微光 hover） ========== */
+/* 现代后台去灰去斑马纹：偶数行与底色保持一致，避免老式 Excel 灰杠感。 */
 .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
-  > td.ant-table-cell {
-  background-color: #fafcff;
-}
+  > td.ant-table-cell,
 [data-theme='dark']
   .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
-  > td.ant-table-cell {
-  background-color: rgba(255, 255, 255, 0.03);
-}
-/* 固定列是 sticky，不透明打底防横向滚动透字 */
+  > td.ant-table-cell,
 .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
-  > td.ant-table-cell.ant-table-cell-fix {
-  background-color: #fafcff;
-}
+  > td.ant-table-cell.ant-table-cell-fix,
 [data-theme='dark']
   .ant-table-wrapper
   .ant-table-tbody
   > tr.ant-table-row-striped:not(.ant-table-placeholder)
   > td.ant-table-cell.ant-table-cell-fix {
   background-color: var(--ant-color-bg-container);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03));
+  background-image: none;
 }
 /* 选择器特异性比固定列的 hover 规则高，会把条纹带进 hover 态——悬停时应显回 hover 底色，
    与普通单元格（hover 直接盖掉条纹底色）口径一致。
@@ -256,13 +249,17 @@
   text-align: center;
 }
 
-/* 表体行：文字高对比 + 极细分割线 */
+/* 表体行：柔和护眼主文本 + 极细水平发丝线 */
 [data-theme='dark'] .ant-pro-table .ant-table-tbody > tr > td {
-  color: #f8fafc !important;
-  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 [data-theme='light'] .ant-pro-table .ant-table-tbody > tr > td {
-  border-bottom-color: #eef2f7 !important;
+  border-bottom-color: #f1f5f9 !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 
 /* ============================================================
@@ -730,25 +727,33 @@ html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-inp
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* ========== 表格表头：文字加粗（通用），颜色按主题（覆盖 ProTable 与独立 Table） ========== */
+/* 审批中心 Tabs 已自带外层 L1 卡片框，内层 ProTable 卡片去边框消除套娃 */
+.workflow-tabs .ant-pro-table > .ant-pro-card:not(.ant-pro-table-search) {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ========== 表格表头：轻盈克制、不抢主数据风头 ========== */
 .ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   border-bottom: 1px solid;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
 }
 
-/* 表头：比卡片面稍深一档（#1F2937 = §2.3 表头独立次级色），标题加粗提亮。
-   分隔线取 --ant-color-border-secondary（暗 8% 白 / 亮 #E5EAF2），两态同一条规则、不再各写一档 */
 [data-theme='dark'] .ant-table-wrapper .ant-table-thead > tr > th {
-  background-color: #1f2937 !important;
-  color: #f8fafc !important;
-  border-bottom-color: var(--ant-color-border-secondary) !important;
+  background-color: #161f30 !important;
+  color: #94a3b8 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
 }
 
-/* 浅色表头取清透冰蓝灰 #F4F7FB（§4 2026-12-08 去灰提亮修订）：与画布 #F7F9FC 同色相体系，
-   清晰锚定表头且不发灰。 */
 [data-theme='light'] .ant-table-wrapper .ant-table-thead > tr > th {
-  background-color: #f4f7fb !important;
-  border-bottom-color: var(--ant-color-border-secondary) !important;
+  background-color: #f8fafc !important;
+  color: #64748b !important;
+  border-bottom-color: #e2e8f0 !important;
 }
 
 /* ========== 暗黑模式：Radio.Button 未选中态 ========== */

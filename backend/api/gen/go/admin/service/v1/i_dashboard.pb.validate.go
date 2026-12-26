@@ -65,6 +65,22 @@ func (m *DashboardOverviewResponse) validate(all bool) error {
 
 	// no validation rules for TodayOperationCount
 
+	// no validation rules for YesterdayLoginCount
+
+	// no validation rules for TodayLoginFailedCount
+
+	// no validation rules for YesterdayOperationCount
+
+	// no validation rules for TodayOperationFailedCount
+
+	// no validation rules for TenantCount
+
+	// no validation rules for RecentNewUserCount
+
+	// no validation rules for EnabledTaskCount
+
+	// no validation rules for TotalTaskCount
+
 	if len(errors) > 0 {
 		return DashboardOverviewResponseMultiError(errors)
 	}
@@ -144,6 +160,112 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = DashboardOverviewResponseValidationError{}
+
+// Validate checks the field values on DistributionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *DistributionRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on DistributionRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// DistributionRequestMultiError, or nil if none found.
+func (m *DistributionRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *DistributionRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.Days != nil {
+		// no validation rules for Days
+	}
+
+	if len(errors) > 0 {
+		return DistributionRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// DistributionRequestMultiError is an error wrapping multiple validation
+// errors returned by DistributionRequest.ValidateAll() if the designated
+// constraints aren't met.
+type DistributionRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m DistributionRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m DistributionRequestMultiError) AllErrors() []error { return m }
+
+// DistributionRequestValidationError is the validation error returned by
+// DistributionRequest.Validate if the designated constraints aren't met.
+type DistributionRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e DistributionRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e DistributionRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e DistributionRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e DistributionRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e DistributionRequestValidationError) ErrorName() string {
+	return "DistributionRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e DistributionRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sDistributionRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = DistributionRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = DistributionRequestValidationError{}
 
 // Validate checks the field values on GetLoginTrendRequest with the rules
 // defined in the proto definition for this message. If any rules are
@@ -413,6 +535,12 @@ func (m *TrendPoint) validate(all bool) error {
 
 	// no validation rules for Count
 
+	// no validation rules for SuccessCount
+
+	// no validation rules for FailedCount
+
+	// no validation rules for OperationCount
+
 	if len(errors) > 0 {
 		return TrendPointMultiError(errors)
 	}
@@ -489,6 +617,391 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = TrendPointValidationError{}
+
+// Validate checks the field values on GetTopRankingsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetTopRankingsRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetTopRankingsRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetTopRankingsRequestMultiError, or nil if none found.
+func (m *GetTopRankingsRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetTopRankingsRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.Days != nil {
+		// no validation rules for Days
+	}
+
+	if m.Limit != nil {
+		// no validation rules for Limit
+	}
+
+	if len(errors) > 0 {
+		return GetTopRankingsRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetTopRankingsRequestMultiError is an error wrapping multiple validation
+// errors returned by GetTopRankingsRequest.ValidateAll() if the designated
+// constraints aren't met.
+type GetTopRankingsRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetTopRankingsRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetTopRankingsRequestMultiError) AllErrors() []error { return m }
+
+// GetTopRankingsRequestValidationError is the validation error returned by
+// GetTopRankingsRequest.Validate if the designated constraints aren't met.
+type GetTopRankingsRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetTopRankingsRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetTopRankingsRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetTopRankingsRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetTopRankingsRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetTopRankingsRequestValidationError) ErrorName() string {
+	return "GetTopRankingsRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetTopRankingsRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetTopRankingsRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetTopRankingsRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetTopRankingsRequestValidationError{}
+
+// Validate checks the field values on RankingItem with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *RankingItem) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on RankingItem with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in RankingItemMultiError, or
+// nil if none found.
+func (m *RankingItem) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *RankingItem) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Label
+
+	// no validation rules for Count
+
+	// no validation rules for FailedCount
+
+	if len(errors) > 0 {
+		return RankingItemMultiError(errors)
+	}
+
+	return nil
+}
+
+// RankingItemMultiError is an error wrapping multiple validation errors
+// returned by RankingItem.ValidateAll() if the designated constraints aren't met.
+type RankingItemMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m RankingItemMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m RankingItemMultiError) AllErrors() []error { return m }
+
+// RankingItemValidationError is the validation error returned by
+// RankingItem.Validate if the designated constraints aren't met.
+type RankingItemValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e RankingItemValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e RankingItemValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e RankingItemValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e RankingItemValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e RankingItemValidationError) ErrorName() string { return "RankingItemValidationError" }
+
+// Error satisfies the builtin error interface
+func (e RankingItemValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sRankingItem.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = RankingItemValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = RankingItemValidationError{}
+
+// Validate checks the field values on TopRankingsResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *TopRankingsResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on TopRankingsResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// TopRankingsResponseMultiError, or nil if none found.
+func (m *TopRankingsResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *TopRankingsResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetActiveUsers() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, TopRankingsResponseValidationError{
+						field:  fmt.Sprintf("ActiveUsers[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, TopRankingsResponseValidationError{
+						field:  fmt.Sprintf("ActiveUsers[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return TopRankingsResponseValidationError{
+					field:  fmt.Sprintf("ActiveUsers[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetFailedLoginIps() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, TopRankingsResponseValidationError{
+						field:  fmt.Sprintf("FailedLoginIps[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, TopRankingsResponseValidationError{
+						field:  fmt.Sprintf("FailedLoginIps[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return TopRankingsResponseValidationError{
+					field:  fmt.Sprintf("FailedLoginIps[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return TopRankingsResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// TopRankingsResponseMultiError is an error wrapping multiple validation
+// errors returned by TopRankingsResponse.ValidateAll() if the designated
+// constraints aren't met.
+type TopRankingsResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m TopRankingsResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m TopRankingsResponseMultiError) AllErrors() []error { return m }
+
+// TopRankingsResponseValidationError is the validation error returned by
+// TopRankingsResponse.Validate if the designated constraints aren't met.
+type TopRankingsResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e TopRankingsResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e TopRankingsResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e TopRankingsResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e TopRankingsResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e TopRankingsResponseValidationError) ErrorName() string {
+	return "TopRankingsResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e TopRankingsResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sTopRankingsResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = TopRankingsResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = TopRankingsResponseValidationError{}
 
 // Validate checks the field values on ActionDistributionResponse with the
 // rules defined in the proto definition for this message. If any rules are

@@ -1,7 +1,9 @@
 <template>
   <div class="forgot-panel-form">
-    <h3 class="forgot-panel-form__title">{{ t("core.login.forgotTitle") }}</h3>
-    <p class="forgot-panel-form__desc">{{ t("core.login.forgotDesc") }}</p>
+    <div class="forgot-panel-form__header">
+      <h2 class="forgot-panel-form__title">{{ t("core.login.forgotTitle") }}</h2>
+      <p class="forgot-panel-form__desc">{{ t("core.login.forgotDesc") }}</p>
+    </div>
 
     <!-- 步骤 1：输入绑定的邮箱/手机号 → 发送验证码（邮箱走 SMTP，手机号走短信渠道） -->
     <el-form
@@ -9,14 +11,16 @@
       ref="stepOneFormRef"
       :model="stepOneForm"
       :rules="stepOneRules"
+      label-position="top"
+      :hide-required-asterisk="true"
       size="large"
       @submit.prevent
     >
-      <el-form-item prop="identifier">
+      <el-form-item prop="identifier" :label="t('core.login.forgotIdentifierLabel')">
         <el-input
           v-model.trim="stepOneForm.identifier"
           :placeholder="t('core.login.forgotIdentifierPlaceholder')"
-          :aria-label="t('core.login.forgotIdentifierPlaceholder')"
+          :aria-label="t('core.login.forgotIdentifierLabel')"
           autocomplete="off"
           @keyup.enter="handleSendCode"
         >
@@ -25,8 +29,13 @@
           </template>
         </el-input>
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" class="w-full" :loading="sending" @click="handleSendCode">
+      <el-form-item class="forgot-submit-item">
+        <el-button
+          type="primary"
+          class="forgot-submit-btn w-full"
+          :loading="sending"
+          @click="handleSendCode"
+        >
           {{ t("core.login.forgotSendCode") }}
         </el-button>
       </el-form-item>
@@ -38,14 +47,16 @@
       ref="stepTwoFormRef"
       :model="stepTwoForm"
       :rules="stepTwoRules"
+      label-position="top"
+      :hide-required-asterisk="true"
       size="large"
       @submit.prevent
     >
-      <el-form-item prop="code">
+      <el-form-item prop="code" :label="t('core.login.forgotCodeLabel')">
         <el-input
           v-model.trim="stepTwoForm.code"
           :placeholder="t('core.login.forgotCodePlaceholder')"
-          :aria-label="t('core.login.forgotCodePlaceholder')"
+          :aria-label="t('core.login.forgotCodeLabel')"
           autocomplete="off"
           @keyup.enter="handleResetSubmit"
         >
@@ -54,11 +65,11 @@
           </template>
         </el-input>
       </el-form-item>
-      <el-form-item prop="newPassword">
+      <el-form-item prop="newPassword" :label="t('core.login.forgotNewPasswordLabel')">
         <el-input
           v-model.trim="stepTwoForm.newPassword"
           :placeholder="t('core.login.forgotNewPasswordPlaceholder')"
-          :aria-label="t('core.login.forgotNewPasswordPlaceholder')"
+          :aria-label="t('core.login.forgotNewPasswordLabel')"
           :type="passwordVisible ? 'text' : 'password'"
           autocomplete="new-password"
           @keyup.enter="handleResetSubmit"
@@ -72,8 +83,13 @@
           </template>
         </el-input>
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" class="w-full" :loading="resetting" @click="handleResetSubmit">
+      <el-form-item class="forgot-submit-item">
+        <el-button
+          type="primary"
+          class="forgot-submit-btn w-full"
+          :loading="resetting"
+          @click="handleResetSubmit"
+        >
           {{ t("core.login.forgotReset") }}
         </el-button>
       </el-form-item>
@@ -186,21 +202,33 @@ async function backToLogin() {
 .forgot-panel-form {
   width: 100%;
 }
+.forgot-panel-form__header {
+  margin-bottom: 24px;
+}
 .forgot-panel-form__title {
-  text-align: center;
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--el-text-color-primary);
+  margin: 0 0 6px 0;
 }
 .forgot-panel-form__desc {
-  text-align: center;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--el-text-color-secondary);
-  margin-bottom: 24px;
+  margin: 0;
+}
+.forgot-submit-item {
+  margin-top: 20px;
+  margin-bottom: 0 !important;
+}
+.forgot-submit-btn {
+  height: 44px;
+  border-radius: 8px;
 }
 .forgot-panel-form__footer {
   text-align: center;
-  margin-top: 4px;
+  margin-top: 20px;
 }
 .w-full {
   width: 100%;

@@ -23,5 +23,14 @@
     "title": "My Active Sessions",
     "manage": "Manage sessions",
     "empty": "No active sessions"
-  }
+  },
+  "myTodos": {
+    "title": "My Pending Tasks",
+    "viewAll": "Go to Approvals",
+    "empty": "No pending approvals",
+    "pendingStatus": "Pending",
+    "instancePrefix": "Instance"
+  },
+  "retry": "Retry",
+  "goAnalytics": "Analytics"
 }

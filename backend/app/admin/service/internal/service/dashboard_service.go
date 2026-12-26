@@ -1,12 +1,13 @@
 package service
 
 import (
+	"context"
 	"fmt"
-	"go-wind-admin/pkg/middleware/auth"
 	"strings"
+	"time"
 	"unicode/utf8"
 
-	"context"
+	"go-wind-admin/pkg/middleware/auth"
 
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -40,7 +41,7 @@ func NewDashboardService(
 	}
 }
 
-// GetOverview 返回四张概览卡的计数。
+// GetOverview 返回四张概览卡的计数及环比/辅助指标。
 func (s *DashboardService) GetOverview(ctx context.Context, _ *emptypb.Empty) (*adminV1.DashboardOverviewResponse, error) {
 	userCount, err := s.dashboardRepo.CountActiveUsers(ctx)
 	if err != nil {
@@ -59,15 +60,62 @@ func (s *DashboardService) GetOverview(ctx context.Context, _ *emptypb.Empty) (*
 		return nil, err
 	}
 
+	now := time.Now()
+	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	yesterdayStart := todayStart.AddDate(0, 0, -1)
+	sevenDaysAgo := todayStart.AddDate(0, 0, -6)
+
+	yesterdayLoginCount, err := s.dashboardRepo.CountLoginsInRange(ctx, yesterdayStart, todayStart)
+	if err != nil {
+		return nil, err
+	}
+	todayLoginFailedCount, err := s.dashboardRepo.CountTodayLoginFailures(ctx)
+	if err != nil {
+		return nil, err
+	}
+	yesterdayOperationCount, err := s.dashboardRepo.CountOperationsInRange(ctx, yesterdayStart, todayStart)
+	if err != nil {
+		return nil, err
+	}
+	todayOperationFailedCount, err := s.dashboardRepo.CountTodayOperationFailures(ctx)
+	if err != nil {
+		return nil, err
+	}
+	recentNewUserCount, err := s.dashboardRepo.CountRecentUsers(ctx, sevenDaysAgo)
+	if err != nil {
+		return nil, err
+	}
+	enabledTaskCount, totalTaskCount, err := s.dashboardRepo.CountTasks(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// 租户总数仅平台视角返回（tenantId == 0），无操作人上下文（如单测/系统上下文）时视为 0
+	var tenantCount int
+	if operator, opErr := auth.FromContext(ctx); opErr == nil && operator.GetTenantId() == 0 {
+		tenantCount, err = s.dashboardRepo.CountTenants(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	return &adminV1.DashboardOverviewResponse{
-		UserCount:           uint32(userCount),
-		RoleCount:           uint32(roleCount),
-		TodayLoginCount:     uint32(todayLoginCount),
-		TodayOperationCount: uint32(todayOperationCount),
+		UserCount:                 uint32(userCount),
+		RoleCount:                 uint32(roleCount),
+		TodayLoginCount:           uint32(todayLoginCount),
+		TodayOperationCount:       uint32(todayOperationCount),
+		YesterdayLoginCount:       uint32(yesterdayLoginCount),
+		TodayLoginFailedCount:     uint32(todayLoginFailedCount),
+		YesterdayOperationCount:   uint32(yesterdayOperationCount),
+		TodayOperationFailedCount: uint32(todayOperationFailedCount),
+		TenantCount:               uint32(tenantCount),
+		RecentNewUserCount:        uint32(recentNewUserCount),
+		EnabledTaskCount:          uint32(enabledTaskCount),
+		TotalTaskCount:            uint32(totalTaskCount),
 	}, nil
 }
 
-// GetLoginTrend 返回近 days 天每日登录次数趋势，按日期升序、缺日补零。
+// GetLoginTrend 返回近 days 天每日登录（总/成功/失败）与操作审计趋势，按日期升序、缺日补零。
 func (s *DashboardService) GetLoginTrend(ctx context.Context, req *adminV1.GetLoginTrendRequest) (*adminV1.LoginTrendResponse, error) {
 	days := int(req.GetDays())
 	rows, err := s.dashboardRepo.LoginTrend(ctx, days)
@@ -78,16 +126,19 @@ func (s *DashboardService) GetLoginTrend(ctx context.Context, req *adminV1.GetLo
 	points := make([]*adminV1.TrendPoint, 0, len(rows))
 	for _, r := range rows {
 		points = append(points, &adminV1.TrendPoint{
-			Date:  r.Date,
-			Count: uint32(r.Count),
+			Date:           r.Date,
+			Count:          uint32(r.Count),
+			SuccessCount:   uint32(r.SuccessCount),
+			FailedCount:    uint32(r.FailedCount),
+			OperationCount: uint32(r.OperationCount),
 		})
 	}
 	return &adminV1.LoginTrendResponse{Points: points}, nil
 }
 
-// GetOperationActionDistribution 返回操作审计按 action 的分布。
-func (s *DashboardService) GetOperationActionDistribution(ctx context.Context, _ *emptypb.Empty) (*adminV1.ActionDistributionResponse, error) {
-	rows, err := s.dashboardRepo.OperationActionDistribution(ctx)
+// GetOperationActionDistribution 返回操作审计按 action 的分布（支持可选 days 时间窗口）。
+func (s *DashboardService) GetOperationActionDistribution(ctx context.Context, req *adminV1.DistributionRequest) (*adminV1.ActionDistributionResponse, error) {
+	rows, err := s.dashboardRepo.OperationActionDistribution(ctx, int(req.GetDays()))
 	if err != nil {
 		return nil, err
 	}
@@ -102,9 +153,9 @@ func (s *DashboardService) GetOperationActionDistribution(ctx context.Context, _
 	return &adminV1.ActionDistributionResponse{Items: items}, nil
 }
 
-// GetLoginStatusDistribution 返回登录审计按 status 的分布。
-func (s *DashboardService) GetLoginStatusDistribution(ctx context.Context, _ *emptypb.Empty) (*adminV1.StatusDistributionResponse, error) {
-	rows, err := s.dashboardRepo.LoginStatusDistribution(ctx)
+// GetLoginStatusDistribution 返回登录审计按 status 的分布（支持可选 days 时间窗口）。
+func (s *DashboardService) GetLoginStatusDistribution(ctx context.Context, req *adminV1.DistributionRequest) (*adminV1.StatusDistributionResponse, error) {
+	rows, err := s.dashboardRepo.LoginStatusDistribution(ctx, int(req.GetDays()))
 	if err != nil {
 		return nil, err
 	}
@@ -117,6 +168,41 @@ func (s *DashboardService) GetLoginStatusDistribution(ctx context.Context, _ *em
 		})
 	}
 	return &adminV1.StatusDistributionResponse{Items: items}, nil
+}
+
+// GetTopRankings 返回近 days 天高频操作用户与异常登录失败 IP Top N 排行。
+func (s *DashboardService) GetTopRankings(ctx context.Context, req *adminV1.GetTopRankingsRequest) (*adminV1.TopRankingsResponse, error) {
+	days := int(req.GetDays())
+	limit := int(req.GetLimit())
+
+	activeRows, err := s.dashboardRepo.TopActiveUsers(ctx, days, limit)
+	if err != nil {
+		return nil, err
+	}
+	ipRows, err := s.dashboardRepo.TopFailedLoginIPs(ctx, days, limit)
+	if err != nil {
+		return nil, err
+	}
+
+	activeUsers := make([]*adminV1.RankingItem, 0, len(activeRows))
+	for _, r := range activeRows {
+		activeUsers = append(activeUsers, &adminV1.RankingItem{
+			Label:       r.Label,
+			Count:       uint32(r.Count),
+			FailedCount: uint32(r.FailedCount),
+		})
+	}
+	failedIPs := make([]*adminV1.RankingItem, 0, len(ipRows))
+	for _, r := range ipRows {
+		failedIPs = append(failedIPs, &adminV1.RankingItem{
+			Label: r.Label,
+			Count: uint32(r.Count),
+		})
+	}
+	return &adminV1.TopRankingsResponse{
+		ActiveUsers:    activeUsers,
+		FailedLoginIps: failedIPs,
+	}, nil
 }
 
 // 异常信号阈值（24h 窗口）。

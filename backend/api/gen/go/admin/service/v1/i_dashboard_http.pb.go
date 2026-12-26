@@ -25,18 +25,21 @@ const OperationDashboardServiceGetLoginStatusDistribution = "/admin.service.v1.D
 const OperationDashboardServiceGetLoginTrend = "/admin.service.v1.DashboardService/GetLoginTrend"
 const OperationDashboardServiceGetOperationActionDistribution = "/admin.service.v1.DashboardService/GetOperationActionDistribution"
 const OperationDashboardServiceGetOverview = "/admin.service.v1.DashboardService/GetOverview"
+const OperationDashboardServiceGetTopRankings = "/admin.service.v1.DashboardService/GetTopRankings"
 
 type DashboardServiceHTTPServer interface {
-	// GetAiInsights 登录审计按 status 分布
-	// AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
+	// GetAiInsights AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
 	GetAiInsights(context.Context, *AiInsightsRequest) (*AiInsightsResponse, error)
-	GetLoginStatusDistribution(context.Context, *emptypb.Empty) (*StatusDistributionResponse, error)
+	// GetLoginStatusDistribution 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+	GetLoginStatusDistribution(context.Context, *DistributionRequest) (*StatusDistributionResponse, error)
 	// GetLoginTrend 获取近 N 天每日登录次数趋势
 	GetLoginTrend(context.Context, *GetLoginTrendRequest) (*LoginTrendResponse, error)
-	// GetOperationActionDistribution 操作审计按 action 分布
-	GetOperationActionDistribution(context.Context, *emptypb.Empty) (*ActionDistributionResponse, error)
+	// GetOperationActionDistribution 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+	GetOperationActionDistribution(context.Context, *DistributionRequest) (*ActionDistributionResponse, error)
 	// GetOverview 获取概览统计（用户总数 / 角色总数 / 今日登录次数 / 今日操作审计条数）
 	GetOverview(context.Context, *emptypb.Empty) (*DashboardOverviewResponse, error)
+	// GetTopRankings 高频活跃用户与异常登录失败 IP Top N 排行
+	GetTopRankings(context.Context, *GetTopRankingsRequest) (*TopRankingsResponse, error)
 }
 
 func RegisterDashboardServiceHTTPServer(s *http.Server, srv DashboardServiceHTTPServer) {
@@ -46,6 +49,7 @@ func RegisterDashboardServiceHTTPServer(s *http.Server, srv DashboardServiceHTTP
 	r.GET("/admin/v1/dashboard/operation-action-distribution", _DashboardService_GetOperationActionDistribution0_HTTP_Handler(srv))
 	r.POST("/admin/v1/dashboard/ai-insights", _DashboardService_GetAiInsights0_HTTP_Handler(srv))
 	r.GET("/admin/v1/dashboard/login-status-distribution", _DashboardService_GetLoginStatusDistribution0_HTTP_Handler(srv))
+	r.GET("/admin/v1/dashboard/rankings", _DashboardService_GetTopRankings0_HTTP_Handler(srv))
 }
 
 func _DashboardService_GetOverview0_HTTP_Handler(srv DashboardServiceHTTPServer) func(ctx http.Context) error {
@@ -88,13 +92,13 @@ func _DashboardService_GetLoginTrend0_HTTP_Handler(srv DashboardServiceHTTPServe
 
 func _DashboardService_GetOperationActionDistribution0_HTTP_Handler(srv DashboardServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in emptypb.Empty
+		var in DistributionRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationDashboardServiceGetOperationActionDistribution)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetOperationActionDistribution(ctx, req.(*emptypb.Empty))
+			return srv.GetOperationActionDistribution(ctx, req.(*DistributionRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -129,13 +133,13 @@ func _DashboardService_GetAiInsights0_HTTP_Handler(srv DashboardServiceHTTPServe
 
 func _DashboardService_GetLoginStatusDistribution0_HTTP_Handler(srv DashboardServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in emptypb.Empty
+		var in DistributionRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationDashboardServiceGetLoginStatusDistribution)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetLoginStatusDistribution(ctx, req.(*emptypb.Empty))
+			return srv.GetLoginStatusDistribution(ctx, req.(*DistributionRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -146,17 +150,38 @@ func _DashboardService_GetLoginStatusDistribution0_HTTP_Handler(srv DashboardSer
 	}
 }
 
+func _DashboardService_GetTopRankings0_HTTP_Handler(srv DashboardServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetTopRankingsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationDashboardServiceGetTopRankings)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTopRankings(ctx, req.(*GetTopRankingsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*TopRankingsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type DashboardServiceHTTPClient interface {
-	// GetAiInsights 登录审计按 status 分布
-	// AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
+	// GetAiInsights AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
 	GetAiInsights(ctx context.Context, req *AiInsightsRequest, opts ...http.CallOption) (rsp *AiInsightsResponse, err error)
-	GetLoginStatusDistribution(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *StatusDistributionResponse, err error)
+	// GetLoginStatusDistribution 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+	GetLoginStatusDistribution(ctx context.Context, req *DistributionRequest, opts ...http.CallOption) (rsp *StatusDistributionResponse, err error)
 	// GetLoginTrend 获取近 N 天每日登录次数趋势
 	GetLoginTrend(ctx context.Context, req *GetLoginTrendRequest, opts ...http.CallOption) (rsp *LoginTrendResponse, err error)
-	// GetOperationActionDistribution 操作审计按 action 分布
-	GetOperationActionDistribution(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ActionDistributionResponse, err error)
+	// GetOperationActionDistribution 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+	GetOperationActionDistribution(ctx context.Context, req *DistributionRequest, opts ...http.CallOption) (rsp *ActionDistributionResponse, err error)
 	// GetOverview 获取概览统计（用户总数 / 角色总数 / 今日登录次数 / 今日操作审计条数）
 	GetOverview(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *DashboardOverviewResponse, err error)
+	// GetTopRankings 高频活跃用户与异常登录失败 IP Top N 排行
+	GetTopRankings(ctx context.Context, req *GetTopRankingsRequest, opts ...http.CallOption) (rsp *TopRankingsResponse, err error)
 }
 
 type DashboardServiceHTTPClientImpl struct {
@@ -167,8 +192,7 @@ func NewDashboardServiceHTTPClient(client *http.Client) DashboardServiceHTTPClie
 	return &DashboardServiceHTTPClientImpl{client}
 }
 
-// GetAiInsights 登录审计按 status 分布
-// AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
+// GetAiInsights AI 安全与异常洞察：审计明细行为模式挖掘（平台用户专属——数据会外发到模型端点）
 func (c *DashboardServiceHTTPClientImpl) GetAiInsights(ctx context.Context, in *AiInsightsRequest, opts ...http.CallOption) (*AiInsightsResponse, error) {
 	var out AiInsightsResponse
 	pattern := "/admin/v1/dashboard/ai-insights"
@@ -182,7 +206,8 @@ func (c *DashboardServiceHTTPClientImpl) GetAiInsights(ctx context.Context, in *
 	return &out, nil
 }
 
-func (c *DashboardServiceHTTPClientImpl) GetLoginStatusDistribution(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*StatusDistributionResponse, error) {
+// GetLoginStatusDistribution 登录审计按 status 分布（支持可选 days 时间窗口，不传为全量）
+func (c *DashboardServiceHTTPClientImpl) GetLoginStatusDistribution(ctx context.Context, in *DistributionRequest, opts ...http.CallOption) (*StatusDistributionResponse, error) {
 	var out StatusDistributionResponse
 	pattern := "/admin/v1/dashboard/login-status-distribution"
 	path := binding.EncodeURL(pattern, in, true)
@@ -209,8 +234,8 @@ func (c *DashboardServiceHTTPClientImpl) GetLoginTrend(ctx context.Context, in *
 	return &out, nil
 }
 
-// GetOperationActionDistribution 操作审计按 action 分布
-func (c *DashboardServiceHTTPClientImpl) GetOperationActionDistribution(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*ActionDistributionResponse, error) {
+// GetOperationActionDistribution 操作审计按 action 分布（支持可选 days 时间窗口，不传为全量）
+func (c *DashboardServiceHTTPClientImpl) GetOperationActionDistribution(ctx context.Context, in *DistributionRequest, opts ...http.CallOption) (*ActionDistributionResponse, error) {
 	var out ActionDistributionResponse
 	pattern := "/admin/v1/dashboard/operation-action-distribution"
 	path := binding.EncodeURL(pattern, in, true)
@@ -229,6 +254,20 @@ func (c *DashboardServiceHTTPClientImpl) GetOverview(ctx context.Context, in *em
 	pattern := "/admin/v1/dashboard/overview"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationDashboardServiceGetOverview))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetTopRankings 高频活跃用户与异常登录失败 IP Top N 排行
+func (c *DashboardServiceHTTPClientImpl) GetTopRankings(ctx context.Context, in *GetTopRankingsRequest, opts ...http.CallOption) (*TopRankingsResponse, error) {
+	var out TopRankingsResponse
+	pattern := "/admin/v1/dashboard/rankings"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationDashboardServiceGetTopRankings))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

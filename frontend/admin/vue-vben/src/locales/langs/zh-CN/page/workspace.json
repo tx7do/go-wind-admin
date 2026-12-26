@@ -23,5 +23,14 @@
     "title": "我的活跃会话",
     "manage": "管理会话",
     "empty": "暂无活跃会话"
-  }
+  },
+  "myTodos": {
+    "title": "我的待办",
+    "viewAll": "前往审批",
+    "empty": "暂无待办审批",
+    "pendingStatus": "待审批",
+    "instancePrefix": "实例"
+  },
+  "retry": "重试",
+  "goAnalytics": "数据分析"
 }

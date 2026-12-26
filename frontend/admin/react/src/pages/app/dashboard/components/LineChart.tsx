@@ -2,18 +2,23 @@ import ReactECharts from 'echarts-for-react';
 import { theme } from 'antd';
 import { useMemo } from 'react';
 import type { LoginTrendResponse } from '@/api/generated/admin/service/v1';
+import { useI18n } from '@go-wind/admin-react';
 
 interface LineChartProps {
   data?: LoginTrendResponse;
+  height?: number;
 }
 
-/** 把主题主色（hex）转成带透明度的 rgba，供 ECharts 渐变使用。
- *  非 hex 格式（如 hsl）时原样返回，保证至少与线条同色不破图。 */
-const primaryToRgba = (color: string, alpha: number): string => {
+const colorToRgba = (color: string, alpha: number): string => {
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
   if (!match) return color;
-  let hex = match[1];
-  if (hex.length === 3) hex = hex.split('').map((c) => c + c).join('');
+  let hex = match[1]!;
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
   const value = parseInt(hex, 16);
   const r = (value >> 16) & 255;
   const g = (value >> 8) & 255;
@@ -22,46 +27,60 @@ const primaryToRgba = (color: string, alpha: number): string => {
 };
 
 /**
- * 登录趋势折线图组件。
- * 数据由父组件从后端 GetLoginTrend 拉取后通过 prop 下发；
- * 后端已按日补零、升序返回 points。
+ * 登录与操作活跃多系列趋势折线图（登录成功 / 登录失败 / 操作审计）。
  */
-export const LineChart = ({ data }: LineChartProps) => {
+export const LineChart = ({ data, height = 300 }: LineChartProps) => {
   const { token } = theme.useToken();
+  const { t } = useI18n('dashboard');
 
   const option = useMemo(() => {
     const points = data?.points ?? [];
+    const dates = points.map((p) => {
+      const raw = p.date ?? '';
+      return raw.length >= 10 ? raw.slice(5) : raw;
+    });
+    const loginSuccessName = t('analytics.seriesLoginSuccess');
+    const loginFailedName = t('analytics.seriesLoginFailed');
+    const operationName = t('analytics.seriesOperation');
+    const opColor = '#8B5CF6';
+
     return {
       tooltip: {
         trigger: 'axis',
         backgroundColor: token.colorBgElevated,
         borderColor: token.colorBorder,
         textStyle: { color: token.colorText },
+        axisPointer: {
+          type: 'line',
+          lineStyle: { color: token.colorSplit, type: 'dashed' },
+        },
+      },
+      legend: {
+        top: 0,
+        right: 0,
+        itemWidth: 10,
+        itemHeight: 10,
+        itemGap: 16,
+        textStyle: {
+          color: token.colorTextSecondary,
+          fontSize: 12,
+        },
+        data: [operationName, loginSuccessName, loginFailedName],
       },
       grid: {
-        left: '3%',
-        right: '4%',
-        bottom: '3%',
-        top: '8%',
-        // echarts 6：containLabel 需显式 use(LegacyGridContainLabel) 才生效，否则整条被忽略；
-        // 等价写法为 outerBoundsMode/outerBoundsContain（与 ele 端同一迁移）。
+        left: '2%',
+        right: '2%',
+        bottom: '2%',
+        top: 38,
         outerBoundsMode: 'same',
         outerBoundsContain: 'axisLabel',
       },
       xAxis: {
         type: 'category',
         boundaryGap: false,
-        data: points.map((p) => p.date),
-        axisLine: {
-          lineStyle: {
-            color: token.colorSplit,
-          },
-        },
-        axisTick: {
-          lineStyle: {
-            color: token.colorSplit,
-          },
-        },
+        data: dates,
+        axisLine: { lineStyle: { color: token.colorSplit } },
+        axisTick: { show: false },
         axisLabel: {
           color: token.colorTextSecondary,
           fontSize: 11,
@@ -69,12 +88,11 @@ export const LineChart = ({ data }: LineChartProps) => {
       },
       yAxis: {
         type: 'value',
-        axisLine: {
-          show: false,
-        },
-        axisTick: {
-          show: false,
-        },
+        min: 0,
+        max: (v: { max: number }) => (v.max < 4 ? 4 : null),
+        minInterval: 1,
+        axisLine: { show: false },
+        axisTick: { show: false },
         axisLabel: {
           color: token.colorTextSecondary,
           fontSize: 11,
@@ -88,10 +106,12 @@ export const LineChart = ({ data }: LineChartProps) => {
       },
       series: [
         {
+          name: operationName,
           type: 'line',
           smooth: true,
           symbol: 'circle',
-          symbolSize: 6,
+          symbolSize: 5,
+          showSymbol: false,
           areaStyle: {
             color: {
               type: 'linear',
@@ -100,25 +120,61 @@ export const LineChart = ({ data }: LineChartProps) => {
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: primaryToRgba(token.colorPrimary, 0.25) },
-                { offset: 1, color: primaryToRgba(token.colorPrimary, 0) },
+                { offset: 0, color: colorToRgba(opColor, 0.2) },
+                { offset: 1, color: colorToRgba(opColor, 0) },
               ],
             },
           },
-          lineStyle: {
-            width: 2.5,
-            color: token.colorPrimary,
+          lineStyle: { width: 2, color: opColor },
+          itemStyle: { color: opColor, borderColor: token.colorBgContainer, borderWidth: 1.5 },
+          data: points.map((p) => p.operationCount ?? 0),
+        },
+        {
+          name: loginSuccessName,
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          showSymbol: false,
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: colorToRgba(token.colorPrimary, 0.22) },
+                { offset: 1, color: colorToRgba(token.colorPrimary, 0) },
+              ],
+            },
           },
+          lineStyle: { width: 2.5, color: token.colorPrimary },
           itemStyle: {
             color: token.colorPrimary,
             borderColor: token.colorBgContainer,
-            borderWidth: 2,
+            borderWidth: 1.5,
           },
-          data: points.map((p) => p.count),
+          data: points.map((p) => p.successCount ?? p.count ?? 0),
+        },
+        {
+          name: loginFailedName,
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          showSymbol: false,
+          lineStyle: { width: 2, type: 'dashed', color: token.colorError },
+          itemStyle: {
+            color: token.colorError,
+            borderColor: token.colorBgContainer,
+            borderWidth: 1.5,
+          },
+          data: points.map((p) => p.failedCount ?? 0),
         },
       ],
     };
-  }, [data, token]);
+  }, [data, token, t]);
 
-  return <ReactECharts option={option} style={{ height: 300 }} />;
+  return <ReactECharts option={option} notMerge style={{ height }} />;
 };

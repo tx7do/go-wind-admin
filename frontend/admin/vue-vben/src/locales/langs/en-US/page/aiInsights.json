@@ -1,9 +1,10 @@
 {
-  "title": "AI Security & Anomaly Insights",
+  "title": "Security & Anomaly Insights",
   "subtitle": "24h audit trail · behavior pattern mining",
   "scan": "Scan now",
   "rescan": "Rescan",
   "empty": "Click \"Scan now\" and AI will mine the last 24h of audit details for anomalies.",
+  "noAnomaly": "No anomalous behavior patterns detected in the last 24 hours.",
   "trend7d": "7-Day Login Trend",
   "failRate": "Login Failure Rate",
   "points": "AI Insights",
@@ -13,7 +14,10 @@
   "userCount": "Total Users",
   "roleCount": "Total Roles",
   "bruteForceTitle": "Possible credential guessing: {count} failed logins for account {username} in 24h",
+  "bruteForceDetail": "Last failure from IP {ip}. Verify whether it was the account owner; reset the password and temporarily block the source if needed.",
   "nightOpsTitle": "Off-hours activity: account {username} ran {count} operations between 00:00-06:00 local time",
+  "nightOpsDetail": "Late-night activity deviates from normal patterns. If this was not a planned change window, check with the account owner.",
   "failedOpsTitle": "Clustered failures: account {username} had {count} failed operations ({total} total) in 24h",
+  "failedOpsDetail": "Repeated failures may indicate missing permissions or probing. Review the failed resources and reasons in the operation log.",
   "sensitiveOpsTitle": "{count} sensitive operations detected (delete/export/authorization changes)"
 }
