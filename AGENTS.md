@@ -74,6 +74,7 @@ gow 未覆盖或产物不合本仓约定的任务才退回 Makefile（`backend/`
 - AI 功能本地调试：`.zcode/tmp/mock_llm.py`（OpenAI 兼容 echo + embeddings，端口 18080）可替代真实模型打通全部链路；生产需配置真实 provider（管理页）与 `pgvector` 扩展（见 `docs/ai_module.md`）。
 - `go test ./...` 偶发 `fork/exec %TEMP%\go-build...\x.test.exe: Access is denied.`（Windows 上对刚链接好的测试二进制执行被拦，疑似安全策略/杀软实时扫描）：属环境问题、**不是代码失败**。复验办法是绕开 Temp 执行——`go test -c -o <工作区内路径>/x.test.exe ./pkg/x` 后直接跑该 exe；判成"测试挂了"之前先这样确认一次。
 - **错误码文案三端镜像**：后端错误 reason（proto `*ErrorReason` 枚举）的提示文案是三端各一张表，契约生成不覆盖它。新增/改名 reason 后跑 `node scripts/check-error-reasons.mjs --write`（按 proto 注释/兄弟端表补键、清死键），再把它报告的占位符（值等于 reason 名）翻成正式文案——英文没有源，必须人工写；CI `error-reasons-parity` 以 `--check` 把关（键集 = proto 全集、无死键、三端逐条文案一致）。react 的权威表在宿主 `src/locales/<lng>/_core/errors.json`（`errors` 命名空间），不再依赖 go-wind-ui 包内 common 表。
+- **路由权限走契约，不在四份副本里各写一遍**：谁能看哪个页面登记在 `backend/pkg/constants/route_authority.go` 的 `RouteAuthority`（URL 路径 → 权限码，空列表 = 登录即可访问）；三端静态路由的 `meta.authority` 与菜单种子 `DefaultMenus` 都是它的镜像。新增/移动页面先在契约里登记，再跑 `node scripts/check-route-authority.mjs --write` 回写四份镜像；CI `route-authority-parity` 以 `--check` 把关（未登记路由、任一份镜像与契约不一致、注释掉的 `// permission:`、非系统权限码都算失败）。各端 URL 写法不同的同一页面登记在 `RoutePathAliases`。
 
 ## 文档索引
 

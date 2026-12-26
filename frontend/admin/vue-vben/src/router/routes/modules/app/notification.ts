@@ -30,7 +30,7 @@ const notification: RouteRecordRaw[] = [
           order: 1,
           icon: 'lucide:mail',
           title: $t('menu.notification.channels'),
-          authority: ['sys:platform_admin'],
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
         component: () => import('#/views/app/notification/channel/index.vue'),
       },

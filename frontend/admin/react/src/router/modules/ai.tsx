@@ -35,6 +35,7 @@ export const aiRoutes: AppRouteObject[] = [
           title: 'routes:ai-query',
           icon: 'lucide:search-code',
           order: 2,
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -45,6 +46,7 @@ export const aiRoutes: AppRouteObject[] = [
           title: 'routes:ai-knowledge',
           icon: 'lucide:book-open',
           order: 3,
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -75,6 +77,7 @@ export const aiRoutes: AppRouteObject[] = [
           title: 'routes:ai-providers',
           icon: 'lucide:cpu',
           order: 6,
+          authority: ['sys:platform_admin'],
         },
       },
     ],

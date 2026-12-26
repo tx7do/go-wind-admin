@@ -14,7 +14,7 @@ export const systemRoutes: AppRouteObject[] = [
       icon: 'lucide:settings', // Iconify 格式
       order: 2005,
       keepAlive: true, // 保持组件状态
-      // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -25,7 +25,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:dict',
           icon: 'lucide:library-big', // Iconify 格式
           order: 1,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -36,7 +36,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:files',
           icon: 'lucide:file-search', // Iconify 格式
           order: 2,
-          // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -47,7 +47,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:tasks',
           icon: 'lucide:list-todo', // Iconify 格式
           order: 3,
-          // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -58,7 +58,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:login-policies',
           icon: 'lucide:shield-x', // Iconify 格式
           order: 4,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -69,7 +69,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:languages',
           icon: 'lucide:globe', // Iconify 格式
           order: 5,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -80,7 +80,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:online-sessions',
           icon: 'lucide:monitor', // Iconify 格式
           order: 6,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -91,7 +91,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:server-monitor',
           icon: 'lucide:activity', // Iconify 格式
           order: 7,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -102,7 +102,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:monitor-alerts',
           icon: 'lucide:bell-plus', // Iconify 格式
           order: 8,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -113,7 +113,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:scripts',
           icon: 'lucide:file-code-2', // Iconify 格式
           order: 9,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -124,7 +124,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:configs',
           icon: 'lucide:sliders-horizontal', // Iconify 格式
           order: 10,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -135,6 +135,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:accessKeys',
           icon: 'lucide:key-round',
           order: 11,
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -145,6 +146,7 @@ export const systemRoutes: AppRouteObject[] = [
           title: 'routes:print-templates',
           icon: 'lucide:printer',
           order: 12,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
     ],

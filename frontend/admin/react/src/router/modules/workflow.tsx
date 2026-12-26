@@ -13,6 +13,7 @@ export const workflowRoutes: AppRouteObject[] = [
       title: 'routes:workflow',
       icon: 'lucide:git-branch',
       order: 3,
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -23,6 +24,7 @@ export const workflowRoutes: AppRouteObject[] = [
           title: 'routes:workflow-approval-center',
           icon: 'lucide:check-check',
           order: 1,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -33,6 +35,7 @@ export const workflowRoutes: AppRouteObject[] = [
           title: 'routes:workflow-leave-demo',
           icon: 'lucide:plane',
           order: 2,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
     ],

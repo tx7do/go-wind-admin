@@ -1177,9 +1177,10 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("app/ai/query/index.vue"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Title: trans.Ptr("menu.ai.query"),
-			Icon:  trans.Ptr("lucide:search-code"),
-			Order: trans.Ptr(int32(2)),
+			Title:     trans.Ptr("menu.ai.query"),
+			Icon:      trans.Ptr("lucide:search-code"),
+			Order:     trans.Ptr(int32(2)),
+			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{
@@ -1211,6 +1212,7 @@ var DefaultMenus = []*permissionV1.Menu{
 			Icon:      trans.Ptr("lucide:book-open"),
 			Order:     trans.Ptr(int32(3)),
 			KeepAlive: trans.Ptr(true),
+			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{

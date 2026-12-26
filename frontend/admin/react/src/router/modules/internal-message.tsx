@@ -14,7 +14,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
       icon: 'lucide:mail', // Iconify 格式
       order: 2003,
       keepAlive: true, // 保持组件状态
-      // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（取并集）（开发阶段暂时注释）
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -25,7 +25,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
           title: 'routes:internal-message-list',
           icon: 'lucide:message-circle-more', // Iconify 格式
           order: 1,
-          // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -37,6 +37,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
           hideInMenu: true,
           hideInTab: false,
           activeMenu: '/internal-message/messages',
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -48,6 +49,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
           hideInMenu: true,
           hideInTab: false,
           activeMenu: '/internal-message/messages',
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -58,7 +60,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
           title: 'routes:internal-message-categories',
           icon: 'lucide:calendar-check', // Iconify 格式
           order: 2,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -69,7 +71,6 @@ export const internalMessageRoutes: AppRouteObject[] = [
           title: 'routes:inbox',
           hideInMenu: true, // 左侧菜单不可见，由顶部栏通知按钮触发
           hideInTab: false,
-          // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
         },
       },
     ],

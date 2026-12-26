@@ -14,7 +14,7 @@ export const permissionRoutes: AppRouteObject[] = [
       icon: 'lucide:shield-check', // Iconify 格式
       order: 2002,
       keepAlive: true, // 保持组件状态
-      // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -25,7 +25,7 @@ export const permissionRoutes: AppRouteObject[] = [
           title: 'routes:permission-codes',
           icon: 'lucide:shield-ellipsis', // Iconify 格式
           order: 1,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
 
@@ -37,7 +37,7 @@ export const permissionRoutes: AppRouteObject[] = [
           title: 'routes:menus',
           icon: 'lucide:square-menu', // Iconify 格式
           order: 2,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -48,7 +48,7 @@ export const permissionRoutes: AppRouteObject[] = [
           title: 'routes:apis',
           icon: 'lucide:route', // Iconify 格式
           order: 3,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
 
@@ -60,7 +60,7 @@ export const permissionRoutes: AppRouteObject[] = [
           title: 'routes:roles',
           icon: 'lucide:shield-user', // Iconify 格式
           order: 4,
-          // permission: 'sys:platform_admin', // 平台管理员或租户管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
     ],

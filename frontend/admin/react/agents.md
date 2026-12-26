@@ -115,6 +115,11 @@ export function useCreateXxx(options?: UseMutationOptions<...>) {
 
 ### 路由配置模板
 
+> 模板里的 `authority` 只是形状示例。本仓路由的权限码不手写：统一登记在后端契约
+> `backend/pkg/constants/route_authority.go`（`RouteAuthority`），再跑
+> `node scripts/check-route-authority.mjs --write` 回写（CI `route-authority-parity` 把关）。注意只写注释不生效——
+> `@go-wind/admin-react` 的路由过滤只读 `meta.authority`，`// permission:` 之类的注释不构成限制。
+
 ```tsx
 import type { AppRouteObject } from '@/core/router/types';
 import { createLazyRoute } from '@/core/router';

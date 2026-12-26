@@ -13,6 +13,7 @@ export const biRoutes: AppRouteObject[] = [
       title: 'routes:bi',
       icon: 'lucide:bar-chart-3',
       order: 2,
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -23,6 +24,7 @@ export const biRoutes: AppRouteObject[] = [
           title: 'routes:bi-dashboard',
           icon: 'lucide:bar-chart-big',
           order: 1,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -33,6 +35,7 @@ export const biRoutes: AppRouteObject[] = [
           title: 'routes:bi-designer',
           icon: 'lucide:pencil-ruler',
           order: 2,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -43,6 +46,7 @@ export const biRoutes: AppRouteObject[] = [
           title: 'routes:bi-manage',
           icon: 'lucide:layout-dashboard',
           order: 3,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
     ],

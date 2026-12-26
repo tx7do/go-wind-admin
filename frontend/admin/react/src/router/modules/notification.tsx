@@ -14,7 +14,7 @@ export const notificationRoutes: AppRouteObject[] = [
       icon: 'lucide:bell-ring', // Iconify 格式
       order: 2006,
       keepAlive: true, // 保持组件状态
-      // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -25,7 +25,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-channels',
           icon: 'lucide:mail', // Iconify 格式
           order: 1,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -36,7 +36,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-rules',
           icon: 'lucide:git-branch',
           order: 2,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -47,7 +47,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-deliveries',
           icon: 'lucide:send',
           order: 3,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -58,7 +58,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-templates',
           icon: 'lucide:layout-template',
           order: 4,
-          // permission: 'sys:platform_admin', // 仅平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
     ],

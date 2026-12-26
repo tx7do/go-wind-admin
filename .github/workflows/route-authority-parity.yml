@@ -1,0 +1,36 @@
+name: route-authority-parity
+
+# 路由权限（谁能看哪个页面）的镜像校验：契约是 backend/pkg/constants/route_authority.go
+# 的 RouteAuthority，三端静态路由的 meta.authority 与菜单种子 DefaultMenus 都是它的镜像。
+# 新增页面先在契约里登记，再 `node scripts/check-route-authority.mjs --write`。
+on:
+  push:
+    paths:
+      - 'backend/pkg/constants/route_authority.go'
+      - 'backend/pkg/constants/default_data.go'
+      - 'backend/pkg/constants/permission.go'
+      - 'frontend/admin/react/src/router/modules/**'
+      - 'frontend/admin/vue-element/src/router/routes/modules/**'
+      - 'frontend/admin/vue-vben/src/router/routes/modules/**'
+      - 'scripts/check-route-authority.mjs'
+      - 'scripts/check-route-authority.test.mjs'
+      - '.github/workflows/route-authority-parity.yml'
+  pull_request:
+    paths:
+      - 'backend/pkg/constants/route_authority.go'
+      - 'backend/pkg/constants/default_data.go'
+      - 'backend/pkg/constants/permission.go'
+      - 'frontend/admin/react/src/router/modules/**'
+      - 'frontend/admin/vue-element/src/router/routes/modules/**'
+      - 'frontend/admin/vue-vben/src/router/routes/modules/**'
+      - 'scripts/check-route-authority.mjs'
+      - 'scripts/check-route-authority.test.mjs'
+      - '.github/workflows/route-authority-parity.yml'
+
+jobs:
+  route-authority-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-route-authority.mjs
+      - run: node --test scripts/check-route-authority.test.mjs

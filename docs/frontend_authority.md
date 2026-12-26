@@ -88,6 +88,14 @@ VITE_ROUTER_ACCESS_MODE=frontend
 > 语义正好相反。**结论**：要"所有人可见"就把 `authority` 整个省略，别写空数组；
 > 要"锁死"就用一个没人持有的码。这是端间差异、不是配置技巧。
 
+> **本仓的路由 `authority` 不手写，走契约**：谁能看哪个页面登记在后端
+> [`backend/pkg/constants/route_authority.go`](../backend/pkg/constants/route_authority.go) 的
+> `RouteAuthority`（URL 路径 → 权限码；空列表 = 登录即可访问，镜像里**省略** `authority` 而不是写空数组）。
+> 三端静态路由与菜单种子 `DefaultMenus` 都是它的镜像，由 `scripts/check-route-authority.mjs` 对照校验
+> （CI `route-authority-parity`），`--write` 回写。新增页面先在契约里登记再跑 `--write`；各端 URL 写法
+> 不同的同一页面经 `RoutePathAliases` 归一。注意路由过滤按整棵子树生效：父路由受限时，子路由登记为开放
+> 也不可达（校验器会提示）。
+
 根据`src/store/auth`里面的代码显示：
 
 ```typescript

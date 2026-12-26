@@ -14,7 +14,7 @@ export const logRoutes: AppRouteObject[] = [
       icon: 'lucide:logs', // Iconify 格式
       order: 2004,
       keepAlive: true, // 保持组件状态
-      // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+      authority: ['sys:platform_admin'],
     },
     children: [
       {
@@ -25,7 +25,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:login-audit-log',
           icon: 'lucide:user-lock',
           order: 1,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -36,7 +36,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:api-audit-log',
           icon: 'lucide:file-clock',
           order: 2,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -47,7 +47,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:operation-audit-log',
           icon: 'lucide:shield-ellipsis', // Iconify 格式
           order: 3,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -58,7 +58,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:data-access-audit-log',
           icon: 'lucide:shield-check',
           order: 4,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -69,7 +69,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:permission-audit-log',
           icon: 'lucide:shield-alert',
           order: 5,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -80,7 +80,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:policy-evaluation-log',
           icon: 'lucide:gavel',
           order: 6,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -91,7 +91,7 @@ export const logRoutes: AppRouteObject[] = [
           title: 'routes:redis-cache-monitor',
           icon: 'lucide:database',
           order: 7,
-          // permission: 'sys:platform_admin', // 平台管理员权限（开发阶段暂时注释）
+          authority: ['sys:platform_admin'],
         },
       },
     ],

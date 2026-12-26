@@ -15,6 +15,7 @@ export const dashboardRoutes: AppRouteObject[] = [
       title: 'routes:dashboard',
       icon: 'lucide:layout-dashboard', // Iconify 格式
       order: 1,
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       // /dashboard 直入重定向到分析页（ele/vben 的 /analytics 为绝对子路径由
@@ -33,6 +34,7 @@ export const dashboardRoutes: AppRouteObject[] = [
           icon: 'lucide:area-chart',
           order: 1,
           affixTab: true, // 与 ele/vben 及种子菜单一致：分析页固定标签
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -43,6 +45,7 @@ export const dashboardRoutes: AppRouteObject[] = [
           title: 'routes:dashboard-workspace',
           icon: 'lucide:armchair',
           order: 2,
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
     ],

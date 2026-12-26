@@ -76,7 +76,6 @@ const internal_message: RouteRecordRaw[] = [
           icon: 'lucide:inbox',
           title: $t('menu.internalMessage.inbox'),
           hideInMenu: true,
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
         component: () =>
           import('#/views/app/internal_message/inbox/index.vue'),
