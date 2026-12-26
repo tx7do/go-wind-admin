@@ -442,6 +442,12 @@ func sanitizeSQLForTenant(raw string, whitelist map[string]string, tenantPattern
 			return "", err
 		}
 	}
+	// 上面的正则只认"FROM/JOIN 后的裸表名"。这里按词法逐个核对全部表位置与函数，
+	// 租户路径把每个表替换成只含本租户行的子查询，隔离不再依赖谓词写法。
+	sqlText, err := restrictTables(sqlText, whitelist, tenantID)
+	if err != nil {
+		return "", err
+	}
 	// LIMIT 钳制：无 LIMIT 补 aiQueryRowLimit；LIMIT N>N 上限改写
 	lower := strings.ToLower(sqlText)
 	if !regexp.MustCompile(`(?i)\blimit\s+\d+`).MatchString(lower) {
