@@ -109,7 +109,7 @@ func newNotifySeamEnv(t *testing.T) *notifySeamEnv {
 
 	ctx := auth.NewContext(
 		enttest.NewSystemContext(context.Background()),
-		&authenticationV1.UserTokenPayload{UserId: 88},
+		&authenticationV1.UserTokenPayload{UserId: 88, IsPlatformAdmin: trans.Ptr(true)},
 	)
 
 	return &notifySeamEnv{im: im, notifier: notifier, email: email, ctx: ctx, pub: pub}

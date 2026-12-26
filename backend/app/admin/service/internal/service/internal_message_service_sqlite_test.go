@@ -25,6 +25,7 @@ import (
 
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"go-wind-admin/pkg/middleware/auth"
 	"go-wind-admin/pkg/task"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
@@ -123,7 +124,7 @@ func TestInternalMessageServiceSqlite_ListMessageEnrichment(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, msg)
 
-	resp, err := svc.ListMessage(ctx, &paginationV1.PagingRequest{})
+	resp, err := svc.ListMessage(adminCtx(ctx), &paginationV1.PagingRequest{})
 	require.NoError(t, err)
 	require.Equal(t, int64(2), resp.GetTotal(), "两条消息都应出现在列表中")
 	require.Len(t, resp.GetItems(), 2)
@@ -182,7 +183,7 @@ func TestInternalMessageServiceSqlite_GetMessageEnrichment(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, msg.Id)
 
-	resp, err := svc.GetMessage(ctx, &internalMessageV1.GetInternalMessageRequest{
+	resp, err := svc.GetMessage(adminCtx(ctx), &internalMessageV1.GetInternalMessageRequest{
 		QueryBy: &internalMessageV1.GetInternalMessageRequest_Id{Id: msg.GetId()},
 	})
 	require.NoError(t, err)
@@ -405,4 +406,9 @@ func TestInternalMessageServiceSqlite_PlatformBroadcastIsReadableByTenantUser(t 
 	require.NotNil(t, own, "平台用户也在全员广播的受众里")
 	require.Equal(t, int64(0), own.GetTenantId(), "平台用户的收件行属于租户 0（平台）")
 	require.Equal(t, "平台公告", own.GetTitle())
+}
+
+// adminCtx 给 ctx 附上平台管理员操作人（消息管理接口仅限管理员）。
+func adminCtx(ctx context.Context) context.Context {
+	return auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 1, IsPlatformAdmin: trans.Ptr(true)})
 }

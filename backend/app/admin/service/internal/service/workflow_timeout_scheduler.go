@@ -189,7 +189,7 @@ func (s *WorkflowTimeoutScheduler) sendNotify(ctx context.Context, recipients []
 	}
 	notifyCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	_, err := s.notificationService.SendMessage(notifyCtx, &internalMessageV1.SendMessageRequest{
+	_, err := s.notificationService.sendMessage(notifyCtx, &internalMessageV1.SendMessageRequest{
 		Type:          internalMessageV1.InternalMessage_NOTIFICATION,
 		TargetUserIds: recipients,
 		Title:         trans.Ptr(title),

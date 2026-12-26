@@ -52,7 +52,7 @@ func newScriptServiceForTest(t *testing.T) (*ScriptService, *ent.Client) {
 func TestScriptService_CreateValidation(t *testing.T) {
 	svc, client := newScriptServiceForTest(t)
 	ctx := enttest.NewSystemContext(context.Background())
-	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
 
 	_, err := svc.Create(opCtx, nil)
 	require.Error(t, err, "nil 请求应拒绝")
@@ -86,7 +86,7 @@ func TestScriptService_CreateValidation(t *testing.T) {
 func TestScriptService_CreateNameConflict(t *testing.T) {
 	svc, client := newScriptServiceForTest(t)
 	ctx := enttest.NewSystemContext(context.Background())
-	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
 
 	_, err := svc.Create(opCtx, &scriptV1.CreateScriptRequest{
 		Data: &scriptV1.Script{
@@ -121,7 +121,7 @@ func TestScriptService_CreateNameConflict(t *testing.T) {
 func TestScriptService_CrudLifecycle(t *testing.T) {
 	svc, client := newScriptServiceForTest(t)
 	ctx := enttest.NewSystemContext(context.Background())
-	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
 
 	_, err := svc.Create(opCtx, &scriptV1.CreateScriptRequest{
 		Data: &scriptV1.Script{
@@ -182,11 +182,11 @@ func TestScriptService_CrudLifecycle(t *testing.T) {
 	require.NoError(t, err, "带齐校验字段的改名更新应成功")
 
 	// Delete：空列表拒绝，按 ID 删除清空
-	_, err = svc.Delete(ctx, &scriptV1.DeleteScriptRequest{})
+	_, err = svc.Delete(opCtx, &scriptV1.DeleteScriptRequest{})
 	require.Error(t, err, "空 ID 列表应拒绝")
 	require.True(t, scriptV1.IsBadRequest(err))
 
-	_, err = svc.Delete(ctx, &scriptV1.DeleteScriptRequest{Ids: []int64{rowID}})
+	_, err = svc.Delete(opCtx, &scriptV1.DeleteScriptRequest{Ids: []int64{rowID}})
 	require.NoError(t, err, "按 ID 删除应成功")
 	cnt, err := client.Script.Query().Count(ctx)
 	require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestScriptService_ListCount(t *testing.T) {
 func TestScriptService_CreateDeleteResyncLinkage(t *testing.T) {
 	svc, _ := newScriptServiceForTest(t)
 	ctx := enttest.NewSystemContext(context.Background())
-	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
 
 	_, err := svc.Create(opCtx, &scriptV1.CreateScriptRequest{
 		Data: &scriptV1.Script{
@@ -246,7 +246,7 @@ func TestScriptService_CreateDeleteResyncLinkage(t *testing.T) {
 	for _, item := range rows.GetItems() {
 		ids = append(ids, item.GetId())
 	}
-	_, err = svc.Delete(ctx, &scriptV1.DeleteScriptRequest{Ids: ids})
+	_, err = svc.Delete(opCtx, &scriptV1.DeleteScriptRequest{Ids: ids})
 	require.NoError(t, err, "删除应成功")
 
 	hpResp2, err := svc.ListHookPoints(ctx, nil)
@@ -262,7 +262,7 @@ func TestScriptService_CreateDeleteResyncLinkage(t *testing.T) {
 func TestScriptService_TestRunDraft(t *testing.T) {
 	svc, _ := newScriptServiceForTest(t)
 
-	resp, err := svc.TestRun(context.Background(), &scriptV1.TestRunScriptRequest{
+	resp, err := svc.TestRun(auth.NewContext(context.Background(), &authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)}), &scriptV1.TestRunScriptRequest{
 		Target: &scriptV1.TestRunScriptRequest_Draft{Draft: &scriptV1.Script{
 			Name:     trans.Ptr("svc_test_run_draft"),
 			Language: scriptV1.Language_LUA.Enum(),
@@ -295,7 +295,8 @@ return true
 // nil 请求/缺 target 拒绝、不存在 ID NotFound、执行异常 Success=false 且带错误消息。
 func TestScriptService_TestRunSavedByIdAndErrors(t *testing.T) {
 	svc, _ := newScriptServiceForTest(t)
-	ctx := enttest.NewSystemContext(context.Background())
+	ctx := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 7, IsPlatformAdmin: trans.Ptr(true)})
 
 	_, err := svc.TestRun(ctx, nil)
 	require.Error(t, err, "nil 请求应拒绝")

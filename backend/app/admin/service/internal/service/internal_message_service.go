@@ -265,7 +265,46 @@ func (s *InternalMessageService) enrichRelations(ctx context.Context, messages [
 	return nil
 }
 
+// requireMessageParty 单条消息的对象级授权：管理员、发送者放行；allowRecipient 时收件人也放行
+// （收件箱详情页要读消息本体）。
+func (s *InternalMessageService) requireMessageParty(ctx context.Context, messageID int64, allowRecipient bool) error {
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return err
+	}
+	if operator.GetIsPlatformAdmin() || operator.GetIsTenantAdmin() {
+		return nil
+	}
+
+	userID := operator.GetUserId()
+	if allowRecipient {
+		rows, err := s.internalMessageRecipientRepo.IdsByMessageAndRecipients(ctx, messageID, []int64{userID})
+		if err != nil {
+			return err
+		}
+		if len(rows) > 0 {
+			return nil
+		}
+	}
+
+	message, err := s.internalMessageRepo.Get(ctx, &internalMessageV1.GetInternalMessageRequest{
+		QueryBy: &internalMessageV1.GetInternalMessageRequest_Id{Id: messageID},
+	})
+	if err != nil {
+		return err
+	}
+	if message.GetCreatedBy() == userID {
+		return nil
+	}
+
+	return adminV1.ErrorForbidden("message [%d] is not accessible to this user", messageID)
+}
+
 func (s *InternalMessageService) ListMessage(ctx context.Context, req *paginationV1.PagingRequest) (*internalMessageV1.ListInternalMessageResponse, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "internal message management"); err != nil {
+		return nil, err
+	}
+
 	resp, err := s.internalMessageRepo.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -277,6 +316,10 @@ func (s *InternalMessageService) ListMessage(ctx context.Context, req *paginatio
 }
 
 func (s *InternalMessageService) GetMessage(ctx context.Context, req *internalMessageV1.GetInternalMessageRequest) (*internalMessageV1.InternalMessage, error) {
+	if err := s.requireMessageParty(ctx, req.GetId(), true); err != nil {
+		return nil, err
+	}
+
 	resp, err := s.internalMessageRepo.Get(ctx, req)
 	if err != nil {
 		return nil, err
@@ -289,6 +332,10 @@ func (s *InternalMessageService) GetMessage(ctx context.Context, req *internalMe
 }
 
 func (s *InternalMessageService) CreateMessage(ctx context.Context, req *internalMessageV1.CreateInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "internal message management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -309,6 +356,10 @@ func (s *InternalMessageService) CreateMessage(ctx context.Context, req *interna
 }
 
 func (s *InternalMessageService) UpdateMessage(ctx context.Context, req *internalMessageV1.UpdateInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "internal message management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -334,6 +385,10 @@ func (s *InternalMessageService) UpdateMessage(ctx context.Context, req *interna
 }
 
 func (s *InternalMessageService) DeleteMessage(ctx context.Context, req *internalMessageV1.DeleteInternalMessageRequest) (*emptypb.Empty, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "internal message management"); err != nil {
+		return nil, err
+	}
+
 	// 消息本体与收件记录同事务级联删除，避免留下孤儿收件行（收件箱出现无标题幽灵记录）。
 	if err := s.internalMessageRecipientRepo.DeleteMessageWithRecipients(ctx, req.GetId()); err != nil {
 		return nil, err
@@ -343,6 +398,10 @@ func (s *InternalMessageService) DeleteMessage(ctx context.Context, req *interna
 
 // RevokeMessage 撤销某条消息
 func (s *InternalMessageService) RevokeMessage(ctx context.Context, req *internalMessageV1.RevokeMessageRequest) (*emptypb.Empty, error) {
+	if err := s.requireMessageParty(ctx, req.GetMessageId(), false); err != nil {
+		return nil, err
+	}
+
 	// 消息本体删除与收件人撤销收在同一个事务里执行，避免半成功留下幽灵收件记录。
 	if err := s.internalMessageRecipientRepo.RevokeMessageWithMessage(ctx, req); err != nil {
 		s.log.Errorf(ctx, "revoke internal message failed: [%d][%d] %s", req.GetMessageId(), req.GetUserId(), err)
@@ -352,8 +411,18 @@ func (s *InternalMessageService) RevokeMessage(ctx context.Context, req *interna
 	return &emptypb.Empty{}, nil
 }
 
-// SendMessage 发送消息
+// SendMessage 发送消息（HTTP 入口，仅限管理员）
 func (s *InternalMessageService) SendMessage(ctx context.Context, req *internalMessageV1.SendMessageRequest) (*internalMessageV1.SendMessageResponse, error) {
+	if err := requireTenantOrPlatformAdmin(ctx, s.log, "internal message management"); err != nil {
+		return nil, err
+	}
+
+	return s.sendMessage(ctx, req)
+}
+
+// sendMessage 落库并投递。服务端内部的通知（审批流、超时提醒）直接走这里：
+// 它们的操作人是触发审批的普通用户或系统，不受管理员限制。
+func (s *InternalMessageService) sendMessage(ctx context.Context, req *internalMessageV1.SendMessageRequest) (*internalMessageV1.SendMessageResponse, error) {
 	// 获取操作人信息
 	operator, err := auth.FromContext(ctx)
 	if err != nil {

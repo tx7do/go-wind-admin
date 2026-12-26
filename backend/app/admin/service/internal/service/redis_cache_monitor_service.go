@@ -35,5 +35,8 @@ func NewRedisCacheMonitorService(
 
 // Get 返回 Redis 缓存监控信息（INFO/DBSIZE/SLOWLOG 聚合视图）。
 func (s *RedisCacheMonitorService) Get(ctx context.Context, _ *redisCacheV1.GetRedisCacheMonitorRequest) (*redisCacheV1.RedisCacheMonitorInfo, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "redis runtime information"); err != nil {
+		return nil, err
+	}
 	return s.repo.GetInfo(ctx)
 }

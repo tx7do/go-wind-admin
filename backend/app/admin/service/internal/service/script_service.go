@@ -57,6 +57,10 @@ func (s *ScriptService) Get(ctx context.Context, req *scriptV1.GetScriptRequest)
 }
 
 func (s *ScriptService) Create(ctx context.Context, req *scriptV1.CreateScriptRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "script management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.Data == nil {
 		return nil, scriptV1.ErrorBadRequest("invalid parameter")
 	}
@@ -89,6 +93,10 @@ func (s *ScriptService) Create(ctx context.Context, req *scriptV1.CreateScriptRe
 }
 
 func (s *ScriptService) Update(ctx context.Context, req *scriptV1.UpdateScriptRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "script management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || req.Data == nil {
 		return nil, scriptV1.ErrorBadRequest("invalid parameter")
 	}
@@ -125,6 +133,10 @@ func (s *ScriptService) Update(ctx context.Context, req *scriptV1.UpdateScriptRe
 }
 
 func (s *ScriptService) Delete(ctx context.Context, req *scriptV1.DeleteScriptRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "script management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil || len(req.GetIds()) == 0 {
 		return nil, scriptV1.ErrorBadRequest("invalid parameter")
 	}
@@ -143,6 +155,10 @@ func (s *ScriptService) Delete(ctx context.Context, req *scriptV1.DeleteScriptRe
 var testRunSemaphore = make(chan struct{}, 4)
 
 func (s *ScriptService) TestRun(ctx context.Context, req *scriptV1.TestRunScriptRequest) (*scriptV1.TestRunScriptResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "script management"); err != nil {
+		return nil, err
+	}
+
 	if req == nil {
 		return nil, scriptV1.ErrorBadRequest("invalid parameter")
 	}

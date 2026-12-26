@@ -93,7 +93,7 @@ func (n *WorkflowNotifier) NotifyManyAsync(ctx context.Context, recipientUserIDs
 		// 防伪造），同时脱离已返回的 gRPC 请求生命周期。
 		notifyCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		if _, err := n.svc.SendMessage(notifyCtx, newNotifyMessage(recipientUserIDs, title, content)); err != nil {
+		if _, err := n.svc.sendMessage(notifyCtx, newNotifyMessage(recipientUserIDs, title, content)); err != nil {
 			n.log.Errorf(notifyCtx, "notify send failed: %s", err.Error())
 		}
 	}()
