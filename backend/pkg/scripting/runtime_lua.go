@@ -122,17 +122,24 @@ func (b *LuaBinder) Bind(eng gsEngine.Engine, deps *RuntimeDeps) error {
 		builder lua.LGFunction
 	}{"kratos_hook", host.LoaderHook(hookAdapter, deps.Logger)})
 
+	// task / tool 的注册表是进程级的：试运行引擎只给不落注册表的版本，
+	// 否则草稿脚本会顶替正式脚本的同名处理器。
+	taskLoader, toolLoader := api.LoaderTask, api.LoaderTool
+	if b.cfg != nil && b.cfg.Sandbox {
+		taskLoader, toolLoader = api.LoaderTaskSandbox, api.LoaderToolSandbox
+	}
+
 	// task 模块
 	registrations = append(registrations, struct {
 		name    string
 		builder lua.LGFunction
-	}{"task", api.LoaderTask(luaVMManagerAdapter{}, deps.Logger)})
+	}{"task", taskLoader(luaVMManagerAdapter{}, deps.Logger)})
 
 	// tool 模块（工具市场：脚本注册 LLM 工具，AI 工具循环消费）
 	registrations = append(registrations, struct {
 		name    string
 		builder lua.LGFunction
-	}{"tool", api.LoaderTool(luaVMManagerAdapter{}, deps.Logger)})
+	}{"tool", toolLoader(luaVMManagerAdapter{}, deps.Logger)})
 
 	for _, reg := range registrations {
 		if err := eng.RegisterModule(reg.name, luaPreloadAdapter(reg.builder)); err != nil {

@@ -465,6 +465,7 @@ func (r *ScriptRuntime) TestRun(ctx context.Context, language, name, source stri
 	cfg := *r.cfg
 	cfg.EngineType = eng.ScriptEngine().GetType()
 	cfg.ScriptDir = ""
+	cfg.Sandbox = true
 	sandbox := scripting.NewEngine(&cfg, r.logger)
 	sandbox.SetRedis(r.redisClient)
 	sandbox.SetOSS(r.ossClient)

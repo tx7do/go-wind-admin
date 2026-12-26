@@ -86,6 +86,9 @@ type Config struct {
 	// HTTPOptions http 出站模块护栏：域名白名单（空 = 全部拒绝）、超时、响应体上限。
 	// 白名单来源：环境变量 SCRIPT_HTTP_ALLOWED_DOMAINS（逗号分隔）。
 	HTTPOptions hostmodule.HTTPOptions
+
+	// Sandbox 一次性试运行引擎：task / tool 模块照常可用，但注册不写入进程级注册表。
+	Sandbox bool
 }
 
 // DefaultConfig 返回默认配置。
