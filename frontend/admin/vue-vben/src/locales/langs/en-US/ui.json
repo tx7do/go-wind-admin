@@ -231,7 +231,7 @@
     },
     "reason": {
       "INVALID_PASSWORD": "Tenant, username, or password is incorrect. Please try again.",
-      "USER_NOT_FOUND": "Tenant, username, or password is incorrect. Please try again.",
+      "USER_NOT_FOUND": "User not found",
       "TOKEN_EXPIRED": "Token has expired",
       "UNAUTHORIZED": "Unauthorized, please login",
       "FORBIDDEN": "Insufficient permissions",
@@ -283,7 +283,7 @@
       "NETWORK_AUTHENTICATION_REQUIRED": "Network authentication required",
       "NETWORK_READ_TIMEOUT_ERROR": "Network read timeout",
       "NETWORK_CONNECT_TIMEOUT_ERROR": "Network connect timeout",
-      "INVALID_TENANT": "Tenant, username, or password is incorrect. Please try again.",
+      "INVALID_TENANT": "Tenant not found",
       "CAPTCHA_INVALID": "The captcha is incorrect. Please try again.",
       "CAPTCHA_REQUIRED": "Please complete the captcha first",
       "FILE_NOT_FOUND": "File not found",

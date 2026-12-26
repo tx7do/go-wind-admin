@@ -202,6 +202,23 @@ async function _initI18n() {
 }
 
 /**
+ * 请求是否发往登录接口本身（/admin/v1/login）。
+ *
+ * 登录话术（凭据三族统一口径）只属于这个端点：全局 errors 表是资源语义
+ * （USER_NOT_FOUND = 用户不存在），不能让任意接口的 USER_NOT_FOUND 都被
+ * 改写成"用户名或密码错误"。axios 错误的 response.config.url 即生成客户端
+ * 传入的 path（baseURL 在请求期才拼接），相等比较即可；/admin/v1/login-policy
+ * 等前缀撞车由完整路径等值排除。
+ */
+function isLoginRequest(error: unknown) {
+  const url =
+    error && typeof error === 'object' && 'response' in error
+      ? (error as { response?: { config?: { url?: string } } }).response?.config?.url
+      : undefined;
+  return url === '/admin/v1/login' || (url ?? '').startsWith('/admin/v1/login?');
+}
+
+/**
  * 获取错误提示文本。
  *
  * 错误提示统一基于后端返回的 reason 字段经 i18n 翻译得到，
@@ -246,16 +263,21 @@ export function getErrorMsg(error: unknown) {
     if (reason) {
       // 登录面的凭据/验证码 reason 由宿主 login 命名空间承接（issue #1）：
       // 凭据三族（密码/用户名/租户）统一口径，验证码各自成键。
-      const loginReasonKeys: Record<string, string> = {
-        INVALID_PASSWORD: 'credentialMismatch',
-        USER_NOT_FOUND: 'credentialMismatch',
-        INVALID_TENANT: 'credentialMismatch',
-        CAPTCHA_INVALID: 'captchaInvalid',
-        CAPTCHA_REQUIRED: 'captchaRequiredReason',
-      };
-      const loginKey = loginReasonKeys[reason];
-      if (loginKey) {
-        return i18n.t(loginKey, { ns: 'login' });
+      // 仅登录请求生效（isLoginRequest）；后端在登录口已把 USER_NOT_FOUND /
+      // 账号冻结归一成 INVALID_PASSWORD（防用户名枚举），这里映射 USER_NOT_FOUND
+      // 只是兜着归一之外的直返路径。
+      if (isLoginRequest(error)) {
+        const loginReasonKeys: Record<string, string> = {
+          INVALID_PASSWORD: 'credentialMismatch',
+          USER_NOT_FOUND: 'credentialMismatch',
+          INVALID_TENANT: 'credentialMismatch',
+          CAPTCHA_INVALID: 'captchaInvalid',
+          CAPTCHA_REQUIRED: 'captchaRequiredReason',
+        };
+        const loginKey = loginReasonKeys[reason];
+        if (loginKey) {
+          return i18n.t(loginKey, { ns: 'login' });
+        }
       }
       // reason → 文案的权威表在宿主 errors 命名空间（全量覆盖 proto 的错误枚举，
       // 与 ele/vben 的表逐条一致，由 scripts/check-error-reasons.mjs 对照 proto
