@@ -51,12 +51,21 @@ const MASKS = {
   // (password / webhookSecret / smsAccessSecret) with empty-means-keep
   // server semantics and must never enter the mask.
   //
-  // Two shapes coexist since schema-driven EXT channels landed:
-  //   - legacy typed channels (EMAIL/WEBHOOK/SMS/...): the full field list
+  // Three shapes coexist:
+  //   - react (subscription-merged into rules, 827962a9): WEBHOOK endpoint
+  //     editing moved into the rule page's channel-dependent branch form and
+  //     smsTemplateCode left the channel drawer, so the legacy mask shrank.
+  //   - vue-element / vue-vben: webhook fields are still edited on the
+  //     channel form (notificationChannelWithWebhook). A deliberate
+  //     three-frontend difference until the slimming is ported — pinned
+  //     as-is so the gap stays visible.
   //   - EXT channels (schema-driven settings JSON): envelope + settings only
-  // react and vben branch on isExtType(); vue-element has not ported EXT
-  // channels yet and always sends the legacy list (registered as such).
+  //     (notificationChannelSettings). react and vben branch on
+  //     isExtType(); vue-element has not ported EXT channels yet and always
+  //     sends the legacy list (registered as such).
   notificationChannel:
+    'name,type,smtpHost,smtpPort,smtpUsername,smtpFrom,smtpFromName,smtpTls,smsProvider,smsAccessKeyId,smsSignName,smsAppId,smsRegion,enabled,remark',
+  notificationChannelWithWebhook:
     'name,type,smtpHost,smtpPort,smtpUsername,smtpFrom,smtpFromName,smtpTls,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsProvider,smsAccessKeyId,smsSignName,smsTemplateCode,smsAppId,smsRegion,enabled,remark',
   // Schema-driven (EXT) channel: only the settings bag plus the envelope
   // fields are writable; the legacy per-channel columns are never sent.
@@ -66,10 +75,13 @@ const MASKS = {
   // the drawer form instead. A deliberate three-frontend difference,
   // pinned as-is.
   notificationChannelEnabledToggle: 'enabled',
-  // Notification rule form. event_type is deliberately excluded: it is
-  // immutable after creation, and the edit form disables that column on
-  // all three frontends.
-  notificationRule: 'channel,isAsync,isEnabled,remark',
+  // Notification rule form, with the per-route overrides and recipient
+  // lists that moved in when subscriptions merged into rules (the
+  // subscription entity and its API are gone). event_type is deliberately
+  // excluded: it is immutable after creation, and the edit form disables
+  // that column on all three frontends.
+  notificationRule:
+    'channel,channelId,isAsync,isEnabled,remark,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsTemplateCode,userIds,emails,phones',
   // Notification template form. code is deliberately excluded: immutable
   // after creation.
   notificationTemplate:
@@ -84,6 +96,15 @@ const MASKS = {
   // AI agent canvas: full-graph persistence (nodes/edges JSON), a narrow
   // single-field update by design.
   aiAgentGraph: 'graph',
+  // Workflow designer drawer (canvas / approval tree): persists the whole
+  // document through one narrow field — react draws the parallel with
+  // aiAgentGraph above. Only DRAFT definitions are editable and the server
+  // validates the payload, so the narrow mask is deliberate.
+  workflowNodeConfig: 'nodeConfig',
+  // Workflow definitions publish/unpublish switch: a narrow toggle that
+  // only flips definitionStatus, same shape as
+  // notificationChannelEnabledToggle above.
+  workflowDefinitionStatusToggle: 'definitionStatus',
 };
 
 // Registered allowlist sites. Each entry pins, for one file, the complete
@@ -98,6 +119,8 @@ const REGISTRY = [
   // --- notification channel ---
   {
     // react drawer form: legacy / EXT channels branch on isExtType().
+    // Legacy mask is the slimmed shape — webhook endpoint editing moved to
+    // the rule page (see MASKS.notificationChannel).
     path: 'frontend/admin/react/src/pages/app/notification/channel/index.tsx',
     expectStrings: [MASKS.notificationChannel, MASKS.notificationChannelSettings],
     expectIdents: ['isExtType'],
@@ -106,10 +129,11 @@ const REGISTRY = [
   {
     // vben drawer form (same isExtType() branch, inline literals) plus the
     // vben-local inline enable switch (narrow enabled-only update; see
-    // MASKS note).
+    // MASKS note). Still the with-webhook legacy shape — the react
+    // slimming has not been ported.
     path: 'frontend/admin/vue-vben/src/views/app/notification/channel/index.vue',
     expectStrings: [
-      MASKS.notificationChannel,
+      MASKS.notificationChannelWithWebhook,
       MASKS.notificationChannelSettings,
       MASKS.notificationChannelEnabledToggle,
     ],
@@ -118,9 +142,10 @@ const REGISTRY = [
   },
   {
     // vue-element composable, inline literal. EXT channels not ported yet:
-    // always the legacy list, never the settings variant.
+    // always the legacy list (with-webhook shape), never the settings
+    // variant.
     path: 'frontend/admin/vue-element/src/api/composables/notification-channel.ts',
-    expectStrings: [MASKS.notificationChannel],
+    expectStrings: [MASKS.notificationChannelWithWebhook],
     expectIdents: [],
     defs: [],
   },
@@ -240,6 +265,46 @@ const REGISTRY = [
     expectIdents: [],
     defs: [],
   },
+
+  // --- workflow ---
+  {
+    // react designer drawer: persists the whole document (nodeConfig).
+    path: 'frontend/admin/react/src/components/workflow/designer-drawer.tsx',
+    expectStrings: [MASKS.workflowNodeConfig],
+    expectIdents: [],
+    defs: [],
+  },
+  {
+    path: 'frontend/admin/vue-element/src/pages/app/workflow/designer-drawer.vue',
+    expectStrings: [MASKS.workflowNodeConfig],
+    expectIdents: [],
+    defs: [],
+  },
+  {
+    path: 'frontend/admin/vue-vben/src/views/app/workflow/designer-drawer.vue',
+    expectStrings: [MASKS.workflowNodeConfig],
+    expectIdents: [],
+    defs: [],
+  },
+  {
+    // react definitions manager: publish/unpublish toggle.
+    path: 'frontend/admin/react/src/pages/app/workflow/definitions-manager.tsx',
+    expectStrings: [MASKS.workflowDefinitionStatusToggle],
+    expectIdents: [],
+    defs: [],
+  },
+  {
+    path: 'frontend/admin/vue-element/src/pages/app/workflow/definitions-pane.vue',
+    expectStrings: [MASKS.workflowDefinitionStatusToggle],
+    expectIdents: [],
+    defs: [],
+  },
+  {
+    path: 'frontend/admin/vue-vben/src/views/app/workflow/definitions-pane.vue',
+    expectStrings: [MASKS.workflowDefinitionStatusToggle],
+    expectIdents: [],
+    defs: [],
+  },
 ];
 
 // The three application source trees.
@@ -264,8 +329,14 @@ const UPDATEMASK_BINDING_RE = /\b(?:const|let|var)\s+updateMask\s*=/g;
 // invisible — exactly where a mask silently lost a field (vben shipped
 // without smtpFromName). Captures the two branch literals; the condition
 // identifier is already picked up by IDENT_USAGE_RE.
+//
+// The gap is tempered with `[^;]` (it still spans newlines) so the match
+// cannot cross a statement boundary: `updateMask: 'x'` followed a few
+// lines later by an unrelated `foo(cond ? 'i18n.key' : 'other.key')` used
+// to capture the i18n keys as fake branch literals (workflow
+// definitions-pane publish toasts).
 const TERNARY_USAGE_RE =
-  /updateMask\s*:\s*[\s\S]{0,160}?\?\s*(['"`])([^'"`\n]*)\1\s*:\s*(['"`])([^'"`\n]*)\3/g;
+  /updateMask\s*:\s*[^;]{0,160}?\?\s*(['"`])([^'"`\n]*)\1\s*:\s*(['"`])([^'"`\n]*)\3/g;
 
 function defPattern(name) {
   return new RegExp(
