@@ -4,9 +4,7 @@
 //   1. 桶白名单（P2 安全修复：脚本不得触碰 backups 等平台系统桶）；
 //   2. 参数校验错误路径（缺 content_type / bucket_name）；
 //   3. PresignedPutObject 是本地 HMAC 签名，不触网，可测成功路径与结果表四字段。
-// 另钉住 JS 版 uploadUrl 当前【未做】桶白名单校验的现状（与 Lua 版语义不一致，
-// 若后续补上白名单，TestModuleOSS_UploadUrlNoWhitelist_PinnedCurrentBehavior 的
-// NoError 断言要同步翻转为 Error）。
+// JS 版与 Lua 版共用同一份桶白名单（TestModuleOSS_BucketWhitelist）。
 package api
 
 import (
@@ -48,7 +46,7 @@ func newOfflineOSSClient(t *testing.T) *oss.MinIOClient {
 	return client
 }
 
-// --- 桶白名单（checkScriptBucket，Lua/JS 共用这道闸的只有 Lua 版） ---
+// --- 桶白名单（checkScriptBucket，Lua/JS 共用） ---
 
 func TestCheckScriptBucket(t *testing.T) {
 	for _, allowed := range []string{"images", "videos", "audios", "docs", "files"} {
@@ -155,15 +153,40 @@ func TestModuleOSS_UploadUrlPresign(t *testing.T) {
 	require.Equal(t, "/images/"+res["object_name"].(string), res["download_url"])
 }
 
-func TestModuleOSS_UploadUrlNoWhitelist_PinnedCurrentBehavior(t *testing.T) {
-	// 现状钉住：JS 版 uploadUrl 未做 checkScriptBucket 校验（Lua 版每个函数都校验）。
-	// 平台系统桶同样能拿到预签名 URL。若后续补上白名单，请把本断言改为 require.Error。
+// TestModuleOSS_BucketWhitelist 每个接受桶名的函数都必须拒绝平台系统桶。
+func TestModuleOSS_BucketWhitelist(t *testing.T) {
+	const denied = `bucket "backups" is not allowed for scripts`
 	funcs := ModuleOSS(newOfflineOSSClient(t), nil).Funcs
-	uploadUrl := funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))
 
-	res, err := uploadUrl(map[string]any{"content_type": "image/jpeg", "bucket_name": "backups"})
-	require.NoError(t, err, "current JS implementation has no bucket whitelist on uploadUrl")
-	require.Equal(t, "backups", res["bucket_name"])
+	calls := map[string]func() error{
+		"uploadUrl": func() error {
+			_, err := funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))(
+				map[string]any{"content_type": "image/jpeg", "bucket_name": "backups"})
+			return err
+		},
+		"listFiles": func() error {
+			_, err := funcs["listFiles"].(func(map[string]any) ([]map[string]any, error))(
+				map[string]any{"bucket_name": "backups"})
+			return err
+		},
+		"deleteFile": func() error {
+			_, err := funcs["deleteFile"].(func(string, string) (bool, error))("backups", "a.sql")
+			return err
+		},
+		"uploadFile": func() error {
+			_, err := funcs["uploadFile"].(func(string, string, string) (string, error))("backups", "a.sql", "x")
+			return err
+		},
+		"ensureBucket": func() error {
+			_, err := funcs["ensureBucket"].(func(string) (bool, error))("backups")
+			return err
+		},
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			require.EqualError(t, call(), denied)
+		})
+	}
 }
 
 func TestModuleOSS_GetBucketForType(t *testing.T) {

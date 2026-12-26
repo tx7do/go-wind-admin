@@ -17,7 +17,7 @@ import (
 func errInvalid(msg string) error { return errors.New(msg) }
 
 // ModuleOSS 构建语言无关的 oss 模块（JS 等基于 map[string]any 桥接的语言使用）。
-// 与 Lua 版 LoaderOSS 功能对齐；client 为 nil 时返回不含函数的空模块。
+// 与 Lua 版 LoaderOSS 功能对齐（含 checkScriptBucket 桶白名单）；client 为 nil 时返回不含函数的空模块。
 func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.ModuleDef {
 	if ossClient == nil {
 		return hostmodule.ModuleDef{Name: "oss", Funcs: map[string]any{}}
@@ -48,6 +48,10 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 				finalBucketName := bucketName
 				if finalBucketName == "" {
 					finalBucketName = ossutil.ContentTypeToBucketName(contentType)
+				}
+				if err := checkScriptBucket(finalBucketName); err != nil {
+					logError("upload_url", err)
+					return nil, err
 				}
 
 				// 与 Lua 版语义一致：空值传 nil，由 JoinObjectName 生成默认名
@@ -80,6 +84,10 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 				if bucketName == "" {
 					return nil, errInvalid("bucket_name is required")
 				}
+				if err := checkScriptBucket(bucketName); err != nil {
+					logError("list_files", err)
+					return nil, err
+				}
 				folder, _ := options["folder"].(string)
 				recursive, _ := options["recursive"].(bool)
 
@@ -105,6 +113,10 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 			},
 			// deleteFile(bucketName, objectName) → bool
 			"deleteFile": func(bucketName, objectName string) (bool, error) {
+				if err := checkScriptBucket(bucketName); err != nil {
+					logError("delete_file", err)
+					return false, err
+				}
 				if err := ossClient.GetClient().RemoveObject(bg, bucketName, objectName, minio.RemoveObjectOptions{}); err != nil {
 					logError("delete_file", err)
 					return false, err
@@ -113,6 +125,10 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 			},
 			// uploadFile(bucketName, objectName, content) → downloadURL
 			"uploadFile": func(bucketName, objectName, content string) (string, error) {
+				if err := checkScriptBucket(bucketName); err != nil {
+					logError("upload_file", err)
+					return "", err
+				}
 				_, _, downloadURL, err := ossClient.UploadFile(bg, bucketName, objectName, "", []byte(content))
 				if err != nil {
 					logError("upload_file", err)
@@ -122,6 +138,10 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 			},
 			// ensureBucket(bucketName) → bool
 			"ensureBucket": func(bucketName string) (bool, error) {
+				if err := checkScriptBucket(bucketName); err != nil {
+					logError("ensure_bucket", err)
+					return false, err
+				}
 				if err := ossClient.EnsureBucketExists(bg, bucketName); err != nil {
 					logError("ensure_bucket", err)
 					return false, err
