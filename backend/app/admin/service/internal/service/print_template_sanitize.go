@@ -40,6 +40,15 @@ var printURLAttributes = map[string]map[string]bool{
 	"td":     {"background": true},
 	"table":  {"background": true},
 	"body":   {"background": true},
+	"tr":     {"background": true},
+	"th":     {"background": true},
+	"thead":  {"background": true},
+	"tbody":  {"background": true},
+	"tfoot":  {"background": true},
+	// SVG
+	"image":   {"href": true},
+	"use":     {"href": true},
+	"feimage": {"href": true},
 }
 
 // printStripElements 渲染前整体剥除的元素：脚本执行与子资源加载面。
@@ -86,10 +95,26 @@ func sanitizePrintHTML(input string) (string, error) {
 							blocked = &printHTMLBlockedError{detail: verr.Error()}
 							return
 						}
+					default:
+						// style 与 SVG 绘制属性（fill/filter/mask 等）都能带 url(...)
+						if verr := checkPrintCSS(a.Val); verr != nil {
+							blocked = &printHTMLBlockedError{detail: verr.Error()}
+							return
+						}
 					}
 					kept = append(kept, a)
 				}
 				c.Attr = kept
+				if tag == "style" {
+					var css strings.Builder
+					for text := c.FirstChild; text != nil; text = text.NextSibling {
+						css.WriteString(text.Data)
+					}
+					if verr := checkPrintCSS(css.String()); verr != nil {
+						blocked = &printHTMLBlockedError{detail: verr.Error()}
+						return
+					}
+				}
 			}
 			walk(c)
 			c = next
