@@ -35,5 +35,13 @@
   "knowledgeBase": "知识库",
   "knowledgeBasePlaceholder": "选择后对话将检索注入相关片段",
   "uploadFile": "上传文件",
-  "supportedFormats": "支持 txt/md/docx/pdf 等，≤10MB"
+  "supportedFormats": "支持 txt/md/docx/pdf 等，≤10MB",
+  "sectionBasic": "基础信息",
+  "sectionModel": "向量化配置",
+  "docStatusMap": {
+    "READY": "已就绪",
+    "PENDING": "待处理",
+    "INDEXING": "向量化中",
+    "FAILED": "失败"
+  }
 }

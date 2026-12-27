@@ -2,67 +2,86 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '600px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
+      <div class="space-y-4">
+        <!-- 基本信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
+        >
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="$t('pages.language.languageName')" prop="languageName">
+              <ElInput
+                v-model="formData.languageName"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.language.languageName')" prop="languageName">
-        <ElInput
-          v-model="formData.languageName"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.language.languageCode')" prop="languageCode">
+              <ElInput
+                v-model="formData.languageCode"
+                class="font-mono"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.language.languageCode')" prop="languageCode">
-        <ElInput
-          v-model="formData.languageCode"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+            <ElFormItem
+              :label="$t('pages.language.nativeName')"
+              prop="nativeName"
+              class="md:!mb-0"
+            >
+              <ElInput
+                v-model="formData.nativeName"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.language.nativeName')" prop="nativeName">
-        <ElInput
-          v-model="formData.nativeName"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder" class="!mb-0">
+              <ElInputNumber
+                v-model="formData.sortOrder"
+                :min="0"
+                :precision="0"
+                :placeholder="$t('common.placeholder.input')"
+                style="width: 100%"
+              />
+            </ElFormItem>
+          </div>
+        </div>
 
-      <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
-        <ElInputNumber
-          v-model="formData.sortOrder"
-          :min="1"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+        <!-- 状态设置 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
+        >
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="$t('pages.language.isEnabled')" prop="isEnabled" class="md:!mb-0">
+              <ElSwitch
+                v-model="formData.isEnabled"
+                :active-text="$t('common.status.enabled')"
+                :inactive-text="$t('common.status.disabled')"
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.language.isEnabled')" prop="isEnabled">
-        <ElSwitch
-          v-model="formData.isEnabled"
-          :active-text="$t('common.status.enabled')"
-          :inactive-text="$t('common.status.disabled')"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.language.isDefault')" prop="isDefault">
-        <ElSwitch
-          v-model="formData.isDefault"
-          :active-text="$t('common.status.enabled')"
-          :inactive-text="$t('common.status.disabled')"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.language.isDefault')" prop="isDefault" class="!mb-0">
+              <ElSwitch
+                v-model="formData.isDefault"
+                :active-text="$t('common.status.enabled')"
+                :inactive-text="$t('common.status.disabled')"
+              />
+            </ElFormItem>
+          </div>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -82,7 +101,6 @@ import { ElMessage } from "element-plus";
 
 import { useCreateLanguage, useUpdateLanguage } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
 
@@ -191,6 +209,7 @@ async function handleSubmit() {
   } catch (error) {
     if (error !== false) {
       // 不是验证错误
+      console.error(error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.createFailed")

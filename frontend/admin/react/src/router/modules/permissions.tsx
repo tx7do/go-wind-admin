@@ -3,7 +3,7 @@ import { createLazyRoute } from '@go-wind/admin-react';
 
 /**
  * 权限管理路由配置
- * 包括权限点管理、角色管理等页面
+ * 包括角色管理、菜单管理、API管理、权限点管理等页面
  */
 export const permissionRoutes: AppRouteObject[] = [
   {
@@ -12,26 +12,25 @@ export const permissionRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:permission',
       icon: 'lucide:shield-check', // Iconify 格式
-      order: 2002,
+      order: 70,
       keepAlive: true, // 保持组件状态
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
-        name: 'permission-codes',
-        path: 'codes', // 相对路径，最终为 /permission/codes
-        element: createLazyRoute(() => import('@/pages/app/permission/permission')),
+        name: 'roles',
+        path: 'roles', // 相对路径，最终为 /permission/roles
+        element: createLazyRoute(() => import('@/pages/app/permission/role')),
         meta: {
-          title: 'routes:permission-codes',
-          icon: 'lucide:shield-ellipsis', // Iconify 格式
+          title: 'routes:roles',
+          icon: 'lucide:shield-user', // Iconify 格式
           order: 1,
-          authority: ['sys:platform_admin'],
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
-
       {
         name: 'menus',
-        path: 'menus', // 相对路径，最终为 /system/menus
+        path: 'menus', // 相对路径，最终为 /permission/menus
         element: createLazyRoute(() => import('@/pages/app/permission/menu')),
         meta: {
           title: 'routes:menus',
@@ -42,7 +41,7 @@ export const permissionRoutes: AppRouteObject[] = [
       },
       {
         name: 'apis',
-        path: 'apis', // 相对路径，最终为 /system/apis
+        path: 'apis', // 相对路径，最终为 /permission/apis
         element: createLazyRoute(() => import('@/pages/app/permission/api')),
         meta: {
           title: 'routes:apis',
@@ -51,16 +50,15 @@ export const permissionRoutes: AppRouteObject[] = [
           authority: ['sys:platform_admin'],
         },
       },
-
       {
-        name: 'roles',
-        path: 'roles', // 相对路径，最终为 /permission/roles
-        element: createLazyRoute(() => import('@/pages/app/permission/role')),
+        name: 'permission-codes',
+        path: 'codes', // 相对路径，最终为 /permission/codes
+        element: createLazyRoute(() => import('@/pages/app/permission/permission')),
         meta: {
-          title: 'routes:roles',
-          icon: 'lucide:shield-user', // Iconify 格式
+          title: 'routes:permission-codes',
+          icon: 'lucide:key', // Iconify 格式
           order: 4,
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+          authority: ['sys:platform_admin'],
         },
       },
     ],

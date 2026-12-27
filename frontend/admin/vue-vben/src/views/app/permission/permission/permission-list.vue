@@ -185,7 +185,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete permission:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -202,7 +203,8 @@ async function handleSyncPermissions() {
     notification.success({
       message: $t('ui.notification.sync_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('Failed to sync permissions:', error);
     notification.error({
       message: $t('ui.notification.sync_failed'),
     });

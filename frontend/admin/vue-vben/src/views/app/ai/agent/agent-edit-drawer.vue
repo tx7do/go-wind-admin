@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { message, Modal } from 'ant-design-vue';
+import { Form, FormItem, Input, message, Modal, Switch, Textarea } from 'ant-design-vue';
 
 import { createAiAgentApp, updateAiAgentApp } from '#/api';
 
@@ -31,7 +31,7 @@ function snapshotForm() {
 }
 
 const [Drawer, drawerApi] = useVbenDrawer({
-  class: 'w-[560px]',
+  class: 'w-[640px]',
   async onBeforeClose(): Promise<boolean> {
     if (baselineSnapshot === null || snapshotForm() === baselineSnapshot) {
       return true;
@@ -71,6 +71,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       try {
         JSON.parse(form.value.graph);
       } catch {
+        // 用户输入非合法 JSON，已通过 message 提示
         message.error($t('page.aiAgent.graphInvalid'));
         return;
       }
@@ -103,28 +104,43 @@ const [Drawer, drawerApi] = useVbenDrawer({
 </script>
 
 <template>
-  <Drawer :title="title">
-    <a-form layout="vertical" class="pt-2">
-      <a-form-item :label="$t('page.aiAgent.name')" required>
-        <a-input v-model:value="form.name" />
-      </a-form-item>
-      <a-form-item :label="$t('page.aiAgent.description')">
-        <a-textarea v-model:value="form.description" :rows="2" />
-      </a-form-item>
-      <a-form-item
-        :label="$t('page.aiAgent.graph')"
-        :help="$t('page.aiAgent.graphHint')"
-      >
-        <a-textarea
-          v-model:value="form.graph"
-          :rows="10"
-          :placeholder="$t('page.aiAgent.graphPlaceholder')"
-          class="font-mono"
-        />
-      </a-form-item>
-      <a-form-item :label="$t('page.aiAgent.enabled')">
-        <a-switch v-model:checked="form.enabled" />
-      </a-form-item>
-    </a-form>
+  <Drawer class="w-[640px]" :title="title">
+    <Form layout="vertical">
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ $t('page.aiAgent.sectionBasic') }}
+        </div>
+        <FormItem :label="$t('page.aiAgent.name')" required>
+          <Input v-model:value="form.name" />
+        </FormItem>
+        <FormItem :label="$t('page.aiAgent.description')">
+          <Textarea
+            v-model:value="form.description"
+            :auto-size="{ minRows: 2, maxRows: 5 }"
+            style="resize: none"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('page.aiAgent.graph')"
+          :help="$t('page.aiAgent.graphHint')"
+        >
+          <Textarea
+            v-model:value="form.graph"
+            :rows="10"
+            :placeholder="$t('page.aiAgent.graphPlaceholder')"
+            class="font-mono"
+          />
+        </FormItem>
+      </div>
+
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ $t('page.aiAgent.sectionStatus') }}
+        </div>
+        <FormItem :label="$t('page.aiAgent.enabled')">
+          <Switch v-model:checked="form.enabled" />
+        </FormItem>
+      </div>
+    </Form>
   </Drawer>
 </template>

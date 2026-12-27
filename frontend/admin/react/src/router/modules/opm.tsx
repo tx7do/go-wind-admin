@@ -12,7 +12,7 @@ export const opmRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:opm',
       icon: 'lucide:users', // Iconify 格式
-      order: 2001,
+      order: 60,
       keepAlive: true, // 保持组件状态
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
@@ -23,7 +23,7 @@ export const opmRoutes: AppRouteObject[] = [
         element: createLazyRoute(() => import('@/pages/app/opm/org-unit')),
         meta: {
           title: 'routes:org-units',
-          icon: 'lucide:layers', // Iconify 格式
+          icon: 'lucide:network', // Iconify 格式
           order: 1,
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },

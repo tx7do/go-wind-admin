@@ -1,25 +1,47 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
+import {
+  LucideCheck,
+  LucideCopy,
+  LucideFilePenLine,
+  LucidePlus,
+  LucideTrash2,
+} from '@vben/icons';
 import { $t } from '@vben/locales';
-import TableActions from '#/components/TableActions.vue';
-import type { TableAction } from '#/components/TableActions.vue';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
 
-import { message } from 'ant-design-vue';
-
-import { useVbenDrawer } from '@vben/common-ui';
+import { Button, message, Tag, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { PaginationQuery, deleteAiProvider, fetchListAiProviders } from '#/api';
 import type { aiservicev1_AiProvider as AiProvider } from '#/api/generated/admin/service/v1';
+import TableActions from '#/components/TableActions.vue';
+import type { TableAction } from '#/components/TableActions.vue';
+import TableExportButton from '#/components/TableExportButton.vue';
 
 import AiProviderDrawer from './ai-provider-drawer.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
-import TableExportButton from '#/components/TableExportButton.vue';
+
+const copiedId = ref<string | number | null>(null);
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function copyEndpoint(row: AiProvider) {
+  const text = endpointText(row);
+  if (!text || text === '-') return;
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedId.value = row.id ?? null;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      copiedId.value = null;
+    }, 1500);
+  } catch (error) {
+    console.error('copy endpoint failed:', error);
+    message.error(error instanceof Error ? error.message : 'copy failed');
+  }
+}
 
 const formOptions = {
   showCollapseButton: false,
@@ -79,7 +101,6 @@ const gridOptions: VxeGridProps<AiProvider> = {
   stripe: true,
   proxyConfig: {
     ajax: {
-      // 第二参 formValues 必须显式接收：此前查询完全忽略搜索区，name 搜索是死的
       query: async ({ page }, formValues) => {
         return await fetchListAiProviders(
           new PaginationQuery({
@@ -91,42 +112,61 @@ const gridOptions: VxeGridProps<AiProvider> = {
     },
   },
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.aiProvider.name'), field: 'name', minWidth: 140 },
+    {
+      title: $t('page.aiProvider.name'),
+      field: 'name',
+      minWidth: 160,
+      slots: { default: 'name' },
+    },
     {
       title: $t('page.aiProvider.modelType'),
       field: 'modelType',
       width: 110,
       slots: { default: 'modelType' },
     },
-    { title: $t('page.aiProvider.modelName'), field: 'modelName', minWidth: 150 },
+    {
+      title: $t('page.aiProvider.modelName'),
+      field: 'modelName',
+      minWidth: 180,
+      slots: { default: 'modelName' },
+    },
     {
       title: $t('page.aiProvider.endpoint'),
       field: 'endpoint',
-      minWidth: 200,
+      minWidth: 240,
       slots: { default: 'endpoint' },
-      showOverflow: 'tooltip',
     },
     {
       title: $t('page.aiProvider.apiKey'),
       field: 'apiKeyHint',
-      width: 120,
+      width: 130,
       slots: { default: 'apiKeyHint' },
     },
-    { title: $t('page.aiProvider.timeoutSeconds'), field: 'timeoutSeconds', width: 110 },
+    {
+      title: $t('page.aiProvider.timeoutSeconds'),
+      field: 'timeoutSeconds',
+      width: 120,
+      slots: { default: 'timeoutSeconds' },
+    },
     {
       title: $t('page.aiProvider.isEnabled'),
       field: 'isEnabled',
-      width: 80,
+      width: 90,
       slots: { default: 'isEnabled' },
     },
-    { title: $t('page.aiProvider.remark'), field: 'remark', minWidth: 120 },
+    {
+      title: $t('page.aiProvider.remark'),
+      field: 'remark',
+      minWidth: 140,
+      showOverflow: 'tooltip',
+      slots: { default: 'remark' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 140,
+      width: 150,
     },
   ],
 };
@@ -164,7 +204,6 @@ async function handleDelete(row: AiProvider) {
   }
 }
 
-/* 操作列描述符：编辑行内、删除 Popconfirm 确认（≤3 个全行内，定式由 TableActions 统一执行） */
 function buildRowActions(): TableAction[] {
   return [
     {
@@ -195,17 +234,17 @@ function modelTypeLabel(type?: string): string {
 }
 
 function modelTypeColor(type?: string): string {
-  if (type === 'CLOUD') return 'processing';
-  if (type === 'LOCAL') return 'success';
+  if (type === 'CLOUD') return 'blue';
+  if (type === 'LOCAL') return 'green';
   return 'default';
 }
 
 function endpointText(row: AiProvider): string {
-  if (row.modelType === 'CLOUD') return row.baseUrl || '-';
+  if (row.modelType === 'CLOUD') return row.baseUrl || '';
   if (row.modelType === 'LOCAL') {
     return `${row.localHost || 'localhost'}:${row.localPort ?? 11434}`;
   }
-  return '-';
+  return '';
 }
 </script>
 
@@ -213,24 +252,85 @@ function endpointText(row: AiProvider): string {
   <Page auto-content-height>
     <Grid :table-title="$t('page.aiProvider.moduleName')">
       <template #toolbar-tools>
-        <!-- Preflight svg{display:block} 会把 icon+文本竖排，定式见 vben-tailwind-preflight-svg-block-icon-wrap -->
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="ai-providers" />
-        <TableAddButton @click="handleAdd" />
+        <TableExportButton
+          :fetcher="exportFetcher"
+          :columns="gridOptions.columns"
+          filename="ai-providers"
+        />
+        <Tooltip :title="$t('page.aiProvider.isDefaultTooltip')">
+          <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleAdd">
+            <template #icon>
+              <LucidePlus />
+            </template>
+            {{ $t('ui.button.add') }}
+          </Button>
+        </Tooltip>
+      </template>
+      <template #name="{ row }">
+        <span class="inline-flex items-center gap-1.5">
+          <span>{{ row.name }}</span>
+          <Tag v-if="row.isDefault" color="blue" class="m-0">
+            {{ $t('page.aiProvider.isDefault') }}
+          </Tag>
+        </span>
       </template>
       <template #modelType="{ row }">
-        <a-tag v-if="row.modelType" :color="modelTypeColor(row.modelType)">
+        <Tag v-if="row.modelType" :color="modelTypeColor(row.modelType)" class="m-0">
           {{ modelTypeLabel(row.modelType) }}
-        </a-tag>
-        <template v-else>-</template>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
       </template>
-      <template #endpoint="{ row }">{{ endpointText(row) }}</template>
+      <template #modelName="{ row }">
+        <span
+          v-if="row.modelName"
+          class="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+        >
+          {{ row.modelName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #endpoint="{ row }">
+        <div v-if="endpointText(row)" class="flex items-center gap-1.5">
+          <Tooltip :title="endpointText(row)">
+            <span class="min-w-0 flex-1 truncate font-mono text-xs">
+              {{ endpointText(row) }}
+            </span>
+          </Tooltip>
+          <button
+            type="button"
+            class="shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-500/10 hover:text-slate-700 dark:hover:text-slate-200"
+            @click.stop="copyEndpoint(row)"
+          >
+            <LucideCheck v-if="copiedId === row.id" class="size-3.5 text-emerald-500" />
+            <LucideCopy v-else class="size-3.5" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
       <template #apiKeyHint="{ row }">
-        <span v-if="row.apiKeyHint">{{ row.apiKeyHint }}</span>
-        <a-tag v-else>{{ $t('page.aiProvider.notSet') }}</a-tag>
+        <span
+          v-if="row.apiKeyHint"
+          class="inline-block rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-300"
+        >
+          {{ row.apiKeyHint }}
+        </span>
+        <Tag v-else class="m-0">{{ $t('page.aiProvider.notSet') }}</Tag>
+      </template>
+      <template #timeoutSeconds="{ row }">
+        <span v-if="row.timeoutSeconds != null" class="font-mono text-xs tabular-nums">
+          {{ row.timeoutSeconds }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #isEnabled="{ row }">
-        <a-tag v-if="row.isEnabled" color="success">{{ $t('page.aiProvider.enabledOn') }}</a-tag>
-        <a-tag v-else>{{ $t('page.aiProvider.enabledOff') }}</a-tag>
+        <Tag v-if="row.isEnabled" color="success" class="m-0">
+          {{ $t('page.aiProvider.enabledOn') }}
+        </Tag>
+        <Tag v-else class="m-0">{{ $t('page.aiProvider.enabledOff') }}</Tag>
+      </template>
+      <template #remark="{ row }">
+        <span v-if="row.remark">{{ row.remark }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

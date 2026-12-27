@@ -12,7 +12,7 @@ import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListConfigs, useDeleteConfig } from '@/api/hooks/config';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { getValueTypeLabel, valueTypeToColor } from './constants';
+import { getValueTypeLabel, getValueTypeOptions, valueTypeToColor } from './constants';
 import ConfigDrawer from './components/ConfigDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
@@ -47,27 +47,18 @@ const ConfigManagement = () => {
   // 列配置
   const columns: ProColumns<Config>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('name'),
       dataIndex: 'name',
-      width: 180,
+      width: 260,
+      ellipsis: true,
     },
     {
       title: t('key'),
       dataIndex: 'key',
-      width: 220,
+      width: 230,
       copyable: true,
+      render: (_, record) =>
+        record.key ? <span className="font-mono text-xs">{record.key}</span> : '-',
     },
     {
       title: t('value'),
@@ -75,12 +66,21 @@ const ConfigManagement = () => {
       width: 180,
       ellipsis: true,
       hideInSearch: true,
+      render: (_, record) =>
+        record.value !== undefined && record.value !== '' ? (
+          <span className="font-mono text-xs">{record.value}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('valueType'),
       dataIndex: 'valueType',
       width: 100,
-      hideInSearch: true,
+      valueType: 'select',
+      fieldProps: {
+        options: getValueTypeOptions(t),
+      },
       render: (_, record) => (
         <Tag color={valueTypeToColor(record.valueType)}>
           {getValueTypeLabel(t, record.valueType)}
@@ -91,7 +91,13 @@ const ConfigManagement = () => {
       title: t('isBuiltIn'),
       dataIndex: 'isBuiltIn',
       width: 100,
-      hideInSearch: true,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('builtInTag'), value: true },
+          { label: t('customTag'), value: false },
+        ],
+      },
       render: (_, record) => (
         <Tag color={record.isBuiltIn ? 'gold' : 'default'}>
           {record.isBuiltIn ? t('builtInTag') : t('customTag')}
@@ -110,6 +116,7 @@ const ConfigManagement = () => {
       title: t('action'),
       valueType: 'option',
       width: 150,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -189,8 +196,7 @@ const ConfigManagement = () => {
               <TableExportButton key="export" fetcher={fetchListConfigs} columns={columns} filename="configs" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

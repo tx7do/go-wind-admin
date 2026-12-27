@@ -127,7 +127,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete plan quota:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

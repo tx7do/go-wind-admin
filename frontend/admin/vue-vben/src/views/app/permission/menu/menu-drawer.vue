@@ -9,7 +9,7 @@ import { $t, $te } from '@vben/locales';
 
 import lucide from '@iconify/json/json/lucide.json';
 import { addCollection } from '@iconify/vue';
-import { notification } from 'ant-design-vue';
+import { Checkbox, notification } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -25,14 +25,31 @@ import {
   useUpdateMenu,
 } from '#/api';
 
+type MetaSwitchKey =
+  | 'affixTab'
+  | 'hideChildrenInMenu'
+  | 'hideInBreadcrumb'
+  | 'hideInMenu'
+  | 'hideInTab'
+  | 'keepAlive';
+
 const { mutateAsync: createMenu } = useCreateMenu();
 const { mutateAsync: updateMenu } = useUpdateMenu();
 
 addCollection(lucide);
 
 const data = ref();
+const currentType = ref<string>('MENU');
 
 const titleSuffix = reactive({ title: '' });
+const metaSwitches = reactive<Record<MetaSwitchKey, boolean>>({
+  keepAlive: false,
+  affixTab: false,
+  hideInMenu: false,
+  hideChildrenInMenu: false,
+  hideInBreadcrumb: false,
+  hideInTab: false,
+});
 
 const getTitle = computed(() =>
   data.value?.create
@@ -40,16 +57,46 @@ const getTitle = computed(() =>
     : $t('ui.modal.update', { moduleName: $t('page.menu.moduleName') }),
 );
 
-// const isCreate = computed(() => data.value?.create);
+const visibleSwitchOptions = computed<Array<{ key: MetaSwitchKey; label: string }>>(() => {
+  const type = currentType.value;
+  const all: Array<{ key: MetaSwitchKey; label: string; show: boolean }> = [
+    { key: 'keepAlive', label: $t('page.menu.keepAlive'), show: type === 'MENU' },
+    {
+      key: 'affixTab',
+      label: $t('page.menu.affixTab'),
+      show: ['EMBEDDED', 'MENU'].includes(type),
+    },
+    { key: 'hideInMenu', label: $t('page.menu.hideInMenu'), show: type !== 'BUTTON' },
+    {
+      key: 'hideChildrenInMenu',
+      label: $t('page.menu.hideChildrenInMenu'),
+      show: ['CATALOG', 'MENU'].includes(type),
+    },
+    {
+      key: 'hideInBreadcrumb',
+      label: $t('page.menu.hideInBreadcrumb'),
+      show: !['BUTTON', 'LINK'].includes(type),
+    },
+    {
+      key: 'hideInTab',
+      label: $t('page.menu.hideInTab'),
+      show: !['BUTTON', 'LINK'].includes(type),
+    },
+  ];
+  return all.filter((item) => item.show).map(({ key, label }) => ({ key, label }));
+});
+
+const checkedSwitchCount = computed(
+  () => visibleSwitchOptions.value.filter((opt) => metaSwitches[opt.key]).length,
+);
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  // 所有表单项共用，可单独在表单内覆盖
+  layout: 'vertical',
   commonConfig: {
     formItemClass: 'col-span-2 md:col-span-1',
   },
   wrapperClass: 'grid-cols-2 gap-x-4',
-
   schema: [
     {
       component: 'RadioGroup',
@@ -61,16 +108,17 @@ const [BaseForm, baseFormApi] = useVbenForm({
         optionType: 'button',
         buttonStyle: 'solid',
         options: menuTypeList,
+        onChange: (e: any) => {
+          currentType.value = e?.target?.value ?? e ?? 'MENU';
+        },
       },
     },
-
     {
       component: 'Input',
       fieldName: 'meta.title',
       label: $t('page.menu.title'),
       rules: 'required',
       componentProps() {
-        // 不需要处理多语言时就无需这么做
         return {
           placeholder: $t('ui.placeholder.input'),
           allowClear: true,
@@ -108,10 +156,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
           );
           return result.items;
         },
-
-        afterFetch: (data: any) => {
-          return buildMenuTree(data);
-        },
+        afterFetch: (data: any) => buildMenuTree(data),
       },
     },
     {
@@ -120,7 +165,8 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.menu.order'),
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
-        allowClear: true,
+        class: 'w-full',
+        min: 0,
       },
     },
     {
@@ -189,122 +235,13 @@ const [BaseForm, baseFormApi] = useVbenForm({
       componentProps: {
         optionType: 'button',
         buttonStyle: 'solid',
-        class: 'flex flex-wrap', // 如果选项过多，可以添加class来自动折叠
+        class: 'flex flex-wrap',
         options: statusList,
-      },
-    },
-    {
-      component: 'Divider',
-      dependencies: {
-        show: (values) => {
-          return !['BUTTON', 'LINK'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      fieldName: 'divider1',
-      formItemClass: 'col-span-2 md:col-span-2 pb-0',
-      hideLabel: true,
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.advancedSettings'),
-        };
-      },
-    },
-
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.keepAlive',
-      dependencies: {
-        show: (values) => {
-          return ['MENU'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.keepAlive'),
-        };
-      },
-    },
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.affixTab',
-      dependencies: {
-        show: (values) => {
-          return ['EMBEDDED', 'MENU'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.affixTab'),
-        };
-      },
-    },
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.hideInMenu',
-      dependencies: {
-        show: (values) => {
-          return !['BUTTON'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.hideInMenu'),
-        };
-      },
-    },
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.hideChildrenInMenu',
-      dependencies: {
-        show: (values) => {
-          return ['CATALOG', 'MENU'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.hideChildrenInMenu'),
-        };
-      },
-    },
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.hideInBreadcrumb',
-      dependencies: {
-        show: (values) => {
-          return !['BUTTON', 'LINK'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.hideInBreadcrumb'),
-        };
-      },
-    },
-    {
-      component: 'Checkbox',
-      fieldName: 'meta.hideInTab',
-      dependencies: {
-        show: (values) => {
-          return !['BUTTON', 'LINK'].includes(values.type);
-        },
-        triggerFields: ['type'],
-      },
-      renderComponentContent() {
-        return {
-          default: () => $t('page.menu.hideInTab'),
-        };
       },
     },
   ],
 });
 
-// 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const closeGuard = useFormCloseGuard(baseFormApi);
 
 const [Drawer, drawerApi] = useVbenDrawer({
@@ -314,8 +251,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
-    // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
       return;
@@ -323,18 +258,22 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
     setLoading(true);
 
-    // 获取表单数据
     const values = await baseFormApi.getValues();
-
-    // 剔除纯 UI 字段（分割线），避免进入 updateMask 导致后端校验失败。
-    // 注意 getValues() 返回的是响应式对象，delete 可能不生效，必须用解构拷贝
-    const { divider1: _ignoredDivider, divider2: _ignoredDivider2, ...menuValues } = values;
-    const finalValues = { ...menuValues };
+    const finalValues: Record<string, any> = {
+      ...values,
+      meta: {
+        ...(values.meta || {}),
+        keepAlive: metaSwitches.keepAlive,
+        affixTab: metaSwitches.affixTab,
+        hideInMenu: metaSwitches.hideInMenu,
+        hideChildrenInMenu: metaSwitches.hideChildrenInMenu,
+        hideInBreadcrumb: metaSwitches.hideInBreadcrumb,
+        hideInTab: metaSwitches.hideInTab,
+      },
+    };
     if (!finalValues.parentId) {
-      // 父级为空时删除键，避免 parentId:0 进 mask 触发后端外键违约
       delete finalValues.parentId;
     }
-
 
     try {
       await (data.value?.create
@@ -347,7 +286,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
-    } catch {
+    } catch (err) {
+      console.error('Submit menu failed:', err);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
@@ -361,15 +301,20 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
   async onOpenChange(isOpen) {
     if (isOpen) {
-      // 获取传入的数据
       data.value = drawerApi.getData<Record<string, any>>();
+      const row = data.value?.row;
+      currentType.value = row?.type ?? 'MENU';
+      const meta = row?.meta ?? {};
+      metaSwitches.keepAlive = Boolean(meta.keepAlive);
+      metaSwitches.affixTab = Boolean(meta.affixTab);
+      metaSwitches.hideInMenu = Boolean(meta.hideInMenu);
+      metaSwitches.hideChildrenInMenu = Boolean(meta.hideChildrenInMenu);
+      metaSwitches.hideInBreadcrumb = Boolean(meta.hideInBreadcrumb);
+      metaSwitches.hideInTab = Boolean(meta.hideInTab);
 
-      titleSuffix.title = data.value?.row?.meta?.title
-        ? $t(data.value?.row?.meta?.title)
-        : '';
+      titleSuffix.title = meta.title ? $t(meta.title) : '';
 
-      // 为表单赋值
-      await baseFormApi.setValues(data.value?.row);
+      await baseFormApi.setValues(row);
       await closeGuard.syncBaseline();
 
       setLoading(false);
@@ -383,7 +328,47 @@ function setLoading(loading: boolean) {
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-full max-w-[800px]">
-    <BaseForm class="mx-4" />
+  <Drawer :title="getTitle" class="w-[740px]">
+    <!-- 基础信息卡片 -->
+    <div
+      class="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+    >
+      <BaseForm />
+    </div>
+
+    <!-- 高级设置：3 列卡片式开关网格 -->
+    <div
+      v-if="visibleSwitchOptions.length > 0"
+      class="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50"
+    >
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-sm font-medium text-foreground">
+          {{ $t('page.menu.advancedSettings') }}
+        </span>
+        <span
+          class="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+        >
+          {{ checkedSwitchCount }}/{{ visibleSwitchOptions.length }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+        <label
+          v-for="opt in visibleSwitchOptions"
+          :key="opt.key"
+          class="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 transition-colors select-none"
+          :class="
+            metaSwitches[opt.key]
+              ? 'border-blue-500/60 bg-blue-50/80 dark:border-blue-500/60 dark:bg-blue-500/15'
+              : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#2a3950] dark:bg-[#1a2436] dark:hover:border-[#3b4f6e]'
+          "
+        >
+          <Checkbox v-model:checked="metaSwitches[opt.key]" />
+          <span class="text-[13px] leading-none text-foreground">
+            {{ opt.label }}
+          </span>
+        </label>
+      </div>
+    </div>
   </Drawer>
 </template>

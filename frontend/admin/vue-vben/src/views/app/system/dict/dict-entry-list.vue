@@ -1,7 +1,7 @@
 ﻿<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, watch } from 'vue';
+import { computed, h, watch } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
@@ -59,13 +59,13 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps<DictEntry> = {
-  stripe: true,
+  stripe: false,
   height: 'auto',
 
   toolbarConfig: {
     custom: false,
-    export: true,
-    import: true,
+    export: false,
+    import: false,
     refresh: true,
     zoom: false,
   },
@@ -103,13 +103,22 @@ const gridOptions: VxeGridProps<DictEntry> = {
       field: 'entryValue',
       minWidth: 95,
       align: 'left',
+      slots: { default: 'entryValue' },
     },
     {
       title: $t('page.dict.numericValue'),
       field: 'numericValue',
       minWidth: 95,
+      align: 'right',
+      slots: { default: 'numericValue' },
     },
-    { title: $t('ui.table.sortOrder'), field: 'sortOrder', minWidth: 95 },
+    {
+      title: $t('ui.table.sortOrder'),
+      field: 'sortOrder',
+      minWidth: 95,
+      align: 'right',
+      slots: { default: 'sortOrder' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'isEnabled',
@@ -125,6 +134,14 @@ const gridOptions: VxeGridProps<DictEntry> = {
     },
   ],
 };
+
+const tableTitle = computed(() => {
+  const current = dictViewStore.currentType;
+  if (!current) {
+    return $t('page.dict.dictEntryList');
+  }
+  return current.typeCode ? `${current.typeName} (${current.typeCode})` : current.typeName;
+});
 
 const exportFetcher = (page: number, pageSize: number) =>
   dictViewStore.fetchEntryList(dictViewStore.currentTypeId, page, pageSize, {});
@@ -172,7 +189,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('删除字典条目失败', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -212,10 +230,36 @@ function buildRowActions(): TableAction[] {
 </script>
 
 <template>
-  <Grid :table-title="$t('page.dict.dictEntryList')">
+  <Grid :table-title="tableTitle">
+    <template #table-title>
+      <div
+        v-if="dictViewStore.currentType"
+        class="mr-2 flex items-center gap-2 text-[15px] font-medium"
+      >
+        <span>{{ dictViewStore.currentType.typeName }}</span>
+        <span
+          v-if="dictViewStore.currentType.typeCode"
+          class="rounded bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs font-normal text-blue-500 dark:text-blue-400"
+        >
+          {{ dictViewStore.currentType.typeCode }}
+        </span>
+      </div>
+      <div v-else class="mr-2 text-[15px] font-medium">
+        {{ $t('page.dict.dictEntryList') }}
+      </div>
+    </template>
     <template #toolbar-tools>
           <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
           <TableAddButton @click="handleCreate" />
+    </template>
+    <template #entryValue="{ row }">
+      <span class="font-mono text-xs">{{ row.entryValue || '-' }}</span>
+    </template>
+    <template #numericValue="{ row }">
+      <span class="font-mono tabular-nums">{{ row.numericValue ?? '-' }}</span>
+    </template>
+    <template #sortOrder="{ row }">
+      <span class="font-mono tabular-nums">{{ row.sortOrder ?? '-' }}</span>
     </template>
     <template #isEnabled="{ row }">
       <a-tag :color="enableBoolToColor(row.isEnabled)">

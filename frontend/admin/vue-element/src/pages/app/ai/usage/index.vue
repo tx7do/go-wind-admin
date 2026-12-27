@@ -1,30 +1,124 @@
 <template>
   <div class="app-container ai-usage-page h-full flex flex-1 flex-col">
-    <!-- 汇总卡 -->
-    <el-row :gutter="16" class="mb-4">
-      <el-col v-for="m in metricItems" :key="m.label" :xs="24" :sm="8">
-        <el-card shadow="never">
-          <div class="metric-label">{{ m.label }}</div>
-          <div class="metric-value" :style="{ color: m.color }">{{ m.value }}</div>
-          <el-progress
-            v-if="m.progress !== undefined"
-            :percentage="m.progress"
-            :status="m.progress > 80 ? 'exception' : 'success'"
-          />
-        </el-card>
-      </el-col>
-    </el-row>
+    <!-- 汇总卡：统一冷海蓝质感 + 右侧圆角图标徽章 -->
+    <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+        <div>
+          <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t("pages.ai_usage.monthTokens") }}
+          </div>
+          <div class="font-mono text-2xl font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+            {{ monthTokens.toLocaleString() }}
+          </div>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-500 dark:text-blue-400">
+          <Icon icon="lucide:zap" class="text-lg" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+        <div>
+          <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t("pages.ai_usage.monthCalls") }}
+          </div>
+          <div class="font-mono text-2xl font-semibold tabular-nums text-cyan-700 dark:text-cyan-400">
+            {{ monthCalls.toLocaleString() }}
+          </div>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400">
+          <Icon icon="lucide:plug" class="text-lg" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+        <div class="min-w-0 flex-1 pr-3">
+          <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ t("pages.ai_usage.quota") }}
+          </div>
+          <template v-if="quotaConfigured">
+            <ElProgress
+              :percentage="quotaPct"
+              :stroke-width="6"
+              :status="quotaPct > 80 ? 'exception' : undefined"
+            />
+            <div class="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+              {{ monthTokens.toLocaleString() }} / {{ quotaLimit.toLocaleString() }}
+            </div>
+          </template>
+          <div v-else class="font-mono text-2xl font-semibold text-slate-400 dark:text-slate-300">
+            ∞
+          </div>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-slate-500/10 text-slate-500 dark:text-slate-400">
+          <Icon icon="lucide:gauge" class="text-lg" />
+        </div>
+      </div>
+    </div>
 
     <!-- 流水列表：ProPage 统一搜索/分页/导出约定（与其余管理页一致） -->
     <div class="flex-1 min-h-0">
-      <ProPage ref="pageRef" :config="pageConfig" />
+      <ProPage ref="pageRef" :config="pageConfig">
+        <!-- 模型名：冷海蓝等宽胶囊 -->
+        <template #modelName="scope: any">
+          <span
+            v-if="scope.row.modelName"
+            class="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+          >
+            {{ scope.row.modelName }}
+          </span>
+          <span v-else class="text-slate-400">-</span>
+        </template>
+
+        <!-- Prompt Tokens -->
+        <template #promptTokens="scope: any">
+          <span class="font-mono text-xs tabular-nums">
+            {{ Number(scope.row.promptTokens ?? 0).toLocaleString() }}
+          </span>
+        </template>
+
+        <!-- Completion Tokens -->
+        <template #completionTokens="scope: any">
+          <span class="font-mono text-xs tabular-nums">
+            {{ Number(scope.row.completionTokens ?? 0).toLocaleString() }}
+          </span>
+        </template>
+
+        <!-- Total Tokens：加粗强调 -->
+        <template #totalTokens="scope: any">
+          <span class="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+            {{ Number(scope.row.totalTokens ?? 0).toLocaleString() }}
+          </span>
+        </template>
+
+        <!-- 耗时：>=1500ms 琥珀色警示 -->
+        <template #durationMs="scope: any">
+          <span
+            v-if="scope.row.durationMs != null"
+            class="font-mono text-xs tabular-nums"
+            :class="scope.row.durationMs >= 1500 ? 'text-amber-600 dark:text-amber-400' : ''"
+          >
+            {{ Number(scope.row.durationMs).toLocaleString() }} ms
+          </span>
+          <span v-else class="text-slate-400">-</span>
+        </template>
+
+        <!-- 时间 -->
+        <template #createdAt="scope: any">
+          <span v-if="scope.row.createdAt" class="font-mono text-xs tabular-nums">
+            {{ dayjs(scope.row.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+          </span>
+          <span v-else class="text-slate-400">-</span>
+        </template>
+      </ProPage>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from "vue";
-import { ElCard, ElCol, ElProgress, ElRow, ElMessage } from "element-plus";
+import { ElMessage, ElProgress } from "element-plus";
+import { Icon } from "@iconify/vue";
+import dayjs from "dayjs";
 import { useI18n } from "@go-wind/admin-element";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -44,18 +138,11 @@ const monthCalls = ref(0);
 const quotaConfigured = ref(false);
 const quotaLimit = ref(0);
 
-const metricItems = computed(() => {
-  const pct = quotaConfigured.value && quotaLimit.value > 0
-    ? Math.min(100, Math.round((monthTokens.value * 100) / quotaLimit.value))
-    : undefined;
-  // 汇总数字是「文字」不是色块，取值随主题切换（见底部 --metric-* 定义）：
-  // 亮色下 #22d3ee/#a78bfa 对白底只有 1.81/2.72:1（24px 大字号的下限是 3.0）
-  return [
-    { label: t("pages.ai_usage.monthTokens"), value: monthTokens.value.toLocaleString(), color: "var(--metric-blue)", progress: pct },
-    { label: t("pages.ai_usage.monthCalls"), value: monthCalls.value.toLocaleString(), color: "var(--metric-cyan)", progress: undefined },
-    { label: t("pages.ai_usage.quota"), value: quotaConfigured.value ? quotaLimit.value.toLocaleString() : "∞", color: "var(--metric-violet)", progress: undefined },
-  ];
-});
+const quotaPct = computed(() =>
+  quotaConfigured.value && quotaLimit.value > 0
+    ? Math.min(100, Math.round((monthTokens.value * 100) / (quotaLimit.value || 1)))
+    : 0,
+);
 
 async function loadSummary() {
   try {
@@ -99,6 +186,17 @@ async function handleServerExport() {
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   exportFilename: "ai-usage-logs",
+  search: {
+    grid: true,
+    fields: [
+      {
+        type: "input",
+        label: t("pages.ai_usage.model"),
+        field: "modelName",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+    ],
+  },
   table: {
     // 服务端全量导出：导出全部下拉的第三项，错误处理在本页 handleServerExport
     exportServer: handleServerExport,
@@ -120,37 +218,40 @@ const pageConfig = computed<ProPageConfig>(() => ({
     tableAttrs: { border: true, stripe: true },
     columns: [
       { type: "index", label: t("common.table.seq"), width: 60 },
-      { prop: "modelName", label: t("pages.ai_usage.model"), minWidth: 180 },
+      { prop: "modelName", label: t("pages.ai_usage.model"), width: 220, minWidth: 180, slotName: "modelName" },
       {
         prop: "promptTokens",
         label: t("pages.ai_usage.promptTokens"),
         width: 130,
-        formatter: (row: any) => Number(row.promptTokens ?? 0).toLocaleString(),
+        align: "right",
+        slotName: "promptTokens",
       },
       {
         prop: "completionTokens",
         label: t("pages.ai_usage.completionTokens"),
         width: 140,
-        formatter: (row: any) => Number(row.completionTokens ?? 0).toLocaleString(),
+        align: "right",
+        slotName: "completionTokens",
       },
       {
         prop: "totalTokens",
         label: t("pages.ai_usage.totalTokens"),
-        width: 110,
-        formatter: (row: any) => Number(row.totalTokens ?? 0).toLocaleString(),
+        width: 120,
+        align: "right",
+        slotName: "totalTokens",
       },
       {
         prop: "durationMs",
         label: t("pages.ai_usage.duration"),
         width: 110,
-        formatter: (row: any) => `${Number(row.durationMs ?? 0)} ms`,
+        align: "right",
+        slotName: "durationMs",
       },
       {
         prop: "createdAt",
         label: t("pages.ai_usage.time"),
         width: 180,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        slotName: "createdAt",
       },
     ],
   },
@@ -160,32 +261,3 @@ onMounted(() => {
   loadSummary();
 });
 </script>
-
-<style lang="scss" scoped>
-// 汇总数字的三个强调色（24px/600 → WCAG 大字号门槛 3.0:1）。
-// 亮色侧原值实测不可读：#22d3ee 1.81、#a78bfa 2.72（卡片是白底），
-// 故亮色降到 cyan-700 / violet-600（5.36 / 5.70）；暗色侧原值达标（9.82 / 6.52）保留。
-.ai-usage-page {
-  --metric-blue: #3b82f6; // 白底 3.68
-  --metric-cyan: #0e7490;
-  --metric-violet: #7c3aed;
-}
-
-html.dark .ai-usage-page {
-  --metric-blue: #3b82f6; // L1 #111827 上 4.82
-  --metric-cyan: #22d3ee;
-  --metric-violet: #a78bfa;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  margin-bottom: 6px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-</style>

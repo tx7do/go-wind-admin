@@ -10,7 +10,9 @@
  * ——设计工具的"画布恒白"惯例（Photoshop/Word 同款），暗色只作用于周边铬件。
  */
 const DARK_VAR_BLOCK = `
-.designer-container {
+:host,
+.designer-container,
+.pd-dialog-overlay {
   --pd-bg: #0b0f19 !important;
   --pd-surface: #111827 !important;
   --pd-sidebar: #111827 !important;
@@ -29,7 +31,9 @@ const DARK_VAR_BLOCK = `
   --pd-accent-soft: rgba(74, 141, 255, 0.16) !important;
   --pd-accent-2: #7c9dff !important;
   --pd-accent-secondary: #7c9dff !important;
-  --pd-danger: #ff6b6b !important;
+  --pd-danger: #f87171 !important;
+  --pd-danger-bg: rgba(239, 68, 68, 0.12) !important;
+  --pd-danger-border: rgba(239, 68, 68, 0.35) !important;
   --pd-ink-green: #4ade80 !important;
   --pd-ruler-bg: #0d1420 !important;
   --pd-ruler: #2a3444 !important;
@@ -45,17 +49,57 @@ const DARK_VAR_BLOCK = `
   --pd-menu-divider: #232c3a !important;
   --pd-menu-disabled: #4b5563 !important;
   --pd-menu-border: #232c3a !important;
-  --pd-help-variable-ink: #7dd3fc !important;
-  --pd-help-variable-line: rgba(125, 211, 252, 0.4) !important;
-  --pd-help-variable-bg: rgba(125, 211, 252, 0.08) !important;
-  --pd-help-function-ink: #c4b5fd !important;
-  --pd-help-function-line: rgba(196, 181, 253, 0.4) !important;
-  --pd-help-function-bg: rgba(196, 181, 253, 0.08) !important;
-  --pd-help-field-ink: #86efac !important;
-  --pd-help-field-line: rgba(134, 239, 172, 0.4) !important;
-  --pd-help-field-bg: rgba(134, 239, 172, 0.08) !important;
+  --pd-help-field-ink: #7dd3fc !important;
+  --pd-help-field-line: rgba(56, 189, 248, 0.28) !important;
+  --pd-help-field-bg: rgba(56, 189, 248, 0.1) !important;
+  --pd-help-function-ink: #6ee7b7 !important;
+  --pd-help-function-line: rgba(52, 211, 153, 0.28) !important;
+  --pd-help-function-bg: rgba(52, 211, 153, 0.1) !important;
+  --pd-help-variable-ink: #fcd34d !important;
+  --pd-help-variable-line: rgba(251, 191, 36, 0.28) !important;
+  --pd-help-variable-bg: rgba(251, 191, 36, 0.1) !important;
+  --pd-help-conditional-ink: #f9a8d4 !important;
+  --pd-help-conditional-line: rgba(244, 114, 182, 0.28) !important;
+  --pd-help-conditional-bg: rgba(244, 114, 182, 0.1) !important;
   --pd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
   --pd-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+.pd-dialog-overlay .pd-dialog {
+  background: #111827 !important;
+  color: #e6e8ef !important;
+  border: 1px solid #263349 !important;
+}
+.pd-dialog-overlay .pd-dialog-header,
+.pd-dialog-overlay .pd-dialog-footer {
+  border-color: #263349 !important;
+}
+.pd-dialog-overlay .pd-dialog-header strong {
+  color: #e6e8ef !important;
+}
+.pd-dialog-overlay .pd-close {
+  color: #94a3b8 !important;
+}
+.pd-dialog-overlay .pd-close:hover {
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #f8fafc !important;
+}
+.pd-dialog-overlay .ee-textarea,
+.pd-dialog-overlay input[type='text'],
+.pd-dialog-overlay input[type='search'] {
+  background: #0d1420 !important;
+  color: #e6e8ef !important;
+  border-color: #2a3444 !important;
+}
+.pd-dialog-overlay .ee-textarea {
+  resize: none !important;
+}
+.pd-dialog-overlay .ee-textarea:focus,
+.pd-dialog-overlay input[type='text']:focus,
+.pd-dialog-overlay input[type='search']:focus {
+  border-color: #4a8dff !important;
+}
+.pd-dialog-overlay .ee-help-card-content {
+  color: #cbd5e1 !important;
 }
 `;
 

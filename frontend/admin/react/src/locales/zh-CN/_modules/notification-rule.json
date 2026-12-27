@@ -78,5 +78,9 @@
   "channelMap.WEBHOOK": "Webhook",
   "channelMap.INTERNAL": "站内信",
   "channelMap.EXT": "扩展渠道",
-  "webhookUrlHint": "投递时 POST 一份 JSON 到这个地址。内网/环回地址默认拒发（SSRF 防护），确需打到内网服务时设环境变量 NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 放行"
+  "webhookUrlHint": "投递时 POST 一份 JSON 到这个地址。内网/环回地址默认拒发（SSRF 防护），确需打到内网服务时设环境变量 NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 放行",
+  "sectionRoute": "路由规则",
+  "sectionTarget": "渠道参数与订阅者",
+  "sectionStatus": "状态与备注",
+  "shortEdit": "编辑"
 }

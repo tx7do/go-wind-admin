@@ -6,6 +6,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { message } from 'ant-design-vue';
+import { ArrowRight, Eraser, Zap } from 'lucide-vue-next';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import {
@@ -156,33 +157,45 @@ function sampleText(key: string): string {
 
 <template>
   <Page auto-content-height>
-    <div class="mx-auto flex h-full max-w-4xl flex-col gap-4">
+    <div class="flex h-full min-h-0 flex-col">
       <!-- 消息滚动区 -->
       <div
         ref="scrollRef"
-        class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-solid border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
+        class="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto pb-2"
       >
-        <!-- 标题 + 示例问题（仅首轮前展示） -->
+        <!-- 标题 + 示例问题（仅首轮前展示，垂直居中消除大面积留白） -->
         <div
           v-if="rounds.length === 0"
-          class="flex flex-col items-center gap-3 py-10 text-center"
+          class="my-auto flex flex-col items-center gap-3 px-4 py-12 text-center"
         >
-          <span class="text-5xl">⚡</span>
+          <div
+            class="mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-500/10"
+          >
+            <Zap class="h-6 w-6 text-blue-500" />
+          </div>
           <div class="text-lg font-semibold">{{ $t('page.aiQuery.title') }}</div>
-          <div class="text-sm text-muted-foreground">{{ $t('page.aiQuery.emptyDesc') }}</div>
-          <div class="mt-2 flex flex-wrap justify-center gap-2">
-            <a-button
+          <div class="max-w-md text-xs leading-relaxed text-muted-foreground">
+            {{ $t('page.aiQuery.emptyDesc') }}
+          </div>
+          <div class="mt-4 grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <button
               v-for="key in sampleKeys"
               :key="key"
-              size="small"
+              type="button"
+              class="group flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-solid border-slate-200 bg-slate-50/70 p-3.5 text-left text-xs leading-relaxed text-slate-700 transition-colors hover:border-blue-500/50 hover:bg-blue-500/5 dark:border-[#243247] dark:bg-[#0f172a]/70 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-[#142038]"
               @click="input = sampleText(key)"
             >
-              {{ sampleText(key) }}
-            </a-button>
+              <span>{{ sampleText(key) }}</span>
+              <span
+                class="inline-flex items-center justify-end text-[11px] text-slate-400 transition-colors group-hover:text-blue-400"
+              >
+                <ArrowRight class="h-3.5 w-3.5" />
+              </span>
+            </button>
           </div>
         </div>
 
-        <div class="flex flex-col gap-3">
+        <div v-else class="flex flex-col gap-3">
           <div v-for="(round, i) in rounds" :key="i" class="flex flex-col gap-3">
             <!-- 用户问题：右侧气泡 -->
             <div class="flex flex-row-reverse items-start gap-3">
@@ -196,7 +209,7 @@ function sampleText(key: string): string {
             <!-- 结果卡片：左侧 -->
             <div class="flex items-start gap-3">
               <div
-                class="min-w-0 flex-1 rounded-xl border border-solid border-border bg-card p-4"
+                class="min-w-0 flex-1 rounded-xl border border-solid border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a] dark:shadow-none"
               >
                 <div
                   v-if="round.loading"
@@ -211,7 +224,7 @@ function sampleText(key: string): string {
                       {{ $t('page.aiQuery.generatedSql') }}
                     </summary>
                     <pre
-                      class="sql-block mt-2 overflow-x-auto p-3 text-xs leading-relaxed"
+                      class="mt-2 overflow-x-auto rounded-lg border border-solid border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-[#243247] dark:bg-[#0b1220] dark:text-slate-200"
                       >{{ round.sql }}</pre
                     >
                   </details>
@@ -275,19 +288,32 @@ function sampleText(key: string): string {
         <div ref="bottomRef"></div>
       </div>
 
-      <!-- 输入区（吸底） -->
+      <!-- 输入区（全宽吸底，对齐 react 基准） -->
       <div
-        class="shrink-0 rounded-xl border border-solid border-border bg-card p-3"
+        class="-mx-4 -mb-4 shrink-0 border-t border-solid border-slate-200 bg-white/95 p-4 backdrop-blur dark:border-[#202c40] dark:bg-[#10192b]/95"
       >
-        <div class="flex items-end gap-2">
-          <a-textarea
+        <div class="mx-auto flex max-w-4xl items-center gap-2">
+          <a-button
+            v-if="rounds.length > 0"
+            size="large"
+            :disabled="loading"
+            :title="$t('page.aiQuery.lang') === 'zh-CN' ? '清空' : 'Clear'"
+            @click="rounds = []"
+          >
+            <template #icon>
+              <Eraser class="h-4 w-4" />
+            </template>
+          </a-button>
+          <a-input
             v-model:value="input"
-            :auto-size="{ minRows: 1, maxRows: 4 }"
+            size="large"
+            allow-clear
             :disabled="loading"
             :placeholder="$t('page.aiQuery.inputPlaceholder')"
-            @keydown.enter.exact.prevent="handleAsk()"
+            @press-enter="handleAsk()"
           />
           <a-button
+            size="large"
             :disabled="!input.trim()"
             :loading="loading"
             type="primary"
@@ -304,14 +330,6 @@ function sampleText(key: string): string {
 
 
 <style scoped>
-/* SQL 块：放在 bg-card 的结果卡里，所以取 --accent（比表面亮一档）而不是再铺一层 --card */
-.sql-block {
-  color: hsl(var(--foreground));
-  background: hsl(var(--accent));
-  border: 1px solid hsl(var(--border));
-  border-radius: 8px;
-}
-
 /* 本页 markdown 样式原先只有 p/table/th/td 四条，且两条是坏的：
    `border: 1px solid var(--border)` 拿到的是 HSL 三元组而非颜色 → 整条声明被丢弃；
    `rgb(128 128 128 / 10%)` 是硬编码中性灰。列表/代码/引用此前完全没样式

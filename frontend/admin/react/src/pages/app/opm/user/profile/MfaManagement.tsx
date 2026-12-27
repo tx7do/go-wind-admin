@@ -141,7 +141,7 @@ const MfaManagement = () => {
         <Alert
           type="success"
           showIcon
-          message={t('mfa.bound')}
+          title={t('mfa.bound')}
           description={
             <div>
               {enrolledItems
@@ -172,7 +172,7 @@ const MfaManagement = () => {
         <Alert
           type="warning"
           showIcon
-          message={t('mfa.notBound')}
+          title={t('mfa.notBound')}
           description={
             <div>
               <p>{t('mfa.bindDesc')}</p>

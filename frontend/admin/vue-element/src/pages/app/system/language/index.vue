@@ -1,6 +1,17 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
+      <!-- 语言代码 -->
+      <template #languageCode="scope: any">
+        <span
+          v-if="scope.row.languageCode"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ scope.row.languageCode }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 是否启用 -->
       <template #isEnabled="scope: any">
         <ElTag size="small" :type="scope.row.isEnabled ? 'success' : 'info'" effect="plain">
@@ -10,9 +21,15 @@
 
       <!-- 是否默认 -->
       <template #isDefault="scope: any">
-        <ElTag size="small" :type="scope.row.isDefault ? 'primary' : 'info'" effect="plain">
+        <ElTag v-if="scope.row.isDefault" size="small" type="primary" effect="plain">
           {{ enableBoolToName(scope.row.isDefault) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 排序 -->
+      <template #sortOrder="scope: any">
+        <span class="font-mono tabular-nums">{{ scope.row.sortOrder ?? "-" }}</span>
       </template>
     </ProPage>
 
@@ -62,6 +79,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "languageCode",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
+      {
+        type: "select",
+        label: $t("pages.language.isEnabled"),
+        field: "isEnabled",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        options: [
+          { label: $t("common.status.enabled"), value: true },
+          { label: $t("common.status.disabled"), value: false },
+        ],
+      },
     ],
   },
 
@@ -72,6 +99,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         new PaginationQuery({
           paging: { page: page || 1, pageSize: pageSize || 10 },
           formValues: queryParams,
+          orderBy: ["sortOrder"],
         })
       );
       return { items: result.items || [], total: result.total || 0 };
@@ -80,25 +108,36 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteLanguage({ id: ids as any });
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        icon: "plus",
+        attrs: { type: "primary" },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
       {
         prop: "nativeName",
         label: $t("pages.language.nativeName"),
-        minWidth: 120,
+        minWidth: 140,
         fixed: "left",
         align: "left",
       },
       {
         prop: "languageName",
         label: $t("pages.language.languageName"),
-        minWidth: 120,
+        minWidth: 150,
         align: "left",
       },
-      { prop: "languageCode", label: $t("pages.language.languageCode"), minWidth: 120 },
+      {
+        prop: "languageCode",
+        label: $t("pages.language.languageCode"),
+        minWidth: 140,
+        slotName: "languageCode",
+      },
       {
         prop: "isEnabled",
         label: $t("pages.language.isEnabled"),
@@ -111,11 +150,17 @@ const pageConfig = computed<ProPageConfig>(() => ({
         width: 100,
         slotName: "isDefault",
       },
-      { prop: "sortOrder", label: $t("common.table.sortOrder"), width: 100, align: "center" },
+      {
+        prop: "sortOrder",
+        label: $t("common.table.sortOrder"),
+        width: 90,
+        align: "right",
+        slotName: "sortOrder",
+      },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
-        minWidth: 160,
+        minWidth: 180,
         cellType: "date",
         dateFormat: "YYYY-MM-DD HH:mm:ss",
       },
@@ -123,7 +168,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "action",
         label: $t("common.table.action"),
         fixed: "right",
-        width: 120,
+        width: 150,
         cellType: "tool",
         buttons: [
           { name: "edit", label: $t("common.button.edit"), icon: "lucide:pen-line" },

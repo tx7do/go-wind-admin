@@ -33,5 +33,11 @@
   "requiredName": "请输入模板名称",
   "requiredCode": "请输入模板编码",
   "requiredTitleTemplate": "请输入标题模板",
-  "requiredContentTemplate": "请输入正文模板"
+  "requiredContentTemplate": "请输入正文模板",
+  "txCodeHintTitle": "事务性邮件覆写约定",
+  "txCodeHint": "以下 code 为事务性邮件的覆写锚：模板存在且启用时，对应系统邮件改用本模板渲染（缺失/停用/渲染失败自动回落内置文案，绝不阻断发送）——pwd_reset_code（找回密码验证码）、contact_bind_code（邮箱换绑验证码）、channel_test_email（渠道测试邮件）、rule_test_notification（路由规则测试通知）。",
+  "sectionBasic": "基础信息",
+  "sectionContent": "模板内容",
+  "sectionStatus": "状态与备注",
+  "shortEdit": "编辑"
 }

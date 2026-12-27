@@ -1,6 +1,14 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
+      <!-- 目标用户ID -->
+      <template #targetId="scope: any">
+        <span v-if="scope.row.targetId" class="font-mono text-xs tabular-nums">
+          {{ scope.row.targetId }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 策略类型 -->
       <template #type="scope: any">
         <ElTag size="small" round :type="loginPolicyTypeToType(scope.row.type)">
@@ -14,6 +22,22 @@
           {{ loginPolicyMethodToName(scope.row.method) }}
         </ElTag>
       </template>
+
+      <!-- 策略值 -->
+      <template #value="scope: any">
+        <div v-if="scope.row.value" class="flex min-w-0 items-center gap-1.5">
+          <ElTooltip :content="scope.row.value" placement="top" :show-after="300">
+            <span class="truncate font-mono text-xs">{{ scope.row.value }}</span>
+          </ElTooltip>
+          <ElIcon
+            class="shrink-0 cursor-pointer text-[var(--el-color-primary)] opacity-75 hover:opacity-100"
+            @click.stop="handleCopy(scope.row.value)"
+          >
+            <CopyDocument />
+          </ElIcon>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
     </ProPage>
 
     <!-- 新增/编辑抽屉 -->
@@ -23,7 +47,8 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-import { ElTag } from "element-plus";
+import { ElIcon, ElMessage, ElTag, ElTooltip } from "element-plus";
+import { CopyDocument } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -74,6 +99,15 @@ const pageConfig = computed<ProPageConfig>(() => ({
         },
         options: loginPolicyMethodList.value,
       },
+      {
+        type: "input",
+        label: $t("pages.login_policy.value"),
+        field: "value",
+        attrs: {
+          placeholder: $t("common.placeholder.input"),
+          clearable: true,
+        },
+      },
     ],
   },
 
@@ -92,12 +126,24 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteLoginPolicy({ id: ids as any });
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        icon: "plus",
+        attrs: { type: "primary" },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "targetId", label: $t("pages.login_policy.targetId"), minWidth: 120, align: "right" },
+      {
+        prop: "targetId",
+        label: $t("pages.login_policy.targetId"),
+        width: 110,
+        align: "right",
+        slotName: "targetId",
+      },
       {
         prop: "type",
         label: $t("pages.login_policy.type"),
@@ -110,7 +156,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         width: 100,
         slotName: "method",
       },
-      { prop: "value", label: $t("pages.login_policy.value"), minWidth: 150 },
+      {
+        prop: "value",
+        label: $t("pages.login_policy.value"),
+        minWidth: 220,
+        slotName: "value",
+      },
       { prop: "reason", label: $t("pages.login_policy.reason"), minWidth: 150 },
       {
         prop: "createdAt",
@@ -149,6 +200,15 @@ function handleEdit(row: any) {
 
 function handleSuccess() {
   pageRef.value?.refresh();
+}
+
+async function handleCopy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("复制失败", error);
+  }
 }
 </script>
 

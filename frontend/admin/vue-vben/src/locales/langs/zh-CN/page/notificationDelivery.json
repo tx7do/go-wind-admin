@@ -12,5 +12,11 @@
   "channelId": "渠道配置",
   "relatedId": "关联对象",
   "sentAt": "完成时间",
-  "lastError": "失败原因"
+  "lastError": "失败原因",
+  "actions": "操作",
+  "detail": "详情",
+  "detailTitle": "投递记录详情",
+  "sectionSummary": "投递概览",
+  "sectionMeta": "关联元数据",
+  "sectionError": "失败原因"
 }

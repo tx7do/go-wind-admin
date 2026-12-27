@@ -430,8 +430,11 @@ async function handleRename(conv: AiConversation) {
     await updateAiConversation(conv.id!, { title });
     ElMessage.success(t("pages.ai_chat.renameSuccess"));
     await loadConversations();
-  } catch {
-    // 用户取消
+  } catch (error) {
+    // 用户取消是 ElMessageBox 的正常拒绝路径；其余错误留痕
+    if (error !== "cancel" && error !== "close") {
+      console.error("重命名会话失败", error);
+    }
   }
 }
 
@@ -1119,5 +1122,60 @@ function handleNewConversation() {
 .tool-call__result {
   color: var(--el-text-color-primary);
   word-break: break-all;
+}
+</style>
+
+<style lang="scss">
+// 暗色模式冷海军蓝调优（对齐 react chat-page.css）；放非 scoped 块避开 data-v 属性导致 html.dark 不匹配。
+html.dark .chat-page {
+  .chat-card {
+    background: #0d1424;
+    border-color: #202c40;
+    box-shadow: none;
+  }
+
+  .panel-head {
+    background: #10192b;
+    border-bottom-color: #202c40;
+  }
+
+  .conv-item:focus,
+  .conv-item:focus-visible {
+    outline: 1px solid rgba(148, 163, 184, 0.35);
+    outline-offset: -1px;
+  }
+
+  .conv-item.is-active .conv-item__time {
+    opacity: 0.78;
+  }
+
+  .msg__bubble--ai {
+    background: #142038;
+    border-color: #263652;
+  }
+
+  .msg__foot {
+    padding-top: 6px;
+    margin-top: 8px;
+    border-top: 1px solid rgba(36, 50, 71, 0.7);
+  }
+
+  .composer {
+    background: #10192b;
+    border-top-color: #202c40;
+  }
+
+  .composer__box {
+    background: #0d1424;
+    border-color: #243247;
+
+    &:hover {
+      border-color: var(--el-border-color-hover);
+    }
+
+    &:focus-within {
+      border-color: var(--el-color-primary);
+    }
+  }
 }
 </style>

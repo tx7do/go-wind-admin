@@ -12,5 +12,11 @@
   "channelId": "Channel config",
   "relatedId": "Related object",
   "sentAt": "Completed at",
-  "lastError": "Failure reason"
+  "lastError": "Failure reason",
+  "actions": "Actions",
+  "detail": "Details",
+  "detailTitle": "Delivery Details",
+  "sectionSummary": "Delivery Summary",
+  "sectionMeta": "Metadata",
+  "sectionError": "Failure Reason"
 }

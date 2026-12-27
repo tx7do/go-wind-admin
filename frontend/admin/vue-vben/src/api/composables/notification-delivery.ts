@@ -63,6 +63,22 @@ export async function fetchListNotificationDeliveries(
 
 export const notificationDeliveryEventTypeList = computed(() => [
   {
+    value: 'MONITOR_ALERT',
+    label: t('enum.notificationDelivery.eventType.MONITOR_ALERT'),
+  },
+  {
+    value: 'PLAN_EXPIRING',
+    label: t('enum.notificationDelivery.eventType.PLAN_EXPIRING'),
+  },
+  {
+    value: 'QUOTA_EXCEEDED',
+    label: t('enum.notificationDelivery.eventType.QUOTA_EXCEEDED'),
+  },
+  {
+    value: 'APPROVAL_FINISHED',
+    label: t('enum.notificationDelivery.eventType.APPROVAL_FINISHED'),
+  },
+  {
     value: 'PASSWORD_RESET_CODE',
     label: t('enum.notificationDelivery.eventType.PASSWORD_RESET_CODE'),
   },
@@ -71,8 +87,20 @@ export const notificationDeliveryEventTypeList = computed(() => [
     label: t('enum.notificationDelivery.eventType.CONTACT_BIND_CODE'),
   },
   {
+    value: 'PHONE_BIND_CODE',
+    label: t('enum.notificationDelivery.eventType.PHONE_BIND_CODE'),
+  },
+  {
     value: 'CHANNEL_TEST_EMAIL',
     label: t('enum.notificationDelivery.eventType.CHANNEL_TEST_EMAIL'),
+  },
+  {
+    value: 'CHANNEL_TEST_SMS',
+    label: t('enum.notificationDelivery.eventType.CHANNEL_TEST_SMS'),
+  },
+  {
+    value: 'CHANNEL_TEST_EXT',
+    label: t('enum.notificationDelivery.eventType.CHANNEL_TEST_EXT'),
   },
   {
     value: 'INTERNAL_MESSAGE',
@@ -82,11 +110,12 @@ export const notificationDeliveryEventTypeList = computed(() => [
 
 export const notificationDeliveryChannelList = computed(() => [
   { value: 'EMAIL', label: t('enum.notificationDelivery.channel.EMAIL') },
-  { value: 'SMS', label: t('enum.notificationDelivery.channel.SMS') },
   {
     value: 'WEBHOOK',
     label: t('enum.notificationDelivery.channel.WEBHOOK'),
   },
+  { value: 'SMS', label: t('enum.notificationDelivery.channel.SMS') },
+  { value: 'EXT', label: t('enum.notificationDelivery.channel.EXT') },
   {
     value: 'INTERNAL',
     label: t('enum.notificationDelivery.channel.INTERNAL'),
@@ -120,6 +149,7 @@ type DeliveryTagColor =
   | 'blue'
   | 'cyan'
   | 'default'
+  | 'geekblue'
   | 'green'
   | 'orange'
   | 'purple'
@@ -138,6 +168,7 @@ const CHANNEL_COLOR_MAP: Record<string, DeliveryTagColor> = {
   SMS: 'green',
   WEBHOOK: 'purple',
   INTERNAL: 'cyan',
+  EXT: 'geekblue',
   DEFAULT: 'default',
 };
 

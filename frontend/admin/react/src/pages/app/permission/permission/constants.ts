@@ -115,9 +115,20 @@ export function buildGroupTreeData(items: any[]): any[] {
 
 // ========== Tree 组件数据构建（用于 Drawer 的勾选树） ==========
 
+interface ApiNodeMeta {
+  isModule?: boolean;
+  module?: string;
+  count?: number;
+  method?: string;
+  path?: string;
+  description?: string;
+}
+
 interface TreeNode {
   key: string;
   title: string;
+  selectable?: boolean;
+  apiMeta?: ApiNodeMeta;
   children?: TreeNode[];
 }
 
@@ -215,9 +226,15 @@ export function buildApiTree(
     key: `module_${mod}`,
     title: mod,
     selectable: false,
+    apiMeta: { isModule: true, module: mod, count: apis.length },
     children: apis.map((api) => ({
       key: String(api.id),
-      title: `${api.method || ''} ${api.path || ''} - ${api.description || api.name}`,
+      title: `${api.method || ''} ${api.path || ''} - ${api.description || api.name || ''}`,
+      apiMeta: {
+        method: String(api.method || '').toUpperCase(),
+        path: String(api.path || ''),
+        description: String(api.description || api.name || ''),
+      },
     })),
   }));
 }

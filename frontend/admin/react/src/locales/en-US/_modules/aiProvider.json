@@ -42,5 +42,8 @@
   "statusMap": { "ON": "Enabled", "OFF": "Disabled" },
   "yes": "Yes",
   "no": "No",
-  "endpoint": "Endpoint"
+  "endpoint": "Endpoint",
+  "sectionBasic": "Basic Info",
+  "sectionAuth": "Auth & Advanced",
+  "sectionStatus": "Status & Notes"
 }

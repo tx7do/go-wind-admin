@@ -10,8 +10,8 @@ const internal_message: RouteRecordRaw[] = [
     redirect: '/internal-message/messages',
     component: BasicLayout,
     meta: {
-      order: 2003,
-      icon: 'lucide:mail',
+      order: 80,
+      icon: 'lucide:mails',
       title: $t('menu.internalMessage.moduleName'),
       keepAlive: true,
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
@@ -59,7 +59,7 @@ const internal_message: RouteRecordRaw[] = [
         name: 'InternalMessageCategoryManagement',
         meta: {
           order: 2,
-          icon: 'lucide:calendar-check',
+          icon: 'lucide:tags',
           title: $t('menu.internalMessage.internalMessageCategory'),
           authority: ['sys:platform_admin'],
         },

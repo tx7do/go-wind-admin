@@ -2,159 +2,202 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '740px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="140px"
+      label-position="top"
       class="drawer-form"
     >
       <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
+      <div
+        class="mb-4 rounded-md border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.task.name')" prop="name">
+            <ElInput
+              v-model="formData.name"
+              :placeholder="$t('pages.task.namePlaceholder')"
+              maxlength="100"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.task.name')" prop="name">
-        <ElInput
-          v-model="formData.name"
-          :placeholder="$t('pages.task.namePlaceholder')"
-          maxlength="100"
-          clearable
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.task.enable')" prop="enable">
+            <ElRadioGroup v-model="formData.enable">
+              <ElRadioButton :value="true">{{ $t("enum.enable.true") }}</ElRadioButton>
+              <ElRadioButton :value="false">{{ $t("enum.enable.false") }}</ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.task.type')" prop="type">
-        <ElSelect
-          v-model="formData.type"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
-        >
-          <ElOption
-            v-for="item in taskTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+          <ElFormItem :label="$t('pages.task.type')" prop="type">
+            <ElSelect
+              v-model="formData.type"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              style="width: 100%"
+            >
+              <ElOption
+                v-for="item in taskTypeList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('pages.task.typeName')" prop="typeName">
+            <ElSelect
+              v-model="formData.typeName"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              class="font-mono"
+              style="width: 100%"
+            >
+              <ElOption
+                v-for="item in typeNameOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </div>
+      </div>
+
+      <!-- 调度与重试 -->
+      <div
+        class="mb-4 rounded-md border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem
+            v-if="formData.type === 'PERIODIC'"
+            :label="$t('pages.task.cronSpec')"
+            prop="cronSpec"
+          >
+            <ElInput
+              v-model="formData.cronSpec"
+              :placeholder="$t('common.placeholder.input')"
+              class="font-mono"
+              clearable
+            />
+            <div
+              v-if="cronDescription"
+              class="mt-1 text-xs leading-tight text-slate-500 dark:text-slate-400"
+            >
+              {{ cronDescription }}
+            </div>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('pages.task.taskOptionsMaxRetry')" prop="taskOptions.maxRetry">
+            <ElInputNumber
+              v-model="formData.taskOptions.maxRetry"
+              :min="0"
+              :placeholder="$t('common.placeholder.input')"
+              style="width: 100%"
+            />
+          </ElFormItem>
+
+          <ElFormItem
+            v-if="['DELAY', 'WAIT_RESULT'].includes(formData.type)"
+            :label="$t('pages.task.taskOptionsTimeout')"
+            prop="taskOptions.timeout"
+          >
+            <ElInputNumber
+              v-model="formData.taskOptions.timeout"
+              :min="0"
+              :placeholder="$t('common.placeholder.input')"
+              style="width: 100%"
+            />
+          </ElFormItem>
+
+          <template v-if="formData.type === 'DELAY'">
+            <ElFormItem :label="$t('pages.task.taskOptionsDeadline')" prop="taskOptions.deadline">
+              <ElDatePicker
+                v-model="formData.taskOptions.deadline"
+                type="datetime"
+                :placeholder="$t('common.placeholder.input')"
+                style="width: 100%"
+              />
+            </ElFormItem>
+
+            <ElFormItem :label="$t('pages.task.taskOptionsProcessIn')" prop="taskOptions.processIn">
+              <ElDatePicker
+                v-model="formData.taskOptions.processIn"
+                type="datetime"
+                :placeholder="$t('common.placeholder.input')"
+                style="width: 100%"
+              />
+            </ElFormItem>
+
+            <ElFormItem :label="$t('pages.task.taskOptionsProcessAt')" prop="taskOptions.processAt">
+              <ElDatePicker
+                v-model="formData.taskOptions.processAt"
+                type="datetime"
+                :placeholder="$t('common.placeholder.input')"
+                style="width: 100%"
+              />
+            </ElFormItem>
+          </template>
+        </div>
+      </div>
+
+      <!-- 任务载荷与备注 -->
+      <div
+        class="rounded-md border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <ElFormItem prop="taskPayload">
+          <template #label>
+            <span class="inline-flex items-center gap-2">
+              <span>{{ $t("pages.task.taskPayload") }}</span>
+              <ElButton
+                type="primary"
+                link
+                size="small"
+                class="!h-auto !p-0 text-xs"
+                @click="handleFormatPayload"
+              >
+                格式化 JSON
+              </ElButton>
+            </span>
+          </template>
+          <ElInput
+            v-model="formData.taskPayload"
+            type="textarea"
+            :rows="4"
+            :placeholder="$t('common.placeholder.input')"
+            class="font-mono text-xs"
           />
-        </ElSelect>
-      </ElFormItem>
+        </ElFormItem>
 
-      <ElFormItem :label="$t('pages.task.typeName')" prop="typeName">
-        <ElSelect
-          v-model="formData.typeName"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+        <div
+          v-if="hasPayloadPreview"
+          class="mb-4 rounded-md border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
         >
-          <ElOption
-            v-for="item in typeNameOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+          <div class="mb-1 text-[11px] text-slate-400">预览</div>
+          <pre
+            class="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+          ><span
+              v-for="(tok, idx) in payloadPreviewTokens"
+              :key="idx"
+              :class="JSON_TOKEN_CLASS[tok.type]"
+            >{{ tok.text }}</span></pre>
+        </div>
+
+        <ElFormItem :label="$t('common.table.remark')" prop="remark" class="!mb-3">
+          <ElInput
+            v-model="formData.remark"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('common.placeholder.input')"
           />
-        </ElSelect>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.task.taskPayload')" prop="taskPayload">
-        <ElInput
-          v-model="formData.taskPayload"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="formData.type === 'PERIODIC'"
-        :label="$t('pages.task.cronSpec')"
-        prop="cronSpec"
-      >
-        <ElInput
-          v-model="formData.cronSpec"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.task.taskOptionsMaxRetry')" prop="taskOptions.maxRetry">
-        <ElInputNumber
-          v-model="formData.taskOptions.maxRetry"
-          :min="0"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="['DELAY', 'WAIT_RESULT'].includes(formData.type)"
-        :label="$t('pages.task.taskOptionsTimeout')"
-        prop="taskOptions.timeout"
-      >
-        <ElInputNumber
-          v-model="formData.taskOptions.timeout"
-          :min="0"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="formData.type === 'DELAY'"
-        :label="$t('pages.task.taskOptionsDeadline')"
-        prop="taskOptions.deadline"
-      >
-        <ElDatePicker
-          v-model="formData.taskOptions.deadline"
-          type="datetime"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="formData.type === 'DELAY'"
-        :label="$t('pages.task.taskOptionsProcessIn')"
-        prop="taskOptions.processIn"
-      >
-        <ElDatePicker
-          v-model="formData.taskOptions.processIn"
-          type="datetime"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="formData.type === 'DELAY'"
-        :label="$t('pages.task.taskOptionsProcessAt')"
-        prop="taskOptions.processAt"
-      >
-        <ElDatePicker
-          v-model="formData.taskOptions.processAt"
-          type="datetime"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.task.enable')" prop="enable">
-        <ElRadioGroup v-model="formData.enable">
-          <ElRadioButton :value="true">{{ $t("enum.enable.true") }}</ElRadioButton>
-          <ElRadioButton :value="false">{{ $t("enum.enable.false") }}</ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('common.table.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+        </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -179,9 +222,14 @@ import {
   fetchListTaskTypeNames,
 } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
+import {
+  JSON_TOKEN_CLASS,
+  describeCronSpec,
+  formatMaybeJson,
+  tokenizeJson,
+} from "./task-format";
 
 const emit = defineEmits<{
   success: [];
@@ -227,6 +275,29 @@ const title = computed(() =>
   isCreate.value ? $t("pages.task.button.create") : $t("pages.task.button.update")
 );
 
+// Cron 实时中文说明
+const cronDescription = computed(() => describeCronSpec(formData.cronSpec));
+
+// 载荷实时语法高亮预览
+const hasPayloadPreview = computed(() => Boolean(formData.taskPayload && formData.taskPayload.trim()));
+const payloadPreviewTokens = computed(() => {
+  if (!hasPayloadPreview.value) return [];
+  return tokenizeJson(formatMaybeJson(formData.taskPayload));
+});
+
+// 格式化 JSON 载荷
+function handleFormatPayload() {
+  const raw = formData.taskPayload;
+  if (!raw || !raw.trim()) return;
+  try {
+    formData.taskPayload = JSON.stringify(JSON.parse(raw), null, 2);
+  } catch (error) {
+    // 用户输入尚未构成合法 JSON 时提示即可
+    console.warn("任务载荷 JSON 格式化失败", error);
+    ElMessage.warning("当前载荷不是合法的 JSON");
+  }
+}
+
 // 加载任务类型名称选项
 async function loadTypeNameOptions() {
   try {
@@ -262,13 +333,13 @@ async function open(row?: any) {
     formData.enable = row.enable ?? true;
     formData.remark = row.remark ?? "";
     // 仅回填 taskOptions 声明的子字段
-    if (row.taskOptions) {
-      formData.taskOptions.maxRetry = row.taskOptions.maxRetry ?? 3;
-      formData.taskOptions.timeout = row.taskOptions.timeout;
-      formData.taskOptions.deadline = row.taskOptions.deadline;
-      formData.taskOptions.processIn = row.taskOptions.processIn;
-      formData.taskOptions.processAt = row.taskOptions.processAt;
-    }
+    formData.taskOptions = {
+      maxRetry: row.taskOptions?.maxRetry ?? 3,
+      timeout: row.taskOptions?.timeout,
+      deadline: row.taskOptions?.deadline,
+      processIn: row.taskOptions?.processIn,
+      processAt: row.taskOptions?.processAt,
+    };
   } else {
     // 创建模式
     isCreate.value = true;
@@ -310,8 +381,13 @@ function resetForm() {
 async function handleSubmit() {
   if (!formRef.value) return;
 
+  const valid = await formRef.value.validate().then(
+    () => true,
+    () => false
+  );
+  if (!valid) return;
+
   try {
-    await formRef.value.validate();
     submitLoading.value = true;
 
     const values = { ...formData };
@@ -327,14 +403,12 @@ async function handleSubmit() {
     emit("success");
     handleClose();
   } catch (error) {
-    if (error !== false) {
-      // 不是验证错误
-      ElMessage.error(
-        isCreate.value
-          ? $t("common.notification.createFailed")
-          : $t("common.notification.updateFailed")
-      );
-    }
+    console.error("保存任务失败", error);
+    ElMessage.error(
+      isCreate.value
+        ? $t("common.notification.createFailed")
+        : $t("common.notification.updateFailed")
+    );
   } finally {
     submitLoading.value = false;
   }

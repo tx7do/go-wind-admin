@@ -13,35 +13,39 @@
       ref="formRef"
       :model="drawer.formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElFormItem :label="t('pages.ai_agent.name')" prop="name">
-        <ElInput v-model="drawer.formData.name" clearable />
-      </ElFormItem>
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_agent.sectionBasic") }}
+        </div>
+        <ElFormItem :label="t('pages.ai_agent.name')" prop="name">
+          <ElInput v-model="drawer.formData.name" clearable />
+        </ElFormItem>
 
-      <ElFormItem :label="t('pages.ai_agent.description')" prop="description">
-        <ElInput v-model="drawer.formData.description" type="textarea" :rows="2" />
-      </ElFormItem>
+        <ElFormItem :label="t('pages.ai_agent.description')" prop="description">
+          <ElInput
+            v-model="drawer.formData.description"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 5 }"
+            resize="none"
+          />
+        </ElFormItem>
+      </div>
 
-      <ElFormItem :label="t('pages.ai_agent.graph')" prop="graph">
-        <ElInput
-          v-model="drawer.formData.graph"
-          type="textarea"
-          :rows="10"
-          :placeholder="t('pages.ai_agent.graphPlaceholder')"
-          class="font-mono"
-        />
-        <div class="field-tip">{{ t("pages.ai_agent.graphHint") }}</div>
-      </ElFormItem>
-
-      <ElFormItem :label="t('pages.ai_agent.enabled')" prop="enabled">
-        <ElSwitch v-model="drawer.formData.enabled" />
-      </ElFormItem>
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_agent.sectionStatus") }}
+        </div>
+        <ElFormItem :label="t('pages.ai_agent.enabled')" prop="enabled">
+          <ElSwitch v-model="drawer.formData.enabled" />
+        </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
-      <div class="drawer-footer">
+      <div class="flex justify-end gap-2.5">
         <ElButton @click="drawer.guard.requestClose(drawer.close)">{{ $t("common.button.cancel") }}</ElButton>
         <ElButton
           type="primary"
@@ -63,7 +67,6 @@ import {
   ElFormItem,
   ElInput,
   ElSwitch,
-  ElMessage,
 } from "element-plus";
 
 import ProModal from "@/components/Pro/ProModal/index.vue";
@@ -85,39 +88,23 @@ const isCreate = ref(true);
 
 const drawer = useDrawerForm({
   moduleKey: "pages.ai_agent.moduleName",
+  width: "640px",
   defaults: {
     name: "",
     description: "",
-    graph: "",
     enabled: true,
   },
-  // graph 保存期由后端强校验（唯一 start/可达/无环/condition 分支），前端不复制第二份
   createFn: async (values: Record<string, any>) => {
     return createAiAgentApp(values);
   },
   updateFn: (id: string, values: Record<string, any>) => {
-    return updateAiAgentApp(id, values, "name,description,graph,enabled");
+    return updateAiAgentApp(id, values, "name,description,enabled");
   },
 });
 
 const formRules = computed(() => ({
   name: [
     { required: true, message: t("pages.ai_agent.requiredName"), trigger: "blur" },
-  ],
-  // graph 允许空串（先建壳后画图）；非空时必须是合法 JSON（结构校验在后端）
-  graph: [
-    {
-      validator: (_rule: any, value: string, callback: (err?: Error) => void) => {
-        if (!value) return callback();
-        try {
-          JSON.parse(value);
-          callback();
-        } catch {
-          callback(new Error(t("pages.ai_agent.graphInvalid")));
-        }
-      },
-      trigger: "blur",
-    },
   ],
 }));
 
@@ -128,7 +115,6 @@ function open(options: { create: boolean; row?: any }) {
     Object.assign(drawer.formData, {
       name: row.name || "",
       description: row.description || "",
-      graph: row.graph || "",
       enabled: !!row.enabled,
     });
   });
@@ -136,21 +122,3 @@ function open(options: { create: boolean; row?: any }) {
 
 defineExpose({ open });
 </script>
-
-<style lang="scss" scoped>
-.drawer-form {
-  padding-right: 10px;
-}
-
-.field-tip {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--el-text-color-secondary);
-}
-
-.drawer-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>

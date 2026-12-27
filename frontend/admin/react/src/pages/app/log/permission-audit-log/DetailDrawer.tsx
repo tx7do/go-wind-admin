@@ -1,6 +1,11 @@
-import type { CSSProperties } from 'react';
-import { Drawer, Descriptions, Divider, Tag } from 'antd';
-import type { DescriptionsProps } from 'antd';
+import { Drawer, Tag, Typography } from 'antd';
+import {
+  ClockCircleOutlined,
+  DiffOutlined,
+  GlobalOutlined,
+  SafetyCertificateOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { auditservicev1_PermissionAuditLog } from '@/api/generated/admin/service/v1';
 import { formatDateTime } from '@go-wind/admin-react';
@@ -12,99 +17,212 @@ interface DetailDrawerProps {
   onClose: () => void;
 }
 
-// 原值/新值的长文本代码块卡
-const preTextStyle: CSSProperties = {
-  margin: 0,
-  maxHeight: 240,
-  overflow: 'auto',
-  whiteSpace: 'pre-wrap',
-  wordBreak: 'break-all',
-  fontFamily: 'inherit',
+const formatMaybeJson = (raw?: string) => {
+  if (!raw) return '';
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    // 非 JSON 原文直接回显
+    return raw;
+  }
+};
+
+const FieldItem = ({
+  label,
+  children,
+  className = '',
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={`min-w-0 ${className}`}>
+    <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">{label}</div>
+    <div className="text-sm text-slate-800 dark:text-slate-100">{children}</div>
+  </div>
+);
+
+const CodeBlock = ({
+  label,
+  value,
+  pre = false,
+}: {
+  label: string;
+  value?: string;
+  pre?: boolean;
+}) => {
+  const display = pre ? formatMaybeJson(value) : value;
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>{label}</span>
+        {display ? (
+          <Typography.Text
+            copyable={{ text: display }}
+            className="!m-0 !text-xs !text-slate-400"
+          />
+        ) : null}
+      </div>
+      {display ? (
+        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 bg-white px-3 py-2 dark:border-[#2a3950] dark:bg-[#1a2436]">
+          {pre ? (
+            <pre className="m-0 whitespace-pre-wrap break-all font-mono text-xs leading-5 text-slate-700 dark:text-slate-200">
+              {display}
+            </pre>
+          ) : (
+            <span className="break-all font-mono text-xs leading-5 text-slate-700 dark:text-slate-200">
+              {display}
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="text-sm text-slate-400">-</div>
+      )}
+    </div>
+  );
 };
 
 /**
  * 权限审计日志详情抽屉（只读）。
- * 展示单条日志的全部字段，与列表共用操作类型的配色与名称映射。
+ * 顶部摘要条 + 分区卡片（基本信息 / 变更信息 / 防篡改与链路追踪）。
  */
 const PermissionAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) => {
   const { t } = useTranslation('permission-audit-log');
   const actionMap = getActionMap(t);
 
-  const descsProps: DescriptionsProps = {
-    column: 2,
-    bordered: true,
-    size: 'small',
-  };
+  const actionCfg = data?.action
+    ? actionMap[data.action as keyof typeof actionMap]
+    : undefined;
+  const isErrorReason = /failed|error|unauthorized|forbidden|denied/i.test(data?.reason || '');
 
   return (
     <Drawer
       open={open}
       onClose={onClose}
-      size={780}
+      size={740}
       title={t('common:modal.view', { moduleName: t('title') })}
       destroyOnHidden
     >
-      <Divider titlePlacement="left">{t('sectionBasic')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('createdAt')}>
-          {formatDateTime(data?.createdAt) || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('action')}>
-          {(() => {
-            const cfg = data?.action
-              ? actionMap[data.action as keyof typeof actionMap]
-              : undefined;
-            return cfg ? <Tag color={cfg.color}>{cfg.text}</Tag> : data?.action || '-';
-          })()}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('targetType')}>
-          {data?.targetType || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('targetName')}>
-          {data?.targetName || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('targetId')}>
-          {data?.targetId ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('operatorName')}>
-          {data?.operatorName || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('operatorId')} span={2}>
-          {data?.operatorId ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('reason')} span={2}>
-          {data?.reason || '-'}
-        </Descriptions.Item>
-      </Descriptions>
+      <div className="flex flex-col gap-4">
+        {/* 顶部摘要条 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#263349] dark:bg-[#161f30]/70">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {actionCfg ? (
+                <Tag color={actionCfg.color} variant="filled" className="!m-0">
+                  {actionCfg.text}
+                </Tag>
+              ) : data?.action ? (
+                <Tag variant="filled" className="!m-0">
+                  {data.action}
+                </Tag>
+              ) : null}
+              <span className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">
+                {data?.targetName || data?.targetType || '-'}
+              </span>
+              {data?.targetType ? (
+                <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-[#2a3950] dark:bg-[#1a2436] dark:text-slate-300">
+                  {data.targetType}
+                  {data.targetId != null ? ` #${data.targetId}` : ''}
+                </span>
+              ) : null}
+            </div>
+          </div>
 
-      <Divider titlePlacement="left">{t('sectionChange')}</Divider>
-      <Descriptions {...descsProps} column={1}>
-        <Descriptions.Item label={t('oldValue')}>
-          {data?.oldValue ? <pre style={preTextStyle}>{data.oldValue}</pre> : '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('newValue')}>
-          {data?.newValue ? <pre style={preTextStyle}>{data.newValue}</pre> : '-'}
-        </Descriptions.Item>
-      </Descriptions>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              <ClockCircleOutlined />
+              {formatDateTime(data?.createdAt) || '-'}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <UserOutlined />
+              {data?.operatorName || '-'}
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono">
+              <GlobalOutlined />
+              {data?.ipAddress || '-'}
+            </span>
+            <span className="font-mono">
+              {t('tenantId')}: {data?.tenantId ?? '-'}
+            </span>
+          </div>
+        </div>
 
-      <Divider titlePlacement="left">{t('sectionOther')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('ipAddress')}>
-          {data?.ipAddress || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('tenantId')}>
-          {data?.tenantId ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('requestId')} span={2}>
-          {data?.requestId || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('logHash')} span={2}>
-          {data?.logHash || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('signature')} span={2}>
-          {data?.signature || '-'}
-        </Descriptions.Item>
-      </Descriptions>
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <UserOutlined className="text-slate-400" />
+            {t('sectionBasic')}
+          </div>
+
+          {data?.reason ? (
+            <div
+              className={`mb-4 rounded-md border px-3 py-2 text-xs ${
+                isErrorReason
+                  ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300'
+                  : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
+              }`}
+            >
+              <span className="font-medium">{t('reason')}：</span>
+              <span className="font-mono">{data.reason}</span>
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <FieldItem label={t('targetType')}>
+              <span className="font-mono">{data?.targetType || '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('targetName')}>{data?.targetName || '-'}</FieldItem>
+            <FieldItem label={t('targetId')}>
+              <span className="font-mono">{data?.targetId ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('operatorName')}>{data?.operatorName || '-'}</FieldItem>
+            <FieldItem label={t('operatorId')}>
+              <span className="font-mono">{data?.operatorId ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('tenantId')}>
+              <span className="font-mono">{data?.tenantId ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('ipAddress')}>
+              {data?.ipAddress ? (
+                <Typography.Text
+                  copyable={{ text: data.ipAddress }}
+                  className="!font-mono !text-sm !text-slate-800 dark:!text-slate-100"
+                >
+                  {data.ipAddress}
+                </Typography.Text>
+              ) : (
+                '-'
+              )}
+            </FieldItem>
+          </div>
+        </div>
+
+        {/* 变更信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <DiffOutlined className="text-slate-400" />
+            {t('sectionChange')}
+          </div>
+          <div className="flex flex-col gap-3">
+            <CodeBlock label={t('oldValue')} value={data?.oldValue} pre />
+            <CodeBlock label={t('newValue')} value={data?.newValue} pre />
+          </div>
+        </div>
+
+        {/* 防篡改与链路追踪 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <SafetyCertificateOutlined className="text-slate-400" />
+            {t('sectionOther')}
+          </div>
+          <div className="flex flex-col gap-3">
+            <CodeBlock label={t('requestId')} value={data?.requestId} />
+            <CodeBlock label={t('logHash')} value={data?.logHash} />
+            <CodeBlock label={t('signature')} value={data?.signature} />
+          </div>
+        </div>
+      </div>
     </Drawer>
   );
 };

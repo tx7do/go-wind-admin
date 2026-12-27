@@ -134,6 +134,7 @@ function htmlToText(html: string): string {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     return doc.body.textContent || '';
   } catch {
+    // 本地 HTML 解析失败时兜底返回空摘要
     return '';
   }
 }

@@ -11,9 +11,17 @@ import {
   Select,
   Space,
   Switch,
+  Tag,
   App,
 } from 'antd';
-import { EyeOutlined, PrinterOutlined, SaveOutlined } from '@ant-design/icons';
+import {
+  DownOutlined,
+  EyeOutlined,
+  PrinterOutlined,
+  SaveOutlined,
+  SettingOutlined,
+  UpOutlined,
+} from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 // registerAll 必须在任何 mount 之前执行：未升级元素上的 property 赋值会以自有属性
@@ -68,6 +76,19 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [metaExpanded, setMetaExpanded] = useState(mode !== 'edit');
+  const formName = Form.useWatch('name', form);
+  const formCode = Form.useWatch('code', form);
+  const formPaperSize = Form.useWatch('paperSize', form);
+  const formOrientation = Form.useWatch('orientation', form);
+  const formResourceKey = Form.useWatch('resourceKey', form);
+  const formIsEnabled = Form.useWatch('isEnabled', form);
+
+  useEffect(() => {
+    if (open) {
+      setMetaExpanded(mode !== 'edit');
+    }
+  }, [open, mode]);
 
   // 暗色主题：preferences.theme.mode（auto 跟系统）；CSS 变量穿透 shadow 边界，宿主覆盖即生效
   const themeMode = usePreferencesStore((s) => s.preferences.theme.mode);
@@ -136,6 +157,7 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
         // create 用默认空模板；ai-generate/copy/edit 都注入各自 payload
         tpl = mode === 'create' ? createDefaultTemplate() : JSON.parse(data?.payload || '');
       } catch {
+        // 模板 payload 非合法 JSON 时回退到默认空模板
         tpl = createDefaultTemplate();
       }
       el.template = tpl;
@@ -151,6 +173,7 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
     try {
       return el.getTemplateJson();
     } catch {
+      // 设计器自定义元素未就绪或序列化失败时返回 null
       return null;
     }
   };
@@ -242,8 +265,11 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
         onClose={guardClose}
         size="100%"
         destroyOnHidden
+        styles={{
+          body: { display: 'flex', flexDirection: 'column', padding: '12px 16px' },
+        }}
         footer={
-          <Space style={{ float: 'right' }}>
+          <div className="flex items-center justify-end gap-2">
             <Button onClick={guardClose}>{t('common:button.cancel')}</Button>
             <Button icon={<EyeOutlined />} onClick={handlePreview}>
               {t('preview')}
@@ -256,81 +282,129 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
             >
               {t('common:button.submit')}
             </Button>
-          </Space>
+          </div>
         }
       >
-        <Form form={form} layout="vertical" onValuesChange={markDirty}>
-          <Row gutter={16}>
-            <Col span={6}>
-              <Form.Item
-                name="name"
-                label={t('name')}
-                rules={[{ required: true, message: `${t('name')}${t('requiredSuffix')}` }]}
-              >
-                <Input placeholder={t('name')} />
-              </Form.Item>
-            </Col>
-            <Col span={6}>
-              <Form.Item
-                name="code"
-                label={t('code')}
-                rules={[{ required: true, message: `${t('code')}${t('requiredSuffix')}` }]}
-              >
-                <Input placeholder="biz.order.a4" disabled={mode === 'edit'} />
-              </Form.Item>
-            </Col>
-            <Col span={4}>
-              <Form.Item name="paperSize" label={t('paperSize')}>
-                <Select
-                  options={['A4', 'A3', 'A5', 'Letter', 'Legal'].map((v) => ({ value: v, label: v }))}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={4}>
-              <Form.Item name="orientation" label={t('orientation')}>
-                <Select
-                  options={[
-                    { value: 'portrait', label: t('portrait') },
-                    { value: 'landscape', label: t('landscape') },
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={2}>
-              <Form.Item name="isEnabled" label={t('isEnabled')} valuePropName="checked">
-                <Switch />
-              </Form.Item>
-            </Col>
-            <Col span={2}>
-              <Form.Item name="sortOrder" label={t('sortOrder')}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="resourceKey" label={t('resourceKey')}>
-                <Input placeholder="system/user" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="sampleData"
-                label={t('sampleData')}
-                tooltip={t('sampleDataTip')}
-              >
-                <Input.TextArea
-                  rows={2}
-                  placeholder='{"order":{"no":"SO-001","items":[{"sku":"A1","qty":2}]}}'
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
+        {/* 顶部单行摘要条（编辑态默认折叠表单，释放画布高度） */}
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-[#263349] dark:bg-[#161f30]/70">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+            <span className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+              {formName || templateTitle(t, mode)}
+            </span>
+            {formCode ? (
+              <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">
+                {formCode}
+              </span>
+            ) : null}
+            {formPaperSize ? (
+              <span className="rounded bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs text-blue-600 dark:text-blue-400">
+                {formPaperSize} · {formOrientation === 'landscape' ? t('landscape') : t('portrait')}
+              </span>
+            ) : null}
+            {formResourceKey ? (
+              <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                {formResourceKey}
+              </span>
+            ) : null}
+            {formIsEnabled !== undefined ? (
+              <Tag color={formIsEnabled ? 'success' : 'default'} className="!m-0 text-[11px]">
+                {formIsEnabled ? t('enabledTag') : t('disabledTag')}
+              </Tag>
+            ) : null}
+          </div>
+          <Button
+            size="small"
+            icon={<SettingOutlined />}
+            onClick={() => setMetaExpanded((prev) => !prev)}
+          >
+            <span>{metaExpanded ? '收起设置' : '模板设置'}</span>
+            {metaExpanded ? (
+              <UpOutlined className="ml-1 text-[10px]" />
+            ) : (
+              <DownOutlined className="ml-1 text-[10px]" />
+            )}
+          </Button>
+        </div>
 
-        {/* 画布容器：任何指针交互视为脏（Shadow DOM 内的编辑以捕获态兜住） */}
+        {/* 可折叠元信息表单（保持挂载，确保收起时仍可校验与取值） */}
         <div
-          style={{ border: '1px solid var(--ant-color-border)', borderRadius: 8, overflow: 'hidden', height: 'calc(100vh - 320px)', minHeight: 420 }}
+          style={{ display: metaExpanded ? 'block' : 'none' }}
+          className="mb-3 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-3 dark:border-[#263349] dark:bg-[#161f30]/50"
+        >
+          <Form form={form} layout="vertical" onValuesChange={markDirty}>
+            <Row gutter={16}>
+              <Col span={6}>
+                <Form.Item
+                  name="name"
+                  label={t('name')}
+                  rules={[{ required: true, message: `${t('name')}${t('requiredSuffix')}` }]}
+                >
+                  <Input placeholder={t('name')} />
+                </Form.Item>
+              </Col>
+              <Col span={6}>
+                <Form.Item
+                  name="code"
+                  label={t('code')}
+                  rules={[{ required: true, message: `${t('code')}${t('requiredSuffix')}` }]}
+                >
+                  <Input placeholder="biz.order.a4" disabled={mode === 'edit'} className="font-mono" />
+                </Form.Item>
+              </Col>
+              <Col span={4}>
+                <Form.Item name="paperSize" label={t('paperSize')}>
+                  <Select
+                    options={['A4', 'A3', 'A5', 'Letter', 'Legal'].map((v) => ({ value: v, label: v }))}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={4}>
+                <Form.Item name="orientation" label={t('orientation')}>
+                  <Select
+                    options={[
+                      { value: 'portrait', label: t('portrait') },
+                      { value: 'landscape', label: t('landscape') },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Form.Item name="isEnabled" label={t('isEnabled')} valuePropName="checked">
+                  <Switch />
+                </Form.Item>
+              </Col>
+              <Col span={2}>
+                <Form.Item name="sortOrder" label={t('sortOrder')}>
+                  <InputNumber min={0} style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item name="resourceKey" label={t('resourceKey')}>
+                  <Input placeholder="system/user" className="font-mono" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="sampleData"
+                  label={t('sampleData')}
+                  tooltip={t('sampleDataTip')}
+                >
+                  <Input.TextArea
+                    autoSize={{ minRows: 1, maxRows: 4 }}
+                    className="font-mono text-xs"
+                    placeholder='{"order":{"no":"SO-001","items":[{"sku":"A1","qty":2}]}}'
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Form>
+        </div>
+
+        {/* 画布容器：自动撑满剩余高度 */}
+        <div
+          className="min-h-[420px] flex-1 overflow-hidden rounded-lg border border-slate-200 dark:border-[#263349]"
           onPointerDownCapture={markDirty}
           onKeyDownCapture={markDirty}
         >
@@ -371,6 +445,7 @@ function parseSample(text?: string): Record<string, unknown> {
     const v = JSON.parse(text);
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   } catch {
+    // 示例数据非合法 JSON 时兜底为空对象
     return {};
   }
 }

@@ -27,6 +27,7 @@ function loadFromStorage(): RecentMenuItem[] {
     const data = localStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : [];
   } catch {
+    // localStorage 不可用或 JSON 损坏时回退为空数组
     return [];
   }
 }

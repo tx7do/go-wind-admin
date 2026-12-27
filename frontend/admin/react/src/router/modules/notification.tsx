@@ -2,8 +2,8 @@ import type { AppRouteObject } from '@go-wind/admin-react';
 import { createLazyRoute } from '@go-wind/admin-react';
 
 /**
- * 通知域路由配置：渠道配置、路由规则（事件 → 渠道）、投递台账
- * 站内信只是本域的一个 INTERNAL 渠道，故这三页与 /internal-message 平级而非挂在其下
+ * 通知域路由配置：渠道配置、通知模板、路由规则（事件 → 渠道）、投递台账
+ * 站内信只是本域的一个 INTERNAL 渠道，故与 /internal-message 平级而非挂在其下
  */
 export const notificationRoutes: AppRouteObject[] = [
   {
@@ -12,7 +12,7 @@ export const notificationRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:notification',
       icon: 'lucide:bell-ring', // Iconify 格式
-      order: 2006,
+      order: 90,
       keepAlive: true, // 保持组件状态
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
@@ -23,9 +23,20 @@ export const notificationRoutes: AppRouteObject[] = [
         element: createLazyRoute(() => import('@/pages/app/notification/channel')),
         meta: {
           title: 'routes:notification-channels',
-          icon: 'lucide:mail', // Iconify 格式
+          icon: 'lucide:radio', // Iconify 格式
           order: 1,
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+      },
+      {
+        name: 'notification-templates',
+        path: 'templates', // 相对路径，最终为 /notification/templates
+        element: createLazyRoute(() => import('@/pages/app/notification/template')),
+        meta: {
+          title: 'routes:notification-templates',
+          icon: 'lucide:layout-template',
+          order: 2,
+          authority: ['sys:platform_admin'],
         },
       },
       {
@@ -35,7 +46,7 @@ export const notificationRoutes: AppRouteObject[] = [
         meta: {
           title: 'routes:notification-rules',
           icon: 'lucide:git-branch',
-          order: 2,
+          order: 3,
           authority: ['sys:platform_admin'],
         },
       },
@@ -46,17 +57,6 @@ export const notificationRoutes: AppRouteObject[] = [
         meta: {
           title: 'routes:notification-deliveries',
           icon: 'lucide:send',
-          order: 3,
-          authority: ['sys:platform_admin'],
-        },
-      },
-      {
-        name: 'notification-templates',
-        path: 'templates', // 相对路径，最终为 /notification/templates
-        element: createLazyRoute(() => import('@/pages/app/notification/template')),
-        meta: {
-          title: 'routes:notification-templates',
-          icon: 'lucide:layout-template',
           order: 4,
           authority: ['sys:platform_admin'],
         },

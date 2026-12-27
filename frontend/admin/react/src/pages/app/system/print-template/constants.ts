@@ -46,6 +46,7 @@ export function extractRedundant(payload: string): { paperSize?: string; orienta
     const tpl = JSON.parse(payload || '{}');
     return { paperSize: tpl.paperSize, orientation: tpl.orientation };
   } catch {
+    // payload 非合法 JSON 时返回空对象，不阻断保存
     return {};
   }
 }

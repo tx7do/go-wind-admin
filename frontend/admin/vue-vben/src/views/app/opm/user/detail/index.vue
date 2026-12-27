@@ -61,7 +61,8 @@ async function handleBanAccount() {
     notification.success({
       message: $t('ui.notification.update_status_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('Failed to disable user account:', error);
     notification.error({
       message: $t('ui.notification.update_status_failed'),
     });

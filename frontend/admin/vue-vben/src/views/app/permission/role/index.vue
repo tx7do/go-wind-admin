@@ -197,7 +197,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete role:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

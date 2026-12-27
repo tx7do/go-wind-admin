@@ -17,18 +17,29 @@
 
       <!-- 触发条件：布尔指标单独说人话 -->
       <template #condition="scope: any">
-        <span v-if="scope.row.metric === 'DB_PING_FAIL'">
+        <span
+          v-if="scope.row.metric === 'DB_PING_FAIL'"
+          class="text-xs text-slate-500 dark:text-slate-300"
+        >
           {{ t("pages.monitor_alert.pingFailCondition") }}
         </span>
-        <span v-else>
+        <span v-else class="font-mono text-xs tabular-nums">
           {{ t(`pages.monitor_alert.opMap.${scope.row.op}`) }} {{ scope.row.threshold ?? "-" }}
         </span>
+      </template>
+
+      <!-- 重发冷却 -->
+      <template #cooldownMinutes="scope: any">
+        <span class="font-mono text-xs tabular-nums">{{ `${scope.row.cooldownMinutes ?? 30} min` }}</span>
       </template>
 
       <!-- 当前状态：来自最近一轮自动评估（每 5 分钟） -->
       <template #lastFiring="scope: any">
         <ElTag v-if="scope.row.lastFiring" size="small" round type="danger">
-          {{ t("pages.monitor_alert.firingNow") }}
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block size-1.5 animate-pulse rounded-full bg-red-500" />
+            {{ t("pages.monitor_alert.firingNow") }}
+          </span>
         </ElTag>
         <ElTag v-else size="small" round type="success">
           {{ t("pages.monitor_alert.firingNo") }}
@@ -37,9 +48,31 @@
 
       <!-- 渠道 -->
       <template #channel="scope: any">
-        <ElTag v-if="scope.row.channel" size="small" round>
+        <ElTag
+          v-if="scope.row.channel"
+          size="small"
+          round
+          :type="scope.row.channel === 'WEBHOOK' ? 'success' : 'primary'"
+        >
           {{ t(`pages.monitor_alert.channelMap.${scope.row.channel}`) }}
         </ElTag>
+        <span v-else>-</span>
+      </template>
+
+      <!-- 投递目标：等宽 + 溢出提示 + 一键复制 -->
+      <template #target="scope: any">
+        <div v-if="scope.row.target" class="flex min-w-0 items-center gap-1">
+          <ElTooltip :content="scope.row.target" placement="top" :show-after="300">
+            <span class="truncate font-mono text-xs">{{ scope.row.target }}</span>
+          </ElTooltip>
+          <ElButton
+            link
+            size="small"
+            class="shrink-0 !p-0.5 text-slate-400 hover:text-primary"
+            :icon="CopyDocument"
+            @click.stop="copyTarget(scope.row.target)"
+          />
+        </div>
         <span v-else>-</span>
       </template>
 
@@ -61,42 +94,63 @@
     <ElDialog
       v-model="evaluateVisible"
       :title="t('pages.monitor_alert.evaluateResultTitle')"
-      width="640px"
+      width="580px"
       align-center
       :close-on-click-modal="false"
     >
-      <div v-if="evaluateOutcomes.length === 0" class="evaluate-empty">
+      <div v-if="sortedEvaluateOutcomes.length === 0" class="evaluate-empty">
         {{ t("pages.monitor_alert.evaluateEmpty") }}
       </div>
-      <ElTable v-else :data="evaluateOutcomes" size="small" border max-height="420">
-        <ElTableColumn prop="name" :label="t('pages.monitor_alert.name')" min-width="140" />
-        <ElTableColumn :label="t('pages.monitor_alert.evaluateState')" width="90">
-          <template #default="{ row }">
-            <ElTag v-if="row.firing" size="small" type="danger">
-              {{ t("pages.monitor_alert.firingNow") }}
-            </ElTag>
-            <ElTag v-else size="small" type="success">
-              {{ t("pages.monitor_alert.firingNo") }}
-            </ElTag>
-          </template>
-        </ElTableColumn>
-        <ElTableColumn :label="t('pages.monitor_alert.evaluateValue')" width="110">
-          <template #default="{ row }">
-            {{ row.currentValue != null ? Number(row.currentValue).toFixed(2) : "-" }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn :label="t('pages.monitor_alert.evaluateNotified')" width="90">
-          <template #default="{ row }">
-            {{ row.notified ? t("pages.monitor_alert.notifiedYes") : "-" }}
-          </template>
-        </ElTableColumn>
-        <ElTableColumn
-          prop="reason"
-          :label="t('pages.monitor_alert.evaluateReason')"
-          min-width="180"
-          show-overflow-tooltip
-        />
-      </ElTable>
+      <div v-else>
+        <div class="mb-3 flex items-center gap-2 text-xs">
+          <span class="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300">
+            共 {{ sortedEvaluateOutcomes.length }} 条
+          </span>
+          <span
+            class="rounded px-2 py-0.5"
+            :class="
+              evaluateFiringCount > 0
+                ? 'bg-red-500/15 text-red-500'
+                : 'bg-slate-500/10 text-slate-500'
+            "
+          >
+            {{ t("pages.monitor_alert.firingNow") }} {{ evaluateFiringCount }}
+          </span>
+          <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-600 dark:text-emerald-400">
+            {{ t("pages.monitor_alert.firingNo") }} {{ evaluateNormalCount }}
+          </span>
+        </div>
+        <div class="max-h-[460px] space-y-2 overflow-auto pr-1">
+          <div
+            v-for="(o, idx) in sortedEvaluateOutcomes"
+            :key="`${o.name ?? idx}-${idx}`"
+            class="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"
+            :class="
+              o.firing
+                ? 'border-red-500/35 bg-red-500/5'
+                : 'border-slate-200 dark:border-[#263349] dark:bg-[#161f30]'
+            "
+          >
+            <div class="min-w-0">
+              <div class="truncate font-medium">{{ o.name }}</div>
+              <div
+                v-if="formatOutcomeNote(o)"
+                class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400"
+              >
+                {{ formatOutcomeNote(o) }}
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <span class="font-mono tabular-nums">
+                {{ o.currentValue != null ? Number(o.currentValue).toFixed(2) : "-" }}
+              </span>
+              <ElTag size="small" :type="o.firing ? 'danger' : 'success'" class="!m-0">
+                {{ o.firing ? t("pages.monitor_alert.firingNow") : t("pages.monitor_alert.firingNo") }}
+              </ElTag>
+            </div>
+          </div>
+        </div>
+      </div>
       <template #footer>
         <ElButton @click="evaluateVisible = false">{{ $t("common.button.cancel") }}</ElButton>
         <ElButton type="primary" :loading="evaluating" @click="handleEvaluate">
@@ -114,10 +168,10 @@ import {
   ElDialog,
   ElMessage,
   ElMessageBox,
-  ElTable,
-  ElTableColumn,
   ElTag,
+  ElTooltip,
 } from "element-plus";
+import { CaretRight, CopyDocument, Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -143,10 +197,51 @@ const evaluateVisible = ref(false);
 const evaluating = ref(false);
 const evaluateOutcomes = ref<any[]>([]);
 
+const sortedEvaluateOutcomes = computed(() =>
+  [...evaluateOutcomes.value].sort(
+    (a, b) => Number(Boolean(b.firing)) - Number(Boolean(a.firing))
+  )
+);
+
+const evaluateFiringCount = computed(
+  () => sortedEvaluateOutcomes.value.filter((o) => o.firing).length
+);
+
+const evaluateNormalCount = computed(
+  () => sortedEvaluateOutcomes.value.length - evaluateFiringCount.value
+);
+
+function translateReason(reason?: string): string {
+  if (!reason) return "";
+  const map: Record<string, string> = {
+    "no state change": "状态无变化",
+    "cooldown elapsed, re-alerted": "冷却已到，已重发告警",
+    "in cooldown": "冷却期内，暂不重发",
+    "first firing": "首次触发告警",
+    recovered: "已恢复正常",
+  };
+  return map[reason.trim().toLowerCase()] || reason;
+}
+
+function formatOutcomeNote(o: { notified?: boolean; reason?: string }): string {
+  return o.notified ? t("pages.monitor_alert.evaluateNotified") : translateReason(o.reason);
+}
+
+async function copyTarget(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success(t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("copy monitor alert target failed", error);
+  }
+}
+
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   search: {
     grid: true,
+    isExpandable: false,
+    showNumber: 6,
     fields: [
       {
         type: "input",
@@ -185,6 +280,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
       },
       {
         type: "select",
+        label: t("pages.monitor_alert.lastFiring"),
+        field: "lastFiring",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { value: true, label: t("pages.monitor_alert.firingNow") },
+          { value: false, label: t("pages.monitor_alert.firingNo") },
+        ],
+      },
+      {
+        type: "select",
         label: t("pages.monitor_alert.isEnabled"),
         field: "isEnabled",
         attrs: { placeholder: t("common.placeholder.select"), clearable: true },
@@ -211,10 +316,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         name: "evaluate",
         label: t("pages.monitor_alert.evaluateNow"),
-        icon: "lucide:play",
+        attrs: { icon: CaretRight },
       },
     ],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", icon: Plus },
+      },
+    ],
     defaultToolbar: ["refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true },
     emptyActionText: "common.button.add",
@@ -239,25 +350,26 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         prop: "cooldownMinutes",
         label: t("pages.monitor_alert.cooldownMinutes"),
-        width: 100,
-        formatter: (row: MonitorAlertRule) => `${row.cooldownMinutes ?? 30} min`,
+        width: 110,
+        align: "right",
+        slotName: "cooldownMinutes",
       },
       {
         prop: "channel",
         label: t("pages.monitor_alert.channel"),
-        width: 90,
+        width: 100,
         slotName: "channel",
       },
       {
         prop: "target",
         label: t("pages.monitor_alert.target"),
-        minWidth: 200,
-        formatter: (row: MonitorAlertRule) => row.target || "-",
+        minWidth: 220,
+        slotName: "target",
       },
       {
         prop: "lastFiring",
         label: t("pages.monitor_alert.lastFiring"),
-        width: 90,
+        width: 110,
         slotName: "lastFiring",
       },
       {

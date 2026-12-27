@@ -266,7 +266,8 @@ async function handleMarkAsRead(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to mark notification as read:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });
@@ -288,7 +289,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete inbox notification:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -307,7 +309,8 @@ async function handleMarkAllRead() {
       message: $t('ui.notification.operation_success'),
     });
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to mark all notifications as read:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });

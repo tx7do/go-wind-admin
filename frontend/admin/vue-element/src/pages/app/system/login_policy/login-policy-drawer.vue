@@ -2,73 +2,88 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '640px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.login_policy.targetId')" prop="targetId">
-        <ElInput
-          v-model="formData.targetId"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.login_policy.type')" prop="type">
-        <ElSelect
-          v-model="formData.type"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+      <div class="space-y-4">
+        <!-- 策略规则 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
         >
-          <ElOption
-            v-for="item in loginPolicyTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="$t('pages.login_policy.type')" prop="type">
+              <ElRadioGroup v-model="formData.type">
+                <ElRadioButton
+                  v-for="item in loginPolicyTypeList"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </ElRadioButton>
+              </ElRadioGroup>
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.login_policy.method')" prop="method">
-        <ElSelect
-          v-model="formData.method"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+            <ElFormItem :label="$t('pages.login_policy.method')" prop="method">
+              <ElSelect
+                v-model="formData.method"
+                :placeholder="$t('common.placeholder.select')"
+                filterable
+                clearable
+                style="width: 100%"
+              >
+                <ElOption
+                  v-for="item in loginPolicyMethodList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+            </ElFormItem>
+
+            <ElFormItem :label="$t('pages.login_policy.value')" prop="value">
+              <ElInput
+                v-model="formData.value"
+                class="font-mono"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
+
+            <!-- proto 中 target_id 是 uint32（目标用户ID）；IP/地区类策略应留空，限制内容填"策略值" -->
+            <ElFormItem :label="$t('pages.login_policy.targetId')" prop="targetId">
+              <ElInputNumber
+                v-model="formData.targetId"
+                :min="0"
+                :precision="0"
+                :placeholder="$t('common.placeholder.input')"
+                style="width: 100%"
+              />
+            </ElFormItem>
+          </div>
+        </div>
+
+        <!-- 原因说明 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
         >
-          <ElOption
-            v-for="item in loginPolicyMethodList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.login_policy.value')" prop="value">
-        <ElInput v-model="formData.value" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.login_policy.reason')" prop="reason">
-        <ElInput
-          v-model="formData.reason"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.login_policy.reason')" prop="reason" class="!mb-0">
+            <ElInput
+              v-model="formData.reason"
+              type="textarea"
+              :rows="3"
+              clearable
+              :placeholder="$t('common.placeholder.input')"
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -93,7 +108,6 @@ import {
   useUpdateLoginPolicy,
 } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
 
@@ -111,8 +125,14 @@ const currentId = ref<string>();
 const formRef = ref();
 
 // 表单数据
-const formData = reactive({
-  targetId: "",
+const formData = reactive<{
+  targetId: number | undefined;
+  type: string;
+  method: string;
+  value: string;
+  reason: string;
+}>({
+  targetId: undefined,
   type: "",
   method: "",
   value: "",
@@ -131,10 +151,10 @@ const title = computed(() =>
   isCreate.value ? $t("pages.login_policy.button.create") : $t("pages.login_policy.button.update")
 );
 
-// 打开抽屉
 // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const guard = useDrawerCloseGuard(() => ({ ...formData }));
 
+// 打开抽屉
 function open(row?: any) {
   visible.value = true;
 
@@ -143,7 +163,10 @@ function open(row?: any) {
     isCreate.value = false;
     currentId.value = row.id;
     // 仅回填表单声明的字段，避免把 id/createdAt 等不可变字段灌入 formData
-    formData.targetId = row.targetId ?? "";
+    formData.targetId =
+      row.targetId !== undefined && row.targetId !== null && row.targetId !== ""
+        ? Number(row.targetId)
+        : undefined;
     formData.type = row.type ?? "";
     formData.method = row.method ?? "";
     formData.value = row.value ?? "";
@@ -167,7 +190,7 @@ function handleClose() {
 
 // 重置表单
 function resetForm() {
-  formData.targetId = "";
+  formData.targetId = undefined;
   formData.type = "";
   formData.method = "";
   formData.value = "";
@@ -187,8 +210,8 @@ async function handleSubmit() {
     // 标注为索引签名类型使 targetId 可 delete（表单字段类型上非可选）
     const values: Record<string, any> = { ...formData };
 
-    // proto target_id 是 uint32：空串/undefined 会触发 protojson 400，留空不传
-    if (!values.targetId) {
+    // proto target_id 是 uint32：空串/undefined/null 会触发 protojson 400，留空不传
+    if (values.targetId === undefined || values.targetId === null) {
       delete values.targetId;
     }
 
@@ -205,6 +228,7 @@ async function handleSubmit() {
   } catch (error) {
     if (error !== false) {
       // 不是验证错误
+      console.error("保存登录策略失败", error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.createFailed")

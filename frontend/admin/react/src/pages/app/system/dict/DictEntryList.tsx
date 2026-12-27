@@ -15,16 +15,16 @@ import { enableBoolOptions, getEnableColor, getEnableLabel, getEntryLabel } from
 import DictEntryDrawer from './DictEntryDrawer';
 import { usePreferencesStore } from '@go-wind/admin-react';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
-import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface DictEntryListProps {
   typeId: number | null;
+  typeInfo?: any;
 }
 
 /**
  * 字典条目列表（右侧）
  */
-const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
+const DictEntryList: React.FC<DictEntryListProps> = ({ typeId, typeInfo }) => {
   const { t } = useTranslation('dict-entry');
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
@@ -69,18 +69,29 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
       title: t('entryValue'),
       dataIndex: 'entryValue',
       width: 150,
+      render: (_, record) => (
+        <span className="font-mono text-xs">{record.entryValue || '-'}</span>
+      ),
     },
     {
       title: t('numericValue'),
       dataIndex: 'numericValue',
       width: 95,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono tabular-nums">{record.numericValue ?? '-'}</span>
+      ),
     },
     {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
       width: 95,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono tabular-nums">{record.sortOrder ?? '-'}</span>
+      ),
     },
     {
       title: t('status'),
@@ -138,7 +149,18 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
           <ListTable<any>
             actionRef={actionRef}
             columns={columns}
-            headerTitle={false}
+            headerTitle={
+              typeInfo ? (
+                <span className="flex items-center gap-2">
+                  <span>{typeInfo.typeName}</span>
+                  {typeInfo.typeCode ? (
+                    <span className="rounded bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs font-normal text-blue-500 dark:text-blue-400">
+                      {typeInfo.typeCode}
+                    </span>
+                  ) : null}
+                </span>
+              ) : false
+            }
             params={{ typeId }}
             request={async (params) => {
               const query = new PaginationQuery({
@@ -178,8 +200,7 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
               <TableExportButton key="export" fetcher={fetchListDictEntries} columns={columns} filename="dict-entries" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setEditingEntry(null);
@@ -191,9 +212,9 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
               </Button>,
             ]}
             options={{
-              density: true,
-              fullScreen: true,
-              setting: { settingIcon: <ColumnSlidersIcon /> },
+              density: false,
+              fullScreen: false,
+              setting: false,
               reload: true,
             }}
             size="small"

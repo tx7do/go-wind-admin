@@ -34,6 +34,8 @@
    这里原先写 `var(--ant-box-shadow-tertiary)`，暗色实测解析成白 α
    （rgba(255,255,255,.008/.004/.004)），既违反 §2.3「暗色投影须黑」又几乎不显形。 */
 html[data-theme='dark'] .ai-chat-page .chat-card {
+  background: #0d1424;
+  border-color: #202c40;
   box-shadow: none;
 }
 html[data-theme='light'] .ai-chat-page .chat-card {
@@ -52,6 +54,11 @@ html[data-theme='light'] .ai-chat-page .chat-card {
   font-weight: 600;
   color: var(--ant-color-text-secondary);
   border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+html[data-theme='dark'] .ai-chat-page .panel-head {
+  background: #10192b;
+  border-bottom-color: #202c40;
 }
 
 .ai-chat-page .panel-head__title {
@@ -134,6 +141,12 @@ html[data-theme='light'] .ai-chat-page .chat-card {
   background: var(--ant-color-fill-tertiary);
 }
 
+.ai-chat-page .conv-item:focus,
+.ai-chat-page .conv-item:focus-visible {
+  outline: 1px solid rgba(148, 163, 184, 0.35);
+  outline-offset: -1px;
+}
+
 /* 选中态按 docs/design-language.md §4 定稿：主色实底 + 前景色文字 + 8px 圆角，
    不得用左侧竖条 / 淡色底 / 字重加粗区分。旧写法实测暗色下标题仅 3.29:1。
    antd 6 没有 primary-foreground 这个变量，实测白纸黑字存在的是 text-light-solid=#fff。 */
@@ -143,9 +156,13 @@ html[data-theme='light'] .ai-chat-page .chat-card {
 }
 
 .ai-chat-page .conv-item.is-active .conv-item__title,
-.ai-chat-page .conv-item.is-active .conv-item__time,
 .ai-chat-page .conv-item.is-active .row-op {
   color: inherit;
+}
+
+.ai-chat-page .conv-item.is-active .conv-item__time {
+  color: inherit;
+  opacity: 0.78;
 }
 
 .ai-chat-page .conv-item__text {
@@ -349,14 +366,25 @@ html[data-theme='light'] .ai-chat-page .chat-card {
   border-top-left-radius: 4px;
 }
 
+html[data-theme='dark'] .ai-chat-page .msg__bubble--ai {
+  background: #142038;
+  border-color: #263652;
+}
+
 .ai-chat-page .msg__foot {
   display: flex;
   gap: 4px;
   align-items: center;
-  margin-top: 6px;
+  padding-top: 6px;
+  margin-top: 8px;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--ant-color-text-placeholder);
+  border-top: 1px solid var(--ant-color-border-secondary);
+}
+
+html[data-theme='dark'] .ai-chat-page .msg__foot {
+  border-top-color: rgba(36, 50, 71, 0.7);
 }
 
 .ai-chat-page .typing {
@@ -425,6 +453,16 @@ html[data-theme='light'] .ai-chat-page .chat-card {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+html[data-theme='dark'] .ai-chat-page .composer {
+  background: #10192b;
+  border-top-color: #202c40;
+}
+
+html[data-theme='dark'] .ai-chat-page .composer__box {
+  background: #0d1424;
+  border-color: #243247;
 }
 
 .ai-chat-page .composer__box:hover {

@@ -1,12 +1,20 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @operate="handleOperate">
+      <!-- 用户名 -->
+      <template #username="scope: any">
+        <span class="inline-flex items-center gap-2 font-medium">
+          <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+          <span class="truncate">{{ scope.row.username || scope.row.userId || "-" }}</span>
+        </span>
+      </template>
+
       <!-- 租户 -->
       <template #tenant="scope: any">
-        <ElTag v-if="(scope.row.tenantId ?? 0) === 0" size="small">
+        <ElTag v-if="Number(scope.row.tenantId ?? 0) === 0" size="small">
           {{ $t("pages.online_session.platform") }}
         </ElTag>
-        <span v-else>#{{ scope.row.tenantId }}</span>
+        <span v-else class="font-mono text-xs tabular-nums">#{{ scope.row.tenantId }}</span>
       </template>
 
       <!-- 客户端类型 -->
@@ -20,11 +28,37 @@
         </ElTag>
       </template>
 
+      <!-- 登录 IP -->
+      <template #ipAddress="scope: any">
+        <div v-if="scope.row.ipAddress" class="inline-flex items-center gap-1.5">
+          <span class="font-mono text-xs">{{ scope.row.ipAddress }}</span>
+          <ElIcon
+            class="shrink-0 cursor-pointer text-[var(--el-color-primary)] opacity-75 hover:opacity-100"
+            @click.stop="handleCopy(scope.row.ipAddress)"
+          >
+            <CopyDocument />
+          </ElIcon>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 浏览器/设备 -->
       <template #userAgent="scope: any">
-        <span class="ua-cell" :title="scope.row.userAgent || ''">
-          {{ scope.row.userAgent || "-" }}
-        </span>
+        <ElTooltip
+          :content="scope.row.userAgent || '-'"
+          placement="top-start"
+          :show-after="300"
+        >
+          <span class="ua-cell text-xs">
+            {{ parseUserAgent(scope.row.userAgent) }}
+          </span>
+        </ElTooltip>
+      </template>
+
+      <!-- 设备 ID -->
+      <template #deviceId="scope: any">
+        <span v-if="scope.row.deviceId" class="font-mono text-xs">{{ scope.row.deviceId }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
   </div>
@@ -32,7 +66,8 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { ElMessage, ElMessageBox, ElTag } from "element-plus";
+import { ElIcon, ElMessage, ElMessageBox, ElTag, ElTooltip } from "element-plus";
+import { CopyDocument } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -47,6 +82,38 @@ import { $t } from "@go-wind/admin-element";
 const { mutateAsync: forceLogout } = useForceLogoutSession();
 
 const pageRef = ref();
+
+/** 轻量解析 User-Agent 为可读摘要（如 Chrome 159 · Windows） */
+function parseUserAgent(ua?: string): string {
+  if (!ua) return "-";
+  let browser = "";
+  const edge = ua.match(/Edg\/(\d+)/);
+  const chrome = ua.match(/Chrome\/(\d+)/);
+  const firefox = ua.match(/Firefox\/(\d+)/);
+  const safari = ua.match(/Version\/(\d+).*Safari/);
+  if (edge) browser = `Edge ${edge[1]}`;
+  else if (chrome) browser = `Chrome ${chrome[1]}`;
+  else if (firefox) browser = `Firefox ${firefox[1]}`;
+  else if (safari) browser = `Safari ${safari[1]}`;
+
+  let os = "";
+  if (/Windows NT/.test(ua)) os = "Windows";
+  else if (/Mac OS X/.test(ua)) os = /iPhone|iPad/.test(ua) ? "iOS" : "macOS";
+  else if (/Android/.test(ua)) os = "Android";
+  else if (/Linux/.test(ua)) os = "Linux";
+
+  if (browser && os) return `${browser} · ${os}`;
+  return browser || os || ua;
+}
+
+async function handleCopy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("复制失败", error);
+  }
+}
 
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
@@ -81,8 +148,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "username", label: $t("pages.online_session.username"), minWidth: 120 },
+      {
+        prop: "username",
+        label: $t("pages.online_session.username"),
+        minWidth: 140,
+        slotName: "username",
+      },
       {
         prop: "tenantId",
         label: $t("pages.online_session.tenant"),
@@ -95,7 +166,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         width: 100,
         slotName: "clientType",
       },
-      { prop: "ipAddress", label: $t("pages.online_session.ipAddress"), minWidth: 130 },
+      {
+        prop: "ipAddress",
+        label: $t("pages.online_session.ipAddress"),
+        width: 160,
+        slotName: "ipAddress",
+      },
       {
         prop: "userAgent",
         label: $t("pages.online_session.userAgent"),
@@ -105,8 +181,8 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         prop: "deviceId",
         label: $t("pages.online_session.deviceId"),
-        width: 120,
-        formatter: (row: any) => row.deviceId || "-",
+        width: 140,
+        slotName: "deviceId",
       },
       {
         prop: "loginAt",
@@ -165,6 +241,7 @@ async function handleOperate(data: { name: string; row: OnlineSession }) {
     ElMessage.success($t("pages.online_session.forceLogoutSuccess"));
     pageRef.value?.refresh();
   } catch (error: any) {
+    console.error("强制下线失败", error);
     ElMessage.error(error?.message || $t("pages.online_session.forceLogoutFailed"));
   }
 }

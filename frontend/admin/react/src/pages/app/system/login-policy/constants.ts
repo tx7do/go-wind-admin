@@ -34,7 +34,6 @@ export function getPolicyTypeOptions(t: TFn) {
 /** 限制方式颜色映射 */
 export const POLICY_METHOD_COLORS: Record<string, string> = {
   IP: 'blue',
-  MAC: 'green',
   REGION: 'cyan',
   TIME: 'purple',
   DEVICE: 'orange',
@@ -44,7 +43,6 @@ export const POLICY_METHOD_COLORS: Record<string, string> = {
 export function getPolicyMethodMap(t: TFn) {
   return {
     IP: { text: t('policyMethod.IP'), color: POLICY_METHOD_COLORS.IP },
-    MAC: { text: t('policyMethod.MAC'), color: POLICY_METHOD_COLORS.MAC },
     REGION: { text: t('policyMethod.REGION'), color: POLICY_METHOD_COLORS.REGION },
     TIME: { text: t('policyMethod.TIME'), color: POLICY_METHOD_COLORS.TIME },
     DEVICE: { text: t('policyMethod.DEVICE'), color: POLICY_METHOD_COLORS.DEVICE },
@@ -58,7 +56,5 @@ export function getPolicyMethodOptions(t: TFn) {
     { label: t('policyMethod.REGION'), value: 'REGION' },
     { label: t('policyMethod.TIME'), value: 'TIME' },
     { label: t('policyMethod.DEVICE'), value: 'DEVICE' },
-    // MAC 不在下拉中：HTTP 请求上下文拿不到 MAC 地址，选了也永不命中
-    // （后端枚举保留兼容存量数据，表格对存量 MAC 行仍正常渲染）。
   ];
 }

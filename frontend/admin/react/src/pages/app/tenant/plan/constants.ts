@@ -71,12 +71,14 @@ export const QUOTA_TYPE_COLORS: Record<string, string> = {
   USER_LIMIT: 'processing',
   STORAGE: 'warning',
   API_CALL: 'default',
+  AI_TOKENS: 'purple',
 };
 
 export const QUOTA_TYPE_STATUS: Record<string, string> = {
   USER_LIMIT: 'Processing',
   STORAGE: 'Warning',
   API_CALL: 'Default',
+  AI_TOKENS: 'Processing',
 };
 
 export function getQuotaTypeMap(t: TFn) {
@@ -84,6 +86,7 @@ export function getQuotaTypeMap(t: TFn) {
     USER_LIMIT: { text: t('quotaType.USER_LIMIT'), color: QUOTA_TYPE_COLORS.USER_LIMIT },
     STORAGE: { text: t('quotaType.STORAGE'), color: QUOTA_TYPE_COLORS.STORAGE },
     API_CALL: { text: t('quotaType.API_CALL'), color: QUOTA_TYPE_COLORS.API_CALL },
+    AI_TOKENS: { text: t('quotaType.AI_TOKENS'), color: QUOTA_TYPE_COLORS.AI_TOKENS },
   };
 }
 
@@ -92,6 +95,7 @@ export function getQuotaTypeOptions(t: TFn) {
     { label: t('quotaType.USER_LIMIT'), value: 'USER_LIMIT' },
     { label: t('quotaType.STORAGE'), value: 'STORAGE' },
     { label: t('quotaType.API_CALL'), value: 'API_CALL' },
+    { label: t('quotaType.AI_TOKENS'), value: 'AI_TOKENS' },
   ];
 }
 
@@ -119,6 +123,8 @@ export const MODULE_LABEL_KEYS: string[] = [
   'INTERNAL_MESSAGE',
   'FILE',
   'TASK',
+  'WORKFLOW',
+  'AI',
 ];
 
 export function getModuleOptions(t: TFn) {

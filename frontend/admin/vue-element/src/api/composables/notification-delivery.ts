@@ -40,12 +40,19 @@ export async function fetchListNotificationDeliveries(
 
 // 枚举值即 i18n key 末段，故展示文案按 `enum.notificationDelivery.<field>.<VALUE>` 取。
 const EVENT_TYPE_KEYS: notificationservicev1_EventType[] = [
+  "MONITOR_ALERT",
+  "PLAN_EXPIRING",
+  "QUOTA_EXCEEDED",
+  "APPROVAL_FINISHED",
   "PASSWORD_RESET_CODE",
   "CONTACT_BIND_CODE",
+  "PHONE_BIND_CODE",
   "CHANNEL_TEST_EMAIL",
+  "CHANNEL_TEST_SMS",
+  "CHANNEL_TEST_EXT",
   "INTERNAL_MESSAGE",
 ];
-const CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "SMS", "WEBHOOK", "INTERNAL"];
+const CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "SMS", "WEBHOOK", "INTERNAL", "EXT"];
 const STATUS_KEYS: notificationservicev1_DeliveryStatus[] = [
   "SENDING",
   "SENT",
@@ -77,7 +84,7 @@ export const notificationDeliveryChannelList = computed(() =>
  * WEBHOOK 规则，台账里就会出现 WEBHOOK 行——筛选项跟着渠道全集走。SMS 自 2026-10-15 起有投递实现
  * （渠道页配好短信账号后即可写出台账行），进下拉。
  */
-const FILTERED_CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "INTERNAL", "WEBHOOK", "SMS"];
+const FILTERED_CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "WEBHOOK", "SMS", "EXT", "INTERNAL"];
 
 export const notificationDeliveryChannelFilterList = computed(
   () =>
@@ -126,6 +133,7 @@ const NOTIFICATION_DELIVERY_CHANNEL_TAG_TYPE_MAP: Record<string, TagType> = {
   SMS: "success",
   WEBHOOK: "info",
   INTERNAL: "warning",
+  EXT: "primary",
   DEFAULT: "info",
 };
 

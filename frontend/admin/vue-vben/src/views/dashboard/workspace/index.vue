@@ -33,7 +33,7 @@ const QUICK_LINKS = [
   { path: '/workflow/approval-center', labelKey: 'menu.workflow.approvalCenter', icon: 'lucide:check-circle-2', tone: 'emerald' },
   { path: '/system/dict', labelKey: 'menu.system.dict', icon: 'lucide:book-open', tone: 'cyan' },
   { path: '/system/tasks', labelKey: 'menu.system.task', icon: 'lucide:clock', tone: 'cyan' },
-  { path: '/system/online-sessions', labelKey: 'menu.system.onlineSessions', icon: 'lucide:globe', tone: 'violet' },
+  { path: '/monitor/online-sessions', labelKey: 'menu.system.onlineSessions', icon: 'lucide:globe', tone: 'violet' },
   { path: '/log/login-audit-logs', labelKey: 'menu.log.loginAuditLog', icon: 'lucide:file-search', tone: 'emerald' },
 ];
 
@@ -223,8 +223,8 @@ function badgeClass(tone: string): string {
               class="cursor-pointer text-right transition-opacity hover:opacity-80"
               role="button"
               tabindex="0"
-              @click="router.push('/system/online-sessions')"
-              @keydown.enter="router.push('/system/online-sessions')"
+              @click="router.push('/monitor/online-sessions')"
+              @keydown.enter="router.push('/monitor/online-sessions')"
             >
               <div class="text-muted-foreground text-xs">
                 {{ $t('page.workspace.mySessions.title') }}
@@ -399,7 +399,7 @@ function badgeClass(tone: string): string {
               <a-button
                 type="link"
                 size="small"
-                @click="router.push('/system/online-sessions')"
+                @click="router.push('/monitor/online-sessions')"
               >
                 {{ $t('page.workspace.mySessions.manage') }}
               </a-button>

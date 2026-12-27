@@ -6,8 +6,8 @@
     :before-close="handleContainerBeforeClose"
     @close="handleClose"
   >
-    <!-- 内容区域（支持 v-loading） -->
-    <div v-loading="loading">
+    <!-- 内容区域（支持 v-loading；flow-root 防止首个子元素 margin-top 折叠溢出导致遮罩露边） -->
+    <div v-loading="loading" class="flow-root min-h-[120px]">
       <!-- 自定义内容模式：default slot 替代 ProForm -->
       <slot v-if="$slots.default" />
 
@@ -152,8 +152,9 @@ async function handleSubmit() {
     await props.config.submitAction?.(props.formData!);
     emit("submit");
     visible.value = false;
-  } catch {
+  } catch (error) {
     // 仅提交动作失败会进入此分支（校验失败已在上方提前 return）
+    console.error("提交表单失败", error);
     ElMessage.error(t("common.operationFailed"));
   } finally {
     submitting.value = false;

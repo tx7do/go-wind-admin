@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { Button, Tag, Tooltip, App } from 'antd';
+import { Button, Tag, Tooltip, Typography, App } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, CloudOutlined, LaptopOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +74,21 @@ export default function AiProviderPage() {
           <Tag color="green">{t('modelTypeLocal')}</Tag>
         ),
     },
-    { title: t('modelName'), dataIndex: 'modelName', ellipsis: true },
+    {
+      title: t('modelName'),
+      dataIndex: 'modelName',
+      width: 200,
+      ellipsis: true,
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.modelName ? (
+          <span className="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200">
+            {record.modelName}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
@@ -98,14 +112,34 @@ export default function AiProviderPage() {
     {
       title: t('endpoint'),
       dataIndex: 'baseUrl',
+      width: 260,
       ellipsis: true,
       hideInSearch: true,
-      render: (_, record) =>
-        record.modelType === 'CLOUD'
-          ? record.baseUrl || '-'
-          : `${record.localHost || 'localhost'}:${record.localPort ?? 11434}`,
+      render: (_, record) => {
+        const ep =
+          record.modelType === 'CLOUD'
+            ? record.baseUrl || ''
+            : `${record.localHost || 'localhost'}:${record.localPort ?? 11434}`;
+        return ep ? (
+          <Typography.Text
+            copyable={{ text: ep }}
+            ellipsis={{ tooltip: ep }}
+            className="max-w-[230px] font-mono text-xs"
+          >
+            {ep}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
+      },
     },
-    { title: t('remark'), dataIndex: 'remark', ellipsis: true, hideInSearch: true },
+    {
+      title: t('remark'),
+      dataIndex: 'remark',
+      ellipsis: true,
+      hideInSearch: true,
+      render: (_, record) => record.remark || <span className="text-slate-400">-</span>,
+    },
     {
       title: t('action'),
       valueType: 'option',
@@ -164,8 +198,7 @@ export default function AiProviderPage() {
           <Tooltip key="create-tip" title={t('isDefaultTooltip')}>
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setSelected(undefined);

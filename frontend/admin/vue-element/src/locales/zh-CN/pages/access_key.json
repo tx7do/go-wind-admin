@@ -16,6 +16,7 @@
   "secretDialogHint": "密钥仅此一次明文展示，服务端只保存 SHA-256 摘要，关闭后无法再查看。",
   "secretCopied": "密钥已复制",
   "resetSecret": "重置密钥",
+  "resetSecretFor": "重置对象",
   "resetConfirm": "生成新密钥？旧密钥立即失效，已签发的令牌在过期前仍有效。",
   "resetSuccess": "密钥已重置",
   "resetFailed": "重置失败"

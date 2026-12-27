@@ -47,21 +47,9 @@ const LanguageManagement = () => {
   // 列配置
   const columns: ProColumns<Language>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('nativeName'),
       dataIndex: 'nativeName',
-      width: 120,
+      width: 140,
     },
     {
       title: t('languageName'),
@@ -71,13 +59,25 @@ const LanguageManagement = () => {
     {
       title: t('languageCode'),
       dataIndex: 'languageCode',
-      width: 150,
+      width: 140,
+      render: (_, record) =>
+        record.languageCode ? (
+          <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+            {record.languageCode}
+          </span>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
       width: 100,
-      hideInSearch: true,
+      valueType: 'select',
+      valueEnum: {
+        true: { text: t('yes'), status: 'Success' },
+        false: { text: t('no'), status: 'Error' },
+      },
       render: (_, record) => {
         const enabled = record.isEnabled as boolean;
         return <Tag color={enableBoolToColor(enabled)}>{enabled ? t('yes') : t('no')}</Tag>;
@@ -88,16 +88,22 @@ const LanguageManagement = () => {
       dataIndex: 'isDefault',
       width: 100,
       hideInSearch: true,
-      render: (_, record) => {
-        const isDefault = record.isDefault as boolean;
-        return <Tag color={enableBoolToColor(isDefault)}>{isDefault ? t('yes') : t('no')}</Tag>;
-      },
+      render: (_, record) =>
+        record.isDefault ? (
+          <Tag color="blue">{t('yes')}</Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
-      width: 100,
+      width: 90,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono tabular-nums">{record.sortOrder ?? '-'}</span>
+      ),
     },
     {
       title: t('createdAt'),
@@ -111,6 +117,7 @@ const LanguageManagement = () => {
       title: t('action'),
       valueType: 'option',
       width: 150,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -165,7 +172,7 @@ const LanguageManagement = () => {
                     ? Object.entries(sorter).map(([key, value]) =>
                         value === 'ascend' ? key : `-${key}`,
                       )
-                    : undefined,
+                    : ['sortOrder'],
               });
 
               const response = await fetchListLanguages(query);
@@ -190,8 +197,7 @@ const LanguageManagement = () => {
               <TableExportButton key="export" fetcher={fetchListLanguages} columns={columns} filename="languages" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

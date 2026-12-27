@@ -11,6 +11,13 @@
   "quotaValue": "Quota Value",
   "plan": "Associated Plan",
   "moduleWhitelist": "Module Whitelist",
+  "sectionBasic": "Basic Settings",
+  "sectionModules": "Module Whitelist",
+  "sectionOther": "Notes",
+  "selectAll": "Select All",
+  "clearAll": "Clear",
+  "selectedCount": "{selected} / {total} selected",
+  "daysUnit": "days",
   "button": {
     "create": "Create"
   }

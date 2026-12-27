@@ -110,7 +110,8 @@ const PermissionGroupDrawer: React.FC<PermissionGroupDrawerProps> = ({
         await createMutation.mutateAsync({ data: { ...values, children: [] } as any });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Failed to submit permission group form:', error);
       return false;
     } finally {
       setConfirmLoading(false);

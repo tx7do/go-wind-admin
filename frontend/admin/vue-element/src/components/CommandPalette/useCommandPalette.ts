@@ -160,6 +160,7 @@ export function useCommandPalette() {
       const data = localStorage.getItem(STORAGE_KEY);
       history.value = data ? JSON.parse(data) : [];
     } catch {
+      // localStorage 不可用或历史记录 JSON 损坏时回退为空数组
       history.value = [];
     }
   }

@@ -219,31 +219,36 @@ html.dark {
     box-shadow: var(--dark-drawer-shadow) !important;
 
     .el-drawer__header {
-      background-color: var(--dark-bg-drawer-header) !important;
-      border-bottom: 1px solid var(--dark-border) !important;
-      // 微弱底部分割线渐变，增强边界柔和感
-      background-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.15)) !important;
-      
+      background-color: var(--dark-bg-drawer) !important;
+      background-image: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 16px 24px !important;
+      margin: 0 !important;
+
       .el-drawer__title {
-        color: var(--dark-text-primary) !important;
-        font-size: 18px !important;
+        color: #f8fafc !important;
+        font-size: 16px !important;
         font-weight: 600 !important;
         letter-spacing: 0.01em !important;
       }
 
-      // 关闭按钮
+      // 关闭按钮：圆角微光 hover
       .el-drawer__close-btn {
-        color: var(--dark-text-secondary) !important;
+        color: #94a3b8 !important;
+        border-radius: 6px !important;
+        padding: 4px !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
 
         &:hover {
-          color: var(--dark-text-primary) !important;
-          background-color: rgba(255, 255, 255, 0.06) !important;
+          color: #f8fafc !important;
+          background-color: rgba(255, 255, 255, 0.08) !important;
         }
       }
     }
 
     .el-drawer__body {
       background-color: var(--dark-bg-drawer) !important;
+      padding: 20px 24px !important;
 
 
       // 暗黑模式下 Drawer body 滚动条优化
@@ -266,12 +271,10 @@ html.dark {
     }
 
     .el-drawer__footer {
-      background-color: var(--dark-bg-drawer-footer) !important;
-      border-top: 1px solid var(--dark-border) !important;
-      // 与亮色模式统一的内边距，确保按钮区与表单内容有足够间距
-      padding: 16px 20px !important;
-      // 微弱顶部分割线渐变，增强边界柔和感
-      background-image: linear-gradient(to top, transparent, rgba(0, 0, 0, 0.15)) !important;
+      background-color: var(--dark-bg-drawer) !important;
+      background-image: none !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 14px 24px !important;
     }
   }
 
@@ -554,10 +557,22 @@ html.dark {
       color: var(--dark-text-primary) !important;
     }
 
-    .el-radio__inner,
+    .el-radio__inner {
+      background-color: #161f30 !important;
+      border-color: #475569 !important;
+    }
+
     .el-checkbox__inner {
-      background-color: var(--dark-bg-table) !important;
-      border-color: var(--dark-border) !important;
+      background-color: #161f30 !important;
+      border-color: #475569 !important;
+      border-radius: 4px !important;
+    }
+
+    &:hover {
+      .el-radio__inner,
+      .el-checkbox__inner {
+        border-color: var(--dark-primary) !important;
+      }
     }
 
     &.is-checked {
@@ -571,6 +586,39 @@ html.dark {
       .el-checkbox__label {
         color: var(--dark-primary) !important;
         font-weight: 500 !important; // 选中态增加字重
+      }
+    }
+  }
+
+  // 分段单选按钮（对齐 react Radio.Button 暗色质感 + 利落 6px 端圆角）
+  .el-radio-group {
+    .el-radio-button {
+      .el-radio-button__inner {
+        background-color: #161f30 !important;
+        border-color: #263349 !important;
+        color: #94a3b8 !important;
+        box-shadow: none !important;
+      }
+
+      &:hover .el-radio-button__inner {
+        color: #e2e8f0 !important;
+      }
+
+      &:first-child .el-radio-button__inner {
+        border-top-left-radius: 6px !important;
+        border-bottom-left-radius: 6px !important;
+      }
+
+      &:last-child .el-radio-button__inner {
+        border-top-right-radius: 6px !important;
+        border-bottom-right-radius: 6px !important;
+      }
+
+      &.is-active .el-radio-button__inner {
+        background-color: var(--dark-primary) !important;
+        border-color: var(--dark-primary) !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
       }
     }
   }
@@ -1003,5 +1051,109 @@ html.dark {
   .el-form .el-form-item.is-error .el-textarea__inner:focus {
     box-shadow: 0 0 0 1px var(--dark-error) inset,
                 0 0 0 3px color-mix(in srgb, var(--el-color-danger) 14%, transparent) !important;
+  }
+
+  // 全局 v-loading 遮罩：替换 EP 默认纯黑 rgba(0,0,0,0.8) 黑块，改为柔和半透明毛玻璃
+  .el-loading-mask {
+    background-color: rgba(17, 24, 39, 0.55) !important;
+    backdrop-filter: blur(2px);
+  }
+
+  .el-drawer__body .el-loading-mask {
+    border-radius: 6px;
+  }
+
+  // 富文本编辑器（TipTap）：统一冷调深蓝 + 去掉原生颜色选择器刺眼白框
+  .tiptap-editor-wrapper.tiptap-editor-dark {
+    --tte-bg-primary: #0f172a !important;
+    --tte-bg-secondary: #161f30 !important;
+    --tte-bg-tertiary: #1e293b !important;
+    --tte-toolbar-bg: #161f30 !important;
+    --tte-statusbar-bg: #161f30 !important;
+    --tte-border-primary: #263349 !important;
+    --tte-border-secondary: #1e293b !important;
+    --tte-toolbar-btn-hover: #223047 !important;
+  }
+
+  .tiptap-editor-dark .toolbar-color-picker {
+    background-color: #161f30 !important;
+    border: 1px solid #334155 !important;
+    border-radius: 4px !important;
+    padding: 2px !important;
+    appearance: none;
+    -webkit-appearance: none;
+
+    &:hover {
+      border-color: var(--dark-primary) !important;
+    }
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    &::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+    }
+  }
+
+  // Monaco 代码编辑器冷海蓝主题覆写（对齐 React pro-components-dark.css）
+  .monaco-editor,
+  .monaco-editor-background,
+  .monaco-editor .inputarea.ime-input,
+  .monaco-editor .margin,
+  .monaco-editor .minimap,
+  .monaco-editor .minimap-shadow-visible {
+    background-color: #111827 !important;
+    --vscode-editor-background: #111827 !important;
+    --vscode-editorGutter-background: #111827 !important;
+  }
+
+  .monaco-editor .margin {
+    border-right: 1px solid #1e2a3f;
+  }
+
+  .monaco-editor .view-overlays .current-line {
+    background-color: rgba(59, 130, 246, 0.08) !important;
+    border-color: rgba(59, 130, 246, 0.14) !important;
+  }
+
+  .monaco-editor .margin-view-overlays .current-line-margin {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+    border: none !important;
+  }
+
+  .monaco-editor .line-numbers {
+    color: #64748b !important;
+  }
+
+  .monaco-editor .line-numbers.active-line-number {
+    color: #cbd5e1 !important;
+  }
+
+  .monaco-scrollable-element > .scrollbar > .slider {
+    background: rgba(148, 163, 184, 0.25) !important;
+    border-radius: 9999px !important;
+  }
+
+  .monaco-scrollable-element > .scrollbar > .slider:hover {
+    background: rgba(148, 163, 184, 0.45) !important;
+  }
+
+  .monaco-editor .decorationsOverviewRuler,
+  .monaco-editor .overview-ruler {
+    background-color: transparent !important;
+  }
+
+  // Popover 浮层：统一冷海蓝表面 + 细边框 + 同色箭头（消除暖灰发闷）
+  .el-popover.el-popper {
+    background-color: #111827 !important;
+    border-color: #263349 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .el-popover.el-popper .el-popper__arrow::before {
+    background-color: #111827 !important;
+    border-color: #263349 !important;
   }
 }

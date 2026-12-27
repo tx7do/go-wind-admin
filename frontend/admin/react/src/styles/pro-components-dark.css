@@ -39,6 +39,55 @@
   ) !important;
 }
 
+/* 表格选中行高亮（如字典管理左侧主表、主从联动列表） */
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td,
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 10%,
+    var(--ant-color-bg-container)
+  ) !important;
+}
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--app-color-primary, #006be6);
+}
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td,
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 14%,
+    var(--ant-color-bg-container)
+  ) !important;
+}
+[data-theme='dark'] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td,
+[data-theme='dark']
+  .ant-table-wrapper
+  .ant-table-tbody
+  > tr.ant-table-row-selected
+  > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 16%,
+    var(--ant-color-bg-container)
+  ) !important;
+}
+[data-theme='dark']
+  .ant-table-wrapper
+  .ant-table-tbody
+  > tr.ant-table-row-selected:hover
+  > td,
+[data-theme='dark']
+  .ant-table-wrapper
+  .ant-table-tbody
+  > tr.ant-table-row-selected:hover
+  > td.ant-table-cell-fix {
+  background-color: color-mix(
+    in srgb,
+    var(--app-color-primary, #006be6) 20%,
+    var(--ant-color-bg-container)
+  ) !important;
+}
+
 /* ========== 列表斑马纹（已去重：改用干净纯色底 + 极淡水平发丝线 + 主色微光 hover） ========== */
 /* 现代后台去灰去斑马纹：偶数行与底色保持一致，避免老式 Excel 灰杠感。 */
 .ant-table-wrapper
@@ -249,17 +298,21 @@
   text-align: center;
 }
 
-/* 表体行：柔和护眼主文本 + 极细水平发丝线 */
-[data-theme='dark'] .ant-pro-table .ant-table-tbody > tr > td {
+/* 表体行：柔和护眼主文本 + 极细水平发丝线（排除 .ant-table-measure-row，避免测量行被撑高成表头下方空白条） */
+[data-theme='dark'] .ant-pro-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   color: #e2e8f0 !important;
   border-bottom-color: rgba(255, 255, 255, 0.05) !important;
   padding-top: 12px !important;
   padding-bottom: 12px !important;
 }
-[data-theme='light'] .ant-pro-table .ant-table-tbody > tr > td {
+[data-theme='light'] .ant-pro-table .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   border-bottom-color: #f1f5f9 !important;
   padding-top: 12px !important;
   padding-bottom: 12px !important;
+}
+.ant-pro-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
 }
 
 /* ============================================================
@@ -483,15 +536,23 @@ html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-inp
 .ant-pro-table-search .ant-form-item-row.ant-form-item-row {
   display: flex;
   flex-flow: row nowrap !important;
-  align-items: center;
+  align-items: center !important;
   width: 100%;
 }
 .ant-pro-table-search .ant-form-item-label.ant-form-item-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   flex: 0 0 auto;
   min-width: 76px;
+  padding: 0 !important;
   text-align: right;
 }
 .ant-pro-table-search .ant-form-item-label > label {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  line-height: 1.2;
   white-space: nowrap;
 }
 .ant-pro-table-search .ant-form-item-control {
@@ -756,17 +817,24 @@ html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-inp
   border-bottom-color: #e2e8f0 !important;
 }
 
-/* ========== 暗黑模式：Radio.Button 未选中态 ========== */
+/* ========== 暗黑模式：Radio.Button 未选中态（清透冷蓝灰，对齐输入框色板） ========== */
 [data-theme='dark'] .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #8b949e !important;
+  background-color: #161f30 !important;
+  border-color: #263349 !important;
+  color: #94a3b8 !important;
+}
+[data-theme='dark'] .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked)::before {
+  background-color: #263349 !important;
 }
 [data-theme='dark'] .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) span {
-  color: #8b949e !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme='dark'] .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):hover {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+[data-theme='dark'] .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):hover span {
   color: #f8fafc !important;
 }
 
@@ -812,33 +880,85 @@ html[data-theme='dark'] .ant-form .ant-input.ant-input-status-error:not(.ant-inp
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-/* ========== Modal / 弹窗内输入类控件 ========== */
-/* 2026-12-26 晚起输入控件全站统一取 #161F30 微浮起冷灰蓝底（design-language.md §2.3），
-   弹窗里也是凹槽——原「与弹窗面 #1C2128 同层」的重涂规则已删除，否则弹窗内外两套形态。
-   下方默认按钮与内嵌表格仍按同层教义保留。 */
+/* ========== Modal 全局结构与外观（亮/暗双主题统一 header/footer 分割线与关闭按钮） ========== */
+.ant-modal .ant-modal-container,
+.ant-modal .ant-modal-content {
+  border-radius: 12px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.ant-modal .ant-modal-header {
+  margin-bottom: 0 !important;
+  padding: 16px 24px !important;
+  border-bottom: 1px solid var(--ant-color-border-secondary, rgba(15, 23, 42, 0.08));
+}
+.ant-modal .ant-modal-body {
+  padding: 20px 24px !important;
+}
+.ant-modal .ant-modal-footer {
+  margin-top: 0 !important;
+  padding: 12px 24px !important;
+  border-top: 1px solid var(--ant-color-border-secondary, rgba(15, 23, 42, 0.08));
+}
+.ant-modal .ant-modal-close {
+  top: 12px !important;
+  inset-inline-end: 14px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ant-modal .ant-modal-close:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ant-modal .ant-modal-close:focus-visible {
+  outline: 1px solid rgba(100, 116, 139, 0.45) !important;
+  outline-offset: 0 !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-close:focus-visible {
+  outline: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-container,
+html[data-theme='dark'] .ant-modal .ant-modal-content {
+  background-color: #111827 !important;
+  border: 1px solid #263349 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-header {
+  background-color: #111827 !important;
+  border-bottom-color: #263349 !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-footer {
+  background-color: #111827 !important;
+  border-top-color: #263349 !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-close {
+  color: #94a3b8 !important;
+}
+html[data-theme='dark'] .ant-modal .ant-modal-close:hover {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+  color: #f8fafc !important;
+}
 
-/* 弹窗域默认（取消/次要）按钮：与弹窗面同层 #1C2128，仅靠边框区分——与上方输入类
-   控件同一教义。全局版本的重涂块原在「默认/取消按钮」节，已随其死亡一并移除
-   （死亡原因与抽屉/页面场景为何不需要补档，见该节留下的注释）。 */
+/* ========== Modal / 弹窗内输入类控件 ========== */
+/* 弹窗域默认（取消/次要）按钮：冷灰蓝微浮底 + 清晰边框，与全站抽屉保持一致 */
 html[data-theme='dark'] .ant-modal .ant-btn-default {
-  background-color: #1c2128 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #161f30 !important;
+  border-color: #2a3950 !important;
   color: #f8fafc !important;
 }
 html[data-theme='dark'] .ant-modal .ant-btn-default:hover {
-  background-color: #262c36 !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
-  /* #f0f6fc 是 GitHub 灰、不在 §2.3 色板；与同块静止态 #f8fafc 对齐 */
+  background-color: #1e293b !important;
+  border-color: #3b4f6e !important;
   color: #f8fafc !important;
 }
 
-/* 弹窗域内嵌表格（ListTable/ProTable 与原生 Table 通用）：面与弹窗面同层 #1C2128，
-   亮色无需这档（亮色 colorBgContainer=白=弹窗面，天然同层）。
-   特异度 (0,3,1) 压过同文件上文 `.ant-pro-table .ant-table` 的 (0,2,0)（两侧同
-   !important，按特异度分胜负）；占位行（暂无数据）随面同层。 */
+/* 弹窗域内嵌表格（ListTable/ProTable 与原生 Table 通用）：与弹窗冷海蓝底色协调 */
 html[data-theme='dark'] .ant-modal .ant-table,
 html[data-theme='dark'] .ant-modal .ant-table-placeholder {
-  background-color: #1c2128 !important;
+  background-color: #111827 !important;
 }
 
 /* 弹窗域内 ProTable 不套列表卡壳：宿主卡描边/12px 圆角/20px 内缩是列表页
@@ -883,31 +1003,31 @@ html[data-theme='dark'] .ant-alert-error .ant-alert-icon {
   color: var(--gowind-danger-text) !important;
 }
 
-/* ========== 暗黑模式：Segmented 层次与选中态优化（与登录页凹槽滑块同材质） ========== */
+/* ========== 暗黑模式：Segmented 层次与选中态优化（对齐冷海蓝输入控件材质） ========== */
 html[data-theme='dark'] .ant-segmented {
-  background-color: #0b0f19 !important;
-  border: none !important;
-  border-radius: 10px !important;
-  padding: 3px !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+  background-color: #131c2e !important;
+  border: 1px solid #263349 !important;
+  border-radius: 8px !important;
+  padding: 2px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item,
 html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
-  border-radius: 7px !important;
+  border-radius: 6px !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item {
-  color: #8b949e !important;
+  color: #94a3b8 !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
-  color: #f8fafc !important;
+  color: #e2e8f0 !important;
 }
 html[data-theme='dark'] .ant-segmented .ant-segmented-item-selected,
 html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
-  background-color: #1e293b !important;
+  background-color: #24344d !important;
   color: #f8fafc !important;
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 /* ========== 暗黑模式：Tag 预设色层次与描边优化 ========== */
@@ -991,14 +1111,79 @@ html[data-theme='dark'] .ant-tag-geekblue {
   color: #8b949e !important;
 }
 
-[data-theme='dark'] .ant-tree-checkbox-inner {
-  background-color: #111827 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+/* antd v6 已将复选框本体样式（width/height/border/bg）从 .ant-tree-checkbox-inner 迁至 .ant-tree-checkbox；
+   再写 -inner 会在框内多画出一条竖线。 */
+[data-theme='dark'] .ant-tree-checkbox {
+  background-color: #161f30 !important;
+  border-color: #475569 !important;
 }
 
-[data-theme='dark'] .ant-tree-checkbox-checked .ant-tree-checkbox-inner {
-  background-color: var(--ant-color-primary) !important;
+[data-theme='dark'] .ant-tree-checkbox:hover {
   border-color: var(--ant-color-primary) !important;
+}
+
+[data-theme='dark'] .ant-tree-checkbox-checked,
+[data-theme='dark'] .ant-tree-checkbox-indeterminate {
+  border-color: var(--ant-color-primary) !important;
+}
+
+[data-theme='dark'] .ant-tree-checkbox-checked {
+  background-color: var(--ant-color-primary) !important;
+}
+
+/* 同步提亮普通 Checkbox（antd v6 同样以 .ant-checkbox 为方框本体） */
+[data-theme='dark'] .ant-checkbox {
+  background-color: #161f30 !important;
+  border-color: #475569 !important;
+}
+
+[data-theme='dark'] .ant-checkbox-wrapper:hover .ant-checkbox,
+[data-theme='dark'] .ant-checkbox:hover {
+  border-color: var(--ant-color-primary) !important;
+}
+
+[data-theme='dark'] .ant-checkbox-checked,
+[data-theme='dark'] .ant-checkbox-indeterminate {
+  border-color: var(--ant-color-primary) !important;
+}
+
+[data-theme='dark'] .ant-checkbox-checked {
+  background-color: var(--ant-color-primary) !important;
+}
+
+/* ========== 暗黑模式：富文本编辑器（@go-wind/editor-react / TipTap） ==========
+   统一冷调深蓝（告别 #1c2128 暖灰工具栏），并去掉原生 <input type="color"> 的刺眼白框。 */
+[data-theme='dark'] .tiptap-editor-wrapper.tiptap-editor-dark {
+  --tte-bg-primary: #0f172a !important;
+  --tte-bg-secondary: #161f30 !important;
+  --tte-bg-tertiary: #1e293b !important;
+  --tte-toolbar-bg: #161f30 !important;
+  --tte-statusbar-bg: #161f30 !important;
+  --tte-border-primary: #263349 !important;
+  --tte-border-secondary: #1e293b !important;
+  --tte-toolbar-btn-hover: #223047 !important;
+}
+
+.tiptap-editor-dark .toolbar-color-picker {
+  background-color: #161f30 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.tiptap-editor-dark .toolbar-color-picker:hover {
+  border-color: var(--ant-color-primary) !important;
+}
+
+.tiptap-editor-dark .toolbar-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.tiptap-editor-dark .toolbar-color-picker::-webkit-color-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
 }
 
 /* ========== 暗黑模式：默认/取消按钮 ==========
@@ -1026,4 +1211,52 @@ html[data-theme='dark'] .ant-tag-geekblue {
 [data-theme='dark'] .ant-form-item-label > label.ant-form-item-required::before {
   /* §2.1 语义文字档（Tailwind red-400 #f87171 不在色板上，且不随主题联动） */
   color: var(--gowind-danger-text) !important;
+}
+
+/* ========== 暗黑模式：Monaco 代码编辑器冷海蓝主题覆写 ========== */
+html[data-theme='dark'] .monaco-editor,
+html[data-theme='dark'] .monaco-editor-background,
+html[data-theme='dark'] .monaco-editor .inputarea.ime-input,
+html[data-theme='dark'] .monaco-editor .margin,
+html[data-theme='dark'] .monaco-editor .minimap,
+html[data-theme='dark'] .monaco-editor .minimap-shadow-visible {
+  background-color: #111827 !important;
+  --vscode-editor-background: #111827 !important;
+  --vscode-editorGutter-background: #111827 !important;
+}
+
+html[data-theme='dark'] .monaco-editor .margin {
+  border-right: 1px solid #1e2a3f;
+}
+
+html[data-theme='dark'] .monaco-editor .view-overlays .current-line {
+  background-color: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.14) !important;
+}
+
+html[data-theme='dark'] .monaco-editor .margin-view-overlays .current-line-margin {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  border: none !important;
+}
+
+html[data-theme='dark'] .monaco-editor .line-numbers {
+  color: #64748b !important;
+}
+
+html[data-theme='dark'] .monaco-editor .line-numbers.active-line-number {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme='dark'] .monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(148, 163, 184, 0.25) !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme='dark'] .monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(148, 163, 184, 0.45) !important;
+}
+
+html[data-theme='dark'] .monaco-editor .decorationsOverviewRuler,
+html[data-theme='dark'] .monaco-editor .overview-ruler {
+  background-color: transparent !important;
 }

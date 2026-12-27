@@ -68,21 +68,9 @@ const ScriptManagement = () => {
 
   const columns: ProColumns<Script>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, _record, index) => {
-        const pagination = actionRef.current?.pageInfo;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || TABLE.DEFAULT_PAGE_SIZE;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('name'),
       dataIndex: 'name',
-      width: 200,
+      width: 210,
       ellipsis: true,
       copyable: true,
     },
@@ -101,28 +89,38 @@ const ScriptManagement = () => {
     {
       title: t('hookPoint'),
       dataIndex: 'hookPoint',
-      width: 180,
+      width: 200,
       ellipsis: true,
       render: (_, record) =>
         record.hookPoint ? (
-          <Tag icon={<ApiOutlined />} color="geekblue">
+          <Tag icon={<ApiOutlined />} color="geekblue" className="!m-0 font-mono text-xs">
             {record.hookPoint}
           </Tag>
         ) : (
-          <Tag>{t('unmounted')}</Tag>
+          <Tag className="!m-0">{t('unmounted')}</Tag>
         ),
     },
     {
       title: t('priority'),
       dataIndex: 'priority',
       width: 80,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.priority ?? 0}</span>
+      ),
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
-      width: 90,
-      hideInSearch: true,
+      width: 95,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('enabledTag'), value: true },
+          { label: t('disabledTag'), value: false },
+        ],
+      },
       render: (_, record) => (
         <Switch
           checked={!!record.isEnabled}
@@ -139,16 +137,26 @@ const ScriptManagement = () => {
     {
       title: t('critical'),
       dataIndex: 'critical',
-      width: 90,
-      hideInSearch: true,
+      width: 95,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('critical'), value: true },
+          { label: '普通', value: false },
+        ],
+      },
       render: (_, record) =>
-        record.critical ? <Tag color="red">{t('critical')}</Tag> : <span>-</span>,
+        record.critical ? <Tag color="red">{t('critical')}</Tag> : <span className="text-slate-400">-</span>,
     },
     {
       title: t('version'),
       dataIndex: 'version',
-      width: 80,
+      width: 75,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.version ?? 1}</span>
+      ),
     },
     {
       title: t('description'),
@@ -254,27 +262,44 @@ const ScriptManagement = () => {
                 trigger="click"
                 onOpenChange={(visible) => visible && hookPointsQuery.refetch()}
                 content={
-                  <div style={{ maxWidth: 360 }}>
-                    <p style={{ marginBottom: 8 }}>
-                      <span style={{ opacity: 0.65 }}>{t('languages')}: </span>
-                      {(hookPointsQuery.data?.languages || []).join(', ') || '-'}
-                    </p>
+                  <div className="w-[340px]">
+                    <div className="mb-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400">{t('languages')}:</span>
+                      {(hookPointsQuery.data?.languages || []).length === 0 ? (
+                        <span className="text-slate-400">-</span>
+                      ) : (
+                        (hookPointsQuery.data?.languages || []).map((lang) => (
+                          <Tag key={lang} className="!m-0 font-mono text-[11px]">
+                            {lang}
+                          </Tag>
+                        ))
+                      )}
+                    </div>
                     {(hookPointsQuery.data?.items?.length || 0) === 0 ? (
-                      <span style={{ opacity: 0.65 }}>{t('hookPointsEmpty')}</span>
+                      <div className="py-2 text-xs text-slate-400">{t('hookPointsEmpty')}</div>
                     ) : (
-                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      <div className="max-h-60 space-y-1.5 overflow-auto">
                         {(hookPointsQuery.data?.items || []).map((hp) => (
-                          <li key={hp.name} style={{ marginBottom: 4 }}>
-                            <Tag icon={<ApiOutlined />} color="geekblue">
-                              {hp.name}
-                            </Tag>
-                            {hp.description && (
-                              <span style={{ opacity: 0.65, marginRight: 8 }}>{hp.description}</span>
-                            )}
-                            <span>{t('hookPointScriptCount', { count: hp.scriptCount ?? 0 })}</span>
-                          </li>
+                          <div
+                            key={hp.name}
+                            className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 dark:border-[#263349] dark:bg-[#161f30]"
+                          >
+                            <div className="min-w-0">
+                              <Tag icon={<ApiOutlined />} color="geekblue" className="!m-0 font-mono text-xs">
+                                {hp.name}
+                              </Tag>
+                              {hp.description ? (
+                                <div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                  {hp.description}
+                                </div>
+                              ) : null}
+                            </div>
+                            <span className="shrink-0 rounded bg-slate-500/10 px-1.5 py-0.5 text-[11px] text-slate-500 dark:text-slate-300">
+                              {t('hookPointScriptCount', { count: hp.scriptCount ?? 0 })}
+                            </span>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     )}
                   </div>
                 }
@@ -286,8 +311,7 @@ const ScriptManagement = () => {
               </Button>,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

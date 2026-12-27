@@ -216,6 +216,7 @@ async function handleOperate(data: { name: string; row: any }) {
         type: "warning",
       });
     } catch {
+      // 用户取消：不是错误
       return;
     }
     try {

@@ -3,8 +3,7 @@ import { createLazyRoute } from '@go-wind/admin-react';
 
 /**
  * AI 路由配置：对话助手 + 模型提供商管理
- * 子项排序以 ele/vben 的编号意图为准（1-5 连号，配置类 providers 收尾），
- * 三端 + 菜单种子统一按此值。
+ * 子项按 order 升序排列（与 vue-vben/vue-element 保持一致，避免仅按声明序渲染时漂移）
  */
 export const aiRoutes: AppRouteObject[] = [
   {
@@ -13,7 +12,7 @@ export const aiRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:ai',
       icon: 'lucide:sparkles',
-      order: 2007,
+      order: 40,
       keepAlive: true,
     },
     children: [
@@ -39,13 +38,23 @@ export const aiRoutes: AppRouteObject[] = [
         },
       },
       {
+        name: 'ai-agents',
+        path: 'agents',
+        element: createLazyRoute(() => import('@/pages/app/ai/agent')),
+        meta: {
+          title: 'routes:ai-agents',
+          icon: 'lucide:bot',
+          order: 3,
+        },
+      },
+      {
         name: 'ai-knowledge',
         path: 'knowledge',
         element: createLazyRoute(() => import('@/pages/app/ai/knowledge')),
         meta: {
           title: 'routes:ai-knowledge',
           icon: 'lucide:book-open',
-          order: 3,
+          order: 4,
           authority: ['sys:platform_admin'],
         },
       },
@@ -56,16 +65,6 @@ export const aiRoutes: AppRouteObject[] = [
         meta: {
           title: 'routes:ai-usage',
           icon: 'lucide:bar-chart-3',
-          order: 4,
-        },
-      },
-      {
-        name: 'ai-agents',
-        path: 'agents',
-        element: createLazyRoute(() => import('@/pages/app/ai/agent')),
-        meta: {
-          title: 'routes:ai-agents',
-          icon: 'lucide:workflow',
           order: 5,
         },
       },

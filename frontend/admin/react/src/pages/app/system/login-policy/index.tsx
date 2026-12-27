@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, App, Typography } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -50,21 +50,16 @@ const LoginPolicyManagement = () => {
   // 列配置
   const columns: ProColumns<LoginPolicy>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('targetId'),
       dataIndex: 'targetId',
+      width: 110,
       hideInSearch: true,
+      render: (_, record) =>
+        record.targetId ? (
+          <span className="font-mono text-xs tabular-nums">{record.targetId}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('type'),
@@ -89,8 +84,6 @@ const LoginPolicyManagement = () => {
       width: 120,
       valueType: 'select',
       valueEnum: Object.fromEntries(
-        // 与抽屉同源的过滤选项：MAC 不可选（HTTP 请求上下文拿不到，选了也永不命中），
-        // 完整映射 policyMethodMap 仅用于存量 MAC 行的标签渲染
         getPolicyMethodOptions(t).map(({ label, value }) => [
           value,
           { text: label, status: 'Default' as const },
@@ -105,7 +98,19 @@ const LoginPolicyManagement = () => {
     {
       title: t('value'),
       dataIndex: 'value',
-      hideInSearch: true,
+      width: 220,
+      render: (_, record) =>
+        record.value ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            copyable={{ text: record.value }}
+            ellipsis={{ tooltip: record.value }}
+          >
+            {record.value}
+          </Typography.Text>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('reason'),
@@ -125,6 +130,7 @@ const LoginPolicyManagement = () => {
       title: t('action'),
       valueType: 'option',
       width: 150,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -204,8 +210,7 @@ const LoginPolicyManagement = () => {
               <TableExportButton key="export" fetcher={fetchListLoginPolicies} columns={columns} filename="login-policies" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

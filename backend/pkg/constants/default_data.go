@@ -369,9 +369,9 @@ var DefaultMenus = []*permissionV1.Menu{
 		Status:    permissionV1.Menu_ON.Enum(),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(1)),
+			Order:     trans.Ptr(int32(4)),
 			Title:     trans.Ptr("page.dashboard.title"),
-			Icon:      trans.Ptr("lucide:layout-dashboard"),
+			Icon:      trans.Ptr("lucide:database"),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -473,7 +473,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2000)),
+			Order:     trans.Ptr(int32(50)),
 			Title:     trans.Ptr("menu.tenant.moduleName"),
 			Icon:      trans.Ptr("lucide:building-2"),
 			Authority: []string{"sys:platform_admin"},
@@ -490,7 +490,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Order:     trans.Ptr(int32(1)),
 			Title:     trans.Ptr("menu.tenant.member"),
-			Icon:      trans.Ptr("lucide:users"),
+			Icon:      trans.Ptr("lucide:store"),
 			Authority: []string{"sys:platform_admin"},
 			AffixTab:  trans.Ptr(true),
 		},
@@ -521,7 +521,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2001)),
+			Order:     trans.Ptr(int32(60)),
 			Title:     trans.Ptr("menu.opm.moduleName"),
 			Icon:      trans.Ptr("lucide:users"),
 			KeepAlive: trans.Ptr(true),
@@ -539,7 +539,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Order:     trans.Ptr(int32(1)),
 			Title:     trans.Ptr("menu.opm.orgUnit"),
-			Icon:      trans.Ptr("lucide:layers"),
+			Icon:      trans.Ptr("lucide:network"),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -598,7 +598,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2002)),
+			Order:     trans.Ptr(int32(70)),
 			Title:     trans.Ptr("menu.permission.moduleName"),
 			Icon:      trans.Ptr("lucide:shield-check"),
 			KeepAlive: trans.Ptr(true),
@@ -615,8 +615,8 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.permission.permission"),
-			Icon:      trans.Ptr("lucide:shield-ellipsis"),
-			Order:     trans.Ptr(int32(1)),
+			Icon:      trans.Ptr("lucide:key"),
+			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -631,7 +631,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.permission.role"),
 			Icon:      trans.Ptr("lucide:shield-user"),
-			Order:     trans.Ptr(int32(4)),
+			Order:     trans.Ptr(int32(1)),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -676,9 +676,9 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2003)),
+			Order:     trans.Ptr(int32(80)),
 			Title:     trans.Ptr("menu.internalMessage.moduleName"),
-			Icon:      trans.Ptr("lucide:mail"),
+			Icon:      trans.Ptr("lucide:mails"),
 			KeepAlive: trans.Ptr(true),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
@@ -708,7 +708,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.internalMessage.internalMessageCategory"),
-			Icon:      trans.Ptr("lucide:calendar-check"),
+			Icon:      trans.Ptr("lucide:tags"),
 			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
@@ -760,9 +760,9 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2004)),
+			Order:     trans.Ptr(int32(120)),
 			Title:     trans.Ptr("menu.log.moduleName"),
-			Icon:      trans.Ptr("lucide:logs"),
+			Icon:      trans.Ptr("lucide:scroll-text"),
 			KeepAlive: trans.Ptr(true),
 			Authority: []string{"sys:platform_admin"},
 		},
@@ -793,7 +793,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.log.apiAuditLog"),
 			Icon:      trans.Ptr("lucide:file-clock"),
-			Order:     trans.Ptr(int32(2)),
+			Order:     trans.Ptr(int32(3)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -807,8 +807,8 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.log.operationAuditLog"),
-			Icon:      trans.Ptr("lucide:shield-ellipsis"),
-			Order:     trans.Ptr(int32(3)),
+			Icon:      trans.Ptr("lucide:file-pen-line"),
+			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -822,7 +822,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.log.dataAccessAuditLog"),
-			Icon:      trans.Ptr("lucide:shield-check"),
+			Icon:      trans.Ptr("lucide:database-zap"),
 			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin"},
 		},
@@ -859,7 +859,7 @@ var DefaultMenus = []*permissionV1.Menu{
 	},
 	{
 		Id:        trans.Ptr(int64(57)),
-		ParentId:  trans.Ptr(int64(50)),
+		ParentId:  trans.Ptr(int64(130)),
 		Type:      permissionV1.Menu_MENU.Enum(),
 		Name:      trans.Ptr("RedisCacheMonitor"),
 		Path:      trans.Ptr("redis-cache-monitor"),
@@ -868,7 +868,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.log.redisCacheMonitor"),
 			Icon:      trans.Ptr("lucide:database"),
-			Order:     trans.Ptr(int32(7)),
+			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -883,7 +883,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2005)),
+			Order:     trans.Ptr(int32(100)),
 			Title:     trans.Ptr("menu.system.moduleName"),
 			Icon:      trans.Ptr("lucide:settings"),
 			KeepAlive: trans.Ptr(true),
@@ -901,7 +901,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.dict"),
 			Icon:      trans.Ptr("lucide:library-big"),
-			Order:     trans.Ptr(int32(1)),
+			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -915,8 +915,8 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.file"),
-			Icon:      trans.Ptr("lucide:file-search"),
-			Order:     trans.Ptr(int32(2)),
+			Icon:      trans.Ptr("lucide:folder-open"),
+			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -931,7 +931,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.task"),
 			Icon:      trans.Ptr("lucide:list-todo"),
-			Order:     trans.Ptr(int32(3)),
+			Order:     trans.Ptr(int32(6)),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -946,7 +946,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.loginPolicy"),
 			Icon:      trans.Ptr("lucide:shield-x"),
-			Order:     trans.Ptr(int32(4)),
+			Order:     trans.Ptr(int32(9)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -961,7 +961,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.language"),
 			Icon:      trans.Ptr("lucide:globe"),
-			Order:     trans.Ptr(int32(5)),
+			Order:     trans.Ptr(int32(3)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -976,7 +976,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.accessKeys"),
 			Icon:      trans.Ptr("lucide:key-round"),
-			Order:     trans.Ptr(int32(11)),
+			Order:     trans.Ptr(int32(8)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -991,7 +991,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.config"),
 			Icon:      trans.Ptr("lucide:sliders-horizontal"),
-			Order:     trans.Ptr(int32(10)),
+			Order:     trans.Ptr(int32(1)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1006,13 +1006,13 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.scripts"),
 			Icon:      trans.Ptr("lucide:file-code-2"),
-			Order:     trans.Ptr(int32(9)),
+			Order:     trans.Ptr(int32(7)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{
 		Id:        trans.Ptr(int64(69)),
-		ParentId:  trans.Ptr(int64(60)),
+		ParentId:  trans.Ptr(int64(130)),
 		Type:      permissionV1.Menu_MENU.Enum(),
 		Name:      trans.Ptr("OnlineSessionManagement"),
 		Path:      trans.Ptr("online-sessions"),
@@ -1021,13 +1021,13 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.onlineSessions"),
 			Icon:      trans.Ptr("lucide:monitor"),
-			Order:     trans.Ptr(int32(6)),
+			Order:     trans.Ptr(int32(1)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{
 		Id:        trans.Ptr(int64(71)),
-		ParentId:  trans.Ptr(int64(60)),
+		ParentId:  trans.Ptr(int64(130)),
 		Type:      permissionV1.Menu_MENU.Enum(),
 		Name:      trans.Ptr("ServerMonitor"),
 		Path:      trans.Ptr("server-monitor"),
@@ -1035,8 +1035,8 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.serverMonitor"),
-			Icon:      trans.Ptr("lucide:activity"),
-			Order:     trans.Ptr(int32(7)),
+			Icon:      trans.Ptr("lucide:server"),
+			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1056,7 +1056,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2006)),
+			Order:     trans.Ptr(int32(90)),
 			Title:     trans.Ptr("menu.notification.moduleName"),
 			Icon:      trans.Ptr("lucide:bell-ring"),
 			KeepAlive: trans.Ptr(true),
@@ -1076,7 +1076,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.notification.channels"),
-			Icon:      trans.Ptr("lucide:mail"),
+			Icon:      trans.Ptr("lucide:radio"),
 			Order:     trans.Ptr(int32(1)),
 			// 渠道租户化：租户管理员自配 WEBHOOK/EXT 渠道，双角色可见（各自只见
 			// 自己的行：平台全量、租户 own——隔离在 service 层手动谓词）。
@@ -1095,7 +1095,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.notification.rules"),
 			Icon:      trans.Ptr("lucide:git-branch"),
-			Order:     trans.Ptr(int32(2)),
+			Order:     trans.Ptr(int32(3)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1111,7 +1111,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.notification.deliveries"),
 			Icon:      trans.Ptr("lucide:send"),
-			Order:     trans.Ptr(int32(3)),
+			Order:     trans.Ptr(int32(4)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1127,14 +1127,14 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.notification.templates"),
 			Icon:      trans.Ptr("lucide:layout-template"),
-			Order:     trans.Ptr(int32(4)),
+			Order:     trans.Ptr(int32(2)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{
 		// 监控告警规则：指标阈值 → 触发通知（联动通知域，平台管理员）
 		Id:        trans.Ptr(int64(102)),
-		ParentId:  trans.Ptr(int64(60)),
+		ParentId:  trans.Ptr(int64(130)),
 		Type:      permissionV1.Menu_MENU.Enum(),
 		Name:      trans.Ptr("MonitorAlertRule"),
 		Path:      trans.Ptr("monitor-alerts"),
@@ -1143,7 +1143,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.monitorAlerts"),
 			Icon:      trans.Ptr("lucide:bell-plus"),
-			Order:     trans.Ptr(int32(8)),
+			Order:     trans.Ptr(int32(3)),
 			Authority: []string{"sys:platform_admin"},
 		},
 	},
@@ -1159,7 +1159,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(2007)),
+			Order:     trans.Ptr(int32(40)),
 			Title:     trans.Ptr("menu.ai.moduleName"),
 			Icon:      trans.Ptr("lucide:sparkles"),
 			KeepAlive: trans.Ptr(true),
@@ -1223,7 +1223,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.ai.knowledge"),
 			Icon:      trans.Ptr("lucide:book-open"),
-			Order:     trans.Ptr(int32(3)),
+			Order:     trans.Ptr(int32(4)),
 			KeepAlive: trans.Ptr(true),
 			Authority: []string{"sys:platform_admin"},
 		},
@@ -1239,8 +1239,8 @@ var DefaultMenus = []*permissionV1.Menu{
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.ai.agents"),
-			Icon:      trans.Ptr("lucide:workflow"),
-			Order:     trans.Ptr(int32(5)),
+			Icon:      trans.Ptr("lucide:bot"),
+			Order:     trans.Ptr(int32(3)),
 			KeepAlive: trans.Ptr(true),
 		},
 	},
@@ -1256,7 +1256,7 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title: trans.Ptr("menu.ai.usage"),
 			Icon:  trans.Ptr("lucide:bar-chart-3"),
-			Order: trans.Ptr(int32(4)),
+			Order: trans.Ptr(int32(5)),
 		},
 	},
 	{
@@ -1270,9 +1270,9 @@ var DefaultMenus = []*permissionV1.Menu{
 		Component: trans.Ptr("BasicLayout"),
 		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
 		Meta: &permissionV1.MenuMeta{
-			Order:     trans.Ptr(int32(3)),
+			Order:     trans.Ptr(int32(30)),
 			Title:     trans.Ptr("page.workflow.title"),
-			Icon:      trans.Ptr("lucide:git-branch"),
+			Icon:      trans.Ptr("lucide:workflow"),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
 		},
 	},
@@ -1318,8 +1318,25 @@ var DefaultMenus = []*permissionV1.Menu{
 		Meta: &permissionV1.MenuMeta{
 			Title:     trans.Ptr("menu.system.printTemplates"),
 			Icon:      trans.Ptr("lucide:printer"),
-			Order:     trans.Ptr(int32(12)),
+			Order:     trans.Ptr(int32(5)),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		// 运维监控：在线用户、服务监控、监控告警、Redis 缓存监控
+		Id:        trans.Ptr(int64(130)),
+		ParentId:  nil,
+		Type:      permissionV1.Menu_CATALOG.Enum(),
+		Name:      trans.Ptr("MonitorManagement"),
+		Path:      trans.Ptr("/monitor"),
+		Redirect:  trans.Ptr("/monitor/online-sessions"),
+		Component: trans.Ptr("BasicLayout"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Order:     trans.Ptr(int32(110)),
+			Title:     trans.Ptr("menu.monitor.moduleName"),
+			Icon:      trans.Ptr("lucide:activity"),
+			Authority: []string{"sys:platform_admin"},
 		},
 	},
 }
@@ -1394,14 +1411,33 @@ var DefaultPrintTemplates = []*printV1.PrintTemplate{
 			`"margins":{"top":10,"right":10,"bottom":10,"left":10},` +
 			`"header":{"height":10,"elements":[]},"footer":{"height":10,"elements":[]},` +
 			`"watermark":{},"guides":[],"name":"页面 1","elements":[` +
-			`{"id":"el-badge-title","type":"text","options":{"left":55,"top":35,"width":100,"height":12,"formatter":"GoWind Admin 用户工牌","fontSize":20,"textAlign":"center","fontWeight":"bold"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u1","type":"text","options":{"left":40,"top":80,"width":130,"height":8,"formatter":"用户名：{username}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u2","type":"text","options":{"left":40,"top":95,"width":130,"height":8,"formatter":"姓名：{realname}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u3","type":"text","options":{"left":40,"top":110,"width":130,"height":8,"formatter":"昵称：{nickname}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u4","type":"text","options":{"left":40,"top":125,"width":130,"height":8,"formatter":"邮箱：{email}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u5","type":"text","options":{"left":40,"top":140,"width":130,"height":8,"formatter":"手机：{mobile}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u6","type":"text","options":{"left":40,"top":155,"width":130,"height":8,"formatter":"组织：{orgUnitNames}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}},` +
-			`{"id":"el-badge-u7","type":"text","options":{"left":40,"top":170,"width":130,"height":8,"formatter":"创建时间：{createdAt}","fontSize":13,"textAlign":"left"},"printElementType":{"type":"text","title":"文本"}}]}`),
+			`{"id":"el-badge-card","type":"rect","options":{"left":27,"top":30,"width":156,"height":96,"backgroundColor":"#ffffff","borderWidth":0.75,"borderStyle":"solid","borderColor":"#cbd5e1","zIndex":1},"printElementType":{"type":"rect","title":"矩形"}},` +
+			`{"id":"el-badge-header","type":"rect","options":{"left":27,"top":30,"width":156,"height":22,"backgroundColor":"#1e3a8a","borderStyle":"none","zIndex":2},"printElementType":{"type":"rect","title":"矩形"}},` +
+			`{"id":"el-badge-accent","type":"rect","options":{"left":27,"top":51.5,"width":156,"height":1.5,"backgroundColor":"#3b82f6","borderStyle":"none","zIndex":3},"printElementType":{"type":"rect","title":"矩形"}},` +
+			`{"id":"el-badge-footer-bg","type":"rect","options":{"left":27.3,"top":117.5,"width":155.4,"height":8.2,"backgroundColor":"#f8fafc","borderStyle":"none","zIndex":2},"printElementType":{"type":"rect","title":"矩形"}},` +
+			`{"id":"el-badge-footer-line","type":"hline","options":{"left":27.3,"top":117.5,"width":155.4,"height":0.5,"borderWidth":0.5,"borderStyle":"solid","borderColor":"#e2e8f0","zIndex":3},"printElementType":{"type":"hline","title":"横线"}},` +
+			`{"id":"el-badge-brand","type":"text","options":{"left":36,"top":34,"width":96,"height":8,"formatter":"GoWind Admin","fontSize":16,"fontWeight":"bold","color":"#ffffff","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-subtitle","type":"text","options":{"left":36,"top":42.5,"width":96,"height":6,"formatter":"员工工牌 · STAFF BADGE","fontSize":8.5,"color":"#bfdbfe","textAlign":"left","verticalAlign":"middle","letterSpacing":1,"zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-tag","type":"text","options":{"left":142,"top":37,"width":32,"height":8,"formatter":"正式成员","fontSize":9,"fontWeight":"bold","color":"#dbeafe","textAlign":"center","verticalAlign":"middle","borderWidth":0.5,"borderStyle":"solid","borderColor":"#60a5fa","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-name","type":"text","options":{"left":36,"top":59,"width":96,"height":9,"formatter":"{nickname}","fontSize":18,"fontWeight":"bold","color":"#0f172a","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-handle","type":"text","options":{"left":36,"top":68.5,"width":96,"height":6,"formatter":"@{username}","fontSize":10,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-divider","type":"hline","options":{"left":36,"top":76.5,"width":96,"height":0.5,"borderWidth":0.5,"borderStyle":"solid","borderColor":"#e2e8f0","zIndex":3},"printElementType":{"type":"hline","title":"横线"}},` +
+			`{"id":"el-badge-l-realname","type":"text","options":{"left":36,"top":80.5,"width":13,"height":6.5,"formatter":"姓名","fontSize":9,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-v-realname","type":"text","options":{"left":49,"top":80.5,"width":35,"height":6.5,"formatter":"{realname}","fontSize":9.5,"color":"#1e293b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-l-org","type":"text","options":{"left":86,"top":80.5,"width":13,"height":6.5,"formatter":"组织","fontSize":9,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-v-org","type":"text","options":{"left":99,"top":80.5,"width":35,"height":6.5,"formatter":"{orgUnitNames}","fontSize":9.5,"color":"#1e293b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-l-mobile","type":"text","options":{"left":36,"top":89,"width":13,"height":6.5,"formatter":"手机","fontSize":9,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-v-mobile","type":"text","options":{"left":49,"top":89,"width":83,"height":6.5,"formatter":"{mobile}","fontSize":9.5,"color":"#1e293b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-l-email","type":"text","options":{"left":36,"top":97.5,"width":13,"height":6.5,"formatter":"邮箱","fontSize":9,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-v-email","type":"text","options":{"left":49,"top":97.5,"width":83,"height":6.5,"formatter":"{email}","fontSize":9.5,"color":"#1e293b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-l-created","type":"text","options":{"left":36,"top":106,"width":13,"height":6.5,"formatter":"创建","fontSize":9,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-v-created","type":"text","options":{"left":49,"top":106,"width":83,"height":6.5,"formatter":"{createdAt}","fontSize":8.5,"color":"#475569","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-qr-bg","type":"rect","options":{"left":142,"top":61,"width":32,"height":32,"backgroundColor":"#f8fafc","borderWidth":0.5,"borderStyle":"solid","borderColor":"#e2e8f0","zIndex":2},"printElementType":{"type":"rect","title":"矩形"}},` +
+			`{"id":"el-badge-qr","type":"qrcode","options":{"left":145,"top":64,"width":26,"height":26,"formatter":"{username}","qrCodeLevel":"M","qrQuietZone":1,"zIndex":4},"printElementType":{"type":"qrcode","title":"二维码"}},` +
+			`{"id":"el-badge-qr-tip","type":"text","options":{"left":138,"top":96,"width":40,"height":5.5,"formatter":"扫码核验身份","fontSize":8,"color":"#64748b","textAlign":"center","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-qr-id","type":"text","options":{"left":138,"top":102,"width":40,"height":5.5,"formatter":"ID: {username}","fontSize":7.5,"color":"#94a3b8","textAlign":"center","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-footer-l","type":"text","options":{"left":36,"top":118.5,"width":96,"height":6,"formatter":"请随身佩戴此工牌 · 遗失请及时联系管理员","fontSize":7.5,"color":"#64748b","textAlign":"left","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}},` +
+			`{"id":"el-badge-footer-r","type":"text","options":{"left":134,"top":118.5,"width":40,"height":6,"formatter":"GOWIND ADMIN","fontSize":7.5,"fontWeight":"bold","color":"#94a3b8","textAlign":"right","verticalAlign":"middle","zIndex":4},"printElementType":{"type":"text","title":"文本"}}]}`),
 		IsBuiltIn:   trans.Ptr(true),
 		PaperSize:   trans.Ptr("A4"),
 		Orientation: trans.Ptr("portrait"),

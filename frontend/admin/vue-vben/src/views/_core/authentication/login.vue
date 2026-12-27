@@ -65,7 +65,8 @@ async function refreshCaptcha() {
     const resp = await fetchGenerateCaptcha();
     captchaId.value = resp.captchaId ?? '';
     captchaImage.value = resp.imageBase64 ?? '';
-  } catch {
+  } catch (error) {
+    console.error('Failed to refresh captcha:', error);
     // 验证码获取失败不阻断页面
   } finally {
     captchaLoading.value = false;

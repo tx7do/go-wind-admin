@@ -69,10 +69,13 @@
   "testSend": "测试发送",
   "testSendTitle": "发送测试邮件（{name}）",
   "testSendTitleSms": "发送测试短信（{name}）",
+  "testSendTitleExt": "发送测试消息（{name}）",
   "testRecipient": "测试收件人邮箱",
   "testRecipientPhone": "测试收件手机号",
+  "testRecipientExt": "测试接收目标",
   "requiredRecipient": "请输入测试收件人邮箱",
   "requiredRecipientPhone": "请输入收件手机号",
+  "requiredRecipientExt": "请输入{label}",
   "invalidEmail": "邮箱格式不正确",
   "invalidPhone": "手机号格式不正确（支持大陆手机号或 E.164 格式）",
   "testSendSuccess": "测试消息已发送，请查收",
@@ -83,5 +86,11 @@
     "optionDefault": "默认",
     "placeholder": "请输入"
   },
-  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置"
+  "webhookMovedHint": "Webhook 参数（地址/密钥/签名风格/载荷模板）已移至「通知路由规则」页——请到规则页为具体事件配置",
+  "configSummary": "配置摘要",
+  "credential": "凭证",
+  "sectionBasic": "基础信息",
+  "sectionConfig": "连接与凭证配置",
+  "sectionStatus": "状态与备注",
+  "shortEdit": "编辑"
 }

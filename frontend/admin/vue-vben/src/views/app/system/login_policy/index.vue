@@ -1,10 +1,16 @@
 ﻿<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import {
+  LucideCheck,
+  LucideCopy,
+  LucideFilePenLine,
+  LucidePlus,
+  LucideTrash2,
+} from '@vben/icons';
 
 import { notification } from 'ant-design-vue';
 
@@ -24,12 +30,12 @@ import {
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import LoginPolicyDrawer from './login-policy-drawer.vue';
 
 const { mutateAsync: deleteLoginPolicy } = useDeleteLoginPolicy();
+const copiedRowId = ref<null | string>(null);
 
 const formOptions: VbenFormProps = {
   // 默认展开
@@ -37,6 +43,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   // 按下回车时是否提交表单
   submitOnEnter: true,
+  wrapperClass: 'grid-cols-1 md:grid-cols-3',
   schema: [
     {
       component: 'Select',
@@ -62,6 +69,15 @@ const formOptions: VbenFormProps = {
           option.label.toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'value',
+      label: $t('page.loginPolicy.value'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
       },
     },
   ],
@@ -101,19 +117,30 @@ const gridOptions: VxeGridProps<LoginPolicy> = {
   },
 
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.loginPolicy.targetId'), field: 'targetId' },
+    {
+      title: $t('page.loginPolicy.targetId'),
+      field: 'targetId',
+      slots: { default: 'targetId' },
+      width: 110,
+    },
     {
       title: $t('page.loginPolicy.type'),
       field: 'type',
       slots: { default: 'type' },
+      width: 100,
     },
     {
       title: $t('page.loginPolicy.method'),
       field: 'method',
       slots: { default: 'method' },
+      width: 120,
     },
-    { title: $t('page.loginPolicy.value'), field: 'value' },
+    {
+      title: $t('page.loginPolicy.value'),
+      field: 'value',
+      slots: { default: 'value' },
+      width: 220,
+    },
     { title: $t('page.loginPolicy.reason'), field: 'reason' },
     {
       title: $t('ui.table.createdAt'),
@@ -179,10 +206,26 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete login policy:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
+  }
+}
+
+/* 复制限制值 */
+async function handleCopy(rowId: string, text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedRowId.value = rowId;
+    window.setTimeout(() => {
+      if (copiedRowId.value === rowId) {
+        copiedRowId.value = null;
+      }
+    }, 1500);
+  } catch (error) {
+    console.error('Failed to copy login policy value:', error);
   }
 }
 
@@ -216,7 +259,21 @@ function buildRowActions(): TableAction[] {
     <Grid :table-title="$t('menu.system.loginPolicy')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="login-policies" />
-        <TableAddButton @click="handleCreate" />
+        <a-button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </a-button>
+      </template>
+      <template #targetId="{ row }">
+        <span
+          v-if="row.targetId && Number(row.targetId) !== 0"
+          class="font-mono text-xs tabular-nums"
+        >
+          {{ row.targetId }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #type="{ row }">
         <a-tag :color="loginPolicyTypeToColor(row.type)">
@@ -227,6 +284,25 @@ function buildRowActions(): TableAction[] {
         <a-tag :color="loginPolicyMethodToColor(row.method)">
           {{ loginPolicyMethodToName(row.method) }}
         </a-tag>
+      </template>
+      <template #value="{ row }">
+        <div v-if="row.value" class="flex min-w-0 items-center gap-1.5">
+          <span class="truncate font-mono text-xs" :title="row.value">
+            {{ row.value }}
+          </span>
+          <button
+            type="button"
+            class="text-primary inline-flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 opacity-75 hover:opacity-100"
+            @click.stop="handleCopy(String(row.id ?? row.value), row.value)"
+          >
+            <LucideCheck
+              v-if="copiedRowId === String(row.id ?? row.value)"
+              class="size-3.5 text-green-500"
+            />
+            <LucideCopy v-else class="size-3.5" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

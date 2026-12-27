@@ -1,8 +1,8 @@
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { App, Tag, Tooltip } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons';
+import { App, Tag, Tooltip, Typography } from 'antd';
+import { LogoutOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
   online_sessionservicev1_OnlineSession as OnlineSession,
@@ -17,6 +17,30 @@ import ContentContainer from '@/layouts/components/PageContainer/ContentContaine
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 import { useRef } from 'react';
+
+/** 轻量解析 User-Agent 为可读摘要（如 Chrome 159 · Windows 10） */
+const parseUserAgent = (ua?: string): string => {
+  if (!ua) return '-';
+  let browser = '';
+  const edge = ua.match(/Edg\/(\d+)/);
+  const chrome = ua.match(/Chrome\/(\d+)/);
+  const firefox = ua.match(/Firefox\/(\d+)/);
+  const safari = ua.match(/Version\/(\d+).*Safari/);
+  if (edge) browser = `Edge ${edge[1]}`;
+  else if (chrome) browser = `Chrome ${chrome[1]}`;
+  else if (firefox) browser = `Firefox ${firefox[1]}`;
+  else if (safari) browser = `Safari ${safari[1]}`;
+
+  let os = '';
+  if (/Windows NT 10\.0/.test(ua)) os = 'Windows';
+  else if (/Windows NT/.test(ua)) os = 'Windows';
+  else if (/Mac OS X/.test(ua)) os = /iPhone|iPad/.test(ua) ? 'iOS' : 'macOS';
+  else if (/Android/.test(ua)) os = 'Android';
+  else if (/Linux/.test(ua)) os = 'Linux';
+
+  if (browser && os) return `${browser} · ${os}`;
+  return browser || os || ua;
+};
 
 /**
  * 在线用户（在线会话）页面
@@ -46,6 +70,7 @@ const OnlineSessionPage = () => {
         jti: record.jti,
       });
     } catch (error: any) {
+      console.error('Failed to force logout session:', error);
       message.error(error.message || t('forceLogoutFailed'));
     }
   };
@@ -54,9 +79,15 @@ const OnlineSessionPage = () => {
     {
       title: t('username'),
       dataIndex: 'username',
-      width: 130,
+      width: 150,
       ellipsis: true,
       hideInSearch: true, // 后端仅支持 keyword 聚合过滤（用户名/IP），单独的 username 搜索不生效
+      render: (_, record) => (
+        <span className="inline-flex items-center gap-2 font-medium">
+          <span className="inline-block size-2 shrink-0 rounded-full bg-emerald-500" />
+          <span className="truncate">{record.username || record.userId || '-'}</span>
+        </span>
+      ),
     },
     {
       title: t('tenant'),
@@ -64,10 +95,10 @@ const OnlineSessionPage = () => {
       width: 90,
       hideInSearch: true,
       render: (_, record) =>
-        (record.tenantId ?? 0) === 0 ? (
+        Number(record.tenantId ?? 0) === 0 ? (
           <Tag>{t('platform')}</Tag>
         ) : (
-          `#${record.tenantId}`
+          <span className="font-mono text-xs tabular-nums">#{record.tenantId}</span>
         ),
     },
     {
@@ -85,9 +116,20 @@ const OnlineSessionPage = () => {
     {
       title: t('ipAddress'),
       dataIndex: 'ipAddress',
-      width: 140,
+      width: 150,
       ellipsis: true,
       hideInSearch: true, // 同上，IP 过滤并入 keyword
+      render: (_, record) =>
+        record.ipAddress ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            copyable={{ text: record.ipAddress }}
+          >
+            {record.ipAddress}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('userAgent'),
@@ -95,18 +137,27 @@ const OnlineSessionPage = () => {
       hideInSearch: true,
       ellipsis: { showTitle: false },
       render: (_, record) => (
-        <Tooltip title={record.userAgent || '-'} placement="topLeft">
-          <span style={{ color: 'inherit' }}>{record.userAgent || '-'}</span>
+        <Tooltip
+          styles={{ container: { maxWidth: 420 } }}
+          title={record.userAgent || '-'}
+          placement="topLeft"
+        >
+          <span className="text-xs">{parseUserAgent(record.userAgent)}</span>
         </Tooltip>
       ),
     },
     {
       title: t('deviceId'),
       dataIndex: 'deviceId',
-      width: 130,
+      width: 140,
       hideInSearch: true,
       ellipsis: true,
-      render: (_, record) => record.deviceId || '-',
+      render: (_, record) =>
+        record.deviceId ? (
+          <span className="font-mono text-xs">{record.deviceId}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('loginAt'),
@@ -137,7 +188,7 @@ const OnlineSessionPage = () => {
             {
               key: 'force-logout',
               label: t('forceLogout'),
-              icon: <DeleteOutlined />,
+              icon: <LogoutOutlined />,
               danger: true,
               confirm: {
                 title: t('forceLogoutConfirm'),

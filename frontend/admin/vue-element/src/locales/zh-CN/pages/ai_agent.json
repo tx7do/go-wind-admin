@@ -15,6 +15,9 @@
   "runsTitle": "运行台账",
   "openCanvas": "画布",
   "openRevisions": "版本历史",
+  "shortEdit": "编辑",
+  "sectionBasic": "基础信息",
+  "sectionStatus": "状态",
   "revisions": {
     "title": "版本历史",
     "empty": "还没有版本快照（保存画布且图有改动时自动留底）",

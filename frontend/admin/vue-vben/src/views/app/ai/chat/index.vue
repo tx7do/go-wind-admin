@@ -275,7 +275,7 @@ function handleNewConversation() {
 <template>
   <Page auto-content-height>
     <!-- 窄屏（<md）会话栏改顶部横条（高度封顶），消息区拿满宽度——对齐 react 基准 -->
-    <div class="flex h-full min-h-0 flex-col gap-3 md:flex-row">
+    <div class="ai-chat-page flex h-full min-h-0 flex-col gap-3 md:flex-row">
       <!-- 左栏：会话列表 -->
       <aside
         class="chat-card flex max-h-[168px] w-full shrink-0 flex-col md:max-h-none md:w-60"
@@ -569,6 +569,12 @@ function handleNewConversation() {
   border-radius: 12px;
 }
 
+:global(html.dark) .chat-card {
+  background: #0d1424;
+  border-color: #202c40;
+  box-shadow: none;
+}
+
 /* ── 面板头部 ─────────────────────────────────────────────────────── */
 .panel-head {
   display: flex;
@@ -581,6 +587,11 @@ function handleNewConversation() {
   font-weight: 600;
   color: hsl(var(--muted-foreground));
   border-bottom: 1px solid hsl(var(--border));
+}
+
+:global(html.dark) .panel-head {
+  background: #10192b;
+  border-bottom-color: #202c40;
 }
 
 .panel-head__title {
@@ -660,6 +671,12 @@ function handleNewConversation() {
   background: hsl(var(--accent));
 }
 
+:global(html.dark) .conv-item:focus,
+:global(html.dark) .conv-item:focus-visible {
+  outline: 1px solid rgba(148, 163, 184, 0.35);
+  outline-offset: -1px;
+}
+
 /* 选中态按 docs/design-language.md §4 定稿：主色实底 + 前景色文字 + 8px 圆角，
    不得用左侧竖条 / 淡色底 / 字重加粗区分。旧写法（primary/10% 淡底 + 3px 竖条 +
    主色加粗文字）实测暗色下标题对比度仅 3.29:1，低于 13px 正文要求的 4.5:1。 */
@@ -676,6 +693,10 @@ function handleNewConversation() {
   /* 主色实底上再压透明度会掉到 3.3:1（11px 文字要求 4.5:1），故用满不透明的前景色，
      层次靠字号与位置表达 */
   color: hsl(var(--primary-foreground));
+}
+
+:global(html.dark) .conv-item.is-active .conv-item__time {
+  opacity: 0.78;
 }
 
 .conv-item.is-active .row-op {
@@ -899,6 +920,11 @@ function handleNewConversation() {
   border-top-left-radius: 4px;
 }
 
+:global(html.dark) .msg__bubble--ai {
+  background: #142038;
+  border-color: #263652;
+}
+
 .msg__foot {
   display: flex;
   gap: 4px;
@@ -907,6 +933,12 @@ function handleNewConversation() {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
+}
+
+:global(html.dark) .msg__foot {
+  padding-top: 6px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(36, 50, 71, 0.7);
 }
 
 .typing {
@@ -965,6 +997,11 @@ function handleNewConversation() {
   border-top: 1px solid hsl(var(--border));
 }
 
+:global(html.dark) .composer {
+  background: #10192b;
+  border-top-color: #202c40;
+}
+
 .composer__box {
   max-width: 56rem;
   padding: 6px 10px 8px;
@@ -975,6 +1012,11 @@ function handleNewConversation() {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+:global(html.dark) .composer__box {
+  background: #0d1424;
+  border-color: #243247;
 }
 
 .composer__box:hover {
@@ -1223,5 +1265,53 @@ function handleNewConversation() {
 .tool-call__result {
   color: hsl(var(--foreground));
   word-break: break-all;
+}
+</style>
+
+<style>
+html.dark .ai-chat-page .chat-card {
+  background: #0d1424;
+  border-color: #202c40;
+  box-shadow: none;
+}
+
+html.dark .ai-chat-page .panel-head {
+  background: #10192b;
+  border-bottom-color: #202c40;
+}
+
+html.dark .ai-chat-page .composer {
+  background: #10192b;
+  border-top-color: #202c40;
+}
+
+html.dark .ai-chat-page .composer__box {
+  background: #0d1424;
+  border-color: #243247;
+}
+
+html.dark .ai-chat-page .composer__box:focus-within {
+  border-color: #3b82f6;
+}
+
+html.dark .ai-chat-page .msg__bubble--ai {
+  background: #142038;
+  border-color: #263652;
+}
+
+html.dark .ai-chat-page .msg__foot {
+  padding-top: 6px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(36, 50, 71, 0.7);
+}
+
+html.dark .ai-chat-page .conv-item.is-active .conv-item__time {
+  opacity: 0.78;
+}
+
+.ai-chat-page .conv-item:focus,
+.ai-chat-page .conv-item:focus-visible {
+  outline: 1px solid rgba(148, 163, 184, 0.35);
+  outline-offset: -1px;
 }
 </style>

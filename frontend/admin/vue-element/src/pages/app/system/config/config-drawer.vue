@@ -6,60 +6,75 @@
     :loading="drawer.pageLoading.value"
     :config="{
       component: 'drawer',
-      drawer: { size: drawer.drawerWidth },
+      drawer: { size: '640px' },
     }"
   >
     <ElForm
       ref="formRef"
       :model="drawer.formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.config.name')" prop="name">
-        <ElInput
-          v-model="drawer.formData.name"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.config.key')" prop="key">
-        <ElInput
-          v-model="drawer.formData.key"
-          placeholder="e.g. sys.login.captchaEnabled"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.config.value')" prop="value">
-        <ElInput
-          v-model="drawer.formData.value"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.config.valueType')" prop="valueType">
-        <ElSelect
-          v-model="drawer.formData.valueType"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
+      <div class="space-y-4">
+        <!-- 基本信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
         >
-          <ElOption
-            v-for="item in configValueTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.config.name')" prop="name">
+            <ElInput
+              v-model="drawer.formData.name"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.config.isBuiltIn')" prop="isBuiltIn">
-        <ElSwitch v-model="drawer.formData.isBuiltIn" />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.config.key')" prop="key" class="!mb-0">
+            <ElInput
+              v-model="drawer.formData.key"
+              placeholder="e.g. sys.login.captchaEnabled"
+              clearable
+              class="font-mono"
+            />
+            <div class="mt-1 text-xs text-slate-400">e.g. sys.login.captchaEnabled</div>
+          </ElFormItem>
+        </div>
+
+        <!-- 参数值与类型 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60"
+        >
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="$t('pages.config.valueType')" prop="valueType">
+              <ElSelect
+                v-model="drawer.formData.valueType"
+                :placeholder="$t('common.placeholder.select')"
+                style="width: 100%"
+              >
+                <ElOption
+                  v-for="item in configValueTypeList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+            </ElFormItem>
+
+            <ElFormItem :label="$t('pages.config.isBuiltIn')" prop="isBuiltIn">
+              <ElSwitch v-model="drawer.formData.isBuiltIn" />
+            </ElFormItem>
+          </div>
+
+          <ElFormItem :label="$t('pages.config.value')" prop="value" class="!mb-0">
+            <ElInput
+              v-model="drawer.formData.value"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+              class="font-mono"
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -81,7 +96,6 @@
 import { ref } from "vue";
 import {
   ElButton,
-  ElDivider,
   ElForm,
   ElFormItem,
   ElInput,

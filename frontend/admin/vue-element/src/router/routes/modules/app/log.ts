@@ -8,8 +8,8 @@ const log: RouteRecordRaw[] = [
     component: Layout,
     redirect: "/log/login-audit-logs",
     meta: {
-      order: 2004,
-      icon: "lucide:logs",
+      order: 120,
+      icon: "lucide:scroll-text",
       title: "routes.log.moduleName",
       keepAlive: true,
       authority: ["sys:platform_admin"],
@@ -28,10 +28,22 @@ const log: RouteRecordRaw[] = [
       },
 
       {
+        path: "operation-audit-logs",
+        name: "OperationAuditLog",
+        meta: {
+          order: 2,
+          icon: "lucide:file-pen-line",
+          title: "routes.log.operationAuditLog",
+          authority: ["sys:platform_admin"],
+        },
+        component: () => import("@/pages/app/log/operation_audit_log/index.vue"),
+      },
+
+      {
         path: "api-audit-logs",
         name: "ApiAuditLog",
         meta: {
-          order: 2,
+          order: 3,
           icon: "lucide:file-clock",
           title: "routes.log.apiAuditLog",
           authority: ["sys:platform_admin"],
@@ -40,23 +52,11 @@ const log: RouteRecordRaw[] = [
       },
 
       {
-        path: "operation-audit-logs",
-        name: "OperationAuditLog",
-        meta: {
-          order: 3,
-          icon: "lucide:shield-ellipsis",
-          title: "routes.log.operationAuditLog",
-          authority: ["sys:platform_admin"],
-        },
-        component: () => import("@/pages/app/log/operation_audit_log/index.vue"),
-      },
-
-      {
         path: "data-access-audit-logs",
         name: "DataAccessAuditLog",
         meta: {
           order: 4,
-          icon: "lucide:shield-check",
+          icon: "lucide:database-zap",
           title: "routes.log.dataAccessAuditLog",
           authority: ["sys:platform_admin"],
         },
@@ -85,18 +85,6 @@ const log: RouteRecordRaw[] = [
           authority: ["sys:platform_admin"],
         },
         component: () => import("@/pages/app/log/policy_evaluation_log/index.vue"),
-      },
-
-      {
-        path: "redis-cache-monitor",
-        name: "RedisCacheMonitor",
-        meta: {
-          order: 7,
-          icon: "lucide:database",
-          title: "routes.log.redisCacheMonitor",
-          authority: ["sys:platform_admin"],
-        },
-        component: () => import("@/pages/app/log/redis_cache_monitor/index.vue"),
       },
     ],
   },

@@ -114,6 +114,7 @@
     "description": "描述"
   },
   "notification": {
+    "copy_success": "已复制",
     "delete_success": "删除成功",
     "delete_failed": "删除失败",
     "update_success": "更新成功",

@@ -77,6 +77,7 @@ const handleSubmit = async () => {
   try {
     decodedRedirect = decodeURIComponent(rawRedirect);
   } catch {
+    // 畸形 redirect 参数回退为空串
     decodedRedirect = "";
   }
   const safeRedirect =

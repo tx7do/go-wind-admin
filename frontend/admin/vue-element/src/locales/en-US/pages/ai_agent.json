@@ -15,6 +15,9 @@
   "runsTitle": "Run History",
   "openCanvas": "Canvas",
   "openRevisions": "Revisions",
+  "shortEdit": "Edit",
+  "sectionBasic": "Basic Info",
+  "sectionStatus": "Status",
   "revisions": {
     "title": "Revision History",
     "empty": "No snapshots yet (saved automatically when the graph changes)",

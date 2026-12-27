@@ -153,8 +153,9 @@ export function useDrawerForm<T extends Record<string, any>>(options: {
 
       onSuccess?.();
       close();
-    } catch {
+    } catch (error) {
       // 仅接口失败会进入此分支（校验失败已在上方提前 return）
+      console.error("提交表单失败", error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.createFailed")

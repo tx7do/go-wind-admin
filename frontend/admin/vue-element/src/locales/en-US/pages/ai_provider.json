@@ -31,5 +31,8 @@
   "apiKeyHintLabel": "Current key",
   "enabledOn": "On",
   "enabledOff": "Off",
-  "notSet": "Not set"
+  "notSet": "Not set",
+  "sectionBasic": "Basic Info",
+  "sectionAuth": "Auth & Advanced",
+  "sectionStatus": "Status & Notes"
 }

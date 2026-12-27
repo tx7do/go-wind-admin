@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Tag, Button, App } from 'antd';
+import { Tag, Button, App, Typography } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -55,53 +55,74 @@ const PrintTemplateManagement = () => {
   // 列配置
   const columns: ProColumns<PrintTemplate>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('name'),
       dataIndex: 'name',
-      width: 200,
+      width: 210,
+      ellipsis: true,
     },
     {
       title: t('code'),
       dataIndex: 'code',
-      width: 200,
-      copyable: true,
+      width: 220,
+      ellipsis: true,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            copyable={{ text: record.code }}
+            ellipsis={{ tooltip: record.code }}
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('resourceKey'),
       dataIndex: 'resourceKey',
-      width: 160,
-      hideInSearch: true,
-      render: (_, record) => record.resourceKey || '-',
+      width: 170,
+      render: (_, record) =>
+        record.resourceKey ? (
+          <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+            {record.resourceKey}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('paperSize'),
       dataIndex: 'paperSize',
-      width: 110,
+      width: 100,
       hideInSearch: true,
+      render: (_, record) =>
+        record.paperSize ? (
+          <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+            {record.paperSize}
+          </span>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('orientation'),
       dataIndex: 'orientation',
-      width: 110,
+      width: 100,
       hideInSearch: true,
       render: (_, record) => orientationLabel(t, record.orientation),
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
-      width: 100,
-      hideInSearch: true,
+      width: 95,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('enabledTag'), value: true },
+          { label: t('disabledTag'), value: false },
+        ],
+      },
       render: (_, record) => (
         <Tag color={record.isEnabled ? 'success' : 'default'}>
           {record.isEnabled ? t('enabledTag') : t('disabledTag')}
@@ -111,8 +132,14 @@ const PrintTemplateManagement = () => {
     {
       title: t('isBuiltIn'),
       dataIndex: 'isBuiltIn',
-      width: 100,
-      hideInSearch: true,
+      width: 95,
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('builtInTag'), value: true },
+          { label: t('customTag'), value: false },
+        ],
+      },
       render: (_, record) => (
         <Tag color={record.isBuiltIn ? 'gold' : 'default'}>
           {record.isBuiltIn ? t('builtInTag') : t('customTag')}
@@ -228,9 +255,15 @@ const PrintTemplateManagement = () => {
                 filename="print-templates"
               />,
               <Button
+                key="ai-generate"
+                icon={<RobotOutlined />}
+                onClick={() => setAiModalOpen(true)}
+              >
+                {t('aiGenerate')}
+              </Button>,
+              <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -239,15 +272,6 @@ const PrintTemplateManagement = () => {
                 }}
               >
                 {t('common:button.add')}
-              </Button>,
-              <Button
-                key="ai-generate"
-                color="primary"
-                variant="outlined"
-                icon={<RobotOutlined />}
-                onClick={() => setAiModalOpen(true)}
-              >
-                {t('aiGenerate')}
               </Button>,
             ]}
             options={{
@@ -264,7 +288,7 @@ const PrintTemplateManagement = () => {
               // 与列宽总和保持一致（80+200+200+160+110+110+100+100+180+220）：声明值
               // 小于实际列宽时，rc-table 给表头/表体的宽度基准不一致，固定右列的
               // sticky 落点会差出一个滚动条宽度（表头比表体左偏，用户截图的「错位」）
-              x: 1460,
+              x: 1390,
             }}
           />
         </div>

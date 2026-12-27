@@ -57,11 +57,11 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<DictType> = {
   height: 'auto',
-  stripe: true,
+  stripe: false,
   toolbarConfig: {
     custom: false,
-    export: true,
-    import: true,
+    export: false,
+    import: false,
     refresh: true,
     zoom: false,
   },
@@ -95,6 +95,7 @@ const gridOptions: VxeGridProps<DictType> = {
       title: $t('page.dict.typeCode'),
       field: 'typeCode',
       align: 'left',
+      slots: { default: 'typeCode' },
     },
     {
       title: $t('ui.table.status'),
@@ -117,6 +118,7 @@ const gridEvents: VxeGridListeners<DictType> = {
   cellClick: ({ row }) => {
     dictViewStore.setCurrentTypeId(
       typeof row.id === 'string' && row.id !== '' ? row.id : '',
+      row,
     );
   },
 };
@@ -171,7 +173,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('删除字典类型失败', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -208,6 +211,9 @@ function buildRowActions(): TableAction[] {
     <template #toolbar-tools>
           <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
           <TableAddButton @click="handleCreate" />
+    </template>
+    <template #typeCode="{ row }">
+      <span class="font-mono text-xs">{{ row.typeCode || '-' }}</span>
     </template>
     <template #isEnabled="{ row }">
       <a-tag :color="enableBoolToColor(row.isEnabled)">

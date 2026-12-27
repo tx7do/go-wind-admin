@@ -4,7 +4,18 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideCirclePlay, LucideCircleStop, LucideFilePenLine, LucidePause, LucidePlay, LucideRotateCcw, LucideRotateCw, LucideServerCog, LucideTrash2 } from '@vben/icons';
+import {
+  LucideCirclePlay,
+  LucideCircleStop,
+  LucideFilePenLine,
+  LucidePause,
+  LucidePlay,
+  LucidePlus,
+  LucideRotateCcw,
+  LucideRotateCw,
+  LucideServerCog,
+  LucideTrash2,
+} from '@vben/icons';
 
 import { Modal, notification } from 'ant-design-vue';
 
@@ -15,6 +26,7 @@ import {
   type taskservicev1_Task as Task,
 } from '#/api';
 import {
+  enableList,
   fetchListTasks,
   PaginationQuery,
   taskTypeList,
@@ -30,10 +42,11 @@ import {
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
+import JsonHighlight from './json-highlight.vue';
 import TaskDrawer from './task-drawer.vue';
+import { describeCronSpec } from './task-format';
 
 const { mutateAsync: controlTaskMut } = useControlTask();
 const { mutateAsync: deleteTask } = useDeleteTask();
@@ -48,11 +61,21 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   // 按下回车时是否提交表单
   submitOnEnter: true,
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   schema: [
     {
       component: 'Input',
       fieldName: 'name',
       label: $t('page.task.name'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'typeName',
+      label: $t('page.task.typeName'),
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -69,6 +92,16 @@ const formOptions: VbenFormProps = {
           option.label.toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'enable',
+      label: $t('page.task.enable'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.select'),
+        options: enableList,
+        allowClear: true,
       },
     },
   ],
@@ -90,11 +123,13 @@ const gridOptions: VxeGridProps<Task> = {
   rowConfig: {
     isHover: true,
   },
+  cellConfig: {
+    height: 60,
+  },
 
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListTasks(
           new PaginationQuery({
             paging: {
@@ -109,17 +144,33 @@ const gridOptions: VxeGridProps<Task> = {
   },
 
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
     {
       title: $t('page.task.name'),
       field: 'name',
       minWidth: 160,
       formatter: ({ row }) => row.name || row.typeName || '-',
     },
-    { title: $t('page.task.typeName'), field: 'typeName', minWidth: 180 },
+    {
+      title: $t('page.task.typeName'),
+      field: 'typeName',
+      minWidth: 190,
+      slots: { default: 'typeName' },
+    },
     { title: $t('page.task.type'), field: 'type', slots: { default: 'type' }, width: 110 },
-    { title: $t('page.task.taskPayload'), field: 'taskPayload' },
-    { title: $t('page.task.cronSpec'), field: 'cronSpec' },
+    {
+      title: $t('page.task.taskPayload'),
+      field: 'taskPayload',
+      minWidth: 180,
+      showOverflow: false,
+      slots: { default: 'taskPayload' },
+    },
+    {
+      title: $t('page.task.cronSpec'),
+      field: 'cronSpec',
+      width: 170,
+      showOverflow: false,
+      slots: { default: 'cronSpec' },
+    },
     {
       title: $t('page.task.enable'),
       field: 'enable',
@@ -130,15 +181,15 @@ const gridOptions: VxeGridProps<Task> = {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
       formatter: 'formatDateTime',
-      width: 140,
+      width: 160,
     },
-    { title: $t('ui.table.remark'), field: 'remark' },
+    { title: $t('ui.table.remark'), field: 'remark', minWidth: 120 },
     {
       title: $t('ui.table.action'),
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 220,
+      width: 240,
     },
   ],
 };
@@ -174,12 +225,10 @@ function openModal(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openModal(true);
 }
 
 async function handleRestartAllTask() {
-
   try {
     await restartAllTask();
 
@@ -188,7 +237,8 @@ async function handleRestartAllTask() {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to restart all tasks:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });
@@ -196,7 +246,6 @@ async function handleRestartAllTask() {
 }
 
 async function handleStartAllTask() {
-
   try {
     await startAllTask();
 
@@ -205,7 +254,8 @@ async function handleStartAllTask() {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to start all tasks:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });
@@ -213,7 +263,6 @@ async function handleStartAllTask() {
 }
 
 async function handleStopAllTask() {
-
   try {
     await stopAllTask();
 
@@ -222,7 +271,8 @@ async function handleStopAllTask() {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to stop all tasks:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });
@@ -246,7 +296,8 @@ async function controlTask(
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to control task:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });
@@ -357,7 +408,6 @@ function buildRowActions(): TableAction[] {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deleteTask({ id: row.id });
 
@@ -366,7 +416,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete task:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -375,7 +426,6 @@ async function handleDelete(row: any) {
 
 /* 修改状态 */
 async function handleEnableChanged(row: any, checked: boolean) {
-
   row.pending = true;
   row.enable = checked;
 
@@ -387,7 +437,8 @@ async function handleEnableChanged(row: any, checked: boolean) {
     notification.success({
       message: $t('ui.notification.update_status_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('Failed to update task enabled state:', error);
     notification.error({
       message: $t('ui.notification.update_status_failed'),
     });
@@ -401,56 +452,117 @@ async function handleEnableChanged(row: any, checked: boolean) {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.system.task')">
       <template #toolbar-tools>
-        <a-button class="mr-2" :icon="h(LucideServerCog)" @click="sysTasksOpen = true">
-          {{ $t('page.task.sysTasksButton') }}
-        </a-button>
-
-        <a-popconfirm
-          :cancel-text="$t('ui.button.cancel')"
-          :ok-text="$t('ui.button.ok')"
-          :title="
-            $t('page.task.text.do_you_want_start_all_task', {
-              moduleName: $t('page.task.moduleName'),
-            })
-          "
-          @confirm="handleStartAllTask()"
-        >
-          <a-button class="gowind-btn-success-outline mr-2" :icon="h(LucidePlay)">
-            {{ $t('page.task.button.startAll') }}
+        <div class="flex items-center gap-2">
+          <a-button :icon="h(LucideServerCog)" @click="sysTasksOpen = true">
+            {{ $t('page.task.sysTasksButton') }}
           </a-button>
-        </a-popconfirm>
 
-        <a-popconfirm
-          :cancel-text="$t('ui.button.cancel')"
-          :ok-text="$t('ui.button.ok')"
-          :title="
-            $t('page.task.text.do_you_want_stop_all_task', {
-              moduleName: $t('page.task.moduleName'),
-            })
-          "
-          @confirm="handleStopAllTask()"
-        >
-          <a-button class="gowind-btn-danger-outline mr-2" :icon="h(LucidePause)">
-            {{ $t('page.task.button.stopAll') }}
-          </a-button>
-        </a-popconfirm>
+          <a-divider type="vertical" class="!mx-0" />
 
-        <a-popconfirm
-          :cancel-text="$t('ui.button.cancel')"
-          :ok-text="$t('ui.button.ok')"
-          :title="
-            $t('page.task.text.do_you_want_restart_all_task', {
-              moduleName: $t('page.task.moduleName'),
-            })
-          "
-          @confirm="handleRestartAllTask()"
-        >
-          <a-button class="gowind-btn-warning-outline mr-2" :icon="h(LucideRotateCw)">
-            {{ $t('page.task.button.restartAll') }}
+          <a-popconfirm
+            :cancel-text="$t('ui.button.cancel')"
+            :ok-text="$t('ui.button.ok')"
+            :title="
+              $t('page.task.text.do_you_want_start_all_task', {
+                moduleName: $t('page.task.moduleName'),
+              })
+            "
+            @confirm="handleStartAllTask()"
+          >
+            <a-button class="gowind-btn-success-outline" :icon="h(LucidePlay)">
+              {{ $t('page.task.button.startAll') }}
+            </a-button>
+          </a-popconfirm>
+
+          <a-popconfirm
+            :cancel-text="$t('ui.button.cancel')"
+            :ok-text="$t('ui.button.ok')"
+            :title="
+              $t('page.task.text.do_you_want_stop_all_task', {
+                moduleName: $t('page.task.moduleName'),
+              })
+            "
+            @confirm="handleStopAllTask()"
+          >
+            <a-button class="gowind-btn-danger-outline" :icon="h(LucidePause)">
+              {{ $t('page.task.button.stopAll') }}
+            </a-button>
+          </a-popconfirm>
+
+          <a-popconfirm
+            :cancel-text="$t('ui.button.cancel')"
+            :ok-text="$t('ui.button.ok')"
+            :title="
+              $t('page.task.text.do_you_want_restart_all_task', {
+                moduleName: $t('page.task.moduleName'),
+              })
+            "
+            @confirm="handleRestartAllTask()"
+          >
+            <a-button class="gowind-btn-warning-outline" :icon="h(LucideRotateCw)">
+              {{ $t('page.task.button.restartAll') }}
+            </a-button>
+          </a-popconfirm>
+
+          <a-divider type="vertical" class="!mx-0" />
+
+          <TableExportButton
+            :fetcher="exportFetcher"
+            :columns="gridOptions.columns"
+            filename="tasks"
+          />
+
+          <a-button type="primary" class="whitespace-nowrap" @click="handleCreate">
+            <template #icon>
+              <LucidePlus />
+            </template>
+            {{ $t('ui.button.add') }}
           </a-button>
-        </a-popconfirm>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="tasks" />
-        <TableAddButton @click="handleCreate" />
+        </div>
+      </template>
+
+      <template #typeName="{ row }">
+        <span class="font-mono text-xs">{{ row.typeName || '-' }}</span>
+      </template>
+
+      <template #taskPayload="{ row }">
+        <a-tooltip
+          v-if="row.taskPayload"
+          :overlay-style="{ maxWidth: '420px' }"
+        >
+          <template #title>
+            <JsonHighlight
+              :value="row.taskPayload"
+              class-name="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+            />
+          </template>
+          <div class="truncate font-mono text-xs">
+            <JsonHighlight
+              :value="row.taskPayload"
+              :format="false"
+              class-name="m-0 inline whitespace-nowrap font-mono text-xs"
+            />
+          </div>
+        </a-tooltip>
+        <span v-else>-</span>
+      </template>
+
+      <template #cronSpec="{ row }">
+        <div
+          v-if="row.cronSpec"
+          class="flex flex-col items-start gap-0.5 py-1 leading-tight"
+        >
+          <span class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+            {{ row.cronSpec }}
+          </span>
+          <span
+            v-if="describeCronSpec(row.cronSpec)"
+            class="text-[11px] text-slate-500 dark:text-slate-400"
+          >
+            {{ describeCronSpec(row.cronSpec) }}
+          </span>
+        </div>
+        <span v-else>-</span>
       </template>
 
       <template #enable="{ row }">
@@ -464,11 +576,13 @@ async function handleEnableChanged(row: any, checked: boolean) {
           "
         />
       </template>
+
       <template #type="{ row }">
         <a-tag :color="taskTypeToColor(row.type)">
           {{ taskTypeToName(row.type) }}
         </a-tag>
       </template>
+
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />
       </template>

@@ -7,6 +7,14 @@
       @edit="handleEdit"
       @row-click="handleRowClick"
     >
+      <!-- 左侧标题 -->
+      <template #toolbar-left>
+        <span class="text-sm font-medium">{{ $t("pages.dict.dictTypeList") }}</span>
+      </template>
+      <!-- 类型编码 -->
+      <template #typeCode="scope: any">
+        <span class="font-mono text-xs">{{ scope.row.typeCode || "-" }}</span>
+      </template>
       <!-- 启用状态 -->
       <template #isEnabled="scope: any">
         <ElTag size="small" :type="scope.row.isEnabled ? 'success' : 'info'" effect="plain">
@@ -76,13 +84,17 @@ const pageConfig = computed<ProPageConfig>(() => ({
     },
     toolbar: [],
     toolbarRight: ["add"],
-    defaultToolbar: ["exports", "refresh", "zoom", "filter"],
+    defaultToolbar: ["refresh"],
     tableAttrs: {
       border: true,
-      stripe: true,
+      stripe: false,
       height: "auto",
       "show-overflow": "title",
       "show-header-overflow": "title",
+      "row-class-name": ({ row }: any) =>
+        row?.id && String(row.id) === String(dictViewStore.currentTypeId)
+          ? "is-selected-dict-row"
+          : "",
     },
     // 左栏分栏主表：内容列不设宽度（均分贴合容器防横向溢出），仅操作列定宽
     columns: [
@@ -95,6 +107,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "typeCode",
         label: $t("pages.dict.typeCode"),
         align: "left",
+        slotName: "typeCode",
       },
       {
         prop: "isEnabled",
@@ -135,7 +148,7 @@ function handleSuccess() {
 // 行点击联动 - 切换字典类型时刷新字典项列表
 function handleRowClick(row: any) {
   if (row?.id) {
-    dictViewStore.setCurrentTypeId(row.id);
+    dictViewStore.setCurrentTypeId(row.id, row);
   }
 }
 </script>
@@ -146,5 +159,17 @@ function handleRowClick(row: any) {
   width: 100%;
   min-width: 0;
   flex-shrink: 0;
+
+  :deep(.vxe-body--row.is-selected-dict-row) {
+    background-color: color-mix(
+      in srgb,
+      var(--el-color-primary) 12%,
+      var(--el-bg-color)
+    ) !important;
+
+    > td:first-child {
+      box-shadow: inset 3px 0 0 var(--el-color-primary);
+    }
+  }
 }
 </style>

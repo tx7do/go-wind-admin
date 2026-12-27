@@ -110,7 +110,6 @@
     },
     "method": {
       "IP": "IP地址",
-      "MAC": "MAC地址",
       "REGION": "地区",
       "TIME": "时间",
       "DEVICE": "设备"
@@ -230,8 +229,15 @@
     "eventType": {
       "PASSWORD_RESET_CODE": "密码重置码",
       "CONTACT_BIND_CODE": "联系人绑定码",
+      "PHONE_BIND_CODE": "手机号绑定码",
       "CHANNEL_TEST_EMAIL": "渠道测试邮件",
+      "CHANNEL_TEST_SMS": "短信渠道测试",
+      "CHANNEL_TEST_EXT": "扩展渠道测试",
       "INTERNAL_MESSAGE": "站内信",
+      "MONITOR_ALERT": "监控告警",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配额水位告警",
+      "APPROVAL_FINISHED": "审批完成",
       "EVENT_TYPE_UNSPECIFIED": "未指定"
     },
     "channel": {
@@ -239,6 +245,7 @@
       "SMS": "短信",
       "WEBHOOK": "Webhook",
       "INTERNAL": "站内信",
+      "EXT": "扩展渠道",
       "CHANNEL_UNSPECIFIED": "未指定"
     },
     "status": {
@@ -253,14 +260,22 @@
     "eventType": {
       "PASSWORD_RESET_CODE": "密码重置码",
       "CONTACT_BIND_CODE": "联系人绑定码",
+      "PHONE_BIND_CODE": "手机号绑定码",
       "CHANNEL_TEST_EMAIL": "渠道测试邮件",
-      "INTERNAL_MESSAGE": "站内信"
+      "CHANNEL_TEST_SMS": "短信渠道测试",
+      "CHANNEL_TEST_EXT": "扩展渠道测试",
+      "INTERNAL_MESSAGE": "站内信",
+      "MONITOR_ALERT": "监控告警",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配额水位告警",
+      "APPROVAL_FINISHED": "审批完成"
     },
     "channel": {
       "EMAIL": "邮件",
       "SMS": "短信",
       "WEBHOOK": "Webhook",
-      "INTERNAL": "站内信"
+      "INTERNAL": "站内信",
+      "EXT": "扩展渠道"
     }
   },
   "user": {
@@ -306,9 +321,10 @@
       "PLAN_EXPIRY_POLICY_UNSPECIFIED": "未指定"
     },
     "quotaType": {
-      "API_CALL": "API 调用次数",
-      "STORAGE": "存储容量",
-      "USER_LIMIT": "用户数量上限",
+      "API_CALL": "API 调用量",
+      "STORAGE": "存储空间",
+      "USER_LIMIT": "用户上限",
+      "AI_TOKENS": "AI Token 用量",
       "PLAN_QUOTA_TYPE_UNSPECIFIED": "未指定"
     }
   },
@@ -322,7 +338,9 @@
     "LOG": "审计日志",
     "INTERNAL_MESSAGE": "站内消息",
     "FILE": "文件管理",
-    "TASK": "任务调度"
+    "TASK": "任务调度",
+    "WORKFLOW": "工作流",
+    "AI": "AI 助手"
   },
   "role": {
     "dataScope": {

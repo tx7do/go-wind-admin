@@ -13,83 +13,187 @@
       ref="formRef"
       :model="drawer.formData"
       :rules="formRules"
-      label-width="140px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElFormItem :label="t('pages.ai_provider.name')" prop="name">
-        <ElInput v-model="drawer.formData.name" :placeholder="t('pages.ai_provider.namePlaceholder')" clearable />
-      </ElFormItem>
+      <!-- 基础信息 -->
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_provider.sectionBasic") }}
+        </div>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="t('pages.ai_provider.name')" prop="name">
+            <ElInput v-model="drawer.formData.name" :placeholder="t('pages.ai_provider.namePlaceholder')" clearable />
+          </ElFormItem>
 
-      <ElFormItem :label="t('pages.ai_provider.modelType')" prop="modelType">
-        <ElRadioGroup v-model="drawer.formData.modelType">
-          <ElRadio value="CLOUD">{{ t("pages.ai_provider.modelTypeCloud") }}</ElRadio>
-          <ElRadio value="LOCAL">{{ t("pages.ai_provider.modelTypeLocal") }}</ElRadio>
-        </ElRadioGroup>
-      </ElFormItem>
+          <ElFormItem :label="t('pages.ai_provider.modelType')" prop="modelType">
+            <div
+              class="grid w-full grid-cols-2 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-[#263349] dark:bg-[#131c2e]"
+            >
+              <button
+                type="button"
+                class="cursor-pointer rounded-md py-1.5 text-center text-xs font-medium transition-colors"
+                :class="
+                  drawer.formData.modelType === 'CLOUD'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#24344d] dark:text-slate-50'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                "
+                @click="drawer.formData.modelType = 'CLOUD'"
+              >
+                {{ t("pages.ai_provider.modelTypeCloud") }}
+              </button>
+              <button
+                type="button"
+                class="cursor-pointer rounded-md py-1.5 text-center text-xs font-medium transition-colors"
+                :class="
+                  drawer.formData.modelType === 'LOCAL'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#24344d] dark:text-slate-50'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                "
+                @click="drawer.formData.modelType = 'LOCAL'"
+              >
+                {{ t("pages.ai_provider.modelTypeLocal") }}
+              </button>
+            </div>
+          </ElFormItem>
+        </div>
 
-      <ElFormItem :label="t('pages.ai_provider.modelName')" prop="modelName">
-        <ElInput v-model="drawer.formData.modelName" :placeholder="t('pages.ai_provider.modelNamePlaceholder')" clearable />
-      </ElFormItem>
-
-      <!-- 云端 / 本地各自的连接配置，与 react 基准同构 -->
-      <template v-if="drawer.formData.modelType === 'LOCAL'">
-        <ElFormItem :label="t('pages.ai_provider.localHost')" prop="localHost">
-          <ElInput v-model="drawer.formData.localHost" :placeholder="t('pages.ai_provider.localHostPlaceholder')" clearable />
-        </ElFormItem>
-        <ElFormItem :label="t('pages.ai_provider.localPort')" prop="localPort">
-          <ElInputNumber v-model="drawer.formData.localPort" :min="1" :max="65535" :controls="false" class="!w-full" />
-        </ElFormItem>
-      </template>
-      <template v-else>
-        <ElFormItem :label="t('pages.ai_provider.baseUrl')" prop="baseUrl">
-          <ElInput v-model="drawer.formData.baseUrl" :placeholder="t('pages.ai_provider.baseUrlPlaceholder')" clearable />
-        </ElFormItem>
-        <ElFormItem :label="t('pages.ai_provider.organization')" prop="organization">
-          <ElInput v-model="drawer.formData.organization" clearable />
-        </ElFormItem>
-        <!-- 密钥请求级字段：明文只在本次请求内存在，后端加密落库、读取视图只有脱敏 hint -->
-        <ElFormItem :label="t('pages.ai_provider.apiKey')" prop="apiKey">
-          <ElInput
-            v-model="drawer.formData.apiKey"
-            :type="apiKeyVisible ? 'text' : 'password'"
-            :placeholder="isCreate ? t('pages.ai_provider.apiKeyPlaceholder') : t('pages.ai_provider.apiKeyKeepExisting')"
-          >
-            <template #suffix>
-              <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
-              <PasswordToggle v-model="apiKeyVisible" />
-            </template>
-          </ElInput>
-          <div v-if="!isCreate && currentHint" class="field-tip">
-            {{ t("pages.ai_provider.apiKeyHintLabel") }}: {{ currentHint }}
+        <!-- 云端 / 本地各自的连接配置，与 react 基准同构 -->
+        <div v-if="drawer.formData.modelType === 'LOCAL'" class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="t('pages.ai_provider.modelName')" prop="modelName">
+            <ElInput
+              v-model="drawer.formData.modelName"
+              class="[&_input]:font-mono"
+              :placeholder="t('pages.ai_provider.modelNamePlaceholder')"
+              clearable
+            />
+          </ElFormItem>
+          <div class="grid grid-cols-3 gap-x-3">
+            <ElFormItem :label="t('pages.ai_provider.localHost')" prop="localHost" class="col-span-2">
+              <ElInput
+                v-model="drawer.formData.localHost"
+                class="[&_input]:font-mono"
+                :placeholder="t('pages.ai_provider.localHostPlaceholder')"
+                clearable
+              />
+            </ElFormItem>
+            <ElFormItem :label="t('pages.ai_provider.localPort')" prop="localPort">
+              <ElInputNumber
+                v-model="drawer.formData.localPort"
+                :min="1"
+                :max="65535"
+                :controls="false"
+                class="!w-full [&_input]:font-mono"
+              />
+            </ElFormItem>
           </div>
+        </div>
+        <div v-else class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="t('pages.ai_provider.modelName')" prop="modelName">
+            <ElInput
+              v-model="drawer.formData.modelName"
+              class="[&_input]:font-mono"
+              :placeholder="t('pages.ai_provider.modelNamePlaceholder')"
+              clearable
+            />
+          </ElFormItem>
+          <ElFormItem :label="t('pages.ai_provider.baseUrl')" prop="baseUrl">
+            <ElInput
+              v-model="drawer.formData.baseUrl"
+              class="[&_input]:font-mono"
+              :placeholder="t('pages.ai_provider.baseUrlPlaceholder')"
+              clearable
+            />
+          </ElFormItem>
+        </div>
+      </div>
+
+      <!-- 认证与高级配置 -->
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_provider.sectionAuth") }}
+        </div>
+        <div v-if="drawer.formData.modelType === 'CLOUD'" class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="t('pages.ai_provider.organization')" prop="organization">
+            <ElInput v-model="drawer.formData.organization" class="[&_input]:font-mono" clearable />
+          </ElFormItem>
+          <ElFormItem :label="t('pages.ai_provider.timeoutSeconds')" prop="timeoutSeconds">
+            <ElInputNumber
+              v-model="drawer.formData.timeoutSeconds"
+              :min="1"
+              :max="600"
+              :controls="false"
+              class="!w-full [&_input]:font-mono"
+            />
+          </ElFormItem>
+          <!-- 密钥请求级字段：明文只在本次请求内存在，后端加密落库、读取视图只有脱敏 hint -->
+          <ElFormItem :label="t('pages.ai_provider.apiKey')" prop="apiKey" class="sm:col-span-2">
+            <ElInput
+              v-model="drawer.formData.apiKey"
+              :type="apiKeyVisible ? 'text' : 'password'"
+              :placeholder="isCreate ? t('pages.ai_provider.apiKeyPlaceholder') : t('pages.ai_provider.apiKeyKeepExisting')"
+            >
+              <template #suffix>
+                <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
+                <PasswordToggle v-model="apiKeyVisible" />
+              </template>
+            </ElInput>
+            <span
+              v-if="!isCreate && currentHint"
+              class="mt-1 inline-block rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400"
+            >
+              {{ currentHint }}
+            </span>
+          </ElFormItem>
+        </div>
+        <ElFormItem v-else :label="t('pages.ai_provider.timeoutSeconds')" prop="timeoutSeconds">
+          <ElInputNumber
+            v-model="drawer.formData.timeoutSeconds"
+            :min="1"
+            :max="600"
+            :controls="false"
+            class="!w-full [&_input]:font-mono"
+          />
         </ElFormItem>
-      </template>
 
-      <ElFormItem :label="t('pages.ai_provider.timeoutSeconds')" prop="timeoutSeconds">
-        <ElInputNumber v-model="drawer.formData.timeoutSeconds" :min="1" :max="600" :controls="false" class="!w-full" />
-      </ElFormItem>
+        <ElFormItem :label="t('pages.ai_provider.systemPrompt')" prop="systemPrompt">
+          <ElInput
+            v-model="drawer.formData.systemPrompt"
+            type="textarea"
+            :autosize="{ minRows: 3, maxRows: 6 }"
+            resize="none"
+            :placeholder="t('pages.ai_provider.systemPromptPlaceholder')"
+          />
+        </ElFormItem>
+      </div>
 
-      <ElFormItem :label="t('pages.ai_provider.systemPrompt')" prop="systemPrompt">
-        <ElInput
-          v-model="drawer.formData.systemPrompt"
-          type="textarea"
-          :rows="3"
-          :placeholder="t('pages.ai_provider.systemPromptPlaceholder')"
-        />
-      </ElFormItem>
+      <!-- 状态与备注 -->
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_provider.sectionStatus") }}
+        </div>
+        <div class="grid grid-cols-2 gap-x-4">
+          <ElFormItem :label="t('pages.ai_provider.isDefault')" prop="isDefault">
+            <ElSwitch v-model="drawer.formData.isDefault" />
+            <div class="mt-1 w-full text-xs leading-normal text-slate-500 dark:text-slate-400">
+              {{ t("pages.ai_provider.isDefaultTooltip") }}
+            </div>
+          </ElFormItem>
 
-      <ElFormItem :label="t('pages.ai_provider.isDefault')" prop="isDefault">
-        <ElSwitch v-model="drawer.formData.isDefault" />
-        <div class="field-tip">{{ t("pages.ai_provider.isDefaultTooltip") }}</div>
-      </ElFormItem>
+          <ElFormItem :label="t('pages.ai_provider.isEnabled')" prop="isEnabled">
+            <ElSwitch v-model="drawer.formData.isEnabled" />
+          </ElFormItem>
+        </div>
 
-      <ElFormItem :label="t('pages.ai_provider.isEnabled')" prop="isEnabled">
-        <ElSwitch v-model="drawer.formData.isEnabled" />
-      </ElFormItem>
-
-      <ElFormItem :label="t('pages.ai_provider.remark')" prop="remark">
-        <ElInput v-model="drawer.formData.remark" type="textarea" :rows="2" />
-      </ElFormItem>
+        <ElFormItem :label="t('pages.ai_provider.remark')" prop="remark">
+          <ElInput
+            v-model="drawer.formData.remark"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 4 }"
+            resize="none"
+          />
+        </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -113,8 +217,6 @@ import {
   ElFormItem,
   ElInput,
   ElInputNumber,
-  ElRadio,
-  ElRadioGroup,
   ElSwitch,
   type FormInstance,
   type FormRules,
@@ -135,6 +237,7 @@ const isCreate = computed(() => drawer.isCreate.value);
 
 const drawer = useDrawerForm({
   moduleKey: "pages.ai_provider.moduleName",
+  width: "680px",
   defaults: {
     name: "",
     modelType: "CLOUD",
@@ -202,11 +305,4 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-.field-tip {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.5;
-  margin-top: 4px;
-  width: 100%;
-}
 </style>

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import { useEffect, useRef, useState } from 'react';
+import type { ActionType, ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { ListTable } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import {
@@ -66,6 +66,7 @@ const channelOptions = (t: (key: string) => string) =>
 const MonitorAlertPage = () => {
   const { t } = useTranslation('monitor-alert');
   const actionRef = useRef<ActionType>(null);
+  const formRef = useRef<ProFormInstance>(null);
   const { message, modal } = App.useApp();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -73,6 +74,39 @@ const MonitorAlertPage = () => {
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(formOpen, () => setFormOpen(false));
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<MonitorAlertRule | undefined>();
+
+  // 每次打开抽屉时显式回填/重置，避免 initialValues 动态变化触发 ProForm 提示
+  useEffect(() => {
+    if (!formOpen) return;
+    const timer = window.setTimeout(() => {
+      if (formMode === 'edit' && selected) {
+        formRef.current?.setFieldsValue({
+          name: selected.name ?? '',
+          metric: selected.metric,
+          op: selected.op,
+          threshold: selected.threshold,
+          cooldownMinutes: selected.cooldownMinutes ?? 30,
+          channel: selected.channel ?? 'EMAIL',
+          target: selected.target ?? '',
+          isEnabled: Boolean(selected.isEnabled),
+          remark: selected.remark ?? '',
+        });
+      } else {
+        formRef.current?.setFieldsValue({
+          name: '',
+          metric: undefined,
+          op: undefined,
+          threshold: undefined,
+          cooldownMinutes: 30,
+          channel: 'EMAIL',
+          target: '',
+          isEnabled: true,
+          remark: '',
+        });
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [formOpen, formMode, selected]);
 
   const refresh = () => actionRef.current?.reload();
 
@@ -96,20 +130,80 @@ const MonitorAlertPage = () => {
   const handleEvaluate = async () => {
     try {
       const resp = await evaluateMutation.mutateAsync({});
-      const lines = (resp.outcomes ?? []).map((o) => {
-        const value = o.currentValue != null ? o.currentValue.toFixed(2) : '-';
-        const state = o.firing ? t('outcomeFiring') : t('outcomeNormal');
-        const extra = o.notified
-          ? ` · ${t('outcomeNotified')}`
-          : o.reason
-            ? ` · ${o.reason}`
-            : '';
-        return `${o.name}: ${state} (${value}${extra})`;
-      });
+      const translateReason = (reason?: string) => {
+        if (!reason) return '';
+        const map: Record<string, string> = {
+          'no state change': '状态无变化',
+          'cooldown elapsed, re-alerted': '冷却已到，已重发告警',
+          'in cooldown': '冷却期内，暂不重发',
+          'first firing': '首次触发告警',
+          'recovered': '已恢复正常',
+        };
+        return map[reason.trim().toLowerCase()] || reason;
+      };
+      const outcomes = [...(resp.outcomes ?? [])].sort(
+        (a, b) => Number(Boolean(b.firing)) - Number(Boolean(a.firing)),
+      );
+      const firingCount = outcomes.filter((o) => o.firing).length;
+      const normalCount = outcomes.length - firingCount;
       modal.info({
         title: t('evaluateResultTitle'),
-        content: <div style={{ whiteSpace: 'pre-wrap' }}>{lines.join('\n') || t('evaluateEmpty')}</div>,
-        width: 560,
+        content:
+          outcomes.length === 0 ? (
+            <div className="text-sm text-slate-500">{t('evaluateEmpty')}</div>
+          ) : (
+            <div className="mt-2">
+              <div className="mb-3 flex items-center gap-2 text-xs">
+                <span className="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300">
+                  共 {outcomes.length} 条
+                </span>
+                <span
+                  className={`rounded px-2 py-0.5 ${
+                    firingCount > 0
+                      ? 'bg-red-500/15 text-red-500'
+                      : 'bg-slate-500/10 text-slate-500'
+                  }`}
+                >
+                  {t('outcomeFiring')} {firingCount}
+                </span>
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-600 dark:text-emerald-400">
+                  {t('outcomeNormal')} {normalCount}
+                </span>
+              </div>
+              <div className="max-h-[460px] space-y-2 overflow-auto pr-1">
+                {outcomes.map((o, idx) => {
+                  const value = o.currentValue != null ? o.currentValue.toFixed(2) : '-';
+                  const note = o.notified ? t('outcomeNotified') : translateReason(o.reason);
+                  return (
+                    <div
+                      key={`${o.name ?? idx}-${idx}`}
+                      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs ${
+                        o.firing
+                          ? 'border-red-500/35 bg-red-500/5'
+                          : 'border-slate-200 dark:border-[#263349] dark:bg-[#161f30]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">{o.name}</div>
+                        {note ? (
+                          <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            {note}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="font-mono tabular-nums">{value}</span>
+                        <Tag color={o.firing ? 'error' : 'success'} className="!m-0">
+                          {o.firing ? t('outcomeFiring') : t('outcomeNormal')}
+                        </Tag>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ),
+        width: 580,
       });
     } catch (error: any) {
       console.error('evaluate monitor alerts failed', error);
@@ -168,19 +262,26 @@ const MonitorAlertPage = () => {
     },
     {
       title: t('condition'),
-      width: 150,
+      width: 155,
       hideInSearch: true,
       render: (_, record) =>
-        record.metric === 'DB_PING_FAIL'
-          ? t('pingFailCondition')
-          : `${t(`opMap.${record.op}`)} ${record.threshold ?? '-'}`,
+        record.metric === 'DB_PING_FAIL' ? (
+          <span className="text-xs text-slate-500 dark:text-slate-300">{t('pingFailCondition')}</span>
+        ) : (
+          <span className="font-mono text-xs tabular-nums">
+            {t(`opMap.${record.op}`)} {record.threshold ?? '-'}
+          </span>
+        ),
     },
     {
       title: t('cooldownMinutes'),
       dataIndex: 'cooldownMinutes',
       width: 110,
+      align: 'right',
       hideInSearch: true,
-      render: (_, record) => `${record.cooldownMinutes ?? 30} min`,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{`${record.cooldownMinutes ?? 30} min`}</span>
+      ),
     },
     {
       title: t('channel'),
@@ -188,23 +289,42 @@ const MonitorAlertPage = () => {
       width: 100,
       valueType: 'select',
       fieldProps: { options: channelOptions(t) },
-      render: (_, record) => (record.channel ? <Tag>{t(`channelMap.${record.channel}`)}</Tag> : '-'),
+      render: (_, record) =>
+        record.channel ? (
+          <Tag color={record.channel === 'WEBHOOK' ? 'cyan' : 'blue'}>
+            {t(`channelMap.${record.channel}`)}
+          </Tag>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('target'),
       dataIndex: 'target',
-      width: 220,
+      width: 230,
       ellipsis: true,
       copyable: true,
+      render: (_, record) =>
+        record.target ? <span className="font-mono text-xs">{record.target}</span> : '-',
     },
     {
       title: t('lastFiring'),
+      dataIndex: 'lastFiring',
       width: 110,
-      hideInSearch: true,
       tooltip: t('lastFiringHint'),
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('firingNow'), value: true },
+          { label: t('firingNo'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.lastFiring ? (
-          <Tag color="error">{t('firingNow')}</Tag>
+          <Tag color="error" className="inline-flex items-center gap-1.5">
+            <span className="inline-block size-1.5 animate-pulse rounded-full bg-red-500" />
+            {t('firingNow')}
+          </Tag>
         ) : (
           <Tag color="success">{t('firingNo')}</Tag>
         ),
@@ -284,7 +404,7 @@ const MonitorAlertPage = () => {
             return { data: response.items || [], total: Number(response.total ?? 0), success: true };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,
@@ -303,8 +423,7 @@ const MonitorAlertPage = () => {
             </Tooltip>,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setFormMode('create');
@@ -322,6 +441,7 @@ const MonitorAlertPage = () => {
       </div>
 
       <DrawerForm
+        formRef={formRef}
         title={formMode === 'create' ? t('common:modal.create', { moduleName: t('moduleName') }) : t('common:modal.update', { moduleName: t('moduleName') })}
         open={formOpen}
         onOpenChange={(v) => {
@@ -329,75 +449,92 @@ const MonitorAlertPage = () => {
           if (v) setFormOpen(true);
         }}
         onValuesChange={handleValuesChange}
-        drawerProps={{ destroyOnHidden: true, size: 600, onClose: guardClose }}
+        drawerProps={{ destroyOnHidden: true, size: 720, onClose: guardClose }}
         submitTimeout={3000}
         onFinish={handleSubmit}
-        initialValues={
-          formMode === 'create'
-            ? { cooldownMinutes: 30, channel: 'EMAIL', isEnabled: true }
-            : { ...selected }
-        }
-        layout="horizontal"
-        labelCol={{ flex: '0 0 120px' }}
-        wrapperCol={{ flex: 'auto' }}
+        initialValues={{ cooldownMinutes: 30, channel: 'EMAIL', isEnabled: true }}
+        layout="vertical"
       >
-        <ProFormText
-          name="name"
-          label={t('name')}
-          rules={[{ required: true, message: t('requiredName') }, { max: 100, message: t('maxChars', { max: 100 }) }]}
-        />
-        <ProFormSelect
-          name="metric"
-          label={t('metric')}
-          options={metricOptions(t)}
-          rules={[{ required: true, message: t('requiredMetric') }]}
-        />
-        <ProFormDependency name={['metric']}>
-          {({ metric }) =>
-            metric === 'DB_PING_FAIL' ? null : (
-              <>
-                <ProFormSelect
-                  name="op"
-                  label={t('op')}
-                  options={opOptions(t)}
-                  rules={[{ required: true, message: t('requiredOp') }]}
-                />
-                <ProFormDigit
-                  name="threshold"
-                  label={t('threshold')}
-                  fieldProps={{ precision: 2, step: 1 }}
-                  rules={[{ required: true, message: t('requiredThreshold') }]}
-                />
-              </>
-            )
-          }
-        </ProFormDependency>
-        <ProFormDigit
-          name="cooldownMinutes"
-          label={t('cooldownMinutes')}
-          tooltip={t('cooldownHint')}
-          min={1}
-          max={1440}
-          fieldProps={{ precision: 0 }}
-        />
-        <ProFormSelect
-          name="channel"
-          label={t('channel')}
-          options={channelOptions(t)}
-          rules={[{ required: true, message: t('requiredChannel') }]}
-        />
-        <ProFormText
-          name="target"
-          label={t('target')}
-          tooltip={t('targetHint')}
-          rules={[{ required: true, message: t('requiredTarget') }, { max: 500, message: t('maxChars', { max: 500 }) }]}
-        />
-        <ProFormSwitch name="isEnabled" label={t('isEnabled')} />
-        <ProFormTextArea
-          name="remark"
-          label={t('remark')}
-          fieldProps={{ rows: 2 }}
-        />
+        <div className="space-y-4">
+          {/* 规则定义 */}
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+            <ProFormText
+              name="name"
+              label={t('name')}
+              rules={[{ required: true, message: t('requiredName') }, { max: 100, message: t('maxChars', { max: 100 }) }]}
+              fieldProps={{ allowClear: true }}
+            />
+            <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+              <ProFormSelect
+                name="metric"
+                label={t('metric')}
+                options={metricOptions(t)}
+                rules={[{ required: true, message: t('requiredMetric') }]}
+              />
+              <ProFormSwitch name="isEnabled" label={t('isEnabled')} />
+              <ProFormDependency name={['metric']}>
+                {({ metric }) =>
+                  metric === 'DB_PING_FAIL' ? null : (
+                    <>
+                      <ProFormSelect
+                        name="op"
+                        label={t('op')}
+                        options={opOptions(t)}
+                        rules={[{ required: true, message: t('requiredOp') }]}
+                        formItemProps={{ className: 'md:!mb-0' }}
+                      />
+                      <ProFormDigit
+                        name="threshold"
+                        label={t('threshold')}
+                        fieldProps={{ precision: 2, step: 1, style: { width: '100%' } }}
+                        rules={[{ required: true, message: t('requiredThreshold') }]}
+                        formItemProps={{ className: '!mb-0' }}
+                      />
+                    </>
+                  )
+                }
+              </ProFormDependency>
+            </div>
+          </div>
+
+          {/* 通知配置 */}
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+            <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+              <ProFormSelect
+                name="channel"
+                label={t('channel')}
+                options={channelOptions(t)}
+                rules={[{ required: true, message: t('requiredChannel') }]}
+              />
+              <ProFormDigit
+                name="cooldownMinutes"
+                label={t('cooldownMinutes')}
+                tooltip={t('cooldownHint')}
+                min={1}
+                max={1440}
+                fieldProps={{ precision: 0, style: { width: '100%' }, suffix: 'min' }}
+              />
+            </div>
+            <ProFormText
+              name="target"
+              label={t('target')}
+              tooltip={t('targetHint')}
+              rules={[{ required: true, message: t('requiredTarget') }, { max: 500, message: t('maxChars', { max: 500 }) }]}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+              formItemProps={{ className: '!mb-0' }}
+            />
+          </div>
+
+          {/* 备注 */}
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+            <ProFormTextArea
+              name="remark"
+              label={t('remark')}
+              fieldProps={{ rows: 2, allowClear: true }}
+              formItemProps={{ className: '!mb-0' }}
+            />
+          </div>
+        </div>
       </DrawerForm>
     </ContentContainer>
   );

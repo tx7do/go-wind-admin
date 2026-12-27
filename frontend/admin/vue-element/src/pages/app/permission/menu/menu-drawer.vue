@@ -5,179 +5,149 @@
     :loading="pageLoading"
     :config="{
       component: 'drawer',
-      drawer: { size: '800px' },
+      drawer: { size: '740px' },
     }"
-  
-    :close-guard="guard.allowClose">
+    :close-guard="guard.allowClose"
+  >
     <ElForm
       ref="formRef"
       v-loading="pageLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.menu.type')" prop="type">
-        <ElRadioGroup v-model="formData.type">
-          <ElRadioButton v-for="item in menuTypeList" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.menu.title')" prop="meta.title">
-        <ElInput
-          v-model="formData.meta.title"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        >
-          <template v-if="titleSuffix" #append>
-            {{ titleSuffix }}
-          </template>
-        </ElInput>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.menu.parentId')" prop="parentId">
-        <ElTreeSelect
-          v-model="formData.parentId"
-          :data="menuTreeData"
-          :props="{ label: 'meta.title', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          check-strictly
-          default-expand-all
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.menu.order')" prop="meta.order">
-        <ElInputNumber
-          v-model="formData.meta.order"
-          :min="0"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem v-if="!isButton(formData.type)" :label="$t('pages.menu.icon')" prop="meta.icon">
-        <!-- 不传 prefix：IconSelect（本地 assets SVG + EP 图标）没有 iconify 集合
-             前缀的概念，prefix 是 vben 端 IconPicker 的 prop，移植时误带——
-             未声明的 attr 会穿透到根 div 且 el.prefix 是 DOM 只读属性，
-             打开抽屉即抛 TypeError: Cannot set property prefix -->
-        <IconSelect v-model="formData.meta.icon" />
-      </ElFormItem>
-
-      <ElFormItem v-if="!isButton(formData.type)" :label="$t('pages.menu.path')" prop="path">
-        <ElInput v-model="formData.path" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
-
-      <ElFormItem v-if="isMenu(formData.type)" :label="$t('pages.menu.component')" prop="component">
-        <ElInput
-          v-model="formData.component"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="!isCatalog(formData.type)"
-        :label="$t('pages.menu.authority')"
-        prop="meta.authority"
+      <!-- 基本信息卡片 -->
+      <div
+        class="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
       >
-        <ElSelect
-          v-model="formData.meta.authority"
-          :placeholder="$t('common.placeholder.input')"
-          multiple
-          filterable
-          allow-create
-          default-first-option
-          style="width: 100%"
-        >
-          <ElOption
-            v-for="auth in formData.meta.authority"
-            :key="auth"
-            :label="auth"
-            :value="auth"
-          />
-        </ElSelect>
-      </ElFormItem>
+        <ElFormItem :label="$t('pages.menu.type')" prop="type">
+          <ElRadioGroup v-model="formData.type">
+            <ElRadioButton v-for="item in menuTypeList" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </ElRadioButton>
+          </ElRadioGroup>
+        </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.status')" prop="status">
-        <ElRadioGroup v-model="formData.status">
-          <ElRadioButton v-for="item in statusList" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.menu.title')" prop="meta.title">
+            <ElInput
+              v-model="formData.meta.title"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            >
+              <template v-if="titleSuffix" #append>
+                {{ titleSuffix }}
+              </template>
+            </ElInput>
+          </ElFormItem>
 
-      <!-- 高级设置 -->
-      <ElDivider v-if="!['BUTTON', 'LINK'].includes(formData.type)" content-position="left">
-        {{ $t("pages.menu.advancedSettings") }}
-      </ElDivider>
+          <ElFormItem :label="$t('pages.menu.parentId')" prop="parentId">
+            <ElTreeSelect
+              v-model="formData.parentId"
+              :data="menuTreeData"
+              :props="{ label: 'meta.title', value: 'id', children: 'children' } as any"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              check-strictly
+              default-expand-all
+              style="width: 100%"
+            />
+          </ElFormItem>
 
-      <ElFormItem
-        v-if="isMenu(formData.type)"
-        :label="$t('pages.menu.keepAlive')"
-        prop="meta.keepAlive"
+          <ElFormItem :label="$t('pages.menu.order')" prop="meta.order">
+            <ElInputNumber
+              v-model="formData.meta.order"
+              :min="0"
+              :placeholder="$t('common.placeholder.input')"
+              style="width: 100%"
+            />
+          </ElFormItem>
+
+          <ElFormItem v-if="!isButton(formData.type)" :label="$t('pages.menu.icon')" prop="meta.icon">
+            <IconSelect v-model="formData.meta.icon" />
+          </ElFormItem>
+
+          <ElFormItem v-if="!isButton(formData.type)" :label="$t('pages.menu.path')" prop="path">
+            <ElInput v-model="formData.path" :placeholder="$t('common.placeholder.input')" clearable />
+          </ElFormItem>
+
+          <ElFormItem v-if="isMenu(formData.type)" :label="$t('pages.menu.component')" prop="component">
+            <ElInput
+              v-model="formData.component"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
+
+          <ElFormItem
+            v-if="!isCatalog(formData.type)"
+            :label="$t('pages.menu.authority')"
+            prop="meta.authority"
+          >
+            <ElSelect
+              v-model="formData.meta.authority"
+              :placeholder="$t('common.placeholder.input')"
+              multiple
+              filterable
+              allow-create
+              default-first-option
+              style="width: 100%"
+            >
+              <ElOption
+                v-for="auth in formData.meta.authority"
+                :key="auth"
+                :label="auth"
+                :value="auth"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('common.table.status')" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadioButton v-for="item in statusList" :key="item.value" :value="item.value">
+                {{ item.label }}
+              </ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
+        </div>
+      </div>
+
+      <!-- 高级设置：3 列卡片式开关网格 -->
+      <div
+        v-if="visibleSwitchOptions.length > 0"
+        class="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50"
       >
-        <ElCheckbox v-model="formData.meta.keepAlive">
-          {{ $t("pages.menu.keepAlive") }}
-        </ElCheckbox>
-      </ElFormItem>
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
+            {{ $t("pages.menu.advancedSettings") }}
+          </span>
+          <span
+            class="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+          >
+            {{ checkedSwitchCount }}/{{ visibleSwitchOptions.length }}
+          </span>
+        </div>
 
-      <ElFormItem
-        v-if="['EMBEDDED', 'MENU'].includes(formData.type)"
-        :label="$t('pages.menu.affixTab')"
-        prop="meta.affixTab"
-      >
-        <ElCheckbox v-model="formData.meta.affixTab">
-          {{ $t("pages.menu.affixTab") }}
-        </ElCheckbox>
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="!['BUTTON'].includes(formData.type)"
-        :label="$t('pages.menu.hideInMenu')"
-        prop="meta.hideInMenu"
-      >
-        <ElCheckbox v-model="formData.meta.hideInMenu">
-          {{ $t("pages.menu.hideInMenu") }}
-        </ElCheckbox>
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="['CATALOG', 'MENU'].includes(formData.type)"
-        :label="$t('pages.menu.hideChildrenInMenu')"
-        prop="meta.hideChildrenInMenu"
-      >
-        <ElCheckbox v-model="formData.meta.hideChildrenInMenu">
-          {{ $t("pages.menu.hideChildrenInMenu") }}
-        </ElCheckbox>
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="!['BUTTON', 'LINK'].includes(formData.type)"
-        :label="$t('pages.menu.hideInBreadcrumb')"
-        prop="meta.hideInBreadcrumb"
-      >
-        <ElCheckbox v-model="formData.meta.hideInBreadcrumb">
-          {{ $t("pages.menu.hideInBreadcrumb") }}
-        </ElCheckbox>
-      </ElFormItem>
-
-      <ElFormItem
-        v-if="!['BUTTON', 'LINK'].includes(formData.type)"
-        :label="$t('pages.menu.hideInTab')"
-        prop="meta.hideInTab"
-      >
-        <ElCheckbox v-model="formData.meta.hideInTab">
-          {{ $t("pages.menu.hideInTab") }}
-        </ElCheckbox>
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+          <label
+            v-for="opt in visibleSwitchOptions"
+            :key="opt.key"
+            class="flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2.5 transition-colors select-none"
+            :class="
+              formData.meta[opt.key]
+                ? 'border-blue-500/60 bg-blue-50/80 dark:border-blue-500/60 dark:bg-blue-500/15'
+                : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#2a3950] dark:bg-[#1a2436] dark:hover:border-[#3b4f6e]'
+            "
+          >
+            <ElCheckbox v-model="formData.meta[opt.key]" class="!mr-0 !h-auto" />
+            <span class="text-[13px] leading-none text-slate-700 dark:text-slate-200">
+              {{ opt.label }}
+            </span>
+          </label>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -212,6 +182,14 @@ import {
 import { PaginationQuery } from "@go-wind/admin-core";
 import { $t, $te } from "@go-wind/admin-element";
 
+type MetaSwitchKey =
+  | "keepAlive"
+  | "affixTab"
+  | "hideInMenu"
+  | "hideChildrenInMenu"
+  | "hideInBreadcrumb"
+  | "hideInTab";
+
 const emit = defineEmits<{
   success: [];
 }>();
@@ -228,10 +206,8 @@ const formRef = ref();
 const menuTreeData = ref<any[]>([]);
 const titleSuffix = ref("");
 
-// 表单数据
 const formData = reactive({
   type: "MENU",
-  // 父菜单 ID（字符串）；''=根菜单，提交时归一为 "0"
   parentId: "",
   path: "",
   component: "BasicLayout",
@@ -250,7 +226,39 @@ const formData = reactive({
   status: "ON",
 });
 
-// 表单验证规则
+const visibleSwitchOptions = computed<Array<{ key: MetaSwitchKey; label: string }>>(() => {
+  const type = formData.type;
+  const all: Array<{ key: MetaSwitchKey; label: string; show: boolean }> = [
+    { key: "keepAlive", label: $t("pages.menu.keepAlive"), show: isMenu(type) },
+    {
+      key: "affixTab",
+      label: $t("pages.menu.affixTab"),
+      show: ["EMBEDDED", "MENU"].includes(type),
+    },
+    { key: "hideInMenu", label: $t("pages.menu.hideInMenu"), show: !isButton(type) },
+    {
+      key: "hideChildrenInMenu",
+      label: $t("pages.menu.hideChildrenInMenu"),
+      show: ["CATALOG", "MENU"].includes(type),
+    },
+    {
+      key: "hideInBreadcrumb",
+      label: $t("pages.menu.hideInBreadcrumb"),
+      show: !["BUTTON", "LINK"].includes(type),
+    },
+    {
+      key: "hideInTab",
+      label: $t("pages.menu.hideInTab"),
+      show: !["BUTTON", "LINK"].includes(type),
+    },
+  ];
+  return all.filter((item) => item.show).map(({ key, label }) => ({ key, label }));
+});
+
+const checkedSwitchCount = computed(
+  () => visibleSwitchOptions.value.filter((opt) => formData.meta[opt.key]).length
+);
+
 const formRules = {
   "meta.title": [{ required: true, message: $t("common.validation.required"), trigger: "blur" }],
   path: [{ required: true, message: $t("common.validation.required"), trigger: "blur" }],
@@ -258,12 +266,10 @@ const formRules = {
   status: [{ required: true, message: $t("common.validation.selectRequired"), trigger: "change" }],
 };
 
-// 标题
 const title = computed(() =>
   isCreate.value ? $t("pages.menu.button.create") : $t("pages.menu.button.update")
 );
 
-// 监听标题变化，显示多语言翻译
 watch(
   () => formData.meta.title,
   (newVal) => {
@@ -275,9 +281,6 @@ watch(
   }
 );
 
-// 打开抽屉
-// 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）；
-// titleSuffix（i18n 标题后缀输入）也是编辑态，纳入脏判定
 const guard = useDrawerCloseGuard(() => ({ ...formData, titleSuffix: titleSuffix.value }));
 
 async function open(row?: any) {
@@ -285,21 +288,16 @@ async function open(row?: any) {
   pageLoading.value = true;
 
   try {
-    // 加载菜单树数据（编辑模式下排除自身，防止自环）
     await loadMenuTree(row?.id);
 
     if (row) {
-      // 编辑模式
       isCreate.value = false;
       currentId.value = row.id;
-      // 仅回填表单声明的顶层字段，避免把 id/createdAt 等不可变字段灌入 formData
       formData.type = row.type ?? "MENU";
-      // 根菜单的 parentId 形态：undefined / '' / "0" → 归一为 ''
       formData.parentId = row.parentId && row.parentId !== "0" ? row.parentId : "";
       formData.path = row.path ?? "";
       formData.component = row.component ?? "BasicLayout";
       formData.status = row.status ?? "ON";
-      // 仅回填 meta 声明的子字段
       if (row.meta) {
         formData.meta = {
           title: row.meta.title ?? "",
@@ -314,12 +312,10 @@ async function open(row?: any) {
           hideInTab: row.meta.hideInTab ?? false,
         };
       }
-      // 初始化 titleSuffix
       if (row.meta?.title && $te(row.meta.title)) {
         titleSuffix.value = $t(row.meta.title);
       }
     } else {
-      // 创建模式
       isCreate.value = true;
       currentId.value = undefined;
       resetForm();
@@ -328,17 +324,14 @@ async function open(row?: any) {
     pageLoading.value = false;
   }
 
-  // 填充完成后记录基线快照（回填不算脏）
   guard.syncBaseline();
 }
 
-// 关闭抽屉
 function handleClose() {
   visible.value = false;
   resetForm();
 }
 
-// 重置表单
 function resetForm() {
   formData.type = "MENU";
   formData.parentId = "";
@@ -362,18 +355,15 @@ function resetForm() {
   formRef.value?.clearValidate();
 }
 
-// 加载菜单树
 async function loadMenuTree(excludeId?: string) {
   try {
     const result = await fetchListMenus(new PaginationQuery({ formValues: { status: "ON" } }));
-    // 编辑模式下排除自身，防止把菜单设为自己的父级（自环）
     menuTreeData.value = buildMenuTree(result.items || [], excludeId);
   } catch (error) {
     console.error("加载菜单树失败", error);
   }
 }
 
-// 提交表单
 async function handleSubmit() {
   if (!formRef.value) return;
 
@@ -382,7 +372,6 @@ async function handleSubmit() {
     submitLoading.value = true;
 
     const values = { ...formData };
-    // 根菜单提交显式 "0"（proto uint64 零值的字符串形态），与原 number 0 等价
     values.parentId = formData.parentId || "0";
 
     if (isCreate.value) {
@@ -397,7 +386,7 @@ async function handleSubmit() {
     handleClose();
   } catch (error) {
     if (error !== false) {
-      // 不是验证错误
+      console.error("Submit menu failed:", error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.createFailed")
@@ -409,7 +398,6 @@ async function handleSubmit() {
   }
 }
 
-// 暴露方法给父组件
 defineExpose({
   open,
 });
@@ -417,7 +405,7 @@ defineExpose({
 
 <style lang="scss" scoped>
 .drawer-form {
-  padding-right: 10px;
+  padding-right: 4px;
 }
 
 .drawer-footer {

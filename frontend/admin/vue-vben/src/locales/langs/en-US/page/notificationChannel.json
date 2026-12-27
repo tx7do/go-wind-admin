@@ -70,9 +70,12 @@
   "testSend": "Test Send",
   "testSendTitle": "Send Test Email ({name})",
   "testSendTitleSms": "Send Test SMS ({name})",
+  "testSendTitleExt": "Send Test Message ({name})",
   "testRecipient": "Recipient Email",
   "testRecipientPhone": "Recipient Phone",
+  "testRecipientExt": "Test Target",
   "requiredRecipientPhone": "Recipient phone is required",
+  "requiredRecipientExt": "{label} is required",
   "invalidPhone": "Invalid phone number (CN mobile or E.164 format)",
   "testSendSuccess": "Test message sent, please check the inbox",
   "testSendFailed": "Failed to send test message",
@@ -87,5 +90,11 @@
     "secretKeepHint": "Leave empty to keep the stored value",
     "optionDefault": "default"
   },
-  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there"
+  "webhookMovedHint": "Webhook parameters (URL/secret/sign style/payload template) have moved to the Notification Rules page — configure them per event there",
+  "configSummary": "Config Summary",
+  "credential": "Credential",
+  "sectionBasic": "Basic Info",
+  "sectionConfig": "Connection & Credentials",
+  "sectionStatus": "Status & Notes",
+  "shortEdit": "Edit"
 }

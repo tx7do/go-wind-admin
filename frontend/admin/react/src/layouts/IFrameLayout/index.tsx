@@ -60,6 +60,7 @@ const IFrameLayout = () => {
       if (iframeSrc.startsWith('/')) return window.location.origin;
       return new URL(iframeSrc).origin;
     } catch {
+      // 非合法 URL 兜底为空 origin，安全忽略
       return '';
     }
   }, [iframeSrc]);

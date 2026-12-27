@@ -121,6 +121,7 @@ watch(
       try {
         jsonData.value = parsed || JSON.parse(props.placeholder);
       } catch {
+        // placeholder 非合法 JSON 时兜底为空对象
         jsonData.value = {};
       }
     }

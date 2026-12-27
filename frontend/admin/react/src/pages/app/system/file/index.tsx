@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App, Upload } from 'antd';
+import { Button, Tag, App, Upload, Typography } from 'antd';
 import {
   DeleteOutlined,
   DownloadOutlined,
@@ -90,37 +90,47 @@ const FileManagement = () => {
   // 列配置
   const columns: ProColumns<FileItem>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('fileName'),
       dataIndex: 'fileName',
-      hideInSearch: true,
+      ellipsis: true,
+      order: 4,
     },
     {
       title: t('saveFileName'),
       dataIndex: 'saveFileName',
+      width: 260,
+      order: 1,
+      render: (_, record) =>
+        record.saveFileName ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            style={{ maxWidth: 230 }}
+            ellipsis={{ tooltip: record.saveFileName }}
+            copyable={{ text: record.saveFileName }}
+          >
+            {record.saveFileName}
+          </Typography.Text>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('fileDirectory'),
       dataIndex: 'fileDirectory',
-      hideInSearch: true,
+      ellipsis: true,
+      order: 3,
     },
     {
       title: t('size'),
       dataIndex: 'size',
       width: 120,
+      align: 'right',
       hideInSearch: true,
-      render: (_, record) => record.sizeFormat || formatFileSize(record.size),
+      render: (_, record) => (
+        <span className="font-mono tabular-nums">
+          {record.sizeFormat || formatFileSize(record.size)}
+        </span>
+      ),
     },
     {
       title: t('createdAt'),
@@ -134,7 +144,9 @@ const FileManagement = () => {
       title: t('provider'),
       dataIndex: 'provider',
       width: 120,
-      hideInSearch: true,
+      valueType: 'select',
+      valueEnum: providerMap,
+      order: 2,
       render: (_, record) => {
         const provider = record.provider as keyof typeof providerMap;
         const config = providerMap[provider] || { text: provider, color: 'default' };
@@ -145,6 +157,7 @@ const FileManagement = () => {
       title: t('action'),
       valueType: 'option',
       width: 150,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}

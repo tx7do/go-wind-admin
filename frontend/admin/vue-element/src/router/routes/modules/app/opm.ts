@@ -8,7 +8,7 @@ const opm: RouteRecordRaw[] = [
     component: Layout,
     redirect: "/opm/users",
     meta: {
-      order: 2001,
+      order: 60,
       icon: "lucide:users",
       title: "routes.opm.moduleName",
       keepAlive: true,
@@ -20,7 +20,7 @@ const opm: RouteRecordRaw[] = [
         name: "OrgUnitManagement",
         meta: {
           order: 1,
-          icon: "lucide:layers",
+          icon: "lucide:network",
           title: "routes.opm.orgUnit",
           authority: ["sys:platform_admin", "sys:tenant_manager"],
         },

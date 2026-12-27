@@ -81,7 +81,7 @@ type EffectivePolicy struct {
 	TargetID int64 // 0 表示全局策略（不限定用户）
 	Value    string
 	Type     string // BLACKLIST / WHITELIST
-	Method   string // IP / MAC / REGION / TIME / DEVICE
+	Method   string // IP / REGION / TIME / DEVICE
 	Reason   string
 }
 

@@ -1,14 +1,13 @@
-import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { ListTable } from '@go-wind/admin-react';
-import { TableExportButton } from '@go-wind/admin-react';
-import { Progress } from 'antd';
-import { useTranslation } from 'react-i18next';
-import { PaginationQuery } from '@go-wind/admin-react';
-import { useGetAiUsageSummary } from '@/api/hooks/ai-usage';
-import { fetchListAiUsageLogs } from '@/api/hooks/ai-usage';
-import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { TABLE } from '@go-wind/admin-react';
 import { useRef } from 'react';
+import type { ActionType, ProColumns } from '@ant-design/pro-components';
+import { ListTable, PaginationQuery, TABLE, TableExportButton } from '@go-wind/admin-react';
+import { Progress } from 'antd';
+import { ApiOutlined, DashboardOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
+import { fetchListAiUsageLogs, useGetAiUsageSummary } from '@/api/hooks/ai-usage';
+import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface UsageRow {
   id?: string; // uint64 → proto3 JSON 下为字符串
@@ -27,86 +26,161 @@ interface UsageRow {
 export default function AiUsagePage() {
   const { t } = useTranslation('aiUsage');
   const actionRef = useRef<ActionType>(null);
+  const latestFormValuesRef = useRef<Record<string, unknown>>({});
   const summary = useGetAiUsageSummary();
 
-  // 数字列等宽数位（docs/design-language.md:163 既有建议；此前全仓未落，实测 td 取 normal）。
-  // 这页一屏都是 tokens/耗时，位数错位比别的列表页更扎眼。
-  const tabularNumsCell = () => ({ style: { fontVariantNumeric: 'tabular-nums' } });
-
-  // ProTable 的 render 首参是**已经渲染好的值**（null 已被换成 '-'），所以取数一律从 record 读：
-  // 早期写法 Number(v ?? 0) 在空值上拿到的是 '-'，Number('-') = NaN；`v ?? 0` 更是永远不触发。
   const intCell =
-    (key: 'promptTokens' | 'completionTokens' | 'totalTokens') =>
-    (_: unknown, record: UsageRow) =>
-      Number(record[key] ?? 0).toLocaleString();
+    (key: 'promptTokens' | 'completionTokens' | 'totalTokens', bold = false) =>
+    (_: unknown, record: UsageRow) => (
+      <span
+        className={`font-mono text-xs tabular-nums ${bold ? 'font-semibold text-slate-800 dark:text-slate-100' : ''}`}
+      >
+        {Number(record[key] ?? 0).toLocaleString()}
+      </span>
+    );
 
   const columns: ProColumns<UsageRow>[] = [
-    { title: t('model'), dataIndex: 'modelName', minWidth: 160 },
-    { title: t('promptTokens'), dataIndex: 'promptTokens', width: 130, onCell: tabularNumsCell, render: intCell('promptTokens') },
-    { title: t('completionTokens'), dataIndex: 'completionTokens', width: 140, onCell: tabularNumsCell, render: intCell('completionTokens') },
-    { title: t('totalTokens'), dataIndex: 'totalTokens', width: 110, onCell: tabularNumsCell, render: intCell('totalTokens') },
+    {
+      title: t('model'),
+      dataIndex: 'modelName',
+      width: 220,
+      ellipsis: true,
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.modelName ? (
+          <span className="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200">
+            {record.modelName}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
+    {
+      title: t('promptTokens'),
+      dataIndex: 'promptTokens',
+      width: 130,
+      align: 'right',
+      hideInSearch: true,
+      render: intCell('promptTokens'),
+    },
+    {
+      title: t('completionTokens'),
+      dataIndex: 'completionTokens',
+      width: 140,
+      align: 'right',
+      hideInSearch: true,
+      render: intCell('completionTokens'),
+    },
+    {
+      title: t('totalTokens'),
+      dataIndex: 'totalTokens',
+      width: 120,
+      align: 'right',
+      hideInSearch: true,
+      render: intCell('totalTokens', true),
+    },
     {
       title: t('duration'),
       dataIndex: 'durationMs',
-      width: 100,
-      onCell: tabularNumsCell,
-      // 向量化/embedding 一路径历史上没记耗时，NULL 就留空而不是渲染成「- ms」
-      render: (_, record) => (record.durationMs == null ? '-' : `${record.durationMs} ms`),
+      width: 110,
+      align: 'right',
+      hideInSearch: true,
+      render: (_, record) => {
+        if (record.durationMs == null) return <span className="text-slate-400">-</span>;
+        const slow = record.durationMs >= 1500;
+        return (
+          <span
+            className={`font-mono text-xs tabular-nums ${
+              slow ? 'text-amber-600 dark:text-amber-400' : ''
+            }`}
+          >
+            {record.durationMs.toLocaleString()} ms
+          </span>
+        );
+      },
     },
-    { title: t('time'), dataIndex: 'createdAt', width: 180, valueType: 'dateTime' },
+    {
+      title: t('time'),
+      dataIndex: 'createdAt',
+      width: 180,
+      hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
   ];
 
   const summaryData = summary.data;
-  // quotaLimit 为 uint64（字符串），参与比较/运算前转回 number
   const quotaLimitNum = Number(summaryData?.quotaLimit ?? 0);
   const quotaPct =
     summaryData?.quotaConfigured && quotaLimitNum > 0
       ? Math.min(100, Math.round(((summaryData.monthTokens ?? 0) * 100) / (quotaLimitNum || 1)))
       : 0;
 
-  // 汇总卡数值是"文字"，取值随主题走 --metric-* 档（定义在 styles/semantic-text.css，
-  // 与 vue-element 端同值）：原实现用主色 token 和 tailwind cyan-500，实测
-  // 暗色主色 2.90:1、cyan-500 对白底 2.37:1，24px 大字号的 3.0 下限都过不了。
-  const cards = [
-    {
-      label: t('summary.monthTokens'),
-      value: (summaryData?.monthTokens ?? 0).toLocaleString(),
-      color: 'text-[color:var(--metric-blue)]',
-    },
-    {
-      label: t('summary.monthCalls'),
-      value: (summaryData?.monthCalls ?? 0).toLocaleString(),
-      color: 'text-[color:var(--metric-cyan)]',
-    },
-  ];
-
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
-        {/* 汇总卡 */}
+        {/* 汇总卡：统一冷海蓝质感 + 图标徽章 */}
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {/* 与紧邻的 ListTable 卡片同档：描边/底色 token + 亮色静止投影（原 Tailwind gray 边框与无投影和列表卡不同档） */}
-          {cards.map((c) => (
-            <div
-              key={c.label}
-              className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
-            >
-              <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{c.label}</div>
-              <div className={`text-2xl font-semibold tabular-nums ${c.color}`}>{c.value}</div>
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+            <div>
+              <div className="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+                {t('summary.monthTokens')}
+              </div>
+              <div className="font-mono text-2xl font-semibold tabular-nums text-[color:var(--metric-blue)]">
+                {(summaryData?.monthTokens ?? 0).toLocaleString()}
+              </div>
             </div>
-          ))}
-          <div className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
-            <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{t('summary.quota')}</div>
-            {summaryData?.quotaConfigured ? (
-              <>
-                <Progress percent={quotaPct} status={quotaPct > 80 ? 'exception' : 'normal'} />
-                <div className="mt-1 text-xs text-[color:var(--ant-color-text-secondary)]">
-                  {(summaryData.monthTokens ?? 0).toLocaleString()} / {(summaryData.quotaLimit ?? 0).toLocaleString()}
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-500 dark:text-blue-400">
+              <ThunderboltOutlined className="text-lg" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+            <div>
+              <div className="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+                {t('summary.monthCalls')}
+              </div>
+              <div className="font-mono text-2xl font-semibold tabular-nums text-[color:var(--metric-cyan)]">
+                {(summaryData?.monthCalls ?? 0).toLocaleString()}
+              </div>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400">
+              <ApiOutlined className="text-lg" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none">
+            <div className="min-w-0 flex-1 pr-3">
+              <div className="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+                {t('summary.quota')}
+              </div>
+              {summaryData?.quotaConfigured ? (
+                <>
+                  <Progress
+                    percent={quotaPct}
+                    size="small"
+                    status={quotaPct > 80 ? 'exception' : 'normal'}
+                  />
+                  <div className="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    {(summaryData.monthTokens ?? 0).toLocaleString()} /{' '}
+                    {(summaryData.quotaLimit ?? 0).toLocaleString()}
+                  </div>
+                </>
+              ) : (
+                <div className="font-mono text-2xl font-semibold text-slate-400 dark:text-slate-300">
+                  ∞
                 </div>
-              </>
-            ) : (
-              <div className="text-2xl font-semibold text-[color:var(--ant-color-text-secondary)]">∞</div>
-            )}
+              )}
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-slate-500/10 text-slate-500 dark:text-slate-400">
+              <DashboardOutlined className="text-lg" />
+            </div>
           </div>
         </div>
 
@@ -114,15 +188,19 @@ export default function AiUsagePage() {
         <ListTable<UsageRow>
           actionRef={actionRef}
           rowKey="id"
-          search={false}
+          search={{ labelWidth: 'auto', span: 6, defaultCollapsed: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,
             showQuickJumper: true,
           }}
+          options={{
+            density: true,
+            fullScreen: true,
+            setting: { settingIcon: <ColumnSlidersIcon /> },
+            reload: true,
+          }}
           toolBarRender={() => [
-            // 导出：客户端聚合（小数据量快速路径）+ 服务端全量（本页无搜索条件，
-            // 查询恒为空；租户用户由后端 viewer 语义收窄到本租户）
             <TableExportButton
               key="export"
               fetcher={fetchListAiUsageLogs}
@@ -130,15 +208,16 @@ export default function AiUsagePage() {
               filename="ai-usage-logs"
               serverExport={{
                 url: 'admin/v1/ai/usage-logs:export',
-                buildQuery: () => new PaginationQuery({}),
+                buildQuery: () => new PaginationQuery({ formValues: latestFormValuesRef.current }),
               }}
             />,
           ]}
-          scroll={{ x: 800 }}
           request={async (params) => {
-            const { current, pageSize } = params;
+            const { current, pageSize, ...rest } = params;
+            latestFormValuesRef.current = rest;
             const query = new PaginationQuery({
               paging: { page: current || 1, pageSize: pageSize || TABLE.DEFAULT_PAGE_SIZE },
+              formValues: rest,
             });
             const res = await fetchListAiUsageLogs(query);
             return { data: res.items || [], total: Number(res.total ?? 0), success: true };

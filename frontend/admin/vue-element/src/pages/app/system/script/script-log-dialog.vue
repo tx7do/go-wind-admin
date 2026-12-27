@@ -2,40 +2,42 @@
   <ElDrawer
     v-model="visible"
     :title="$t('pages.script.viewLogTitle')"
-    size="960px"
+    size="1180px"
     :close-on-click-modal="false"
     append-to-body
   >
-    <div class="flex h-full flex-col gap-2">
-      <div class="flex items-center gap-2">
-        <ElSelect
-          v-model="filterTrigger"
-          :placeholder="$t('pages.script.logTrigger')"
-          clearable
-          style="width: 140px"
-        >
-          <ElOption label="hook" value="hook" />
-          <ElOption label="task" value="task" />
-          <ElOption label="test_run" value="test_run" />
-        </ElSelect>
-        <ElSelect
-          v-model="filterSuccess"
-          :placeholder="$t('pages.script.logSuccess')"
-          clearable
-          style="width: 140px"
-        >
-          <ElOption :label="$t('pages.script.testRunSuccess')" value="true" />
-          <ElOption :label="$t('pages.script.testRunFailed')" value="false" />
-        </ElSelect>
-        <ElButton :loading="loading" @click="loadLogs(1)">
-          {{ $t("common.button.search") }}
-        </ElButton>
+    <div class="flex h-full flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <ElSelect
+            v-model="filterTrigger"
+            :placeholder="$t('pages.script.logTrigger')"
+            clearable
+            style="width: 150px"
+          >
+            <ElOption label="hook" value="hook" />
+            <ElOption label="task" value="task" />
+            <ElOption label="test_run" value="test_run" />
+          </ElSelect>
+          <ElSelect
+            v-model="filterSuccess"
+            :placeholder="$t('pages.script.logSuccess')"
+            clearable
+            style="width: 150px"
+          >
+            <ElOption :label="$t('pages.script.testRunSuccess')" value="true" />
+            <ElOption :label="$t('pages.script.testRunFailed')" value="false" />
+          </ElSelect>
+          <ElButton type="primary" :loading="loading" @click="loadLogs(1)">
+            {{ $t("common.button.search") }}
+          </ElButton>
+        </div>
         <ElPopconfirm
           :title="$t('pages.script.logPurgeConfirmDesc')"
           @confirm="handlePurge"
         >
           <template #reference>
-            <ElButton type="danger" plain :loading="purging">
+            <ElButton type="danger" plain :icon="Delete" :loading="purging">
               {{ $t("pages.script.logPurge") }}
             </ElButton>
           </template>
@@ -43,34 +45,97 @@
       </div>
 
       <div class="min-h-0 flex-1">
-        <ElTable
-          :data="logs"
-          size="small"
-          border
-          stripe
-          height="100%"
-        >
-          <ElTableColumn prop="scriptName" :label="$t('pages.script.logScriptName')" min-width="150" show-overflow-tooltip />
-          <ElTableColumn prop="language" :label="$t('pages.script.language')" width="90" />
-          <ElTableColumn prop="triggerType" :label="$t('pages.script.logTrigger')" width="100">
+        <ElTable :data="logs" size="small" border stripe height="100%">
+          <ElTableColumn
+            prop="scriptName"
+            :label="$t('pages.script.logScriptName')"
+            width="165"
+            show-overflow-tooltip
+          >
             <template #default="{ row }">
-              <ElTag size="small">{{ row.triggerType }}</ElTag>
+              <span class="font-mono text-xs">{{ row.scriptName || "-" }}</span>
             </template>
           </ElTableColumn>
-          <ElTableColumn prop="hookPoint" :label="$t('pages.script.hookPoint')" min-width="130" show-overflow-tooltip />
-          <ElTableColumn :label="$t('pages.script.logSuccess')" width="90">
+          <ElTableColumn prop="language" :label="$t('pages.script.language')" width="80">
             <template #default="{ row }">
-              <ElTag size="small" :type="row.success ? 'success' : 'danger'">
-                {{ row.success ? $t("pages.script.testRunSuccess") : $t("pages.script.testRunFailed") }}
+              <ElTag v-if="row.language" size="small" class="font-mono text-xs">
+                {{ row.language }}
+              </ElTag>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn prop="triggerType" :label="$t('pages.script.logTrigger')" width="95">
+            <template #default="{ row }">
+              <ElTag
+                size="small"
+                :type="triggerTagType(row.triggerType)"
+                class="font-mono text-xs"
+              >
+                {{ row.triggerType || "-" }}
               </ElTag>
             </template>
           </ElTableColumn>
-          <ElTableColumn :label="$t('pages.script.testRunDuration')" width="90">
-            <template #default="{ row }">{{ row.durationMs ?? 0 }}ms</template>
+          <ElTableColumn
+            prop="hookPoint"
+            :label="$t('pages.script.hookPoint')"
+            width="170"
+            show-overflow-tooltip
+          >
+            <template #default="{ row }">
+              <span v-if="row.hookPoint" class="font-mono text-xs">{{ row.hookPoint }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </template>
           </ElTableColumn>
-          <ElTableColumn prop="error" :label="$t('pages.script.logError')" min-width="180" show-overflow-tooltip />
-          <ElTableColumn :label="$t('pages.script.logCreatedAt')" width="170">
-            <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
+          <ElTableColumn :label="$t('pages.script.logSuccess')" width="88">
+            <template #default="{ row }">
+              <ElTag size="small" :type="row.success ? 'success' : 'danger'">
+                {{
+                  row.success
+                    ? $t("pages.script.testRunSuccess")
+                    : $t("pages.script.testRunFailed")
+                }}
+              </ElTag>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn
+            :label="$t('pages.script.testRunDuration')"
+            width="80"
+            align="right"
+          >
+            <template #default="{ row }">
+              <span class="font-mono text-xs tabular-nums">{{ `${row.durationMs ?? 0}ms` }}</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn
+            prop="error"
+            :label="$t('pages.script.logError')"
+            min-width="240"
+          >
+            <template #default="{ row }">
+              <ElTooltip
+                v-if="row.error"
+                placement="top"
+                :popper-style="{ maxWidth: '460px' }"
+              >
+                <template #content>
+                  <pre
+                    class="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs"
+                  >{{ row.error }}</pre>
+                </template>
+                <div
+                  class="truncate font-mono text-xs"
+                  style="color: var(--gowind-danger-text, var(--el-color-danger))"
+                >
+                  {{ row.error }}
+                </div>
+              </ElTooltip>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+          </ElTableColumn>
+          <ElTableColumn :label="$t('pages.script.logCreatedAt')" width="165">
+            <template #default="{ row }">
+              <span class="font-mono text-xs tabular-nums">{{ formatTime(row.createdAt) }}</span>
+            </template>
           </ElTableColumn>
         </ElTable>
       </div>
@@ -99,10 +164,11 @@ import {
   ElTable,
   ElTableColumn,
   ElTag,
+  ElTooltip,
 } from "element-plus";
+import { Delete } from "@element-plus/icons-vue";
 
-import { fetchListScriptLogs } from "@/api/composables";
-import { usePurgeScriptLog } from "@/api/composables";
+import { fetchListScriptLogs, usePurgeScriptLog } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
 
 const visible = ref(false);
@@ -116,6 +182,19 @@ const filterTrigger = ref<string>("");
 const filterSuccess = ref<string>("");
 
 const { mutateAsync: purgeLogs } = usePurgeScriptLog();
+
+function triggerTagType(trigger?: string): "primary" | "info" | "warning" | "success" {
+  switch (trigger) {
+    case "hook":
+      return "primary";
+    case "task":
+      return "success";
+    case "test_run":
+      return "warning";
+    default:
+      return "info";
+  }
+}
 
 function formatTime(value: any): string {
   if (!value) return "-";

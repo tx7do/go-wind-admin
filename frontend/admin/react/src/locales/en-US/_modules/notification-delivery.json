@@ -19,8 +19,15 @@
   "eventTypeMap": {
     "PASSWORD_RESET_CODE": "Password reset code",
     "CONTACT_BIND_CODE": "Contact binding code",
+    "PHONE_BIND_CODE": "Phone binding code",
     "CHANNEL_TEST_EMAIL": "Channel test email",
-    "INTERNAL_MESSAGE": "In-app message"
+    "CHANNEL_TEST_SMS": "SMS Channel Test",
+    "CHANNEL_TEST_EXT": "EXT Channel Test",
+    "INTERNAL_MESSAGE": "In-app message",
+    "MONITOR_ALERT": "Monitor Alert",
+    "PLAN_EXPIRING": "Plan Expiring",
+    "QUOTA_EXCEEDED": "Quota Exceeded",
+    "APPROVAL_FINISHED": "Approval Finished"
   },
   "channelMap": {
     "EMAIL": "Email",
@@ -34,5 +41,11 @@
     "SENT": "Sent",
     "FAILED": "Failed",
     "SKIPPED": "Channel not configured"
-  }
+  },
+  "actions": "Actions",
+  "detail": "Details",
+  "detailTitle": "Delivery Details",
+  "sectionSummary": "Delivery Summary",
+  "sectionMeta": "Metadata",
+  "sectionError": "Failure Reason"
 }

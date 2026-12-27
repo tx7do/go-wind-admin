@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ListTable, useUserStore } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
@@ -11,7 +11,7 @@ import {
   ProFormSelect,
   ProFormSwitch,
 } from '@ant-design/pro-components';
-import { App, Button, Tag } from 'antd';
+import { App, Button, Form, Segmented, Tag, Typography } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -106,11 +106,30 @@ const NotificationRulePage = () => {
   const { message } = App.useApp();
 
   const [formOpen, setFormOpen] = useState(false);
+  const [drawerForm] = Form.useForm();
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(formOpen, () => setFormOpen(false));
   const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<NotificationRule | undefined>();
   const [testTarget, setTestTarget] = useState<NotificationRule | undefined>();
+
+  useEffect(() => {
+    if (!formOpen) return;
+    drawerForm.resetFields();
+    if (formMode === 'create') {
+      drawerForm.setFieldsValue({
+        channel: isPlatformAdmin ? 'EMAIL' : 'WEBHOOK',
+        isAsync: true,
+        isEnabled: true,
+        webhookSignStyle: 'CUSTOM',
+      });
+    } else if (selected) {
+      drawerForm.setFieldsValue({
+        ...selected,
+        webhookSecret: undefined,
+      });
+    }
+  }, [formOpen, formMode, selected, isPlatformAdmin, drawerForm]);
 
   const refresh = () => actionRef.current?.reload();
 
@@ -208,6 +227,8 @@ const NotificationRulePage = () => {
       width: 150,
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
+        showSearch: true,
         options: [...(isPlatformAdmin ? PLATFORM_RULE_EVENTS : []), ...TENANT_SUBSCRIBABLE_EVENTS].map(
           (value) => ({ value, label: t(`eventTypeMap.${value}`) }),
         ),
@@ -221,6 +242,8 @@ const NotificationRulePage = () => {
       width: 110,
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
+        showSearch: true,
         options: [
           ...channelOptions(t),
           ...extGroupedOptions(extSchemas),
@@ -228,7 +251,9 @@ const NotificationRulePage = () => {
       },
       render: (_, record) =>
         record.channel ? (
-          <Tag color={CHANNEL_COLORS[record.channel]}>{t(`channelMap.${record.channel}`)}</Tag>
+          <Tag color={CHANNEL_COLORS[record.channel]} className="m-0">
+            {t(`channelMap.${record.channel}`)}
+          </Tag>
         ) : (
           '-'
         ),
@@ -242,27 +267,57 @@ const NotificationRulePage = () => {
       render: (_, record) => {
         switch (record.channel) {
           case 'INTERNAL':
-            return record.userIds?.length
-              ? record.userIds.map((id) => `#${id}`).join('、')
-              : '-';
+            return record.userIds?.length ? (
+              <div className="flex flex-wrap gap-1">
+                {record.userIds.map((id) => (
+                  <span
+                    key={id}
+                    className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:text-slate-300"
+                  >
+                    #{id}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <span className="text-slate-400">-</span>
+            );
           case 'EMAIL':
-            return record.emails?.length ? record.emails.join('、') : '-';
+            return record.emails?.length ? (
+              <span className="font-mono text-xs">{record.emails.join('、')}</span>
+            ) : (
+              <span className="text-slate-400">-</span>
+            );
           case 'SMS':
-            return record.phones?.length ? record.phones.join('、') : '-';
+            return record.phones?.length ? (
+              <span className="font-mono text-xs">{record.phones.join('、')}</span>
+            ) : (
+              <span className="text-slate-400">-</span>
+            );
           case 'WEBHOOK':
-            return record.webhookUrl || '-';
+            return record.webhookUrl ? (
+              <Typography.Text
+                copyable={{ text: record.webhookUrl }}
+                ellipsis={{ tooltip: record.webhookUrl }}
+                className="max-w-[190px] font-mono text-xs"
+              >
+                {record.webhookUrl}
+              </Typography.Text>
+            ) : (
+              <span className="text-slate-400">-</span>
+            );
           default:
-            return '-';
+            return <span className="text-slate-400">-</span>;
         }
       },
     },
     {
       title: t('isAsync'),
       dataIndex: 'isAsync',
-      width: 110,
+      width: 100,
       tooltip: t('isAsyncHint'),
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
         options: [
           { label: t('isAsyncOn'), value: true },
           { label: t('isAsyncOff'), value: false },
@@ -270,18 +325,19 @@ const NotificationRulePage = () => {
       },
       render: (_, record) =>
         record.isAsync ? (
-          <Tag color="geekblue">{t('isAsyncOn')}</Tag>
+          <Tag color="geekblue" className="m-0">{t('isAsyncOn')}</Tag>
         ) : (
-          <Tag>{t('isAsyncOff')}</Tag>
+          <Tag className="m-0">{t('isAsyncOff')}</Tag>
         ),
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
-      width: 100,
+      width: 96,
       tooltip: t('isEnabledHint'),
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
         options: [
           { label: t('enabledOn'), value: true },
           { label: t('enabledOff'), value: false },
@@ -289,31 +345,35 @@ const NotificationRulePage = () => {
       },
       render: (_, record) =>
         record.isEnabled ? (
-          <Tag color="success">{t('enabledOn')}</Tag>
+          <Tag color="success" className="m-0">{t('enabledOn')}</Tag>
         ) : (
-          <Tag>{t('enabledOff')}</Tag>
+          <Tag className="m-0">{t('enabledOff')}</Tag>
         ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
-      width: 220,
       ellipsis: true,
       hideInSearch: true,
-      render: (_, record) => record.remark || '-',
+      render: (_, record) => record.remark || <span className="text-slate-400">-</span>,
     },
     {
       title: t('updatedAt'),
       dataIndex: 'updatedAt',
-      width: 170,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.updatedAt ? (
+          <span className="font-mono text-xs tabular-nums">{record.updatedAt}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('actions'),
       valueType: 'option',
-      // 编辑规则+测试投递+删除 三个图标+文字按钮实测需 284px，240 会被截断
-      width: 290,
+      width: 240,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -321,7 +381,7 @@ const NotificationRulePage = () => {
           actions={[
             {
               key: 'edit',
-              label: t('edit'),
+              label: t('shortEdit'),
               icon: <EditOutlined />,
               onClick: () => {
                 setFormMode('edit');
@@ -386,8 +446,7 @@ const NotificationRulePage = () => {
           toolBarRender={() => [
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setFormMode('create');
@@ -400,11 +459,11 @@ const NotificationRulePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ x: 1370 }}
         />
       </div>
 
       <DrawerForm
+        form={drawerForm}
         title={formMode === 'create' ? t('common:modal.create', { moduleName: t('title') }) : t('common:modal.update', { moduleName: t('title') })}
         open={formOpen}
         onOpenChange={(v) => {
@@ -412,148 +471,174 @@ const NotificationRulePage = () => {
           if (v) setFormOpen(true);
         }}
         onValuesChange={handleValuesChange}
-        drawerProps={{ destroyOnHidden: true, size: 640, onClose: guardClose }}
+        drawerProps={{ destroyOnHidden: true, size: 680, onClose: guardClose }}
         submitTimeout={3000}
         onFinish={handleSubmit}
-        initialValues={
-          formMode === 'create'
-            ? { channel: isPlatformAdmin ? 'EMAIL' : 'WEBHOOK', isAsync: true, isEnabled: true, webhookSignStyle: 'CUSTOM' }
-            : {
-                ...selected,
-                // 密钥读视图不下发（只有 hasWebhookSecret 标志）——编辑留空 = 保留已存值
-                webhookSecret: undefined,
-              }
-        }
-        layout="horizontal"
-        labelCol={{ flex: '0 0 130px' }}
-        wrapperCol={{ flex: 'auto' }}
+        layout="vertical"
       >
-        <ProFormSelect
-          name="eventType"
-          label={t('eventType')}
-          options={eventTypeSelectOptions}
-          disabled={formMode === 'edit'}
-          rules={[{ required: true, message: t('requiredEventType') }]}
-          fieldProps={{ showSearch: true }}
-        />
-        <ProFormSelect
-          name="channel"
-          label={t('channel')}
-          options={[...channelOptions(t), ...extGroupedOptions(extSchemas)]}
-          rules={[{ required: true, message: t('requiredChannel') }]}
-        />
-        <ProFormSwitch
-          name="isAsync"
-          label={t('isAsync')}
-          fieldProps={{ checkedChildren: t('isAsyncOn'), unCheckedChildren: t('isAsyncOff') }}
-        />
-        <ProFormSwitch name="isEnabled" label={t('isEnabled')} />
+        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionRoute')}
+          </div>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormSelect
+              name="eventType"
+              label={t('eventType')}
+              options={eventTypeSelectOptions}
+              disabled={formMode === 'edit'}
+              rules={[{ required: true, message: t('requiredEventType') }]}
+              fieldProps={{ showSearch: true }}
+            />
+            <ProFormSelect
+              name="channel"
+              label={t('channel')}
+              options={[...channelOptions(t), ...extGroupedOptions(extSchemas)]}
+              rules={[{ required: true, message: t('requiredChannel') }]}
+            />
+          </div>
+          <Form.Item name="isAsync" label={t('isAsync')} tooltip={t('isAsyncHint')}>
+            <Segmented
+              block
+              options={[
+                { label: t('isAsyncOn'), value: true },
+                { label: t('isAsyncOff'), value: false },
+              ]}
+            />
+          </Form.Item>
+        </div>
 
-        {/* 渠道参数 + 订阅者：按渠道各归各位 */}
         <ProFormDependency name={['channel']}>
-          {({ channel }) => (
-            <>
-              {channel === 'WEBHOOK' && (
-                <>
-                  <ProFormText
-                    name="webhookUrl"
-                    label={t('webhookUrl')}
-                    tooltip={t('webhookUrlHint')}
-                    rules={[{ required: true, message: t('requiredWebhookUrl') }]}
-                    fieldProps={{ placeholder: 'https://...' }}
-                  />
-                  <ProFormText
-                    name="webhookSecret"
-                    label={t('webhookSecret')}
-                    fieldProps={{
-                      // 编辑留空 = 保留已存密钥（后端掩码语义）
-                      placeholder: formMode === 'edit' && selected?.hasWebhookSecret ? t('webhookSecretKeep') : undefined,
-                    }}
-                  />
-                  <ProFormSelect
-                    name="webhookSignStyle"
-                    label={t('webhookSignStyle')}
-                    options={['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM'].map((v) => ({ value: v, label: v }))}
-                  />
-                  <ProFormTextArea
-                    name="webhookPayloadTemplate"
-                    label={t('webhookPayloadTemplate')}
-                    tooltip={t('webhookPayloadTemplateHint')}
-                    fieldProps={{ rows: 3, placeholder: '{"msgtype":"text","text":{"content":"{{title}}"}}' }}
-                  />
-                </>
-              )}
+          {({ channel }) =>
+            channel === 'WEBHOOK' ||
+            channel === 'SMS' ||
+            channel === 'INTERNAL' ||
+            channel === 'EMAIL' ? (
+              <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+                <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('sectionTarget')}
+                </div>
+                {channel === 'WEBHOOK' && (
+                  <>
+                    <ProFormText
+                      name="webhookUrl"
+                      label={t('webhookUrl')}
+                      tooltip={t('webhookUrlHint')}
+                      rules={[{ required: true, message: t('requiredWebhookUrl') }]}
+                      fieldProps={{ placeholder: 'https://...', className: 'font-mono' }}
+                    />
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                      <ProFormText.Password
+                        name="webhookSecret"
+                        label={t('webhookSecret')}
+                        fieldProps={{
+                          placeholder:
+                            formMode === 'edit' && selected?.hasWebhookSecret
+                              ? t('webhookSecretKeep')
+                              : undefined,
+                        }}
+                      />
+                      <ProFormSelect
+                        name="webhookSignStyle"
+                        label={t('webhookSignStyle')}
+                        options={['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM'].map((v) => ({
+                          value: v,
+                          label: v,
+                        }))}
+                      />
+                    </div>
+                    <ProFormTextArea
+                      name="webhookPayloadTemplate"
+                      label={t('webhookPayloadTemplate')}
+                      tooltip={t('webhookPayloadTemplateHint')}
+                      fieldProps={{
+                        autoSize: { minRows: 3, maxRows: 6 },
+                        style: { resize: 'none' },
+                        className: 'font-mono',
+                        placeholder: '{"msgtype":"text","text":{"content":"{{title}}"}}',
+                      }}
+                    />
+                  </>
+                )}
 
-              {channel === 'SMS' && (
-                <>
+                {channel === 'SMS' && (
+                  <>
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                      <ProFormSelect
+                        name="channelId"
+                        label={t('smsChannel')}
+                        tooltip={t('smsChannelHint')}
+                        request={async () => {
+                          const resp = await fetchListNotificationChannels(
+                            new PaginationQuery({ paging: { page: 1, pageSize: 200 } }),
+                          );
+                          return (resp.items || [])
+                            .filter((c: any) => c.type === 'SMS')
+                            .map((c: any) => ({ value: c.id, label: `${c.name} (#${c.id})` }));
+                        }}
+                        fieldProps={{ showSearch: true }}
+                      />
+                      <ProFormText
+                        name="smsTemplateCode"
+                        label={t('smsTemplateCode')}
+                        tooltip={t('smsTemplateCodeHint')}
+                        fieldProps={{ className: 'font-mono' }}
+                        rules={[{ required: true, message: t('requiredSmsTemplateCode') }]}
+                      />
+                    </div>
+                    <ProFormSelect
+                      name="phones"
+                      label={t('subscriberPhones')}
+                      mode="tags"
+                      rules={[{ required: true, message: t('requiredSubscribers') }]}
+                      fieldProps={{ tokenSeparators: [',', ' '], open: false }}
+                    />
+                  </>
+                )}
+
+                {channel === 'INTERNAL' && (
                   <ProFormSelect
-                    name="channelId"
-                    label={t('smsChannel')}
-                    tooltip={t('smsChannelHint')}
+                    name="userIds"
+                    label={t('subscriberUsers')}
+                    mode="multiple"
+                    rules={[{ required: true, message: t('requiredSubscribers') }]}
                     request={async () => {
-                      const resp = await fetchListNotificationChannels(
-                        new PaginationQuery({ paging: { page: 1, pageSize: 200 } }),
+                      const resp = await fetchListUsers(
+                        new PaginationQuery({ paging: { page: 1, pageSize: 500 } }),
                       );
-                      return (resp.items || [])
-                        .filter((c: any) => c.type === 'SMS')
-                        .map((c: any) => ({ value: c.id, label: `${c.name} (#${c.id})` }));
+                      return (resp.items || []).map((u: any) => ({
+                        value: u.id,
+                        label: u.nickname ? `${u.nickname} (#${u.id})` : `#${u.id}`,
+                      }));
                     }}
                     fieldProps={{ showSearch: true }}
                   />
-                  <ProFormText
-                    name="smsTemplateCode"
-                    label={t('smsTemplateCode')}
-                    tooltip={t('smsTemplateCodeHint')}
-                    rules={[{ required: true, message: t('requiredSmsTemplateCode') }]}
+                )}
+
+                {channel === 'EMAIL' && (
+                  <ProFormSelect
+                    name="emails"
+                    label={t('subscriberEmails')}
+                    mode="tags"
+                    rules={[{ required: true, message: t('requiredSubscribers') }]}
+                    fieldProps={{ tokenSeparators: [',', ' '], open: false }}
                   />
-                </>
-              )}
-
-              {channel === 'INTERNAL' && (
-                <ProFormSelect
-                  name="userIds"
-                  label={t('subscriberUsers')}
-                  mode="multiple"
-                  rules={[{ required: true, message: t('requiredSubscribers') }]}
-                  request={async () => {
-                    const resp = await fetchListUsers(new PaginationQuery({ paging: { page: 1, pageSize: 500 } }));
-                    return (resp.items || []).map((u: any) => ({
-                      value: u.id,
-                      label: u.nickname ? `${u.nickname} (#${u.id})` : `#${u.id}`,
-                    }));
-                  }}
-                  fieldProps={{ showSearch: true }}
-                />
-              )}
-
-              {channel === 'EMAIL' && (
-                <ProFormSelect
-                  name="emails"
-                  label={t('subscriberEmails')}
-                  mode="tags"
-                  rules={[{ required: true, message: t('requiredSubscribers') }]}
-                  fieldProps={{ tokenSeparators: [',', ' '], open: false }}
-                />
-              )}
-
-              {channel === 'SMS' && (
-                <ProFormSelect
-                  name="phones"
-                  label={t('subscriberPhones')}
-                  mode="tags"
-                  rules={[{ required: true, message: t('requiredSubscribers') }]}
-                  fieldProps={{ tokenSeparators: [',', ' '], open: false }}
-                />
-              )}
-            </>
-          )}
+                )}
+              </div>
+            ) : null
+          }
         </ProFormDependency>
 
-        <ProFormTextArea
-          name="remark"
-          label={t('remark')}
-          fieldProps={{ rows: 2 }}
-        />
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionStatus')}
+          </div>
+          <ProFormSwitch name="isEnabled" label={t('isEnabled')} tooltip={t('isEnabledHint')} />
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            fieldProps={{ autoSize: { minRows: 2, maxRows: 4 }, style: { resize: 'none' } }}
+          />
+        </div>
       </DrawerForm>
 
       <ModalForm<{ target?: string }>
@@ -561,19 +646,25 @@ const NotificationRulePage = () => {
           event: testTarget?.eventType ? t(`eventTypeMap.${testTarget.eventType}`) : '',
         })}
         width={480}
+        layout="vertical"
         open={!!testTarget}
         onOpenChange={(open) => {
           if (!open) setTestTarget(undefined);
         }}
         modalProps={{ destroyOnHidden: true }}
+        submitter={{ searchConfig: { submitText: t('testDispatch') } }}
         submitTimeout={10000}
         onFinish={handleTestDispatch}
       >
+        <div className="mb-3 rounded-md border border-slate-300/40 bg-slate-500/5 px-3 py-2 text-xs text-slate-500 dark:border-[#243247] dark:bg-[#0f172a]/55 dark:text-slate-400">
+          {t('testDispatchHint')}
+        </div>
         <ProFormText
           name="target"
           label={t('testTarget')}
           placeholder={t('testTargetPlaceholder')}
-          tooltip={t('testTargetHint')}
+          extra={<span className="text-xs">{t('testTargetHint')}</span>}
+          fieldProps={{ allowClear: true }}
         />
       </ModalForm>
     </ContentContainer>

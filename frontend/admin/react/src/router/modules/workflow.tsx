@@ -12,8 +12,8 @@ export const workflowRoutes: AppRouteObject[] = [
     path: 'workflow',
     meta: {
       title: 'routes:workflow',
-      icon: 'lucide:git-branch',
-      order: 3,
+      icon: 'lucide:workflow',
+      order: 30,
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [

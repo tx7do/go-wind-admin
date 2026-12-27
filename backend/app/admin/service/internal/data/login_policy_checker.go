@@ -17,8 +17,6 @@ import (
 // 维度支持：IP（精确 IP 或 CIDR）、TIME（HH:MM-HH:MM 时间窗，支持跨午夜）、
 // DEVICE（device_id 精确匹配）、REGION（IP 归属地：国家/省/市任一精确相等即命中，
 // 大小写不敏感；region 串由调用方经 geoip 从 clientIP 解析，空串=解析失败不判定）。
-// MAC 不判定：HTTP 请求上下文拿不到 MAC 地址（管理页已从方法下拉移除；
-// 后端枚举保留兼容存量数据，存量 MAC 策略永不命中）。
 func MatchLoginPolicy(
 	policies []EffectivePolicy,
 	userId int64,
@@ -190,7 +188,7 @@ func ValidateLoginPolicyValue(method, value string) error {
 			return fmt.Errorf("time window start equals end: %s", value)
 		}
 		return nil
-	case "DEVICE", "MAC":
+	case "DEVICE":
 		if len(value) > 128 {
 			return fmt.Errorf("value too long")
 		}

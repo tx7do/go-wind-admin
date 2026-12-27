@@ -56,7 +56,6 @@
     },
     "method": {
       "IP": "IP Address",
-      "MAC": "MAC Address",
       "REGION": "Region",
       "TIME": "Time",
       "DEVICE": "Device"
@@ -290,19 +289,28 @@
     "quotaType": {
       "STORAGE": "Storage",
       "USER_LIMIT": "User Limit",
-      "API_CALL": "API Call"
+      "API_CALL": "API Calls",
+      "AI_TOKENS": "AI Tokens"
     }
   },
   "notificationDelivery": {
     "eventType": {
       "PASSWORD_RESET_CODE": "Password reset code",
       "CONTACT_BIND_CODE": "Contact binding code",
+      "PHONE_BIND_CODE": "Phone binding code",
       "CHANNEL_TEST_EMAIL": "Channel test email",
-      "INTERNAL_MESSAGE": "In-app message"
+      "CHANNEL_TEST_SMS": "SMS Channel Test",
+      "CHANNEL_TEST_EXT": "EXT Channel Test",
+      "INTERNAL_MESSAGE": "In-app message",
+      "MONITOR_ALERT": "Monitor Alert",
+      "PLAN_EXPIRING": "Plan Expiring",
+      "QUOTA_EXCEEDED": "Quota Exceeded",
+      "APPROVAL_FINISHED": "Approval Finished"
     },
     "channel": {
       "EMAIL": "Email",
       "SMS": "SMS",
+      "EXT": "Extended",
       "WEBHOOK": "Webhook",
       "INTERNAL": "In-app"
     },
@@ -352,6 +360,8 @@
     "LOG": "Audit Log",
     "INTERNAL_MESSAGE": "Internal Message",
     "FILE": "File Management",
-    "TASK": "Task Scheduler"
+    "TASK": "Task Scheduler",
+    "WORKFLOW": "Workflow",
+    "AI": "AI Assistant"
   }
 }

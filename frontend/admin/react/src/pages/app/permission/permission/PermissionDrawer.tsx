@@ -1,11 +1,23 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
   ProFormText,
   ProFormRadio,
 } from '@ant-design/pro-components';
-import { App, TreeSelect, Form, Tree, Spin, Button, Space } from 'antd';
+import {
+  App,
+  TreeSelect,
+  Form,
+  Tree,
+  Spin,
+  Button,
+  Input,
+  Tabs,
+  Tag,
+  Empty,
+  Tooltip,
+} from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,6 +25,9 @@ import {
   NodeCollapseOutlined,
   CheckSquareOutlined,
   BorderOutlined,
+  SearchOutlined,
+  MenuOutlined,
+  ApiOutlined,
 } from '@ant-design/icons';
 
 import { PaginationQuery } from '@go-wind/admin-react';
@@ -38,6 +53,91 @@ interface PermissionDrawerProps {
   onSuccess: () => void;
 }
 
+const HTTP_METHOD_COLORS: Record<string, string> = {
+  GET: 'blue',
+  POST: 'green',
+  PUT: 'orange',
+  PATCH: 'gold',
+  DELETE: 'red',
+};
+
+// 收集树所有节点的 key
+const collectAllKeys = (tree: any[]): React.Key[] => {
+  const keys: React.Key[] = [];
+  const walk = (nodes: any[]) => {
+    nodes.forEach((n) => {
+      keys.push(n.key ?? n.value ?? n.id);
+      if (n.children?.length) walk(n.children);
+    });
+  };
+  walk(tree);
+  return keys;
+};
+
+// 收集叶子节点 key（用于 API 统计）
+const collectLeafKeys = (tree: any[]): string[] => {
+  const keys: string[] = [];
+  const walk = (nodes: any[]) => {
+    nodes.forEach((n) => {
+      if (n.children?.length) {
+        walk(n.children);
+      } else if (n.key != null) {
+        keys.push(String(n.key));
+      }
+    });
+  };
+  walk(tree);
+  return keys;
+};
+
+// 根据关键词 + 「只看已选」过滤树（保留匹配节点的祖先路径）
+const filterTree = (
+  nodes: any[],
+  keyword: string,
+  onlySelected: boolean,
+  selectedSet: Set<string>,
+): any[] => {
+  const q = keyword.trim().toLowerCase();
+  if (!q && !onlySelected) return nodes;
+
+  const walk = (list: any[]): any[] => {
+    const result: any[] = [];
+    for (const node of list) {
+      const key = String(node.key ?? '');
+      const titleText = String(node.title ?? '').toLowerCase();
+      const children = node.children?.length ? walk(node.children) : [];
+
+      const matchKeyword = !q || titleText.includes(q);
+      const matchSelected = !onlySelected || selectedSet.has(key);
+      const selfMatches = matchKeyword && matchSelected;
+
+      if (selfMatches || children.length > 0) {
+        result.push({
+          ...node,
+          ...(node.children?.length
+            ? { children: children.length > 0 ? children : node.children }
+            : {}),
+        });
+      }
+    }
+    return result;
+  };
+
+  return walk(nodes);
+};
+
+// 过滤状态下安全合并勾选变更：只更新当前可见节点，保留被过滤隐藏的勾选
+const mergeFilteredCheck = (
+  prevKeys: string[],
+  nextVisibleChecked: string[],
+  visibleTree: any[],
+): string[] => {
+  const visibleAll = new Set(collectAllKeys(visibleTree).map(String));
+  const preserved = prevKeys.filter((k) => !visibleAll.has(k));
+  const merged = new Set([...preserved, ...nextVisibleChecked]);
+  return Array.from(merged);
+};
+
 /**
  * 权限点编辑/创建抽屉组件
  */
@@ -58,68 +158,79 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'menus' | 'apis'>('menus');
 
   // 分组下拉数据
   const [groupTreeData, setGroupTreeData] = useState<any[]>([]);
 
-  // 菜单树数据 + 勾选 + 展开
+  // 菜单树数据 + 勾选 + 展开 + 筛选
   const [menuTreeData, setMenuTreeData] = useState<any[]>([]);
   const [menuCheckedKeys, setMenuCheckedKeys] = useState<string[]>([]);
   const [menuHalfCheckedKeys, setMenuHalfCheckedKeys] = useState<string[]>([]);
   const [menuExpandedKeys, setMenuExpandedKeys] = useState<React.Key[]>([]);
   const [menuTreeLoading, setMenuTreeLoading] = useState(false);
+  const [menuSearch, setMenuSearch] = useState('');
+  const [menuOnlySelected, setMenuOnlySelected] = useState(false);
 
-  // API 树数据 + 勾选 + 展开
+  // API 树数据 + 勾选 + 展开 + 筛选
   const [apiTreeData, setApiTreeData] = useState<any[]>([]);
   const [apiCheckedKeys, setApiCheckedKeys] = useState<string[]>([]);
   const [apiExpandedKeys, setApiExpandedKeys] = useState<React.Key[]>([]);
   const [apiTreeLoading, setApiTreeLoading] = useState(false);
+  const [apiSearch, setApiSearch] = useState('');
+  const [apiOnlySelected, setApiOnlySelected] = useState(false);
 
   // 加载树形数据
   useEffect(() => {
     if (open) {
-      // 加载分组下拉
       fetchListPermissionGroups(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
           setGroupTreeData(buildTreeSelectData(res?.items || []));
         })
-        .catch(() => setGroupTreeData([]));
+        .catch((err) => {
+          console.error('Failed to load permission groups:', err);
+          setGroupTreeData([]);
+        });
 
-      // 加载菜单树
       setMenuTreeLoading(true);
       fetchListMenus(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
           const tree = buildMenuTree(res?.items, t);
           setMenuTreeData(tree);
-          // 默认展开全部
-          const keys = collectAllKeys(tree);
-          setMenuExpandedKeys(keys);
+          setMenuExpandedKeys(collectAllKeys(tree));
         })
-        .catch(() => setMenuTreeData([]))
+        .catch((err) => {
+          console.error('Failed to load menu tree:', err);
+          setMenuTreeData([]);
+        })
         .finally(() => setMenuTreeLoading(false));
 
-      // 加载 API 树
       setApiTreeLoading(true);
       fetchListApis(new PaginationQuery({}))
         .then((res) => {
           const tree = buildApiTree(res?.items, t);
           setApiTreeData(tree);
-          // 默认展开全部
-          const keys = collectAllKeys(tree);
-          setApiExpandedKeys(keys);
+          setApiExpandedKeys(collectAllKeys(tree));
         })
-        .catch(() => setApiTreeData([]))
+        .catch((err) => {
+          console.error('Failed to load API tree:', err);
+          setApiTreeData([]);
+        })
         .finally(() => setApiTreeLoading(false));
     }
   }, [open]);
 
-  // 打开时清空上次会话遗留的勾选态（原在 onOpenChange 关闭分支里清理，守卫改道后挪到打开时；
-  // 必须声明在填充 effect 之前，否则编辑回填会被清掉）
+  // 打开时清空上次会话遗留的勾选态和搜索词（必须声明在填充 effect 之前）
   useEffect(() => {
     if (open) {
       setMenuCheckedKeys([]);
       setMenuHalfCheckedKeys([]);
       setApiCheckedKeys([]);
+      setMenuSearch('');
+      setMenuOnlySelected(false);
+      setApiSearch('');
+      setApiOnlySelected(false);
+      setActiveTab('menus');
     }
   }, [open]);
 
@@ -135,7 +246,6 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
         });
       }, 0);
 
-      // 设置菜单和 API 的勾选（ID 为 uint64 字符串，直接按字符串勾选）
       if (Array.isArray(data.menuIds)) {
         setMenuCheckedKeys(data.menuIds.map((v: any) => String(v)));
       }
@@ -145,79 +255,171 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
     }
   }, [open, mode, data, groupId]);
 
-  // 收集树所有节点的 key
-  const collectAllKeys = (tree: any[]): React.Key[] => {
-    const keys: React.Key[] = [];
-    const walk = (nodes: any[]) => {
-      nodes.forEach((n) => {
-        keys.push(n.key ?? n.value ?? n.id);
-        if (n.children?.length) walk(n.children);
-      });
-    };
-    walk(tree);
-    return keys;
-  };
+  const menuAllKeys = useMemo(() => collectAllKeys(menuTreeData).map(String), [menuTreeData]);
+  const apiLeafKeys = useMemo(() => collectLeafKeys(apiTreeData), [apiTreeData]);
 
-  // 收集树所有节点 key（含父子，用于全选勾选）
-  const collectAllNodeKeys = (tree: any[]): React.Key[] => {
-    const keys: React.Key[] = [];
-    const walk = (nodes: any[]) => {
-      nodes.forEach((n) => {
-        keys.push(n.key ?? n.value ?? n.id);
-        if (n.children?.length) walk(n.children);
-      });
-    };
-    walk(tree);
-    return keys;
-  };
-
-  // 树工具栏渲染
-  const renderTreeToolbar = (
-    treeData: any[],
-    _expandedKeys: React.Key[],
-    _checkedKeys: React.Key[],
-    onExpand: (keys: React.Key[]) => void,
-    onCheck: (keys: React.Key[]) => void,
-  ) => (
-    <Space size={4} style={{ marginBottom: 4 }}>
-      <Button
-        type="link"
-        size="small"
-        icon={<NodeExpandOutlined />}
-        onClick={() => onExpand(collectAllKeys(treeData))}
-        style={{ padding: '0 4px', fontSize: 12 }}
-      >
-        {t('treeExpandAll')}
-      </Button>
-      <Button
-        type="link"
-        size="small"
-        icon={<NodeCollapseOutlined />}
-        onClick={() => onExpand([])}
-        style={{ padding: '0 4px', fontSize: 12 }}
-      >
-        {t('treeCollapseAll')}
-      </Button>
-      <Button
-        type="link"
-        size="small"
-        icon={<CheckSquareOutlined />}
-        onClick={() => onCheck(collectAllNodeKeys(treeData))}
-        style={{ padding: '0 4px', fontSize: 12 }}
-      >
-        {t('selectAll')}
-      </Button>
-      <Button
-        type="link"
-        size="small"
-        icon={<BorderOutlined />}
-        onClick={() => onCheck([])}
-        style={{ padding: '0 4px', fontSize: 12 }}
-      >
-        {t('deselectAll')}
-      </Button>
-    </Space>
+  const menuCheckedSet = useMemo(
+    () => new Set([...menuCheckedKeys, ...menuHalfCheckedKeys]),
+    [menuCheckedKeys, menuHalfCheckedKeys],
   );
+  const apiCheckedSet = useMemo(() => new Set(apiCheckedKeys), [apiCheckedKeys]);
+
+  const menuSelectedCount = useMemo(
+    () => menuAllKeys.filter((k) => menuCheckedKeys.includes(k)).length,
+    [menuAllKeys, menuCheckedKeys],
+  );
+  const apiSelectedCount = useMemo(
+    () => apiLeafKeys.filter((k) => apiCheckedSet.has(k)).length,
+    [apiLeafKeys, apiCheckedSet],
+  );
+
+  const isMenuFiltered = menuSearch.trim() !== '' || menuOnlySelected;
+  const isApiFiltered = apiSearch.trim() !== '' || apiOnlySelected;
+
+  const filteredMenuTree = useMemo(
+    () => filterTree(menuTreeData, menuSearch, menuOnlySelected, menuCheckedSet),
+    [menuTreeData, menuSearch, menuOnlySelected, menuCheckedSet],
+  );
+  const filteredApiTree = useMemo(
+    () => filterTree(apiTreeData, apiSearch, apiOnlySelected, apiCheckedSet),
+    [apiTreeData, apiSearch, apiOnlySelected, apiCheckedSet],
+  );
+
+  // 搜索或切换「只看已选」时自动展开匹配到的节点
+  useEffect(() => {
+    if (isMenuFiltered) {
+      setMenuExpandedKeys(collectAllKeys(filteredMenuTree));
+    }
+  }, [isMenuFiltered, filteredMenuTree]);
+
+  useEffect(() => {
+    if (isApiFiltered) {
+      setApiExpandedKeys(collectAllKeys(filteredApiTree));
+    }
+  }, [isApiFiltered, filteredApiTree]);
+
+  // 统一面板工具条
+  const renderPanelHeader = (opts: {
+    search: string;
+    onSearchChange: (val: string) => void;
+    searchPlaceholder: string;
+    onlySelected: boolean;
+    onToggleOnlySelected: () => void;
+    selectedCount: number;
+    treeData: any[];
+    onExpand: (keys: React.Key[]) => void;
+    onCheckAll: () => void;
+    onClearAll: () => void;
+  }) => (
+    <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2.5 dark:border-[#263349] dark:bg-[#161f30]">
+      <Input
+        size="small"
+        allowClear
+        prefix={<SearchOutlined className="text-slate-400" />}
+        placeholder={opts.searchPlaceholder}
+        value={opts.search}
+        onChange={(e) => opts.onSearchChange(e.target.value)}
+        className="min-w-[180px] flex-1"
+      />
+      <Button
+        size="small"
+        type={opts.onlySelected ? 'primary' : 'default'}
+        ghost={opts.onlySelected}
+        onClick={opts.onToggleOnlySelected}
+      >
+        只看已选 ({opts.selectedCount})
+      </Button>
+      <div className="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]">
+        <Tooltip title={t('treeExpandAll')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<NodeExpandOutlined />}
+            onClick={() => opts.onExpand(collectAllKeys(opts.treeData))}
+          />
+        </Tooltip>
+        <Tooltip title={t('treeCollapseAll')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<NodeCollapseOutlined />}
+            onClick={() => opts.onExpand([])}
+          />
+        </Tooltip>
+        <Tooltip title={t('selectAll')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<CheckSquareOutlined />}
+            onClick={opts.onCheckAll}
+          />
+        </Tooltip>
+        <Tooltip title={t('deselectAll')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<BorderOutlined />}
+            onClick={opts.onClearAll}
+          />
+        </Tooltip>
+      </div>
+    </div>
+  );
+
+  // 自定义 API 树节点渲染：模块分组计数 + HTTP 方法彩色徽章 + 等宽路径 + 描述省略
+  const renderApiTitle = (node: any) => {
+    const meta = node.apiMeta;
+    if (!meta) return <span>{node.title}</span>;
+
+    if (meta.isModule) {
+      const childIds: string[] = (node.children || []).map((c: any) => String(c.key));
+      const checkedInMod = childIds.filter((id) => apiCheckedSet.has(id)).length;
+      const totalInMod = meta.count ?? childIds.length;
+      return (
+        <span className="inline-flex items-center gap-2">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            {meta.module}
+          </span>
+          <span
+            className={`rounded-full px-1.5 py-0 text-[11px] leading-4 ${
+              checkedInMod > 0
+                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                : 'bg-slate-200/70 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'
+            }`}
+          >
+            {checkedInMod > 0 ? `${checkedInMod}/${totalInMod}` : totalInMod}
+          </span>
+        </span>
+      );
+    }
+
+    const method = meta.method || '';
+    const color = HTTP_METHOD_COLORS[method] || 'default';
+    const fullTip = [method, meta.path, meta.description].filter(Boolean).join(' ');
+
+    return (
+      <div
+        className="flex min-w-0 max-w-[540px] items-center gap-2 py-0.5"
+        title={fullTip}
+      >
+        <Tag
+          color={color}
+          variant="filled"
+          className="!m-0 !w-[54px] shrink-0 text-center !font-mono !text-[10px] !font-semibold !leading-[18px]"
+        >
+          {method || '-'}
+        </Tag>
+        <span className="shrink-0 font-mono text-xs text-slate-700 dark:text-slate-200">
+          {meta.path}
+        </span>
+        {meta.description ? (
+          <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">
+            {meta.description}
+          </span>
+        ) : null}
+      </div>
+    );
+  };
 
   // 创建 mutation
   const createMutation = useCreatePermission({
@@ -254,10 +456,8 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
         ...values,
         // 菜单绑定 = 勾选节点 ∪ 半选父节点：目录菜单本身是可导航页面，
         // 播种语义为含目录的全量绑定；父子联动下目录呈半选，只提交
-        // checkedKeys 会把目录级绑定剥掉（保存后导航目录层级塌陷，实测
-        // 53→42 正好丢了 11 个目录绑定）。API 树父节点 key 是
-        // 'module_${mod}' 前缀字符串，filterNumbers 按 'module_' 前缀剥离，
-        // 无需半选合并。
+        // checkedKeys 会把目录级绑定剥掉。API 树父节点 key 是 'module_*'，
+        // filterNumbers 按前缀剥离。
         menuIds: filterNumbers([
           ...menuCheckedKeys,
           ...menuHalfCheckedKeys,
@@ -271,7 +471,8 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
         await createMutation.mutateAsync({ data: payload });
       }
       return true;
-    } catch {
+    } catch (err) {
+      console.error('Submit permission failed:', err);
       return false;
     } finally {
       setConfirmLoading(false);
@@ -299,148 +500,180 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 700 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 740 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      {/* 基础信息：2×2 紧凑卡片 */}
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-0 dark:border-[#263349] dark:bg-[#161f30]/50">
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[{ required: true, message: t('requiredName') }]}
+            fieldProps={{ allowClear: true }}
+          />
 
-      <ProFormText
-        name="code"
-        label={t('code')}
-        placeholder={t('codePlaceholder')}
-        rules={[{ required: true, message: t('requiredCode') }]}
-        fieldProps={{ allowClear: true }}
-      />
+          <ProFormText
+            name="code"
+            label={t('code')}
+            placeholder={t('codePlaceholder')}
+            rules={[{ required: true, message: t('requiredCode') }]}
+            fieldProps={{ allowClear: true }}
+          />
 
-      {/* 所属分组 - TreeSelect（单选） */}
-      <Form.Item
-        name="groupId"
-        label={t('groupId')}
-        rules={[{ required: true, message: t('requiredGroupId') }]}
-      >
-        <TreeSelect
-          treeData={groupTreeData}
-          placeholder={t('groupIdPlaceholder')}
-          allowClear
-          showSearch
-          treeDefaultExpandAll
-        />
-      </Form.Item>
+          <Form.Item
+            name="groupId"
+            label={t('groupId')}
+            rules={[{ required: true, message: t('requiredGroupId') }]}
+          >
+            <TreeSelect
+              treeData={groupTreeData}
+              placeholder={t('groupIdPlaceholder')}
+              allowClear
+              showSearch
+              treeDefaultExpandAll
+            />
+          </Form.Item>
 
-      <ProFormRadio.Group
-        name="status"
-        label={t('status')}
-        rules={[{ required: true, message: t('requiredStatus') }]}
-        options={getStatusOptions(t)}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
-
-      {/* 关联菜单 - Tree（勾选） */}
-      <div style={{ marginBottom: 24 }}>
-        <label style={{ display: 'block', marginBottom: 8, color: 'var(--ant-color-text)' }}>
-          {t('menuIds')}
-        </label>
-        <Spin spinning={menuTreeLoading}>
-          {menuTreeData.length > 0 ? (
-            <>
-              {renderTreeToolbar(
-                menuTreeData,
-                menuExpandedKeys,
-                menuCheckedKeys,
-                (keys) => setMenuExpandedKeys(keys),
-                (keys) => setMenuCheckedKeys(keys as string[]),
-              )}
-              <Tree
-                checkable
-                checkedKeys={menuCheckedKeys}
-                onCheck={(checked, info) => {
-                  setMenuCheckedKeys(checked as string[]);
-                  setMenuHalfCheckedKeys((info.halfCheckedKeys ?? []) as string[]);
-                }}
-                expandedKeys={menuExpandedKeys}
-                onExpand={(keys) => setMenuExpandedKeys(keys as React.Key[])}
-                treeData={menuTreeData}
-                style={{
-                  maxHeight: 300,
-                  overflow: 'auto',
-                  border: '1px solid var(--ant-color-border)',
-                  borderRadius: 6,
-                  padding: 8,
-                }}
-              />
-            </>
-          ) : (
-            <div
-              style={{
-                color: 'var(--ant-color-text-quaternary)',
-                padding: 16,
-                textAlign: 'center',
-                border: '1px dashed var(--ant-color-border)',
-                borderRadius: 6,
-              }}
-            >
-              {menuTreeLoading ? '' : t('menuIdsPlaceholder')}
-            </div>
-          )}
-        </Spin>
+          <ProFormRadio.Group
+            name="status"
+            label={t('status')}
+            rules={[{ required: true, message: t('requiredStatus') }]}
+            options={getStatusOptions(t)}
+            fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
+          />
+        </div>
       </div>
 
-      {/* 关联API - Tree（勾选） */}
-      <div style={{ marginBottom: 24 }}>
-        <label style={{ display: 'block', marginBottom: 8, color: 'var(--ant-color-text)' }}>
-          {t('apiIds')}
-        </label>
-        <Spin spinning={apiTreeLoading}>
-          {apiTreeData.length > 0 ? (
-            <>
-              {renderTreeToolbar(
-                apiTreeData,
-                apiExpandedKeys,
-                apiCheckedKeys,
-                (keys) => setApiExpandedKeys(keys),
-                (keys) => setApiCheckedKeys(keys as string[]),
-              )}
-              <Tree
-                checkable
-                checkedKeys={apiCheckedKeys}
-                onCheck={(checked) => {
-                  setApiCheckedKeys(checked as string[]);
-                }}
-                expandedKeys={apiExpandedKeys}
-                onExpand={(keys) => setApiExpandedKeys(keys as React.Key[])}
-                treeData={apiTreeData}
-                style={{
-                  maxHeight: 300,
-                  overflow: 'auto',
-                  border: '1px solid var(--ant-color-border)',
-                  borderRadius: 6,
-                  padding: 8,
-                }}
-              />
-            </>
-          ) : (
-            <div
-              style={{
-                color: 'var(--ant-color-text-quaternary)',
-                padding: 16,
-                textAlign: 'center',
-                border: '1px dashed var(--ant-color-border)',
-                borderRadius: 6,
-              }}
-            >
-              {apiTreeLoading ? '' : t('apiIdsPlaceholder')}
-            </div>
-          )}
-        </Spin>
-      </div>
+      {/* 权限绑定：Tabs 切换，避免双嵌套滚动条 */}
+      <Tabs
+        activeKey={activeTab}
+        onChange={(k) => setActiveTab(k as 'menus' | 'apis')}
+        items={[
+          {
+            key: 'menus',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <MenuOutlined />
+                <span>{t('menuIds')}</span>
+                <span className="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300">
+                  {menuSelectedCount}/{menuAllKeys.length}
+                </span>
+              </span>
+            ),
+            children: (
+              <Spin spinning={menuTreeLoading}>
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]">
+                  {renderPanelHeader({
+                    search: menuSearch,
+                    onSearchChange: setMenuSearch,
+                    searchPlaceholder: '搜索菜单名称...',
+                    onlySelected: menuOnlySelected,
+                    onToggleOnlySelected: () => setMenuOnlySelected((v) => !v),
+                    selectedCount: menuSelectedCount,
+                    treeData: filteredMenuTree,
+                    onExpand: (keys) => setMenuExpandedKeys(keys),
+                    onCheckAll: () => setMenuCheckedKeys(collectAllKeys(menuTreeData).map(String)),
+                    onClearAll: () => {
+                      setMenuCheckedKeys([]);
+                      setMenuHalfCheckedKeys([]);
+                    },
+                  })}
+                  <div className="max-h-[calc(100vh-370px)] min-h-[300px] overflow-auto p-2">
+                    {filteredMenuTree.length > 0 ? (
+                      <Tree
+                        checkable
+                        blockNode
+                        checkedKeys={menuCheckedKeys}
+                        onCheck={(checked, info) => {
+                          const next = (Array.isArray(checked) ? checked : checked.checked).map(String);
+                          if (isMenuFiltered) {
+                            setMenuCheckedKeys((prev) =>
+                              mergeFilteredCheck(prev, next, filteredMenuTree),
+                            );
+                          } else {
+                            setMenuCheckedKeys(next);
+                          }
+                          setMenuHalfCheckedKeys((info.halfCheckedKeys ?? []).map(String));
+                        }}
+                        expandedKeys={menuExpandedKeys}
+                        onExpand={(keys) => setMenuExpandedKeys(keys as React.Key[])}
+                        treeData={filteredMenuTree}
+                      />
+                    ) : (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={menuTreeLoading ? '' : t('menuIdsPlaceholder')}
+                        className="my-10"
+                      />
+                    )}
+                  </div>
+                </div>
+              </Spin>
+            ),
+          },
+          {
+            key: 'apis',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <ApiOutlined />
+                <span>{t('apiIds')}</span>
+                <span className="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300">
+                  {apiSelectedCount}/{apiLeafKeys.length}
+                </span>
+              </span>
+            ),
+            children: (
+              <Spin spinning={apiTreeLoading}>
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]">
+                  {renderPanelHeader({
+                    search: apiSearch,
+                    onSearchChange: setApiSearch,
+                    searchPlaceholder: '搜索方法、路径或描述...',
+                    onlySelected: apiOnlySelected,
+                    onToggleOnlySelected: () => setApiOnlySelected((v) => !v),
+                    selectedCount: apiSelectedCount,
+                    treeData: filteredApiTree,
+                    onExpand: (keys) => setApiExpandedKeys(keys),
+                    onCheckAll: () => setApiCheckedKeys(collectAllKeys(apiTreeData).map(String)),
+                    onClearAll: () => setApiCheckedKeys([]),
+                  })}
+                  <div className="max-h-[calc(100vh-370px)] min-h-[300px] overflow-auto p-2">
+                    {filteredApiTree.length > 0 ? (
+                      <Tree
+                        checkable
+                        blockNode
+                        checkedKeys={apiCheckedKeys}
+                        onCheck={(checked) => {
+                          const next = (Array.isArray(checked) ? checked : checked.checked).map(String);
+                          if (isApiFiltered) {
+                            setApiCheckedKeys((prev) =>
+                              mergeFilteredCheck(prev, next, filteredApiTree),
+                            );
+                          } else {
+                            setApiCheckedKeys(next);
+                          }
+                        }}
+                        expandedKeys={apiExpandedKeys}
+                        onExpand={(keys) => setApiExpandedKeys(keys as React.Key[])}
+                        treeData={filteredApiTree}
+                        titleRender={renderApiTitle}
+                      />
+                    ) : (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={apiTreeLoading ? '' : t('apiIdsPlaceholder')}
+                        className="my-10"
+                      />
+                    )}
+                  </div>
+                </div>
+              </Spin>
+            ),
+          },
+        ]}
+      />
     </DrawerForm>
   );
 };

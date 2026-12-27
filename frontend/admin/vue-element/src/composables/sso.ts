@@ -12,7 +12,8 @@ export async function ssoEnabled(): Promise<boolean> {
   try {
     const resp = await apiClient.authenticationService.GetSsoLoginInfo({});
     return !!resp.enabled;
-  } catch {
+  } catch (error) {
+    console.error("获取 SSO 登录信息失败", error);
     return false;
   }
 }

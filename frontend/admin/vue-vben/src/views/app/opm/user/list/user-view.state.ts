@@ -153,10 +153,10 @@ export const useUserViewStore = defineStore('user-view', {
     },
 
     /**
-     * 当前用户是否为租户用户
+     * 当前用户是否为租户用户（排除平台租户 tenantId === 0 / '0'）
      */
     isTenantUser(): boolean {
-      return userStore.isTenantUser();
+      return Number(userStore.userInfo?.tenantId ?? 0) > 0;
     },
   },
 });

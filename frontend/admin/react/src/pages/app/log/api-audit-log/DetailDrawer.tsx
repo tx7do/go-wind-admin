@@ -1,6 +1,14 @@
-import type { CSSProperties } from 'react';
-import { Drawer, Descriptions, Divider, Tag } from 'antd';
-import type { DescriptionsProps } from 'antd';
+import { Drawer, Tag, Typography } from 'antd';
+import {
+  ApiOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ClockCircleOutlined,
+  CodeOutlined,
+  GlobalOutlined,
+  LaptopOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { auditservicev1_ApiAuditLog } from '@/api/generated/admin/service/v1';
 import { formatDateTime } from '@go-wind/admin-react';
@@ -11,178 +19,278 @@ interface DetailDrawerProps {
   onClose: () => void;
 }
 
-/**
- * 成功状态 → Tag 预设色（与列表页 successToColor 同语义）
- */
-function successToColor(success: boolean | undefined): string {
-  if (success === true) return 'success';
-  if (success === false) return 'error';
-  return 'default';
-}
-
-// 请求方法 → Tag 预设色（与列表 httpMethod 列的 colorMap 同源）
 const METHOD_COLOR_MAP: Record<string, string> = {
-  GET: 'success',
-  POST: 'processing',
-  PUT: 'warning',
-  DELETE: 'error',
+  GET: 'blue',
+  POST: 'green',
+  PUT: 'orange',
+  PATCH: 'gold',
+  DELETE: 'red',
 };
 
-// 请求体/请求头/响应内容的长文本代码块卡
-const preTextStyle: CSSProperties = {
-  margin: 0,
-  maxHeight: 240,
-  overflow: 'auto',
-  whiteSpace: 'pre-wrap',
-  wordBreak: 'break-all',
-  fontFamily: 'inherit',
+const formatGeoLocation = (province?: string, city?: string) => {
+  const parts = [province, city].map((s) => (s || '').trim()).filter(Boolean);
+  return Array.from(new Set(parts)).join(' ') || '-';
+};
+
+const formatMaybeJson = (raw?: string) => {
+  if (!raw) return '';
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    // 非 JSON 原文直接回显
+    return raw;
+  }
+};
+
+const FieldItem = ({
+  label,
+  children,
+  className = '',
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={`min-w-0 ${className}`}>
+    <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">{label}</div>
+    <div className="text-sm text-slate-800 dark:text-slate-100">{children}</div>
+  </div>
+);
+
+const CodeBlock = ({
+  label,
+  value,
+  pre = false,
+}: {
+  label: string;
+  value?: string;
+  pre?: boolean;
+}) => {
+  const display = pre ? formatMaybeJson(value) : value;
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>{label}</span>
+        {display ? (
+          <Typography.Text
+            copyable={{ text: display }}
+            className="!m-0 !text-xs !text-slate-400"
+          />
+        ) : null}
+      </div>
+      {display ? (
+        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 bg-white px-3 py-2 dark:border-[#2a3950] dark:bg-[#1a2436]">
+          {pre ? (
+            <pre className="m-0 whitespace-pre-wrap break-all font-mono text-xs leading-5 text-slate-700 dark:text-slate-200">
+              {display}
+            </pre>
+          ) : (
+            <span className="break-all font-mono text-xs leading-5 text-slate-700 dark:text-slate-200">
+              {display}
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="text-sm text-slate-400">-</div>
+      )}
+    </div>
+  );
 };
 
 /**
  * API 审计日志详情抽屉（只读）。
- * 展示单条日志的全部字段；请求体/请求头/响应内容用 pre 代码块卡承载长文本。
+ * 顶部状态摘要条 + 分区卡片（基本信息 / 接口信息 / 设备信息 / 链路追踪与载荷）。
  */
 const ApiAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) => {
   const { t } = useTranslation('api-audit-log');
-
-  const descsProps: DescriptionsProps = {
-    column: 2,
-    bordered: true,
-    size: 'small',
-  };
+  const isSuccess = data?.success === true;
+  const isFailure = data?.success === false;
+  const method = (data?.httpMethod || '').toUpperCase();
+  const geoText = formatGeoLocation(data?.geoLocation?.province, data?.geoLocation?.city);
 
   return (
     <Drawer
       open={open}
       onClose={onClose}
-      size={780}
+      size={740}
       title={t('common:modal.view', { moduleName: t('title') })}
       destroyOnHidden
     >
-      <Divider titlePlacement="left">{t('sectionBasic')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('createdAt')}>
-          {formatDateTime(data?.createdAt) || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('success')}>
-          {data?.success === undefined || data?.success === null ? (
-            '-'
-          ) : (
-            <Tag color={successToColor(data.success)}>
-              {t(data.success ? 'success.true' : 'success.false')}
-              {data.statusCode ? ` (${data.statusCode})` : ''}
-            </Tag>
-          )}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('username')}>
-          {data?.username || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('userId')}>
-          {data?.userId ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('httpMethod')}>
-          {data?.httpMethod ? (
-            <Tag color={METHOD_COLOR_MAP[data.httpMethod] || 'default'}>
-              {data.httpMethod}
-            </Tag>
-          ) : (
-            '-'
-          )}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('statusCode')}>
-          {data?.statusCode ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('path')} span={2}>
-          {data?.path || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('requestUri')} span={2}>
-          {data?.requestUri || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('latencyMs')}>
-          {data?.latencyMs ?? '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('ipAddress')}>
-          {data?.ipAddress || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('tenantName')}>
-          {data?.tenantName || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('geoLocation')}>
-          {data?.geoLocation?.province || ''}
-          {data?.geoLocation?.city || ''}
-        </Descriptions.Item>
-      </Descriptions>
+      <div className="flex flex-col gap-4">
+        {/* 顶部请求摘要条 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#263349] dark:bg-[#161f30]/70">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              {method ? (
+                <Tag
+                  color={METHOD_COLOR_MAP[method] || 'default'}
+                  variant="filled"
+                  className="!m-0 shrink-0 !font-mono !text-xs !font-semibold"
+                >
+                  {method}
+                </Tag>
+              ) : null}
+              <span className="truncate font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {data?.path || '-'}
+              </span>
+            </div>
 
-      <Divider titlePlacement="left">{t('sectionDevice')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('platform')}>
-          {data?.deviceInfo?.platform || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('osName')}>
-          {data?.deviceInfo?.osName || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('browserName')} span={2}>
-          {data?.deviceInfo?.browserName || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('userAgent')} span={2}>
-          {data?.deviceInfo?.userAgent || '-'}
-        </Descriptions.Item>
-      </Descriptions>
+            <div className="flex items-center gap-2">
+              {isSuccess || isFailure ? (
+                <Tag
+                  icon={isSuccess ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
+                  color={isSuccess ? 'success' : 'error'}
+                  variant="filled"
+                  className="!m-0"
+                >
+                  {t(isSuccess ? 'success.true' : 'success.false')}
+                  {data?.statusCode ? ` (${data.statusCode})` : ''}
+                </Tag>
+              ) : null}
+              {data?.latencyMs != null ? (
+                <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a3950] dark:bg-[#1a2436] dark:text-slate-200">
+                  {data.latencyMs} ms
+                </span>
+              ) : null}
+            </div>
+          </div>
 
-      <Divider titlePlacement="left">{t('sectionApi')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('apiModule')}>
-          {data?.apiModule || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('apiOperation')}>
-          {data?.apiOperation || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('apiDescription')} span={2}>
-          {data?.apiDescription || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('referer')} span={2}>
-          {data?.referer || '-'}
-        </Descriptions.Item>
-      </Descriptions>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              <ClockCircleOutlined />
+              {formatDateTime(data?.createdAt) || '-'}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <UserOutlined />
+              {data?.username || '-'}
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono">
+              <GlobalOutlined />
+              {data?.ipAddress || '-'}
+            </span>
+            {geoText !== '-' ? <span>{geoText}</span> : null}
+          </div>
+        </div>
 
-      <Divider titlePlacement="left">{t('sectionOther')}</Divider>
-      <Descriptions {...descsProps}>
-        <Descriptions.Item label={t('reason')} span={2}>
-          {data?.reason || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('spanId')}>
-          {data?.spanId || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('requestId')}>
-          {data?.requestId || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('traceId')} span={2}>
-          {data?.traceId || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('logHash')} span={2}>
-          {data?.logHash || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('signature')} span={2}>
-          {data?.signature || '-'}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('requestBody')} span={2}>
-          {data?.requestBody ? (
-            <pre style={preTextStyle}>{data.requestBody}</pre>
-          ) : (
-            '-'
-          )}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('requestHeader')} span={2}>
-          {data?.requestHeader ? (
-            <pre style={preTextStyle}>{data.requestHeader}</pre>
-          ) : (
-            '-'
-          )}
-        </Descriptions.Item>
-        <Descriptions.Item label={t('response')} span={2}>
-          {data?.response ? <pre style={preTextStyle}>{data.response}</pre> : '-'}
-        </Descriptions.Item>
-      </Descriptions>
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <UserOutlined className="text-slate-400" />
+            {t('sectionBasic')}
+          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <FieldItem label={t('username')}>{data?.username || '-'}</FieldItem>
+            <FieldItem label={t('userId')}>
+              <span className="font-mono">{data?.userId ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('tenantName')}>{data?.tenantName || '-'}</FieldItem>
+            <FieldItem label={t('statusCode')}>
+              <span className="font-mono">{data?.statusCode ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('latencyMs')}>
+              <span className="font-mono">{data?.latencyMs ?? '-'}</span>
+            </FieldItem>
+            <FieldItem label={t('geoLocation')}>{geoText}</FieldItem>
+          </div>
+          <div className="mt-4">
+            <CodeBlock label={t('requestUri')} value={data?.requestUri} />
+          </div>
+        </div>
+
+        {/* 接口信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <ApiOutlined className="text-slate-400" />
+            {t('sectionApi')}
+          </div>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            <FieldItem label={t('apiModule')}>{data?.apiModule || '-'}</FieldItem>
+            <FieldItem label={t('apiDescription')}>{data?.apiDescription || '-'}</FieldItem>
+          </div>
+          <div className="mt-4 flex flex-col gap-3">
+            <CodeBlock label={t('apiOperation')} value={data?.apiOperation} />
+            <CodeBlock label={t('referer')} value={data?.referer} />
+          </div>
+        </div>
+
+        {/* 设备信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <LaptopOutlined className="text-slate-400" />
+            {t('sectionDevice')}
+          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <FieldItem label={t('platform')}>{data?.deviceInfo?.platform || '-'}</FieldItem>
+            <FieldItem label={t('osName')}>{data?.deviceInfo?.osName || '-'}</FieldItem>
+            <FieldItem label={t('browserName')}>{data?.deviceInfo?.browserName || '-'}</FieldItem>
+          </div>
+          <div className="mt-4">
+            <CodeBlock label={t('userAgent')} value={data?.deviceInfo?.userAgent} />
+          </div>
+        </div>
+
+        {/* 链路追踪与载荷 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-100">
+            <CodeOutlined className="text-slate-400" />
+            {t('sectionOther')}
+          </div>
+
+          {data?.reason ? (
+            <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+              <span className="font-medium">{t('reason')}：</span>
+              {data.reason}
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <FieldItem label={t('requestId')}>
+              {data?.requestId ? (
+                <Typography.Text
+                  copyable={{ text: data.requestId }}
+                  className="!font-mono !text-xs !text-slate-700 dark:!text-slate-200"
+                >
+                  {data.requestId}
+                </Typography.Text>
+              ) : (
+                '-'
+              )}
+            </FieldItem>
+            <FieldItem label={t('traceId')}>
+              {data?.traceId ? (
+                <Typography.Text
+                  copyable={{ text: data.traceId }}
+                  className="!font-mono !text-xs !text-slate-700 dark:!text-slate-200"
+                >
+                  {data.traceId}
+                </Typography.Text>
+              ) : (
+                '-'
+              )}
+            </FieldItem>
+            <FieldItem label={t('spanId')}>
+              {data?.spanId ? (
+                <Typography.Text
+                  copyable={{ text: data.spanId }}
+                  className="!font-mono !text-xs !text-slate-700 dark:!text-slate-200"
+                >
+                  {data.spanId}
+                </Typography.Text>
+              ) : (
+                '-'
+              )}
+            </FieldItem>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3">
+            <CodeBlock label={t('logHash')} value={data?.logHash} />
+            <CodeBlock label={t('signature')} value={data?.signature} />
+            <CodeBlock label={t('requestBody')} value={data?.requestBody} pre />
+            <CodeBlock label={t('requestHeader')} value={data?.requestHeader} pre />
+            <CodeBlock label={t('response')} value={data?.response} pre />
+          </div>
+        </div>
+      </div>
     </Drawer>
   );
 };

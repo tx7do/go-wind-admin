@@ -4,13 +4,14 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
 import { notification } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { type dictservicev1_Language } from '#/api';
 import {
+  enableBoolList,
   enableBoolToColor,
   enableBoolToName,
   fetchListLanguages,
@@ -20,7 +21,6 @@ import {
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import LanguageDrawer from './language-drawer.vue';
@@ -33,6 +33,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   // 按下回车时是否提交表单
   submitOnEnter: true,
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   schema: [
     {
       component: 'Input',
@@ -61,6 +62,16 @@ const formOptions: VbenFormProps = {
         allowClear: true,
       },
     },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.language.isEnabled'),
+      componentProps: {
+        options: enableBoolList,
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+      },
+    },
   ],
 };
 
@@ -83,7 +94,6 @@ const gridOptions: VxeGridProps<dictservicev1_Language> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListLanguages(
           new PaginationQuery({
             paging: {
@@ -91,6 +101,7 @@ const gridOptions: VxeGridProps<dictservicev1_Language> = {
               pageSize: page.pageSize,
             },
             formValues,
+            orderBy: ['sortOrder'],
           }),
         );
       },
@@ -101,41 +112,43 @@ const gridOptions: VxeGridProps<dictservicev1_Language> = {
     {
       title: $t('page.language.nativeName'),
       field: 'nativeName',
-      fixed: 'left',
-      minWidth: 120,
+      minWidth: 140,
     },
     {
       title: $t('page.language.languageName'),
       field: 'languageName',
-      minWidth: 120,
+      minWidth: 150,
     },
     {
       title: $t('page.language.languageCode'),
       field: 'languageCode',
-      minWidth: 120,
+      slots: { default: 'languageCode' },
+      minWidth: 140,
     },
     {
       title: $t('page.language.isEnabled'),
       field: 'isEnabled',
       slots: { default: 'isEnabled' },
-      minWidth: 50,
+      minWidth: 100,
     },
     {
       title: $t('page.language.isDefault'),
       field: 'isDefault',
       slots: { default: 'isDefault' },
-      minWidth: 50,
+      minWidth: 100,
     },
     {
       title: $t('ui.table.sortOrder'),
       field: 'sortOrder',
-      minWidth: 100,
+      align: 'right',
+      slots: { default: 'sortOrder' },
+      minWidth: 90,
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
       formatter: 'formatDateTime',
-      minWidth: 140,
+      minWidth: 180,
     },
     {
       title: $t('ui.table.action'),
@@ -195,7 +208,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete language:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -232,7 +246,21 @@ function buildRowActions(): TableAction[] {
     <Grid :table-title="$t('menu.system.language')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="languages" />
-        <TableAddButton @click="handleCreate" />
+        <a-button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </a-button>
+      </template>
+      <template #languageCode="{ row }">
+        <span
+          v-if="row.languageCode"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ row.languageCode }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #isEnabled="{ row }">
         <a-tag :color="enableBoolToColor(row.isEnabled)">
@@ -240,9 +268,13 @@ function buildRowActions(): TableAction[] {
         </a-tag>
       </template>
       <template #isDefault="{ row }">
-        <a-tag :color="enableBoolToColor(row.isDefault)">
-          {{ enableBoolToName(row.isDefault) }}
+        <a-tag v-if="row.isDefault" color="blue">
+          {{ enableBoolToName(true) }}
         </a-tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #sortOrder="{ row }">
+        <span class="font-mono tabular-nums">{{ row.sortOrder ?? '-' }}</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

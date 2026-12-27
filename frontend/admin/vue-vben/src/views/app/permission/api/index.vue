@@ -188,7 +188,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete api:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -205,7 +206,8 @@ async function handleSync() {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to sync apis:', error);
     notification.error({
       message: $t('ui.notification.sync_failed'),
     });

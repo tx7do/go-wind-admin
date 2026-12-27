@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
@@ -41,6 +41,31 @@ const ConfigDrawer: React.FC<ConfigDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+
+  // 每次打开抽屉显式回填/重置，避免 initialValues 动态变化触发 ProForm 提示
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      if (mode === 'edit' && data) {
+        formRef.current?.setFieldsValue({
+          name: data.name ?? '',
+          key: data.key ?? '',
+          value: data.value ?? '',
+          valueType: data.valueType ?? 'STRING',
+          isBuiltIn: Boolean(data.isBuiltIn),
+        });
+      } else {
+        formRef.current?.setFieldsValue({
+          name: '',
+          key: '',
+          value: '',
+          valueType: 'STRING',
+          isBuiltIn: false,
+        });
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [open, mode, data]);
 
   // 创建参数
   const createMutation = useCreateConfig({
@@ -95,14 +120,10 @@ const ConfigDrawer: React.FC<ConfigDrawerProps> = ({
       title={mode === 'create' ? t('create') : t('edit')}
       open={open}
       onValuesChange={handleValuesChange}
-      initialValues={
-        mode === 'edit'
-          ? { ...data }
-          : {
-              valueType: 'STRING',
-              isBuiltIn: false,
-            }
-      }
+      initialValues={{
+        valueType: 'STRING',
+        isBuiltIn: false,
+      }}
       onFinish={handleSubmit}
       submitter={{
         searchConfig: {
@@ -119,56 +140,52 @@ const ConfigDrawer: React.FC<ConfigDrawerProps> = ({
       drawerProps={{
         destroyOnHidden: true,
         onClose: guardClose,
-        size: 480,
+        size: 640,
       }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+      <div className="space-y-4">
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[{ required: true, message: t('requiredName') }]}
+            fieldProps={{ allowClear: true }}
+          />
+          <ProFormText
+            name="key"
+            label={t('key')}
+            placeholder={t('keyPlaceholder')}
+            rules={[{ required: true, message: t('requiredKey') }]}
+            fieldProps={{ allowClear: true, className: 'font-mono' }}
+            extra="e.g. sys.login.captchaEnabled"
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
 
-      <ProFormText
-        name="key"
-        label={t('key')}
-        placeholder={t('keyPlaceholder')}
-        rules={[{ required: true, message: t('requiredKey') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-        extra="e.g. sys.login.captchaEnabled"
-      />
-
-      <ProFormText
-        name="value"
-        label={t('value')}
-        placeholder={t('valuePlaceholder')}
-        rules={[{ required: true, message: t('requiredValue') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
-
-      <ProFormSelect
-        name="valueType"
-        label={t('valueType')}
-        options={getValueTypeOptions(t)}
-        fieldProps={{
-          allowClear: false,
-        }}
-      />
-
-      <ProFormSwitch
-        name="isBuiltIn"
-        label={t('isBuiltIn')}
-      />
+        {/* 参数值与类型 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ProFormSelect
+              name="valueType"
+              label={t('valueType')}
+              options={getValueTypeOptions(t)}
+              fieldProps={{ allowClear: false }}
+            />
+            <ProFormSwitch name="isBuiltIn" label={t('isBuiltIn')} />
+          </div>
+          <ProFormText
+            name="value"
+            label={t('value')}
+            placeholder={t('valuePlaceholder')}
+            rules={[{ required: true, message: t('requiredValue') }]}
+            fieldProps={{ allowClear: true, className: 'font-mono' }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };

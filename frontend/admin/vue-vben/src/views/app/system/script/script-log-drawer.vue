@@ -21,11 +21,17 @@ const filterScriptName = ref('');
 const filterTrigger = ref<string | undefined>(undefined);
 const filterSuccess = ref<string | undefined>(undefined);
 
-// 表体滚动高度：抽屉全高，扣掉标题/搜索行/清理行/表头/分页器的估高
-const tableY = ref(400);
+const triggerColorMap: Record<string, string> = {
+  hook: 'geekblue',
+  task: 'cyan',
+  test_run: 'orange',
+};
+
+// 表体滚动高度：抽屉全高，扣掉标题/单行搜索栏/表头/分页器的估高
+const tableY = ref(480);
 
 function measureTableY() {
-  tableY.value = Math.max(window.innerHeight - 300, 200);
+  tableY.value = Math.max(window.innerHeight - 230, 240);
 }
 
 onMounted(() => {
@@ -38,14 +44,19 @@ onUnmounted(() => {
 });
 
 const columns = [
-  { title: $t('page.script.logScriptName'), dataIndex: 'scriptName', width: 150, ellipsis: true },
-  { title: $t('page.script.language'), dataIndex: 'language', width: 90 },
-  { title: $t('page.script.logTrigger'), dataIndex: 'triggerType', width: 100 },
-  { title: $t('page.script.hookPoint'), dataIndex: 'hookPoint', width: 140, ellipsis: true },
-  { title: $t('page.script.logSuccess'), dataIndex: 'success', width: 90 },
-  { title: $t('page.script.testRunDuration'), dataIndex: 'durationMs', width: 90 },
+  { title: $t('page.script.logScriptName'), dataIndex: 'scriptName', width: 155, ellipsis: true },
+  { title: $t('page.script.language'), dataIndex: 'language', width: 78 },
+  { title: $t('page.script.logTrigger'), dataIndex: 'triggerType', width: 92 },
+  { title: $t('page.script.hookPoint'), dataIndex: 'hookPoint', width: 165, ellipsis: true },
+  { title: $t('page.script.logSuccess'), dataIndex: 'success', width: 85 },
+  {
+    title: $t('page.script.testRunDuration'),
+    dataIndex: 'durationMs',
+    width: 78,
+    align: 'right' as const,
+  },
   { title: $t('page.script.logError'), dataIndex: 'error', ellipsis: true },
-  { title: $t('page.script.logCreatedAt'), dataIndex: 'createdAt', width: 170 },
+  { title: $t('page.script.logCreatedAt'), dataIndex: 'createdAt', width: 160 },
 ];
 
 const triggerOptions = [
@@ -127,7 +138,7 @@ async function handlePurge() {
 
 const [Drawer] = useVbenDrawer({
   title: $t('page.script.viewLogTitle'),
-  class: 'w-[960px]',
+  class: 'w-[1180px]',
   footer: false,
   onOpenChange(isOpen) {
     if (isOpen) {
@@ -140,13 +151,13 @@ const [Drawer] = useVbenDrawer({
 
 <template>
   <Drawer>
-    <div class="flex h-full flex-col">
-      <!-- 搜索行 -->
-      <div class="mb-3 flex flex-wrap items-center gap-2">
+    <div class="flex h-full min-h-0 flex-col">
+      <!-- 单行搜索栏 + 右对齐清理钮 -->
+      <div class="mb-3 flex flex-nowrap items-center gap-2">
         <a-input
           v-model:value="filterScriptName"
           :placeholder="$t('page.script.logScriptName')"
-          style="width: 160px"
+          style="width: 200px"
           allow-clear
           @press-enter="handleSearch"
         />
@@ -154,82 +165,101 @@ const [Drawer] = useVbenDrawer({
           v-model:value="filterTrigger"
           :options="triggerOptions"
           :placeholder="$t('page.script.logTrigger')"
-          style="width: 130px"
+          style="width: 150px"
           allow-clear
         />
         <a-select
           v-model:value="filterSuccess"
           :options="successOptions"
           :placeholder="$t('page.script.logSuccess')"
-          style="width: 130px"
+          style="width: 150px"
           allow-clear
         />
         <a-button type="primary" :icon="h(Search)" @click="handleSearch">
           {{ $t('ui.button.search') }}
         </a-button>
-        <a-button :icon="h(LucideRefreshCw)" type="text" @click="handleReset">
+        <a-button :icon="h(LucideRefreshCw)" @click="handleReset">
           {{ $t('ui.button.reset') }}
         </a-button>
+        <div class="ml-auto flex shrink-0 items-center">
+          <a-popconfirm
+            :cancel-text="$t('ui.button.cancel')"
+            :ok-text="$t('ui.button.ok')"
+            :title="$t('page.script.logPurgeConfirmDesc')"
+            @confirm="handlePurge"
+          >
+            <a-button danger :icon="h(LucideTrash2)">
+              {{ $t('page.script.logPurge') }}
+            </a-button>
+          </a-popconfirm>
+        </div>
       </div>
 
-      <!-- 清理钮：右对齐（对齐 react 表格工具栏） -->
-      <div class="mb-2 flex justify-end">
-        <a-popconfirm
-          :cancel-text="$t('ui.button.cancel')"
-          :ok-text="$t('ui.button.ok')"
-          :title="$t('page.script.logPurgeConfirmDesc')"
-          @confirm="handlePurge"
+      <div class="min-h-0 flex-1">
+        <a-table
+          :columns="columns"
+          :data-source="logs"
+          :loading="loading"
+          :pagination="paginationConfig"
+          :scroll="{ y: tableY }"
+          row-key="id"
+          size="middle"
         >
-          <a-button danger :icon="h(LucideTrash2)">
-            {{ $t('page.script.logPurge') }}
-          </a-button>
-        </a-popconfirm>
+          <template #bodyCell="{ column, record }">
+            <template v-if="column.dataIndex === 'scriptName'">
+              <span class="font-mono text-xs">{{ record.scriptName || '-' }}</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'language'">
+              <a-tag v-if="record.language" class="!m-0 font-mono text-xs">
+                {{ record.language }}
+              </a-tag>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'triggerType'">
+              <a-tag
+                v-if="record.triggerType"
+                :color="triggerColorMap[record.triggerType] || 'default'"
+                class="!m-0 font-mono text-xs"
+              >
+                {{ record.triggerType }}
+              </a-tag>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'hookPoint'">
+              <span v-if="record.hookPoint" class="font-mono text-xs">{{ record.hookPoint }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'success'">
+              <a-tag :color="record.success ? 'success' : 'error'" class="!m-0">
+                {{
+                  record.success
+                    ? $t('page.script.testRunSuccess')
+                    : $t('page.script.testRunFailed')
+                }}
+              </a-tag>
+            </template>
+            <template v-else-if="column.dataIndex === 'durationMs'">
+              <span class="font-mono text-xs tabular-nums">{{ `${record.durationMs ?? 0}ms` }}</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'error'">
+              <a-tooltip v-if="record.error" :overlay-style="{ maxWidth: '460px' }">
+                <template #title>
+                  <pre class="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">{{ record.error }}</pre>
+                </template>
+                <span class="font-mono text-xs" style="color: var(--gowind-danger-text)">
+                  {{ record.error }}
+                </span>
+              </a-tooltip>
+              <span v-else class="text-slate-400">-</span>
+            </template>
+            <template v-else-if="column.dataIndex === 'createdAt'">
+              <span class="font-mono text-xs tabular-nums">
+                {{ record.createdAt ? dateUtil(record.createdAt).format('YYYY-MM-DD HH:mm:ss') : '-' }}
+              </span>
+            </template>
+          </template>
+        </a-table>
       </div>
-
-      <a-table
-        :columns="columns"
-        :data-source="logs"
-        :loading="loading"
-        :pagination="paginationConfig"
-        :scroll="{ y: tableY }"
-        row-key="id"
-        size="small"
-      >
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.dataIndex === 'language'">
-            <a-tag v-if="record.language">{{ record.language }}</a-tag>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.dataIndex === 'triggerType'">
-            <a-tag v-if="record.triggerType">{{ record.triggerType }}</a-tag>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.dataIndex === 'hookPoint'">
-            {{ record.hookPoint || '-' }}
-          </template>
-          <template v-else-if="column.dataIndex === 'success'">
-            <a-tag :color="record.success ? 'success' : 'error'">
-              {{
-                record.success
-                  ? $t('page.script.testRunSuccess')
-                  : $t('page.script.testRunFailed')
-              }}
-            </a-tag>
-          </template>
-          <template v-else-if="column.dataIndex === 'durationMs'">
-            {{ record.durationMs ?? 0 }}ms
-          </template>
-          <template v-else-if="column.dataIndex === 'error'">
-            <a-tooltip v-if="record.error" :title="record.error">
-              <span class="text-destructive">{{ record.error }}</span>
-            </a-tooltip>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.dataIndex === 'createdAt'">
-            {{ record.createdAt ? dateUtil(record.createdAt).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-          </template>
-        </template>
-      </a-table>
     </div>
   </Drawer>
 </template>

@@ -145,7 +145,9 @@ const gridOptions: VxeGridProps<Plan> = {
 const gridEvents: VxeGridListeners<Plan> = {
   cellClick: ({ row }) => {
     planViewStore.setCurrentPlanId(
-      typeof row.id === 'number' ? row.id : null,
+      row.id !== undefined && row.id !== null && String(row.id) !== ''
+        ? String(row.id)
+        : null,
     );
   },
 };
@@ -199,7 +201,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete plan:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

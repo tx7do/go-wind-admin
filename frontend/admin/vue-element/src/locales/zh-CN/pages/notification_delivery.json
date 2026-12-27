@@ -13,5 +13,11 @@
   "sentAt": "完成时间",
   "lastError": "失败原因",
   "exportServerSuccess": "已开始下载",
-  "exportServerFailed": "服务端导出失败"
+  "exportServerFailed": "服务端导出失败",
+  "actions": "操作",
+  "detail": "详情",
+  "detailTitle": "投递记录详情",
+  "sectionSummary": "投递概览",
+  "sectionMeta": "关联元数据",
+  "sectionError": "失败原因"
 }

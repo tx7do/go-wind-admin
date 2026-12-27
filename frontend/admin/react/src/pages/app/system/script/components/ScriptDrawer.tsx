@@ -9,7 +9,8 @@ import {
   ProFormItem,
   ProFormCheckbox,
 } from '@ant-design/pro-components';
-import { App, AutoComplete } from 'antd';
+import { App, AutoComplete, Button, Tag } from 'antd';
+import { FormatPainterOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { scriptservicev1_Script as Script } from '@/api/generated/admin/service/v1';
@@ -47,6 +48,153 @@ const isPristineSource = (src: string) =>
 
 const skeletonFor = (lang: 'LUA' | 'JAVASCRIPT') =>
   lang === 'LUA' ? DEFAULT_LUA_SOURCE : DEFAULT_JS_SOURCE;
+
+/** 轻量代码换行与缩进格式化（零依赖，支持 Lua 与 JavaScript 单行展开） */
+const formatScriptSource = (src: string, lang: 'LUA' | 'JAVASCRIPT'): string => {
+  const indentUnit = '    ';
+  let normalized = src.replace(/\r\n/g, '\n').trim();
+  if (!normalized) return '';
+
+  if (lang === 'LUA') {
+    // 展开单行 function/then/do/end 结构（跳过引号内字符串与注释）
+    normalized = normalized
+      .split('\n')
+      .map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('--')) return trimmed;
+        return trimmed
+          .replace(/(\bfunction\b[^(]*\([^)]*\))\s+(?!\n|$)/g, '$1\n')
+          .replace(/(\bthen|\bdo)\s+(?!\n|$)/g, '$1\n')
+          .replace(/\s+(\belse\b|\belseif\b|\bend\b|\buntil\b)/g, '\n$1');
+      })
+      .join('\n');
+
+    const lines = normalized.split('\n');
+    let level = 0;
+    const result = lines.map((rawLine) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) return '';
+      const code = trimmed.replace(/--.*$/, '').trim();
+      const startsCloser = /^(end|until|else|elseif)\b/.test(code);
+      if (startsCloser) {
+        level = Math.max(0, level - 1);
+      }
+      const out = `${indentUnit.repeat(level)}${trimmed}`;
+      const opens = (code.match(/\b(function|then|do|repeat)\b/g) || []).length;
+      const closes = (code.match(/\b(end|until)\b/g) || []).length;
+      if (startsCloser && /^(else|elseif)\b/.test(code)) {
+        level += 1;
+      } else if (startsCloser) {
+        level += Math.max(0, opens - Math.max(0, closes - 1));
+      } else {
+        level = Math.max(0, level + opens - closes);
+      }
+      return out;
+    });
+    return `${result.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '')}\n`;
+  }
+
+  // JavaScript：扫描字符展开 { / } / ;（安全跳过字符串与注释）
+  let expanded = '';
+  let inStr: string | null = null;
+  let inLineComment = false;
+  let inBlockComment = false;
+  let parenDepth = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    const ch = normalized[i];
+    const next = normalized[i + 1];
+
+    if (inLineComment) {
+      expanded += ch;
+      if (ch === '\n') inLineComment = false;
+      continue;
+    }
+    if (inBlockComment) {
+      expanded += ch;
+      if (ch === '*' && next === '/') {
+        expanded += '/';
+        i++;
+        inBlockComment = false;
+      }
+      continue;
+    }
+    if (inStr) {
+      expanded += ch;
+      if (ch === '\\' && next !== undefined) {
+        expanded += next;
+        i++;
+      } else if (ch === inStr) {
+        inStr = null;
+      }
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      inLineComment = true;
+      expanded += '//';
+      i++;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      inBlockComment = true;
+      expanded += '/*';
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      inStr = ch;
+      expanded += ch;
+      continue;
+    }
+    if (ch === '(') {
+      parenDepth++;
+      expanded += ch;
+      continue;
+    }
+    if (ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1);
+      expanded += ch;
+      continue;
+    }
+
+    if (ch === '{') {
+      expanded += '{\n';
+    } else if (ch === '}') {
+      if (expanded.length > 0 && !expanded.endsWith('\n')) {
+        expanded += '\n';
+      }
+      expanded += '}\n';
+    } else if (ch === ';' && parenDepth === 0) {
+      expanded += ';\n';
+    } else {
+      expanded += ch;
+    }
+  }
+
+  const lines = expanded.split('\n');
+  let level = 0;
+  const result = lines.map((rawLine) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) return '';
+    const code = trimmed
+      .replace(/\/\/.*$/, '')
+      .replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '');
+    const startsClose = /^[}\])]/.test(code);
+    if (startsClose) {
+      level = Math.max(0, level - 1);
+    }
+    const out = `${indentUnit.repeat(level)}${trimmed}`;
+    const opens = (code.match(/\{/g) || []).length;
+    const closes = (code.match(/\}/g) || []).length;
+    if (startsClose) {
+      level = Math.max(0, level + opens - Math.max(0, closes - 1));
+    } else {
+      level = Math.max(0, level + opens - closes);
+    }
+    return out;
+  });
+  return `${result.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '')}\n`;
+};
 
 /**
  * 脚本编辑/创建抽屉组件
@@ -162,113 +310,146 @@ const ScriptDrawer: React.FC<ScriptDrawerProps> = ({ open, mode, data, onClose, 
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 720 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 820 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[
-          { required: true, message: t('requiredName') },
-          {
-            pattern: /^[A-Za-z][A-Za-z0-9_.-]*$/,
-            message: t('namePlaceholder'),
-          },
-        ]}
-        fieldProps={{ allowClear: true }}
-      />
+      <div className="space-y-4">
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ProFormText
+              name="name"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
+              rules={[
+                { required: true, message: t('requiredName') },
+                {
+                  pattern: /^[A-Za-z][A-Za-z0-9_.-]*$/,
+                  message: t('namePlaceholder'),
+                },
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
 
-      <ProFormRadio.Group
-        name="language"
-        label={t('language')}
-        rules={[{ required: true }]}
-        options={[
-          { label: t('languageLua'), value: 'LUA' },
-          { label: t('languageJavascript'), value: 'JAVASCRIPT' },
-        ]}
-        fieldProps={{
-          optionType: 'button',
-          buttonStyle: 'solid',
-          onChange: (e: any) => {
-            const next = e.target.value as 'LUA' | 'JAVASCRIPT';
-            if (next === language) return;
+            <ProFormRadio.Group
+              name="language"
+              label={t('language')}
+              rules={[{ required: true }]}
+              options={[
+                { label: t('languageLua'), value: 'LUA' },
+                { label: t('languageJavascript'), value: 'JAVASCRIPT' },
+              ]}
+              fieldProps={{
+                optionType: 'button',
+                buttonStyle: 'solid',
+                onChange: (e: any) => {
+                  const next = e.target.value as 'LUA' | 'JAVASCRIPT';
+                  if (next === language) return;
 
-            // 源码仍是骨架/为空（未编辑）：直接换新语言骨架
-            if (isPristineSource(source)) {
-              setLanguage(next);
-              setSource(skeletonFor(next));
-              return;
-            }
+                  // 源码仍是骨架/为空（未编辑）：直接换新语言骨架
+                  if (isPristineSource(source)) {
+                    setLanguage(next);
+                    setSource(skeletonFor(next));
+                    return;
+                  }
 
-            // 已有真实代码：不覆盖源码，但必须让用户知道「代码按新语言执行」的后果；
-            // 取消则回退语言选择，避免表单值与源码静默不一致
-            modal.confirm({
-              title: t('switchLanguageTitle'),
-              content: t('switchLanguageConfirm'),
-              okText: t('common:button.ok'),
-              cancelText: t('common:button.cancel'),
-              onOk: () => setLanguage(next),
-              onCancel: () => formRef.current?.setFieldsValue({ language }),
-            });
-          },
-        }}
-        extra={language === 'LUA' ? t('languageLuaTip') : t('languageJavascriptTip')}
-      />
+                  // 已有真实代码：不覆盖源码，但必须让用户知道「代码按新语言执行」的后果；
+                  // 取消则回退语言选择，避免表单值与源码静默不一致
+                  modal.confirm({
+                    title: t('switchLanguageTitle'),
+                    content: t('switchLanguageConfirm'),
+                    okText: t('common:button.ok'),
+                    cancelText: t('common:button.cancel'),
+                    onOk: () => setLanguage(next),
+                    onCancel: () => formRef.current?.setFieldsValue({ language }),
+                  });
+                },
+              }}
+              extra={language === 'LUA' ? t('languageLuaTip') : t('languageJavascriptTip')}
+            />
 
-      <ProFormItem
-        name="hookPoint"
-        label={t('hookPoint')}
-        extra={t('hookPointPlaceholder')}
-      >
-        <AutoComplete
-          options={hookPointOptions}
-          filterOption
-          allowClear
-          placeholder={t('hookPointPlaceholder')}
-        />
-      </ProFormItem>
+            <ProFormItem
+              name="hookPoint"
+              label={t('hookPoint')}
+              extra={t('hookPointPlaceholder')}
+            >
+              <AutoComplete
+                options={hookPointOptions}
+                filterOption
+                allowClear
+                placeholder={t('hookPointPlaceholder')}
+                className="font-mono"
+              />
+            </ProFormItem>
 
-      <ProFormDigit
-        name="priority"
-        label={t('priority')}
-        placeholder={t('priorityPlaceholder')}
-        fieldProps={{ precision: 0 }}
-      />
+            <ProFormDigit
+              name="priority"
+              label={t('priority')}
+              placeholder={t('priorityPlaceholder')}
+              fieldProps={{ precision: 0, style: { width: '100%' } }}
+            />
+          </div>
 
-      <ProFormTextArea
-        name="description"
-        label={t('description')}
-        placeholder={t('descriptionPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
-
-      <ProFormCheckbox name="critical" extra={t('criticalTip')}>
-        {t('critical')}
-      </ProFormCheckbox>
-
-      {/* 源码编辑器（monaco，按语言高亮） */}
-      <div className="mb-6">
-        <label className="mb-2 block text-sm font-medium text-[color:var(--ant-color-text)]">
-          <span className="text-[color:var(--ant-color-error)]">* </span>
-          {t('source')}
-        </label>
-        <div className="rounded-lg border border-[color:var(--ant-color-border-secondary)]">
-          <Editor
-            key={language}
-            editorType={EditorType.CODE}
-            height={360}
-            value={source}
-            codeOptions={{
-              language: language === 'LUA' ? 'lua' : 'javascript',
-              tabSize: 4,
-              // 关闭 hljs 自动探测：其语言表缺 lua，会把 Lua 骨架误判为 plaintext 失去高亮
-              autoDetectLanguage: false,
-            }}
-            onChange={(v) => setSource(v ?? '')}
+          <ProFormTextArea
+            name="description"
+            label={t('description')}
+            placeholder={t('descriptionPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
           />
+
+          <div className="rounded-md border border-slate-200 bg-white px-3 py-2.5 dark:border-[#2a3950] dark:bg-[#1a2436]">
+            <ProFormCheckbox
+              name="critical"
+              extra={<span className="text-xs text-slate-500 dark:text-slate-400">{t('criticalTip')}</span>}
+              formItemProps={{ className: '!mb-0' }}
+            >
+              <span className="font-medium">{t('critical')}</span>
+            </ProFormCheckbox>
+          </div>
+        </div>
+
+        {/* 脚本源码 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="mb-2 flex items-center justify-between">
+            <label className="text-sm font-medium text-[color:var(--ant-color-text)]">
+              <span className="text-[color:var(--ant-color-error)]">* </span>
+              {t('source')}
+            </label>
+            <div className="flex items-center gap-2">
+              <Button
+                type="link"
+                size="small"
+                className="!h-auto !p-0 text-xs"
+                icon={<FormatPainterOutlined />}
+                disabled={!source.trim()}
+                onClick={() => {
+                  const formatted = formatScriptSource(source, language);
+                  setSource(formatted);
+                  message.success('已格式化');
+                }}
+              >
+                格式化
+              </Button>
+              <Tag color={language === 'LUA' ? 'blue' : 'purple'} className="!m-0 font-mono text-xs">
+                {language === 'LUA' ? 'Lua' : 'JavaScript'}
+              </Tag>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]">
+            <Editor
+              key={language}
+              editorType={EditorType.CODE}
+              height={400}
+              value={source}
+              codeOptions={{
+                language: language === 'LUA' ? 'lua' : 'javascript',
+                tabSize: 4,
+                // 关闭 hljs 自动探测：其语言表缺 lua，会把 Lua 骨架误判为 plaintext 失去高亮
+                autoDetectLanguage: false,
+              }}
+              onChange={(v) => setSource(v ?? '')}
+            />
+          </div>
         </div>
       </div>
     </DrawerForm>

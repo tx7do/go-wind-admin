@@ -88,5 +88,6 @@
   "sysTaskRetried": "Tried/Max",
   "sysTaskNoFailures": "No failures recorded.",
   "sysTaskLoading": "Loading…",
-  "sysTaskLoadFailed": "Load failed"
+  "sysTaskLoadFailed": "Load failed",
+  "sysTaskRefresh": "Refresh"
 }

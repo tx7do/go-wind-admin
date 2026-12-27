@@ -2,6 +2,7 @@
   "moduleName": "Dictionary",
   "dictType": "Dictionary Type",
   "dictEntry": "Dictionary Entry",
+  "i18nConfig": "Internationalization",
   "dictTypeList": "Dictionary Type List",
   "dictEntryList": "Dictionary Entry List",
   "typeCode": "Code",

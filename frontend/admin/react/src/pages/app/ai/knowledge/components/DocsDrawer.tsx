@@ -113,18 +113,35 @@ export default function DocsDrawer({ open, data, onClose }: DocsDrawerProps) {
     {
       title: t('docStatus'),
       dataIndex: 'status',
-      width: 90,
-      render: (_, record) =>
-        record.status === 'READY' ? (
-          <Tag color="success">READY</Tag>
-        ) : (
-          <Tag color="error">{record.status || 'FAILED'}</Tag>
-        ),
+      width: 96,
+      render: (_, record) => {
+        const status = record.status || 'FAILED';
+        const color =
+          status === 'READY'
+            ? 'success'
+            : status === 'PENDING' || status === 'INDEXING'
+              ? 'processing'
+              : 'error';
+        return (
+          <Tag color={color} className="m-0">
+            {t(`docStatusMap.${status}`, { defaultValue: status })}
+          </Tag>
+        );
+      },
     },
-    { title: t('docChunks'), dataIndex: 'chunkCount', width: 80 },
+    {
+      title: t('docChunks'),
+      dataIndex: 'chunkCount',
+      width: 84,
+      align: 'right',
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.chunkCount ?? 0}</span>
+      ),
+    },
     {
       title: t('action'),
-      width: 80,
+      width: 72,
+      align: 'center',
       render: (_, record) => (
         <Popconfirm title={t('deleteDocConfirm')} onConfirm={() => handleDelete(record)}>
           <Button type="link" size="small" danger icon={<DeleteOutlined />} />
@@ -139,26 +156,28 @@ export default function DocsDrawer({ open, data, onClose }: DocsDrawerProps) {
       open={open}
       onCancel={onClose}
       footer={null}
-      width={680}
+      width={720}
       destroyOnHidden
     >
-      {/* 上传区：纯文本直接入库（切片 → 向量化） */}
-      <div className="mb-4 space-y-2">
+      {/* 上传区：冷海蓝卡片，清晰间距 */}
+      <div className="mb-4 flex flex-col gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('docNamePlaceholder')}
           maxLength={100}
+          allowClear
         />
         <Input.TextArea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={t('docContentPlaceholder')}
-          rows={5}
+          autoSize={{ minRows: 4, maxRows: 8 }}
           maxLength={50000}
           showCount
+          style={{ resize: 'none' }}
         />
-        <div className="flex items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
           <Button
             type="primary"
             icon={<UploadOutlined />}
@@ -184,15 +203,25 @@ export default function DocsDrawer({ open, data, onClose }: DocsDrawerProps) {
         </div>
       </div>
 
-      <Table<AiDoc>
-        rowKey="id"
-        size="small"
-        loading={loading}
-        columns={columns}
-        dataSource={docs}
-        pagination={false}
-        locale={{ emptyText: <Empty description={t('noDocs')} image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
-      />
+      {/* 文档列表卡片 */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-[#243247]">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-medium text-slate-600 dark:border-[#243247] dark:bg-[#0f172a]/70 dark:text-slate-300">
+          <span>{t('docs')}</span>
+          <span className="rounded-full bg-slate-500/15 px-2 py-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+            {docs.length}
+          </span>
+        </div>
+        <Table<AiDoc>
+          rowKey="id"
+          size="small"
+          loading={loading}
+          columns={columns}
+          dataSource={docs}
+          pagination={false}
+          scroll={{ y: 280 }}
+          locale={{ emptyText: <Empty description={t('noDocs')} image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
+        />
+      </div>
     </Modal>
   );
 }

@@ -55,6 +55,7 @@ async function downloadFile(bucketName: string, objectName: string, preferPresig
       try {
         binary = atob(base64);
       } catch {
+        // 非法 base64 兜底为空 Blob，不阻断下载流程
         return new Blob([], { type });
       }
 

@@ -15,6 +15,14 @@
   "deleteDocConfirm": "确定删除该文档吗？切片将一并删除。",
   "action": "操作",
   "uploadSuccess": "入库成功，共 {chunks} 个切片",
+  "sectionBasic": "基础信息",
+  "sectionModel": "向量化配置",
+  "docStatusMap": {
+    "READY": "已就绪",
+    "PENDING": "待处理",
+    "INDEXING": "向量化中",
+    "FAILED": "失败"
+  },
   "button": {
     "create": "创建知识库"
   }

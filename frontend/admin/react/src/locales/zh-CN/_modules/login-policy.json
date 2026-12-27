@@ -33,7 +33,6 @@
   },
   "policyMethod": {
     "IP": "IP地址",
-    "MAC": "MAC地址",
     "REGION": "地区",
     "TIME": "时间",
     "DEVICE": "设备"

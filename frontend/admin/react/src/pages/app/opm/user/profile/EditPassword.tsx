@@ -36,8 +36,9 @@ const EditPassword = () => {
         oldPassword: values.oldPassword,
         newPassword: values.newPassword,
       });
-    } catch {
-      // 表单校验失败，Antd 已就地标红字段
+    } catch (error) {
+      console.error('Failed to change password:', error);
+      // 表单校验失败时 Antd 已就地标红字段；接口错误已由 mutation onError 提示
     } finally {
       setChangingPwd(false);
     }

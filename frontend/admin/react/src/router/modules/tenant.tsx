@@ -12,7 +12,7 @@ export const tenantRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:tenant',
       icon: 'lucide:building-2', // Iconify 格式
-      order: 2000,
+      order: 50,
       authority: ['sys:platform_admin'],
     },
     children: [
@@ -22,7 +22,7 @@ export const tenantRoutes: AppRouteObject[] = [
         element: createLazyRoute(() => import('@/pages/app/tenant/tenant')),
         meta: {
           title: 'routes:tenant-members',
-          icon: 'lucide:users', // Iconify 格式
+          icon: 'lucide:store', // Iconify 格式
           order: 1,
           authority: ['sys:platform_admin'],
         },

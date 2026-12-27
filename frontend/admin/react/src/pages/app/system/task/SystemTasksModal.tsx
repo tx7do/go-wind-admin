@@ -1,21 +1,15 @@
-import { Modal, Tag, Typography } from 'antd';
-import type { ProColumns } from '@ant-design/pro-components';
+import { Button, Modal, Skeleton, Table, Tag, Typography } from 'antd';
+import type { TableColumnsType } from 'antd';
+import { CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
-import { ListTable } from '@go-wind/admin-react';
-import { useInspectSystemTasks } from '@/api/hooks/task-monitor';
 import { formatDateTime } from '@go-wind/admin-react';
+import { useInspectSystemTasks } from '@/api/hooks/task-monitor';
+import { describeCronSpec } from './constants';
 
 const { Text } = Typography;
 
 /**
  * 系统级常驻任务弹窗（方案 C'：只读 asynq Inspector，零新表）。
- *
- * 数据来自 asynq 本身：
- *  - 调度计划表：cron + 下次/上次入队时间（上次为空 = 注册后从未运行）；
- *  - 运行状态表：active/pending/retry/archived 计数 + 最近失败明细
- *    （错误原文/失败时间/已重试次数，失败时间倒序、每类型最多 10 条）。
- * asynq 队列无命名空间：后端只汇总调度条目覆盖到的任务类型，
- * 共库错开 URI 后看到的即本实例自己的任务。
  */
 const SystemTasksModal = ({
   open,
@@ -27,162 +21,274 @@ const SystemTasksModal = ({
   const { t } = useTranslation('task');
   const inspectQuery = useInspectSystemTasks({ enabled: open });
 
-  const scheduleColumns: ProColumns<Record<string, any>>[] = [
+  const scheduleColumns: TableColumnsType<Record<string, any>> = [
     {
       title: t('sysTaskType'),
       dataIndex: 'taskType',
-      render: (_, record) => <Tag color="geekblue">{record.taskType}</Tag>,
+      render: (value: string) => (
+        <Tag color="geekblue" className="!m-0 font-mono text-xs">
+          {value}
+        </Tag>
+      ),
     },
-    { title: t('sysTaskCron'), dataIndex: 'cronSpec', width: 130 },
+    {
+      title: t('sysTaskCron'),
+      dataIndex: 'cronSpec',
+      width: 190,
+      render: (value: string) => {
+        if (!value) return '-';
+        const desc = describeCronSpec(value);
+        return (
+          <div className="flex flex-col items-start gap-0.5 leading-tight">
+            <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+              {value}
+            </span>
+            {desc ? (
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">{desc}</span>
+            ) : null}
+          </div>
+        );
+      },
+    },
     {
       title: t('sysTaskNext'),
       dataIndex: 'nextEnqueueAt',
-      width: 170,
-      render: (_, record) =>
-        record.nextEnqueueAt ? formatDateTime(record.nextEnqueueAt) : '-',
+      width: 165,
+      render: (value: string) =>
+        value ? <span className="font-mono text-xs tabular-nums">{formatDateTime(value)}</span> : '-',
     },
     {
       title: t('sysTaskPrev'),
       dataIndex: 'prevEnqueueAt',
-      width: 170,
-      render: (_, record) =>
-        record.prevEnqueueAt ? (
-          formatDateTime(record.prevEnqueueAt)
+      width: 165,
+      render: (value: string) =>
+        value ? (
+          <span className="font-mono text-xs tabular-nums">{formatDateTime(value)}</span>
         ) : (
-          <Text type="secondary">{t('sysTaskNeverRun')}</Text>
+          <Text type="secondary" className="text-xs">
+            {t('sysTaskNeverRun')}
+          </Text>
         ),
     },
   ];
 
-  const summaryColumns: ProColumns<Record<string, any>>[] = [
+  const summaryColumns: TableColumnsType<Record<string, any>> = [
     {
       title: t('sysTaskType'),
       dataIndex: 'taskType',
-      render: (_, record) => <Tag color="geekblue">{record.taskType}</Tag>,
+      render: (value: string) => (
+        <Tag color="geekblue" className="!m-0 font-mono text-xs">
+          {value}
+        </Tag>
+      ),
     },
-    { title: t('sysTaskActive'), dataIndex: 'active', width: 70, align: 'center' },
-    { title: t('sysTaskPending'), dataIndex: 'pending', width: 80, align: 'center' },
+    {
+      title: t('sysTaskActive'),
+      dataIndex: 'active',
+      width: 80,
+      align: 'center',
+      render: (value: number) => <span className="font-mono tabular-nums">{value ?? 0}</span>,
+    },
+    {
+      title: t('sysTaskPending'),
+      dataIndex: 'pending',
+      width: 80,
+      align: 'center',
+      render: (value: number) => <span className="font-mono tabular-nums">{value ?? 0}</span>,
+    },
     {
       title: t('sysTaskRetry'),
       dataIndex: 'retry',
-      width: 70,
+      width: 80,
       align: 'center',
-      render: (_, record) =>
-        record.retry > 0 ? <Tag color="warning">{record.retry}</Tag> : record.retry,
+      render: (value: number) =>
+        value > 0 ? (
+          <Tag color="warning" className="!m-0 min-w-[28px] text-center font-mono tabular-nums">
+            {value}
+          </Tag>
+        ) : (
+          <span className="font-mono tabular-nums text-slate-400">{value ?? 0}</span>
+        ),
     },
     {
       title: t('sysTaskArchived'),
       dataIndex: 'archived',
       width: 80,
       align: 'center',
-      render: (_, record) =>
-        record.archived > 0 ? <Tag color="error">{record.archived}</Tag> : record.archived,
+      render: (value: number) =>
+        value > 0 ? (
+          <Tag color="error" className="!m-0 min-w-[28px] text-center font-mono tabular-nums">
+            {value}
+          </Tag>
+        ) : (
+          <span className="font-mono tabular-nums text-slate-400">{value ?? 0}</span>
+        ),
     },
   ];
 
-  const failureColumns: ProColumns<Record<string, any>>[] = [
-    { title: t('sysTaskType'), dataIndex: 'taskType', width: 160 },
+  const failureColumns: TableColumnsType<Record<string, any>> = [
+    {
+      title: t('sysTaskType'),
+      dataIndex: 'taskType',
+      width: 170,
+      render: (value: string) => (
+        <span className="font-mono text-xs">{value || '-'}</span>
+      ),
+    },
     {
       title: t('sysTaskState'),
       dataIndex: 'state',
       width: 90,
-      render: (_, record) => (
-        <Tag color={record.state === 'archived' ? 'error' : 'warning'}>{record.state}</Tag>
+      render: (value: string) => (
+        <Tag color={value === 'archived' ? 'error' : 'warning'} className="!m-0 font-mono text-xs">
+          {value}
+        </Tag>
       ),
     },
     { title: t('sysTaskLastError'), dataIndex: 'lastError', ellipsis: true },
     {
       title: t('sysTaskFailedAt'),
       dataIndex: 'lastFailedAt',
-      width: 170,
-      render: (_, record) =>
-        record.lastFailedAt ? formatDateTime(record.lastFailedAt) : '-',
+      width: 165,
+      render: (value: string) =>
+        value ? <span className="font-mono text-xs tabular-nums">{formatDateTime(value)}</span> : '-',
     },
     {
       title: t('sysTaskRetried'),
       key: 'retried',
-      width: 90,
+      width: 85,
       align: 'center',
-      render: (_, record) => `${record.retried ?? 0}/${record.maxRetry ?? 0}`,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">
+          {record.retried ?? 0}/{record.maxRetry ?? 0}
+        </span>
+      ),
     },
   ];
 
-  const summaries = inspectQuery.data?.summaries ?? [];
+  const schedules = (inspectQuery.data?.schedules ?? []) as Record<string, any>[];
+  const summaries = (inspectQuery.data?.summaries ?? []) as Record<string, any>[];
   const failures = summaries.flatMap((s: any) => s.recentFailures ?? []);
 
   return (
     <Modal
-      title={t('sysTasksTitle')}
+      title={
+        <div className="flex items-center gap-3 pr-8">
+          <span className="text-[15px] font-semibold">{t('sysTasksTitle')}</span>
+          {inspectQuery.data?.queue ? (
+            <span className="rounded bg-blue-500/10 px-2 py-0.5 font-mono text-xs font-normal text-blue-500 dark:text-blue-400">
+              {inspectQuery.data.queue}
+            </span>
+          ) : null}
+        </div>
+      }
       open={open}
       onCancel={onClose}
-      footer={null}
-      width={860}
+      footer={
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            {inspectQuery.data
+              ? t('sysTaskQueueHint', { queue: inspectQuery.data.queue ?? '' })
+              : ''}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              icon={<ReloadOutlined />}
+              loading={inspectQuery.isFetching}
+              onClick={() => inspectQuery.refetch()}
+            >
+              {t('sysTaskRefresh')}
+            </Button>
+            <Button type="primary" onClick={onClose}>
+              {t('common:button.close')}
+            </Button>
+          </div>
+        </div>
+      }
+      width={880}
       destroyOnHidden
     >
-      {inspectQuery.isFetching && (
-        <div style={{ padding: 48, textAlign: 'center' }}>{t('sysTaskLoading')}</div>
+      {inspectQuery.isLoading && (
+        <div className="py-4">
+          <Skeleton active paragraph={{ rows: 6 }} />
+        </div>
       )}
       {inspectQuery.isError && (
-        <Text type="danger">
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
           {inspectQuery.error?.message || t('sysTaskLoadFailed')}
-        </Text>
+        </div>
       )}
       {inspectQuery.data && (
-        <>
-          <Typography.Title level={5} style={{ marginBottom: 8 }}>
-            {t('sysTaskSchedules')}
-            <Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
-              {t('sysTaskQueueHint', { queue: inspectQuery.data.queue ?? '' })}
-            </Text>
-          </Typography.Title>
-          <ListTable
-            columns={scheduleColumns}
-            dataSource={(inspectQuery.data.schedules ?? []) as Record<string, any>[]}
-            search={false}
-            options={false}
-            toolBarRender={false}
-            pagination={false}
-            rowKey="taskType"
-            size="small"
-            bordered
-          />
-
-          <Typography.Title level={5} style={{ margin: '20px 0 8px' }}>
-            {t('sysTaskStates')}
-          </Typography.Title>
-          <ListTable
-            columns={summaryColumns}
-            dataSource={summaries as Record<string, any>[]}
-            search={false}
-            options={false}
-            toolBarRender={false}
-            pagination={false}
-            rowKey="taskType"
-            size="small"
-            bordered
-          />
-
-          <Typography.Title level={5} style={{ margin: '20px 0 8px' }}>
-            {t('sysTaskFailures')}
-          </Typography.Title>
-          {failures.length === 0 ? (
-            <Text type="secondary">{t('sysTaskNoFailures')}</Text>
-          ) : (
-            <ListTable
-              columns={failureColumns}
-              dataSource={failures as Record<string, any>[]}
-              search={false}
-              options={false}
-              toolBarRender={false}
+        <div className="space-y-4">
+          {/* 调度计划 */}
+          <section className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 dark:border-[#263349] dark:bg-[#161f30]/50">
+            <div className="mb-2.5 flex items-center gap-2">
+              <span className="text-sm font-medium">{t('sysTaskSchedules')}</span>
+              <span className="rounded-full bg-slate-500/15 px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-300">
+                {schedules.length}
+              </span>
+            </div>
+            <Table
+              columns={scheduleColumns}
+              dataSource={schedules}
               pagination={false}
-              rowKey={(r: any) =>
-                `${r.taskType}-${r.state}-${r.lastFailedAt ?? ''}-${r.retried ?? 0}`
-              }
+              rowKey="taskType"
               size="small"
               bordered
             />
-          )}
-        </>
+          </section>
+
+          {/* 运行状态 */}
+          <section className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 dark:border-[#263349] dark:bg-[#161f30]/50">
+            <div className="mb-2.5 flex items-center gap-2">
+              <span className="text-sm font-medium">{t('sysTaskStates')}</span>
+              <span className="rounded-full bg-slate-500/15 px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-300">
+                {summaries.length}
+              </span>
+            </div>
+            <Table
+              columns={summaryColumns}
+              dataSource={summaries}
+              pagination={false}
+              rowKey="taskType"
+              size="small"
+              bordered
+            />
+          </section>
+
+          {/* 最近失败 */}
+          <section className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 dark:border-[#263349] dark:bg-[#161f30]/50">
+            <div className="mb-2.5 flex items-center gap-2">
+              <span className="text-sm font-medium">{t('sysTaskFailures')}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
+                  failures.length > 0
+                    ? 'bg-red-500/15 text-red-500'
+                    : 'bg-emerald-500/15 text-emerald-500'
+                }`}
+              >
+                {failures.length}
+              </span>
+            </div>
+            {failures.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-md border border-emerald-500/20 bg-emerald-500/5 px-3 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <CheckCircleOutlined />
+                <span>{t('sysTaskNoFailures')}</span>
+              </div>
+            ) : (
+              <Table
+                columns={failureColumns}
+                dataSource={failures}
+                pagination={false}
+                rowKey={(r: any) =>
+                  `${r.taskType}-${r.state}-${r.lastFailedAt ?? ''}-${r.retried ?? 0}`
+                }
+                size="small"
+                bordered
+              />
+            )}
+          </section>
+        </div>
       )}
     </Modal>
   );

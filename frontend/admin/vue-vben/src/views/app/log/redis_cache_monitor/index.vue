@@ -4,216 +4,348 @@ import type {
   redis_cacheservicev1_SlowLogEntry,
 } from '#/api/generated/admin/service/v1';
 
-import { computed, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
-import {
-  Card,
-  Descriptions,
-  DescriptionsItem,
-  Empty,
-  Table,
-  Tag,
-} from 'ant-design-vue';
+import { Button, Empty, Input, Skeleton, Table, Tag, Typography } from 'ant-design-vue';
 
 import { useRedisCacheMonitorInfo } from '#/api';
 import { $t } from '#/locales';
 
-const { data } = useRedisCacheMonitorInfo();
+const { data, isLoading, isFetching, refetch } = useRedisCacheMonitorInfo();
+const search = ref('');
+const expandedKeys = ref<string[]>(['Server']);
 
-const expandedSections = ref<Record<string, boolean>>({});
-function toggleSection(key: string) {
-  expandedSections.value = {
-    ...expandedSections.value,
-    [key]: !expandedSections.value[key],
-  };
-}
-
-// data 是 vue-query 异步解析的 Ref：必须在 setup 时用 computed 派生，
-// 否则快照到的是 undefined，数据返回后页面也不会更新（永远显示空态）。
 const info = computed(
   () =>
     (data.value as redis_cacheservicev1_RedisCacheMonitorInfo | undefined) ??
     undefined,
 );
-const sections = computed(() => {
-  const raw = info.value?.sections ?? [];
-  return raw as {
-    entries: { key: string; value: string }[];
-    name: string;
-  }[];
-});
+const sections = computed(
+  () =>
+    (info.value?.sections ?? []) as {
+      entries: { key: string; value: string }[];
+      name: string;
+    }[],
+);
 const dbSize = computed(() => Number(info.value?.dbSize ?? 0));
 const slowlog = computed(
   () => (info.value?.slowlog ?? []) as redis_cacheservicev1_SlowLogEntry[],
 );
+
+function findValue(sectionName: string, entryKey: string): string | undefined {
+  const sec = sections.value.find(
+    (s) => (s.name || '').toLowerCase() === sectionName.toLowerCase(),
+  );
+  return sec?.entries?.find(
+    (e) => (e.key || '').toLowerCase() === entryKey.toLowerCase(),
+  )?.value;
+}
+
+const redisVersion = computed(() => findValue('Server', 'redis_version'));
+const usedMemory = computed(() => findValue('Memory', 'used_memory_human') || '-');
+const connectedClients = computed(
+  () => findValue('Clients', 'connected_clients') || '-',
+);
+const uptimeDays = computed(() => findValue('Server', 'uptime_in_days'));
+
+const normalizedQuery = computed(() => search.value.trim().toLowerCase());
+
+const filteredSections = computed(() => {
+  const q = normalizedQuery.value;
+  if (!q) return sections.value;
+  return sections.value
+    .map((sec) => {
+      if ((sec.name || '').toLowerCase().includes(q)) return sec;
+      const entries = (sec.entries || []).filter(
+        (e) =>
+          (e.key || '').toLowerCase().includes(q) ||
+          (e.value || '').toLowerCase().includes(q),
+      );
+      return entries.length > 0 ? { ...sec, entries } : null;
+    })
+    .filter(Boolean) as typeof sections.value;
+});
+
+function isExpanded(name: string): boolean {
+  if (normalizedQuery.value) return true;
+  return expandedKeys.value.includes(name);
+}
+
+function toggleSection(name: string) {
+  expandedKeys.value = expandedKeys.value.includes(name)
+    ? expandedKeys.value.filter((k) => k !== name)
+    : [...expandedKeys.value, name];
+}
+
+function expandAll() {
+  expandedKeys.value = filteredSections.value.map((s) => s.name);
+}
+
+function collapseAll() {
+  expandedKeys.value = [];
+}
 
 const slowLogColumns = [
   {
     title: $t('page.redisCacheMonitor.slowlogId'),
     dataIndex: 'id',
     width: 80,
-    className: 'tabular-nums',
+    customRender: ({ text }: { text: unknown }) =>
+      h('span', { class: 'font-mono text-xs' }, String(text ?? '')),
   },
   {
     title: $t('page.redisCacheMonitor.createdAt'),
     dataIndex: 'createdAt',
     width: 180,
-    customRender: ({ text }: { text: unknown }) => formatDateTime(text as any),
+    customRender: ({ text }: { text: unknown }) =>
+      h('span', { class: 'font-mono text-xs' }, formatDateTime(text as any) || '-'),
   },
   {
     title: $t('page.redisCacheMonitor.durationUsec'),
     dataIndex: 'durationUsec',
-    width: 120,
-    className: 'tabular-nums',
+    width: 130,
+    customRender: ({ text }: { text: unknown }) => {
+      const usec = Number(text ?? 0);
+      const color = usec >= 10000 ? 'error' : usec >= 1000 ? 'warning' : 'default';
+      const label = usec >= 1000 ? `${(usec / 1000).toFixed(2)} ms` : `${usec} µs`;
+      return h(Tag, { bordered: false, color, class: '!m-0 !font-mono !text-xs' }, () => label);
+    },
   },
   {
     title: $t('page.redisCacheMonitor.clientAddr'),
     dataIndex: 'clientAddr',
-    width: 200,
+    width: 180,
+    customRender: ({ text }: { text: unknown }) =>
+      h('span', { class: 'font-mono text-xs' }, String(text || '-')),
   },
   {
     title: $t('page.redisCacheMonitor.clientName'),
     dataIndex: 'clientName',
     width: 120,
+    customRender: ({ text }: { text: unknown }) => String(text || '-'),
   },
   {
     title: $t('page.redisCacheMonitor.args'),
     dataIndex: 'args',
+    customRender: ({ text }: { text: unknown }) => {
+      const cmd = Array.isArray(text) ? text.join(' ') : '';
+      return cmd
+        ? h(
+            'code',
+            {
+              class:
+                'break-all rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-[#1a2436] dark:text-slate-200',
+            },
+            cmd,
+          )
+        : '-';
+    },
   },
 ];
 </script>
 
 <template>
-  <Page :auto-content-height="true">
-    <div class="redis-cache-monitor-page">
-      <Card class="mb-4">
-        <template #title>
-          <span class="card-title">{{
-            $t('page.redisCacheMonitor.dbSizeCardTitle')
-          }}</span>
-        </template>
-        <Descriptions :column="1" bordered>
-          <DescriptionsItem :label="$t('page.redisCacheMonitor.dbSize')">
-            <Tag :color="dbSize > 0 ? 'orange' : 'default'" class="tabular-nums">
-              {{ String(dbSize) }}
-            </Tag>
-          </DescriptionsItem>
-        </Descriptions>
-      </Card>
-
-      <Card v-if="sections.length === 0" class="mb-4">
-        <template #title>
-          <span class="card-title">{{
-            $t('page.redisCacheMonitor.infoCardTitle')
-          }}</span>
-        </template>
-        <Empty :description="$t('page.redisCacheMonitor.noInfo')" />
-      </Card>
-
-      <Card
-        v-for="(section, idx) in sections"
-        :key="`${section.name}-${idx}`"
-        class="mb-4"
-      >
-        <template #title>
-          <div
-            class="section-header"
-            @click="toggleSection(`${section.name}-${idx}`)"
-          >
-            <span class="card-title">{{ section.name }}</span>
-            <Tag class="tabular-nums">{{ section.entries.length }}</Tag>
-            <span class="toggle-hint">
-              {{
-                expandedSections[`${section.name}-${idx}`]
-                  ? $t('page.redisCacheMonitor.collapse')
-                  : $t('page.redisCacheMonitor.expand')
-              }}
-            </span>
-          </div>
-        </template>
-        <!-- 收起态用轻量提示行，不用 Empty 插画——Empty 语义是"无数据"，
-             大片收起时会让整页看起来像加载失败/空表 -->
+  <Page>
+    <template v-if="isLoading">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div
-          v-if="!expandedSections[`${section.name}-${idx}`]"
-          class="collapsed-hint"
+          v-for="i in 4"
+          :key="i"
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
         >
-          {{ $t('page.redisCacheMonitor.collapsed') }}
+          <Skeleton active :paragraph="{ rows: 1 }" />
         </div>
-        <Empty
-          v-else-if="section.entries.length === 0"
-          :description="$t('page.redisCacheMonitor.noEntries')"
-        />
-        <Descriptions v-else :column="1" bordered>
-          <DescriptionsItem
-            v-for="(entry, eIdx) in section.entries"
-            :key="eIdx"
-            :label="entry.key"
-          >
-            <span class="entry-value">{{ entry.value }}</span>
-          </DescriptionsItem>
-        </Descriptions>
-      </Card>
+      </div>
+      <div
+        class="mt-4 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+      >
+        <Skeleton active :paragraph="{ rows: 6 }" />
+      </div>
+    </template>
 
-      <Card>
-        <template #title>
-          <span class="card-title">{{
-            $t('page.redisCacheMonitor.slowlogCardTitle')
-          }}</span>
-        </template>
+    <div v-else class="flex flex-col gap-4">
+      <!-- 顶部 4 格核心 KPI -->
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('page.redisCacheMonitor.dbSize') }}
+          </div>
+          <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {{ dbSize.toLocaleString() }}
+          </div>
+          <div class="mt-1 text-xs text-slate-400">
+            {{ redisVersion ? `Redis v${redisVersion}` : 'Keyspace' }}
+          </div>
+        </div>
+
+        <div
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <div class="text-xs text-slate-500 dark:text-slate-400">已用内存</div>
+          <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {{ usedMemory }}
+          </div>
+          <div class="mt-1 text-xs text-slate-400">
+            {{ uptimeDays != null ? `运行 ${uptimeDays} 天` : 'Memory' }}
+          </div>
+        </div>
+
+        <div
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <div class="text-xs text-slate-500 dark:text-slate-400">活跃连接</div>
+          <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {{ connectedClients }}
+          </div>
+          <div class="mt-1 text-xs text-slate-400">Clients</div>
+        </div>
+
+        <div
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('page.redisCacheMonitor.slowlogCardTitle') }}
+          </div>
+          <div
+            class="mt-2 font-mono text-2xl font-semibold"
+            :class="
+              slowlog.length > 0
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-slate-900 dark:text-slate-100'
+            "
+          >
+            {{ slowlog.length }}
+          </div>
+          <div class="mt-1 text-xs text-slate-400">
+            {{ slowlog.length > 0 ? '建议关注慢查询' : '运行正常' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO 分组面板 -->
+      <div
+        class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+      >
+        <div
+          class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 dark:border-[#263349] dark:bg-[#161f30]"
+        >
+          <Input
+            v-model:value="search"
+            allow-clear
+            class="min-w-[220px] max-w-[380px] flex-1"
+            placeholder="搜索分组或指标（如 memory / version / uptime）..."
+            size="small"
+          />
+          <div class="ml-auto flex items-center gap-1.5">
+            <Button size="small" @click="expandAll">
+              {{ $t('page.redisCacheMonitor.expand') }}
+            </Button>
+            <Button size="small" @click="collapseAll">
+              {{ $t('page.redisCacheMonitor.collapse') }}
+            </Button>
+            <Button :loading="isFetching" size="small" @click="() => refetch()">
+              刷新
+            </Button>
+          </div>
+        </div>
+
         <Empty
-          v-if="slowlog.length === 0"
-          :description="$t('page.redisCacheMonitor.noSlowlog')"
+          v-if="filteredSections.length === 0"
+          class="my-8"
+          :description="$t('page.redisCacheMonitor.noInfo')"
         />
+
+        <div v-else class="divide-y divide-slate-200 dark:divide-[#263349]">
+          <div v-for="(section, idx) in filteredSections" :key="section.name || idx">
+            <button
+              class="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-4 py-2.5 text-left transition-colors hover:bg-slate-50 dark:bg-transparent dark:hover:bg-[#161f30]/80"
+              type="button"
+              @click="toggleSection(section.name)"
+            >
+              <span class="inline-flex items-center gap-2">
+                <span class="text-[10px] text-slate-400">
+                  {{ isExpanded(section.name) ? '▼' : '▶' }}
+                </span>
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  {{ section.name }}
+                </span>
+                <span
+                  class="rounded-full bg-slate-200/80 px-2 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+                >
+                  {{ section.entries.length }}
+                </span>
+              </span>
+            </button>
+
+            <template v-if="isExpanded(section.name)">
+              <div
+                v-if="section.entries.length === 0"
+                class="px-4 pb-4 text-xs text-slate-400"
+              >
+                {{ $t('page.redisCacheMonitor.noEntries') }}
+              </div>
+              <div
+                v-else
+                class="grid grid-cols-1 gap-x-6 gap-y-1.5 border-t border-slate-100 bg-slate-50/40 px-4 py-3 sm:grid-cols-2 dark:border-[#1e293b] dark:bg-[#0f172a]/50"
+              >
+                <div
+                  v-for="(entry, eIdx) in section.entries"
+                  :key="eIdx"
+                  class="flex min-w-0 items-baseline justify-between gap-3 rounded px-2 py-1 hover:bg-white/70 dark:hover:bg-[#1a2436]"
+                >
+                  <span class="shrink-0 font-mono text-xs text-slate-500 dark:text-slate-400">
+                    {{ entry.key }}
+                  </span>
+                  <Typography.Text
+                    :copyable="entry.value ? { text: entry.value } : false"
+                    class="!m-0 min-w-0 truncate text-right !font-mono !text-xs !text-slate-800 dark:!text-slate-200"
+                    :title="entry.value"
+                  >
+                    {{ entry.value || '-' }}
+                  </Typography.Text>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLOWLOG 慢查询表 -->
+      <div
+        class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+      >
+        <div
+          class="flex items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 dark:border-[#263349] dark:bg-[#161f30]"
+        >
+          <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {{ $t('page.redisCacheMonitor.slowlogCardTitle') }}
+          </span>
+          <Tag :bordered="false" :color="slowlog.length > 0 ? 'warning' : 'default'" class="!m-0">
+            {{ slowlog.length }}
+          </Tag>
+        </div>
         <Table
-          v-else
           :columns="slowLogColumns"
           :data-source="slowlog"
           :pagination="false"
-          row-key="id"
+          :row-key="(record: any) => String(record?.id ?? '')"
+          :scroll="{ x: 'max-content' }"
           size="small"
-        />
-      </Card>
+        >
+          <template #emptyText>
+            <Empty :description="$t('page.redisCacheMonitor.noSlowlog')" />
+          </template>
+        </Table>
+      </div>
 
-      <div class="disclaimer">
+      <div class="text-xs text-slate-400 dark:text-slate-500">
         {{ $t('page.redisCacheMonitor.disclaimer') }}
       </div>
     </div>
   </Page>
 </template>
-
-<style scoped>
-.redis-cache-monitor-page {
-  padding: 16px;
-}
-.card-title {
-  font-weight: 600;
-}
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-.toggle-hint {
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
-  margin-left: auto;
-}
-.collapsed-hint {
-  padding: 4px 0;
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
-}
-.entry-value {
-  word-break: break-all;
-  font-variant-numeric: tabular-nums;
-}
-.disclaimer {
-  margin-top: 16px;
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
-}
-</style>

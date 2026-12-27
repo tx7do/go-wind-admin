@@ -1,10 +1,10 @@
 ﻿<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFileDownload, LucideTrash2 } from '@vben/icons';
+import { LucideCheck, LucideCopy, LucideFileDownload, LucideTrash2 } from '@vben/icons';
 
 import { notification, Upload } from 'ant-design-vue';
 
@@ -14,6 +14,7 @@ import {
   fetchListFiles,
   ossProviderColor,
   ossProviderLabel,
+  ossProviderList,
   PaginationQuery,
   useDeleteFile,
   useDownloadFile,
@@ -36,7 +37,37 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   // 按下回车时是否提交表单
   submitOnEnter: true,
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   schema: [
+    {
+      component: 'Input',
+      fieldName: 'fileName',
+      label: $t('page.file.fileName'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'fileDirectory',
+      label: $t('page.file.fileDirectory'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'provider',
+      label: $t('page.file.provider'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.select'),
+        options: ossProviderList.value,
+        allowClear: true,
+        showSearch: true,
+      },
+    },
     {
       component: 'Input',
       fieldName: 'saveFileName',
@@ -85,33 +116,49 @@ const gridOptions: VxeGridProps<File> = {
   },
 
   columns: [
-    { title: $t('ui.table.seq'), field: 'id', width: 50 },
-    { title: $t('page.file.fileName'), field: 'fileName' },
-    { title: $t('page.file.saveFileName'), field: 'saveFileName' },
-    { title: $t('page.file.fileDirectory'), field: 'fileDirectory' },
+    {
+      title: $t('page.file.fileName'),
+      field: 'fileName',
+      minWidth: 160,
+      showOverflow: true,
+    },
+    {
+      title: $t('page.file.saveFileName'),
+      field: 'saveFileName',
+      width: 260,
+      slots: { default: 'saveFileName' },
+    },
+    {
+      title: $t('page.file.fileDirectory'),
+      field: 'fileDirectory',
+      minWidth: 150,
+      showOverflow: true,
+    },
     {
       title: $t('page.file.size'),
       field: 'sizeFormat',
+      width: 120,
+      align: 'right',
+      slots: { default: 'sizeFormat' },
     },
     {
       title: $t('page.file.createdAt'),
       field: 'createdAt',
       formatter: 'formatDateTime',
-      width: 140,
+      width: 160,
     },
     {
       title: $t('page.file.provider'),
       field: 'provider',
-      fixed: 'right',
       slots: { default: 'provider' },
-      width: 90,
+      width: 120,
     },
     {
       title: $t('ui.table.action'),
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 135,
+      width: 150,
     },
   ],
 };
@@ -187,19 +234,36 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('删除文件失败', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
   }
 }
 
-/* 操作列描述符：编辑行内、删除 Popconfirm 确认（≤3 个全行内，定式由 TableActions 统一执行） */
+const copiedRowId = ref<string | null>(null);
+
+async function handleCopy(rowId: string | undefined, text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedRowId.value = rowId ?? text;
+    window.setTimeout(() => {
+      if (copiedRowId.value === (rowId ?? text)) {
+        copiedRowId.value = null;
+      }
+    }, 1500);
+  } catch (error) {
+    console.error('复制失败', error);
+  }
+}
+
+/* 操作列描述符：下载行内、删除 Popconfirm 确认（≤3 个全行内，定式由 TableActions 统一执行） */
 function buildRowActions(): TableAction[] {
   return [
     {
-      key: 'edit',
-      label: $t('common.edit'),
+      key: 'download',
+      label: $t('ui.button.download'),
       icon: h(LucideFileDownload),
       onClick: handleDownloadFile,
     },
@@ -229,6 +293,31 @@ function buildRowActions(): TableAction[] {
           </a-button>
         </Upload>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="files" />
+      </template>
+      <template #saveFileName="{ row }">
+        <div v-if="row.saveFileName" class="flex min-w-0 items-center gap-1.5">
+          <span
+            class="truncate font-mono text-xs"
+            :title="row.saveFileName"
+          >
+            {{ row.saveFileName }}
+          </span>
+          <button
+            type="button"
+            class="text-primary inline-flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 opacity-75 hover:opacity-100"
+            @click.stop="handleCopy(String(row.id ?? row.saveFileName), row.saveFileName)"
+          >
+            <LucideCheck
+              v-if="copiedRowId === String(row.id ?? row.saveFileName)"
+              class="size-3.5 text-green-500"
+            />
+            <LucideCopy v-else class="size-3.5" />
+          </button>
+        </div>
+        <span v-else>-</span>
+      </template>
+      <template #sizeFormat="{ row }">
+        <span class="font-mono tabular-nums">{{ row.sizeFormat || '-' }}</span>
       </template>
       <template #provider="{ row }">
         <a-tag :color="ossProviderColor(row.provider)">

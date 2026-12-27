@@ -16,8 +16,11 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { type identityservicev1_User as User } from '#/api';
 import {
   disableMfa,
+  fetchListPositions,
+  fetchListRoles,
   genderToColor,
   genderToName,
+  PaginationQuery,
   useDeleteUser,
   userStatusList,
   userStatusToColor,
@@ -36,6 +39,54 @@ import { useUserViewStore } from './user-view.state';
 
 const { mutateAsync: deleteUser } = useDeleteUser();
 const userViewStore = useUserViewStore();
+
+const roleOptions = ref<{ label: string; value: string }[]>([]);
+const positionOptions = ref<{ label: string; value: string }[]>([]);
+
+async function loadFilterOptions(tenantId?: string | number) {
+  const isTenant = tenantId != null && String(tenantId) !== '' && String(tenantId) !== '0';
+  try {
+    const res = await fetchListRoles(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant
+          ? { status: 'ON', type: 'TENANT', tenant_id: tenantId }
+          : { status: 'ON', type: 'SYSTEM' },
+      }),
+    );
+    roleOptions.value = (res.items || []).map((item: any) => ({
+      label: item.name || item.code || String(item.id),
+      value: String(item.id),
+    }));
+  } catch (err) {
+    console.error('Failed to load role options for user search:', err);
+    roleOptions.value = [];
+  }
+
+  try {
+    const res = await fetchListPositions(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant ? { status: 'ON', tenant_id: tenantId } : { status: 'ON' },
+      }),
+    );
+    positionOptions.value = (res.items || []).map((item: any) => ({
+      label: item.name || item.code || String(item.id),
+      value: String(item.id),
+    }));
+  } catch (err) {
+    console.error('Failed to load position options for user search:', err);
+    positionOptions.value = [];
+  }
+}
+
+watch(
+  () => userViewStore.currentTenantId,
+  (tenantId) => {
+    loadFilterOptions(tenantId);
+  },
+  { immediate: true },
+);
 
 // 字段权限：当前用户在 User 资源上被隐藏的字段，命中的列整列不渲染。
 // 隐藏集仅随登录聚合（重新登录后生效），setup 时取一次快照即可。
@@ -95,6 +146,32 @@ const formOptions: VbenFormProps = {
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'role_id',
+      label: $t('page.user.table.roleId'),
+      componentProps: {
+        options: roleOptions,
+        placeholder: $t('ui.placeholder.select'),
+        filterOption: (input: string, option: any) =>
+          String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+        allowClear: true,
+        showSearch: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'position_id',
+      label: $t('page.user.table.positionId'),
+      componentProps: {
+        options: positionOptions,
+        placeholder: $t('ui.placeholder.select'),
+        filterOption: (input: string, option: any) =>
+          String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+        allowClear: true,
+        showSearch: true,
       },
     },
     {
@@ -160,9 +237,8 @@ const gridOptions: VxeGridProps<User> = {
     // 数据列一律 minWidth（弹性跟随容器、铺满无拖尾空白），仅选择框/序号/固定操作列
     // 用 width。floor 组合按「折叠左树后的右栏 ~1421px 能免滚容下全 15 列」反推
     // （固定列 44+50+220=314，数据列 floor 总和 ≤1107；2026-12-05 实测定档）。
-    { type: 'checkbox', width: 44 },
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.user.table.username'), field: 'username', minWidth: 95 },
+    { type: 'checkbox', width: 44, fixed: 'left' },
+    { title: $t('page.user.table.username'), field: 'username', width: 110, fixed: 'left' },
     { title: $t('page.user.table.realname'), field: 'realname', minWidth: 75 },
     { title: $t('page.user.table.nickname'), field: 'nickname', minWidth: 75 },
     { title: $t('page.user.table.email'), field: 'email', minWidth: 105 },
@@ -303,7 +379,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete user:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

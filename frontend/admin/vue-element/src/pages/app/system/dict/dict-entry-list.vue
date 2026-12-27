@@ -1,6 +1,31 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
+      <!-- 右侧标题（当前选中字典类型） -->
+      <template #toolbar-left>
+        <div v-if="dictViewStore.currentType" class="flex items-center gap-2">
+          <span class="text-sm font-medium">{{ dictViewStore.currentType.typeName }}</span>
+          <span
+            v-if="dictViewStore.currentType.typeCode"
+            class="rounded bg-[var(--el-color-primary-light-9)] px-1.5 py-0.5 font-mono text-xs text-[var(--el-color-primary)]"
+          >
+            {{ dictViewStore.currentType.typeCode }}
+          </span>
+        </div>
+        <span v-else class="text-sm font-medium">{{ $t("pages.dict.dictEntryList") }}</span>
+      </template>
+      <!-- 条目值 -->
+      <template #entryValue="scope: any">
+        <span class="font-mono text-xs">{{ scope.row.entryValue || "-" }}</span>
+      </template>
+      <!-- 数值 -->
+      <template #numericValue="scope: any">
+        <span class="font-mono tabular-nums">{{ scope.row.numericValue ?? "-" }}</span>
+      </template>
+      <!-- 排序 -->
+      <template #sortOrder="scope: any">
+        <span class="font-mono tabular-nums">{{ scope.row.sortOrder ?? "-" }}</span>
+      </template>
       <!-- 启用状态 -->
       <template #isEnabled="scope: any">
         <ElTag size="small" :type="scope.row.isEnabled ? 'success' : 'info'" effect="plain">
@@ -97,8 +122,8 @@ const pageConfig = computed<ProPageConfig>(() => ({
     },
     toolbar: [],
     toolbarRight: ["add"],
-    defaultToolbar: ["exports", "refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    defaultToolbar: ["refresh"],
+    tableAttrs: { border: true, stripe: false, height: "auto" },
     columns: [
       {
         prop: "entryLabel",
@@ -111,18 +136,21 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "entryValue",
         label: $t("pages.dict.entryValue"),
         minWidth: 95,
+        slotName: "entryValue",
         align: "left",
       },
       {
         prop: "numericValue",
         label: $t("pages.dict.numericValue"),
         minWidth: 95,
+        slotName: "numericValue",
         align: "right",
       },
       {
         prop: "sortOrder",
         label: $t("common.table.sortOrder"),
         width: 95,
+        slotName: "sortOrder",
         align: "right",
       },
       {

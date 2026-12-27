@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Segmented, Table, Tag, theme, Typography, App } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { SendOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, ClearOutlined, SendOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -94,23 +94,35 @@ export default function AiQueryPage() {
       <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto pb-2">
         {/* 本页品牌色一律取 antd token（--ant-color- 系列），不写 Tailwind 调色板类：
             blue-500 = #3B82F6 是 §3.2 已退役的旧主色，gray-400 = #9CA3AF 在浅底上仅 2.5:1。 */}
-        {/* 标题 + 示例问题（仅首轮前展示） */}
+        {/* 标题 + 示例问题（仅首轮前展示，垂直居中消除大面积留白） */}
         {rounds.length === 0 && (
-          <div className="flex flex-col items-center gap-3 py-10 text-center">
-            {/* 图标取内联 style：.anticon 上的 antd 规则（color: inherit）是无层的，
-                会压过 @layer utilities 里的 Tailwind 颜色类——实测 text-[color:var(...)] 在
-                普通 div 生效、在 .anticon 上无效。 */}
-            <ThunderboltOutlined className="text-5xl" style={{ color: 'var(--ant-color-primary)' }} />
+          <div className="my-auto flex flex-col items-center gap-3 px-4 py-12 text-center">
+            <div className="mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-500/10">
+              <ThunderboltOutlined className="text-2xl" style={{ color: '#3b82f6' }} />
+            </div>
             <Typography.Title level={4} className="!mb-0">
               {t('title')}
             </Typography.Title>
-            <Typography.Text type="secondary">{t('emptyDesc')}</Typography.Text>
-            <div className="mt-2 flex flex-wrap justify-center gap-2">
-              {SAMPLE_KEYS.map((key) => (
-                <Button key={key} size="small" onClick={() => setInput(t(`samples.${key}`))}>
-                  {t(`samples.${key}`)}
-                </Button>
-              ))}
+            <Typography.Text type="secondary" className="max-w-md text-xs leading-relaxed">
+              {t('emptyDesc')}
+            </Typography.Text>
+            <div className="mt-4 grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {SAMPLE_KEYS.map((key) => {
+                const text = t(`samples.${key}`);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className="group flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left text-xs leading-relaxed text-slate-700 transition-colors hover:border-blue-500/50 hover:bg-blue-500/5 dark:border-[#243247] dark:bg-[#0f172a]/70 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-[#142038]"
+                    onClick={() => setInput(text)}
+                  >
+                    <span>{text}</span>
+                    <span className="inline-flex items-center justify-end text-[11px] text-slate-400 transition-colors group-hover:text-blue-400">
+                      <ArrowRightOutlined />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -128,7 +140,7 @@ export default function AiQueryPage() {
             {/* 结果卡片：左侧 */}
             <div className="flex items-start gap-3">
               {/* 卡片走 §2.2 静止档：描边/底色取 token（亮 #E5EAF2 / 暗 8% 白），亮色补 1px 投影 */}
-              <div className="min-w-0 flex-1 rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
+              <div className="min-w-0 flex-1 rounded-xl border border-solid border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a] dark:shadow-none">
                 {round.loading ? (
                   <div className="flex items-center gap-2 text-sm text-[color:var(--ant-color-text-secondary)]">
                     <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[color:var(--ant-color-primary)]" />
@@ -141,7 +153,7 @@ export default function AiQueryPage() {
                         <summary className="cursor-pointer text-xs text-[color:var(--ant-color-text-secondary)]">
                           {t('generatedSql')}
                         </summary>
-                        <pre className="mt-2 overflow-x-auto rounded-lg bg-[color:var(--ant-color-fill-tertiary)] p-3 text-xs leading-relaxed text-[color:var(--ant-color-text)]">
+                        <pre className="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-[#243247] dark:bg-[#0b1220] dark:text-slate-200">
                           {round.sql}
                         </pre>
                       </details>
@@ -180,8 +192,17 @@ export default function AiQueryPage() {
       </div>
 
       {/* 输入区（flex 常驻吸底，-mx-4/-mb-4 盖过容器 padding 全幅出血） */}
-      <div className="-mx-4 -mb-4 shrink-0 border-t border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:color-mix(in_srgb,var(--ant-color-bg-container)_95%,transparent)] p-4 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-end gap-2">
+      <div className="-mx-4 -mb-4 shrink-0 border-t border-solid border-slate-200 bg-white/95 p-4 backdrop-blur dark:border-[#202c40] dark:bg-[#10192b]/95">
+        <div className="mx-auto flex max-w-4xl items-center gap-2">
+          {rounds.length > 0 && (
+            <Button
+              size="large"
+              icon={<ClearOutlined />}
+              disabled={askMutation.isPending}
+              onClick={() => setRounds([])}
+              title={t('clear', { defaultValue: '清空' })}
+            />
+          )}
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}

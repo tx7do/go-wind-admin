@@ -9,30 +9,64 @@
       drawer: { size: drawer.drawerWidth },
     }"
   >
-    <ElForm ref="formRef" :model="drawer.formData" :rules="formRules" label-width="140px" class="drawer-form">
-      <ElFormItem :label="t('pages.ai_knowledge.name')" prop="name">
-        <ElInput v-model="drawer.formData.name" :placeholder="t('pages.ai_knowledge.namePlaceholder')" clearable />
-      </ElFormItem>
+    <ElForm
+      ref="formRef"
+      :model="drawer.formData"
+      :rules="formRules"
+      label-position="top"
+      class="drawer-form"
+    >
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_knowledge.sectionBasic") }}
+        </div>
+        <ElFormItem :label="t('pages.ai_knowledge.name')" prop="name">
+          <ElInput v-model="drawer.formData.name" :placeholder="t('pages.ai_knowledge.namePlaceholder')" clearable />
+        </ElFormItem>
 
-      <ElFormItem :label="t('pages.ai_knowledge.description')" prop="description">
-        <ElInput v-model="drawer.formData.description" type="textarea" :rows="2" />
-      </ElFormItem>
-
-      <ElFormItem :label="t('pages.ai_knowledge.provider')" prop="providerId">
-        <ElSelect v-model="drawer.formData.providerId" :placeholder="t('pages.ai_knowledge.requiredProvider')">
-          <ElOption
-            v-for="p in providerOptions"
-            :key="p.value"
-            :label="p.label"
-            :value="p.value"
+        <ElFormItem :label="t('pages.ai_knowledge.description')" prop="description">
+          <ElInput
+            v-model="drawer.formData.description"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 5 }"
+            resize="none"
           />
-        </ElSelect>
-        <div class="field-tip">{{ t("pages.ai_knowledge.providerTooltip") }}</div>
-      </ElFormItem>
+        </ElFormItem>
+      </div>
 
-      <ElFormItem :label="t('pages.ai_knowledge.embeddingModel')" prop="embeddingModel">
-        <ElInput v-model="drawer.formData.embeddingModel" placeholder="text-embedding-3-small / bge-m3" clearable />
-      </ElFormItem>
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.ai_knowledge.sectionModel") }}
+        </div>
+        <ElFormItem :label="t('pages.ai_knowledge.provider')" prop="providerId">
+          <ElSelect
+            v-model="drawer.formData.providerId"
+            class="w-full"
+            filterable
+            clearable
+            :placeholder="t('pages.ai_knowledge.requiredProvider')"
+          >
+            <ElOption
+              v-for="p in providerOptions"
+              :key="p.value"
+              :label="p.label"
+              :value="p.value"
+            />
+          </ElSelect>
+          <div class="mt-1 w-full text-xs leading-normal text-slate-500 dark:text-slate-400">
+            {{ t("pages.ai_knowledge.providerTooltip") }}
+          </div>
+        </ElFormItem>
+
+        <ElFormItem :label="t('pages.ai_knowledge.embeddingModel')" prop="embeddingModel">
+          <ElInput
+            v-model="drawer.formData.embeddingModel"
+            class="font-mono"
+            placeholder="text-embedding-3-small / bge-m3"
+            clearable
+          />
+        </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -64,7 +98,7 @@ import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerForm } from "@/components/Pro/composables/useDrawerForm";
 import { useI18n } from "@go-wind/admin-element";
 import { PaginationQuery } from "@go-wind/admin-core";
-import { createAiKnowledgeBase, fetchListAiKnowledgeBases, fetchListAiProviders, updateAiKnowledgeBase } from "@/api/composables";
+import { createAiKnowledgeBase, fetchListAiProviders, updateAiKnowledgeBase } from "@/api/composables";
 
 const emit = defineEmits<{ success: [] }>();
 const { t } = useI18n();
@@ -74,6 +108,7 @@ const providerOptions = ref<{ label: string; value: string }[]>([]);
 
 const drawer = useDrawerForm({
   moduleKey: "pages.ai_knowledge.moduleName",
+  width: "640px",
   defaults: {
     name: "",
     description: "",
@@ -123,13 +158,3 @@ function open(data?: { create?: boolean; row?: any }) {
 // 暴露方法给父组件
 defineExpose({ open });
 </script>
-
-<style lang="scss" scoped>
-.field-tip {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.5;
-  margin-top: 4px;
-  width: 100%;
-}
-</style>

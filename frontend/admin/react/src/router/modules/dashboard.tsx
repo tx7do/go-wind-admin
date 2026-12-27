@@ -14,7 +14,7 @@ export const dashboardRoutes: AppRouteObject[] = [
     meta: {
       title: 'routes:dashboard',
       icon: 'lucide:layout-dashboard', // Iconify 格式
-      order: 1,
+      order: 10,
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [

@@ -36,19 +36,57 @@ export default function AiKnowledgePage() {
   });
 
   const columns: ProColumns[] = [
-    { title: t('name'), dataIndex: 'name', minWidth: 160 },
-    { title: t('description'), dataIndex: 'description', ellipsis: true },
-    { title: t('embeddingModel'), dataIndex: 'embeddingModel', width: 180 },
+    {
+      title: t('name'),
+      dataIndex: 'name',
+      width: 200,
+      ellipsis: true,
+      fieldProps: { allowClear: true },
+    },
+    {
+      title: t('description'),
+      dataIndex: 'description',
+      ellipsis: true,
+      fieldProps: { allowClear: true },
+      render: (_, record) => record.description || <span className="text-slate-400">-</span>,
+    },
+    {
+      title: t('embeddingModel'),
+      dataIndex: 'embeddingModel',
+      width: 220,
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.embeddingModel ? (
+          <span className="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200">
+            {record.embeddingModel}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
     {
       title: t('docCount'),
       dataIndex: 'docCount',
-      width: 90,
-      render: (_, record) => <Tag color="blue">{record.docCount ?? 0}</Tag>,
+      width: 96,
+      align: 'right',
+      hideInSearch: true,
+      render: (_, record) => (
+        <Tag
+          color="blue"
+          className="m-0 cursor-pointer font-mono tabular-nums"
+          onClick={() => {
+            setDocsTarget(record);
+            setDocsOpen(true);
+          }}
+        >
+          {record.docCount ?? 0}
+        </Tag>
+      ),
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 230,
+      width: 240,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -93,12 +131,12 @@ export default function AiKnowledgePage() {
         <ListTable<AiKnowledgeBase>
           actionRef={actionRef}
           rowKey="id"
-          search={false}
-          scroll={{ x: 900 }}
+          search={{ labelWidth: 'auto', span: 6, defaultCollapsed: false }}
           request={async (params) => {
-            const { current, pageSize } = params;
+            const { current, pageSize, ...rest } = params;
             const query = new PaginationQuery({
               paging: { page: current || 1, pageSize: pageSize || TABLE.DEFAULT_PAGE_SIZE },
+              formValues: rest,
             });
             const res = await fetchListAiKnowledgeBases(query);
             return { data: res.items || [], total: Number(res.total ?? 0), success: true };
@@ -107,8 +145,7 @@ export default function AiKnowledgePage() {
             <TableExportButton key="export" fetcher={fetchListAiKnowledgeBases} columns={columns} filename="ai-knowledge-bases" />,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setSelected(undefined);

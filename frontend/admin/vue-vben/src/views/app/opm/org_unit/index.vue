@@ -5,10 +5,6 @@ import { h, ref } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
-// lucide 离线集合未导出 PanelLeftClose（照 org-list.vue 的 LucideFolder 先例自建）
-import { createIconifyIcon } from '@vben/icons';
-
-const LucidePanelLeftClose = createIconifyIcon('lucide:panel-left-close');
 
 import { notification } from 'ant-design-vue';
 
@@ -36,15 +32,20 @@ import OrgDrawer from './org-drawer.vue';
 import OrgTreePanel from '../user/list/org-list.vue';
 
 // 左树选中机构（issue #5：左树右表布局）；undefined = 全部
+const selectedTenantId = ref<string | undefined>(undefined);
 const selectedOrgId = ref<string | undefined>(undefined);
 const selectedOrgKey = ref<(number | string)[]>([]);
 
+function handleTenantSelect(tenantId: string | undefined) {
+  selectedTenantId.value = tenantId;
+  selectedOrgId.value = undefined;
+  selectedOrgKey.value = [];
+  gridApi?.reload();
+}
+
 function handleOrgSelect(node: any) {
-  // 左树用于导航聚焦：选中后按该机构过滤右表（parentId 精确匹配——
-  // _id 后缀键在 makeQueryString 里不加 __contains，走 exact）。
   selectedOrgId.value = node?.id ? String(node.id) : undefined;
   selectedOrgKey.value = node?.id ? [`${node.parentId ?? ''}-${node.id}`] : [];
-  // gridApi 在本文件后段才解构（模板事件晚于装配，运行时必然就绪）
   gridApi?.reload();
 }
 
@@ -130,7 +131,10 @@ const gridOptions: VxeGridProps<OrgUnit> = {
     ajax: {
       query: async ({ page }, formValues) => {
         // 左树选中机构注入 parentId 过滤（_id 后缀走精确匹配，issue #5）
-        const merged = { ...formValues };
+        const merged: Record<string, any> = { ...formValues };
+        if (selectedTenantId.value) {
+          merged.tenant_id = selectedTenantId.value;
+        }
         if (selectedOrgId.value) {
           merged.parentId = selectedOrgId.value;
         }
@@ -233,7 +237,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete org unit:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -281,7 +286,7 @@ function buildRowActions(): TableAction[] {
     <SplitPane
       auto-content-height
       :left-collapsed-width="0"
-      :left-collapsible="true"
+      :left-collapsible="false"
       :left-max-width="40"
       :left-min-width="20"
       :left-width="25"
@@ -290,21 +295,13 @@ function buildRowActions(): TableAction[] {
       :split-handle="true"
       :split-line="true"
     >
-      <template #left="{ collapse }">
-        <div class="relative h-full">
+      <template #left>
+        <div class="h-full">
           <OrgTreePanel
             v-model:selected-keys="selectedOrgKey"
             @org-select="handleOrgSelect"
+            @tenant-select="handleTenantSelect"
           />
-          <button
-            v-if="collapse"
-            class="bg-background hover:bg-accent absolute top-2.5 right-2 z-10 flex size-6 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors"
-            :title="$t('ui.tree.collapse_panel')"
-            type="button"
-            @click="collapse()"
-          >
-            <LucidePanelLeftClose class="size-3.5" />
-          </button>
         </div>
       </template>
       <div class="ml-3 h-full">

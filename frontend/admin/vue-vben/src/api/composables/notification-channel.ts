@@ -10,6 +10,7 @@ import type {
 import { useMutation, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { apiClient } from '#/api/client';
+import { PaginationQuery } from '#/api';
 import { queryClient } from '#/plugins/vue-query';
 
 // ==============================
@@ -18,18 +19,22 @@ import { queryClient } from '#/plugins/vue-query';
 
 const LIST_KEY = 'listNotificationChannels';
 
-export async function fetchListNotificationChannels(params: {
-  page?: number;
-  pageSize?: number;
-}) {
+export async function fetchListNotificationChannels(
+  params:
+    | PaginationQuery
+    | { formValues?: Record<string, any>; page?: number; pageSize?: number },
+) {
+  const rawParams =
+    params instanceof PaginationQuery
+      ? params.toRawParams()
+      : new PaginationQuery({
+          paging: { page: params.page, pageSize: params.pageSize },
+          formValues: params.formValues,
+        }).toRawParams();
   return queryClient.fetchQuery({
-    queryKey: [LIST_KEY, params],
+    queryKey: [LIST_KEY, rawParams],
     queryFn: () =>
-      apiClient.notificationChannelService.ListNotificationChannel({
-        page: params.page,
-        pageSize: params.pageSize,
-        sorting: undefined,
-      }),
+      apiClient.notificationChannelService.ListNotificationChannel(rawParams),
     staleTime: 0,
     retry: 0,
   });

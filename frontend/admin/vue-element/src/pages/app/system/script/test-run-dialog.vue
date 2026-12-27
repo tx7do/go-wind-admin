@@ -6,16 +6,38 @@
     :close-on-click-modal="false"
     append-to-body
   >
-    <ElDescriptions :column="2" size="small" class="mb-4">
-      <ElDescriptionsItem :label="$t('pages.script.language')">
-        {{ scriptLanguageToName(script?.language) }}
-      </ElDescriptionsItem>
-      <ElDescriptionsItem :label="$t('pages.script.hookPoint')">
-        {{ script?.hookPoint || $t("pages.script.unmounted") }}
-      </ElDescriptionsItem>
-    </ElDescriptions>
+    <!-- 顶部元数据条 -->
+    <div
+      class="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs dark:border-[#263349] dark:bg-[#161f30]/60"
+    >
+      <div class="flex items-center gap-2">
+        <span class="text-slate-500 dark:text-slate-400">{{ $t("pages.script.language") }}</span>
+        <ElTag
+          size="small"
+          :type="(script?.language ? scriptLanguageToTagType(script.language) : 'info') as any"
+          class="font-mono"
+        >
+          {{ script?.language ? scriptLanguageToName(script.language) : "-" }}
+        </ElTag>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-500 dark:text-slate-400">{{ $t("pages.script.hookPoint") }}</span>
+        <ElTag
+          v-if="script?.hookPoint"
+          size="small"
+          type="primary"
+          effect="plain"
+          class="font-mono text-xs"
+        >
+          {{ script.hookPoint }}
+        </ElTag>
+        <ElTag v-else size="small" type="info" effect="plain">
+          {{ $t("pages.script.unmounted") }}
+        </ElTag>
+      </div>
+    </div>
 
-    <div class="mb-2 text-sm text-[var(--el-text-color-secondary)]">
+    <div class="mb-2 text-xs text-[var(--el-text-color-secondary)]">
       {{ $t("pages.script.testRunInput") }}
     </div>
 
@@ -26,14 +48,19 @@
     >
       <ElInput
         v-model="row.key"
+        class="font-mono text-xs"
         :placeholder="$t('pages.script.testRunInputKey')"
         style="width: 180px"
       />
-      <ElInput v-model="row.value" :placeholder="$t('pages.script.testRunInputValue')" />
-      <ElButton :icon="Delete" @click="inputRows.splice(index, 1)" />
+      <ElInput
+        v-model="row.value"
+        class="font-mono text-xs"
+        :placeholder="$t('pages.script.testRunInputValue')"
+      />
+      <ElButton type="danger" plain :icon="Delete" @click="inputRows.splice(index, 1)" />
     </div>
 
-    <ElButton class="mb-4 w-full" dashed :icon="Plus" @click="addInputRow">
+    <ElButton class="mb-4 w-full" :icon="Plus" @click="addInputRow">
       {{ $t("pages.script.testRunAddInput") }}
     </ElButton>
 
@@ -49,21 +76,41 @@
     <template v-if="result">
       <ElAlert
         :type="result.success ? 'success' : 'error'"
-        :title="result.success ? $t('pages.script.testRunSuccess') : $t('pages.script.testRunFailed')"
+        :title="
+          result.success ? $t('pages.script.testRunSuccess') : $t('pages.script.testRunFailed')
+        "
         show-icon
         :closable="false"
         class="mb-3"
       >
         <template v-if="!result.success && result.error" #default>
-          <pre class="m-0 whitespace-pre-wrap">{{ result.error }}</pre>
+          <pre class="m-0 whitespace-pre-wrap font-mono text-xs">{{ result.error }}</pre>
         </template>
       </ElAlert>
 
-      <div class="mb-1 text-sm">
-        {{ $t("pages.script.testRunOutput") }} ·
-        {{ $t("pages.script.testRunDuration") }}: {{ result.durationMs ?? 0 }}ms
+      <div
+        class="mb-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"
+      >
+        <span>{{ $t("pages.script.testRunOutput") }}</span>
+        <span class="font-mono tabular-nums">
+          {{ $t("pages.script.testRunDuration") }}: {{ result.durationMs ?? 0 }}ms
+        </span>
       </div>
-      <pre class="run-output">{{ contextText }}</pre>
+      <div
+        class="max-h-60 overflow-auto rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-[#263349] dark:bg-[#161f30]"
+      >
+        <span v-if="contextEntries.length === 0" class="text-xs text-slate-400">
+          {{ $t("pages.script.testRunNoOutput") }}
+        </span>
+        <pre
+          v-else
+          class="m-0 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+        ><span
+            v-for="(tok, idx) in contextTokens"
+            :key="idx"
+            :class="JSON_TOKEN_CLASS[tok.type]"
+          >{{ tok.text }}</span></pre>
+      </div>
     </template>
 
     <template #footer>
@@ -83,15 +130,20 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { ElAlert, ElButton, ElDescriptions, ElDescriptionsItem, ElDialog, ElInput, ElMessage } from "element-plus";
+import { ElAlert, ElButton, ElDialog, ElInput, ElMessage, ElTag } from "element-plus";
 import { Delete, Plus, VideoPlay } from "@element-plus/icons-vue";
 
 import {
   scriptLanguageToName,
+  scriptLanguageToTagType,
   useTestRunScript,
 } from "@/api/composables";
-import type { scriptservicev1_Script, scriptservicev1_TestRunScriptResponse } from "@/api/generated/admin/service/v1";
+import type {
+  scriptservicev1_Script,
+  scriptservicev1_TestRunScriptResponse,
+} from "@/api/generated/admin/service/v1";
 import { $t } from "@go-wind/admin-element";
+import { JSON_TOKEN_CLASS, formatMaybeJson, tokenizeJson } from "../task/task-format";
 
 const emit = defineEmits<{
   success: [];
@@ -105,15 +157,16 @@ const hadInvalidJson = ref(false);
 
 const { mutateAsync: testRun, isPending: loading } = useTestRunScript();
 
-const contextText = computed(() => {
-  const context = result.value?.context || {};
-  const entries = Object.entries(context);
-  if (entries.length === 0) return $t("pages.script.testRunNoOutput");
-  return JSON.stringify(
-    Object.fromEntries(entries.map(([k, v]) => [k, safeParse(v)])),
+const contextEntries = computed(() => Object.entries(result.value?.context || {}));
+
+const contextTokens = computed(() => {
+  if (contextEntries.value.length === 0) return [];
+  const raw = JSON.stringify(
+    Object.fromEntries(contextEntries.value.map(([k, v]) => [k, safeParse(v)])),
     null,
     2
   );
+  return tokenizeJson(formatMaybeJson(raw));
 });
 
 function addInputRow() {
@@ -141,6 +194,7 @@ async function handleRun() {
       try {
         JSON.parse(row.value);
       } catch {
+        // JSON 格式探测失败时标记为非法 JSON
         invalid = true;
       }
     }
@@ -163,6 +217,7 @@ function safeParse(value: string): unknown {
   try {
     return JSON.parse(value);
   } catch {
+    // 非 JSON 上下文值按原字符串回显
     return value;
   }
 }
@@ -171,16 +226,3 @@ defineExpose({
   open,
 });
 </script>
-
-<style lang="scss" scoped>
-.run-output {
-  max-height: 220px;
-  padding: 12px;
-  margin: 0;
-  overflow: auto;
-  font-size: 12px;
-  line-height: 1.5;
-  background: var(--el-fill-color-light);
-  border-radius: 6px;
-}
-</style>

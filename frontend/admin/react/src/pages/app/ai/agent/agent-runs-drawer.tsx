@@ -47,6 +47,7 @@ export default function AgentRunsDrawer({
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
     } catch {
+      // 历史 trace 非合法 JSON 时兜底为空数组
       return [];
     }
   };

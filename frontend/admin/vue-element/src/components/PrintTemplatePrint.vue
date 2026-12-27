@@ -76,15 +76,43 @@ async function loadTemplates(resourceKey: string) {
   const enabled = (resp.items || []).filter((item) => item.isEnabled !== false);
   const exact = enabled.filter((item) => item.resourceKey === resourceKey);
   const generic = enabled.filter((item) => !item.resourceKey);
-  return [...exact, ...generic];
+  return exact.length > 0 ? exact : generic;
+}
+
+function fillMissingFields(tplObj: any, data: any) {
+  const keys = new Set<string>();
+  const visit = (elements: any[]) => {
+    for (const el of elements || []) {
+      const fmt = el?.options?.formatter;
+      if (typeof fmt === "string") {
+        for (const m of fmt.matchAll(/\{([a-zA-Z0-9_.]+)\}/g)) {
+          if (m[1]) keys.add(m[1]);
+        }
+      }
+    }
+  };
+  visit(tplObj?.elements);
+  visit(tplObj?.header?.elements);
+  visit(tplObj?.footer?.elements);
+  const patchRow = (row: Record<string, unknown>) => {
+    const next = { ...row };
+    for (const k of keys) {
+      if (!k.includes(".") && (next[k] === undefined || next[k] === null)) {
+        next[k] = "";
+      }
+    }
+    return next;
+  };
+  return Array.isArray(data) ? data.map((r) => patchRow(r || {})) : patchRow(data || {});
 }
 
 async function renderPreview(tpl: any) {
   rendering.value = true;
   try {
+    const tplObj = JSON.parse(tpl.payload || "{}");
     const result = await renderHtmlPages(
-      JSON.parse(tpl.payload || "{}"),
-      printData.value as Record<string, any>,
+      tplObj,
+      fillMissingFields(tplObj, printData.value),
       window.location.origin,
       browserCodeRenderer
     );
@@ -96,6 +124,12 @@ async function renderPreview(tpl: any) {
         doc.open();
         doc.write(DOMPurify.sanitize(result.html));
         doc.close();
+        doc.documentElement.style.colorScheme = "light";
+        doc.documentElement.style.background = "#ffffff";
+        if (doc.body) {
+          doc.body.style.background = "#ffffff";
+          doc.body.style.color = "#111827";
+        }
       }
       rendering.value = false;
     }, 80);
@@ -185,7 +219,8 @@ defineExpose({ print });
 .preview-body {
   position: relative;
   height: 64vh;
-  background: var(--el-fill-color-light);
+  padding: 16px;
+  background: var(--el-bg-color-page);
   overflow: auto;
 }
 
@@ -196,8 +231,12 @@ defineExpose({ print });
 
 .preview-frame {
   width: 100%;
-  height: 64vh;
+  height: 100%;
   border: none;
+  background: #ffffff;
+  color-scheme: light;
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
 }
 
 .empty-hint {

@@ -5,137 +5,181 @@
     :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
     :close-guard="guard.allowClose"
   >
-    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <!-- 基本信息 -->
-      <ElFormItem :label="$t('pages.tenant.name')" prop="name" required>
-        <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
+      <!-- 分组 1：基本信息 -->
+      <div class="mb-5">
+        <div class="tenant-section-header">
+          <span class="tenant-section-title">{{ $t("pages.tenant.name") }} &amp; {{ $t("common.table.status") }}</span>
+        </div>
 
-      <ElFormItem :label="$t('pages.tenant.code')" prop="code" required>
-        <ElInput v-model="formData.code" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.tenant.name')" prop="name" required>
+            <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.tenant.type')" prop="type" required>
-        <ElSelect
-          v-model="formData.type"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in tenantTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+          <ElFormItem :label="$t('pages.tenant.code')" prop="code" required>
+            <ElInput v-model="formData.code" :placeholder="$t('common.placeholder.input')" clearable />
+          </ElFormItem>
+        </div>
+
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+          <ElFormItem :label="$t('pages.tenant.type')" prop="type" required>
+            <ElSelect
+              v-model="formData.type"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in tenantTypeList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('pages.tenant.auditStatus')" prop="auditStatus" required>
+            <ElSelect
+              v-model="formData.auditStatus"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in tenantAuditStatusList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('common.table.status')" prop="status" required>
+            <ElSelect
+              v-model="formData.status"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in tenantStatusList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </div>
+
+        <ElFormItem :label="$t('common.table.remark')">
+          <ElInput
+            v-model="formData.remark"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('common.placeholder.input')"
           />
-        </ElSelect>
-      </ElFormItem>
+        </ElFormItem>
+      </div>
 
-      <ElFormItem :label="$t('pages.tenant.auditStatus')" prop="auditStatus" required>
-        <ElSelect
-          v-model="formData.auditStatus"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in tenantAuditStatusList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <!-- 分组 2：订阅配置 -->
+      <div class="mb-5">
+        <div class="tenant-section-header">
+          <span class="tenant-section-title">{{ $t("pages.tenant.subscriptionPlan") }}</span>
+        </div>
 
-      <ElFormItem :label="$t('common.table.status')" prop="status" required>
-        <ElSelect
-          v-model="formData.status"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in tenantStatusList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.tenant.subscriptionPlan')" prop="subscriptionPlan">
+            <ElSelect
+              v-model="formData.subscriptionPlan"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in planOptions"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+              />
+            </ElSelect>
+          </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.remark')">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.tenant.subscriptionPlan')" prop="subscriptionPlan">
-        <ElSelect
-          v-model="formData.subscriptionPlan"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in planOptions"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.tenant.expiredAt')" prop="expiredAt">
-        <ElDatePicker
-          v-model="formData.expiredAt"
-          type="datetime"
-          :placeholder="$t('common.placeholder.select')"
-          class="w-full"
-        />
-      </ElFormItem>
-
-      <!-- 编辑模式下显示用量与配额 + 清理数据按钮 -->
-      <template v-if="!isCreate && usageData">
-        <ElDivider>{{ $t("pages.tenant.usageSection") }}</ElDivider>
-        <ElDescriptions :column="1" size="small" border>
-          <ElDescriptionsItem :label="$t('pages.tenant.usageUserCount')">
-            {{ usageData.userCount ?? 0 }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.tenant.usageStorage')">
-            {{ usageData.storageUsedBytes ?? 0 }} bytes
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.tenant.usageApiCalls')">
-            {{ usageData.apiCallCount ?? 0 }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.tenant.usagePlan')">
-            {{ usageData.planName ?? $t("pages.tenant.usageNoPlan") }}
-          </ElDescriptionsItem>
-        </ElDescriptions>
-        <div v-if="usageData.quotas && usageData.quotas.length" style="margin-top: 16px">
-          <div v-for="(q, idx) in usageData.quotas" :key="idx" style="margin-bottom: 12px">
-            <div style="margin-bottom: 4px">
-              {{ getQuotaLabel(q.quotaType) }}: {{ getQuotaCurrent(q.quotaType) }} /
-              {{ q.quotaValue ?? 0 }}
-            </div>
-            <ElProgress
-              :percentage="getQuotaPercent(q.quotaType, q.quotaValue ?? 0)"
-              :stroke-width="6"
+          <ElFormItem :label="$t('pages.tenant.expiredAt')" prop="expiredAt">
+            <ElDatePicker
+              v-model="formData.expiredAt"
+              type="datetime"
+              :placeholder="$t('common.placeholder.select')"
+              class="w-full"
             />
+          </ElFormItem>
+        </div>
+      </div>
+
+      <!-- 分组 3：用量与配额（编辑模式） -->
+      <template v-if="!isCreate && usageData">
+        <div class="mb-5">
+          <div class="tenant-section-header justify-between">
+            <span class="tenant-section-title">{{ $t("pages.tenant.usageSection") }}</span>
+            <ElTag size="small" round type="primary" effect="light">
+              {{ usageData.planName ?? $t("pages.tenant.usageNoPlan") }}
+            </ElTag>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="tenant-kpi-card">
+              <div class="tenant-kpi-label">{{ $t("pages.tenant.usageUserCount") }}</div>
+              <div class="tenant-kpi-value">{{ Number(usageData.userCount ?? 0).toLocaleString() }}</div>
+            </div>
+            <div class="tenant-kpi-card">
+              <div class="tenant-kpi-label">{{ $t("pages.tenant.usageStorage") }}</div>
+              <div class="tenant-kpi-value">{{ formatBytes(usageData.storageUsedBytes ?? 0) }}</div>
+            </div>
+            <div class="tenant-kpi-card">
+              <div class="tenant-kpi-label">{{ $t("pages.tenant.usageApiCalls") }}</div>
+              <div class="tenant-kpi-value">{{ Number(usageData.apiCallCount ?? 0).toLocaleString() }}</div>
+            </div>
+          </div>
+
+          <div v-if="usageData.quotas && usageData.quotas.length" class="mt-4 flex flex-col gap-3">
+            <div v-for="(q, idx) in usageData.quotas" :key="idx" class="tenant-quota-item">
+              <div class="mb-1.5 flex items-center justify-between text-xs">
+                <span class="font-medium text-[color:var(--el-text-color-primary)]">
+                  {{ getQuotaLabel(q.quotaType) }}
+                </span>
+                <span class="font-mono tabular-nums text-[color:var(--el-text-color-secondary)]">
+                  {{ formatQuotaValue(q.quotaType, getQuotaCurrent(q.quotaType)) }}
+                  <span class="mx-1 opacity-50">/</span>
+                  {{ formatQuotaValue(q.quotaType, q.quotaValue ?? 0) }}
+                </span>
+              </div>
+              <ElProgress
+                :percentage="getQuotaPercent(q.quotaType, q.quotaValue ?? 0)"
+                :status="getQuotaStatus(q.quotaType, q.quotaValue ?? 0)"
+                :stroke-width="6"
+              />
+            </div>
           </div>
         </div>
-        <div style="margin-top: 24px">
+
+        <!-- 危险操作区 -->
+        <div class="tenant-danger-box">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-[color:var(--el-color-danger)]">
+              {{ $t("pages.tenant.cleanupData") }}
+            </div>
+            <div class="mt-0.5 text-xs text-[color:var(--el-text-color-secondary)]">
+              {{ $t("pages.tenant.cleanupConfirmDesc") }}
+            </div>
+          </div>
           <ElPopconfirm
             :title="$t('pages.tenant.cleanupConfirmTitle')"
-            :content="$t('pages.tenant.cleanupConfirmDesc')"
             confirm-button-type="danger"
             @confirm="handleCleanup"
           >
             <template #reference>
-              <ElButton type="danger" :loading="cleanupLoading">
+              <ElButton type="danger" plain size="small" :loading="cleanupLoading" class="shrink-0">
                 {{ $t("pages.tenant.cleanupData") }}
               </ElButton>
             </template>
@@ -283,28 +327,52 @@ const usageData = ref<any>(null);
 const cleanupLoading = ref(false);
 const { mutateAsync: cleanupMut } = useCleanupTenantData();
 
-// 辅助函数：根据配额类型返回标签/当前值/百分比。
-
+// 辅助函数：兼容字符串枚举（protojson）与数字枚举（旧版）
+function normalizeQuotaType(qt: any): "USER_LIMIT" | "STORAGE" | "API_CALL" | "" {
+  if (qt === "USER_LIMIT" || qt === 1) return "USER_LIMIT";
+  if (qt === "STORAGE" || qt === 2) return "STORAGE";
+  if (qt === "API_CALL" || qt === 3) return "API_CALL";
+  return "";
+}
+function formatBytes(bytes: number | string): string {
+  const value = Number(bytes ?? 0);
+  if (!Number.isFinite(value) || value <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const idx = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
+  const num = value / Math.pow(1024, idx);
+  return `${num >= 10 || idx === 0 ? num.toFixed(0) : num.toFixed(1)} ${units[idx]}`;
+}
 function getQuotaLabel(qt: any): string {
-  if (qt === 1) return $t("pages.tenant.usageUserCount");
-  if (qt === 2) return $t("pages.tenant.usageStorage");
-  if (qt === 3) return $t("pages.tenant.usageApiCalls");
+  const key = normalizeQuotaType(qt);
+  if (key === "USER_LIMIT") return $t("pages.tenant.usageUserCount");
+  if (key === "STORAGE") return $t("pages.tenant.usageStorage");
+  if (key === "API_CALL") return $t("pages.tenant.usageApiCalls");
   return $t("pages.tenant.quotaType");
 }
 function getQuotaCurrent(qt: any): number {
   const ud = usageData.value as any;
   if (!ud) return 0;
-  // 64-bit 计数经 protojson 是字符串，参与算术前统一转数字
-  if (qt === 1) return Number(ud.userCount ?? 0);
-  if (qt === 2) return Number(ud.storageUsedBytes ?? 0);
-  if (qt === 3) return Number(ud.apiCallCount ?? 0);
+  const key = normalizeQuotaType(qt);
+  if (key === "USER_LIMIT") return Number(ud.userCount ?? 0);
+  if (key === "STORAGE") return Number(ud.storageUsedBytes ?? 0);
+  if (key === "API_CALL") return Number(ud.apiCallCount ?? 0);
   return 0;
+}
+function formatQuotaValue(qt: any, val: number | string): string {
+  if (normalizeQuotaType(qt) === "STORAGE") return formatBytes(val);
+  return Number(val ?? 0).toLocaleString();
 }
 function getQuotaPercent(qt: any, limit: number | string): number {
   const current = getQuotaCurrent(qt);
   const numLimit = Number(limit ?? 0);
   if (numLimit <= 0) return 0;
-  return Math.min(100, (current / numLimit) * 100);
+  return Math.min(100, Math.round((current / numLimit) * 100));
+}
+function getQuotaStatus(qt: any, limit: number | string): "" | "warning" | "exception" {
+  const pct = getQuotaPercent(qt, limit);
+  if (pct >= 95) return "exception";
+  if (pct >= 80) return "warning";
+  return "";
 }
 
 async function handleCleanup() {
@@ -421,7 +489,8 @@ watch(visible, async (val) => {
         try {
           const res = await fetchTenantUsage({ id: rowId });
           usageData.value = res ?? null;
-        } catch {
+        } catch (error) {
+          console.error("加载租户用量失败", error);
           usageData.value = null;
         }
       } else {
@@ -519,8 +588,9 @@ async function createTenantWithAdminUser() {
       ElMessage.error($t("pages.tenant.tenant_code_exists"));
       return;
     }
-  } catch {
+  } catch (error) {
     // 查询本身失败（网络/500 等），不能误判为编码已存在
+    console.error("校验租户编码唯一性失败", error);
     ElMessage.error($t("common.operationFailed"));
     return;
   }
@@ -575,5 +645,59 @@ async function updateTenant() {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+}
+
+.tenant-section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.tenant-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--el-text-color-secondary);
+}
+
+.tenant-kpi-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.tenant-kpi-label {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.tenant-kpi-value {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+}
+
+.tenant-quota-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.tenant-danger-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--el-color-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--el-color-danger) 6%, transparent);
 }
 </style>

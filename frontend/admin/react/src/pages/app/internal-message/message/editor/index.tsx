@@ -73,7 +73,10 @@ const InternalMessageEditor = () => {
           })),
         );
       })
-      .catch(() => setCategories([]));
+      .catch((err) => {
+        console.error('Failed to load message categories:', err);
+        setCategories([]);
+      });
   }, []);
 
   // 新建模式加载用户列表供「指定用户」选择
@@ -88,7 +91,10 @@ const InternalMessageEditor = () => {
           })),
         );
       })
-      .catch(() => setUsers([]));
+      .catch((err) => {
+        console.error('Failed to load users for target selection:', err);
+        setUsers([]);
+      });
   }, [isEdit]);
 
   // 编辑模式回填数据
@@ -232,6 +238,7 @@ const InternalMessageEditor = () => {
                   <Input
                     size="large"
                     allowClear
+                    showCount
                     maxLength={200}
                     placeholder={t('titlePlaceholder')}
                   />
@@ -245,7 +252,7 @@ const InternalMessageEditor = () => {
                 >
                   <Editor
                     editorType={EditorType.RICH_TEXT}
-                    height={500}
+                    height={560}
                     placeholder={t('contentPlaceholder')}
                   />
                 </Form.Item>
@@ -313,7 +320,7 @@ const InternalMessageEditor = () => {
                       <Alert
                         type="warning"
                         showIcon
-                        message={t('sendAllWarning')}
+                        title={t('sendAllWarning')}
                         style={{ marginBottom: 16 }}
                       />
                     )}
@@ -334,6 +341,25 @@ const InternalMessageEditor = () => {
                         />
                       </Form.Item>
                     )}
+
+                    <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-xs leading-5 text-slate-600 dark:border-[#263349] dark:bg-[#161f30]/60 dark:text-slate-300">
+                      <div className="mb-1 flex items-center justify-between">
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
+                          发送摘要
+                        </span>
+                        <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[11px] leading-4 text-blue-600 dark:text-blue-400">
+                          {statusWatch === 'DRAFT' ? '草稿' : '立即发布'}
+                        </span>
+                      </div>
+                      <div>
+                        目标范围：{sendScope === 'ALL' ? '全员可见' : '指定用户'}
+                      </div>
+                      <div className="text-slate-400 dark:text-slate-400">
+                        {statusWatch === 'DRAFT'
+                          ? '保存后仅保存在草稿箱，不会立即向用户推送通知。'
+                          : '提交后将按所选范围立即发送站内信并触发实时推送。'}
+                      </div>
+                    </div>
                   </>
                 )}
               </Card>

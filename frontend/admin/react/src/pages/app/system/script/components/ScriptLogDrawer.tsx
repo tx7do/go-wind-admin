@@ -45,20 +45,24 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
     {
       title: t('logScriptName'),
       dataIndex: 'scriptName',
-      width: 160,
+      width: 155,
       ellipsis: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs">{record.scriptName || '-'}</span>
+      ),
     },
     {
       title: t('language'),
       dataIndex: 'language',
-      width: 80,
+      width: 70,
       hideInSearch: true,
-      render: (_, record) => (record.language ? <Tag>{record.language}</Tag> : '-'),
+      render: (_, record) =>
+        record.language ? <Tag className="!m-0 font-mono text-xs">{record.language}</Tag> : '-',
     },
     {
       title: t('logTrigger'),
       dataIndex: 'triggerType',
-      width: 100,
+      width: 85,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -69,21 +73,30 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
       },
       render: (_, record) => {
         const trigger = record.triggerType || '';
-        return <Tag color={triggerColorMap[trigger] || 'default'}>{trigger}</Tag>;
+        return (
+          <Tag color={triggerColorMap[trigger] || 'default'} className="!m-0 font-mono text-xs">
+            {trigger}
+          </Tag>
+        );
       },
     },
     {
       title: t('hookPoint'),
       dataIndex: 'hookPoint',
-      width: 140,
+      width: 165,
       ellipsis: true,
       hideInSearch: true,
-      render: (_, record) => record.hookPoint || '-',
+      render: (_, record) =>
+        record.hookPoint ? (
+          <span className="font-mono text-xs">{record.hookPoint}</span>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('logSuccess'),
       dataIndex: 'success',
-      width: 90,
+      width: 85,
       valueType: 'select',
       fieldProps: {
         options: [
@@ -93,17 +106,24 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
       },
       render: (_, record) =>
         record.success ? (
-          <Tag color="success">{t('testRunSuccess')}</Tag>
+          <Tag color="success" className="!m-0">
+            {t('testRunSuccess')}
+          </Tag>
         ) : (
-          <Tag color="error">{t('testRunFailed')}</Tag>
+          <Tag color="error" className="!m-0">
+            {t('testRunFailed')}
+          </Tag>
         ),
     },
     {
       title: t('testRunDuration'),
       dataIndex: 'durationMs',
-      width: 90,
+      width: 72,
+      align: 'right',
       hideInSearch: true,
-      render: (_, record) => `${record.durationMs ?? 0}ms`,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{`${record.durationMs ?? 0}ms`}</span>
+      ),
     },
     {
       title: t('logError'),
@@ -112,17 +132,26 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
       ellipsis: true,
       render: (_, record) =>
         record.error ? (
-          <Tooltip title={<pre style={{ margin: 0, whiteSpace: 'pre-wrap', maxHeight: 300, overflow: 'auto' }}>{record.error}</pre>}>
-            <span style={{ color: 'var(--gowind-danger-text)' }}>{record.error}</span>
+          <Tooltip
+            styles={{ container: { maxWidth: 460 } }}
+            title={
+              <pre className="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">
+                {record.error}
+              </pre>
+            }
+          >
+            <span className="font-mono text-xs" style={{ color: 'var(--gowind-danger-text)' }}>
+              {record.error}
+            </span>
           </Tooltip>
         ) : (
-          '-'
+          <span className="text-slate-400">-</span>
         ),
     },
     {
       title: t('logCreatedAt'),
       dataIndex: 'createdAt',
-      width: 170,
+      width: 155,
       valueType: 'dateTime',
       hideInSearch: true,
     },
@@ -133,10 +162,10 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
       title={t('viewTitle')}
       open={open}
       onClose={onClose}
-      size={960}
+      size={1180}
       forceRender
     >
-      <div className="page-container-content h-full">
+      <div className="page-container-content flex h-full flex-col">
       <ListTable<ScriptLog>
         actionRef={actionRef}
         columns={columns}
@@ -162,9 +191,12 @@ const ScriptLogDrawer: React.FC<ScriptLogDrawerProps> = ({ open, onClose }) => {
           };
         }}
         rowKey="id"
-        search={{ optionRender: searchOptionRender,
+        search={{
+          optionRender: searchOptionRender,
           labelWidth: 'auto',
-          defaultCollapsed: false, collapseRender: false,
+          defaultCollapsed: false,
+          collapseRender: false,
+          span: { xs: 24, sm: 12, md: 6, lg: 6, xl: 6, xxl: 6 },
         }}
         pagination={{
           defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,

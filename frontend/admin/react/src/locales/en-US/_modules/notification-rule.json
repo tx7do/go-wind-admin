@@ -78,5 +78,9 @@
   "channelMap.WEBHOOK": "Webhook",
   "channelMap.INTERNAL": "In-app",
   "channelMap.EXT": "Extended",
-  "webhookUrlHint": "Each delivery POSTs a JSON payload here. Private and loopback addresses are refused by default (SSRF guard); set NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 to allow them"
+  "webhookUrlHint": "Each delivery POSTs a JSON payload here. Private and loopback addresses are refused by default (SSRF guard); set NOTIFICATION_WEBHOOK_ALLOW_PRIVATE=1 to allow them",
+  "sectionRoute": "Routing Rule",
+  "sectionTarget": "Channel Config & Subscribers",
+  "sectionStatus": "Status & Notes",
+  "shortEdit": "Edit"
 }

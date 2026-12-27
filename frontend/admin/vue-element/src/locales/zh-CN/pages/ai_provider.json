@@ -31,5 +31,8 @@
   "apiKeyHintLabel": "当前 Key",
   "enabledOn": "启用",
   "enabledOff": "禁用",
-  "notSet": "未设置"
+  "notSet": "未设置",
+  "sectionBasic": "基础信息",
+  "sectionAuth": "认证与高级配置",
+  "sectionStatus": "状态与备注"
 }

@@ -13,5 +13,11 @@
   "sentAt": "Completed at",
   "lastError": "Failure reason",
   "exportServerSuccess": "Download started",
-  "exportServerFailed": "Server-side export failed"
+  "exportServerFailed": "Server-side export failed",
+  "actions": "Actions",
+  "detail": "Details",
+  "detailTitle": "Delivery Details",
+  "sectionSummary": "Delivery Summary",
+  "sectionMeta": "Metadata",
+  "sectionError": "Failure Reason"
 }

@@ -1,20 +1,26 @@
 <template>
   <div class="app-container ai-query-page h-full flex flex-1 flex-col">
     <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto pb-2">
-      <!-- 标题 + 示例问题（仅首轮前展示） -->
-      <div v-if="rounds.length === 0" class="flex flex-col items-center gap-3 py-10 text-center">
-        <Icon icon="lucide:zap" class="text-5xl query-empty__icon" />
+      <!-- 标题 + 示例问题（仅首轮前展示，垂直居中消除大面积留白） -->
+      <div v-if="rounds.length === 0" class="my-auto flex flex-col items-center gap-3 px-4 py-12 text-center">
+        <div class="mb-1 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-500/10">
+          <Icon icon="lucide:zap" class="text-2xl text-blue-500" />
+        </div>
         <div class="text-lg font-semibold">{{ t("pages.ai_query.title") }}</div>
-        <div class="text-sm query-hint">{{ t("pages.ai_query.emptyDesc") }}</div>
-        <div class="mt-2 flex flex-wrap justify-center gap-2">
-          <ElButton
+        <div class="query-hint max-w-md text-xs leading-relaxed">{{ t("pages.ai_query.emptyDesc") }}</div>
+        <div class="mt-4 grid w-full max-w-2xl grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <button
             v-for="key in sampleKeys"
             :key="key"
-            size="small"
+            type="button"
+            class="group flex cursor-pointer flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left text-xs leading-relaxed text-slate-700 transition-colors hover:border-blue-500/50 hover:bg-blue-500/5 dark:border-[#243247] dark:bg-[#0f172a]/70 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-[#142038]"
             @click="input = t(`pages.ai_query.${key}`)"
           >
-            {{ t(`pages.ai_query.${key}`) }}
-          </ElButton>
+            <span>{{ t(`pages.ai_query.${key}`) }}</span>
+            <span class="inline-flex items-center justify-end text-[11px] text-slate-400 transition-colors group-hover:text-blue-400">
+              <Icon icon="lucide:arrow-right" />
+            </span>
+          </button>
         </div>
       </div>
 
@@ -29,7 +35,7 @@
 
         <!-- 结果卡片：左侧 -->
         <div class="flex items-start gap-3">
-          <div class="query-card min-w-0 flex-1 rounded-xl p-4">
+          <div class="min-w-0 flex-1 rounded-xl border border-solid border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a] dark:shadow-none">
             <div v-if="round.loading" class="flex items-center gap-2 text-sm query-hint">
               <span class="query-dot inline-block h-2 w-2 animate-pulse rounded-full" />
               {{ t("pages.ai_query.thinking") }}
@@ -39,7 +45,7 @@
                 <summary class="cursor-pointer text-xs query-hint">
                   {{ t("pages.ai_query.generatedSql") }}
                 </summary>
-                <pre class="query-sql mt-2 overflow-x-auto rounded-lg p-3 text-xs leading-relaxed">{{ round.sql }}</pre>
+                <pre class="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-[#243247] dark:bg-[#0b1220] dark:text-slate-200">{{ round.sql }}</pre>
               </details>
 
               <QueryResultCard
@@ -67,18 +73,32 @@
       </div>
     </div>
 
-    <!-- 输入区（吸底） -->
-    <div class="query-composer sticky bottom-0 mt-4 p-4">
-      <div class="mx-auto flex w-full max-w-4xl items-end gap-2">
+    <!-- 输入区（全宽吸底，对齐 react 基准） -->
+    <div class="-mx-5 -mb-5 shrink-0 border-t border-solid border-slate-200 bg-white/95 p-4 backdrop-blur dark:border-[#202c40] dark:bg-[#10192b]/95">
+      <div class="mx-auto flex w-full max-w-4xl items-center gap-2">
+        <ElButton
+          v-if="rounds.length > 0"
+          size="large"
+          :icon="Delete"
+          :disabled="loading"
+          :title="t('pages.ai_query.clear', '清空')"
+          @click="rounds = []"
+        />
         <ElInput
           v-model="input"
-          type="textarea"
-          :autosize="{ minRows: 1, maxRows: 4 }"
+          size="large"
+          clearable
           :placeholder="t('pages.ai_query.inputPlaceholder')"
           :disabled="loading"
-          @keydown.enter.exact.prevent="handleAsk()"
+          @keyup.enter="handleAsk()"
         />
-        <ElButton type="primary" :loading="loading" :disabled="!input.trim()" @click="handleAsk()">
+        <ElButton
+          size="large"
+          type="primary"
+          :loading="loading"
+          :disabled="!input.trim()"
+          @click="handleAsk()"
+        >
           {{ loading ? t("pages.ai_query.thinking") : t("pages.ai_query.ask") }}
         </ElButton>
       </div>
@@ -89,6 +109,7 @@
 <script lang="ts" setup>
 import { nextTick, ref } from "vue";
 import { ElButton, ElInput, ElMessage, ElTable, ElTableColumn, ElTag } from "element-plus";
+import { Delete } from "@element-plus/icons-vue";
 import { Icon } from "@iconify/vue";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
@@ -186,10 +207,6 @@ async function handleAsk() {
   min-height: 0;
 }
 
-.query-empty__icon {
-  color: var(--gowind-primary-text);
-}
-
 .query-hint {
   color: var(--el-text-color-secondary);
 }
@@ -199,18 +216,8 @@ async function handleAsk() {
   background: var(--el-color-primary);
 }
 
-.query-card {
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-}
-
 .query-dot {
   background: var(--el-color-primary);
-}
-
-.query-sql {
-  color: var(--el-text-color-regular);
-  background: var(--el-fill-color-light);
 }
 
 .query-error {
@@ -221,11 +228,6 @@ async function handleAsk() {
 .query-answer {
   background: var(--el-color-primary-light-9);
   border: 1px solid var(--el-color-primary-light-7);
-}
-
-.query-composer {
-  background: var(--el-bg-color);
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 .markdown-body {

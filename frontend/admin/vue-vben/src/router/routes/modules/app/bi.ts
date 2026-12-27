@@ -9,8 +9,8 @@ const routes: RouteRecordRaw[] = [
     path: '/bi',
     component: BasicLayout,
     meta: {
-      icon: 'lucide:bar-chart-3',
-      order: 2,
+      icon: 'lucide:pie-chart',
+      order: 20,
       title: $t('page.bi.title'),
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
@@ -27,24 +27,24 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        name: 'BiDesigner',
-        path: '/bi/designer',
-        component: () => import('#/views/app/bi/designer/index.vue'),
-        meta: {
-          order: 2,
-          icon: 'lucide:pencil-ruler',
-          title: $t('page.bi.designer'),
-          authority: ['sys:platform_admin', 'sys:tenant_manager'],
-        },
-      },
-      {
         name: 'BiManage',
         path: '/bi/manage',
         component: () => import('#/views/app/bi/manage/index.vue'),
         meta: {
-          order: 3,
-          icon: 'lucide:layout-dashboard',
+          order: 2,
+          icon: 'lucide:panels-top-left',
           title: $t('page.bi.manage'),
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
+        },
+      },
+      {
+        name: 'BiDesigner',
+        path: '/bi/designer',
+        component: () => import('#/views/app/bi/designer/index.vue'),
+        meta: {
+          order: 3,
+          icon: 'lucide:paintbrush',
+          title: $t('page.bi.designer'),
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },

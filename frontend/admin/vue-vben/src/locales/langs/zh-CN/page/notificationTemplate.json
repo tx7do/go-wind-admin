@@ -6,9 +6,9 @@
   "codeHint": "发送方以 template_code 引用；仅字母、数字、下划线与连字符。创建后不可改（改码等于让所有引用悬空）。",
   "codePattern": "仅限字母、数字、下划线与连字符，1-64 位",
   "titleTemplate": "标题模板",
-  "titleTemplatePlaceholder": "如：订单 {{orderNo}} 已发货",
+  "titleTemplatePlaceholder": "如：订单 {'{{orderNo}}'} 已发货",
   "contentTemplate": "正文模板",
-  "contentTemplatePlaceholder": "如：亲爱的 {{name}}，您的订单已发出",
+  "contentTemplatePlaceholder": "如：亲爱的 {'{{name}}'}，您的订单已发出",
   "isEnabled": "启用",
   "enabledOn": "启用",
   "enabledOff": "停用",
@@ -20,7 +20,7 @@
   "renderedTitle": "渲染后标题",
   "renderedContent": "渲染后正文",
   "varsJson": "变量集（JSON）",
-  "varsJsonPlaceholder": "{\"orderNo\": \"A1024\", \"name\": \"张三\"}",
+  "varsJsonPlaceholder": "{'{\"orderNo\": \"A1024\", \"name\": \"张三\"}'}",
   "varsJsonHint": "模板引用了这里没有的占位符时渲染会报错（占位符名单独指出）。",
   "varsJsonInvalid": "变量集不是合法 JSON",
   "renderFailed": "渲染失败",
@@ -34,5 +34,11 @@
   "requiredCode": "请输入模板编码",
   "requiredTitleTemplate": "请输入标题模板",
   "requiredContentTemplate": "请输入正文模板",
-  "delete": "删除"
+  "txCodeHintTitle": "事务性邮件覆写约定",
+  "txCodeHint": "以下 code 为事务性邮件的覆写锚：模板存在且启用时，对应系统邮件改用本模板渲染（缺失/停用/渲染失败自动回落内置文案，绝不阻断发送）——pwd_reset_code（找回密码验证码）、contact_bind_code（邮箱换绑验证码）、channel_test_email（渠道测试邮件）、rule_test_notification（路由规则测试通知）。",
+  "delete": "删除",
+  "sectionBasic": "基础信息",
+  "sectionContent": "模板内容",
+  "sectionStatus": "状态与备注",
+  "shortEdit": "编辑"
 }

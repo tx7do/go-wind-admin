@@ -4,7 +4,7 @@ import { ref, watch } from 'vue';
 import { $t } from '@vben/locales';
 import { LucideTrash2 } from '@vben/icons';
 
-import { Input, message, Modal, Popconfirm, Table, Tag } from 'ant-design-vue';
+import { Button, Empty, Input, message, Modal, Popconfirm, Table, Tag } from 'ant-design-vue';
 
 import { deleteAiDoc, fetchListAiDocs, uploadAiDoc } from '#/api';
 import type {
@@ -51,10 +51,33 @@ watch(
 
 const columns = [
   { title: $t('page.aiKnowledge.docName'), dataIndex: 'name', ellipsis: true },
-  { title: $t('page.aiKnowledge.docStatus'), dataIndex: 'status', width: 90 },
-  { title: $t('page.aiKnowledge.docChunks'), dataIndex: 'chunkCount', width: 80 },
-  { title: $t('page.aiKnowledge.action'), dataIndex: 'action', width: 80 },
+  { title: $t('page.aiKnowledge.docStatus'), dataIndex: 'status', width: 96 },
+  {
+    title: $t('page.aiKnowledge.docChunks'),
+    dataIndex: 'chunkCount',
+    width: 84,
+    align: 'right' as const,
+  },
+  {
+    title: $t('page.aiKnowledge.action'),
+    dataIndex: 'action',
+    width: 72,
+    align: 'center' as const,
+  },
 ];
+
+function docStatusColor(status?: string): string {
+  if (status === 'READY') return 'success';
+  if (status === 'PENDING' || status === 'INDEXING') return 'processing';
+  return 'error';
+}
+
+function docStatusLabel(status?: string): string {
+  const key = status || 'FAILED';
+  const mapKey = `page.aiKnowledge.docStatusMap.${key}`;
+  const translated = $t(mapKey);
+  return translated === mapKey ? key : translated;
+}
 
 async function handleUpload() {
   if (!props.base?.id || !docName.value.trim() || !docContent.value.trim()) return;
@@ -90,54 +113,79 @@ async function handleDelete(row: AiDoc) {
     :footer="null"
     :open="visible"
     :title="`${$t('page.aiKnowledge.docs')}：${base?.name || ''}`"
-    width="680px"
+    :width="720"
     @cancel="emit('update:visible', false)"
     @close="resetForm"
   >
-    <!-- 上传区：纯文本直接入库（切片 → 向量化） -->
-    <div class="mb-4 space-y-2">
-      <Input v-model:value="docName" :maxlength="100" :placeholder="$t('page.aiKnowledge.docName')" />
+    <!-- 上传区：冷海蓝卡片，纯文本直接入库（切片 → 向量化） -->
+    <div class="mb-4 flex flex-col gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+      <Input
+        v-model:value="docName"
+        :maxlength="100"
+        :placeholder="$t('page.aiKnowledge.docName')"
+        allow-clear
+      />
       <Input.TextArea
         v-model:value="docContent"
+        :auto-size="{ minRows: 4, maxRows: 8 }"
         :maxlength="50000"
         :placeholder="$t('page.aiKnowledge.docContentPlaceholder')"
-        :rows="5"
         show-count
+        style="resize: none"
       />
-      <a-button
-        :disabled="!docName.trim() || !docContent.trim()"
-        :loading="uploading"
-        type="primary"
-        @click="handleUpload"
-      >
-        {{ $t('page.aiKnowledge.upload') }}
-      </a-button>
+      <div class="mt-1 flex flex-wrap items-center gap-2">
+        <Button
+          :disabled="!docName.trim() || !docContent.trim()"
+          :loading="uploading"
+          type="primary"
+          @click="handleUpload"
+        >
+          {{ $t('page.aiKnowledge.upload') }}
+        </Button>
+      </div>
     </div>
 
-    <Table
-      :columns="columns"
-      :data-source="docs"
-      :loading="loading"
-      :pagination="false"
-      row-key="id"
-      size="small"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'status'">
-          <Tag v-if="record.status === 'READY'" color="success">READY</Tag>
-          <Tag v-else color="error">{{ record.status || 'FAILED' }}</Tag>
+    <!-- 文档列表卡片 -->
+    <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-[#243247]">
+      <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-medium text-slate-600 dark:border-[#243247] dark:bg-[#0f172a]/70 dark:text-slate-300">
+        <span>{{ $t('page.aiKnowledge.docs') }}</span>
+        <span class="rounded-full bg-slate-500/15 px-2 py-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+          {{ docs.length }}
+        </span>
+      </div>
+      <Table
+        :columns="columns"
+        :data-source="docs"
+        :loading="loading"
+        :pagination="false"
+        :scroll="{ y: 280 }"
+        row-key="id"
+        size="small"
+      >
+        <template #emptyText>
+          <Empty :description="$t('page.aiKnowledge.noDocs')" :image="Empty.PRESENTED_IMAGE_SIMPLE" />
         </template>
-        <template v-else-if="column.dataIndex === 'action'">
-          <Popconfirm
-            :title="$t('page.aiKnowledge.deleteDocConfirm')"
-            @confirm="handleDelete(record)"
-          >
-            <a-button danger size="small" type="text">
-              <LucideTrash2 />
-            </a-button>
-          </Popconfirm>
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.dataIndex === 'status'">
+            <Tag :color="docStatusColor(record.status)" class="m-0">
+              {{ docStatusLabel(record.status) }}
+            </Tag>
+          </template>
+          <template v-else-if="column.dataIndex === 'chunkCount'">
+            <span class="font-mono text-xs tabular-nums">{{ record.chunkCount ?? 0 }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'action'">
+            <Popconfirm
+              :title="$t('page.aiKnowledge.deleteDocConfirm')"
+              @confirm="handleDelete(record)"
+            >
+              <Button danger size="small" type="link">
+                <LucideTrash2 />
+              </Button>
+            </Popconfirm>
+          </template>
         </template>
-      </template>
-    </Table>
+      </Table>
+    </div>
   </Modal>
 </template>

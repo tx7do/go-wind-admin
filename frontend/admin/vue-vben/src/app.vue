@@ -116,13 +116,96 @@ html.dark .tabs-chrome .tabs-chrome__item.is-active .tabs-chrome__background-aft
   fill: color-mix(in srgb, hsl(var(--primary)) 18%, #161f30);
 }
 
-/* §2.3 弹窗域同层（2026-11-08 对齐 react 基准）：antdv Modal 面 = colorBgElevated
-   #1C2128，域内原生 Table 的面（全局 = colorBgContainer #111827）在弹窗里成了
-   比面深一档的倒置内嵌——随弹窗面同层，仅靠边框区分。
-   antdv cssinjs 规则带 :where 前缀零特异度，本条 (0,2,0) 直接压过，无需 !important。
-   亮色两态同为白、天然同层，无需规则。 */
-html.dark .ant-modal .ant-table {
-  background-color: #1c2128;
+/* ========== Modal 全局结构与外观（对齐 react pro-components-dark.css） ==========
+   亮/暗双主题统一 header/footer 分割线、12px 圆角与关闭按钮 focus-ring 清理；
+   暗色统一冷海蓝 #111827 + #263349 边，弹窗域内嵌表格随面同层。 */
+.ant-modal .ant-modal-container,
+.ant-modal .ant-modal-content {
+  border-radius: 12px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.ant-modal .ant-modal-header {
+  margin-bottom: 0 !important;
+  padding: 16px 24px !important;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.ant-modal .ant-modal-body {
+  padding: 20px 24px !important;
+}
+.ant-modal .ant-modal-footer {
+  margin-top: 0 !important;
+  padding: 12px 24px !important;
+  border-top: 1px solid hsl(var(--border));
+}
+.ant-modal .ant-modal-close {
+  top: 12px !important;
+  inset-inline-end: 14px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ant-modal .ant-modal-close:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ant-modal .ant-modal-close:focus-visible {
+  outline: 1px solid rgba(148, 163, 184, 0.35) !important;
+  outline-offset: 0 !important;
+}
+html.dark .ant-modal .ant-modal-container,
+html.dark .ant-modal .ant-modal-content {
+  background-color: #111827 !important;
+  border: 1px solid #263349 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+}
+html.dark .ant-modal .ant-modal-header {
+  background-color: #111827 !important;
+  border-bottom-color: #263349 !important;
+}
+html.dark .ant-modal .ant-modal-footer {
+  background-color: #111827 !important;
+  border-top-color: #263349 !important;
+}
+html.dark .ant-modal .ant-modal-close {
+  color: #94a3b8 !important;
+}
+html.dark .ant-modal .ant-modal-close:hover {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+  color: #f8fafc !important;
+}
+html.dark .ant-modal .ant-table,
+html.dark .ant-modal .ant-table-placeholder {
+  background-color: #111827 !important;
+}
+
+/* 暗黑模式：Segmented 层次与选中态优化（对齐冷海蓝输入控件材质） */
+html.dark .ant-segmented {
+  background-color: #131c2e !important;
+  border: 1px solid #263349 !important;
+  border-radius: 8px !important;
+  padding: 2px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+}
+html.dark .ant-segmented .ant-segmented-item,
+html.dark .ant-segmented .ant-segmented-thumb {
+  border-radius: 6px !important;
+}
+html.dark .ant-segmented .ant-segmented-item {
+  color: #94a3b8 !important;
+}
+html.dark .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+  color: #e2e8f0 !important;
+}
+html.dark .ant-segmented .ant-segmented-item-selected,
+html.dark .ant-segmented .ant-segmented-thumb {
+  background-color: #24344d !important;
+  color: #f8fafc !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 /* §2.3 / §4 表头权威档：暗色 #1F2937 / #F8FAFC；浅色清透冷白 #F4F7FB。 */
@@ -179,6 +262,22 @@ html.dark
   background-color: #161f30;
 }
 
+/* 消除 affix-wrapper / InputNumber / DatePicker 内层原生 input 的深色底矩形（双层套框穿帮） */
+html.dark .ant-input-affix-wrapper > input.ant-input,
+html.dark .ant-input-affix-wrapper > textarea.ant-input,
+html.dark .ant-input-number-input,
+html.dark .ant-picker-input > input {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 暗黑模式全局表单标签对齐 §2.3 #DCE3ED（防止误染绿色或对比度异常） */
+html.dark form label:not([class*='text-destructive']):not([class*='text-danger']),
+html.dark .ant-form-item-label > label {
+  color: #dce3ed;
+}
+
 html.dark .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):not(.ant-input-affix-wrapper-focused):not(.ant-input-affix-wrapper-status-error):not(.ant-input-affix-wrapper-status-warning),
 html.dark .ant-input:not(.ant-input-affix-wrapper .ant-input):not(.ant-input-disabled):not(:focus):not(.ant-input-status-error):not(.ant-input-status-warning),
 html.dark .ant-input-number:not(.ant-input-number-disabled):not(.ant-input-number-focused):not(.ant-input-number-status-error):not(.ant-input-number-status-warning),
@@ -197,6 +296,133 @@ html.dark
   .ant-select:not(.ant-select-disabled):not(.ant-select-customize-input):not(.ant-select-focused):not(.ant-select-status-error):not(.ant-select-status-warning):hover
   .ant-select-selector {
   border-color: #3b4c66;
+}
+
+/* 暗黑模式复选框/树复选框（ant-design-vue 4.x 本体在 -inner）：提亮未勾选边框 */
+html.dark .ant-checkbox-inner,
+html.dark .ant-tree-checkbox-inner {
+  background-color: #161f30;
+  border-color: #475569;
+}
+
+html.dark .ant-checkbox-wrapper:hover .ant-checkbox-inner,
+html.dark .ant-checkbox:hover .ant-checkbox-inner,
+html.dark .ant-tree-checkbox:hover .ant-tree-checkbox-inner {
+  border-color: hsl(var(--primary));
+}
+
+html.dark .ant-checkbox-checked .ant-checkbox-inner,
+html.dark .ant-tree-checkbox-checked .ant-tree-checkbox-inner {
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+}
+
+/* 暗黑模式分段单选按钮（对齐 react / vue-element） */
+html.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked) {
+  background-color: #161f30;
+  border-color: #263349;
+  color: #94a3b8;
+}
+
+html.dark .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):hover {
+  color: #e2e8f0;
+}
+
+/* 暗黑模式富文本编辑器（TipTap）：统一冷调深蓝 + 去掉原生颜色选择器刺眼白框 */
+html.dark .tiptap-editor-wrapper.tiptap-editor-dark {
+  --tte-bg-primary: #0f172a !important;
+  --tte-bg-secondary: #161f30 !important;
+  --tte-bg-tertiary: #1e293b !important;
+  --tte-toolbar-bg: #161f30 !important;
+  --tte-statusbar-bg: #161f30 !important;
+  --tte-border-primary: #263349 !important;
+  --tte-border-secondary: #1e293b !important;
+  --tte-toolbar-btn-hover: #223047 !important;
+}
+
+html.dark .tiptap-editor-dark .toolbar-color-picker {
+  background-color: #161f30 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+html.dark .tiptap-editor-dark .toolbar-color-picker:hover {
+  border-color: hsl(var(--primary)) !important;
+}
+
+html.dark .tiptap-editor-dark .toolbar-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+html.dark .tiptap-editor-dark .toolbar-color-picker::-webkit-color-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+/* ========== 暗黑模式：Monaco 代码编辑器冷海蓝主题覆写（对齐 react pro-components-dark.css） ========== */
+html.dark .monaco-editor,
+html.dark .monaco-editor-background,
+html.dark .monaco-editor .inputarea.ime-input,
+html.dark .monaco-editor .margin,
+html.dark .monaco-editor .minimap,
+html.dark .monaco-editor .minimap-shadow-visible {
+  background-color: #111827 !important;
+  --vscode-editor-background: #111827 !important;
+  --vscode-editorGutter-background: #111827 !important;
+}
+
+html.dark .monaco-editor .margin {
+  border-right: 1px solid #1e2a3f;
+}
+
+html.dark .monaco-editor .view-overlays .current-line {
+  background-color: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.14) !important;
+}
+
+html.dark .monaco-editor .margin-view-overlays .current-line-margin {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  border: none !important;
+}
+
+html.dark .monaco-editor .line-numbers {
+  color: #64748b !important;
+}
+
+html.dark .monaco-editor .line-numbers.active-line-number {
+  color: #cbd5e1 !important;
+}
+
+html.dark .monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(148, 163, 184, 0.25) !important;
+  border-radius: 9999px !important;
+}
+
+html.dark .monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(148, 163, 184, 0.45) !important;
+}
+
+html.dark .monaco-editor .decorationsOverviewRuler,
+html.dark .monaco-editor .overview-ruler {
+  background-color: transparent !important;
+}
+
+/* 暗黑模式 Popover：统一冷海蓝表面 + 细边框 + 同色箭头（消除暖灰发闷） */
+html.dark .ant-popover .ant-popover-inner {
+  background-color: #111827 !important;
+  border: 1px solid #263349 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+html.dark .ant-popover .ant-popover-arrow::before,
+html.dark .ant-popover .ant-popover-arrow::after {
+  background-color: #111827 !important;
+}
+html.dark .ant-popover .ant-popover-title {
+  color: #f8fafc !important;
+  border-bottom-color: #1e2a3f !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

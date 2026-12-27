@@ -67,6 +67,7 @@ const inputVars = computed(() => {
     const start = (g.nodes ?? []).find((n: any) => n.type === "start");
     return (start?.data?.inputVars ?? []) as { name: string; label?: string; required?: boolean }[];
   } catch {
+    // 非法 JSON 图配置按无输入变量处理
     return [];
   }
 });

@@ -20,6 +20,7 @@ function safeRedirectPath(raw: string | undefined | null, fallback: string): str
   try {
     decoded = raw ? decodeURIComponent(raw) : "";
   } catch {
+    // 畸形 redirect 参数回退为空串，后续按 fallback 处理
     decoded = "";
   }
   return decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : fallback;

@@ -7,6 +7,12 @@
     @edit="handleEdit"
     @operate="handleOperate"
   >
+    <!-- 描述 -->
+    <template #description="scope: any">
+      <span v-if="scope.row.description">{{ scope.row.description }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+
     <!-- 启用状态 -->
     <template #enabled="scope: any">
       <ElTag v-if="scope.row.enabled" type="success" size="small">
@@ -14,9 +20,17 @@
       </ElTag>
       <ElTag v-else size="small">{{ t("pages.ai_agent.enabledOff") }}</ElTag>
     </template>
+
+    <!-- 更新时间 -->
+    <template #updatedAt="scope: any">
+      <span v-if="scope.row.updatedAt" class="font-mono text-xs tabular-nums">
+        {{ dayjs(scope.row.updatedAt).format("YYYY-MM-DD HH:mm:ss") }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
   </ProPage>
 
-  <!-- 创建/编辑抽屉：基本信息 + graph JSON（保存期后端强校验） -->
+  <!-- 创建/编辑抽屉 -->
   <AiAgentDrawer ref="drawerRef" @success="handleSuccess" />
 
   <!-- 画布编辑器（vue-flow 版，与 react 基准同构） -->
@@ -36,6 +50,8 @@
 <script lang="ts" setup>
 import { computed, ref } from "vue";
 import { ElTag } from "element-plus";
+import { Plus } from "@element-plus/icons-vue";
+import dayjs from "dayjs";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -52,14 +68,42 @@ const { t } = useI18n();
 
 const pageRef = ref();
 const drawerRef = ref();
-  const canvasRef = ref();
-  const runRef = ref();
-  const runsRef = ref();
-  const revisionsRef = ref();
+const canvasRef = ref();
+const runRef = ref();
+const runsRef = ref();
+const revisionsRef = ref();
 
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
   exportFilename: "ai-agent-apps",
+
+  search: {
+    grid: true,
+    fields: [
+      {
+        type: "input",
+        label: t("pages.ai_agent.name"),
+        field: "name",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
+        label: t("pages.ai_agent.description"),
+        field: "description",
+        attrs: { placeholder: t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: t("pages.ai_agent.enabled"),
+        field: "enabled",
+        attrs: { placeholder: t("common.placeholder.select"), clearable: true },
+        options: [
+          { label: t("pages.ai_agent.enabledOn"), value: true },
+          { label: t("pages.ai_agent.enabledOff"), value: false },
+        ],
+      },
+    ],
+  },
 
   table: {
     listAction: async (query: any) => {
@@ -76,16 +120,22 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteAiAgentApp(ids);
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", plain: false, icon: Plus },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true },
     emptyActionText: "common.button.add",
     columns: [
       { type: "index", label: t("common.table.seq"), width: 60 },
       { prop: "name", label: t("pages.ai_agent.name"), minWidth: 160 },
-      { prop: "description", label: t("pages.ai_agent.description"), minWidth: 200 },
+      { prop: "description", label: t("pages.ai_agent.description"), minWidth: 200, slotName: "description" },
       { prop: "enabled", label: t("pages.ai_agent.enabled"), width: 90, slotName: "enabled" },
-      { prop: "updatedAt", label: t("pages.ai_agent.updatedAt"), width: 170 },
+      { prop: "updatedAt", label: t("pages.ai_agent.updatedAt"), width: 170, slotName: "updatedAt" },
       {
         prop: "action",
         label: t("common.table.action"),
@@ -94,7 +144,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         cellType: "tool",
         buttons: [
           { name: "canvas", label: t("pages.ai_agent.openCanvas"), icon: "lucide:network" },
-          { name: "edit", label: t("common.button.edit"), icon: "lucide:pen-line" },
+          { name: "edit", label: t("pages.ai_agent.shortEdit"), icon: "lucide:pen-line" },
           { name: "run", label: t("pages.ai_agent.testRun"), icon: "lucide:play" },
           { name: "runs", label: t("pages.ai_agent.runsTitle"), icon: "lucide:history" },
           { name: "revisions", label: t("pages.ai_agent.openRevisions"), icon: "lucide:undo-2" },

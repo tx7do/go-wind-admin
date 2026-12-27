@@ -5,6 +5,7 @@ import { Layout } from "@/layouts";
 /**
  * AI 域路由：对话助手（登录可用）+ 模型提供商管理（平台管理员）。
  * 与 react 基准同构：providers 页挂 sys:platform_admin，chat 页不加 authority。
+ * 子项按 order 升序排列（避免仅按声明序渲染时漂移）。
  */
 const ai: RouteRecordRaw[] = [
   {
@@ -13,7 +14,7 @@ const ai: RouteRecordRaw[] = [
     redirect: "/ai/chat",
     component: Layout,
     meta: {
-      order: 2007,
+      order: 40,
       icon: "lucide:sparkles",
       title: "routes.ai.moduleName",
       keepAlive: true,
@@ -31,17 +32,6 @@ const ai: RouteRecordRaw[] = [
         component: () => import("@/pages/app/ai/chat/index.vue"),
       },
       {
-        path: "knowledge",
-        name: "AiKnowledgeManagement",
-        meta: {
-          order: 3,
-          icon: "lucide:book-open",
-          title: "routes.ai.knowledge",
-          authority: ["sys:platform_admin"],
-        },
-        component: () => import("@/pages/app/ai/knowledge/index.vue"),
-      },
-      {
         path: "query",
         name: "AiQuery",
         meta: {
@@ -56,18 +46,29 @@ const ai: RouteRecordRaw[] = [
         path: "agents",
         name: "AiAgentApps",
         meta: {
-          order: 5,
-          icon: "lucide:workflow",
+          order: 3,
+          icon: "lucide:bot",
           title: "routes.ai.agents",
           keepAlive: true,
         },
         component: () => import("@/pages/app/ai/agent/index.vue"),
       },
       {
+        path: "knowledge",
+        name: "AiKnowledgeManagement",
+        meta: {
+          order: 4,
+          icon: "lucide:book-open",
+          title: "routes.ai.knowledge",
+          authority: ["sys:platform_admin"],
+        },
+        component: () => import("@/pages/app/ai/knowledge/index.vue"),
+      },
+      {
         path: "usage",
         name: "AiUsage",
         meta: {
-          order: 4,
+          order: 5,
           icon: "lucide:bar-chart-3",
           title: "routes.ai.usage",
         },
@@ -77,7 +78,6 @@ const ai: RouteRecordRaw[] = [
         path: "providers",
         name: "AiProviderManagement",
         meta: {
-          // 与 react 基准一致：1-5 连号，配置类 providers 收尾（原误标 2 与 query 撞号）
           order: 6,
           icon: "lucide:cpu",
           title: "routes.ai.providers",

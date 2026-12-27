@@ -8,6 +8,44 @@
       @operate="handleOperate"
       @toolbar="handleToolbar"
     >
+      <!-- 模板编码 -->
+      <template #code="scope: any">
+        <div v-if="scope.row.code" class="flex min-w-0 items-center gap-1.5">
+          <ElTooltip :content="scope.row.code" placement="top" :show-after="300">
+            <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ scope.row.code }}</span>
+          </ElTooltip>
+          <ElIcon
+            class="shrink-0 cursor-pointer text-[var(--el-color-primary)] opacity-75 hover:opacity-100"
+            @click.stop="handleCopyCode(scope.row.code)"
+          >
+            <CopyDocument />
+          </ElIcon>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 绑定资源 -->
+      <template #resourceKey="scope: any">
+        <span
+          v-if="scope.row.resourceKey"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ scope.row.resourceKey }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 纸张尺寸 -->
+      <template #paperSize="scope: any">
+        <span
+          v-if="scope.row.paperSize"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ scope.row.paperSize }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 纸张方向 -->
       <template #orientation="scope: any">
         {{ scope.row.orientation === "landscape" ? $t("pages.printTemplate.landscape") : $t("pages.printTemplate.portrait") }}
@@ -26,6 +64,31 @@
           {{ scope.row.isBuiltIn ? $t("pages.printTemplate.builtInTag") : $t("pages.printTemplate.customTag") }}
         </ElTag>
       </template>
+
+      <!-- 操作列（统一 icon + text + Popconfirm） -->
+      <template #action="scope: any">
+        <div class="inline-flex items-center gap-2">
+          <ElButton link type="primary" size="small" :icon="Edit" @click="handleEdit(scope.row)">
+            {{ $t("common.button.edit") }}
+          </ElButton>
+          <ElButton link type="primary" size="small" :icon="CopyDocument" @click="handleCopy(scope.row)">
+            {{ $t("common.button.copy") }}
+          </ElButton>
+          <ElPopconfirm
+            v-if="!scope.row.isBuiltIn"
+            :title="$t('pages.curd.message.confirmDelete')"
+            :confirm-button-text="$t('common.button.confirm')"
+            :cancel-button-text="$t('common.button.cancel')"
+            @confirm="handleDelete(scope.row)"
+          >
+            <template #reference>
+              <ElButton link type="danger" size="small" :icon="Delete">
+                {{ $t("common.button.delete") }}
+              </ElButton>
+            </template>
+          </ElPopconfirm>
+        </div>
+      </template>
     </ProPage>
 
     <!-- 设计器对话框（create/edit/copy/ai 四态） -->
@@ -37,8 +100,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from "vue";
-import { ElTag } from "element-plus";
+import { computed, markRaw, ref } from "vue";
+import { ElButton, ElIcon, ElMessage, ElPopconfirm, ElTag, ElTooltip } from "element-plus";
+import { CopyDocument, Delete, Edit, Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -75,6 +139,32 @@ const pageConfig = computed<ProPageConfig>(() => ({
         field: "code",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
+      {
+        type: "input",
+        label: $t("pages.printTemplate.resourceKey"),
+        field: "resourceKey",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.printTemplate.isEnabled"),
+        field: "isEnabled",
+        options: [
+          { label: $t("pages.printTemplate.enabledTag"), value: true },
+          { label: $t("pages.printTemplate.disabledTag"), value: false },
+        ],
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.printTemplate.isBuiltIn"),
+        field: "isBuiltIn",
+        options: [
+          { label: $t("pages.printTemplate.builtInTag"), value: true },
+          { label: $t("pages.printTemplate.customTag"), value: false },
+        ],
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+      },
     ],
   },
 
@@ -94,22 +184,25 @@ const pageConfig = computed<ProPageConfig>(() => ({
     },
     toolbar: [],
     toolbarRight: [
-      "add",
       {
         name: "ai-generate",
         label: $t("pages.printTemplate.aiGenerate"),
         icon: "lucide:bot",
       },
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", icon: markRaw(Plus) },
+      },
     ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true },
+    tableAttrs: { border: true, stripe: false },
     emptyActionText: "common.button.add",
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "name", label: $t("pages.printTemplate.name"), minWidth: 180 },
-      { prop: "code", label: $t("pages.printTemplate.code"), minWidth: 190 },
-      { prop: "resourceKey", label: $t("pages.printTemplate.resourceKey"), minWidth: 140, showOverflow: "title" },
-      { prop: "paperSize", label: $t("pages.printTemplate.paperSize"), width: 100 },
+      { prop: "name", label: $t("pages.printTemplate.name"), minWidth: 190, showOverflow: "title" },
+      { prop: "code", label: $t("pages.printTemplate.code"), minWidth: 210, slotName: "code" },
+      { prop: "resourceKey", label: $t("pages.printTemplate.resourceKey"), minWidth: 150, slotName: "resourceKey" },
+      { prop: "paperSize", label: $t("pages.printTemplate.paperSize"), width: 100, slotName: "paperSize" },
       {
         prop: "orientation",
         label: $t("pages.printTemplate.orientation"),
@@ -139,19 +232,8 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "action",
         label: $t("common.table.action"),
         fixed: "right",
-        width: 190,
-        cellType: "tool",
-        buttons: [
-          { name: "edit", label: $t("common.button.edit"), icon: "lucide:pen-line" },
-          { name: "copy", label: $t("common.button.copy"), icon: "lucide:copy" },
-          {
-            name: "delete",
-            label: $t("common.button.delete"),
-            icon: "lucide:trash-2",
-            attrs: { type: "danger" },
-            visible: (row: any) => !row.isBuiltIn,
-          },
-        ],
+        width: 220,
+        slotName: "action",
       },
     ],
   },
@@ -163,6 +245,21 @@ function handleAdd() {
 
 function handleEdit(row: any) {
   designerRef.value?.open({ row });
+}
+
+function handleCopy(row: any) {
+  designerRef.value?.open({ copy: true, row });
+}
+
+async function handleDelete(row: any) {
+  try {
+    await deleteTemplate({ id: row.id });
+    ElMessage.success($t("common.notification.delete_success"));
+    handleSuccess();
+  } catch (error: any) {
+    console.error("delete print template failed:", error);
+    ElMessage.error(error?.message || $t("common.notification.delete_failed"));
+  }
 }
 
 /** ProPage 对未登记的 tool 按钮名走 operate 透传——copy 在此接设计器（复制派生走新建） */
@@ -189,5 +286,14 @@ function handleAiGenerated(template: any) {
 
 function handleSuccess() {
   pageRef.value?.refresh();
+}
+
+async function handleCopyCode(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("复制失败", error);
+  }
 }
 </script>

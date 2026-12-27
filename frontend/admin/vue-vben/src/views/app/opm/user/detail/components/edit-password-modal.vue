@@ -86,7 +86,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
       notification.success({
         message: $t('ui.notification.update_status_success'),
       });
-    } catch {
+    } catch (error) {
+      console.error('Failed to update user password:', error);
       setLoading(false);
 
       notification.error({

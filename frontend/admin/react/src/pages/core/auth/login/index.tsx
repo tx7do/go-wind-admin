@@ -88,7 +88,8 @@ const Login: React.FC = () => {
       const resp = await fetchGenerateCaptcha();
       setCaptchaId(resp.captchaId ?? '');
       setCaptchaImage(resp.imageBase64 ?? '');
-    } catch {
+    } catch (error) {
+      console.error('Failed to refresh captcha:', error);
       // 验证码获取失败不阻断页面，登录时会再次校验
     } finally {
       setCaptchaLoading(false);
@@ -111,7 +112,8 @@ const Login: React.FC = () => {
         if (cancelled) return;
         setCaptchaId(resp.captchaId ?? '');
         setCaptchaImage(resp.imageBase64 ?? '');
-      } catch {
+      } catch (error) {
+        console.error('Failed to load captcha:', error);
         // 验证码获取失败不阻断页面，登录时会再次校验
       } finally {
         if (!cancelled) setCaptchaLoading(false);

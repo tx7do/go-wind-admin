@@ -2,124 +2,146 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '720px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElFormItem :label="t('pages.monitor_alert.name')" prop="name">
-        <ElInput
-          v-model="formData.name"
-          :placeholder="t('common.placeholder.input')"
-          maxlength="100"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="t('pages.monitor_alert.metric')" prop="metric">
-        <ElSelect
-          v-model="formData.metric"
-          :placeholder="t('common.placeholder.select')"
-          filterable
-          style="width: 100%"
-          @change="handleMetricChange"
-        >
-          <ElOption
-            v-for="item in metricOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
-
-      <!-- DB_PING_FAIL 是布尔指标：ping 失败即触发，op/threshold 无意义 -->
-      <template v-if="formData.metric !== 'DB_PING_FAIL'">
-        <ElFormItem :label="t('pages.monitor_alert.op')" prop="op">
-          <ElSelect v-model="formData.op" style="width: 100%">
-            <ElOption
-              v-for="item in opOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+      <div class="space-y-4">
+        <!-- 规则定义 -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <ElFormItem :label="t('pages.monitor_alert.name')" prop="name">
+            <ElInput
+              v-model="formData.name"
+              :placeholder="t('common.placeholder.input')"
+              maxlength="100"
+              clearable
             />
-          </ElSelect>
-        </ElFormItem>
+          </ElFormItem>
 
-        <ElFormItem :label="t('pages.monitor_alert.threshold')" prop="threshold">
-          <ElInputNumber
-            v-model="formData.threshold"
-            :precision="2"
-            :step="1"
-            style="width: 100%"
-          />
-        </ElFormItem>
-      </template>
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="t('pages.monitor_alert.metric')" prop="metric">
+              <ElSelect
+                v-model="formData.metric"
+                :placeholder="t('common.placeholder.select')"
+                filterable
+                style="width: 100%"
+                @change="handleMetricChange"
+              >
+                <ElOption
+                  v-for="item in metricOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+            </ElFormItem>
 
-      <ElFormItem prop="cooldownMinutes">
-        <template #label>
-          <span class="label-with-tip">
-            {{ t("pages.monitor_alert.cooldownMinutes") }}
-            <ElTooltip :content="t('pages.monitor_alert.cooldownHint')" placement="top">
-              <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
-            </ElTooltip>
-          </span>
-        </template>
-        <ElInputNumber
-          v-model="formData.cooldownMinutes"
-          :min="1"
-          :max="1440"
-          :precision="0"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem :label="t('pages.monitor_alert.isEnabled')">
+              <ElSwitch v-model="formData.isEnabled" />
+            </ElFormItem>
 
-      <ElFormItem :label="t('pages.monitor_alert.channel')" prop="channel">
-        <ElSelect v-model="formData.channel" style="width: 100%">
-          <ElOption
-            v-for="item in channelOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+            <!-- DB_PING_FAIL 是布尔指标：ping 失败即触发，op/threshold 无意义 -->
+            <template v-if="formData.metric !== 'DB_PING_FAIL'">
+              <ElFormItem :label="t('pages.monitor_alert.op')" prop="op" class="md:!mb-0">
+                <ElSelect v-model="formData.op" style="width: 100%">
+                  <ElOption
+                    v-for="item in opOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </ElSelect>
+              </ElFormItem>
 
-      <ElFormItem prop="target">
-        <template #label>
-          <span class="label-with-tip">
-            {{ t("pages.monitor_alert.target") }}
-            <ElTooltip :content="t('pages.monitor_alert.targetHint')" placement="top">
-              <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
-            </ElTooltip>
-          </span>
-        </template>
-        <ElInput
-          v-model="formData.target"
-          :placeholder="t('common.placeholder.input')"
-          maxlength="500"
-          clearable
-        />
-      </ElFormItem>
+              <ElFormItem :label="t('pages.monitor_alert.threshold')" prop="threshold" class="!mb-0">
+                <ElInputNumber
+                  v-model="formData.threshold"
+                  :precision="2"
+                  :step="1"
+                  controls-position="right"
+                  style="width: 100%"
+                />
+              </ElFormItem>
+            </template>
+          </div>
+        </div>
 
-      <ElFormItem :label="t('pages.monitor_alert.isEnabled')">
-        <ElSwitch v-model="formData.isEnabled" />
-      </ElFormItem>
+        <!-- 通知配置 -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ElFormItem :label="t('pages.monitor_alert.channel')" prop="channel">
+              <ElSelect v-model="formData.channel" style="width: 100%">
+                <ElOption
+                  v-for="item in channelOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+            </ElFormItem>
 
-      <ElFormItem :label="t('pages.monitor_alert.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="2"
-          maxlength="500"
-          :placeholder="t('common.placeholder.input')"
-        />
-      </ElFormItem>
+            <ElFormItem prop="cooldownMinutes">
+              <template #label>
+                <span class="label-with-tip">
+                  {{ t("pages.monitor_alert.cooldownMinutes") }}
+                  <ElTooltip :content="t('pages.monitor_alert.cooldownHint')" placement="top">
+                    <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
+                  </ElTooltip>
+                </span>
+              </template>
+              <ElInputNumber
+                v-model="formData.cooldownMinutes"
+                :min="1"
+                :max="1440"
+                :precision="0"
+                controls-position="right"
+                style="width: 100%"
+              >
+                <template #suffix>
+                  <span class="text-xs text-slate-400">min</span>
+                </template>
+              </ElInputNumber>
+            </ElFormItem>
+          </div>
+
+          <ElFormItem prop="target" class="!mb-0">
+            <template #label>
+              <span class="label-with-tip">
+                {{ t("pages.monitor_alert.target") }}
+                <ElTooltip :content="t('pages.monitor_alert.targetHint')" placement="top">
+                  <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
+                </ElTooltip>
+              </span>
+            </template>
+            <ElInput
+              v-model="formData.target"
+              :placeholder="t('common.placeholder.input')"
+              maxlength="500"
+              clearable
+              class="font-mono"
+            />
+          </ElFormItem>
+        </div>
+
+        <!-- 备注 -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <ElFormItem :label="t('pages.monitor_alert.remark')" prop="remark" class="!mb-0">
+            <ElInput
+              v-model="formData.remark"
+              type="textarea"
+              :rows="2"
+              maxlength="500"
+              :placeholder="t('common.placeholder.input')"
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
     <template #footer>
       <ElButton @click="guard.requestClose(handleClose)">{{ $t("common.button.cancel") }}</ElButton>
@@ -154,7 +176,6 @@ import type {
   monitor_alertservicev1_MonitorMetric,
 } from "@/api/generated/admin/service/v1";
 import { useI18n } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import {
   useCreateMonitorAlertRule,
   useUpdateMonitorAlertRule,

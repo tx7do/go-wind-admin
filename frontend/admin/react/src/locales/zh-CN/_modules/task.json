@@ -88,5 +88,6 @@
   "sysTaskRetried": "已试/上限",
   "sysTaskNoFailures": "没有失败记录。",
   "sysTaskLoading": "读取中…",
-  "sysTaskLoadFailed": "读取失败"
+  "sysTaskLoadFailed": "读取失败",
+  "sysTaskRefresh": "刷新"
 }

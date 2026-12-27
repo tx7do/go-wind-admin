@@ -5,7 +5,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { useFormCloseGuard } from '#/composables/use-form-close-guard';
 import { $t } from '@vben/locales';
 
-import { notification } from 'ant-design-vue';
+import { Button as AButton, Checkbox as ACheckbox, CheckboxGroup as ACheckboxGroup, notification, Tag as ATag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -36,11 +36,14 @@ const getTitle = computed(() =>
 );
 // const isCreate = computed(() => data.value?.create);
 
+const selectedModulesState = ref<string[]>([]);
+
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
+  layout: 'vertical',
+  wrapperClass: 'grid-cols-1 sm:grid-cols-2 gap-x-4',
   // 所有表单项共用，可单独在表单内覆盖
   commonConfig: {
-    // 所有表单项
     componentProps: {
       class: 'w-full',
     },
@@ -50,6 +53,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'name',
       label: $t('page.plan.name'),
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -91,42 +95,47 @@ const [BaseForm, baseFormApi] = useVbenForm({
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+        min: 0,
+        addonAfter: $t('page.plan.daysUnit'),
       },
     },
     {
       component: 'Select',
       fieldName: 'moduleWhitelist',
       label: $t('page.plan.moduleWhitelist'),
-      componentProps: {
-        placeholder: $t('ui.placeholder.select'),
-        options: planModuleList,
-        mode: 'multiple',
-        allowClear: true,
-        showSearch: true,
-        filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
-      },
+      formItemClass: 'sm:col-span-2',
+      hideLabel: true,
+      componentProps: {},
     },
     {
       component: 'Textarea',
       fieldName: 'description',
       label: $t('ui.table.description'),
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+        autoSize: { minRows: 2, maxRows: 4 },
       },
     },
     {
       component: 'Textarea',
       fieldName: 'remark',
       label: $t('ui.table.remark'),
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+        autoSize: { minRows: 2, maxRows: 4 },
       },
     },
   ],
 });
+
+function updateModules(next: string[]) {
+  selectedModulesState.value = next;
+  void baseFormApi.setFieldValue('moduleWhitelist', next);
+}
 
 // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const closeGuard = useFormCloseGuard(baseFormApi);
@@ -191,7 +200,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
             }),
           );
           existingItems = resp?.items || [];
-        } catch {
+        } catch (error) {
+          console.error('Failed to list existing plan modules:', error);
           existingItems = [];
         }
 
@@ -206,7 +216,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           }
         }
       }
-    } catch {
+    } catch (error) {
+      console.error('Failed to save plan:', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
@@ -247,14 +258,19 @@ const [Drawer, drawerApi] = useVbenDrawer({
               }
             }
             existingModules.value = names;
+            selectedModulesState.value = [...names];
             await baseFormApi.setValues({ moduleWhitelist: [...names] });
             await closeGuard.syncBaseline();
           });
-        } catch {
+        } catch (error) {
+          console.error('Failed to load plan module whitelist:', error);
           existingModules.value = [];
+          selectedModulesState.value = [];
           await closeGuard.syncBaseline();
         }
       } else {
+        existingModules.value = [];
+        selectedModulesState.value = [];
         await closeGuard.syncBaseline();
       }
 
@@ -270,7 +286,64 @@ function setLoading(loading: boolean) {
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-full max-w-[800px]">
-    <BaseForm class="mx-0" />
+  <Drawer :title="getTitle" class="w-full max-w-[640px]">
+    <BaseForm class="mx-0">
+      <template #moduleWhitelist>
+        <div class="w-full">
+          <div class="mb-2.5 flex items-center justify-between border-b border-border pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                {{ $t('page.plan.sectionModules') }}
+              </span>
+              <ATag color="blue" :bordered="false" class="!m-0 !rounded-full !text-[11px]">
+                {{
+                  $t('page.plan.selectedCount', {
+                    selected: selectedModulesState.length,
+                    total: planModuleList.length,
+                  })
+                }}
+              </ATag>
+            </div>
+            <div class="flex items-center gap-1">
+              <AButton
+                type="link"
+                size="small"
+                class="!h-auto !px-1.5 !py-0 !text-xs"
+                @click="updateModules(planModuleList.map((m) => m.value))"
+              >
+                {{ $t('page.plan.selectAll') }}
+              </AButton>
+              <AButton
+                type="link"
+                size="small"
+                class="!h-auto !px-1.5 !py-0 !text-xs"
+                @click="updateModules([])"
+              >
+                {{ $t('page.plan.clearAll') }}
+              </AButton>
+            </div>
+          </div>
+          <ACheckboxGroup
+            :value="selectedModulesState"
+            class="grid w-full grid-cols-2 gap-2 sm:grid-cols-3"
+            @change="(val: any) => updateModules(val as string[])"
+          >
+            <label
+              v-for="item in planModuleList"
+              :key="item.value"
+              class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors"
+              :class="
+                selectedModulesState.includes(item.value)
+                  ? 'border-primary/50 bg-primary/10 text-foreground dark:border-primary/60 dark:bg-primary/15 dark:text-[#f8fafc]'
+                  : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:border-primary/35 dark:border-[#263349] dark:bg-[#161f30] dark:text-[#94a3b8] dark:hover:border-[#3b4c66]'
+              "
+            >
+              <ACheckbox :value="item.value" />
+              <span class="truncate font-medium">{{ item.label }}</span>
+            </label>
+          </ACheckboxGroup>
+        </div>
+      </template>
+    </BaseForm>
   </Drawer>
 </template>

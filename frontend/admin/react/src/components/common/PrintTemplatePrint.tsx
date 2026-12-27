@@ -42,16 +42,46 @@ export function usePrintTemplateDialog() {
     const enabled = (resp.items || []).filter((item) => item.isEnabled !== false);
     const exact = enabled.filter((item) => item.resourceKey === resourceKey);
     const generic = enabled.filter((item) => !item.resourceKey);
-    return [...exact, ...generic];
+    // 有精确绑定模板时不再混入空白通用模板；仅在无精确匹配时回退通用
+    return exact.length > 0 ? exact : generic;
+  };
+
+  /** 收集模板 formatter 中的 {field} 占位键，确保缺失的可选字段回填为空串而非原样输出 {field} */
+  const fillMissingFields = (tplObj: any, data: any) => {
+    const keys = new Set<string>();
+    const visit = (elements: any[]) => {
+      for (const el of elements || []) {
+        const fmt = el?.options?.formatter;
+        if (typeof fmt === 'string') {
+          for (const m of fmt.matchAll(/\{([a-zA-Z0-9_.]+)\}/g)) {
+            if (m[1]) keys.add(m[1]);
+          }
+        }
+      }
+    };
+    visit(tplObj?.elements);
+    visit(tplObj?.header?.elements);
+    visit(tplObj?.footer?.elements);
+    const patchRow = (row: Record<string, unknown>) => {
+      const next = { ...row };
+      for (const k of keys) {
+        if (!k.includes('.') && (next[k] === undefined || next[k] === null)) {
+          next[k] = '';
+        }
+      }
+      return next;
+    };
+    return Array.isArray(data) ? data.map((r) => patchRow(r || {})) : patchRow(data || {});
   };
 
   /** 渲染当前选中模板到 iframe（两遍渲染：测量→分页→HTML），产物留存供服务端 PDF 复用 */
   const renderPreview = async (tpl: PrintTemplate) => {
     setRendering(true);
     try {
+      const tplObj = JSON.parse(tpl.payload || '{}');
       const result = await renderHtmlPages(
-        JSON.parse(tpl.payload || '{}'),
-        printDataRef.current,
+        tplObj,
+        fillMissingFields(tplObj, printDataRef.current),
         window.location.origin,
         browserCodeRenderer,
       );
@@ -64,6 +94,13 @@ export function usePrintTemplateDialog() {
           doc.open();
           doc.write(DOMPurify.sanitize(result.html));
           doc.close();
+          // 纸张永远是白底黑字（暗黑模式下 iframe 透明会透出深色底，导致黑字隐形）
+          doc.documentElement.style.colorScheme = 'light';
+          doc.documentElement.style.background = '#ffffff';
+          if (doc.body) {
+            doc.body.style.background = '#ffffff';
+            doc.body.style.color = '#111827';
+          }
         }
         setRendering(false);
       }, 80);
@@ -194,13 +231,25 @@ export function usePrintTemplateDialog() {
           <span style={{ color: 'var(--gowind-secondary-text)' }}>{t('noTemplateHint')}</span>
         </Empty>
       ) : (
-        <div style={{ height: '64vh', background: 'var(--ant-color-bg-layout)', overflow: 'auto', position: 'relative' }}>
+        <div style={{ height: '64vh', background: 'var(--ant-color-bg-layout)', overflow: 'auto', position: 'relative', padding: 16 }}>
           {rendering && (
             <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'color-mix(in srgb, var(--ant-color-bg-container) 60%, transparent)' }}>
               <Spin />
             </div>
           )}
-          <iframe ref={frameRef} title="print-preview" style={{ width: '100%', height: '64vh', border: 'none' }} />
+          <iframe
+            ref={frameRef}
+            title="print-preview"
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              background: '#ffffff',
+              colorScheme: 'light',
+              borderRadius: 6,
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.22)',
+            }}
+          />
         </div>
       )}
     </Modal>

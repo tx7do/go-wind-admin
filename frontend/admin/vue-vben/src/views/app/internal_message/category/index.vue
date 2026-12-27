@@ -170,7 +170,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete internal message category:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });

@@ -32,5 +32,13 @@
   "deleteSuccess": "删除成功",
   "fetchFailed": "获取数据失败",
   "knowledgeBase": "知识库",
-  "knowledgeBasePlaceholder": "选择后对话将检索注入相关片段"
+  "knowledgeBasePlaceholder": "选择后对话将检索注入相关片段",
+  "sectionBasic": "基础信息",
+  "sectionModel": "向量化配置",
+  "docStatusMap": {
+    "READY": "已就绪",
+    "PENDING": "待处理",
+    "INDEXING": "向量化中",
+    "FAILED": "失败"
+  }
 }

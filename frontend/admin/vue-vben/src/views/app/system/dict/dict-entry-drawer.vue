@@ -33,19 +33,20 @@ const data = ref();
 // 创建态暂存的 i18n 行：此时条目尚未落库无 id，不能像编辑态那样逐行
 // updateDictEntry，确认时随 createDictEntry 一并提交。
 const pendingI18n = ref<Record<string, DictEntryI18n>>({});
+const i18nTotalCount = ref(0);
+const i18nFilledCount = ref(0);
 
 const getTitle = computed(() =>
   data.value?.create
     ? $t('ui.modal.create', { moduleName: $t('page.dict.dictEntry') })
     : $t('ui.modal.update', { moduleName: $t('page.dict.dictEntry') }),
 );
-// const isCreate = computed(() => data.value?.create);
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  // 所有表单项共用，可单独在表单内覆盖
+  layout: 'vertical',
+  wrapperClass: 'grid-cols-1 sm:grid-cols-6 gap-x-4',
   commonConfig: {
-    // 所有表单项
     componentProps: {
       class: 'w-full',
     },
@@ -57,6 +58,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.dict.typeId'),
       rules: 'required',
       defaultValue: dictViewStore.currentTypeId,
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
         showSearch: true,
@@ -85,6 +87,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'entryValue',
       label: $t('page.dict.entryValue'),
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -95,6 +98,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'InputNumber',
       fieldName: 'numericValue',
       label: $t('page.dict.numericValue'),
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -105,6 +109,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       fieldName: 'sortOrder',
       defaultValue: 1,
       label: $t('ui.table.sortOrder'),
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -116,10 +121,11 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('ui.table.status'),
       defaultValue: true,
       rules: 'selectRequired',
+      formItemClass: 'sm:col-span-2',
       componentProps: {
         optionType: 'button',
         buttonStyle: 'solid',
-        class: 'flex flex-wrap', // 如果选项过多，可以添加class来自动折叠
+        class: 'flex flex-wrap',
         options: enableBoolList,
       },
     },
@@ -127,17 +133,14 @@ const [BaseForm, baseFormApi] = useVbenForm({
 });
 
 const gridOptions: VxeGridProps<DictEntryI18n> = {
-  height: 'auto',
-  stripe: true,
+  stripe: false,
   toolbarConfig: {
-    custom: false,
-    export: false,
-    import: false,
-    refresh: false,
-    zoom: false,
+    enabled: false,
   },
   exportConfig: {},
-  pagerConfig: {},
+  pagerConfig: {
+    enabled: false,
+  },
   rowConfig: {
     isHover: true,
     isCurrent: true,
@@ -175,6 +178,11 @@ const gridOptions: VxeGridProps<DictEntryI18n> = {
             description: i18nMap[languageCode]?.description ?? '',
           });
         }
+
+        i18nTotalCount.value = gridData.length;
+        i18nFilledCount.value = gridData.filter(
+          (r) => (r.entryLabel || '').trim() !== '' || (r.description || '').trim() !== '',
+        ).length;
 
         return { items: gridData, total: gridData.length };
       },
@@ -250,7 +258,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
-    } catch {
+    } catch (error) {
+      console.error('Failed to save dict entry:', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
@@ -333,7 +342,8 @@ async function saveRowEvent(row: DictEntryI18n) {
     notification.success({
       message: $t('ui.notification.save_success'),
     });
-  } catch {
+  } catch (error) {
+    console.error('Failed to save dict entry i18n:', error);
     notification.error({
       message: $t('ui.notification.update_failed'),
     });
@@ -350,24 +360,52 @@ const cancelRowEvent = (_row: DictEntryI18n) => {
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-full max-w-[800px]">
-    <BaseForm class="mx-0" />
-    <Grid>
-      <template #action="{ row }">
-        <template v-if="hasEditStatus(row)">
-          <a-button type="link" @click="saveRowEvent(row)">
-            {{ $t('ui.button.save') }}
-          </a-button>
-          <a-button type="link" @click="cancelRowEvent(row)">
-            {{ $t('ui.button.cancel') }}
-          </a-button>
+  <Drawer :title="getTitle" class="w-[740px]">
+    <!-- 基础信息卡片 -->
+    <div
+      class="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+    >
+      <BaseForm />
+    </div>
+
+    <!-- 多语言配置卡片 -->
+    <div
+      class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+    >
+      <div
+        class="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 dark:border-[#263349] dark:bg-[#161f30]"
+      >
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
+          {{ $t('page.dict.i18nConfig') }}
+        </span>
+        <span
+          class="rounded-full px-2 py-0.5 text-[11px] leading-4"
+          :class="
+            i18nFilledCount > 0
+              ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+              : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
+          "
+        >
+          已填 {{ i18nFilledCount }}/{{ i18nTotalCount }}
+        </span>
+      </div>
+      <Grid>
+        <template #action="{ row }">
+          <template v-if="hasEditStatus(row)">
+            <a-button type="link" @click="saveRowEvent(row)">
+              {{ $t('ui.button.save') }}
+            </a-button>
+            <a-button type="link" @click="cancelRowEvent(row)">
+              {{ $t('ui.button.cancel') }}
+            </a-button>
+          </template>
+          <template v-else>
+            <a-button type="link" @click="editRowEvent(row)">
+              {{ $t('ui.button.edit') }}
+            </a-button>
+          </template>
         </template>
-        <template v-else>
-          <a-button type="link" @click="editRowEvent(row)">
-            {{ $t('ui.button.edit') }}
-          </a-button>
-        </template>
-      </template>
-    </Grid>
+      </Grid>
+    </div>
   </Drawer>
 </template>

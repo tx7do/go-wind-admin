@@ -91,35 +91,46 @@ export default function KnowledgeDrawer({ open, mode, data, onClose, onSuccess }
       onValuesChange={handleValuesChange}
       onFinish={handleSubmit}
       submitter={{ submitButtonProps: { loading: createMutation.isPending || updateMutation.isPending }, resetButtonProps: { onClick: guardClose } }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 640 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        placeholder={t('namePlaceholder')}
-      />
-      <ProFormTextArea
-        name="description"
-        label={t('description')}
-        fieldProps={{ rows: 2 }}
-      />
-      <ProFormSelect
-        name="providerId"
-        label={t('provider')}
-        options={providerOptions}
-        rules={[{ required: true, message: t('requiredProvider') }]}
-        tooltip={t('providerTooltip')}
-      />
-      <ProFormText
-        name="embeddingModel"
-        label={t('embeddingModel')}
-        rules={[{ required: true, message: t('requiredEmbeddingModel') }]}
-        placeholder="text-embedding-3-small / bge-m3"
-      />
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {t('sectionBasic')}
+        </div>
+        <ProFormText
+          name="name"
+          label={t('name')}
+          rules={[{ required: true, message: t('requiredName') }]}
+          placeholder={t('namePlaceholder')}
+        />
+        <ProFormTextArea
+          name="description"
+          label={t('description')}
+          fieldProps={{ autoSize: { minRows: 2, maxRows: 5 }, style: { resize: 'none' } }}
+        />
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {t('sectionModel')}
+        </div>
+        <ProFormSelect
+          name="providerId"
+          label={t('provider')}
+          options={providerOptions}
+          rules={[{ required: true, message: t('requiredProvider') }]}
+          tooltip={t('providerTooltip')}
+          fieldProps={{ showSearch: true }}
+        />
+        <ProFormText
+          name="embeddingModel"
+          label={t('embeddingModel')}
+          rules={[{ required: true, message: t('requiredEmbeddingModel') }]}
+          fieldProps={{ className: 'font-mono' }}
+          placeholder="text-embedding-3-small / bge-m3"
+        />
+      </div>
     </DrawerForm>
   );
 }

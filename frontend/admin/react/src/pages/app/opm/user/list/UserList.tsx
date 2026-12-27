@@ -14,6 +14,8 @@ import { usePrintTemplateDialog } from '@/components/common/PrintTemplatePrint';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListUsers, useDeleteUser } from '@/api/hooks/user';
+import { fetchListRoles } from '@/api/hooks/role';
+import { fetchListPositions } from '@/api/hooks/position';
 import { useAdminResetMfa } from '@/api/hooks/mfa';
 import { useAuthStore } from '@go-wind/admin-react';
 import { useUserStore } from '@go-wind/admin-react';
@@ -46,8 +48,54 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [editingUser, setEditingUser] = useState<any>(null);
+  const [roleOptions, setRoleOptions] = useState<{ label: string; value: string }[]>([]);
+  const [positionOptions, setPositionOptions] = useState<{ label: string; value: string }[]>([]);
 
   const statusMap = getUserStatusMap(t);
+
+  // 加载角色、职位筛选下拉选项
+  useEffect(() => {
+    const isTenant = tenantId != null && tenantId !== '' && tenantId !== '0';
+    fetchListRoles(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant
+          ? { status: 'ON', type: 'TENANT', tenant_id: tenantId }
+          : { status: 'ON', type: 'SYSTEM' },
+      }),
+    )
+      .then((res) => {
+        setRoleOptions(
+          (res?.items || []).map((item: any) => ({
+            label: item.name || item.code || String(item.id),
+            value: String(item.id),
+          })),
+        );
+      })
+      .catch((err) => {
+        console.error('Failed to load role options for user search:', err);
+        setRoleOptions([]);
+      });
+
+    fetchListPositions(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant ? { status: 'ON', tenant_id: tenantId } : { status: 'ON' },
+      }),
+    )
+      .then((res) => {
+        setPositionOptions(
+          (res?.items || []).map((item: any) => ({
+            label: item.name || item.code || String(item.id),
+            value: String(item.id),
+          })),
+        );
+      })
+      .catch((err) => {
+        console.error('Failed to load position options for user search:', err);
+        setPositionOptions([]);
+      });
+  }, [tenantId]);
 
   // 字段权限：当前用户在 User 资源上被隐藏的字段，命中的列整列不渲染
   const hiddenFieldEntries = useUserStore((s) => s.hiddenFields);
@@ -155,6 +203,30 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
       ),
     },
     {
+      title: t('roleIds'),
+      dataIndex: 'role_id',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: roleOptions,
+        showSearch: true,
+        allowClear: true,
+        optionFilterProp: 'label',
+      },
+    },
+    {
+      title: t('positionIds'),
+      dataIndex: 'position_id',
+      hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        options: positionOptions,
+        showSearch: true,
+        allowClear: true,
+        optionFilterProp: 'label',
+      },
+    },
+    {
       title: t('status'),
       dataIndex: 'status',
       width: 95,
@@ -199,6 +271,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
       title: t('action'),
       valueType: 'option',
       width: 280,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}

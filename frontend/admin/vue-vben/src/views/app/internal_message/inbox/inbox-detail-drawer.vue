@@ -110,14 +110,16 @@ async function loadDetail() {
         });
         // 本地同步状态，避免关闭前显示仍为未读
         if (row.value) row.value.status = 'READ';
-      } catch {
+      } catch (error) {
+        console.error('Failed to mark notification as read:', error);
         // 标记已读失败不阻断查看正文
         notification.error({
           message: $t('ui.notification.operation_failed'),
         });
       }
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to load inbox message detail:', error);
     notification.error({
       message: $t('ui.notification.operation_failed'),
     });

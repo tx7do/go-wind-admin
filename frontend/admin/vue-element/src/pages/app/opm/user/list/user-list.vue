@@ -109,6 +109,53 @@ const userViewStore = useUserViewStore();
 const pageRef = ref();
 const printRef = ref();
 const drawerRef = ref();
+const roleOptions = ref<{ label: string; value: string }[]>([]);
+const positionOptions = ref<{ label: string; value: string }[]>([]);
+
+async function loadFilterOptions(tenantId?: string | number) {
+  const isTenant = tenantId != null && String(tenantId) !== "" && String(tenantId) !== "0";
+  try {
+    const res = await fetchListRoles(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant
+          ? { status: "ON", type: "TENANT", tenant_id: tenantId }
+          : { status: "ON", type: "SYSTEM" },
+      })
+    );
+    roleOptions.value = (res.items || []).map((item: any) => ({
+      label: item.name || item.code || String(item.id),
+      value: String(item.id),
+    }));
+  } catch (err) {
+    console.error("Failed to load role options for user search:", err);
+    roleOptions.value = [];
+  }
+
+  try {
+    const res = await fetchListPositions(
+      new PaginationQuery({
+        paging: { page: 1, pageSize: 200 },
+        formValues: isTenant ? { status: "ON", tenant_id: tenantId } : { status: "ON" },
+      })
+    );
+    positionOptions.value = (res.items || []).map((item: any) => ({
+      label: item.name || item.code || String(item.id),
+      value: String(item.id),
+    }));
+  } catch (err) {
+    console.error("Failed to load position options for user search:", err);
+    positionOptions.value = [];
+  }
+}
+
+watch(
+  () => userViewStore.currentTenantId,
+  (tenantId) => {
+    loadFilterOptions(tenantId);
+  },
+  { immediate: true }
+);
 
 // 监听组织和租户变化，重新加载数据
 watch(
@@ -155,6 +202,20 @@ const pageConfig = computed<ProPageConfig>(() => ({
       },
       {
         type: "select",
+        label: $t("pages.user.table.roleId"),
+        field: "role_id",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true, filterable: true },
+        options: roleOptions.value,
+      },
+      {
+        type: "select",
+        label: $t("pages.user.table.positionId"),
+        field: "position_id",
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true, filterable: true },
+        options: positionOptions.value,
+      },
+      {
+        type: "select",
         label: $t("pages.user.form.status"),
         field: "status",
         attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
@@ -186,11 +247,10 @@ const pageConfig = computed<ProPageConfig>(() => ({
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true, height: "auto" },
     columns: ([
-      // 数据列一律 minWidth（弹性跟随容器），仅选择框/序号/固定操作列用 width：
+      // 数据列一律 minWidth（弹性跟随容器），仅选择框/固定冻结列用 width：
       // 原先全固定 width 总和 ~1944px，分栏容器 ~1030px，必然横向滚一大截
-      { type: "selection", width: 44 },
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "username", label: $t("pages.user.table.username"), minWidth: 110 },
+      { type: "selection", width: 44, fixed: "left" },
+      { prop: "username", label: $t("pages.user.table.username"), width: 120, fixed: "left" },
       { prop: "realname", label: $t("pages.user.table.realname"), minWidth: 90 },
       { prop: "nickname", label: $t("pages.user.table.nickname"), minWidth: 90 },
       { prop: "email", label: $t("pages.user.table.email"), minWidth: 130 },
@@ -315,6 +375,7 @@ async function handleResetMfa(row: any) {
       }
     );
   } catch {
+    // 用户取消确认框，非错误
     return;
   }
   try {

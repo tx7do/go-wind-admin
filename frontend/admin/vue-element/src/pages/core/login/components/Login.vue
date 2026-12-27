@@ -272,8 +272,9 @@ async function refreshCaptcha() {
     const resp = await authStore.getCaptcha();
     captchaId.value = resp?.captchaId ?? "";
     captchaImage.value = resp?.imageBase64 ?? "";
-  } catch {
+  } catch (error) {
     // 验证码获取失败不阻断页面
+    console.error("获取验证码失败", error);
   }
 }
 
@@ -321,6 +322,7 @@ async function handleLoginSubmit() {
         try {
           decodedPath = decodeURIComponent(rawRedirect);
         } catch {
+          // 畸形 redirect 参数回退到根路径
           decodedPath = "/";
         }
         const safePath =

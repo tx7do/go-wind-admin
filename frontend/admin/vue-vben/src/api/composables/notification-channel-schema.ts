@@ -31,7 +31,8 @@ export async function fetchListChannelSchemas(): Promise<NotificationChannelSche
       {},
     )) as { items?: NotificationChannelSchema[] };
     return resp.items ?? [];
-  } catch {
+  } catch (error) {
+    console.error('Failed to list notification channel schemas:', error);
     return [];
   }
 }
@@ -43,6 +44,7 @@ export function parseSettingsSafe(raw?: string): Record<string, any> {
     const parsed = JSON.parse(raw);
     return typeof parsed === 'object' && parsed !== null ? parsed : {};
   } catch {
+    // 本地 JSON 解析容错，坏数据按空对象处理
     return {};
   }
 }

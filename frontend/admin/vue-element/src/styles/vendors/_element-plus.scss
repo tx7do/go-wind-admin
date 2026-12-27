@@ -673,3 +673,13 @@ html.dark {
 
 /* 徽标实底不再换暗墨（2026-10-15 用户裁决，与危险实底按钮同批）：暗墨坐在红色实底上观感刺眼，
    亮/暗两态一律回 EP 原生白字（--el-color-white），沿革见 docs/design-language.md §2.1。 */
+
+/* ---------- 全局 v-loading 遮罩（亮色柔和毛玻璃；暗色见 _dark-mode.scss） ---------- */
+html:not(.dark) .el-loading-mask {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(2px);
+}
+
+.el-drawer__body .el-loading-mask {
+  border-radius: 6px;
+}

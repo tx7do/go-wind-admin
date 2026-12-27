@@ -82,7 +82,10 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
           }));
           setTypeOptions(options);
         })
-        .catch(() => setTypeOptions([]));
+        .catch((err) => {
+          console.error('Failed to load dict types:', err);
+          setTypeOptions([]);
+        });
     }
   }, [open]);
 
@@ -136,7 +139,10 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
             }));
           setI18nData(rows);
         })
-        .catch(() => setI18nData([]))
+        .catch((err) => {
+          console.error('Failed to load languages:', err);
+          setI18nData([]);
+        })
         .finally(() => setI18nLoading(false));
     }
   }, [open, data?.i18n]);
@@ -198,7 +204,8 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
         await createMutation.mutateAsync({ data: payload });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Failed to submit dict entry form:', error);
       return false;
     } finally {
       setConfirmLoading(false);
@@ -249,21 +256,31 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
     );
   };
 
+  const filledI18nCount = i18nData.filter(
+    (row) => (row.entryLabel || '').trim() !== '' || (row.description || '').trim() !== '',
+  ).length;
+
   // i18n 表格列定义
   const i18nColumns = [
     {
       title: t('languageCode'),
       dataIndex: 'languageCode',
-      width: 100,
+      width: 110,
+      render: (val: string) => (
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-[#1a2436] dark:text-slate-300">
+          {val}
+        </span>
+      ),
     },
     {
       title: t('languageName'),
       dataIndex: 'languageName',
-      width: 100,
+      width: 110,
     },
     {
       title: t('entryLabel'),
       dataIndex: 'entryLabel',
+      width: 150,
       render: (_: any, record: I18nRow) => {
         if (isEditing(record)) {
           return (
@@ -275,7 +292,11 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
             />
           );
         }
-        return record.entryLabel || '-';
+        return record.entryLabel ? (
+          <span className="text-slate-800 dark:text-slate-100">{record.entryLabel}</span>
+        ) : (
+          <span className="text-xs italic text-slate-400">未填写</span>
+        );
       },
     },
     {
@@ -292,13 +313,17 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
             />
           );
         }
-        return record.description || '-';
+        return record.description ? (
+          <span className="text-slate-600 dark:text-slate-300">{record.description}</span>
+        ) : (
+          <span className="text-xs italic text-slate-400">未填写</span>
+        );
       },
     },
     {
       title: t('action'),
       dataIndex: 'action',
-      width: 120,
+      width: 110,
       render: (_: any, record: I18nRow) => {
         if (isEditing(record)) {
           return (
@@ -343,72 +368,82 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 800 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 740 }}
+      layout="vertical"
     >
-      {/* 所属类型 - Select */}
-      <Form.Item
-        name="typeId"
-        label={t('typeId')}
-        rules={[{ required: true, message: t('requiredTypeId') }]}
-      >
-        <Select
-          options={typeOptions}
-          placeholder={t('typeIdPlaceholder')}
-          allowClear={false}
-          showSearch
-        />
-      </Form.Item>
+      {/* 基础信息卡片 */}
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50">
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <Form.Item
+            name="typeId"
+            label={t('typeId')}
+            rules={[{ required: true, message: t('requiredTypeId') }]}
+          >
+            <Select
+              options={typeOptions}
+              placeholder={t('typeIdPlaceholder')}
+              allowClear={false}
+              showSearch
+              optionFilterProp="label"
+            />
+          </Form.Item>
 
-      <ProFormText
-        name="entryValue"
-        label={t('entryValue')}
-        placeholder={t('entryValuePlaceholder')}
-        rules={[{ required: true, message: t('requiredEntryValue') }]}
-        fieldProps={{ allowClear: true }}
-      />
+          <ProFormText
+            name="entryValue"
+            label={t('entryValue')}
+            placeholder={t('entryValuePlaceholder')}
+            rules={[{ required: true, message: t('requiredEntryValue') }]}
+            fieldProps={{ allowClear: true }}
+          />
+        </div>
 
-      <ProFormDigit
-        name="numericValue"
-        label={t('numericValue')}
-        placeholder={t('numericValuePlaceholder')}
-        fieldProps={{ precision: 0 }}
-      />
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+          <ProFormDigit
+            name="numericValue"
+            label={t('numericValue')}
+            placeholder={t('numericValuePlaceholder')}
+            fieldProps={{ precision: 0, className: 'w-full' }}
+          />
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+          <ProFormDigit
+            name="sortOrder"
+            label={t('sortOrder')}
+            placeholder={t('sortOrderPlaceholder')}
+            fieldProps={{ precision: 0, min: 0, className: 'w-full' }}
+          />
 
-      <ProFormRadio.Group
-        name="isEnabled"
-        label={t('status')}
-        rules={[{ required: true, message: t('requiredStatus') }]}
-        options={enableBoolRadioOptions(t)}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
+          <ProFormRadio.Group
+            name="isEnabled"
+            label={t('status')}
+            rules={[{ required: true, message: t('requiredStatus') }]}
+            options={enableBoolRadioOptions(t)}
+            fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
+          />
+        </div>
+      </div>
 
-      {/* 国际化子表格 */}
-      <div style={{ marginBottom: 24 }}>
-        <label style={{ display: 'block', marginBottom: 8, color: 'var(--ant-color-text)' }}>
-          {t('i18nTitle')}
-        </label>
+      {/* 国际化子表格卡片 */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 dark:border-[#263349] dark:bg-[#161f30]">
+          <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+            {t('i18nTitle')}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] leading-4 ${
+              filledI18nCount > 0
+                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
+            }`}
+          >
+            已填 {filledI18nCount}/{i18nData.length}
+          </span>
+        </div>
         <Spin spinning={i18nLoading}>
           <Table
             dataSource={i18nData}
             columns={i18nColumns}
             size="small"
             pagination={false}
-            bordered
-            scroll={{ y: 300 }}
-            style={{
-              border: '1px solid var(--ant-color-border)',
-              borderRadius: 6,
-            }}
           />
         </Spin>
       </div>

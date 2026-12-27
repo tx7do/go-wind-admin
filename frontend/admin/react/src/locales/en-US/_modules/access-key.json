@@ -29,6 +29,7 @@
   "secretDialogHint": "The secret is shown only once; the server stores only its SHA-256 digest.",
   "secretCopied": "Secret copied",
   "resetSecret": "Reset Secret",
+  "resetConfirm": "Generate a new secret? The old secret is revoked immediately; issued tokens remain valid until expiry.",
   "resetSuccess": "Secret reset",
   "resetFailed": "Reset failed",
   "resetSecretFor": "Reset Target"

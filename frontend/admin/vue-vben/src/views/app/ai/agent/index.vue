@@ -7,14 +7,16 @@ import {
   LucideFilePenLine,
   LucideHistory,
   LucideNetwork,
+  LucidePlus,
   LucideRotateCcw,
   LucideTrash2,
 } from '@vben/icons';
 import { $t } from '@vben/locales';
+import { dateUtil } from '@vben/utils';
 
 import { h } from 'vue';
 
-import { Modal, notification } from 'ant-design-vue';
+import { Button, Modal, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -23,7 +25,6 @@ import {
 } from '#/api';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import type {
   aiservicev1_AiAgentApp as AiAgentApp,
@@ -41,6 +42,39 @@ const [RunDrawer, runDrawerApi] = useVbenDrawer({ connectedComponent: AgentRunDr
 const [RunsDrawer, runsDrawerApi] = useVbenDrawer({ connectedComponent: AgentRunsDrawer });
 const [RevisionsDrawer, revisionsDrawerApi] = useVbenDrawer({ connectedComponent: AgentRevisionsDrawer });
 
+const formOptions = {
+  showCollapseButton: false,
+  submitOnEnter: true,
+  schema: [
+    {
+      component: 'Input',
+      fieldName: 'name',
+      label: $t('page.aiAgent.name'),
+      componentProps: { allowClear: true },
+    },
+    {
+      component: 'Input',
+      fieldName: 'description',
+      label: $t('page.aiAgent.description'),
+      componentProps: { allowClear: true },
+    },
+    {
+      component: 'Select',
+      fieldName: 'enabled',
+      label: $t('page.aiAgent.enabled'),
+      componentProps: {
+        // 布尔值保持 boolean：PaginationQuery 对字符串追加 __contains，布尔走 EQ（bool 列 LIKE 会 500）
+        options: [
+          { label: $t('page.aiAgent.enabledOn'), value: true },
+          { label: $t('page.aiAgent.enabledOff'), value: false },
+        ],
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+      },
+    },
+  ],
+};
+
 const gridOptions: VxeGridProps<AiAgentApp> = {
   toolbarConfig: {
     custom: true,
@@ -53,22 +87,23 @@ const gridOptions: VxeGridProps<AiAgentApp> = {
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({ page }) => {
+      query: async ({ page }, formValues) => {
         return await fetchListAiAgentApps({
           page: page.currentPage,
           pageSize: page.pageSize,
+          formValues,
         });
       },
     },
   },
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
     { title: $t('page.aiAgent.name'), field: 'name', minWidth: 160 },
     {
       title: $t('page.aiAgent.description'),
       field: 'description',
       minWidth: 200,
       showOverflow: 'tooltip',
+      slots: { default: 'description' },
     },
     {
       title: $t('page.aiAgent.enabled'),
@@ -80,6 +115,7 @@ const gridOptions: VxeGridProps<AiAgentApp> = {
       title: $t('page.aiAgent.updatedAt'),
       field: 'updatedAt',
       width: 170,
+      slots: { default: 'updatedAt' },
     },
     {
       title: $t('ui.table.action'),
@@ -94,7 +130,7 @@ const gridOptions: VxeGridProps<AiAgentApp> = {
 const exportFetcher = (page: number, pageSize: number) =>
   fetchListAiAgentApps({ page, pageSize });
 
-const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
 function openCreate() {
   editDrawerApi.setState({ title: $t('page.aiAgent.create') });
@@ -151,7 +187,7 @@ function buildRowActions(): TableAction[] {
     },
     {
       key: 'edit',
-      label: $t('common.edit'),
+      label: $t('page.aiAgent.shortEdit'),
       icon: h(LucideFilePenLine),
       onClick: (row) => openEdit(row),
     },
@@ -200,20 +236,35 @@ async function handleDelete(row: AiAgentApp) {
     <Grid :table-title="$t('page.aiAgent.moduleName')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="ai-agent-apps" />
-        <TableAddButton @click="openCreate" />
+        <Button type="primary" class="mr-2 whitespace-nowrap" @click="openCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
+      </template>
+      <template #description="{ row }">
+        <span v-if="row.description">{{ row.description }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #enabled="{ row }">
-        <a-tag v-if="row.enabled" color="success">
+        <Tag v-if="row.enabled" color="success" class="m-0">
           {{ $t('page.aiAgent.enabledOn') }}
-        </a-tag>
-        <a-tag v-else>{{ $t('page.aiAgent.enabledOff') }}</a-tag>
+        </Tag>
+        <Tag v-else class="m-0">{{ $t('page.aiAgent.enabledOff') }}</Tag>
+      </template>
+      <template #updatedAt="{ row }">
+        <span v-if="row.updatedAt" class="font-mono text-xs tabular-nums">
+          {{ dateUtil(row.updatedAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />
       </template>
     </Grid>
     <CanvasDrawer />
-    <EditDrawer />
+    <EditDrawer @success="gridApi.reload()" />
     <RunDrawer />
     <RunsDrawer />
     <RevisionsDrawer />

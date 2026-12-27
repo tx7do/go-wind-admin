@@ -1,7 +1,9 @@
 {
   "moduleName": "字典",
   "dictType": "字典类型",
+  "dictTypeList": "字典类型列表",
   "dictEntry": "字典条目",
+  "dictEntryList": "字典条目列表",
   "typeName": "类型名称",
   "typeCode": "类型编码",
   "typeId": "所属类型",

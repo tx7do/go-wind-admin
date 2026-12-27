@@ -9,10 +9,9 @@ import dayjs from 'dayjs';
 
 import {
   Button,
-  Descriptions,
-  DescriptionsItem,
   Popconfirm,
   Progress,
+  Tag,
   notification,
 } from 'ant-design-vue';
 
@@ -39,28 +38,52 @@ const data = ref();
 const usageData = ref<any>(null);
 const cleanupLoading = ref(false);
 
-// 辅助函数：根据配额类型返回标签/当前值/百分比。
-// eslint-disable-next-line @typescript-messages/no-explicit-any
+// 辅助函数：兼容字符串枚举（protojson）与数字枚举（旧版）
+function normalizeQuotaType(qt: any): 'USER_LIMIT' | 'STORAGE' | 'API_CALL' | '' {
+  if (qt === 'USER_LIMIT' || qt === 1) return 'USER_LIMIT';
+  if (qt === 'STORAGE' || qt === 2) return 'STORAGE';
+  if (qt === 'API_CALL' || qt === 3) return 'API_CALL';
+  return '';
+}
+function formatBytes(bytes: number | string | undefined): string {
+  const value = Number(bytes ?? 0);
+  if (!Number.isFinite(value) || value <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const idx = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
+  const num = value / Math.pow(1024, idx);
+  return `${num >= 10 || idx === 0 ? num.toFixed(0) : num.toFixed(1)} ${units[idx]}`;
+}
 function getQuotaLabel(qt: any): string {
-  if (qt === 1) return $t('page.tenant.usageUserCount');
-  if (qt === 2) return $t('page.tenant.usageStorage');
-  if (qt === 3) return $t('page.tenant.usageApiCalls');
+  const key = normalizeQuotaType(qt);
+  if (key === 'USER_LIMIT') return $t('page.tenant.usageUserCount');
+  if (key === 'STORAGE') return $t('page.tenant.usageStorage');
+  if (key === 'API_CALL') return $t('page.tenant.usageApiCalls');
   return $t('page.tenant.quotaType');
 }
-// eslint-disable-next-line @typescript-messages/no-explicit-any
 function getQuotaCurrent(qt: any): number {
   const ud = usageData.value as any;
   if (!ud) return 0;
-  if (qt === 1) return ud.userCount ?? 0;
-  if (qt === 2) return ud.storageUsedBytes ?? 0;
-  if (qt === 3) return ud.apiCallCount ?? 0;
+  const key = normalizeQuotaType(qt);
+  if (key === 'USER_LIMIT') return Number(ud.userCount ?? 0);
+  if (key === 'STORAGE') return Number(ud.storageUsedBytes ?? 0);
+  if (key === 'API_CALL') return Number(ud.apiCallCount ?? 0);
   return 0;
 }
-// eslint-disable-next-line @typescript-messages/no-explicit-any
-function getQuotaPercent(qt: any, limit: number): number {
+function formatQuotaValue(qt: any, val: number | string): string {
+  if (normalizeQuotaType(qt) === 'STORAGE') return formatBytes(val);
+  return Number(val ?? 0).toLocaleString();
+}
+function getQuotaPercent(qt: any, limit: number | string): number {
   const current = getQuotaCurrent(qt);
-  if (limit <= 0) return 0;
-  return Math.min(100, (current / limit) * 100);
+  const numLimit = Number(limit ?? 0);
+  if (numLimit <= 0) return 0;
+  return Math.min(100, Math.round((current / numLimit) * 100));
+}
+function getQuotaStatus(qt: any, limit: number | string): 'normal' | 'active' | 'exception' {
+  const pct = getQuotaPercent(qt, limit);
+  if (pct >= 95) return 'exception';
+  if (pct >= 80) return 'active';
+  return 'normal';
 }
 
 async function handleCleanup() {
@@ -90,9 +113,9 @@ const getTitle = computed(() =>
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  // 所有表单项共用，可单独在表单内覆盖
+  layout: 'vertical',
+  wrapperClass: 'grid-cols-1 sm:grid-cols-6 gap-x-4',
   commonConfig: {
-    // 所有表单项
     componentProps: {
       class: 'w-full',
     },
@@ -102,6 +125,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'name',
       label: $t('page.tenant.name'),
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -112,6 +136,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'code',
       label: $t('page.tenant.code'),
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -122,6 +147,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Select',
       fieldName: 'type',
       label: $t('page.tenant.type'),
+      formItemClass: 'sm:col-span-2',
       defaultValue: 'PAID',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
@@ -137,6 +163,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Select',
       fieldName: 'auditStatus',
       label: $t('page.tenant.auditStatus'),
+      formItemClass: 'sm:col-span-2',
       defaultValue: 'APPROVED',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
@@ -151,6 +178,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
     {
       component: 'Select',
       fieldName: 'status',
+      formItemClass: 'sm:col-span-2',
       defaultValue: 'ON',
       label: $t('ui.table.status'),
       rules: 'selectRequired',
@@ -166,18 +194,19 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Textarea',
       fieldName: 'remark',
       label: $t('ui.table.remark'),
+      formItemClass: 'sm:col-span-6',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
+        autoSize: { minRows: 2, maxRows: 4 },
       },
     },
 
     {
       component: 'ApiSelect',
-      // 与 proto 字段同名（json_name: planId）：setValues(row) 按 row.planId 回填，
-      // 遗留的 subscriptionPlan 字符串列不是本下拉的取值来源
       fieldName: 'planId',
       label: $t('page.tenant.subscriptionPlan'),
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
         showSearch: true,
@@ -201,6 +230,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'DatePicker',
       fieldName: 'expiredAt',
       label: $t('page.tenant.expiredAt'),
+      formItemClass: 'sm:col-span-3',
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
       },
@@ -209,6 +239,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
     {
       component: 'Divider',
       fieldName: 'divider1',
+      formItemClass: 'sm:col-span-6',
       hideLabel: true,
       dependencies: {
         show: (_values) => {
@@ -227,6 +258,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'user.username',
       label: $t('page.tenant.adminUserName'),
+      formItemClass: 'sm:col-span-6',
       rules: 'required',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
@@ -244,6 +276,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'VbenInputPassword',
       fieldName: 'password',
       label: $t('page.tenant.adminPassword'),
+      formItemClass: 'sm:col-span-3',
       rules: 'required',
       componentProps: {
         passwordStrength: true,
@@ -261,6 +294,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'VbenInputPassword',
       fieldName: 'passwordConfirm',
       label: $t('page.tenant.adminPasswordConfirm'),
+      formItemClass: 'sm:col-span-3',
       rules: 'required',
       componentProps: {
         passwordStrength: true,
@@ -278,6 +312,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'user.mobile',
       label: $t('page.tenant.adminMobile'),
+      formItemClass: 'sm:col-span-3',
       rules: 'required',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
@@ -295,6 +330,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       component: 'Input',
       fieldName: 'user.email',
       label: $t('page.tenant.adminEmail'),
+      formItemClass: 'sm:col-span-3',
       rules: 'required',
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
@@ -405,7 +441,8 @@ async function createTenantWithAdminUser(values: any) {
   // 检查租户编码是否存在
   try {
     await tenantExists({ code: values.code, name: values.name });
-  } catch {
+  } catch (error) {
+    console.error('Failed to check tenant existence:', error);
     notification.error({
       message: $t('page.tenant.tenant_code_exists'),
     });
@@ -436,7 +473,8 @@ async function createTenantWithAdminUser(values: any) {
       message: $t('ui.notification.create_success'),
     });
     closeGuard.markClean();
-  } catch {
+  } catch (error) {
+    console.error('Failed to create tenant with admin user:', error);
     notification.error({
       message: $t('ui.notification.create_failed'),
     });
@@ -474,7 +512,8 @@ async function updateTenant(values: any) {
       message: $t('ui.notification.update_success'),
     });
     closeGuard.markClean();
-  } catch {
+  } catch (error) {
+    console.error('Failed to update tenant:', error);
     notification.error({
       message: $t('ui.notification.update_failed'),
     });
@@ -487,44 +526,79 @@ async function updateTenant(values: any) {
 </script>
 
 <template>
-  <Drawer :title="getTitle">
+  <Drawer :title="getTitle" class="w-full max-w-[640px]">
     <BaseForm />
     <template v-if="!data?.create && usageData">
-      <div class="usage-divider">{{ $t('page.tenant.usageSection') }}</div>
-      <Descriptions :column="1" size="small" bordered>
-        <DescriptionsItem :label="$t('page.tenant.usageUserCount')">
-          {{ usageData.userCount ?? 0 }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.tenant.usageStorage')">
-          {{ usageData.storageUsedBytes ?? 0 }} bytes
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.tenant.usageApiCalls')">
-          {{ usageData.apiCallCount ?? 0 }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.tenant.usagePlan')">
-          {{ usageData.planName ?? $t('page.tenant.usageNoPlan') }}
-        </DescriptionsItem>
-      </Descriptions>
-      <div v-if="usageData.quotas && usageData.quotas.length" class="quota-list">
-        <div v-for="(q, idx) in usageData.quotas" :key="idx" class="quota-item">
-          <div class="quota-label">
-            {{ getQuotaLabel(q.quotaType) }}: {{ getQuotaCurrent(q.quotaType) }} /
-            {{ q.quotaValue ?? 0 }}
+      <div class="mt-5 mb-5">
+        <div class="mb-3 flex items-center justify-between border-b border-border pb-2">
+          <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {{ $t('page.tenant.usageSection') }}
+          </span>
+          <Tag color="blue" :bordered="false" class="!m-0 !rounded-full !text-[11px]">
+            {{ usageData.planName ?? $t('page.tenant.usageNoPlan') }}
+          </Tag>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+            <div class="text-xs text-muted-foreground">{{ $t('page.tenant.usageUserCount') }}</div>
+            <div class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+              {{ Number(usageData.userCount ?? 0).toLocaleString() }}
+            </div>
           </div>
-          <Progress
-            :percent="getQuotaPercent(q.quotaType, q.quotaValue ?? 0)"
-            size="small"
-          />
+          <div class="rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+            <div class="text-xs text-muted-foreground">{{ $t('page.tenant.usageStorage') }}</div>
+            <div class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+              {{ formatBytes(usageData.storageUsedBytes) }}
+            </div>
+          </div>
+          <div class="rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+            <div class="text-xs text-muted-foreground">{{ $t('page.tenant.usageApiCalls') }}</div>
+            <div class="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+              {{ Number(usageData.apiCallCount ?? 0).toLocaleString() }}
+            </div>
+          </div>
+        </div>
+
+        <div v-if="usageData.quotas && usageData.quotas.length" class="mt-4 flex flex-col gap-3">
+          <div
+            v-for="(q, idx) in usageData.quotas"
+            :key="idx"
+            class="rounded-xl border border-border bg-muted/40 px-3 py-2.5"
+          >
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="font-medium text-foreground">{{ getQuotaLabel(q.quotaType) }}</span>
+              <span class="font-mono tabular-nums text-muted-foreground">
+                {{ formatQuotaValue(q.quotaType, getQuotaCurrent(q.quotaType)) }}
+                <span class="mx-1 opacity-50">/</span>
+                {{ formatQuotaValue(q.quotaType, q.quotaValue ?? 0) }}
+              </span>
+            </div>
+            <Progress
+              :percent="getQuotaPercent(q.quotaType, q.quotaValue ?? 0)"
+              :status="getQuotaStatus(q.quotaType, q.quotaValue ?? 0)"
+              size="small"
+            />
+          </div>
         </div>
       </div>
-      <div class="cleanup-btn-wrapper">
+
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-destructive/35 bg-destructive/5 px-3.5 py-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-destructive">
+            {{ $t('page.tenant.cleanupData') }}
+          </div>
+          <div class="mt-0.5 text-xs text-muted-foreground">
+            {{ $t('page.tenant.cleanupConfirmDesc') }}
+          </div>
+        </div>
         <Popconfirm
           :title="$t('page.tenant.cleanupConfirmTitle')"
-          :content="$t('page.tenant.cleanupConfirmDesc')"
+          :description="$t('page.tenant.cleanupConfirmDesc')"
           ok-type="danger"
           @confirm="handleCleanup"
         >
-          <Button danger :loading="cleanupLoading">
+          <Button danger size="small" :loading="cleanupLoading" class="shrink-0">
             {{ $t('page.tenant.cleanupData') }}
           </Button>
         </Popconfirm>
@@ -532,24 +606,3 @@ async function updateTenant(values: any) {
     </template>
   </Drawer>
 </template>
-
-<style scoped>
-.usage-divider {
-  margin: 24px 0 16px;
-  font-weight: 600;
-  font-size: 14px;
-}
-.quota-list {
-  margin-top: 16px;
-}
-.quota-item {
-  margin-bottom: 12px;
-}
-.quota-label {
-  margin-bottom: 4px;
-  font-size: 12px;
-}
-.cleanup-btn-wrapper {
-  margin-top: 24px;
-}
-</style>

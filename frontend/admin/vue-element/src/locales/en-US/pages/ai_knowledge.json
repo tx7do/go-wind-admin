@@ -32,5 +32,13 @@
   "deleteSuccess": "Deleted",
   "fetchFailed": "Failed to load data",
   "knowledgeBase": "Knowledge base",
-  "knowledgeBasePlaceholder": "Pick one to inject relevant chunks into chats"
+  "knowledgeBasePlaceholder": "Pick one to inject relevant chunks into chats",
+  "sectionBasic": "Basic Info",
+  "sectionModel": "Embedding Config",
+  "docStatusMap": {
+    "READY": "Ready",
+    "PENDING": "Pending",
+    "INDEXING": "Indexing",
+    "FAILED": "Failed"
+  }
 }

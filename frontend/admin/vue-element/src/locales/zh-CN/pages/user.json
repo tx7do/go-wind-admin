@@ -83,6 +83,8 @@
   "form": {
     "username": "用户名",
     "realname": "真实姓名",
+    "nickname": "昵称",
+    "email": "邮箱",
     "mobile": "手机号",
     "status": "状态",
     "role": "角色",

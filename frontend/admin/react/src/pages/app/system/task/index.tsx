@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Button, Popconfirm, Tag, Switch, App } from 'antd';
+import { Button, Divider, Popconfirm, Tag, Switch, App, Tooltip } from 'antd';
 import { EditOutlined,
   DeleteOutlined,
   PlusOutlined,
@@ -27,10 +27,16 @@ import {
 } from '@/api/hooks/task';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import SystemTasksModal from './SystemTasksModal';
-import { getTaskTypeMap, getTaskTypeOptions } from './constants';
+import {
+  describeCronSpec,
+  getEnableOptions,
+  getTaskTypeMap,
+  getTaskTypeOptions,
+} from './constants';
 import TaskDrawer from './components/TaskDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import JsonHighlight from '@/components/common/JsonHighlight';
 
 /**
  * 任务管理页面
@@ -127,7 +133,8 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
       });
       message.success(t('updateStatusSuccess'));
       actionRef.current?.reload();
-    } catch {
+    } catch (error) {
+      console.error('Failed to update task status:', error);
       message.error(t('updateStatusFailed'));
     } finally {
       setLoadingTaskId(undefined);
@@ -136,18 +143,6 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
 
   // 列配置
   const columns: ProColumns<Task>[] = [
-    {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
     {
       title: t('name'),
       dataIndex: 'name',
@@ -158,9 +153,11 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
     {
       title: t('typeName'),
       dataIndex: 'typeName',
-      width: 200,
-      hideInSearch: true,
+      width: 190,
       ellipsis: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs">{record.typeName || '-'}</span>
+      ),
     },
     {
       title: t('type'),
@@ -181,18 +178,57 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
       dataIndex: 'taskPayload',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.taskPayload ? (
+          <Tooltip
+            styles={{ container: { maxWidth: 420 } }}
+            title={
+              <JsonHighlight
+                value={record.taskPayload}
+                className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+              />
+            }
+          >
+            <div className="truncate font-mono text-xs">
+              <JsonHighlight
+                value={record.taskPayload}
+                format={false}
+                className="m-0 inline whitespace-nowrap font-mono text-xs"
+              />
+            </div>
+          </Tooltip>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('cronSpec'),
       dataIndex: 'cronSpec',
       hideInSearch: true,
-      width: 140,
+      width: 160,
+      render: (_, record) => {
+        if (!record.cronSpec) return '-';
+        const desc = describeCronSpec(record.cronSpec);
+        return (
+          <div className="flex flex-col items-start gap-0.5 leading-tight">
+            <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+              {record.cronSpec}
+            </span>
+            {desc ? (
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">{desc}</span>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       title: t('enable'),
       dataIndex: 'enable',
       width: 100,
-      hideInSearch: true,
+      valueType: 'select',
+      fieldProps: {
+        options: getEnableOptions(t),
+      },
       render: (_, record) => (
         <Switch
           checked={record.enable as boolean}
@@ -220,6 +256,7 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
       // 行内 3 钮（编辑/启动/停止）+ 图标「更多」实测需 241px；310 是按全量四钮给的，
       // 第 4 钮收进下拉后列内 dead space ~70px，按钮视觉上偏在一边
       width: 250,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -333,6 +370,7 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
               >
                 {t('sysTasksButton')}
               </Button>,
+              <Divider key="div-1" orientation="vertical" className="!mx-0" />,
               <Popconfirm
                 key="startAll"
                 title={t('startAllConfirmTitle')}
@@ -369,11 +407,11 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
                   {t('restartAll')}
                 </Button>
               </Popconfirm>,
+              <Divider key="div-2" orientation="vertical" className="!mx-0" />,
               <TableExportButton key="export" fetcher={fetchListTasks} columns={columns} filename="tasks" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

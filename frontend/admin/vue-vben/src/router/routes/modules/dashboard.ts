@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
     component: BasicLayout,
     meta: {
       icon: 'lucide:layout-dashboard',
-      order: 1,
+      order: 10,
       title: $t('page.dashboard.title'),
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },

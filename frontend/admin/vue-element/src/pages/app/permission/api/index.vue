@@ -163,7 +163,8 @@ function handleToolbar(name: string) {
         await syncApis();
         ElMessage.success($t("pages.api.notification.sync_success"));
         pageRef.value?.refresh();
-      } catch {
+      } catch (error) {
+        console.error("同步接口失败", error);
         ElMessage.error($t("pages.api.notification.sync_failed"));
       }
     });

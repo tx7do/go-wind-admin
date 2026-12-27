@@ -4,7 +4,8 @@ import { computed, ref, watch } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Modal, notification } from 'ant-design-vue';
+import { Button, Modal, notification, Tag } from 'ant-design-vue';
+import { ChevronDown, ChevronUp, Settings } from 'lucide-vue-next';
 
 import { useVbenForm } from '#/adapter/form';
 import DOMPurify from 'dompurify';
@@ -35,6 +36,15 @@ const data = ref();
 const mode = ref<'create' | 'edit' | 'copy' | 'ai'>('create');
 const canvasRef = ref<any>(null);
 const canvasDirty = ref(false);
+const metaExpanded = ref(false);
+const metaSummary = ref<Record<string, any>>({
+  name: '',
+  code: '',
+  paperSize: 'A4',
+  orientation: 'portrait',
+  resourceKey: '',
+  isEnabled: true,
+});
 const previewVisible = ref(false);
 const previewLoading = ref(false);
 const previewFrameRef = ref<HTMLIFrameElement | null>(null);
@@ -56,6 +66,9 @@ const getTitle = computed(() =>
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
+  handleValuesChange: (values) => {
+    metaSummary.value = { ...metaSummary.value, ...values };
+  },
   commonConfig: {
     componentProps: {
       class: 'w-[96%]',
@@ -79,6 +92,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       componentProps: {
         placeholder: 'biz.order.a4',
         allowClear: true,
+        class: 'w-[96%] font-mono',
       },
       rules: 'required',
     },
@@ -124,6 +138,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
       componentProps: {
         placeholder: 'system/user',
         allowClear: true,
+        class: 'w-[96%] font-mono',
       },
     },
     {
@@ -132,7 +147,8 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.printTemplate.sampleData'),
       formItemClass: 'col-span-2',
       componentProps: {
-        rows: 2,
+        autoSize: { minRows: 1, maxRows: 4 },
+        class: 'w-[96%] font-mono text-xs',
         placeholder: '{"order":{"no":"SO-001","items":[{"sku":"A1","qty":2}]}}',
       },
     },
@@ -146,8 +162,8 @@ async function onBeforeClose() {
   if (canvasDirty.value) {
     return new Promise<boolean>((resolve) => {
       Modal.confirm({
-        title: $t('common.drawer.unsavedMessage') || $t('ui.text.do_you_want_close'),
-        okText: $t('common.discardButton') || $t('common.confirm'),
+        title: $t('ui.drawer.unsavedMessage'),
+        okText: $t('ui.drawer.discardButton'),
         cancelText: $t('common.cancel'),
         onOk: () => {
           canvasDirty.value = false;
@@ -168,7 +184,7 @@ watch(sampleText, (text) => {
 // —— 暗色主题：画布亮色值定义在 .designer-container 上（scoped），注入 !important 覆盖块。
 // 与钉死的 1.3.11 类名耦合；fork 内核应加正式 data-theme 块替代（docs/print_template.md）。
 const DARK_CSS =
-  '.designer-container{--pd-bg:#0b0f19!important;--pd-surface:#111827!important;--pd-sidebar:#111827!important;--pd-sidebar-hover:#1f2937!important;--pd-field-bg:#0d1420!important;--pd-input-bg:#0d1420!important;--pd-hover-tint:rgba(255,255,255,.06)!important;--pd-canvas-bg:#0a0e17!important;--pd-text:#e6e8ef!important;--pd-text-regular:#d1d5db!important;--pd-text-muted:#9aa3b2!important;--pd-text-faint:#6b7280!important;--pd-border:#2a3444!important;--pd-border-soft:#232c3a!important;--pd-accent:#4a8dff!important;--pd-accent-soft:rgba(74,141,255,.16)!important;--pd-accent-2:#7c9dff!important;--pd-accent-secondary:#7c9dff!important;--pd-ruler-bg:#0d1420!important;--pd-ruler:#2a3444!important;--pd-ruler-cursor:#f87171!important;--pd-paper:#ffffff!important;--pd-shadow-paper:rgba(0,0,0,.55)!important;--pd-scrollbar-thumb:#2a3444!important;--pd-scrollbar-thumb-hover:#3a4557!important;--pd-menu-text:#e6e8ef!important;--pd-menu-muted:#9aa3b2!important;--pd-menu-hover:#1f2937!important;--pd-menu-divider:#232c3a!important;--pd-menu-disabled:#4b5563!important;--pd-menu-border:#232c3a!important;--pd-shadow-sm:0 1px 2px rgba(0,0,0,.5)!important;--pd-shadow-md:0 4px 12px rgba(0,0,0,.5)!important}';
+  '.designer-container{--pd-bg:#0b0f19!important;--pd-surface:#111827!important;--pd-sidebar:#111827!important;--pd-sidebar-hover:#1f2937!important;--pd-field-bg:#0d1420!important;--pd-input-bg:#0d1420!important;--pd-hover-tint:rgba(255,255,255,.06)!important;--pd-canvas-bg:#0a0e17!important;--pd-text:#e6e8ef!important;--pd-text-regular:#d1d5db!important;--pd-text-muted:#9aa3b2!important;--pd-text-faint:#6b7280!important;--pd-border:#2a3444!important;--pd-border-soft:#232c3a!important;--pd-accent:#4a8dff!important;--pd-accent-soft:rgba(74,141,255,.16)!important;--pd-accent-2:#7c9dff!important;--pd-accent-secondary:#7c9dff!important;--pd-ruler-bg:#0d1420!important;--pd-ruler:#2a3444!important;--pd-ruler-cursor:#f87171!important;--pd-paper:#ffffff!important;--pd-shadow-paper:rgba(0,0,0,.55)!important;--pd-scrollbar-thumb:#2a3444!important;--pd-scrollbar-thumb-hover:#3a4557!important;--pd-menu-text:#e6e8ef!important;--pd-menu-muted:#9aa3b2!important;--pd-menu-hover:#1f2937!important;--pd-menu-divider:#232c3a!important;--pd-menu-disabled:#4b5563!important;--pd-menu-border:#232c3a!important;--pd-shadow-sm:0 1px 2px rgba(0,0,0,.5)!important;--pd-shadow-md:0 4px 12px rgba(0,0,0,.5)!important;--pd-danger:#f87171!important;--pd-danger-bg:rgba(239,68,68,.12)!important;--pd-danger-border:rgba(239,68,68,.35)!important;--pd-help-field-bg:rgba(56,189,248,.10)!important;--pd-help-field-line:rgba(56,189,248,.28)!important;--pd-help-field-ink:#7dd3fc!important;--pd-help-function-bg:rgba(52,211,153,.10)!important;--pd-help-function-line:rgba(52,211,153,.28)!important;--pd-help-function-ink:#6ee7b7!important;--pd-help-variable-bg:rgba(251,191,36,.10)!important;--pd-help-variable-line:rgba(251,191,36,.28)!important;--pd-help-variable-ink:#fcd34d!important;--pd-help-conditional-bg:rgba(244,114,182,.10)!important;--pd-help-conditional-line:rgba(244,114,182,.28)!important;--pd-help-conditional-ink:#f9a8d4!important}.designer-container .ee-textarea{background:#0d1420!important;color:#e6e8ef!important;border-color:#2a3444!important;resize:none!important}.designer-container .ee-textarea:focus{border-color:#4a8dff!important}.designer-container .ee-help-card-content{color:#cbd5e1!important}.designer-container .pd-dialog-header strong{color:#e6e8ef!important}';
 
 function syncDarkStyle() {
   const id = 'pd-host-dark-theme';
@@ -221,6 +237,7 @@ function parseSample(text?: string): Record<string, unknown> {
     const v = JSON.parse(text);
     return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   } catch {
+    // 示例数据非合法 JSON 时按空对象处理
     return {};
   }
 }
@@ -229,12 +246,14 @@ function safeParseTemplate(text: string): TemplateData | MultiPageTemplateData {
   try {
     return JSON.parse(text);
   } catch {
+    // 模板 JSON 解析失败时回退默认模板
     return createDefaultTemplate() as any;
   }
 }
 
 const [Drawer, drawerApi] = useVbenDrawer({
   class: 'w-[96%]',
+  contentClass: 'flex flex-col overflow-y-auto',
   confirmText: $t('common.save') || $t('common.button.save'),
   cancelText: $t('common.cancel') || $t('common.button.cancel'),
   onBeforeClose: () => onBeforeClose(),
@@ -305,6 +324,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : data.value?.create
             ? 'create'
             : 'edit';
+      metaExpanded.value = mode.value !== 'edit';
       canvasDirty.value = false;
 
       syncDarkStyle();
@@ -317,7 +337,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       }
 
       const row = data.value?.row;
-      await baseFormApi.setValues({
+      const initialValues = {
         name: mode.value === 'copy' ? `${row?.name || ''} ` + $t('page.printTemplate.copySuffix') : row?.name ?? '',
         code: mode.value === 'copy' ? '' : row?.code ?? '',
         paperSize: row?.paperSize ?? 'A4',
@@ -327,7 +347,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
         sortOrder: mode.value === 'ai' ? 100 : row?.sortOrder ?? 100,
         resourceKey: row?.resourceKey ?? '',
         sampleData: '',
-      });
+      };
+      metaSummary.value = { ...initialValues };
+      await baseFormApi.setValues(initialValues);
       sampleText.value = '';
       fields.value = [];
       initialTemplate.value =
@@ -357,6 +379,7 @@ function open(options: { create?: boolean; copy?: boolean; ai?: boolean; row?: a
       : options?.create
         ? 'create'
         : 'edit';
+  metaExpanded.value = mode.value !== 'edit';
   drawerApi.setData({
     create: !!options?.create,
     copy: !!options?.copy,
@@ -380,6 +403,7 @@ function currentTemplateJson(): string | null {
     if (raw === null || raw === undefined) return null;
     return typeof raw === 'string' ? raw : JSON.stringify(raw);
   } catch {
+    // 画布实例未就绪或序列化失败时返回 null
     return null;
   }
 }
@@ -477,16 +501,78 @@ async function handleSave() {
 
 <template>
   <Drawer :title="getTitle">
-    <div class="flex min-w-0 max-w-full flex-col gap-3 overflow-x-hidden">
-      <BaseForm />
-      <div class="mb-2 flex items-center gap-2">
-        <a-button @click="handlePreview">{{ $t('page.printTemplate.preview') }}</a-button>
-        <a-button type="primary" :loading="submitLoading" @click="handleSave">
+    <div class="flex min-h-0 flex-1 min-w-0 max-w-full flex-col gap-2.5 overflow-x-hidden">
+      <!-- 顶部单行摘要条（编辑态默认折叠表单，释放画布高度） -->
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-[#263349] dark:bg-[#161f30]/70">
+        <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+          <span class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+            {{ metaSummary.name || getTitle }}
+          </span>
+          <span
+            v-if="metaSummary.code"
+            class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:text-slate-300"
+          >
+            {{ metaSummary.code }}
+          </span>
+          <span
+            v-if="metaSummary.paperSize"
+            class="rounded bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs text-blue-600 dark:text-blue-400"
+          >
+            {{ metaSummary.paperSize }} ·
+            {{
+              metaSummary.orientation === 'landscape'
+                ? $t('page.printTemplate.landscape')
+                : $t('page.printTemplate.portrait')
+            }}
+          </span>
+          <span
+            v-if="metaSummary.resourceKey"
+            class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:text-slate-400"
+          >
+            {{ metaSummary.resourceKey }}
+          </span>
+          <Tag
+            v-if="metaSummary.isEnabled !== undefined"
+            :color="metaSummary.isEnabled ? 'success' : 'default'"
+            class="!m-0 text-[11px]"
+          >
+            {{
+              metaSummary.isEnabled
+                ? $t('page.printTemplate.enabledTag')
+                : $t('page.printTemplate.disabledTag')
+            }}
+          </Tag>
+        </div>
+        <Button
+          size="small"
+          class="inline-flex items-center gap-1"
+          @click="metaExpanded = !metaExpanded"
+        >
+          <template #icon>
+            <Settings class="size-3.5" />
+          </template>
+          <span>{{ metaExpanded ? '收起设置' : '模板设置' }}</span>
+          <ChevronUp v-if="metaExpanded" class="ml-0.5 size-3" />
+          <ChevronDown v-else class="ml-0.5 size-3" />
+        </Button>
+      </div>
+
+      <!-- 可折叠元信息表单（保持挂载，确保收起时仍可校验与取值） -->
+      <div
+        v-show="metaExpanded"
+        class="rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-3 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <BaseForm />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <Button @click="handlePreview">{{ $t('page.printTemplate.preview') }}</Button>
+        <Button type="primary" :loading="submitLoading" @click="handleSave">
           {{ $t('common.save') }}
-        </a-button>
+        </Button>
       </div>
       <div
-        class="designer-host overflow-hidden rounded-lg border"
+        class="min-h-[420px] flex-1 overflow-hidden rounded-lg border border-slate-200 dark:border-[#263349]"
         @pointerdown.capture="markCanvasDirty"
         @keydown.capture="markCanvasDirty"
       >
@@ -508,21 +594,16 @@ async function handleSave() {
         <iframe ref="previewFrameRef" title="print-preview" class="preview-frame" />
       </div>
       <template #footer>
-        <a-button @click="previewVisible = false">{{ $t('common.close') }}</a-button>
-        <a-button type="primary" @click="handlePreviewPrint">
+        <Button @click="previewVisible = false">{{ $t('common.close') }}</Button>
+        <Button type="primary" @click="handlePreviewPrint">
           {{ $t('page.printTemplate.print') }}
-        </a-button>
+        </Button>
       </template>
     </Modal>
   </Drawer>
 </template>
 
 <style scoped>
-.designer-host {
-  height: calc(100vh - 360px);
-  min-height: 420px;
-}
-
 .preview-body {
   height: 68vh;
   /* 同 PrintTemplatePrint：预览底走 --background-deep，暗色跟随 */

@@ -11,7 +11,7 @@
   "affixTab": "固定在标签",
   "hideInMenu": "隐藏菜单",
   "hideChildrenInMenu": "隐藏子菜单",
-  "hideInTab": "在标签栏中不隐藏",
+  "hideInTab": "在标签栏中隐藏",
   "hideInBreadcrumb": "在面包屑中隐藏",
   "parentId": "上级菜单",
   "authority": "权限标识",

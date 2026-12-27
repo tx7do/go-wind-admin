@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, ref } from 'vue';
+import { h, onBeforeUnmount, ref } from 'vue';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
-import { LucideBot, LucideCopy, LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideBot, LucideCheck, LucideCopy, LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -18,7 +18,6 @@ import { type printservicev1_PrintTemplate as PrintTemplate } from '#/api';
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import DesignerDrawer from './designer-drawer.vue';
@@ -29,6 +28,7 @@ const { mutateAsync: deleteTemplate } = useDeletePrintTemplate();
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
   schema: [
     {
       component: 'Input',
@@ -48,13 +48,48 @@ const formOptions: VbenFormProps = {
         allowClear: true,
       },
     },
+    {
+      component: 'Input',
+      fieldName: 'resourceKey',
+      label: $t('page.printTemplate.resourceKey'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('page.printTemplate.isEnabled'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+        options: [
+          { label: $t('page.printTemplate.enabledTag'), value: true },
+          { label: $t('page.printTemplate.disabledTag'), value: false },
+        ],
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isBuiltIn',
+      label: $t('page.printTemplate.isBuiltIn'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.select'),
+        allowClear: true,
+        options: [
+          { label: $t('page.printTemplate.builtInTag'), value: true },
+          { label: $t('page.printTemplate.customTag'), value: false },
+        ],
+      },
+    },
   ],
 };
 
 const gridOptions: VxeGridProps<PrintTemplate> = {
   toolbarConfig: {
     custom: true,
-    export: true,
+    export: false,
     refresh: true,
     zoom: true,
   },
@@ -64,7 +99,7 @@ const gridOptions: VxeGridProps<PrintTemplate> = {
     isHover: true,
   },
   height: 'auto',
-  stripe: true,
+  stripe: false,
 
   proxyConfig: {
     ajax: {
@@ -80,15 +115,25 @@ const gridOptions: VxeGridProps<PrintTemplate> = {
   },
 
   columns: [
-    { title: $t('page.printTemplate.name'), field: 'name', minWidth: 180 },
-    { title: $t('page.printTemplate.code'), field: 'code', minWidth: 190 },
+    { title: $t('page.printTemplate.name'), field: 'name', minWidth: 190, showOverflow: 'title' },
+    {
+      title: $t('page.printTemplate.code'),
+      field: 'code',
+      minWidth: 210,
+      slots: { default: 'code' },
+    },
     {
       title: $t('page.printTemplate.resourceKey'),
       field: 'resourceKey',
-      minWidth: 130,
-      showOverflow: 'title',
+      minWidth: 150,
+      slots: { default: 'resourceKey' },
     },
-    { title: $t('page.printTemplate.paperSize'), field: 'paperSize', width: 100 },
+    {
+      title: $t('page.printTemplate.paperSize'),
+      field: 'paperSize',
+      width: 100,
+      slots: { default: 'paperSize' },
+    },
     {
       title: $t('page.printTemplate.orientation'),
       field: 'orientation',
@@ -131,6 +176,26 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
 const designerRef = ref();
 const aiDialogRef = ref();
+
+const copiedCode = ref<string | null>(null);
+let copyTimer: number | undefined;
+
+async function handleCopyCode(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedCode.value = text;
+    if (copyTimer) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      if (copiedCode.value === text) copiedCode.value = null;
+    }, 1500);
+  } catch (error) {
+    console.error('copy template code failed:', error);
+  }
+}
+
+onBeforeUnmount(() => {
+  if (copyTimer) window.clearTimeout(copyTimer);
+});
 
 /* AI 生成成功：伪模板（payload+基础信息）交给设计器 ai 模式预览确认 */
 function handleAiGenerated(template: any) {
@@ -219,24 +284,59 @@ function rowActions(row: PrintTemplate): TableAction[] {
     <Grid :table-title="$t('menu.system.printTemplates')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="print-templates" />
-        <a-button class="ml-2" @click="aiDialogRef?.open()">
+        <Button class="ml-2" @click="aiDialogRef?.open()">
           <template #icon><LucideBot /></template>
           {{ $t('page.printTemplate.aiGenerate') }}
-        </a-button>
-        <TableAddButton @click="handleCreate" />
+        </Button>
+        <Button type="primary" class="ml-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon><LucidePlus /></template>
+          {{ $t('ui.button.add') }}
+        </Button>
+      </template>
+      <template #code="{ row }">
+        <div v-if="row.code" class="flex min-w-0 items-center gap-1.5">
+          <span class="truncate font-mono text-xs" :title="row.code">{{ row.code }}</span>
+          <button
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            @click.stop="handleCopyCode(row.code)"
+          >
+            <LucideCheck v-if="copiedCode === row.code" class="h-3.5 w-3.5 text-emerald-500" />
+            <LucideCopy v-else class="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #resourceKey="{ row }">
+        <span
+          v-if="row.resourceKey"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ row.resourceKey }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #paperSize="{ row }">
+        <span
+          v-if="row.paperSize"
+          class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs"
+        >
+          {{ row.paperSize }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #orientation="{ row }">
         {{ row.orientation === 'landscape' ? $t('page.printTemplate.landscape') : $t('page.printTemplate.portrait') }}
       </template>
       <template #isEnabled="{ row }">
-        <a-tag :color="row.isEnabled ? 'green' : 'default'">
+        <Tag :color="row.isEnabled ? 'green' : 'default'">
           {{ row.isEnabled ? $t('page.printTemplate.enabledTag') : $t('page.printTemplate.disabledTag') }}
-        </a-tag>
+        </Tag>
       </template>
       <template #isBuiltIn="{ row }">
-        <a-tag :color="row.isBuiltIn ? 'gold' : 'default'">
+        <Tag :color="row.isBuiltIn ? 'gold' : 'default'">
           {{ row.isBuiltIn ? $t('page.printTemplate.builtInTag') : $t('page.printTemplate.customTag') }}
-        </a-tag>
+        </Tag>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="rowActions(row)" />

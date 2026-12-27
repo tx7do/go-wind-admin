@@ -44,8 +44,9 @@ const BaseSetting = () => {
       if (!user?.id) return;
       setSaving(true);
       await updateMutation.mutateAsync({ id: user.id, values: profileValues });
-    } catch {
-      // 表单校验失败，Antd 已就地标红字段
+    } catch (error) {
+      console.error('Failed to save profile:', error);
+      // 表单校验失败时 Antd 已就地标红字段；接口错误已由 mutation onError 提示
     } finally {
       setSaving(false);
     }

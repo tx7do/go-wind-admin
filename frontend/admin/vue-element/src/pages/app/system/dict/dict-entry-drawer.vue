@@ -4,79 +4,114 @@
     :title="title"
     :config="{
       component: 'drawer',
-      drawer: { size: '800px' },
+      drawer: { size: '740px' },
     }"
-  
-    :close-guard="guard.allowClose">
+    :close-guard="guard.allowClose"
+  >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElFormItem :label="$t('pages.dict.typeId')" prop="typeId">
-        <ElSelect
-          v-model="formData.typeId"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
-        >
-          <ElOption
-            v-for="item in dictTypeList"
-            :key="item.id"
-            :label="item.typeName"
-            :value="item.id"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <!-- 基础信息卡片 -->
+      <div
+        class="mb-4 rounded-md border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.dict.typeId')" prop="typeId">
+            <ElSelect
+              v-model="formData.typeId"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              style="width: 100%"
+            >
+              <ElOption
+                v-for="item in dictTypeList"
+                :key="item.id"
+                :label="item.typeName"
+                :value="item.id"
+              />
+            </ElSelect>
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.dict.entryValue')" prop="entryValue">
-        <ElInput
-          v-model="formData.entryValue"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.dict.entryValue')" prop="entryValue">
+            <ElInput
+              v-model="formData.entryValue"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
+        </div>
 
-      <ElFormItem :label="$t('pages.dict.numericValue')" prop="numericValue">
-        <ElInputNumber
-          v-model="formData.numericValue"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+          <ElFormItem :label="$t('pages.dict.numericValue')" prop="numericValue">
+            <ElInputNumber
+              v-model="formData.numericValue"
+              :placeholder="$t('common.placeholder.input')"
+              style="width: 100%"
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
-        <ElInputNumber
-          v-model="formData.sortOrder"
-          :min="1"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
+            <ElInputNumber
+              v-model="formData.sortOrder"
+              :min="1"
+              :placeholder="$t('common.placeholder.input')"
+              style="width: 100%"
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.status')" prop="isEnabled">
-        <ElRadioGroup v-model="formData.isEnabled">
-          <ElRadioButton
-            v-for="item in enableBoolList"
-            :key="String(item.value)"
-            :value="item.value"
-          >
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
+          <ElFormItem :label="$t('common.table.status')" prop="isEnabled">
+            <ElRadioGroup v-model="formData.isEnabled">
+              <ElRadioButton
+                v-for="item in enableBoolList"
+                :key="String(item.value)"
+                :value="item.value"
+              >
+                {{ item.label }}
+              </ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
-    <!-- 多语言配置表格 -->
-    <div class="i18n-section">
-      <ElDivider content-position="left">{{ $t("pages.dict.i18nConfig") }}</ElDivider>
-      <ElTable :data="i18nTableData" border stripe>
-        <ElTableColumn prop="languageCode" :label="$t('pages.dict.languageCode')" width="120" />
-        <ElTableColumn prop="languageName" :label="$t('pages.dict.languageName')" width="120" />
-        <ElTableColumn :label="$t('pages.dict.entryLabel')">
+    <!-- 多语言配置卡片 -->
+    <div
+      class="overflow-hidden rounded-md border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+    >
+      <div
+        class="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 dark:border-[#263349] dark:bg-[#161f30]"
+      >
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-100">
+          {{ $t("pages.dict.i18nConfig") }}
+        </span>
+        <span
+          class="rounded-full px-2 py-0.5 text-[11px] leading-4"
+          :class="
+            filledI18nCount > 0
+              ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+              : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
+          "
+        >
+          已填 {{ filledI18nCount }}/{{ i18nTableData.length }}
+        </span>
+      </div>
+      <ElTable :data="i18nTableData" size="small">
+        <ElTableColumn prop="languageCode" :label="$t('pages.dict.languageCode')" width="110">
+          <template #default="{ row }">
+            <span
+              class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-[#1a2436] dark:text-slate-300"
+            >
+              {{ row.languageCode }}
+            </span>
+          </template>
+        </ElTableColumn>
+        <ElTableColumn prop="languageName" :label="$t('pages.dict.languageName')" width="110" />
+        <ElTableColumn :label="$t('pages.dict.entryLabel')" width="150">
           <template #default="{ row }">
             <ElInput
               v-if="row.editing"
@@ -85,7 +120,10 @@
               @blur="handleSaveRow(row)"
               @keyup.enter="handleSaveRow(row)"
             />
-            <span v-else>{{ row.entryLabel }}</span>
+            <span v-else-if="row.entryLabel" class="text-slate-800 dark:text-slate-100">
+              {{ row.entryLabel }}
+            </span>
+            <span v-else class="text-xs italic text-slate-400">未填写</span>
           </template>
         </ElTableColumn>
         <ElTableColumn :label="$t('common.table.description')">
@@ -97,10 +135,13 @@
               @blur="handleSaveRow(row)"
               @keyup.enter="handleSaveRow(row)"
             />
-            <span v-else>{{ row.description }}</span>
+            <span v-else-if="row.description" class="text-slate-600 dark:text-slate-300">
+              {{ row.description }}
+            </span>
+            <span v-else class="text-xs italic text-slate-400">未填写</span>
           </template>
         </ElTableColumn>
-        <ElTableColumn :label="$t('common.table.action')" width="140" fixed="right">
+        <ElTableColumn :label="$t('common.table.action')" width="120" fixed="right">
           <template #default="{ row }">
             <ElButton
               v-if="!row.editing"
@@ -180,6 +221,12 @@ const formData = reactive({
 // 多语言表格数据
 const i18nTableData = ref<any[]>([]);
 const i18nDataMap = ref<Record<string, { entryLabel?: string; description?: string }>>({});
+const filledI18nCount = computed(
+  () =>
+    i18nTableData.value.filter(
+      (row) => (row.entryLabel || "").trim() !== "" || (row.description || "").trim() !== ""
+    ).length
+);
 
 // 字典类型列表
 const dictTypeList = ref<(DictType & { id: string })[]>([]);
@@ -357,8 +404,9 @@ async function handleSubmit() {
 
     handleClose();
     emit("success");
-  } catch {
+  } catch (error) {
     // 仅接口失败会进入此分支（校验失败已在上方提前 return）
+    console.error("保存字典项失败", error);
     ElMessage.error(
       isCreate.value
         ? $t("common.notification.create_failed")

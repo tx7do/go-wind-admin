@@ -4,6 +4,7 @@ import { defineStore } from "pinia";
 
 import type {
   dictservicev1_DictEntry as DictEntry,
+  dictservicev1_DictType as DictType,
   dictservicev1_ListDictEntryResponse as ListDictEntryResponse,
   dictservicev1_ListDictTypeResponse as ListDictTypeResponse,
   dictservicev1_ListLanguageResponse as ListLanguageResponse,
@@ -19,6 +20,7 @@ interface DictViewState {
   needReloadEntryList: boolean; // 是否需要重新加载字典项列表
 
   currentTypeId: null | string; // 当前选中的字典类型ID
+  currentType: null | DictType; // 当前选中的字典类型对象
   typeList: ListDictTypeResponse; // 字典类型列表
   entryList: ListDictEntryResponse; // 字典项列表
   languageList: ListLanguageResponse; // 语言列表
@@ -30,6 +32,7 @@ interface DictViewState {
 export const useDictViewStore = defineStore("dict-view", {
   state: (): DictViewState => ({
     currentTypeId: null,
+    currentType: null,
     loading: false,
     needReloadEntryList: false,
     typeList: { items: [], total: "0" },
@@ -141,9 +144,18 @@ export const useDictViewStore = defineStore("dict-view", {
     /**
      * 点击字典类型时触发：设置当前字典类型ID + 刷新字典项列表
      * @param typeId 字典类型ID
+     * @param typeInfo 字典类型对象（用于右侧标题展示）
      */
-    async setCurrentTypeId(typeId: null | string) {
+    async setCurrentTypeId(typeId: null | string, typeInfo?: null | DictType) {
       this.currentTypeId = typeId; // 更新当前选中的字典类型ID
+      if (typeInfo !== undefined) {
+        this.currentType = typeInfo;
+      } else if (!typeId) {
+        this.currentType = null;
+      } else {
+        this.currentType =
+          this.typeList.items?.find((item) => String(item.id) === String(typeId)) ?? null;
+      }
       this.needReloadEntryList = true; // 触发字典项列表刷新
     },
 

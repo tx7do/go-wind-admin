@@ -6,11 +6,12 @@ import { computed, onMounted, ref } from 'vue';
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { dateUtil } from '@vben/utils';
+import { message, Progress } from 'ant-design-vue';
+import { Activity, Gauge, Zap } from 'lucide-vue-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { apiClient, PaginationQuery, serverExportFile } from '#/api';
 import { downloadTableFile } from '#/utils/csv';
-import { message } from 'ant-design-vue';
 
 // 当前搜索条件（服务端导出透传用，与 Grid proxy 查询同源——"导出的就是当前搜索看到的"）
 const latestFormValuesRef = ref<Record<string, unknown>>({});
@@ -20,27 +21,11 @@ const monthCalls = ref(0);
 const quotaConfigured = ref(false);
 const quotaLimit = ref(0);
 
-// 汇总卡数值是"文字"不是"填充"，取值必须随主题走 --metric-* 档
-//（定义在 packages/styles/src/antd/index.css，与 react / vue-element 端同名变量同值）：
-// 原来直接写 hsl(var(--primary)) 与 tailwind 的 cyan-400/violet-400，实测浅色下 1.81:1、
-// 2.72:1，连 24px 大字号的 3.0:1 下限都够不到（2026-09-28 全页面扫测）。
-const metricItems = computed(() => [
-  {
-    color: 'var(--metric-blue)',
-    label: $t('page.aiUsage.monthTokens'),
-    value: monthTokens.value.toLocaleString(),
-  },
-  {
-    color: 'var(--metric-cyan)',
-    label: $t('page.aiUsage.monthCalls'),
-    value: monthCalls.value.toLocaleString(),
-  },
-  {
-    color: 'var(--metric-violet)',
-    label: $t('page.aiUsage.quota'),
-    value: quotaConfigured.value ? quotaLimit.value.toLocaleString() : '∞',
-  },
-]);
+const quotaPct = computed(() =>
+  quotaConfigured.value && quotaLimit.value > 0
+    ? Math.min(100, Math.round(((monthTokens.value ?? 0) * 100) / (quotaLimit.value || 1)))
+    : 0,
+);
 
 async function loadSummary() {
   try {
@@ -121,6 +106,19 @@ async function handleExportAll(info: { key: string | number }) {
   }
 }
 
+const formOptions = {
+  showCollapseButton: false,
+  submitOnEnter: true,
+  schema: [
+    {
+      component: 'Input',
+      fieldName: 'modelName',
+      label: $t('page.aiUsage.model'),
+      componentProps: { allowClear: true },
+    },
+  ],
+};
+
 const gridOptions: VxeGridProps<Record<string, any>> = {
   toolbarConfig: {
     custom: true,
@@ -150,43 +148,51 @@ const gridOptions: VxeGridProps<Record<string, any>> = {
     },
   },
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.aiUsage.model'), field: 'modelName', minWidth: 180 },
+    {
+      title: $t('page.aiUsage.model'),
+      field: 'modelName',
+      minWidth: 220,
+      showOverflow: 'tooltip',
+      slots: { default: 'modelName' },
+    },
     {
       title: $t('page.aiUsage.promptTokens'),
       field: 'promptTokens',
       width: 130,
-      formatter: ({ cellValue }) => Number(cellValue ?? 0).toLocaleString(),
+      align: 'right',
+      slots: { default: 'promptTokens' },
     },
     {
       title: $t('page.aiUsage.completionTokens'),
       field: 'completionTokens',
       width: 140,
-      formatter: ({ cellValue }) => Number(cellValue ?? 0).toLocaleString(),
+      align: 'right',
+      slots: { default: 'completionTokens' },
     },
     {
       title: $t('page.aiUsage.totalTokens'),
       field: 'totalTokens',
-      width: 110,
-      formatter: ({ cellValue }) => Number(cellValue ?? 0).toLocaleString(),
+      width: 120,
+      align: 'right',
+      slots: { default: 'totalTokens' },
     },
     {
       title: $t('page.aiUsage.duration'),
       field: 'durationMs',
       width: 110,
-      formatter: ({ cellValue }) => `${Number(cellValue ?? 0)} ms`,
+      align: 'right',
+      slots: { default: 'durationMs' },
     },
     {
       title: $t('page.aiUsage.time'),
       field: 'createdAt',
       width: 180,
-      formatter: ({ cellValue }) =>
-        cellValue ? dateUtil(cellValue).format('YYYY-MM-DD HH:mm:ss') : '',
+      slots: { default: 'createdAt' },
     },
   ],
 };
 
-const [Grid] = useVbenVxeGrid({ gridOptions });
+const [Grid] = useVbenVxeGrid({ gridOptions, formOptions });
 
 onMounted(() => {
   loadSummary();
@@ -196,16 +202,79 @@ onMounted(() => {
 <template>
   <Page auto-content-height>
     <div class="flex h-full flex-col gap-4">
-      <!-- 汇总卡 -->
+      <!-- 汇总卡：统一冷海蓝质感 + 图标徽章 -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div
-          v-for="m in metricItems"
-          :key="m.label"
-          class="rounded-xl border border-solid border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
+          class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none"
         >
-          <div class="mb-2 text-sm text-muted-foreground">{{ m.label }}</div>
-          <div class="text-2xl font-semibold tabular-nums" :style="{ color: m.color }">
-            {{ m.value }}
+          <div>
+            <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('page.aiUsage.monthTokens') }}
+            </div>
+            <div
+              class="font-mono text-2xl font-semibold tabular-nums text-[color:var(--metric-blue)]"
+            >
+              {{ (monthTokens ?? 0).toLocaleString() }}
+            </div>
+          </div>
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-500 dark:text-blue-400"
+          >
+            <Zap class="h-5 w-5" />
+          </div>
+        </div>
+
+        <div
+          class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none"
+        >
+          <div>
+            <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('page.aiUsage.monthCalls') }}
+            </div>
+            <div
+              class="font-mono text-2xl font-semibold tabular-nums text-[color:var(--metric-cyan)]"
+            >
+              {{ (monthCalls ?? 0).toLocaleString() }}
+            </div>
+          </div>
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
+          >
+            <Activity class="h-5 w-5" />
+          </div>
+        </div>
+
+        <div
+          class="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#243247] dark:bg-[#0f172a]/70 dark:shadow-none"
+        >
+          <div class="min-w-0 flex-1 pr-3">
+            <div class="mb-1.5 text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('page.aiUsage.quota') }}
+            </div>
+            <template v-if="quotaConfigured">
+              <Progress
+                :percent="quotaPct"
+                size="small"
+                :status="quotaPct > 80 ? 'exception' : 'normal'"
+              />
+              <div
+                class="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"
+              >
+                {{ (monthTokens ?? 0).toLocaleString() }} /
+                {{ (quotaLimit ?? 0).toLocaleString() }}
+              </div>
+            </template>
+            <div
+              v-else
+              class="font-mono text-2xl font-semibold text-slate-400 dark:text-slate-300"
+            >
+              ∞
+            </div>
+          </div>
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-400/20 bg-slate-500/10 text-slate-500 dark:text-slate-400"
+          >
+            <Gauge class="h-5 w-5" />
           </div>
         </div>
       </div>
@@ -227,6 +296,54 @@ onMounted(() => {
                 </a-menu>
               </template>
             </a-dropdown>
+          </template>
+
+          <template #modelName="{ row }">
+            <span
+              v-if="row.modelName"
+              class="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+            >
+              {{ row.modelName }}
+            </span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+
+          <template #promptTokens="{ row }">
+            <span class="font-mono text-xs tabular-nums">
+              {{ Number(row.promptTokens ?? 0).toLocaleString() }}
+            </span>
+          </template>
+
+          <template #completionTokens="{ row }">
+            <span class="font-mono text-xs tabular-nums">
+              {{ Number(row.completionTokens ?? 0).toLocaleString() }}
+            </span>
+          </template>
+
+          <template #totalTokens="{ row }">
+            <span
+              class="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100"
+            >
+              {{ Number(row.totalTokens ?? 0).toLocaleString() }}
+            </span>
+          </template>
+
+          <template #durationMs="{ row }">
+            <span v-if="row.durationMs == null" class="text-slate-400">-</span>
+            <span
+              v-else
+              class="font-mono text-xs tabular-nums"
+              :class="row.durationMs >= 1500 ? 'text-amber-600 dark:text-amber-400' : ''"
+            >
+              {{ Number(row.durationMs).toLocaleString() }} ms
+            </span>
+          </template>
+
+          <template #createdAt="{ row }">
+            <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+              {{ dateUtil(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+            </span>
+            <span v-else class="text-slate-400">-</span>
           </template>
         </Grid>
       </div>

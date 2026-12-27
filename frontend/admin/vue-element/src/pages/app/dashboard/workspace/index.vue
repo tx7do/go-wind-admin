@@ -57,8 +57,8 @@
             class="welcome-metric"
             role="button"
             tabindex="0"
-            @click="router.push('/system/online-sessions')"
-            @keydown.enter="router.push('/system/online-sessions')"
+            @click="router.push('/monitor/online-sessions')"
+            @keydown.enter="router.push('/monitor/online-sessions')"
           >
             <div class="welcome-metric__label">
               {{ $t("pages.dashboard.workspace.mySessions.title") }}
@@ -213,7 +213,7 @@
           <template #header>
             <div class="pane-header">
               <span class="card-title">{{ $t("pages.dashboard.workspace.mySessions.title") }}</span>
-              <el-button link type="primary" @click="router.push('/system/online-sessions')">
+              <el-button link type="primary" @click="router.push('/monitor/online-sessions')">
                 {{ $t("pages.dashboard.workspace.mySessions.manage") }}
               </el-button>
             </div>
@@ -280,7 +280,7 @@ const QUICK_LINKS = [
   { path: "/workflow/approval-center", labelKey: "routes.workflow.approvalCenter", icon: "lucide:check-circle-2", tone: "emerald" },
   { path: "/system/dict", labelKey: "routes.system.dict", icon: "lucide:book-open", tone: "cyan" },
   { path: "/system/tasks", labelKey: "routes.system.task", icon: "lucide:clock", tone: "cyan" },
-  { path: "/system/online-sessions", labelKey: "routes.system.onlineSessions", icon: "lucide:globe", tone: "violet" },
+  { path: "/monitor/online-sessions", labelKey: "routes.system.onlineSessions", icon: "lucide:globe", tone: "violet" },
   { path: "/log/login-audit-logs", labelKey: "routes.log.loginAuditLog", icon: "lucide:file-search", tone: "emerald" },
 ];
 

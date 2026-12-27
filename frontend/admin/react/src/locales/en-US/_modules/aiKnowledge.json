@@ -35,5 +35,13 @@
   "knowledgeBase": "Knowledge base",
   "knowledgeBasePlaceholder": "Pick one to inject relevant chunks into chats",
   "uploadFile": "Upload file",
-  "supportedFormats": "txt/md/docx/pdf etc., ≤10MB"
+  "supportedFormats": "txt/md/docx/pdf etc., ≤10MB",
+  "sectionBasic": "Basic Info",
+  "sectionModel": "Embedding Config",
+  "docStatusMap": {
+    "READY": "Ready",
+    "PENDING": "Pending",
+    "INDEXING": "Indexing",
+    "FAILED": "Failed"
+  }
 }

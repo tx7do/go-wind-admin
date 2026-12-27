@@ -17,13 +17,35 @@
         <span v-else>-</span>
       </template>
 
+      <!-- 模型名称 -->
+      <template #modelName="scope: any">
+        <span
+          v-if="scope.row.modelName"
+          class="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+        >
+          {{ scope.row.modelName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 端点：云端显示 baseUrl，本地显示 host:port -->
       <template #endpoint="scope: any">
-        <span v-if="scope.row.modelType === 'CLOUD'">{{ scope.row.baseUrl || "-" }}</span>
-        <span v-else-if="scope.row.modelType === 'LOCAL'">
-          {{ scope.row.localHost || "localhost" }}:{{ scope.row.localPort ?? 11434 }}
-        </span>
-        <span v-else>-</span>
+        <div v-if="getEndpoint(scope.row)" class="flex min-w-0 items-center gap-1.5">
+          <ElTooltip :content="getEndpoint(scope.row)" placement="top">
+            <span class="min-w-0 truncate font-mono text-xs text-slate-700 dark:text-slate-200">
+              {{ getEndpoint(scope.row) }}
+            </span>
+          </ElTooltip>
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            class="shrink-0 !p-0"
+            :icon="CopyDocument"
+            @click.stop="copyEndpoint(getEndpoint(scope.row))"
+          />
+        </div>
+        <span v-else class="text-slate-400">-</span>
       </template>
 
       <!-- API Key 状态（密钥永不回显，只显示脱敏 hint） -->
@@ -46,8 +68,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from "vue";
-import { ElTag } from "element-plus";
+import { computed, markRaw, ref } from "vue";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
+import { ElButton, ElMessage, ElTag, ElTooltip } from "element-plus";
 import { useI18n } from "@go-wind/admin-element";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -119,15 +142,21 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteAiProvider(ids);
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", plain: false, icon: markRaw(Plus) },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true },
     columns: [
       { type: "index", label: t("common.table.seq"), width: 60 },
       { prop: "name", label: t("pages.ai_provider.name"), minWidth: 140 },
       { prop: "modelType", label: t("pages.ai_provider.modelType"), width: 110, slotName: "modelType" },
-      { prop: "modelName", label: t("pages.ai_provider.modelName"), minWidth: 150 },
-      { prop: "endpoint", label: t("pages.ai_provider.endpoint"), minWidth: 200, slotName: "endpoint" },
+      { prop: "modelName", label: t("pages.ai_provider.modelName"), minWidth: 180, slotName: "modelName" },
+      { prop: "endpoint", label: t("pages.ai_provider.endpoint"), minWidth: 240, showOverflowTooltip: false, slotName: "endpoint" },
       { prop: "apiKeyHint", label: t("pages.ai_provider.apiKey"), width: 120, slotName: "apiKeyHint" },
       { prop: "timeoutSeconds", label: t("pages.ai_provider.timeoutSeconds"), width: 110 },
       { prop: "isEnabled", label: t("pages.ai_provider.isEnabled"), width: 80, slotName: "isEnabled" },
@@ -146,6 +175,21 @@ const pageConfig = computed<ProPageConfig>(() => ({
     ],
   },
 }));
+
+function getEndpoint(row: AiProvider): string {
+  if (row.modelType === "CLOUD") return row.baseUrl || "";
+  if (row.modelType === "LOCAL") return `${row.localHost || "localhost"}:${row.localPort ?? 11434}`;
+  return "";
+}
+
+async function copyEndpoint(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success(t("common.message.copySuccess"));
+  } catch (error) {
+    console.error("copy endpoint failed:", error);
+  }
+}
 
 function handleAdd() {
   drawerRef.value?.open({ create: true });

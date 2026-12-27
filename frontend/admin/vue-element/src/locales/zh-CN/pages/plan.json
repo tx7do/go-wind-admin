@@ -9,5 +9,12 @@
   "quotaType": "配额类型",
   "quotaValue": "配额值",
   "moduleWhitelist": "模块白名单",
-  "moduleWhitelistPlaceholder": "请选择允许的功能模块"
+  "moduleWhitelistPlaceholder": "请选择允许的功能模块",
+  "sectionBasic": "基础配置",
+  "sectionModules": "模块白名单",
+  "sectionOther": "说明与备注",
+  "selectAll": "全选",
+  "clearAll": "清空",
+  "selectedCount": "已选 {selected} / {total}",
+  "daysUnit": "天"
 }

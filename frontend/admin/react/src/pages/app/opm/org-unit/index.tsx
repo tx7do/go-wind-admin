@@ -47,15 +47,18 @@ const OrgUnitManagement = () => {
   // 树数据
   const [treeData, setTreeData] = useState<OrgUnit[]>([]);
 
-  // 左树选中（issue #5：左树右表）；undefined = 全部。键与用户页树同构
-  // （`${parentId}-${id}`）；右表按 parentId 精确过滤（_id 后缀键走 exact）。
+  // 租户与左树选中态（uint64 字符串；undefined = 全部）
+  const [currentTenantId, setCurrentTenantId] = useState<string | undefined>(undefined);
   const [selectedOrgNode, setSelectedOrgNode] = useState<any | null>(null);
   const selectedOrgKey: React.Key | undefined = selectedOrgNode
     ? `${selectedOrgNode.parentId ?? ''}-${selectedOrgNode.id ?? ''}`
     : undefined;
+  const handleTenantSelect = (tenantId: string | undefined) => {
+    setCurrentTenantId(tenantId);
+    setSelectedOrgNode(null);
+  };
   const handleOrgNodeSelect = (node: any | null) => {
     setSelectedOrgNode(node);
-    actionRef.current?.reload();
   };
 
   const statusMap = getStatusMap(t);
@@ -221,8 +224,8 @@ const OrgUnitManagement = () => {
           <SplitPane.Panel defaultSize="25%" min="15%" max="40%">
             <OrgList
               currentOrgUnitId={undefined}
-              currentTenantId={undefined}
-              onTenantSelect={() => {}}
+              currentTenantId={currentTenantId}
+              onTenantSelect={handleTenantSelect}
               onOrgSelect={() => {}}
               externalSelectedKey={selectedOrgKey}
               onOrgSelectNode={handleOrgNodeSelect}
@@ -236,14 +239,17 @@ const OrgUnitManagement = () => {
           <ListTable<OrgUnit>
             actionRef={actionRef}
             columns={columns}
+            params={{
+              tenant_id: currentTenantId,
+              parentId: selectedOrgNode?.id ? String(selectedOrgNode.id) : undefined,
+            }}
             request={async (params, _sorter, _filter) => {
               const formEntries = Object.entries(params).filter(
-                ([key]) => !['current', 'pageSize'].includes(key),
+                ([key, value]) =>
+                  !['current', 'pageSize'].includes(key) &&
+                  value !== undefined &&
+                  value !== '',
               );
-              // 左树选中注入 parentId（_id 后缀键走精确匹配）
-              if (selectedOrgNode?.id) {
-                formEntries.push(['parentId', String(selectedOrgNode.id)]);
-              }
               const query = new PaginationQuery({
                 formValues: Object.fromEntries(formEntries),
               });

@@ -102,7 +102,6 @@ export const loginPolicyTypeList = computed(() => [
 
 export const loginPolicyMethodList = computed(() => [
   { value: "IP", label: t("enum.loginPolicy.method.IP") },
-  // MAC 不在下拉中：HTTP 请求上下文拿不到 MAC 地址，选了也永不命中（后端枚举保留兼容存量数据）
   { value: "REGION", label: t("enum.loginPolicy.method.REGION") },
   { value: "TIME", label: t("enum.loginPolicy.method.TIME") },
   { value: "DEVICE", label: t("enum.loginPolicy.method.DEVICE") },
@@ -110,10 +109,9 @@ export const loginPolicyMethodList = computed(() => [
 
 const LOGIN_POLICY_METHOD_TAG_TYPE_MAP: Record<string, TagType> = {
   IP: "primary",
-  MAC: "info",
-  REGION: "warning",
-  TIME: "danger",
-  DEVICE: "info",
+  REGION: "info",
+  TIME: "warning",
+  DEVICE: "warning",
   DEFAULT: "info",
 };
 
@@ -142,7 +140,8 @@ export function loginPolicyTypeToType(typeName: LoginPolicy_Type): TagType {
 }
 
 export function loginPolicyMethodToName(methodName: LoginPolicy_Method) {
+  if (!methodName) return "";
   const values = loginPolicyMethodList.value;
   const matchedItem = values.find((item) => item.value === methodName);
-  return matchedItem ? matchedItem.label : "";
+  return matchedItem ? matchedItem.label : String(methodName);
 }

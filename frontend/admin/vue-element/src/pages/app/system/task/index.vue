@@ -24,11 +24,63 @@
         {{ scope.row.name || scope.row.typeName || "-" }}
       </template>
 
+      <!-- 任务标识 -->
+      <template #typeName="scope: any">
+        <span class="font-mono text-xs">{{ scope.row.typeName || "-" }}</span>
+      </template>
+
       <!-- 任务类型 -->
       <template #type="scope: any">
         <ElTag size="small" round :type="taskTypeToType(scope.row.type)">
           {{ taskTypeToName(scope.row.type) }}
         </ElTag>
+      </template>
+
+      <!-- 任务载荷：行内高亮预览 + 悬停格式化 JSON -->
+      <template #taskPayload="scope: any">
+        <ElTooltip
+          v-if="scope.row.taskPayload"
+          placement="top"
+          effect="light"
+          :popper-style="{ maxWidth: '420px' }"
+        >
+          <template #content>
+            <pre
+              class="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+            ><span
+                v-for="(tok, idx) in tokenizeJson(formatMaybeJson(scope.row.taskPayload))"
+                :key="idx"
+                :class="JSON_TOKEN_CLASS[tok.type]"
+              >{{ tok.text }}</span></pre>
+          </template>
+          <div class="truncate font-mono text-xs">
+            <span
+              v-for="(tok, idx) in tokenizeJson(scope.row.taskPayload)"
+              :key="idx"
+              :class="JSON_TOKEN_CLASS[tok.type]"
+            >{{ tok.text }}</span>
+          </div>
+        </ElTooltip>
+        <span v-else>-</span>
+      </template>
+
+      <!-- Cron 表达式：等宽药丸 + 第二行中文说明 -->
+      <template #cronSpec="scope: any">
+        <div
+          v-if="scope.row.cronSpec"
+          class="flex flex-col items-start gap-0.5 py-1 leading-tight"
+        >
+          <span class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+            {{ scope.row.cronSpec }}
+          </span>
+          <span
+            v-if="describeCronSpec(scope.row.cronSpec)"
+            class="text-[11px] text-slate-500 dark:text-slate-400"
+          >
+            {{ describeCronSpec(scope.row.cronSpec) }}
+          </span>
+        </div>
+        <span v-else>-</span>
       </template>
     </ProPage>
 
@@ -41,13 +93,19 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
-import { ElMessage, ElMessageBox, ElSwitch, ElTag } from "element-plus";
+import { computed, ref } from "vue";
+import { ElMessage, ElMessageBox, ElSwitch, ElTag, ElTooltip } from "element-plus";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import SystemTasksModal from "./system-tasks-modal.vue";
 import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types";
 import TaskDrawer from "./task-drawer.vue";
+import {
+  JSON_TOKEN_CLASS,
+  describeCronSpec,
+  formatMaybeJson,
+  tokenizeJson,
+} from "./task-format";
 
 import {
   enableList,
@@ -88,6 +146,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
       {
+        type: "input",
+        label: $t("pages.task.typeName"),
+        field: "typeName",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
         type: "select",
         label: $t("pages.task.type"),
         field: "type",
@@ -97,6 +161,16 @@ const pageConfig = computed<ProPageConfig>(() => ({
           filterable: true,
         },
         options: taskTypeList.value,
+      },
+      {
+        type: "select",
+        label: $t("pages.task.enable"),
+        field: "enable",
+        attrs: {
+          placeholder: $t("common.placeholder.select"),
+          clearable: true,
+        },
+        options: enableList.value,
       },
     ],
   },
@@ -138,28 +212,51 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.task.button.restartAll"),
         attrs: { type: "warning", plain: true, icon: "Refresh" },
       } as ToolsButton,
-      "add",
+      {
+        name: "add",
+        label: $t("common.button.add"),
+        attrs: { type: "primary", icon: "Plus" },
+      } as ToolsButton,
     ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     pagination: false,
-    tableAttrs: { border: true, stripe: false },
+    tableAttrs: {
+      border: true,
+      stripe: false,
+      "cell-config": { height: 60 },
+    },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
       {
         prop: "name",
         label: $t("pages.task.name"),
         minWidth: 160,
         slotName: "name",
       },
-      { prop: "typeName", label: $t("pages.task.typeName"), minWidth: 180 },
+      {
+        prop: "typeName",
+        label: $t("pages.task.typeName"),
+        minWidth: 180,
+        slotName: "typeName",
+      },
       {
         prop: "type",
         label: $t("pages.task.type"),
         width: 120,
         slotName: "type",
       },
-      { prop: "taskPayload", label: $t("pages.task.taskPayload"), minWidth: 150 },
-      { prop: "cronSpec", label: $t("pages.task.cronSpec"), minWidth: 150 },
+      {
+        prop: "taskPayload",
+        label: $t("pages.task.taskPayload"),
+        minWidth: 180,
+        slotName: "taskPayload",
+      },
+      {
+        prop: "cronSpec",
+        label: $t("pages.task.cronSpec"),
+        minWidth: 160,
+        showOverflow: false,
+        slotName: "cronSpec",
+      },
       {
         prop: "enable",
         label: $t("pages.task.enable"),
@@ -257,6 +354,7 @@ async function handleToolbar(name: string) {
     pageRef.value?.refresh();
   } catch (error) {
     if (error !== "cancel") {
+      console.error("批量控制任务失败", error);
       ElMessage.error($t("common.notification.operation_failed"));
     }
   }
@@ -293,6 +391,7 @@ async function handleOperate(data: { name: string; row: any }) {
       pageRef.value?.refresh();
     } catch (error) {
       if (error !== "cancel") {
+        console.error("控制任务失败", error);
         ElMessage.error($t("common.notification.operation_failed"));
       }
     }
@@ -307,7 +406,8 @@ async function handleEnableChanged(row: any, checked: boolean) {
     await updateTask({ id: row.id, values: { enable: checked } });
     await controlTask({ typeName: row.typeName, controlType: checked ? "Start" : "Stop" });
     ElMessage.success($t("common.notification.update_status_success"));
-  } catch {
+  } catch (error) {
+    console.error("更新任务启用状态失败", error);
     ElMessage.error($t("common.notification.update_status_failed"));
   } finally {
     row.pending = false;

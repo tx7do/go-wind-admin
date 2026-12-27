@@ -71,6 +71,7 @@ function parseTrace(raw?: string): Array<Record<string, any>> {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
+    // 非法 JSON 轨迹兜底为空数组
     return [];
   }
 }

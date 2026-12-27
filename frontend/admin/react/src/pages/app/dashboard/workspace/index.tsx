@@ -71,7 +71,7 @@ const QUICK_LINKS: Array<{
   { path: '/workflow/approval-center', labelKey: 'workflow-approval-center', icon: <CheckCircleOutlined />, tone: 'emerald' },
   { path: '/system/dict', labelKey: 'dict', icon: <BookOutlined />, tone: 'cyan' },
   { path: '/system/tasks', labelKey: 'tasks', icon: <ClockCircleOutlined />, tone: 'cyan' },
-  { path: '/system/online-sessions', labelKey: 'online-sessions', icon: <GlobalOutlined />, tone: 'violet' },
+  { path: '/monitor/online-sessions', labelKey: 'online-sessions', icon: <GlobalOutlined />, tone: 'violet' },
   { path: '/log/login-audit-logs', labelKey: 'login-audit-log', icon: <FileSearchOutlined />, tone: 'emerald' },
 ];
 
@@ -278,11 +278,11 @@ const Workspace = () => {
             <div
               role="button"
               tabIndex={0}
-              onClick={() => navigate('/system/online-sessions')}
+              onClick={() => navigate('/monitor/online-sessions')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  navigate('/system/online-sessions');
+                  navigate('/monitor/online-sessions');
                 }
               }}
               className="cursor-pointer text-right transition-opacity hover:opacity-80"
@@ -527,7 +527,7 @@ const Workspace = () => {
                 size="small"
                 icon={<RightOutlined />}
                 iconPlacement="end"
-                onClick={() => navigate('/system/online-sessions')}
+                onClick={() => navigate('/monitor/online-sessions')}
               >
                 {t('workspace.mySessions.manage')}
               </Button>

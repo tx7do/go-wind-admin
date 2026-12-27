@@ -1,102 +1,106 @@
 <template>
-  <div class="dept-container">
-    <ElCard class="card-flat" shadow="never" :body-style="{ padding: '12px' }">
-      <div class="toolbar-container">
-        <!-- 当前选择回显（issue #4）：三段式第一段 -->
-        <div class="current-node" :title="selectedTitle">
-          <span class="current-label">{{
-            $t("pages.org_unit.currentSelection")
-          }}</span>
-          <span class="current-value">{{
-            selectedTitle || $t("pages.org_unit.allUnits")
-          }}</span>
-        </div>
-        <!-- 租户选择器 -->
-        <div v-if="!userViewStore.isTenantUser()" class="toolbar-item">
-          <span class="toolbar-label">{{ $t("routes.tenant.member") }}</span>
-          <ElSelect
-            v-model="selectedValue"
-            filterable
-            clearable
-            class="toolbar-select"
-            :placeholder="$t('common.input-search.placeholder')"
-            @change="handleTenantChanged"
-          >
-            <ElOption
-              v-for="option in tenantOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-              :filter-method="filterOption"
-            />
-          </ElSelect>
-        </div>
-
-        <!-- 搜索框和工具栏 -->
-        <div class="toolbar-item">
-          <span class="toolbar-label">{{ $t("pages.org_unit.moduleName") }}</span>
-          <div class="search-wrapper">
-            <ElInput
-              v-model="searchValue"
-              class="search-input"
-              clearable
-              :placeholder="$t('common.input-search.placeholder')"
-              :prefix-icon="Search"
-            />
-            <ElDropdown trigger="click" @command="handleToolbarClick">
-              <ElLink underline="never" class="more-btn">
-                <ElIcon :size="18">
-                  <More />
-                </ElIcon>
-              </ElLink>
-              <template #dropdown>
-                <ElDropdownMenu>
-                  <ElDropdownItem v-for="item in toolbarList" :key="item.value" :command="item">
-                    <ElIcon :size="14" class="dropdown-icon">
-                      <Expand v-if="item.value === 'EXPAND_ALL'" />
-                      <Fold v-else-if="item.value === 'COLLAPSE_ALL'" />
-                      <CircleClose v-else />
-                    </ElIcon>
-                    {{ item.label }}
-                  </ElDropdownItem>
-                </ElDropdownMenu>
-              </template>
-            </ElDropdown>
-          </div>
-        </div>
+  <!-- 对齐 React OrgList：统一单张 L1 卡片（顶栏回显 + 全宽租户选择 + 搜索与 3 枚直出工具钮） -->
+  <div class="dept-container rounded-xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#111827]">
+    <div class="org-header border-b border-slate-200 dark:border-white/[0.08]">
+      <div class="text-sm font-semibold text-[color:var(--el-text-color-primary)]">
+        {{ $t("pages.org_unit.moduleName") }}
       </div>
-    </ElCard>
+      <div class="current-node" :title="selectedTitle">
+        <span class="current-label">{{
+          $t("pages.org_unit.currentSelection")
+        }}</span>
+        <span class="current-value">{{
+          selectedTitle || $t("pages.org_unit.allUnits")
+        }}</span>
+      </div>
 
-    <ElTree
-      ref="treeRef"
-      :data="treeData"
-      :props="{ label: 'label', children: 'children' }"
-      :expand-on-click-node="false"
-      :default-expanded-keys="expandedKeys"
-      :default-checked-keys="effectiveSelectedKeys"
-      node-key="key"
-      highlight-current
-      class="tree-container"
-      @current-change="handleSelectNode"
-    >
-      <template #default="{ node }">
-        <span class="tree-node-label">
-          <ElIcon :size="14" class="node-icon">
-            <Folder />
-          </ElIcon>
-          <span v-if="searchValue && String(node.label).indexOf(searchValue) > -1">
-            {{ String(node.label).substring(0, String(node.label).indexOf(searchValue)) }}
-            <span class="highlight-text">{{ searchValue }}</span>
-            {{
-              String(node.label).substring(
-                String(node.label).indexOf(searchValue) + searchValue.length
-              )
-            }}
+      <ElSelect
+        v-if="!userViewStore.isTenantUser()"
+        v-model="selectedValue"
+        filterable
+        clearable
+        class="w-full"
+        :placeholder="$t('routes.tenant.member')"
+        @change="handleTenantChanged"
+      >
+        <ElOption
+          v-for="option in tenantOptions"
+          :key="option.value"
+          :label="option.label"
+          :value="option.value"
+        />
+      </ElSelect>
+
+      <div class="search-wrapper">
+        <ElInput
+          v-model="searchValue"
+          class="search-input"
+          clearable
+          :placeholder="$t('common.input-search.placeholder')"
+          :prefix-icon="Search"
+        />
+        <ElButton
+          text
+          circle
+          size="small"
+          :title="$t('common.tree.expand_all')"
+          @click="handleMenuExpandAll"
+        >
+          <ElIcon :size="14"><Expand /></ElIcon>
+        </ElButton>
+        <ElButton
+          text
+          circle
+          size="small"
+          :title="$t('common.tree.collapse_all')"
+          @click="handleMenuCollapseAll"
+        >
+          <ElIcon :size="14"><Fold /></ElIcon>
+        </ElButton>
+        <ElButton
+          text
+          circle
+          size="small"
+          :title="$t('common.tree.unselect_all')"
+          @click="handleMenuUnselectedAll"
+        >
+          <ElIcon :size="14"><CircleClose /></ElIcon>
+        </ElButton>
+      </div>
+    </div>
+
+    <div class="tree-scroll">
+      <ElTree
+        ref="treeRef"
+        :data="treeData"
+        :props="{ label: 'label', children: 'children' }"
+        :expand-on-click-node="false"
+        :default-expanded-keys="expandedKeys"
+        :default-checked-keys="effectiveSelectedKeys"
+        node-key="key"
+        highlight-current
+        class="bg-transparent"
+        @current-change="handleSelectNode"
+      >
+        <template #default="{ node }">
+          <span class="tree-node-label">
+            <ElIcon :size="14" class="node-icon">
+              <Folder />
+            </ElIcon>
+            <span v-if="searchValue && String(node.label).indexOf(searchValue) > -1">
+              {{ String(node.label).substring(0, String(node.label).indexOf(searchValue)) }}
+              <span class="highlight-text">{{ searchValue }}</span>
+              {{
+                String(node.label).substring(
+                  String(node.label).indexOf(searchValue) + searchValue.length
+                )
+              }}
+            </span>
+            <span v-else>{{ node.label }}</span>
           </span>
-          <span v-else>{{ node.label }}</span>
-        </span>
-      </template>
-    </ElTree>
+        </template>
+      </ElTree>
+    </div>
   </div>
 </template>
 
@@ -106,18 +110,14 @@ import type { TreeNode } from "element-plus";
 import { computed, onMounted, ref, watch } from "vue";
 
 import {
+  ElButton,
   ElTree,
-  ElCard,
   ElInput,
   ElSelect,
   ElOption,
-  ElLink,
   ElIcon,
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
 } from "element-plus";
-import { More, Search, Expand, Fold, CircleClose, Folder } from "@element-plus/icons-vue";
+import { Search, Expand, Fold, CircleClose, Folder } from "@element-plus/icons-vue";
 import { $t } from "@go-wind/admin-element";
 
 import { type identityservicev1_OrgUnit as OrgUnit } from "@/api/generated/admin/service/v1";
@@ -130,6 +130,7 @@ const userViewStore = useUserViewStore();
 const props = defineProps<{ selectedKeys?: (number | string)[] }>();
 const emit = defineEmits<{
   (e: "org-select", node: any): void;
+  (e: "tenant-select", tenantId: string | undefined): void;
   (e: "update:selectedKeys", keys: (number | string)[]): void;
 }>();
 const localSelectedKeys = ref<(number | string)[]>([]);
@@ -278,7 +279,13 @@ function handleSelectNode(node: TreeNode) {
 }
 
 function handleTenantChanged(value: any) {
-  userViewStore.setCurrentTenantId(value);
+  const normalized =
+    value !== undefined && value !== null && String(value) !== "" ? String(value) : undefined;
+  userViewStore.setCurrentTenantId(normalized as any);
+  commitSelectedKeys([]);
+  selectedKeys.value = [];
+  selectedTitle.value = "";
+  emit("tenant-select", normalized);
   fetchOrgUnits();
 }
 
@@ -334,95 +341,40 @@ onMounted(async () => {
 .dept-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: calc(100% - 40px);
+  margin: 20px;
   overflow: hidden;
-  /* 外缩对齐右栏（.app-container 20px）：原先 12px 让左栏内容比右栏卡片顶边高 8px；
-     page 底色一并去掉——右栏是「透明底 + 描边卡」，左栏整块涂 page 色会读成第三块面板 */
-  padding: 20px;
 
-  .card-flat {
-    flex: 0 0 auto;
-    margin-bottom: 12px;
-    /* 圆角对齐 ProSearch/ProPage 的 12px 大容器档（§2.4） */
-    border-radius: 12px;
-    background: var(--el-bg-color);
-    border: 1px solid var(--el-border-color-lighter);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-
-    :deep(.el-card__body) {
-      padding: 12px;
-    }
-  }
-
-  .toolbar-container {
+  .org-header {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    padding: 12px;
+    flex-shrink: 0;
   }
 
-  .toolbar-item {
+  .search-wrapper {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 4px;
 
-    .toolbar-label {
-      flex-shrink: 0;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--el-text-color-regular);
-      white-space: nowrap;
-      min-width: 70px;
-    }
-
-    .toolbar-select {
+    .search-input {
       flex: 1;
-      min-width: 200px;
-    }
-
-    .search-wrapper {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      .search-input {
-        flex: 1;
-      }
-
-      .more-btn {
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        transition: all 0.2s;
-
-        &:hover {
-          background: var(--el-fill-color);
-          color: var(--gowind-primary-text);
-        }
-      }
+      min-width: 0;
     }
   }
 
-  .tree-container {
+  .tree-scroll {
     flex: 1;
     overflow-y: auto;
     min-height: 0;
-    background: var(--el-bg-color);
-    /* 与工具卡同档 12px（§2.4） */
-    border-radius: 12px;
-    padding: 8px;
-    border: 1px solid var(--el-border-color-lighter);
+    padding: 6px 6px 10px;
 
-    // 树节点样式优化
     :deep(.el-tree-node__content) {
-      height: 36px;
+      height: 34px;
       border-radius: 6px;
       margin-bottom: 2px;
-      transition: all 0.2s;
+      transition: background-color 0.15s ease;
 
       &:hover {
         background: var(--el-fill-color-light);
@@ -435,7 +387,7 @@ onMounted(async () => {
     }
 
     :deep(.el-tree-node__label) {
-      font-size: 14px;
+      font-size: 13px;
     }
   }
 
@@ -445,7 +397,6 @@ onMounted(async () => {
     gap: 6px;
     min-width: 0;
     font-size: 13px;
-    margin-bottom: 8px;
 
     .current-label {
       color: var(--el-text-color-secondary);
@@ -478,11 +429,8 @@ onMounted(async () => {
   }
 
   .highlight-text {
-    color: var(--gowind-danger-text);
+    color: var(--gowind-primary-text);
     font-weight: 600;
-    background: var(--el-color-danger-light-9);
-    padding: 0 2px;
-    border-radius: 2px;
   }
 }
 </style>

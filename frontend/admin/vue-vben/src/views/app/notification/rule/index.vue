@@ -9,12 +9,20 @@ import type {
 import { computed, h, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2, LucideZap } from '@vben/icons';
+import {
+  LucideCheck,
+  LucideCopy,
+  LucideFilePenLine,
+  LucideInfo,
+  LucidePlus,
+  LucideTrash2,
+  LucideZap,
+} from '@vben/icons';
 import { $t } from '@vben/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
 
-import { message, notification } from 'ant-design-vue';
+import { message, notification, Segmented, Tag, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useUserStore } from '@vben/stores';
@@ -39,7 +47,6 @@ import {
   useTestDispatchNotification,
   useUpdateNotificationRule,
 } from '#/api';
-import TableAddButton from '#/components/TableAddButton.vue';
 
 /**
  * 通知路由规则管理（业务事件 → 投递渠道 + 派发方式）
@@ -75,21 +82,26 @@ const isPlatformAdmin = computed(
   () => (userStore.userInfo?.roles ?? []).includes('platform:admin'),
 );
 
-// 订阅者摘要：按渠道各归各位
-function subscriberSummary(row: NotificationRule): string {
-  switch (row.channel) {
-    case 'INTERNAL':
-      return row.userIds?.length ? row.userIds.map((id) => `#${id}`).join('、') : '-';
-    case 'EMAIL':
-      return row.emails?.length ? row.emails.join('、') : '-';
-    case 'SMS':
-      return row.phones?.length ? row.phones.join('、') : '-';
-    case 'WEBHOOK':
-      return row.webhookUrl || '-';
-    default:
-      return '-';
+const copiedKey = ref<string>();
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function copyWebhookUrl(key: string | undefined, url: string) {
+  try {
+    await navigator.clipboard.writeText(url);
+    copiedKey.value = key;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = undefined;
+    }, 1500);
+  } catch (error) {
+    console.error('[notification-rule] copy webhook url failed', error);
   }
 }
+
+const isAsyncOptions = computed(() => [
+  { label: notificationRuleAsyncToName(true), value: 'async' },
+  { label: notificationRuleAsyncToName(false), value: 'sync' },
+]);
 
 const { mutateAsync: createRule } = useCreateNotificationRule();
 const { mutateAsync: updateRule } = useUpdateNotificationRule();
@@ -136,12 +148,13 @@ const formOptions = {
       component: 'Select',
       fieldName: 'isAsync',
       label: $t('page.notificationRule.isAsync'),
+      help: $t('page.notificationRule.isAsyncHint'),
       componentProps: {
         allowClear: true,
-        options: [
-          { label: $t('page.notificationRule.isAsyncOn'), value: true },
-          { label: $t('page.notificationRule.isAsyncOff'), value: false },
-        ],
+        options: computed(() => [
+          { label: notificationRuleAsyncToName(true), value: true },
+          { label: notificationRuleAsyncToName(false), value: false },
+        ]),
         placeholder: $t('ui.placeholder.select'),
       },
     },
@@ -149,12 +162,13 @@ const formOptions = {
       component: 'Select',
       fieldName: 'isEnabled',
       label: $t('page.notificationRule.isEnabled'),
+      help: $t('page.notificationRule.isEnabledHint'),
       componentProps: {
         allowClear: true,
-        options: [
-          { label: $t('page.notificationRule.enabledOn'), value: true },
-          { label: $t('page.notificationRule.enabledOff'), value: false },
-        ],
+        options: computed(() => [
+          { label: notificationRuleEnabledToName(true), value: true },
+          { label: notificationRuleEnabledToName(false), value: false },
+        ]),
         placeholder: $t('ui.placeholder.select'),
       },
     },
@@ -208,21 +222,20 @@ const gridOptions: VxeGridProps<NotificationRule> = {
     {
       title: $t('page.notificationRule.subscribers'),
       field: 'subscribers',
-      minWidth: 200,
-      showOverflow: 'tooltip',
-      formatter: ({ row }) => subscriberSummary(row),
+      minWidth: 220,
+      slots: { default: 'subscribers' },
     },
     {
       title: $t('page.notificationRule.isAsync'),
       field: 'isAsync',
-      slots: { default: 'isAsync' },
-      width: 110,
+      slots: { default: 'isAsync', header: 'isAsyncHeader' },
+      width: 120,
     },
     {
       title: $t('page.notificationRule.isEnabled'),
       field: 'isEnabled',
-      slots: { default: 'isEnabled' },
-      width: 100,
+      slots: { default: 'isEnabled', header: 'isEnabledHeader' },
+      width: 110,
     },
     {
       title: $t('page.notificationRule.remark'),
@@ -234,7 +247,7 @@ const gridOptions: VxeGridProps<NotificationRule> = {
     {
       title: $t('page.notificationRule.updatedAt'),
       field: 'updatedAt',
-      formatter: 'formatDateTime',
+      slots: { default: 'updatedAt' },
       width: 170,
     },
     {
@@ -242,7 +255,7 @@ const gridOptions: VxeGridProps<NotificationRule> = {
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 230,
+      width: 240,
     },
   ],
 };
@@ -301,6 +314,13 @@ const form = reactive<{
   userIds: [],
   emails: [],
   phones: [],
+});
+
+const isAsyncSegment = computed<'async' | 'sync'>({
+  get: () => (form.isAsync ? 'async' : 'sync'),
+  set: (v) => {
+    form.isAsync = v === 'async';
+  },
 });
 
 const hasWebhookSecret = ref(false);
@@ -472,7 +492,7 @@ function buildRowActions(row: NotificationRule): TableAction[] {
   return [
     {
       key: 'edit',
-      label: $t('common.edit'),
+      label: $t('page.notificationRule.shortEdit'),
       icon: h(LucideFilePenLine),
       onClick: openEdit,
     },
@@ -536,26 +556,112 @@ async function handleTestDispatch() {
   <Page auto-content-height>
     <Grid :table-title="$t('page.notificationRule.moduleName')">
       <template #toolbar-tools>
-        <TableAddButton @click="openCreate" />
+        <a-button
+          type="primary"
+          class="mr-2 whitespace-nowrap"
+          @click="openCreate"
+        >
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </a-button>
       </template>
       <template #eventType="{ row }">
         {{ notificationRuleEventTypeToName(row.eventType) || '-' }}
       </template>
+      <template #isAsyncHeader>
+        <span class="inline-flex items-center gap-1">
+          <span>{{ $t('page.notificationRule.isAsync') }}</span>
+          <Tooltip :title="$t('page.notificationRule.isAsyncHint')">
+            <LucideInfo class="size-3.5 cursor-help text-slate-400" />
+          </Tooltip>
+        </span>
+      </template>
+      <template #isEnabledHeader>
+        <span class="inline-flex items-center gap-1">
+          <span>{{ $t('page.notificationRule.isEnabled') }}</span>
+          <Tooltip :title="$t('page.notificationRule.isEnabledHint')">
+            <LucideInfo class="size-3.5 cursor-help text-slate-400" />
+          </Tooltip>
+        </span>
+      </template>
       <template #channel="{ row }">
-        <a-tag v-if="row.channel" :color="notificationRuleChannelToColor(row.channel)">
+        <Tag
+          v-if="row.channel"
+          :color="notificationRuleChannelToColor(row.channel)"
+          class="m-0"
+        >
           {{ notificationRuleChannelToName(row.channel) }}
-        </a-tag>
-        <template v-else>-</template>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #subscribers="{ row }">
+        <div
+          v-if="row.channel === 'INTERNAL' && row.userIds?.length"
+          class="flex flex-wrap gap-1"
+        >
+          <span
+            v-for="id in row.userIds"
+            :key="id"
+            class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:text-slate-300"
+          >
+            #{{ id }}
+          </span>
+        </div>
+        <span
+          v-else-if="row.channel === 'EMAIL' && row.emails?.length"
+          class="font-mono text-xs"
+        >
+          {{ row.emails.join('、') }}
+        </span>
+        <span
+          v-else-if="row.channel === 'SMS' && row.phones?.length"
+          class="font-mono text-xs"
+        >
+          {{ row.phones.join('、') }}
+        </span>
+        <div
+          v-else-if="row.channel === 'WEBHOOK' && row.webhookUrl"
+          class="flex min-w-0 items-center gap-1.5 text-xs"
+        >
+          <Tooltip :title="row.webhookUrl">
+            <span
+              class="max-w-[190px] truncate font-mono text-slate-700 dark:text-slate-200"
+            >
+              {{ row.webhookUrl }}
+            </span>
+          </Tooltip>
+          <button
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            :aria-label="row.webhookUrl"
+            @click.stop="copyWebhookUrl(row.id, row.webhookUrl)"
+          >
+            <LucideCheck
+              v-if="copiedKey === row.id"
+              class="size-3.5 text-emerald-500"
+            />
+            <LucideCopy v-else class="size-3.5" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #isAsync="{ row }">
-        <a-tag :color="notificationRuleAsyncToColor(row.isAsync)">
+        <Tag :color="notificationRuleAsyncToColor(row.isAsync)" class="m-0">
           {{ notificationRuleAsyncToName(row.isAsync) }}
-        </a-tag>
+        </Tag>
       </template>
       <template #isEnabled="{ row }">
-        <a-tag :color="notificationRuleEnabledToColor(row.isEnabled)">
+        <Tag :color="notificationRuleEnabledToColor(row.isEnabled)" class="m-0">
           {{ notificationRuleEnabledToName(row.isEnabled) }}
-        </a-tag>
+        </Tag>
+      </template>
+      <template #updatedAt="{ row }">
+        <span v-if="row.updatedAt" class="font-mono text-xs tabular-nums">
+          {{ row.updatedAt }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions(row)" />
@@ -571,169 +677,247 @@ async function handleTestDispatch() {
           : $t('page.notificationRule.edit')
       "
       destroy-on-close
-      :width="560"
+      :width="680"
     >
-      <a-form layout="vertical" class="pt-2">
-        <a-form-item :label="$t('page.notificationRule.eventType')" required>
-          <!-- 编辑态禁改：改事件类型等于换一条路由，删旧建新才说得清 -->
-          <a-select
-            v-model:value="form.eventType"
-            :disabled="editMode === 'edit'"
-            :filter-option="filterSelectOption"
-            :placeholder="$t('ui.placeholder.select')"
-            show-search
+      <a-form layout="vertical" class="pt-1">
+        <!-- 卡片 1：路由规则 -->
+        <div
+          class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400"
           >
-            <a-select-option
-              v-for="item in ruleEventTypeOptions"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationRule.channel')" required>
-          <a-select
-            v-model:value="form.channel"
-            :placeholder="$t('ui.placeholder.select')"
-            @change="(v: any) => loadAuxData(v)"
+            {{ $t('page.notificationRule.sectionRoute') }}
+          </div>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <a-form-item :label="$t('page.notificationRule.eventType')" required>
+              <!-- 编辑态禁改：改事件类型等于换一条路由，删旧建新才说得清 -->
+              <a-select
+                v-model:value="form.eventType"
+                :disabled="editMode === 'edit'"
+                :filter-option="filterSelectOption"
+                :placeholder="$t('ui.placeholder.select')"
+                show-search
+              >
+                <a-select-option
+                  v-for="item in ruleEventTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+            <a-form-item :label="$t('page.notificationRule.channel')" required>
+              <a-select
+                v-model:value="form.channel"
+                :placeholder="$t('ui.placeholder.select')"
+                @change="(v: any) => loadAuxData(v)"
+              >
+                <a-select-option
+                  v-for="item in notificationRuleChannelOptionList"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </div>
+          <a-form-item
+            :label="$t('page.notificationRule.isAsync')"
+            :help="$t('page.notificationRule.isAsyncHint')"
           >
-            <a-select-option
-              v-for="item in notificationRuleChannelOptionList"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
+            <Segmented
+              v-model:value="isAsyncSegment"
+              block
+              :options="isAsyncOptions"
+            />
+          </a-form-item>
+        </div>
 
-        <!-- 渠道参数 + 订阅者：按渠道各归各位 -->
-        <template v-if="form.channel === 'WEBHOOK'">
-          <a-form-item :label="$t('page.notificationRule.webhookUrl')" required>
-            <a-input v-model:value="form.webhookUrl" placeholder="https://..." />
-            <div class="field-tip">{{ $t('page.notificationRule.webhookUrlHint') }}</div>
-          </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.webhookSecret')">
-            <a-input-password
-              v-model:value="form.webhookSecret"
-              :placeholder="
-                editMode === 'edit' && hasWebhookSecret
-                  ? $t('page.notificationRule.webhookSecretKeep')
-                  : ''
-              "
-            />
-          </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.webhookSignStyle')">
-            <a-select v-model:value="form.webhookSignStyle">
-              <a-select-option
-                v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
-                :key="s"
-                :value="s"
-              >
-                {{ s }}
-              </a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.webhookPayloadTemplate')">
-            <a-textarea
-              v-model:value="form.webhookPayloadTemplate"
-              :rows="3"
-              placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
-            />
-            <div class="field-tip">
-              {{ $t('page.notificationRule.webhookPayloadTemplateHint', { vars: WEBHOOK_TEMPLATE_VARS }) }}
+        <!-- 卡片 2：渠道参数与订阅者 -->
+        <div
+          v-if="
+            form.channel === 'WEBHOOK' ||
+            form.channel === 'SMS' ||
+            form.channel === 'INTERNAL' ||
+            form.channel === 'EMAIL'
+          "
+          class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400"
+          >
+            {{ $t('page.notificationRule.sectionTarget') }}
+          </div>
+          <template v-if="form.channel === 'WEBHOOK'">
+            <a-form-item
+              :label="$t('page.notificationRule.webhookUrl')"
+              :help="$t('page.notificationRule.webhookUrlHint')"
+              required
+            >
+              <a-input
+                v-model:value="form.webhookUrl"
+                placeholder="https://..."
+                class="font-mono"
+              />
+            </a-form-item>
+            <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+              <a-form-item :label="$t('page.notificationRule.webhookSecret')">
+                <a-input-password
+                  v-model:value="form.webhookSecret"
+                  :placeholder="
+                    editMode === 'edit' && hasWebhookSecret
+                      ? $t('page.notificationRule.webhookSecretKeep')
+                      : ''
+                  "
+                />
+              </a-form-item>
+              <a-form-item :label="$t('page.notificationRule.webhookSignStyle')">
+                <a-select v-model:value="form.webhookSignStyle">
+                  <a-select-option
+                    v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
+                    :key="s"
+                    :value="s"
+                  >
+                    {{ s }}
+                  </a-select-option>
+                </a-select>
+              </a-form-item>
             </div>
-          </a-form-item>
-        </template>
-        <template v-else-if="form.channel === 'SMS'">
-          <a-form-item :label="$t('page.notificationRule.smsChannel')">
-            <a-select
-              v-model:value="form.channelId"
-              allow-clear
-              :filter-option="filterSelectOption"
-              :placeholder="$t('page.notificationRule.smsChannelHint')"
-              show-search
+            <a-form-item
+              :label="$t('page.notificationRule.webhookPayloadTemplate')"
+              :help="
+                $t('page.notificationRule.webhookPayloadTemplateHint', {
+                  vars: WEBHOOK_TEMPLATE_VARS,
+                })
+              "
             >
-              <a-select-option
-                v-for="c in smsChannelOptions"
-                :key="c.value"
-                :value="c.value"
+              <a-textarea
+                v-model:value="form.webhookPayloadTemplate"
+                :auto-size="{ minRows: 3, maxRows: 6 }"
+                style="resize: none"
+                class="font-mono"
+                placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
+              />
+            </a-form-item>
+          </template>
+          <template v-else-if="form.channel === 'SMS'">
+            <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+              <a-form-item :label="$t('page.notificationRule.smsChannel')">
+                <a-select
+                  v-model:value="form.channelId"
+                  allow-clear
+                  :filter-option="filterSelectOption"
+                  :placeholder="$t('page.notificationRule.smsChannelHint')"
+                  show-search
+                >
+                  <a-select-option
+                    v-for="c in smsChannelOptions"
+                    :key="c.value"
+                    :value="c.value"
+                  >
+                    {{ c.label }}
+                  </a-select-option>
+                </a-select>
+              </a-form-item>
+              <a-form-item
+                :label="$t('page.notificationRule.smsTemplateCode')"
+                :help="$t('page.notificationRule.smsTemplateCodeHint')"
+                required
               >
-                {{ c.label }}
-              </a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.smsTemplateCode')" required>
-            <a-input
-              v-model:value="form.smsTemplateCode"
-              :placeholder="$t('page.notificationRule.smsTemplateCodeHint')"
-            />
-            <div class="field-tip">{{ $t('page.notificationRule.smsTemplateCodeHint') }}</div>
-          </a-form-item>
-          <a-form-item :label="$t('page.notificationRule.subscriberPhones')" required>
-            <a-select
-              v-model:value="form.phones"
-              mode="tags"
-              :open="false"
-              :token-separators="[',', ' ']"
-            />
-          </a-form-item>
-        </template>
-        <template v-else-if="form.channel === 'INTERNAL'">
-          <a-form-item :label="$t('page.notificationRule.subscriberUsers')" required>
-            <a-select
-              v-model:value="form.userIds"
-              mode="multiple"
-              :filter-option="filterSelectOption"
-              :placeholder="$t('ui.placeholder.select')"
-              show-search
+                <a-input
+                  v-model:value="form.smsTemplateCode"
+                  :placeholder="$t('page.notificationRule.smsTemplateCodeHint')"
+                  class="font-mono"
+                />
+              </a-form-item>
+            </div>
+            <a-form-item
+              :label="$t('page.notificationRule.subscriberPhones')"
+              required
             >
-              <a-select-option
-                v-for="u in userOptions"
-                :key="u.value"
-                :value="u.value"
+              <a-select
+                v-model:value="form.phones"
+                mode="tags"
+                :open="false"
+                :token-separators="[',', ' ']"
+              />
+            </a-form-item>
+          </template>
+          <template v-else-if="form.channel === 'INTERNAL'">
+            <a-form-item
+              :label="$t('page.notificationRule.subscriberUsers')"
+              required
+            >
+              <a-select
+                v-model:value="form.userIds"
+                mode="multiple"
+                :filter-option="filterSelectOption"
+                :placeholder="$t('ui.placeholder.select')"
+                show-search
               >
-                {{ u.label }}
-              </a-select-option>
-            </a-select>
+                <a-select-option
+                  v-for="u in userOptions"
+                  :key="u.value"
+                  :value="u.value"
+                >
+                  {{ u.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </template>
+          <template v-else-if="form.channel === 'EMAIL'">
+            <a-form-item
+              :label="$t('page.notificationRule.subscriberEmails')"
+              required
+            >
+              <a-select
+                v-model:value="form.emails"
+                mode="tags"
+                :open="false"
+                :token-separators="[',', ' ']"
+              />
+            </a-form-item>
+          </template>
+        </div>
+
+        <!-- 卡片 3：状态与备注 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400"
+          >
+            {{ $t('page.notificationRule.sectionStatus') }}
+          </div>
+          <a-form-item
+            :label="$t('page.notificationRule.isEnabled')"
+            :help="$t('page.notificationRule.isEnabledHint')"
+          >
+            <a-switch v-model:checked="form.isEnabled" />
           </a-form-item>
-        </template>
-        <template v-else-if="form.channel === 'EMAIL'">
-          <a-form-item :label="$t('page.notificationRule.subscriberEmails')" required>
-            <a-select
-              v-model:value="form.emails"
-              mode="tags"
-              :open="false"
-              :token-separators="[',', ' ']"
+          <a-form-item :label="$t('page.notificationRule.remark')">
+            <a-textarea
+              v-model:value="form.remark"
+              :auto-size="{ minRows: 2, maxRows: 4 }"
+              style="resize: none"
             />
           </a-form-item>
-        </template>
-        <a-form-item
-          :label="$t('page.notificationRule.isAsync')"
-          :help="$t('page.notificationRule.isAsyncHint')"
-        >
-          <a-switch v-model:checked="form.isAsync" />
-        </a-form-item>
-        <a-form-item
-          :label="$t('page.notificationRule.isEnabled')"
-          :help="$t('page.notificationRule.isEnabledHint')"
-        >
-          <a-switch v-model:checked="form.isEnabled" />
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationRule.remark')">
-          <a-textarea v-model:value="form.remark" :rows="2" />
-        </a-form-item>
+        </div>
       </a-form>
-          <template #footer>
+      <template #footer>
         <a-space style="display: flex; justify-content: flex-end">
-          <a-button @click="editOpen = false">{{ $t('ui.button.cancel') }}</a-button>
+          <a-button @click="editOpen = false">{{
+            $t('ui.button.cancel')
+          }}</a-button>
           <a-button type="primary" :loading="editSaving" @click="handleSave">
             {{ $t('ui.button.ok') }}
           </a-button>
         </a-space>
       </template>
-</a-drawer>
+    </a-drawer>
 
     <!-- 测试投递 -->
     <a-modal
@@ -743,19 +927,29 @@ async function handleTestDispatch() {
           event: notificationRuleEventTypeToName(testRule?.eventType),
         })
       "
+      :width="480"
+      :ok-text="$t('page.notificationRule.testDispatch')"
       :confirm-loading="testSaving"
       destroy-on-close
       @ok="handleTestDispatch"
     >
-      <a-form layout="vertical" class="pt-2">
-        <a-form-item
-          :label="$t('page.notificationRule.testTarget')"
-          :help="$t('page.notificationRule.testTargetHint')"
-        >
+      <div
+        class="mb-3 mt-1 rounded-md border border-slate-300/40 bg-slate-500/5 px-3 py-2 text-xs text-slate-500 dark:border-[#243247] dark:bg-[#0f172a]/55 dark:text-slate-400"
+      >
+        {{ $t('page.notificationRule.testDispatchHint') }}
+      </div>
+      <a-form layout="vertical">
+        <a-form-item :label="$t('page.notificationRule.testTarget')">
           <a-input
             v-model:value="testTargetValue"
+            allow-clear
             :placeholder="$t('page.notificationRule.testTargetPlaceholder')"
           />
+          <template #extra>
+            <span class="text-xs">{{
+              $t('page.notificationRule.testTargetHint')
+            }}</span>
+          </template>
         </a-form-item>
       </a-form>
     </a-modal>

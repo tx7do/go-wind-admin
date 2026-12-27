@@ -537,6 +537,7 @@ const traceSteps = computed<any[]>(() => {
     const parsed = JSON.parse(runResult.value.trace);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
+    // 坏 JSON 轨迹兜底为空数组
     return [];
   }
 });
@@ -562,6 +563,7 @@ function graphToFlow(graphJson?: string) {
       })),
     };
   } catch {
+    // 坏 JSON 图配置兜底为空画布
     return { nodes: [], edges: [] };
   }
 }

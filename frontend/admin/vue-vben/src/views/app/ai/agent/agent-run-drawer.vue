@@ -61,6 +61,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
         const start = (g.nodes ?? []).find((n: any) => n.type === 'start');
         inputVars.value = start?.data?.inputVars ?? [];
       } catch {
+        // graph JSON 解析失败时按无输入变量处理
         inputVars.value = [];
       }
     };

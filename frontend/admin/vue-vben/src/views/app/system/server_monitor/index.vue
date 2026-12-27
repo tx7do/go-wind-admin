@@ -1,35 +1,46 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
+import {
+  createIconifyIcon,
+  LucideCheck,
+  LucideCopy,
+  LucideRefreshCw,
+} from '@vben/icons';
 import { $t } from '@vben/locales';
 import { formatDateTime } from '@vben/utils';
 
-import {
-  Card,
-  Descriptions,
-  DescriptionsItem,
-  Empty,
-  Spin,
-  Tag,
-} from 'ant-design-vue';
+import { Button, Empty, Progress, Skeleton, Tag } from 'ant-design-vue';
 
 import { useServerMonitorInfo } from '#/api';
 import type {
   server_monitorservicev1_ServerMonitorInfo as ServerMonitorInfo,
 } from '#/api/generated/admin/service/v1';
 
-/**
- * 服务监控页面（只读）：Go 运行时 / 数据库连接池 / 主机信息。
- * 数据来自 GET /admin/v1/server-monitor（composable 内置 10s 轮询），无任何写操作。
- * 布局对齐 react 基准：三张全宽卡片纵向堆叠，Descriptions 两列。
- */
-const { data, isLoading } = useServerMonitorInfo();
+const LucideDatabase = createIconifyIcon('lucide:database');
+const LucideZap = createIconifyIcon('lucide:zap');
+const LucideClock = createIconifyIcon('lucide:clock');
+const LucideServer = createIconifyIcon('lucide:server');
+
+const { data, isLoading, isFetching, refetch } = useServerMonitorInfo();
 
 const info = computed(() => (data.value ?? undefined) as ServerMonitorInfo | undefined);
 const go = computed(() => info.value?.go);
 const db = computed(() => info.value?.database);
 const host = computed(() => info.value?.host);
+
+const memAlloc = computed(() => Number(go.value?.memAllocBytes ?? 0));
+const memSys = computed(() => Number(go.value?.memSysBytes ?? 0));
+const memPercent = computed(() =>
+  memSys.value > 0 ? Math.min(100, Math.round((memAlloc.value / memSys.value) * 100)) : 0,
+);
+
+const maxOpen = computed(() => Number(db.value?.maxOpenConnections ?? 0));
+const openConn = computed(() => Number(db.value?.openConnections ?? 0));
+const dbPercent = computed(() =>
+  maxOpen.value > 0 ? Math.min(100, Math.round((openConn.value / maxOpen.value) * 100)) : 0,
+);
 
 function fmtBytes(bytes?: number | string): string {
   const n = Number(bytes ?? 0);
@@ -50,93 +61,290 @@ function fmtUptime(seconds?: number | string): string {
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m ${Math.floor(s % 60)}s`;
 }
+
+const copiedHost = ref(false);
+
+async function handleCopyHost(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedHost.value = true;
+    window.setTimeout(() => {
+      copiedHost.value = false;
+    }, 1500);
+  } catch (error) {
+    console.error('复制失败', error);
+  }
+}
 </script>
 
 <template>
   <Page auto-content-height :title="$t('page.serverMonitor.moduleName')">
-    <div v-if="isLoading" class="flex justify-center p-12">
-      <Spin size="large" />
-    </div>
-    <template v-else>
-      <!-- 数据库连接池 -->
-      <Card size="small" class="mb-4" :title="$t('page.serverMonitor.database')">
-        <template #extra>
-          <Tag v-if="db?.pingOk === true" color="success">
-            {{ $t('page.serverMonitor.pingOk') }}
-          </Tag>
-          <Tag v-else-if="db?.pingOk === false" color="error">
-            {{ $t('page.serverMonitor.pingFail') }}
-          </Tag>
-        </template>
-        <Descriptions v-if="db" :column="2" size="small" bordered>
-          <DescriptionsItem :label="$t('page.serverMonitor.dbDriver')">
-            {{ db.driver || '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.maxOpenConnections')">
-            {{ db.maxOpenConnections ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.openConnections')">
-            {{ db.openConnections ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.inUseConnections')">
-            {{ db.inUseConnections ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.idleConnections')">
-            {{ db.idleConnections ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem v-if="db.pingError" :label="$t('page.serverMonitor.pingError')">
-            <span class="text-destructive">{{ db.pingError }}</span>
-          </DescriptionsItem>
-        </Descriptions>
-        <Empty v-else :description="$t('page.serverMonitor.noData')" />
-      </Card>
-
-      <!-- Go 运行时 -->
-      <Card size="small" class="mb-4" :title="$t('page.serverMonitor.goRuntime')">
-        <Descriptions v-if="go" :column="2" size="small" bordered>
-          <DescriptionsItem :label="$t('page.serverMonitor.goVersion')">
-            {{ go.version || '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.numGoroutine')">
-            {{ go.numGoroutine ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.memAlloc')">
-            {{ fmtBytes(go.memAllocBytes) }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.memSys')">
-            {{ fmtBytes(go.memSysBytes) }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.gcCycles')">
-            {{ go.gcCycles ?? '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.uptime')">
-            {{ fmtUptime(go.uptimeSeconds) }}
-            <span v-if="go.startedAt">({{ formatDateTime(go.startedAt) }})</span>
-          </DescriptionsItem>
-        </Descriptions>
-        <Empty v-else :description="$t('page.serverMonitor.noData')" />
-      </Card>
-
-      <!-- 主机信息 -->
-      <Card size="small" class="mb-4" :title="$t('page.serverMonitor.host')">
-        <Descriptions v-if="host" :column="2" size="small" bordered>
-          <DescriptionsItem :label="$t('page.serverMonitor.hostname')">
-            {{ host.hostname || '-' }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.os')">
-            {{ `${host.os || '-'} / ${host.arch || '-'}` }}
-          </DescriptionsItem>
-          <DescriptionsItem :label="$t('page.serverMonitor.numCpu')">
-            {{ host.numCpu ?? '-' }}
-          </DescriptionsItem>
-        </Descriptions>
-        <Empty v-else :description="$t('page.serverMonitor.noData')" />
-      </Card>
-
-      <p class="mt-4 text-sm text-muted-foreground">
-        {{ $t('page.serverMonitor.disclaimer') }}
-        <span v-if="info?.collectedAt">({{ formatDateTime(info.collectedAt) }})</span>
-      </p>
+    <!-- 骨架屏 -->
+    <template v-if="isLoading">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div
+          v-for="i in 4"
+          :key="i"
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <Skeleton active :paragraph="{ rows: 1 }" />
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div
+          v-for="i in 3"
+          :key="i"
+          class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
+        >
+          <Skeleton active :paragraph="{ rows: 4 }" />
+        </div>
+      </div>
     </template>
+
+    <div v-else class="space-y-4">
+      <!-- 顶部 4-KPI 概览条 -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <!-- 数据库状态 -->
+        <div class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{{ $t('page.serverMonitor.database') }}</span>
+            <LucideDatabase class="size-3.5 opacity-70" />
+          </div>
+          <div class="mt-2 flex items-center gap-2">
+            <template v-if="db?.pingOk === true">
+              <span class="inline-block size-2.5 rounded-full bg-emerald-500" />
+              <span class="text-xl font-semibold text-emerald-500">{{ $t('page.serverMonitor.pingOk') }}</span>
+            </template>
+            <template v-else-if="db?.pingOk === false">
+              <span class="inline-block size-2.5 rounded-full bg-red-500" />
+              <span class="text-xl font-semibold text-red-500">{{ $t('page.serverMonitor.pingFail') }}</span>
+            </template>
+            <span v-else class="text-xl font-semibold text-slate-400">-</span>
+          </div>
+          <div class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+            {{ db ? `${openConn} / ${maxOpen || '∞'} (${db.driver || '-'})` : '-' }}
+          </div>
+        </div>
+
+        <!-- 堆内存分配 -->
+        <div class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{{ $t('page.serverMonitor.memAlloc') }}</span>
+            <LucideServer class="size-3.5 opacity-70" />
+          </div>
+          <div class="mt-2 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+            {{ go ? fmtBytes(memAlloc) : '-' }}
+          </div>
+          <div class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+            {{ go ? `${$t('page.serverMonitor.memSys')} ${fmtBytes(memSys)}` : '-' }}
+          </div>
+        </div>
+
+        <!-- Goroutine 数 -->
+        <div class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{{ $t('page.serverMonitor.numGoroutine') }}</span>
+            <LucideZap class="size-3.5 opacity-70" />
+          </div>
+          <div class="mt-2 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+            {{ go ? (go.numGoroutine ?? '-') : '-' }}
+          </div>
+          <div class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+            {{ go ? `${$t('page.serverMonitor.gcCycles')} ${go.gcCycles ?? 0}` : '-' }}
+          </div>
+        </div>
+
+        <!-- 运行时长 -->
+        <div class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{{ $t('page.serverMonitor.uptime') }}</span>
+            <LucideClock class="size-3.5 opacity-70" />
+          </div>
+          <div class="mt-2 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+            {{ go ? fmtUptime(go.uptimeSeconds) : '-' }}
+          </div>
+          <div class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+            {{ go?.version || '-' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 刷新控制条 -->
+      <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-2 dark:border-[#263349] dark:bg-[#111827]">
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="inline-block size-2 animate-pulse rounded-full bg-emerald-500" />
+          <span>
+            {{ $t('page.serverMonitor.disclaimer') }}
+            <span v-if="info?.collectedAt" class="font-mono">({{ formatDateTime(info.collectedAt) }})</span>
+          </span>
+        </div>
+        <Button size="small" :loading="isFetching" @click="() => refetch()">
+          <template #icon>
+            <LucideRefreshCw class="size-3.5" />
+          </template>
+          {{ $t('ui.button.refresh') }}
+        </Button>
+      </div>
+
+      <!-- 三列详情卡片 -->
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <!-- 数据库 -->
+        <section class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1e2a3f]">
+            <div class="flex items-center gap-2">
+              <LucideDatabase class="size-4 text-blue-500" />
+              <span class="text-sm font-semibold">{{ $t('page.serverMonitor.database') }}</span>
+            </div>
+            <Tag v-if="db?.pingOk === true" color="success" class="!m-0">
+              {{ $t('page.serverMonitor.pingOk') }}
+            </Tag>
+            <Tag v-else-if="db?.pingOk === false" color="error" class="!m-0">
+              {{ $t('page.serverMonitor.pingFail') }}
+            </Tag>
+          </div>
+          <template v-if="db">
+            <div
+              v-if="maxOpen > 0"
+              class="mb-3 rounded-md border border-slate-200/80 bg-slate-50/70 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
+            >
+              <div class="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>{{ $t('page.serverMonitor.openConnections') }} / {{ $t('page.serverMonitor.maxOpenConnections') }}</span>
+                <span class="font-mono tabular-nums">{{ openConn }} / {{ maxOpen }} ({{ dbPercent }}%)</span>
+              </div>
+              <Progress
+                :percent="dbPercent"
+                :show-info="false"
+                size="small"
+                :stroke-color="dbPercent >= 85 ? '#ef4444' : dbPercent >= 60 ? '#f59e0b' : '#3b82f6'"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.dbDriver') }}</span>
+                <span class="font-mono text-xs">{{ db.driver || '-' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.maxOpenConnections') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ db.maxOpenConnections ?? '-' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.openConnections') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ db.openConnections ?? '-' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.inUseConnections') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ db.inUseConnections ?? 0 }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.idleConnections') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ db.idleConnections ?? '-' }}</span>
+              </div>
+            </div>
+            <div
+              v-if="db.pingError"
+              class="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 font-mono text-xs text-red-500"
+            >
+              {{ db.pingError }}
+            </div>
+          </template>
+          <Empty v-else :description="$t('page.serverMonitor.noData')" />
+        </section>
+
+        <!-- Go 运行时 -->
+        <section class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1e2a3f]">
+            <div class="flex items-center gap-2">
+              <LucideZap class="size-4 text-sky-500" />
+              <span class="text-sm font-semibold">{{ $t('page.serverMonitor.goRuntime') }}</span>
+            </div>
+            <Tag v-if="go?.version" color="blue" class="!m-0 font-mono text-xs">
+              {{ go.version }}
+            </Tag>
+          </div>
+          <template v-if="go">
+            <div class="mb-3 rounded-md border border-slate-200/80 bg-slate-50/70 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]">
+              <div class="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>{{ $t('page.serverMonitor.memAlloc') }} / {{ $t('page.serverMonitor.memSys') }}</span>
+                <span class="font-mono tabular-nums">{{ memPercent }}%</span>
+              </div>
+              <Progress
+                :percent="memPercent"
+                :show-info="false"
+                size="small"
+                :stroke-color="memPercent >= 85 ? '#ef4444' : memPercent >= 65 ? '#f59e0b' : '#0ea5e9'"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.numGoroutine') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ go.numGoroutine ?? '-' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.memAlloc') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ fmtBytes(memAlloc) }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.memSys') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ fmtBytes(memSys) }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.gcCycles') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ go.gcCycles ?? '-' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 last:border-b-0 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.uptime') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ fmtUptime(go.uptimeSeconds) }}</span>
+              </div>
+              <div v-if="go.startedAt" class="flex items-center justify-between gap-4 py-2.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400">启动时间</span>
+                <span class="font-mono text-xs tabular-nums">{{ formatDateTime(go.startedAt) }}</span>
+              </div>
+            </div>
+          </template>
+          <Empty v-else :description="$t('page.serverMonitor.noData')" />
+        </section>
+
+        <!-- 主机信息 -->
+        <section class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#1e2a3f]">
+            <div class="flex items-center gap-2">
+              <LucideServer class="size-4 text-indigo-500" />
+              <span class="text-sm font-semibold">{{ $t('page.serverMonitor.host') }}</span>
+            </div>
+            <Tag v-if="host?.os || host?.arch" color="geekblue" class="!m-0 font-mono text-xs">
+              {{ `${host.os ?? '-'} / ${host.arch ?? '-'}` }}
+            </Tag>
+          </div>
+          <template v-if="host">
+            <div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.hostname') }}</span>
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs">
+                  <span>{{ host.hostname || '-' }}</span>
+                  <button
+                    v-if="host.hostname"
+                    type="button"
+                    class="text-primary inline-flex cursor-pointer items-center border-0 bg-transparent p-0 opacity-75 hover:opacity-100"
+                    @click="handleCopyHost(host.hostname)"
+                  >
+                    <LucideCheck v-if="copiedHost" class="size-3.5 text-green-500" />
+                    <LucideCopy v-else class="size-3.5" />
+                  </button>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 dark:border-[#1e2a3f]">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.os') }}</span>
+                <span class="font-mono text-xs">{{ `${host.os ?? '-'} / ${host.arch ?? '-'}` }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-2.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.numCpu') }}</span>
+                <span class="font-mono text-xs tabular-nums">{{ host.numCpu ?? '-' }}</span>
+              </div>
+            </div>
+          </template>
+          <Empty v-else :description="$t('page.serverMonitor.noData')" />
+        </section>
+      </div>
+    </div>
   </Page>
 </template>

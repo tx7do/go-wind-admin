@@ -5,86 +5,126 @@
     :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
     :close-guard="guard.allowClose"
   >
-    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <ElFormItem :label="$t('pages.plan.name')" prop="name" required>
-        <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+    <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
+      <!-- 分组 1：基础配置 -->
+      <div class="mb-5">
+        <div class="plan-section-header">
+          <span class="plan-section-title">{{ $t("pages.plan.sectionBasic") }}</span>
+        </div>
 
-      <ElFormItem :label="$t('pages.plan.version')" prop="version" required>
-        <ElSelect
-          v-model="formData.version"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in planVersionList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+        <ElFormItem :label="$t('pages.plan.name')" prop="name" required>
+          <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
+        </ElFormItem>
 
-      <ElFormItem :label="$t('pages.plan.expiryPolicy')" prop="expiryPolicy" required>
-        <ElSelect
-          v-model="formData.expiryPolicy"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
-        >
-          <ElOption
-            v-for="item in planExpiryPolicyList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.plan.version')" prop="version" required>
+            <ElSelect
+              v-model="formData.version"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in planVersionList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.plan.moduleWhitelist')" prop="moduleWhitelist">
-        <ElSelect
-          v-model="formData.moduleWhitelist"
-          multiple
-          filterable
-          :placeholder="$t('pages.plan.moduleWhitelistPlaceholder')"
-          class="w-full"
-        >
-          <ElOption
+          <ElFormItem :label="$t('pages.plan.expiryPolicy')" prop="expiryPolicy" required>
+            <ElSelect
+              v-model="formData.expiryPolicy"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in planExpiryPolicyList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </div>
+
+        <ElFormItem :label="$t('pages.plan.dataRetentionDays')" prop="dataRetentionDays">
+          <div class="flex items-center gap-2">
+            <ElInputNumber
+              v-model="formData.dataRetentionDays"
+              :min="0"
+              :placeholder="$t('common.placeholder.input')"
+              class="!w-[200px]"
+            />
+            <span class="text-xs text-[color:var(--el-text-color-secondary)]">
+              {{ $t("pages.plan.daysUnit") }}
+            </span>
+          </div>
+        </ElFormItem>
+      </div>
+
+      <!-- 分组 2：模块白名单（网格勾选卡片 + 全选/清空） -->
+      <div class="mb-5">
+        <div class="plan-section-header justify-between">
+          <div class="flex items-center gap-2">
+            <span class="plan-section-title">{{ $t("pages.plan.sectionModules") }}</span>
+            <ElTag size="small" round type="primary" effect="light">
+              {{
+                $t("pages.plan.selectedCount", {
+                  selected: formData.moduleWhitelist.length,
+                  total: planModuleList.length,
+                })
+              }}
+            </ElTag>
+          </div>
+          <div class="flex items-center gap-1">
+            <ElButton link type="primary" size="small" @click="selectAllModules">
+              {{ $t("pages.plan.selectAll") }}
+            </ElButton>
+            <ElButton link type="primary" size="small" @click="clearAllModules">
+              {{ $t("pages.plan.clearAll") }}
+            </ElButton>
+          </div>
+        </div>
+
+        <ElCheckboxGroup v-model="formData.moduleWhitelist" class="plan-module-grid">
+          <label
             v-for="item in planModuleList"
             :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            class="plan-module-card"
+            :class="{ 'is-checked': formData.moduleWhitelist.includes(item.value) }"
+          >
+            <ElCheckbox :value="item.value">{{ item.label }}</ElCheckbox>
+          </label>
+        </ElCheckboxGroup>
+      </div>
+
+      <!-- 分组 3：说明与备注 -->
+      <div>
+        <div class="plan-section-header">
+          <span class="plan-section-title">{{ $t("pages.plan.sectionOther") }}</span>
+        </div>
+
+        <ElFormItem :label="$t('common.table.description')" prop="description">
+          <ElInput
+            v-model="formData.description"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('common.placeholder.input')"
           />
-        </ElSelect>
-      </ElFormItem>
+        </ElFormItem>
 
-      <ElFormItem :label="$t('pages.plan.dataRetentionDays')" prop="dataRetentionDays">
-        <ElInputNumber
-          v-model="formData.dataRetentionDays"
-          :min="0"
-          :placeholder="$t('common.placeholder.input')"
-          class="w-full"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('common.table.description')" prop="description">
-        <ElInput
-          v-model="formData.description"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('common.table.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+        <ElFormItem :label="$t('common.table.remark')" prop="remark">
+          <ElInput
+            v-model="formData.remark"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('common.placeholder.input')"
+          />
+        </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -101,7 +141,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue";
 
-import { ElMessage } from "element-plus";
+import { ElCheckbox, ElCheckboxGroup, ElMessage, ElTag } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 
 import {
@@ -217,7 +257,8 @@ watch(visible, async (val) => {
         }
         existingModules.value = names;
         formData.value.moduleWhitelist = [...names];
-      } catch {
+      } catch (error) {
+        console.error("加载套餐模块白名单失败", error);
         existingModules.value = [];
       }
     } else {
@@ -232,6 +273,14 @@ watch(visible, async (val) => {
     resetForm();
   }
 });
+
+const selectAllModules = () => {
+  formData.value.moduleWhitelist = planModuleList.value.map((m) => m.value);
+};
+
+const clearAllModules = () => {
+  formData.value.moduleWhitelist = [];
+};
 
 // 重置表单
 const resetForm = () => {
@@ -305,7 +354,8 @@ const handleSubmit = async () => {
           })
         );
         existingItems = resp?.items || [];
-      } catch {
+      } catch (error) {
+        console.error("查询已有套餐模块失败", error);
         existingItems = [];
       }
 
@@ -334,5 +384,69 @@ const handleSubmit = async () => {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+}
+
+.plan-section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.plan-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--el-text-color-secondary);
+}
+
+.plan-module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .plan-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plan-module-card {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.plan-module-card.is-checked {
+  background: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-bg-color));
+  border-color: color-mix(in srgb, var(--el-color-primary) 50%, transparent);
+}
+
+.plan-module-card :deep(.el-checkbox) {
+  height: auto;
+  margin-right: 0;
+  width: 100%;
+}
+
+.plan-module-card.is-checked :deep(.el-checkbox__label) {
+  color: var(--el-text-color-primary);
+}
+
+.plan-module-card :deep(.el-checkbox__label) {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

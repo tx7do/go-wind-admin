@@ -167,8 +167,9 @@ async function handleSubmit() {
 
     emit("success");
     handleClose();
-  } catch {
+  } catch (error) {
     // 仅接口失败会进入此分支（校验失败已在上方提前 return）
+    console.error("保存站内信分类失败", error);
     ElMessage.error(
       isCreate.value
         ? $t("common.notification.createFailed")

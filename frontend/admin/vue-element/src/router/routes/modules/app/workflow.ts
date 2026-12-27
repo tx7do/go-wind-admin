@@ -7,8 +7,8 @@ const routes: RouteRecordRaw[] = [
     path: "/workflow",
     component: Layout,
     meta: {
-      icon: "lucide:git-branch",
-      order: 3,
+      icon: "lucide:workflow",
+      order: 30,
       title: "routes.workflow.title",
       authority: ["sys:platform_admin", "sys:tenant_manager"],
     },

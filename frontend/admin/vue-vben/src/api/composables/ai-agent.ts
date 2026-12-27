@@ -5,16 +5,18 @@ import { PaginationQuery } from '@go-wind/admin-core';
 // AI Agent 编排（可视化画布应用）
 // ==============================
 
-/** 分页查询 Agent 应用列表（vxe-grid 直传 page/pageSize 形态） */
+/** 分页查询 Agent 应用列表（vxe-grid 直传 page/pageSize/formValues 形态） */
 export async function fetchListAiAgentApps(params: {
   page?: number;
   pageSize?: number;
+  formValues?: Record<string, any>;
 }) {
-  return apiClient.aiAgentService.List({
-    page: params.page,
-    pageSize: params.pageSize,
-    sorting: undefined,
-  });
+  return apiClient.aiAgentService.List(
+    new PaginationQuery({
+      paging: { page: params.page, pageSize: params.pageSize },
+      formValues: params.formValues,
+    }).toRawParams(),
+  );
 }
 
 /** 查询应用详情（Get 全量，graph 字段完整）——画布/试运行打开时用它，

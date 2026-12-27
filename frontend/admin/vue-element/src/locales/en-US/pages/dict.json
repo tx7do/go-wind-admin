@@ -1,7 +1,9 @@
 {
   "moduleName": "Dictionary",
   "dictType": "Dictionary Type",
+  "dictTypeList": "Dictionary Type List",
   "dictEntry": "Dictionary Entry",
+  "dictEntryList": "Dictionary Entry List",
   "typeName": "Type Name",
   "typeCode": "Type Code",
   "typeId": "Type",

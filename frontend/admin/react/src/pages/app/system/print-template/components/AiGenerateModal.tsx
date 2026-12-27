@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { App, Form, Input, Modal, Select } from 'antd';
+import { App, Form, Input, Modal, Segmented, Select, Tag, Typography } from 'antd';
+import { ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { printservicev1_PrintTemplate as PrintTemplate } from '@/api/generated/admin/service/v1';
 import { useGeneratePrintTemplate } from '@/api/hooks/print-template';
@@ -38,6 +39,7 @@ const AiGenerateModal: React.FC<AiGenerateModalProps> = ({ open, onClose, onGene
     try {
       await form.validateFields();
     } catch {
+      // 表单校验失败，Antd 已就地标红字段
       return;
     }
     const description = (form.getFieldValue('description') as string || '').trim();
@@ -76,14 +78,34 @@ const AiGenerateModal: React.FC<AiGenerateModalProps> = ({ open, onClose, onGene
     }
   };
 
+  const presets = [
+    { key: 'outbound', label: t('aiPresetOutbound'), desc: t('aiPresetOutboundDesc') },
+    { key: 'badge', label: t('aiPresetBadge'), desc: t('aiPresetBadgeDesc') },
+    { key: 'purchase', label: t('aiPresetPurchase'), desc: t('aiPresetPurchaseDesc') },
+  ];
+
   return (
     <Modal
-      title={t('aiGenerateTitle')}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-xs"
+            style={{
+              background: 'rgba(59, 130, 246, 0.14)',
+              color: '#3b82f6',
+            }}
+          >
+            <ThunderboltOutlined />
+          </span>
+          <span>{t('aiGenerateTitle')}</span>
+        </span>
+      }
       open={open}
       onCancel={onClose}
       onOk={handleGenerate}
       confirmLoading={submitting}
       okText={t('aiGenerate')}
+      okButtonProps={{ icon: <ThunderboltOutlined /> }}
       mask={{ closable: false }}
       destroyOnHidden
       width={560}
@@ -93,16 +115,32 @@ const AiGenerateModal: React.FC<AiGenerateModalProps> = ({ open, onClose, onGene
           name="description"
           label={t('aiDescription')}
           rules={[{ required: true, message: t('aiDescriptionRequired') }]}
+          style={{ marginBottom: 14 }}
         >
           <Input.TextArea
-            rows={4}
+            autoSize={{ minRows: 4, maxRows: 8 }}
             maxLength={2000}
             showCount
             placeholder={t('aiDescriptionPlaceholder')}
+            style={{ resize: 'none' }}
           />
         </Form.Item>
-        <div style={{ display: 'flex', gap: 12 }}>
-          <Form.Item name="paperSize" label={t('paperSize')} style={{ flex: 1 }}>
+        <div className="-mt-1 mb-4 flex flex-wrap items-center gap-1.5">
+          <Typography.Text type="secondary" className="text-xs">
+            {t('aiPresetLabel')}
+          </Typography.Text>
+          {presets.map((item) => (
+            <Tag
+              key={item.key}
+              className="m-0 cursor-pointer select-none border border-slate-300/60 bg-slate-500/10 text-xs transition-colors hover:border-blue-500/60 hover:text-blue-400"
+              onClick={() => form.setFieldValue('description', item.desc)}
+            >
+              {item.label}
+            </Tag>
+          ))}
+        </div>
+        <div className="flex gap-3">
+          <Form.Item name="paperSize" label={t('paperSize')} style={{ flex: 1, marginBottom: 14 }}>
             <Select
               options={[
                 { value: 'A4', label: 'A4' },
@@ -112,8 +150,9 @@ const AiGenerateModal: React.FC<AiGenerateModalProps> = ({ open, onClose, onGene
               ]}
             />
           </Form.Item>
-          <Form.Item name="orientation" label={t('orientation')} style={{ flex: 1 }}>
-            <Select
+          <Form.Item name="orientation" label={t('orientation')} style={{ flex: 1, marginBottom: 14 }}>
+            <Segmented
+              block
               options={[
                 { value: 'portrait', label: t('portrait') },
                 { value: 'landscape', label: t('landscape') },
@@ -121,10 +160,23 @@ const AiGenerateModal: React.FC<AiGenerateModalProps> = ({ open, onClose, onGene
             />
           </Form.Item>
         </div>
-        <Form.Item name="resourceKey" label={t('aiResourceKey')}>
-          <Input maxLength={100} />
+        <Form.Item
+          name="resourceKey"
+          label={t('aiResourceKey')}
+          extra={<span className="text-xs">{t('aiResourceKeyTip')}</span>}
+          style={{ marginBottom: 10 }}
+        >
+          <Input
+            maxLength={100}
+            allowClear
+            placeholder={t('aiResourceKeyPlaceholder')}
+            className="font-mono"
+          />
         </Form.Item>
       </Form>
+      <div className="mt-2 rounded-md border border-slate-400/15 bg-slate-500/5 px-3 py-2 text-xs text-slate-400">
+        {t('aiGenerateHint')}
+      </div>
     </Modal>
   );
 };

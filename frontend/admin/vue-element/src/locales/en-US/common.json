@@ -114,6 +114,7 @@
     "description": "Description"
   },
   "notification": {
+    "copy_success": "Copied",
     "delete_success": "Delete successful",
     "delete_failed": "Delete failed",
     "update_success": "Update successful",

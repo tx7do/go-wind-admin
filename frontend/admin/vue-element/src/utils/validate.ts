@@ -39,6 +39,7 @@ export function isValidURL(url: string): boolean {
     new URL(url);
     return true;
   } catch {
+    // URL 构造失败即非有效 URL
     return false;
   }
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
@@ -40,6 +40,33 @@ const LanguageDrawer: React.FC<LanguageDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+
+  // 每次打开抽屉时显式回填/重置，避免 initialValues 动态变化触发 ProForm 提示
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      if (mode === 'edit' && data) {
+        formRef.current?.setFieldsValue({
+          languageName: data.languageName ?? '',
+          languageCode: data.languageCode ?? '',
+          nativeName: data.nativeName ?? '',
+          sortOrder: data.sortOrder ?? 0,
+          isEnabled: data.isEnabled ?? true,
+          isDefault: data.isDefault ?? false,
+        });
+      } else {
+        formRef.current?.setFieldsValue({
+          languageName: '',
+          languageCode: '',
+          nativeName: '',
+          sortOrder: 1,
+          isEnabled: true,
+          isDefault: false,
+        });
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [open, mode, data]);
 
   // 创建语言
   const createMutation = useCreateLanguage({
@@ -94,15 +121,11 @@ const LanguageDrawer: React.FC<LanguageDrawerProps> = ({
       title={mode === 'create' ? t('create') : t('edit')}
       open={open}
       onValuesChange={handleValuesChange}
-      initialValues={
-        mode === 'edit'
-          ? { ...data }
-          : {
-              sortOrder: 1,
-              isEnabled: true,
-              isDefault: false,
-            }
-      }
+      initialValues={{
+        sortOrder: 1,
+        isEnabled: true,
+        isDefault: false,
+      }}
       onFinish={handleSubmit}
       submitter={{
         searchConfig: {
@@ -119,61 +142,70 @@ const LanguageDrawer: React.FC<LanguageDrawerProps> = ({
       drawerProps={{
         destroyOnHidden: true,
         onClose: guardClose,
-        size: 480,
+        size: 600,
       }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      layout="vertical"
     >
-      <ProFormText
-        name="languageName"
-        label={t('languageName')}
-        placeholder={t('languageNamePlaceholder')}
-        rules={[{ required: true, message: t('requiredLanguageName') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+      <div className="space-y-4">
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ProFormText
+              name="languageName"
+              label={t('languageName')}
+              placeholder={t('languageNamePlaceholder')}
+              rules={[{ required: true, message: t('requiredLanguageName') }]}
+              fieldProps={{ allowClear: true }}
+            />
 
-      <ProFormText
-        name="languageCode"
-        label={t('languageCode')}
-        placeholder={t('languageCodePlaceholder')}
-        rules={[{ required: true, message: t('requiredLanguageCode') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+            <ProFormText
+              name="languageCode"
+              label={t('languageCode')}
+              placeholder={t('languageCodePlaceholder')}
+              rules={[{ required: true, message: t('requiredLanguageCode') }]}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+            />
 
-      <ProFormText
-        name="nativeName"
-        label={t('nativeName')}
-        placeholder={t('nativeNamePlaceholder')}
-        rules={[{ required: true, message: t('requiredNativeName') }]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+            <ProFormText
+              name="nativeName"
+              label={t('nativeName')}
+              placeholder={t('nativeNamePlaceholder')}
+              rules={[{ required: true, message: t('requiredNativeName') }]}
+              fieldProps={{ allowClear: true }}
+              formItemProps={{ className: 'md:!mb-0' }}
+            />
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        fieldProps={{
-          precision: 0,
-          min: 0,
-        }}
-      />
+            <ProFormDigit
+              name="sortOrder"
+              label={t('sortOrder')}
+              placeholder={t('sortOrderPlaceholder')}
+              fieldProps={{
+                precision: 0,
+                min: 0,
+                style: { width: '100%' },
+              }}
+              formItemProps={{ className: '!mb-0' }}
+            />
+          </div>
+        </div>
 
-      <ProFormSwitch
-        name="isEnabled"
-        label={t('isEnabled')}
-      />
+        {/* 状态设置 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ProFormSwitch
+              name="isEnabled"
+              label={t('isEnabled')}
+              formItemProps={{ className: 'md:!mb-0' }}
+            />
 
-      <ProFormSwitch
-        name="isDefault"
-        label={t('isDefault')}
-      />
+            <ProFormSwitch
+              name="isDefault"
+              label={t('isDefault')}
+              formItemProps={{ className: '!mb-0' }}
+            />
+          </div>
+        </div>
+      </div>
     </DrawerForm>
   );
 };

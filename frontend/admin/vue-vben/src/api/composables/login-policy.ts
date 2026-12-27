@@ -118,7 +118,6 @@ export const loginPolicyTypeList = computed(() => [
 
 export const loginPolicyMethodList = computed(() => [
   { value: 'IP', label: t('enum.loginPolicy.method.IP') },
-  // MAC 不在下拉中：HTTP 请求上下文拿不到 MAC 地址，选了也永不命中（后端枚举保留兼容存量数据）
   { value: 'REGION', label: t('enum.loginPolicy.method.REGION') },
   { value: 'TIME', label: t('enum.loginPolicy.method.TIME') },
   { value: 'DEVICE', label: t('enum.loginPolicy.method.DEVICE') },
@@ -127,19 +126,18 @@ export const loginPolicyMethodList = computed(() => [
 // 类型分类色使用 antd 预设调色板名（由主题 token 驱动，亮/暗自动切换）。
 const LOGIN_POLICY_METHOD_COLOR_MAP: Record<
   string,
-  'blue' | 'orange' | 'red' | 'default'
+  'blue' | 'cyan' | 'purple' | 'orange' | 'default'
 > = {
   IP: 'blue',
-  MAC: 'default',
-  REGION: 'orange',
-  TIME: 'red',
-  DEVICE: 'default',
+  REGION: 'cyan',
+  TIME: 'purple',
+  DEVICE: 'orange',
   DEFAULT: 'default',
 };
 
 export function loginPolicyMethodToColor(
   methodName: LoginPolicy_Method,
-): 'blue' | 'orange' | 'red' | 'default' {
+): 'blue' | 'cyan' | 'purple' | 'orange' | 'default' {
   return LOGIN_POLICY_METHOD_COLOR_MAP[methodName as string] ?? 'default';
 }
 
@@ -168,7 +166,8 @@ export function loginPolicyTypeToColor(
 }
 
 export function loginPolicyMethodToName(methodName: LoginPolicy_Method) {
+  if (!methodName) return '';
   const values = loginPolicyMethodList.value;
   const matchedItem = values.find((item) => item.value === methodName);
-  return matchedItem ? matchedItem.label : '';
+  return matchedItem ? matchedItem.label : String(methodName);
 }

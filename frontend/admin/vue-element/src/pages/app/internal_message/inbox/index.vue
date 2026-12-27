@@ -398,7 +398,8 @@ async function handleDelete(row: any) {  try {
     await deleteNotificationFromInbox({ userId, recipientIds: [String(row.id)] });
     ElMessage.success($t("common.notification.deleteSuccess"));
     pageRef.value?.refresh();
-  } catch {
+  } catch (error) {
+    console.error("删除站内信失败", error);
     ElMessage.error($t("common.notification.deleteFailed"));
   }
 }
@@ -413,7 +414,8 @@ async function handleMarkAllRead() {
     await markNotificationAsRead({ userId, recipientIds: [] });
     ElMessage.success($t("common.notice.markedRead"));
     pageRef.value?.refresh();
-  } catch {
+  } catch (error) {
+    console.error("全部标记已读失败", error);
     ElMessage.error($t("common.message.operationFailed"));
   } finally {
     markAllReadLoading.value = false;

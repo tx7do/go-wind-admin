@@ -236,6 +236,8 @@ export const planModuleList = computed(() => [
   { value: 'INTERNAL_MESSAGE', label: t('enum.module.INTERNAL_MESSAGE') },
   { value: 'FILE', label: t('enum.module.FILE') },
   { value: 'TASK', label: t('enum.module.TASK') },
+  { value: 'WORKFLOW', label: t('enum.module.WORKFLOW') },
+  { value: 'AI', label: t('enum.module.AI') },
 ]);
 
 export const planVersionList = computed(() => [
@@ -299,16 +301,20 @@ export function planExpiryPolicyToColor(
 
 export const planQuotaTypeList = computed(() => [
   {
-    value: 'STORAGE',
-    label: t('enum.plan.quotaType.STORAGE'),
-  },
-  {
     value: 'USER_LIMIT',
     label: t('enum.plan.quotaType.USER_LIMIT'),
   },
   {
+    value: 'STORAGE',
+    label: t('enum.plan.quotaType.STORAGE'),
+  },
+  {
     value: 'API_CALL',
     label: t('enum.plan.quotaType.API_CALL'),
+  },
+  {
+    value: 'AI_TOKENS',
+    label: t('enum.plan.quotaType.AI_TOKENS'),
   },
 ]);
 

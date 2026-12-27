@@ -2,6 +2,7 @@
   "moduleName": "字典",
   "dictType": "字典类型",
   "dictEntry": "字典项",
+  "i18nConfig": "国际化",
   "dictTypeList": "字典类型列表",
   "dictEntryList": "字典项列表",
   "typeCode": "编码",

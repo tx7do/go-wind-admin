@@ -94,12 +94,13 @@ function transformComponent(
            transitionend/animationend 事件——部分内嵌 webview（软件渲染路径）
            不派发这两类事件，纯 CSS 判定会让路由视图永久冻结在 leave 阶段，
            换页后 URL 已变而画面停在旧页。毫秒值与 fade-slide 的 CSS 时长
-           （0.3s）对齐。 -->
+           （0.3s）对齐。
+           去掉 mode="out-in"：与 KeepAlive + 异步路由组件组合在 Vue 3 下存在
+           切出后新组件不挂载的白页竞态，改为同帧交叉过渡。 -->
       <Transition
         :duration="300"
         :name="getTransitionName(route)"
         appear
-        mode="out-in"
       >
         <KeepAlive
           v-if="keepAlive"

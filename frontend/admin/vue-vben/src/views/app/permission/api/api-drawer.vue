@@ -121,7 +121,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
-    } catch {
+    } catch (error) {
+      console.error('Failed to save api:', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')

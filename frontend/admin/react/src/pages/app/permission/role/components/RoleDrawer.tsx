@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
@@ -10,7 +10,26 @@ import {
   ProFormTreeSelect,
   ProFormDependency,
 } from '@ant-design/pro-components';
-import { App, Tree, Spin, Checkbox } from 'antd';
+import {
+  App,
+  Button,
+  Checkbox,
+  Empty,
+  Input,
+  Spin,
+  Tabs,
+  Tooltip,
+  Tree,
+} from 'antd';
+import {
+  NodeExpandOutlined,
+  NodeCollapseOutlined,
+  CheckSquareOutlined,
+  BorderOutlined,
+  SearchOutlined,
+  SafetyCertificateOutlined,
+  EyeInvisibleOutlined,
+} from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { permissionservicev1_Role as Role } from '@/api/generated/admin/service/v1';
@@ -42,12 +61,78 @@ interface RoleDrawerProps {
   onSuccess: () => void;
 }
 
-// 保留角色码：platform: / template: 命名空间与内置租户管理员码承载登录态
-// 身份判定语义（后端按码值精确匹配填管理员标志），禁止用户自建角色占用。
-// 前端拦截只是即时反馈，后端 Create/Update 仍有一道校验兜底。
 const RESERVED_ROLE_CODE_PATTERN = /^(platform:|template:)/;
 const isReservedRoleCode = (v: string) =>
   RESERVED_ROLE_CODE_PATTERN.test(v) || v === 'tenant:manager';
+
+const collectAllKeys = (nodes: any[]): React.Key[] => {
+  const keys: React.Key[] = [];
+  const walk = (list: any[]) => {
+    list.forEach((n) => {
+      keys.push(n.key);
+      if (n.children?.length) walk(n.children);
+    });
+  };
+  walk(nodes);
+  return keys;
+};
+
+const collectLeafKeys = (nodes: any[]): string[] => {
+  const keys: string[] = [];
+  const walk = (list: any[]) => {
+    list.forEach((n) => {
+      if (n.children?.length) {
+        walk(n.children);
+      } else if (n.key != null) {
+        keys.push(String(n.key));
+      }
+    });
+  };
+  walk(nodes);
+  return keys;
+};
+
+const filterTree = (
+  nodes: any[],
+  keyword: string,
+  onlySelected: boolean,
+  selectedSet: Set<string>,
+): any[] => {
+  const q = keyword.trim().toLowerCase();
+  if (!q && !onlySelected) return nodes;
+
+  const walk = (list: any[]): any[] => {
+    const out: any[] = [];
+    for (const node of list) {
+      const key = String(node.key ?? '');
+      const title = String(node.title ?? '').toLowerCase();
+      const children = node.children?.length ? walk(node.children) : [];
+      const matchKeyword = !q || title.includes(q);
+      const matchSelected = !onlySelected || selectedSet.has(key);
+
+      if ((matchKeyword && matchSelected) || children.length > 0) {
+        out.push({
+          ...node,
+          ...(node.children?.length
+            ? { children: children.length > 0 ? children : node.children }
+            : {}),
+        });
+      }
+    }
+    return out;
+  };
+  return walk(nodes);
+};
+
+const mergeFilteredCheck = (
+  prevKeys: string[],
+  nextVisibleChecked: string[],
+  visibleTree: any[],
+): string[] => {
+  const visibleAll = new Set(collectAllKeys(visibleTree).map(String));
+  const preserved = prevKeys.filter((k) => !visibleAll.has(k));
+  return Array.from(new Set([...preserved, ...nextVisibleChecked]));
+};
 
 /**
  * 角色编辑/创建抽屉组件
@@ -55,42 +140,38 @@ const isReservedRoleCode = (v: string) =>
 const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSuccess }) => {
   const { t } = useTranslation('role');
   const formRef = useRef<ProFormInstance>(null);
-  // 角色值（code）只有平台管理员需要理解与维护（承载保留身份语义）；
-  // 其余用户的角色码由系统自动生成，页面不再展示与编辑（issue #14）。
   const isPlatformAdmin =
     useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
 
-  // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(open, onClose);
   const queryClient = useQueryClient();
   const { message, modal } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'permissions' | 'fields'>('permissions');
+
   const [treeData, setTreeData] = useState<any[]>([]);
   const [checkedKeys, setCheckedKeys] = useState<string[]>([]);
-  const [treeVersion, setTreeVersion] = useState(0);
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
   const [treeLoading, setTreeLoading] = useState(false);
+  const [permSearch, setPermSearch] = useState('');
+  const [permOnlySelected, setPermOnlySelected] = useState(false);
+
   const [unitTreeData, setUnitTreeData] = useState<any[]>([]);
   const [unitCheckedKeys, setUnitCheckedKeys] = useState<string[]>([]);
   const [unitTreeVersion, setUnitTreeVersion] = useState(0);
-  // 字段权限：User 资源上勾选隐藏的字段（json_name）
-  // 字段权限：资源名 → 隐藏字段集（多资源，按 ROLE_FIELD_RESOURCES 登记渲染）
+
   const [hiddenByResource, setHiddenByResource] = useState<Record<string, string[]>>({});
-  // 权限继承：父角色候选树（排除自身及后代防环）、当前选中父角色（'0'=根角色）、
-  // 父角色权限上限集（null=无父角色，不收窄）。ID 均为 uint64 字符串。
   const [roleTreeData, setRoleTreeData] = useState<any[]>([]);
   const [selectedParentId, setSelectedParentId] = useState('0');
   const [permCapIds, setPermCapIds] = useState<string[] | null>(null);
-  // 权限树全量数据源（groups + permissions），父角色切换时按 cap 过滤重建
   const treeSourceRef = useRef<{ groups: any[]; permissions: any[] } | null>(null);
 
-  // 按父角色上限集重建权限树；返回本次生效的 cap（供调用方做勾选收敛）。
-  // 拉取父角色失败时按全量展示，保存仍由后端子集校验兜底。
   const rebuildTree = async (parentId: string | null): Promise<string[] | null> => {
     const src = treeSourceRef.current;
     if (!src) return null;
     let cap: string[] | null = null;
-    if (parentId) {
+    if (parentId && parentId !== '0') {
       try {
         const parent = await fetchGetRole({ id: parentId });
         cap = ((parent as any)?.permissions || [])
@@ -102,37 +183,42 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
     }
     setPermCapIds(cap);
     const filtered = filterPermissionsByCap(src.groups, src.permissions, cap);
+    let nextTree: any[];
     if (filtered.groups.length === 0 && filtered.permissions.length > 0) {
-      // 无权限组时，直接罗列权限（平铺，不嵌套）
-      setTreeData(filtered.permissions.map((p) => ({
+      nextTree = filtered.permissions.map((p) => ({
         key: String(p.id),
         title: p.name || p.code || String(p.id),
-      })));
+      }));
     } else {
-      setTreeData(buildPermissionTree(filtered.groups, filtered.permissions));
+      nextTree = buildPermissionTree(filtered.groups, filtered.permissions);
     }
-    setTreeVersion((v) => v + 1);
+    setTreeData(nextTree);
+    setExpandedKeys(collectAllKeys(nextTree));
     return cap;
   };
 
-  // 切换父角色：重建权限树，并把已勾权限收敛到新 cap 内（后端保存时还有子集校验兜底）
   const handleParentChange = async (pid: string) => {
-    setSelectedParentId(pid || '0');
-    formRef.current?.setFieldValue('parentId', pid || '0');
-    const cap = await rebuildTree(pid && pid !== '0' ? pid : null);
-    if (pid && pid !== '0' && cap) {
+    const normalized = pid && pid !== '0' ? pid : '0';
+    setSelectedParentId(normalized);
+    formRef.current?.setFieldValue('parentId', normalized === '0' ? undefined : normalized);
+    const cap = await rebuildTree(normalized === '0' ? null : normalized);
+    if (normalized !== '0' && cap) {
       setCheckedKeys((prev) => prev.filter((k) => cap!.includes(k)));
     }
   };
 
-  // 加载权限树数据 + 父角色候选 + 按初始父角色（编辑回填）收窄
   useEffect(() => {
     if (open) {
+      setActiveTab('permissions');
+      setPermSearch('');
+      setPermOnlySelected(false);
       setTreeLoading(true);
       Promise.all([
         fetchListPermissionGroups(new PaginationQuery({ formValues: { status: 'ON' } })),
         fetchListPermissions(new PaginationQuery({ formValues: { status: 'ON' } })),
-        fetchListRoles(new PaginationQuery({ paging: { page: 1, pageSize: 1000 }, formValues: { status: 'ON' } })),
+        fetchListRoles(
+          new PaginationQuery({ paging: { page: 1, pageSize: 1000 }, formValues: { status: 'ON' } }),
+        ),
       ])
         .then(async ([groupRes, permRes, roleRes]) => {
           treeSourceRef.current = {
@@ -145,7 +231,11 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
               collectSelfAndDescendantIds(roleRes?.items || [], data?.id),
             ),
           );
-          await rebuildTree(mode === 'edit' && data?.parentId ? String(data.parentId) : null);
+          const pid =
+            mode === 'edit' && data?.parentId && String(data.parentId) !== '0'
+              ? String(data.parentId)
+              : null;
+          await rebuildTree(pid);
         })
         .catch((error) => {
           console.error('加载权限树数据失败:', error);
@@ -153,13 +243,12 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         })
         .finally(() => setTreeLoading(false));
     } else {
-      // 关闭即清空：权限勾选/树/父角色选择都是组件级 state，Drawer DOM 卸载
-      // 不会清它们——不重置会把上个角色的勾选残留进下一次创建（静默越权）。
       treeSourceRef.current = null;
       setPermCapIds(null);
       setSelectedParentId('0');
       setTreeData([]);
       setCheckedKeys([]);
+      setExpandedKeys([]);
       setRoleTreeData([]);
       setUnitTreeData([]);
       setUnitCheckedKeys([]);
@@ -168,7 +257,6 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // 加载组织单元树（SELECTED_UNITS 自定义授权集配置用）
   useEffect(() => {
     if (open) {
       fetchListOrgUnits(new PaginationQuery({ formValues: { status: 'ON' } }))
@@ -176,14 +264,18 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
           setUnitTreeData(buildOrgUnitTree((res?.items || []) as any[]));
           setUnitTreeVersion((v) => v + 1);
         })
-        .catch(() => setUnitTreeData([]));
+        .catch((err) => {
+          console.error('加载组织单元树失败:', err);
+          setUnitTreeData([]);
+        });
     }
   }, [open]);
 
-  // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      setSelectedParentId(data.parentId ? String(data.parentId) : '0');
+      const normalizedPid =
+        data.parentId && String(data.parentId) !== '0' ? String(data.parentId) : '0';
+      setSelectedParentId(normalizedPid);
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
@@ -192,24 +284,20 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
           status: data.status || 'ON',
           dataScope: data.dataScope || 'ALL',
           homePath: (data as any).homePath || '',
-          // 父角色回填为字符串（'0'=根角色），保证清空选择时提交的是显式 '0' 而非 undefined
-          parentId: data.parentId ? String(data.parentId) : '0',
+          parentId: normalizedPid === '0' ? undefined : normalizedPid,
           description: (data as any).description || '',
         });
       }, 0);
-      // 设置已勾选的权限（ID 为 uint64 字符串，直接回填）
       const perms = (data as any).permissions;
       if (Array.isArray(perms)) {
         setCheckedKeys(perms.map((v: any) => String(v)).filter((v: string) => v !== ''));
       }
-      // SELECTED_UNITS 时回填已配置的授权单元集
       if (data.dataScope === 'SELECTED_UNITS') {
         const units = (data as any).orgUnits;
         if (Array.isArray(units)) {
           setUnitCheckedKeys(units.map((v: any) => String(v)).filter((v: string) => v !== ''));
         }
       }
-      // 回填字段权限（多资源：fieldPermissions 数组逐资源回填隐藏字段集）
       const byResource: Record<string, string[]> = {};
       if (Array.isArray((data as any).fieldPermissions)) {
         for (const e of (data as any).fieldPermissions) {
@@ -221,6 +309,64 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
       setHiddenByResource(byResource);
     }
   }, [open, mode, data]);
+
+  const leafKeys = useMemo(() => collectLeafKeys(treeData), [treeData]);
+  const checkedSet = useMemo(() => new Set(checkedKeys), [checkedKeys]);
+  const selectedPermCount = useMemo(
+    () => leafKeys.filter((k) => checkedSet.has(k)).length,
+    [leafKeys, checkedSet],
+  );
+  const totalHiddenFields = useMemo(
+    () =>
+      Object.values(hiddenByResource).reduce((acc, list) => acc + (list?.length || 0), 0),
+    [hiddenByResource],
+  );
+
+  const isPermFiltered = permSearch.trim() !== '' || permOnlySelected;
+  const filteredPermTree = useMemo(
+    () => filterTree(treeData, permSearch, permOnlySelected, checkedSet),
+    [treeData, permSearch, permOnlySelected, checkedSet],
+  );
+
+  useEffect(() => {
+    if (isPermFiltered) {
+      setExpandedKeys(collectAllKeys(filteredPermTree));
+    }
+  }, [isPermFiltered, filteredPermTree]);
+
+  const renderPermTitle = (node: any) => {
+    if (node.children?.length) {
+      const childLeafIds = collectLeafKeys(node.children);
+      const checkedInGroup = childLeafIds.filter((id) => checkedSet.has(id)).length;
+      return (
+        <span className="inline-flex items-center gap-2">
+          <span className="font-medium text-slate-800 dark:text-slate-100">{node.title}</span>
+          <span
+            className={`rounded-full px-1.5 text-[11px] leading-4 ${
+              checkedInGroup > 0
+                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                : 'bg-slate-200/70 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'
+            }`}
+          >
+            {checkedInGroup > 0 ? `${checkedInGroup}/${childLeafIds.length}` : childLeafIds.length}
+          </span>
+        </span>
+      );
+    }
+    return <span className="text-slate-700 dark:text-slate-200">{node.title}</span>;
+  };
+
+  const toggleHiddenField = (resource: string, field: string, checked: boolean) => {
+    setHiddenByResource((prev) => {
+      const current = new Set(prev[resource] ?? []);
+      if (checked) {
+        current.add(field);
+      } else {
+        current.delete(field);
+      }
+      return { ...prev, [resource]: Array.from(current) };
+    });
+  };
 
   const createMutation = useCreateRole({
     onSuccess: () => {
@@ -248,9 +394,6 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
 
   const handleSubmit = async (values: any) => {
     const submittedPerms = extractLeafIds(checkedKeys, treeData);
-
-    // 保存收敛确认：存量越权（超出父角色上限）的已勾权限点在收窄后的树上不可见，
-    // 提交时会被剥离，先向操作者确认（编辑时校验语义的前端引导；后端亦有校验兜底）。
     const storedPerms: string[] = Array.isArray((data as any)?.permissions)
       ? (data as any).permissions.map((v: any) => String(v)).filter((v: string) => v !== '')
       : [];
@@ -263,24 +406,19 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
       try {
         const payload = {
           ...values,
-          // 用叶子交集剥离权限组父节点 ID（父子联动会自动勾选父节点，
-          // 组 ID 混入提交会被后端当作权限 ID，可能越权绑定）。
           permissions: submittedPerms,
-          // 非平台管理员的角色码由系统生成（创建时），编辑态不携带——
-          // 后端"载荷缺 = 不动"，存量码保持原值（issue #14）。
-          ...(isPlatformAdmin ? {} : mode === 'create' ? { code: `r-${Date.now().toString(36)}` } : { code: undefined }),
-          // 父角色始终随表单提交：'0'=根角色（清空父角色须显式 '0' 进 updateMask，
-          // 否则后端三态语义会把它当"未声明"静默跳过）。
+          ...(isPlatformAdmin
+            ? {}
+            : mode === 'create'
+              ? { code: `r-${Date.now().toString(36)}` }
+              : { code: undefined }),
           parentId: selectedParentId || '0',
         };
 
-        // 仅 SELECTED_UNITS 档提交授权单元集（含清空场景）；
-        // 其余档位不携带该字段，后端维持既有集不替换。
         if (values.dataScope === 'SELECTED_UNITS') {
           payload.orgUnits = unitCheckedKeys;
         }
 
-        // 字段权限始终随表单提交（含清空场景）：抽屉所见即保存后的最终态。
         payload.fieldPermissions = ROLE_FIELD_RESOURCES.map(({ resource }) => ({
           resource,
           hiddenFields: hiddenByResource[resource] ?? [],
@@ -291,6 +429,9 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         } else if (data?.id) {
           await updateMutation.mutateAsync({ id: data.id, values: payload });
         }
+      } catch (err) {
+        console.error('Submit role failed:', err);
+        return false;
       } finally {
         setConfirmLoading(false);
       }
@@ -331,112 +472,134 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 740 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      {/* 基础信息卡片：2 列紧凑网格 */}
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50">
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[{ required: true, message: t('requiredName') }]}
+            fieldProps={{ allowClear: true }}
+          />
 
-      {isPlatformAdmin && (
-        <ProFormText
-          name="code"
-          label={t('code')}
-          placeholder={t('codePlaceholder')}
-          rules={[
-            { required: true, message: t('requiredCode') },
-            {
-              validator: (_, value: string) =>
-                // 已占用保留码的行编辑时原样回传自己的码，只有改成别的保留码才拦
-                !value || !isReservedRoleCode(value) || data?.code === value
-                  ? Promise.resolve()
-                  : Promise.reject(new Error(t('reservedCode'))),
-            },
-          ]}
-          fieldProps={{ allowClear: true }}
+          {isPlatformAdmin && (
+            <ProFormText
+              name="code"
+              label={t('code')}
+              placeholder={t('codePlaceholder')}
+              rules={[
+                { required: true, message: t('requiredCode') },
+                {
+                  validator: (_, value: string) =>
+                    !value || !isReservedRoleCode(value) || data?.code === value
+                      ? Promise.resolve()
+                      : Promise.reject(new Error(t('reservedCode'))),
+                },
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
+          )}
+
+          <ProFormDigit
+            name="sortOrder"
+            label={t('sortOrder')}
+            placeholder={t('sortOrderPlaceholder')}
+            rules={[{ required: true }]}
+            fieldProps={{ precision: 0, min: 0, className: 'w-full' }}
+          />
+
+          <ProFormRadio.Group
+            name="status"
+            label={t('status')}
+            rules={[{ required: true, message: t('requiredStatus') }]}
+            options={getStatusOptions(t)}
+            fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
+          />
+
+          <ProFormSelect
+            name="dataScope"
+            label={t('dataScope')}
+            placeholder={t('dataScopePlaceholder')}
+            options={getDataScopeOptions(t)}
+            rules={[{ required: true, message: t('requiredDataScope') }]}
+            fieldProps={{ allowClear: false }}
+          />
+
+          <ProFormText
+            name="homePath"
+            label={t('homePath')}
+            placeholder={t('homePathPlaceholder')}
+            fieldProps={{ allowClear: true }}
+          />
+
+          <ProFormTreeSelect
+            name="parentId"
+            label={t('parentId')}
+            placeholder={t('parentIdPlaceholder')}
+            fieldProps={{
+              showSearch: true,
+              treeDefaultExpandAll: true,
+              treeNodeFilterProp: 'title',
+              allowClear: true,
+              treeData: roleTreeData,
+              onChange: (value: any) => {
+                handleParentChange(value == null ? '' : String(value));
+              },
+            }}
+          />
+        </div>
+
+        <ProFormTextArea
+          name="description"
+          label={
+            <span className="inline-flex items-center gap-2">
+              {t('description')}
+              <AiGenerateButton
+                scene="DESCRIPTION"
+                size="small"
+                onGenerate={(content) => {
+                  formRef.current?.setFieldValue('description', content);
+                }}
+              />
+            </span>
+          }
+          placeholder={t('descriptionPlaceholder')}
+          fieldProps={{ allowClear: true, rows: 2 }}
         />
-      )}
+      </div>
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        rules={[{ required: true }]}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
-
-      <ProFormRadio.Group
-        name="status"
-        label={t('status')}
-        rules={[{ required: true, message: t('requiredStatus') }]}
-        options={getStatusOptions(t)}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
-
-      <ProFormSelect
-        name="dataScope"
-        label={t('dataScope')}
-        placeholder={t('dataScopePlaceholder')}
-        options={getDataScopeOptions(t)}
-        rules={[{ required: true, message: t('requiredDataScope') }]}
-        fieldProps={{ allowClear: false }}
-      />
-
-      {/* 默认首页路由（按角色设定默认菜单能力）：该角色用户登录后的落地页；
-          留空回落系统默认首页。清空以空串提交（后端归一为未配置） */}
-      <ProFormText
-        name="homePath"
-        label={t('homePath')}
-        placeholder={t('homePathPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
-
-      {/* 权限继承：父角色（可选）。子角色的可选权限与保存校验均受父角色约束 */}
-      <ProFormTreeSelect
-        name="parentId"
-        label={t('parentId')}
-        placeholder={t('parentIdPlaceholder')}
-        fieldProps={{
-          showSearch: true,
-          treeDefaultExpandAll: true,
-          treeNodeFilterProp: 'title',
-          allowClear: true,
-          treeData: roleTreeData,
-          onChange: (value: any) => {
-            handleParentChange(value == null ? '' : String(value));
-          },
-        }}
-      />
-
+      {/* 自定义数据范围：指定部门 */}
       <ProFormDependency name={['dataScope']}>
         {({ dataScope }) =>
           dataScope === 'SELECTED_UNITS' ? (
-            <div className="mb-6">
-              <label className="block mb-2 text-sm font-medium text-[color:var(--ant-color-text)]">
-                {t('orgUnits')}
-              </label>
+            <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                  {t('orgUnits')}
+                </span>
+                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300">
+                  {unitCheckedKeys.length}
+                </span>
+              </div>
               {unitTreeData.length > 0 ? (
-                <div className="rounded-lg border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-fill-quaternary)] p-2.5">
+                <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-[#263349] dark:bg-[#111827]">
                   <Tree
                     checkable
+                    blockNode
                     checkedKeys={unitCheckedKeys}
-                    onCheck={(checked) => {
-                      setUnitCheckedKeys(checked as string[]);
-                    }}
+                    onCheck={(checked) => setUnitCheckedKeys(checked as string[])}
                     treeData={unitTreeData}
                     defaultExpandAll
                     key={unitTreeVersion}
-                    className="max-h-80 overflow-auto"
+                    className="max-h-60 overflow-auto"
                   />
                 </div>
               ) : (
-                <div className="rounded-lg border border-dashed border-[color:var(--ant-color-border)] py-4 text-center text-sm text-[color:var(--ant-color-text-quaternary)]">
+                <div className="rounded-lg border border-dashed border-slate-300 py-4 text-center text-sm text-slate-400 dark:border-[#263349]">
                   {t('noOrgUnitData')}
                 </div>
               )}
@@ -445,85 +608,182 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         }
       </ProFormDependency>
 
-      <ProFormTextArea
-        name="description"
-        label={
-          <span className="inline-flex items-center gap-2">
-            {t('description')}
-            <AiGenerateButton
-              scene="DESCRIPTION"
-              size="small"
-              onGenerate={(content) => {
-                formRef.current?.setFieldValue('description', content);
-              }}
-            />
-          </span>
-        }
-        placeholder={t('descriptionPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
-
-      {/* 权限树 */}
-      <div className="mb-6">
-        <label className="block mb-2 text-sm font-medium text-[color:var(--ant-color-text)]">
-          {t('permissions')}
-        </label>
-        {permCapIds != null && (
-          <p className="mb-1.5 text-xs text-[color:var(--ant-color-text-quaternary)]">
-            {t('permCapHint')}
-          </p>
-        )}
-        <Spin spinning={treeLoading}>
-          {treeData.length > 0 ? (
-            <div className="rounded-lg border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-fill-quaternary)] p-2.5">
-              <Tree
-                checkable
-                checkedKeys={checkedKeys}
-                onCheck={(checked) => {
-                  setCheckedKeys(checked as string[]);
-                }}
-                treeData={treeData}
-                defaultExpandAll
-                key={treeVersion}
-                className="max-h-80 overflow-auto"
-              />
-            </div>
-          ) : (
-            <div className="rounded-lg border border-dashed border-[color:var(--ant-color-border)] py-4 text-center text-sm text-[color:var(--ant-color-text-quaternary)]">
-              {treeLoading ? '' : 'No permission data'}
-            </div>
-          )}
-        </Spin>
-      </div>
-
-      {/* 字段权限：勾选 = 对该角色用户隐藏（黑名单语义，User 资源试点） */}
-      <div className="mb-6">
-        <label className="block mb-2 text-sm font-medium text-[color:var(--ant-color-text)]">
-          {t('fieldPerm.title')}
-        </label>
-        <div className="rounded-lg border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-fill-quaternary)] p-2.5">
-          <p className="mb-2 text-xs text-[color:var(--ant-color-text-quaternary)]">
-            {t('fieldPerm.hint')}
-          </p>
-          <div className="flex flex-col gap-3">
-            {ROLE_FIELD_RESOURCES.map(({ resource, options }) => (
-              <div key={resource}>
-                <p className="mb-1.5 text-xs font-medium text-[color:var(--ant-color-text-secondary)]">
-                  {resource}
+      {/* 权限配置 / 字段权限：Tabs 切换 */}
+      <Tabs
+        activeKey={activeTab}
+        onChange={(k) => setActiveTab(k as 'permissions' | 'fields')}
+        items={[
+          {
+            key: 'permissions',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <SafetyCertificateOutlined />
+                <span>{t('permissions')}</span>
+                <span className="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300">
+                  {selectedPermCount}/{leafKeys.length}
+                </span>
+              </span>
+            ),
+            children: (
+              <Spin spinning={treeLoading}>
+                {permCapIds != null && (
+                  <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+                    {t('permCapHint')}
+                  </p>
+                )}
+                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]">
+                    <Input
+                      size="small"
+                      allowClear
+                      prefix={<SearchOutlined className="text-slate-400" />}
+                      placeholder="搜索权限分组或名称..."
+                      value={permSearch}
+                      onChange={(e) => setPermSearch(e.target.value)}
+                      className="min-w-[180px] flex-1"
+                    />
+                    <Button
+                      size="small"
+                      type={permOnlySelected ? 'primary' : 'default'}
+                      ghost={permOnlySelected}
+                      onClick={() => setPermOnlySelected((v) => !v)}
+                    >
+                      只看已选 ({selectedPermCount})
+                    </Button>
+                    <div className="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]">
+                      <Tooltip title="展开全部">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<NodeExpandOutlined />}
+                          onClick={() => setExpandedKeys(collectAllKeys(filteredPermTree))}
+                        />
+                      </Tooltip>
+                      <Tooltip title="折叠全部">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<NodeCollapseOutlined />}
+                          onClick={() => setExpandedKeys([])}
+                        />
+                      </Tooltip>
+                      <Tooltip title="全选">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<CheckSquareOutlined />}
+                          onClick={() => setCheckedKeys(leafKeys)}
+                        />
+                      </Tooltip>
+                      <Tooltip title="清空">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<BorderOutlined />}
+                          onClick={() => setCheckedKeys([])}
+                        />
+                      </Tooltip>
+                    </div>
+                  </div>
+                  <div className="max-h-[calc(100vh-440px)] min-h-[260px] overflow-auto p-2">
+                    {filteredPermTree.length > 0 ? (
+                      <Tree
+                        checkable
+                        blockNode
+                        checkedKeys={checkedKeys}
+                        onCheck={(checked) => {
+                          const next = (Array.isArray(checked) ? checked : checked.checked).map(
+                            String,
+                          );
+                          if (isPermFiltered) {
+                            setCheckedKeys((prev) =>
+                              mergeFilteredCheck(prev, next, filteredPermTree),
+                            );
+                          } else {
+                            setCheckedKeys(next);
+                          }
+                        }}
+                        expandedKeys={expandedKeys}
+                        onExpand={(keys) => setExpandedKeys(keys as React.Key[])}
+                        treeData={filteredPermTree}
+                        titleRender={renderPermTitle}
+                      />
+                    ) : (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={treeLoading ? '' : '暂无匹配权限'}
+                        className="my-10"
+                      />
+                    )}
+                  </div>
+                </div>
+              </Spin>
+            ),
+          },
+          {
+            key: 'fields',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <EyeInvisibleOutlined />
+                <span>{t('fieldPerm.title')}</span>
+                <span className="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300">
+                  {totalHiddenFields}
+                </span>
+              </span>
+            ),
+            children: (
+              <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 dark:border-[#263349] dark:bg-[#161f30]/50">
+                <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+                  {t('fieldPerm.hint')}
                 </p>
-                <Checkbox.Group
-                  value={hiddenByResource[resource] ?? []}
-                  onChange={(vals) =>
-                    setHiddenByResource((prev) => ({ ...prev, [resource]: vals as string[] }))
-                  }
-                  options={options(t)}
-                  className="flex flex-col gap-2"
-                />
+                <div className="flex flex-col gap-4">
+                  {ROLE_FIELD_RESOURCES.map(({ resource, options }) => {
+                    const opts = options(t);
+                    const selected = new Set(hiddenByResource[resource] ?? []);
+                    return (
+                      <div key={resource}>
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            {resource}
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {selected.size}/{opts.length}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                          {opts.map((opt) => {
+                            const isChecked = selected.has(opt.value);
+                            return (
+                              <label
+                                key={opt.value}
+                                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 transition-colors select-none ${
+                                  isChecked
+                                    ? 'border-blue-500/60 bg-blue-50/80 dark:border-blue-500/60 dark:bg-blue-500/15'
+                                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-[#2a3950] dark:bg-[#1a2436] dark:hover:border-[#3b4f6e]'
+                                }`}
+                              >
+                                <Checkbox
+                                  checked={isChecked}
+                                  onChange={(e) =>
+                                    toggleHiddenField(resource, opt.value, e.target.checked)
+                                  }
+                                />
+                                <span className="text-[13px] leading-none text-slate-700 dark:text-slate-200">
+                                  {opt.label}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
+            ),
+          },
+        ]}
+      />
     </DrawerForm>
   );
 };

@@ -6,9 +6,9 @@ const permission: RouteRecordRaw[] = [
     path: "/permission",
     name: "PermissionManagement",
     component: Layout,
-    redirect: "/permission/codes",
+    redirect: "/permission/roles",
     meta: {
-      order: 2002,
+      order: 70,
       icon: "lucide:shield-check",
       title: "routes.permission.moduleName",
       keepAlive: true,
@@ -16,15 +16,15 @@ const permission: RouteRecordRaw[] = [
     },
     children: [
       {
-        path: "codes",
-        name: "PermissionPointManagement",
+        path: "roles",
+        name: "RoleManagement",
         meta: {
           order: 1,
-          icon: "lucide:shield-ellipsis",
-          title: "routes.permission.code",
-          authority: ["sys:platform_admin"],
+          icon: "lucide:shield-user",
+          title: "routes.permission.role",
+          authority: ["sys:platform_admin", "sys:tenant_manager"],
         },
-        component: () => import("@/pages/app/permission/permission/index.vue"),
+        component: () => import("@/pages/app/permission/role/index.vue"),
       },
 
       {
@@ -52,15 +52,15 @@ const permission: RouteRecordRaw[] = [
       },
 
       {
-        path: "roles",
-        name: "RoleManagement",
+        path: "codes",
+        name: "PermissionPointManagement",
         meta: {
           order: 4,
-          icon: "lucide:shield-user",
-          title: "routes.permission.role",
-          authority: ["sys:platform_admin", "sys:tenant_manager"],
+          icon: "lucide:key",
+          title: "routes.permission.code",
+          authority: ["sys:platform_admin"],
         },
-        component: () => import("@/pages/app/permission/role/index.vue"),
+        component: () => import("@/pages/app/permission/permission/index.vue"),
       },
     ],
   },

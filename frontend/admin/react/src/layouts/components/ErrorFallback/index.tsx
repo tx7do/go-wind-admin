@@ -47,7 +47,8 @@ export const ErrorFallback = ({
       setCopied(true);
       message.success(t('fallback.errorFallback.copySuccess'));
       setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } catch (err) {
+      console.error('Failed to copy error info:', err);
       message.error(t('fallback.errorFallback.copyFailed'));
     }
   };
@@ -84,7 +85,7 @@ export const ErrorFallback = ({
             <div className="mt-6 text-left">
               <Alert
                 type="error"
-                message={t('fallback.errorFallback.errorDetails')}
+                title={t('fallback.errorFallback.errorDetails')}
                 showIcon
                 action={
                   <Button size="small" icon={<CopyOutlined />} onClick={handleCopy}>

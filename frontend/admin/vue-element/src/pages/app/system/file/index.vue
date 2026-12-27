@@ -1,6 +1,27 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @toolbar="handleToolbar" @operate="handleOperate">
+      <!-- 存储名称 -->
+      <template #saveFileName="scope: any">
+        <div v-if="scope.row.saveFileName" class="flex items-center gap-1.5 min-w-0">
+          <ElTooltip :content="scope.row.saveFileName" placement="top" :show-after="300">
+            <span class="truncate font-mono text-xs">{{ scope.row.saveFileName }}</span>
+          </ElTooltip>
+          <ElIcon
+            class="shrink-0 cursor-pointer text-[var(--el-color-primary)] opacity-75 hover:opacity-100"
+            @click.stop="handleCopy(scope.row.saveFileName)"
+          >
+            <CopyDocument />
+          </ElIcon>
+        </div>
+        <span v-else>-</span>
+      </template>
+
+      <!-- 文件大小 -->
+      <template #sizeFormat="scope: any">
+        <span class="font-mono tabular-nums">{{ scope.row.sizeFormat || "-" }}</span>
+      </template>
+
       <!-- 存储提供商 -->
       <template #provider="scope: any">
         <ElTag size="small" round :type="ossProviderToType(scope.row.provider)">
@@ -18,7 +39,8 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-import { ElMessage, ElTag } from "element-plus";
+import { ElIcon, ElMessage, ElTag, ElTooltip } from "element-plus";
+import { CopyDocument } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import ProFileSelect from "@/components/Pro/ProFileSelect/index.vue";
@@ -26,6 +48,7 @@ import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types"
 import FileDrawer from "./file-drawer.vue";
 
 import {
+  ossProviderList,
   ossProviderToType,
   ossProviderLabel,
   fetchListFiles,
@@ -49,6 +72,25 @@ const pageConfig = computed<ProPageConfig>(() => ({
   search: {
     grid: true,
     fields: [
+      {
+        type: "input",
+        label: $t("pages.file.fileName"),
+        field: "fileName",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
+        label: $t("pages.file.fileDirectory"),
+        field: "fileDirectory",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.file.provider"),
+        field: "provider",
+        options: ossProviderList.value,
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+      },
       {
         type: "input",
         label: $t("pages.file.saveFileName"),
@@ -85,11 +127,10 @@ const pageConfig = computed<ProPageConfig>(() => ({
     pagination: false,
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "fileName", label: $t("pages.file.fileName"), minWidth: 150 },
-      { prop: "saveFileName", label: $t("pages.file.saveFileName"), minWidth: 150 },
-      { prop: "fileDirectory", label: $t("pages.file.fileDirectory"), minWidth: 150 },
-      { prop: "sizeFormat", label: $t("pages.file.size"), width: 100, align: "right" },
+      { prop: "fileName", label: $t("pages.file.fileName"), minWidth: 160, showOverflowTooltip: true },
+      { prop: "saveFileName", label: $t("pages.file.saveFileName"), width: 260, slotName: "saveFileName" },
+      { prop: "fileDirectory", label: $t("pages.file.fileDirectory"), minWidth: 150, showOverflowTooltip: true },
+      { prop: "sizeFormat", label: $t("pages.file.size"), width: 120, align: "right", slotName: "sizeFormat" },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
@@ -164,6 +205,15 @@ async function handleUploadFile(file: File) {
 function handleDownloadFile(row: any) {
   const objectName = row ? `${row.fileDirectory}/${row.saveFileName}` : "";
   downloadFileAction({ bucketName: row.bucketName, objectName, preferPresignedUrl: true });
+}
+
+async function handleCopy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("复制失败", error);
+  }
 }
 </script>
 

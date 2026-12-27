@@ -5,118 +5,278 @@
     :loading="pageLoading"
     :config="{
       component: 'drawer',
-      drawer: { size: '700px' },
+      drawer: { size: '740px' },
     }"
-  
-    :close-guard="guard.allowClose">
+    :close-guard="guard.allowClose"
+  >
     <ElForm
       ref="formRef"
       v-loading="pageLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
+      <!-- 基础信息：2×2 紧凑卡片 -->
+      <div
+        class="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="$t('pages.permission.name')" prop="name">
+            <ElInput
+              v-model="formData.name"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.permission.name')" prop="name">
-        <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.permission.code')" prop="code">
+            <ElInput
+              v-model="formData.code"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.permission.code')" prop="code">
-        <ElInput v-model="formData.code" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.permission.groupId')" prop="groupId">
+            <ElTreeSelect
+              v-model="formData.groupId"
+              :data="permissionGroupTreeData"
+              node-key="id"
+              check-strictly
+              :render-after-expand="false"
+              default-expand-all
+              filterable
+              clearable
+              :props="{ label: 'name', value: 'id', children: 'children' } as any"
+              :placeholder="$t('common.placeholder.select')"
+              style="width: 100%"
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.permission.groupId')" prop="groupId">
-        <ElTreeSelect
-          v-model="formData.groupId"
-          :data="permissionGroupTreeData"
-          node-key="id"
-          check-strictly
-          :render-after-expand="false"
-          default-expand-all
-          filterable
-          clearable
-          :props="{ label: 'name', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('common.table.status')" prop="status">
-        <ElRadioGroup v-model="formData.status">
-          <ElRadioButton v-for="item in statusList" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
-
-      <!-- 关联配置 -->
-      <ElDivider content-position="left">{{ $t("common.section.configuration") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.permission.menuIds')">
-        <!-- 树工具栏 -->
-        <div v-if="menuTreeData.length > 0" class="tree-toolbar">
-          <ElButton text size="small" @click="menuExpandAll">
-            {{ $t("common.tree.expand_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="menuCollapseAll">
-            {{ $t("common.tree.collapse_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="menuSelectAll">
-            {{ $t("common.tree.select_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="menuUnselectAll">
-            {{ $t("common.tree.unselect_all") }}
-          </ElButton>
+          <ElFormItem :label="$t('common.table.status')" prop="status">
+            <ElRadioGroup v-model="formData.status">
+              <ElRadioButton v-for="item in statusList" :key="item.value" :value="item.value">
+                {{ item.label }}
+              </ElRadioButton>
+            </ElRadioGroup>
+          </ElFormItem>
         </div>
-        <ElTree
-          v-if="menuTreeData.length > 0"
-          ref="menuTreeRef"
-          :data="menuTreeData"
-          node-key="key"
-          show-checkbox
-          check-strictly
-          :default-expanded-keys="menuExpandedKeys"
-          :props="{ label: 'title', children: 'children' }"
-          class="drawer-tree"
-        />
-        <div v-else class="tree-empty">
-          {{ $t("common.tree.no_data") }}
-        </div>
-      </ElFormItem>
+      </div>
 
-      <ElFormItem :label="$t('pages.permission.apiIds')">
-        <!-- 树工具栏 -->
-        <div v-if="apiTreeData.length > 0" class="tree-toolbar">
-          <ElButton text size="small" @click="apiExpandAll">
-            {{ $t("common.tree.expand_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="apiCollapseAll">
-            {{ $t("common.tree.collapse_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="apiSelectAll">
-            {{ $t("common.tree.select_all") }}
-          </ElButton>
-          <ElButton text size="small" @click="apiUnselectAll">
-            {{ $t("common.tree.unselect_all") }}
-          </ElButton>
-        </div>
-        <ElTree
-          v-if="apiTreeData.length > 0"
-          ref="apiTreeRef"
-          :data="apiTreeData"
-          node-key="key"
-          show-checkbox
-          :default-expanded-keys="apiExpandedKeys"
-          :props="{ label: 'title', children: 'children' }"
-          class="drawer-tree"
-        />
-        <div v-else class="tree-empty">
-          {{ $t("common.tree.no_data") }}
-        </div>
-      </ElFormItem>
+      <!-- 权限绑定：Tabs 切换，避免双嵌套滚动条 -->
+      <ElTabs v-model="activeTab" class="permission-tabs">
+        <ElTabPane name="menus">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <span>{{ $t("pages.permission.menuIds") }}</span>
+              <span
+                class="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+              >
+                {{ menuSelectedCount }}/{{ menuAllKeys.length }}
+              </span>
+            </span>
+          </template>
+
+          <div
+            class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+          >
+            <!-- 面板工具条 -->
+            <div
+              class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
+            >
+              <ElInput
+                v-model="menuSearch"
+                size="small"
+                clearable
+                :prefix-icon="Search"
+                placeholder="搜索菜单名称..."
+                class="min-w-[180px] flex-1"
+              />
+              <ElButton
+                size="small"
+                :type="menuOnlySelected ? 'primary' : 'default'"
+                :plain="menuOnlySelected"
+                @click="toggleMenuOnlySelected"
+              >
+                只看已选 ({{ menuSelectedCount }})
+              </ElButton>
+              <div
+                class="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]"
+              >
+                <ElTooltip :content="$t('common.tree.expand_all')" placement="top">
+                  <ElButton text size="small" @click="menuExpandAll">
+                    <ElIcon :size="14"><Expand /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.collapse_all')" placement="top">
+                  <ElButton text size="small" @click="menuCollapseAll">
+                    <ElIcon :size="14"><Fold /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.select_all')" placement="top">
+                  <ElButton text size="small" @click="menuSelectAll">
+                    <ElIcon :size="14"><Check /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.unselect_all')" placement="top">
+                  <ElButton text size="small" @click="menuUnselectAll">
+                    <ElIcon :size="14"><CircleClose /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+              </div>
+            </div>
+
+            <div class="tree-scroll-body">
+              <ElTree
+                v-if="menuTreeData.length > 0"
+                ref="menuTreeRef"
+                :data="menuTreeData"
+                node-key="key"
+                show-checkbox
+                check-strictly
+                :default-expanded-keys="menuExpandedKeys"
+                :filter-node-method="filterMenuNode"
+                :props="{ label: 'title', children: 'children' }"
+                @check="syncCounts"
+              />
+              <div v-else class="tree-empty">
+                {{ $t("common.tree.no_data") }}
+              </div>
+            </div>
+          </div>
+        </ElTabPane>
+
+        <ElTabPane name="apis">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <span>{{ $t("pages.permission.apiIds") }}</span>
+              <span
+                class="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+              >
+                {{ apiSelectedCount }}/{{ apiLeafKeys.length }}
+              </span>
+            </span>
+          </template>
+
+          <div
+            class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#263349] dark:bg-[#111827]"
+          >
+            <!-- 面板工具条 -->
+            <div
+              class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
+            >
+              <ElInput
+                v-model="apiSearch"
+                size="small"
+                clearable
+                :prefix-icon="Search"
+                placeholder="搜索方法、路径或描述..."
+                class="min-w-[180px] flex-1"
+              />
+              <ElButton
+                size="small"
+                :type="apiOnlySelected ? 'primary' : 'default'"
+                :plain="apiOnlySelected"
+                @click="toggleApiOnlySelected"
+              >
+                只看已选 ({{ apiSelectedCount }})
+              </ElButton>
+              <div
+                class="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]"
+              >
+                <ElTooltip :content="$t('common.tree.expand_all')" placement="top">
+                  <ElButton text size="small" @click="apiExpandAll">
+                    <ElIcon :size="14"><Expand /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.collapse_all')" placement="top">
+                  <ElButton text size="small" @click="apiCollapseAll">
+                    <ElIcon :size="14"><Fold /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.select_all')" placement="top">
+                  <ElButton text size="small" @click="apiSelectAll">
+                    <ElIcon :size="14"><Check /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+                <ElTooltip :content="$t('common.tree.unselect_all')" placement="top">
+                  <ElButton text size="small" @click="apiUnselectAll">
+                    <ElIcon :size="14"><CircleClose /></ElIcon>
+                  </ElButton>
+                </ElTooltip>
+              </div>
+            </div>
+
+            <div class="tree-scroll-body">
+              <ElTree
+                v-if="apiTreeData.length > 0"
+                ref="apiTreeRef"
+                :data="apiTreeData"
+                node-key="key"
+                show-checkbox
+                :default-expanded-keys="apiExpandedKeys"
+                :filter-node-method="filterApiNode"
+                :props="{ label: 'title', children: 'children' }"
+                @check="syncCounts"
+              >
+                <template #default="{ data }">
+                  <span v-if="data.apiMeta?.isModule" class="inline-flex items-center gap-2">
+                    <span class="font-semibold text-slate-800 dark:text-slate-100">
+                      {{ data.apiMeta.module }}
+                    </span>
+                    <span
+                      class="rounded-full px-1.5 text-[11px] leading-4"
+                      :class="
+                        getModuleCheckedCount(data) > 0
+                          ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                          : 'bg-slate-200/70 text-slate-500 dark:bg-slate-700/60 dark:text-slate-400'
+                      "
+                    >
+                      {{
+                        getModuleCheckedCount(data) > 0
+                          ? `${getModuleCheckedCount(data)}/${data.apiMeta.count}`
+                          : data.apiMeta.count
+                      }}
+                    </span>
+                  </span>
+                  <div
+                    v-else-if="data.apiMeta"
+                    class="flex min-w-0 max-w-[540px] items-center gap-2"
+                    :title="
+                      [data.apiMeta.method, data.apiMeta.path, data.apiMeta.description]
+                        .filter(Boolean)
+                        .join(' ')
+                    "
+                  >
+                    <ElTag
+                      size="small"
+                      effect="light"
+                      :type="getMethodTagType(data.apiMeta.method)"
+                      class="!w-[56px] shrink-0 justify-center !font-mono !text-[10px] !font-semibold"
+                    >
+                      {{ data.apiMeta.method || "-" }}
+                    </ElTag>
+                    <span class="shrink-0 font-mono text-xs text-slate-700 dark:text-slate-200">
+                      {{ data.apiMeta.path }}
+                    </span>
+                    <span
+                      v-if="data.apiMeta.description"
+                      class="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400"
+                    >
+                      {{ data.apiMeta.description }}
+                    </span>
+                  </div>
+                  <span v-else>{{ data.title }}</span>
+                </template>
+              </ElTree>
+              <div v-else class="tree-empty">
+                {{ $t("common.tree.no_data") }}
+              </div>
+            </div>
+          </div>
+        </ElTabPane>
+      </ElTabs>
     </ElForm>
 
     <template #footer>
@@ -131,8 +291,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, reactive, ref } from "vue";
-import { ElMessage } from "element-plus";
+import { computed, nextTick, reactive, ref, watch } from "vue";
+import { ElIcon, ElMessage } from "element-plus";
+import { Check, CircleClose, Expand, Fold, Search } from "@element-plus/icons-vue";
 
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
@@ -145,9 +306,8 @@ import {
   useUpdatePermission,
   buildPermissionGroupTree,
 } from "@/api/composables";
-import { PaginationQuery } from "@go-wind/admin-core";
+import { PaginationQuery, extractLeafIds } from "@go-wind/admin-core";
 import { $t } from "@go-wind/admin-element";
-import { extractLeafIds } from "@go-wind/admin-core";
 
 const emit = defineEmits<{
   success: [];
@@ -161,9 +321,20 @@ const submitLoading = ref(false);
 const pageLoading = ref(false);
 const isCreate = ref(true);
 const currentId = ref<string>();
+const activeTab = ref<"menus" | "apis">("menus");
 const formRef = ref();
 const menuTreeRef = ref();
 const apiTreeRef = ref();
+
+// 搜索 & 只看已选
+const menuSearch = ref("");
+const menuOnlySelected = ref(false);
+const apiSearch = ref("");
+const apiOnlySelected = ref(false);
+
+// 选中集合快照（用于计数器与「只看已选」过滤）
+const menuCheckedSet = ref<Set<string>>(new Set());
+const apiCheckedSet = ref<Set<string>>(new Set());
 
 // 表单数据
 const formData = reactive({
@@ -177,15 +348,12 @@ const formData = reactive({
 const formRules = {
   name: [{ required: true, message: $t("common.validation.required"), trigger: "blur" }],
   code: [{ required: true, message: $t("common.validation.required"), trigger: "blur" }],
-  // 分组必填（issue #20）：不选分组的权限落不进左侧选中的分组，
-  // 列表按分组过滤后就地“消失”。创建时由列表把当前选中分组预填进来。
   groupId: [
     { required: true, message: $t("common.validation.selectRequired"), trigger: "change" },
   ],
   status: [{ required: true, message: $t("common.validation.selectRequired"), trigger: "change" }],
 };
 
-// 标题
 const title = computed(() =>
   isCreate.value
     ? $t("common.modal.create", { moduleName: $t("pages.permission.moduleName") })
@@ -201,9 +369,36 @@ const apiTreeData = ref<any[]>([]);
 const menuExpandedKeys = ref<(string | number)[]>([]);
 const apiExpandedKeys = ref<(string | number)[]>([]);
 
-// === 工具函数 ===
+const menuAllKeys = computed(() => collectAllKeys(menuTreeData.value).map(String));
+const apiLeafKeys = computed(() => collectLeafKeys(apiTreeData.value).map(String));
+const menuSelectedCount = computed(
+  () => menuAllKeys.value.filter((k) => menuCheckedSet.value.has(k)).length
+);
+const apiSelectedCount = computed(
+  () => apiLeafKeys.value.filter((k) => apiCheckedSet.value.has(k)).length
+);
 
-// 收集树所有节点的 key
+function getMethodTagType(method?: string): "primary" | "success" | "warning" | "danger" | "info" {
+  switch ((method || "").toUpperCase()) {
+    case "GET":
+      return "primary";
+    case "POST":
+      return "success";
+    case "PUT":
+    case "PATCH":
+      return "warning";
+    case "DELETE":
+      return "danger";
+    default:
+      return "info";
+  }
+}
+
+function getModuleCheckedCount(node: any): number {
+  const children = node?.children || [];
+  return children.filter((c: any) => apiCheckedSet.value.has(String(c.key))).length;
+}
+
 function collectAllKeys(data: any[]): (string | number)[] {
   const keys: (string | number)[] = [];
   const walk = (nodes: any[]) => {
@@ -216,7 +411,6 @@ function collectAllKeys(data: any[]): (string | number)[] {
   return keys;
 }
 
-// 收集叶子节点 key（排除分组父节点）
 function collectLeafKeys(data: any[]): (string | number)[] {
   const keys: (string | number)[] = [];
   const walk = (nodes: any[]) => {
@@ -232,22 +426,56 @@ function collectLeafKeys(data: any[]): (string | number)[] {
   return keys;
 }
 
-// 过滤出 API 叶子 ID（排除 module_ 前缀的模块分组 key；API ID 已是字符串）
 function filterApiIds(values: any[]): string[] {
   if (!Array.isArray(values)) return [];
   return values.filter((v) => typeof v === "string" && !v.startsWith("module_"));
 }
 
-// === 树构建函数（参考 React buildMenuTree / buildApiTree） ===
+function syncCounts() {
+  const menuKeys = (menuTreeRef.value?.getCheckedKeys?.() || []).map(String);
+  const apiKeys = (apiTreeRef.value?.getCheckedKeys?.() || []).map(String);
+  menuCheckedSet.value = new Set(menuKeys);
+  apiCheckedSet.value = new Set(apiKeys);
+}
 
-/** 菜单标题翻译：meta.title 可能是 i18n key，命中不到时保留原文（issue #19） */
+function filterMenuNode(value: string, data: any) {
+  const q = (value || "").trim().toLowerCase();
+  const matchKeyword = !q || String(data.title || "").toLowerCase().includes(q);
+  const matchSelected = !menuOnlySelected.value || menuCheckedSet.value.has(String(data.key));
+  return matchKeyword && matchSelected;
+}
+
+function filterApiNode(value: string, data: any) {
+  const q = (value || "").trim().toLowerCase();
+  const matchKeyword = !q || String(data.title || "").toLowerCase().includes(q);
+  const matchSelected = !apiOnlySelected.value || apiCheckedSet.value.has(String(data.key));
+  return matchKeyword && matchSelected;
+}
+
+watch(menuSearch, (val) => {
+  menuTreeRef.value?.filter(val);
+});
+
+watch(apiSearch, (val) => {
+  apiTreeRef.value?.filter(val);
+});
+
+function toggleMenuOnlySelected() {
+  menuOnlySelected.value = !menuOnlySelected.value;
+  menuTreeRef.value?.filter(menuSearch.value);
+}
+
+function toggleApiOnlySelected() {
+  apiOnlySelected.value = !apiOnlySelected.value;
+  apiTreeRef.value?.filter(apiSearch.value);
+}
+
 function translateMenuTitle(raw: string): string {
   if (!raw) return "";
   const translated = $t(raw);
   return translated && translated !== raw ? translated : raw;
 }
 
-// 构建菜单勾选树节点
 function buildMenuCheckTree(
   items: Array<{
     id?: number | string;
@@ -263,8 +491,6 @@ function buildMenuCheckTree(
     if (item.id == null) return;
     map.set(item.id, {
       key: item.id,
-      // meta.title 可能是 i18n key（如 routes.profile.settings），库里没有译文，
-      // 节点必须渲染译文而不是裸 key（issue #19）。命中不到时保留原文。
       title: translateMenuTitle(item.meta?.title || item.name || ""),
       children: [],
       parentId: item.parentId,
@@ -280,7 +506,6 @@ function buildMenuCheckTree(
     }
   });
 
-  // 清理空 children
   const cleanEmpty = (nodes: any[]) => {
     for (const n of nodes) {
       if (n.children && n.children.length === 0) {
@@ -294,7 +519,6 @@ function buildMenuCheckTree(
   return tree;
 }
 
-// 构建 API 勾选树节点（按模块分组）
 function buildApiCheckTree(
   items: Array<{
     id?: number | string;
@@ -317,11 +541,17 @@ function buildApiCheckTree(
   return Array.from(moduleMap.entries()).map(([mod, apis]) => ({
     key: `module_${mod}`,
     title: mod,
+    apiMeta: { isModule: true, module: mod, count: apis.length },
     children: apis.map((api) => ({
       key: api.id,
       title: `${api.method || ""} ${api.path || ""}${
         api.description || api.name ? ` - ${api.description || api.name}` : ""
       }`,
+      apiMeta: {
+        method: String(api.method || "").toUpperCase(),
+        path: String(api.path || ""),
+        description: String(api.description || api.name || ""),
+      },
     })),
   }));
 }
@@ -342,14 +572,13 @@ function menuCollapseAll() {
   setAllExpanded(menuTreeRef, false);
 }
 function menuSelectAll() {
-  const keys = collectAllKeys(menuTreeData.value);
-  menuTreeRef.value?.setCheckedKeys(keys);
+  menuTreeRef.value?.setCheckedKeys(collectAllKeys(menuTreeData.value));
+  syncCounts();
 }
 function menuUnselectAll() {
   menuTreeRef.value?.setCheckedKeys([]);
+  syncCounts();
 }
-
-// === API 树操作 ===
 
 function apiExpandAll() {
   apiExpandedKeys.value = collectAllKeys(apiTreeData.value);
@@ -360,17 +589,14 @@ function apiCollapseAll() {
   setAllExpanded(apiTreeRef, false);
 }
 function apiSelectAll() {
-  // 只收集叶子节点 key（排除模块分组节点）
-  const keys = collectLeafKeys(apiTreeData.value);
-  apiTreeRef.value?.setCheckedKeys(keys);
+  apiTreeRef.value?.setCheckedKeys(collectLeafKeys(apiTreeData.value));
+  syncCounts();
 }
 function apiUnselectAll() {
   apiTreeRef.value?.setCheckedKeys([]);
+  syncCounts();
 }
 
-// === 数据加载 ===
-
-// 加载权限分组树
 async function loadPermissionGroupTree() {
   try {
     const result = await fetchListPermissionGroups(
@@ -382,7 +608,6 @@ async function loadPermissionGroupTree() {
   }
 }
 
-// 加载菜单树
 async function loadMenuTree() {
   try {
     const result = await fetchListMenus(new PaginationQuery({ formValues: { status: "ON" } }));
@@ -394,7 +619,6 @@ async function loadMenuTree() {
   }
 }
 
-// 加载 API 树
 async function loadApiTree() {
   try {
     const result = await fetchListApis(new PaginationQuery({}));
@@ -406,9 +630,6 @@ async function loadApiTree() {
   }
 }
 
-// === 表单操作 ===
-
-// 重置表单
 function resetForm() {
   Object.assign(formData, {
     name: "",
@@ -416,34 +637,37 @@ function resetForm() {
     groupId: null,
     status: "ON",
   });
+  activeTab.value = "menus";
+  menuSearch.value = "";
+  menuOnlySelected.value = false;
+  apiSearch.value = "";
+  apiOnlySelected.value = false;
+  menuCheckedSet.value = new Set();
+  apiCheckedSet.value = new Set();
   formRef.value?.clearValidate();
   menuTreeRef.value?.setCheckedKeys([]);
   apiTreeRef.value?.setCheckedKeys([]);
+  menuTreeRef.value?.filter("");
+  apiTreeRef.value?.filter("");
 }
 
-// 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）；
-// 关联菜单/API 勾选树的选中态也是编辑态，纳入脏判定
 const guard = useDrawerCloseGuard(() => ({
   ...formData,
   menuKeys: menuTreeRef.value?.getCheckedKeys(),
   apiKeys: apiTreeRef.value?.getCheckedKeys(),
 }));
 
-// 打开抽屉
 async function open(data?: { create: boolean; row?: any }) {
   visible.value = true;
   isCreate.value = data?.create ?? true;
   currentId.value = data?.row?.id;
 
-  // 重置表单
   resetForm();
 
-  // 加载树形数据（显示加载状态）
   pageLoading.value = true;
   try {
     await Promise.all([loadPermissionGroupTree(), loadMenuTree(), loadApiTree()]);
 
-    // 编辑时填充数据
     if (data?.row && !isCreate.value) {
       Object.assign(formData, {
         name: data.row.name || "",
@@ -451,29 +675,25 @@ async function open(data?: { create: boolean; row?: any }) {
         groupId: data.row.groupId ?? null,
         status: data.row.status || "ON",
       });
-      // 等待树渲染后设置选中节点
       await nextTick();
       menuTreeRef.value?.setCheckedKeys(data.row.menuIds || []);
       apiTreeRef.value?.setCheckedKeys(data.row.apiIds || []);
+      syncCounts();
     } else if (data?.row?.groupId != null) {
-      // 新建时预填左侧当前选中的分组（issue #20）
       formData.groupId = data.row.groupId;
     }
   } finally {
     pageLoading.value = false;
   }
 
-  // 填充完成后记录基线快照（回填不算脏）
   guard.syncBaseline();
 }
 
-// 关闭抽屉
 function handleClose() {
   visible.value = false;
   resetForm();
 }
 
-// 提交表单
 async function handleSubmit() {
   if (!formRef.value) return;
 
@@ -483,9 +703,6 @@ async function handleSubmit() {
 
     const submitData = {
       ...formData,
-      // 菜单树用叶子交集剥离父菜单 ID（即便 check-strictly 下用户手动勾父菜单，
-      // 其 ID 也会混入 checkedKeys，须按叶子集合求交剥离）。
-      // API 树父节点 key 是 'module_${mod}' 前缀字符串，filterApiIds 按前缀剥离。
       menuIds: extractLeafIds(menuTreeRef.value?.getCheckedKeys() || [], menuTreeData.value),
       apiIds: filterApiIds(apiTreeRef.value?.getCheckedKeys() || []),
     };
@@ -502,6 +719,7 @@ async function handleSubmit() {
     emit("success");
   } catch (error) {
     if (error !== false) {
+      console.error("Submit permission failed:", error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.create_failed")
@@ -513,7 +731,6 @@ async function handleSubmit() {
   }
 }
 
-// 暴露方法
 defineExpose({
   open,
 });
@@ -521,7 +738,7 @@ defineExpose({
 
 <style lang="scss" scoped>
 .drawer-form {
-  padding-right: 12px;
+  padding-right: 4px;
 }
 
 .drawer-footer {
@@ -530,26 +747,20 @@ defineExpose({
   gap: 12px;
 }
 
-.drawer-tree {
-  width: 100%;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--el-border-radius-base);
-  padding: 4px;
-  max-height: 280px;
-  overflow-y: auto;
-}
-
-.tree-toolbar {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
+.tree-scroll-body {
+  padding: 8px;
+  max-height: calc(100vh - 380px);
+  min-height: 280px;
+  overflow: auto;
 }
 
 .tree-empty {
   color: var(--el-text-color-placeholder);
-  padding: 16px;
+  padding: 24px 16px;
   text-align: center;
-  border: 1px dashed var(--el-border-color);
-  border-radius: var(--el-border-radius-base);
+}
+
+:deep(.permission-tabs .el-tabs__header) {
+  margin-bottom: 12px;
 }
 </style>

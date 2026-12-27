@@ -2,197 +2,249 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '680px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="130px"
+      label-position="top"
       class="drawer-form"
     >
-      <ElFormItem :label="t('pages.notification_rule.eventType')" prop="eventType">
-        <!-- 编辑态 eventType 不可改：改事件类型等于换一条路由，删旧建新才说得清。
-             租户管理员只见订阅类事件（验证码等平台内置事件不开放）。 -->
-        <ElSelect
-          v-model="formData.eventType"
-          :disabled="!isCreate"
-          :placeholder="t('pages.notification_rule.requiredEventType')"
-          filterable
-          style="width: 100%"
-          @change="onChannelChange"
-        >
-          <ElOption
-            v-for="item in eventTypeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+      <!-- 1. 路由规则 -->
+      <div class="form-section border border-slate-200 bg-slate-50/70 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="section-title">{{ t("pages.notification_rule.sectionRoute") }}</div>
+        <div class="form-grid">
+          <ElFormItem :label="t('pages.notification_rule.eventType')" prop="eventType">
+            <!-- 编辑态 eventType 不可改：改事件类型等于换一条路由，删旧建新才说得清。
+                 租户管理员只见订阅类事件（验证码等平台内置事件不开放）。 -->
+            <ElSelect
+              v-model="formData.eventType"
+              :disabled="!isCreate"
+              :placeholder="t('pages.notification_rule.requiredEventType')"
+              filterable
+              :teleported="false"
+              class="w-full"
+              @change="onChannelChange"
+            >
+              <ElOption
+                v-for="item in eventTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
 
-      <ElFormItem :label="t('pages.notification_rule.channel')" prop="channel">
-        <ElSelect
-          v-model="formData.channel"
-          :placeholder="t('pages.notification_rule.requiredChannel')"
-          style="width: 100%"
-          @change="onChannelChange"
-        >
-          <ElOption
-            v-for="item in notificationRuleChannelOptionList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <ElFormItem :label="t('pages.notification_rule.channel')" prop="channel">
+            <ElSelect
+              v-model="formData.channel"
+              :placeholder="t('pages.notification_rule.requiredChannel')"
+              :teleported="false"
+              class="w-full"
+              @change="onChannelChange"
+            >
+              <ElOption
+                v-for="item in notificationRuleChannelOptionList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </div>
 
-      <ElFormItem prop="isAsync">
-        <template #label>
-          <span class="label-with-tip">
-            {{ t("pages.notification_rule.isAsync") }}
-            <ElTooltip :content="t('pages.notification_rule.isAsyncHint')" placement="top">
-              <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
-            </ElTooltip>
-          </span>
-        </template>
-        <ElSwitch
-          v-model="formData.isAsync"
-          :active-text="t('pages.notification_rule.isAsyncOn')"
-          :inactive-text="t('pages.notification_rule.isAsyncOff')"
-        />
-      </ElFormItem>
-
-      <ElFormItem prop="isEnabled">
-        <template #label>
-          <span class="label-with-tip">
-            {{ t("pages.notification_rule.isEnabled") }}
-            <ElTooltip :content="t('pages.notification_rule.isEnabledHint')" placement="top">
-              <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
-            </ElTooltip>
-          </span>
-        </template>
-        <ElSwitch v-model="formData.isEnabled" />
-      </ElFormItem>
-
-      <!-- 渠道参数 + 订阅者：按渠道各归各位 -->
-      <template v-if="formData.channel === 'WEBHOOK'">
-        <ElFormItem :label="t('pages.notification_rule.webhookUrl')" prop="webhookUrl" required>
-          <ElInput v-model="formData.webhookUrl" placeholder="https://..." clearable />
-          <div class="field-tip">{{ t("pages.notification_rule.webhookUrlHint") }}</div>
+        <ElFormItem prop="isAsync">
+          <template #label>
+            <span class="label-with-tip">
+              {{ t("pages.notification_rule.isAsync") }}
+              <ElTooltip :content="t('pages.notification_rule.isAsyncHint')" placement="top">
+                <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
+              </ElTooltip>
+            </span>
+          </template>
+          <ElRadioGroup v-model="formData.isAsync" class="w-full radio-full">
+            <ElRadioButton :value="true">{{ t("pages.notification_rule.isAsyncOn") }}</ElRadioButton>
+            <ElRadioButton :value="false">{{ t("pages.notification_rule.isAsyncOff") }}</ElRadioButton>
+          </ElRadioGroup>
         </ElFormItem>
-        <ElFormItem :label="t('pages.notification_rule.webhookSecret')" prop="webhookSecret">
-          <ElInput
-            v-model="formData.webhookSecret"
-            :type="webhookSecretVisible ? 'text' : 'password'"
-            :placeholder="!isCreate && hasWebhookSecret ? t('pages.notification_rule.webhookSecretKeep') : ''"
-            clearable
-          >
-            <template #suffix>
-              <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
-              <PasswordToggle v-model="webhookSecretVisible" />
-            </template>
-          </ElInput>
-        </ElFormItem>
-        <ElFormItem :label="t('pages.notification_rule.webhookSignStyle')">
-          <ElSelect v-model="formData.webhookSignStyle" style="width: 100%">
-            <ElOption
-              v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
-              :key="s"
-              :label="s"
-              :value="s"
+      </div>
+
+      <!-- 2. 渠道参数与订阅者：按渠道各归各位 -->
+      <div
+        v-if="showTargetSection"
+        class="form-section border border-slate-200 bg-slate-50/70 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div class="section-title">{{ t("pages.notification_rule.sectionTarget") }}</div>
+
+        <template v-if="formData.channel === 'WEBHOOK'">
+          <ElFormItem :label="t('pages.notification_rule.webhookUrl')" prop="webhookUrl" required>
+            <ElInput
+              v-model="formData.webhookUrl"
+              class="font-mono-input"
+              placeholder="https://..."
+              clearable
             />
-          </ElSelect>
-        </ElFormItem>
-        <ElFormItem :label="t('pages.notification_rule.webhookPayloadTemplate')">
-          <ElInput
-            v-model="formData.webhookPayloadTemplate"
-            type="textarea"
-            :rows="3"
-            placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
-          />
-          <div class="field-tip">
-            {{
-              t("pages.notification_rule.webhookPayloadTemplateHint", {
-                vars: WEBHOOK_TEMPLATE_VARS,
-              })
-            }}
+            <div class="field-tip">{{ t("pages.notification_rule.webhookUrlHint") }}</div>
+          </ElFormItem>
+
+          <div class="form-grid">
+            <ElFormItem :label="t('pages.notification_rule.webhookSecret')" prop="webhookSecret">
+              <ElInput
+                v-model="formData.webhookSecret"
+                :type="webhookSecretVisible ? 'text' : 'password'"
+                :placeholder="
+                  !isCreate && hasWebhookSecret ? t('pages.notification_rule.webhookSecretKeep') : ''
+                "
+                clearable
+              >
+                <template #suffix>
+                  <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
+                  <PasswordToggle v-model="webhookSecretVisible" />
+                </template>
+              </ElInput>
+            </ElFormItem>
+            <ElFormItem :label="t('pages.notification_rule.webhookSignStyle')">
+              <ElSelect
+                v-model="formData.webhookSignStyle"
+                :teleported="false"
+                class="w-full"
+              >
+                <ElOption
+                  v-for="s in ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM']"
+                  :key="s"
+                  :label="s"
+                  :value="s"
+                />
+              </ElSelect>
+            </ElFormItem>
           </div>
-        </ElFormItem>
-      </template>
 
-      <template v-else-if="formData.channel === 'SMS'">
-        <ElFormItem :label="t('pages.notification_rule.smsChannel')" prop="channelId">
-          <ElSelect
-            v-model="formData.channelId"
-            filterable
-            clearable
-            :placeholder="t('pages.notification_rule.smsChannelHint')"
-            style="width: 100%"
-          >
-            <ElOption
-              v-for="c in smsChannels"
-              :key="c.value"
-              :label="c.label"
-              :value="c.value"
+          <ElFormItem :label="t('pages.notification_rule.webhookPayloadTemplate')">
+            <ElInput
+              v-model="formData.webhookPayloadTemplate"
+              type="textarea"
+              class="font-mono-input"
+              :autosize="{ minRows: 3, maxRows: 6 }"
+              resize="none"
+              placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
             />
-          </ElSelect>
+            <div class="field-tip">
+              {{
+                t("pages.notification_rule.webhookPayloadTemplateHint", {
+                  vars: WEBHOOK_TEMPLATE_VARS,
+                })
+              }}
+            </div>
+          </ElFormItem>
+        </template>
+
+        <template v-else-if="formData.channel === 'SMS'">
+          <div class="form-grid">
+            <ElFormItem :label="t('pages.notification_rule.smsChannel')" prop="channelId">
+              <ElSelect
+                v-model="formData.channelId"
+                filterable
+                clearable
+                :teleported="false"
+                :placeholder="t('pages.notification_rule.smsChannelHint')"
+                class="w-full"
+              >
+                <ElOption
+                  v-for="c in smsChannels"
+                  :key="c.value"
+                  :label="c.label"
+                  :value="c.value"
+                />
+              </ElSelect>
+            </ElFormItem>
+            <ElFormItem
+              :label="t('pages.notification_rule.smsTemplateCode')"
+              prop="smsTemplateCode"
+              required
+            >
+              <ElInput
+                v-model="formData.smsTemplateCode"
+                class="font-mono-input"
+                :placeholder="t('pages.notification_rule.smsTemplateCodeHint')"
+                clearable
+              />
+            </ElFormItem>
+          </div>
+          <ElFormItem :label="t('pages.notification_rule.subscriberPhones')" prop="phones" required>
+            <ElSelect
+              v-model="formData.phones"
+              multiple
+              filterable
+              allow-create
+              default-first-option
+              :reserve-keyword="false"
+              :teleported="false"
+              class="w-full"
+            />
+          </ElFormItem>
+        </template>
+
+        <template v-else-if="formData.channel === 'INTERNAL'">
+          <ElFormItem :label="t('pages.notification_rule.subscriberUsers')" prop="userIds" required>
+            <ElSelect
+              v-model="formData.userIds"
+              multiple
+              filterable
+              :teleported="false"
+              class="w-full"
+            >
+              <ElOption
+                v-for="u in userOptions"
+                :key="u.value"
+                :label="u.label"
+                :value="u.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+        </template>
+
+        <template v-else-if="formData.channel === 'EMAIL'">
+          <ElFormItem :label="t('pages.notification_rule.subscriberEmails')" prop="emails" required>
+            <ElSelect
+              v-model="formData.emails"
+              multiple
+              filterable
+              allow-create
+              default-first-option
+              :reserve-keyword="false"
+              :teleported="false"
+              class="w-full"
+            />
+          </ElFormItem>
+        </template>
+      </div>
+
+      <!-- 3. 状态与备注 -->
+      <div class="form-section form-section--last border border-slate-200 bg-slate-50/70 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="section-title">{{ t("pages.notification_rule.sectionStatus") }}</div>
+        <ElFormItem prop="isEnabled">
+          <template #label>
+            <span class="label-with-tip">
+              {{ t("pages.notification_rule.isEnabled") }}
+              <ElTooltip :content="t('pages.notification_rule.isEnabledHint')" placement="top">
+                <ElIcon class="label-tip-icon"><QuestionFilled /></ElIcon>
+              </ElTooltip>
+            </span>
+          </template>
+          <ElSwitch v-model="formData.isEnabled" />
         </ElFormItem>
-        <ElFormItem
-          :label="t('pages.notification_rule.smsTemplateCode')"
-          prop="smsTemplateCode"
-          required
-        >
+
+        <ElFormItem :label="t('pages.notification_rule.remark')" prop="remark">
           <ElInput
-            v-model="formData.smsTemplateCode"
-            :placeholder="t('pages.notification_rule.smsTemplateCodeHint')"
-            clearable
+            v-model="formData.remark"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 4 }"
+            resize="none"
           />
         </ElFormItem>
-        <ElFormItem :label="t('pages.notification_rule.subscriberPhones')" prop="phones" required>
-          <ElSelect
-            v-model="formData.phones"
-            multiple
-            filterable
-            allow-create
-            default-first-option
-            :reserve-keyword="false"
-            style="width: 100%"
-          />
-        </ElFormItem>
-      </template>
-
-      <template v-else-if="formData.channel === 'INTERNAL'">
-        <ElFormItem :label="t('pages.notification_rule.subscriberUsers')" prop="userIds" required>
-          <ElSelect v-model="formData.userIds" multiple filterable style="width: 100%">
-            <ElOption
-              v-for="u in userOptions"
-              :key="u.value"
-              :label="u.label"
-              :value="u.value"
-            />
-          </ElSelect>
-        </ElFormItem>
-      </template>
-
-      <template v-else-if="formData.channel === 'EMAIL'">
-        <ElFormItem :label="t('pages.notification_rule.subscriberEmails')" prop="emails" required>
-          <ElSelect
-            v-model="formData.emails"
-            multiple
-            filterable
-            allow-create
-            default-first-option
-            :reserve-keyword="false"
-            style="width: 100%"
-          />
-        </ElFormItem>
-      </template>
-
-      <ElFormItem :label="t('pages.notification_rule.remark')" prop="remark">
-        <ElInput v-model="formData.remark" type="textarea" :rows="2" />
-      </ElFormItem>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -224,6 +276,8 @@ import {
   ElIcon,
   ElInput,
   ElOption,
+  ElRadioButton,
+  ElRadioGroup,
   ElSelect,
   ElSwitch,
   ElTooltip,
@@ -239,7 +293,6 @@ import type {
 } from "@/api/generated/admin/service/v1";
 import { useAppUserStore, useI18n } from "@go-wind/admin-element";
 import { PaginationQuery } from "@go-wind/admin-core";
-import { DRAWER_WIDTH } from "@/constants";
 import {
   fetchListNotificationChannels,
   fetchListUsers,
@@ -307,6 +360,10 @@ const formData = reactive({
   emails: [] as string[],
   phones: [] as string[],
 });
+
+const showTargetSection = computed(() =>
+  ["WEBHOOK", "SMS", "INTERNAL", "EMAIL"].includes(formData.channel)
+);
 
 // 事件下拉按身份分集
 const eventTypeOptions = computed(() => {
@@ -495,7 +552,60 @@ defineExpose({ open });
 
 <style lang="scss" scoped>
 .drawer-form {
-  padding-right: 10px;
+  padding-right: 4px;
+}
+
+.form-section {
+  margin-bottom: 16px;
+  padding: 16px 16px 2px;
+  border-radius: 8px;
+}
+
+.form-section--last {
+  margin-bottom: 0;
+}
+
+.section-title {
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--el-text-color-secondary);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.radio-full {
+  display: flex;
+  :deep(.el-radio-button) {
+    flex: 1;
+  }
+  :deep(.el-radio-button__inner) {
+    width: 100%;
+  }
+}
+
+.field-tip {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+  color: var(--el-text-color-secondary);
+}
+
+.font-mono-input :deep(.el-input__inner),
+.font-mono-input :deep(.el-textarea__inner) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .drawer-footer {

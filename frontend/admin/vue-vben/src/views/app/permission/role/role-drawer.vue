@@ -6,7 +6,7 @@ import { useUserStore } from '@vben/stores';
 import { useFormCloseGuard } from '#/composables/use-form-close-guard';
 import { $t } from '@vben/locales';
 
-import { Modal, notification } from 'ant-design-vue';
+import { Modal, notification, Tabs, TabPane } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
 import AiGenerateButton from '#/components/AiGenerateButton.vue';
@@ -32,6 +32,47 @@ const { mutateAsync: createRole } = useCreateRole();
 const { mutateAsync: updateRole } = useUpdateRole();
 
 const data = ref();
+const activeTab = ref<'fields' | 'permissions'>('permissions');
+const permIds = ref<any[]>([]);
+const permTreeRef = ref<InstanceType<typeof PermissionCheckTree>>();
+const fieldPerm = ref<{ role: string[]; user: string[] }>({ role: [], user: [] });
+
+function collectLeafKeys(nodes: any[]): string[] {
+  const keys: string[] = [];
+  const walk = (list: any[]) => {
+    for (const node of list) {
+      if (node.children?.length) {
+        walk(node.children);
+      } else if (node.key != null) {
+        keys.push(String(node.key));
+      }
+    }
+  };
+  walk(nodes);
+  return keys;
+}
+
+const permLeafKeys = computed(() => collectLeafKeys(permTreeData.value));
+const permSelectedCount = computed(() => {
+  const set = new Set((permIds.value ?? []).map(String));
+  return permLeafKeys.value.filter((k) => set.has(k)).length;
+});
+const totalHiddenFields = computed(
+  () => (fieldPerm.value.user?.length ?? 0) + (fieldPerm.value.role?.length ?? 0),
+);
+
+const userFieldOptions = computed(() => [
+  { label: $t('page.role.fieldPerm.field.email'), value: 'email' },
+  { label: $t('page.role.fieldPerm.field.mobile'), value: 'mobile' },
+  { label: $t('page.role.fieldPerm.field.telephone'), value: 'telephone' },
+  { label: $t('page.role.fieldPerm.field.address'), value: 'address' },
+  { label: $t('page.role.fieldPerm.field.region'), value: 'region' },
+  { label: $t('page.role.fieldPerm.field.lastLoginAt'), value: 'lastLoginAt' },
+  { label: $t('page.role.fieldPerm.field.lastLoginIp'), value: 'lastLoginIp' },
+]);
+const roleFieldOptions = computed(() => [
+  { label: $t('page.role.fieldPerm.field.permissions'), value: 'permissions' },
+]);
 const groups = ref<PermissionGroup[]>([]);
 
 // 分配权限勾选树：数据与装载态由抽屉 onOpenChange 拉取（对齐权限点抽屉的
@@ -230,13 +271,9 @@ const isPlatformAdmin = computed(() =>
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  // 所有表单项共用，可单独在表单内覆盖
+  layout: 'vertical',
+  wrapperClass: 'grid-cols-1 sm:grid-cols-2 gap-x-4',
   commonConfig: {
-    // react 基准抽屉标签列为 120px，这里放宽到 130 容纳「字段权限（User）」整行不折行
-    labelWidth: 130,
-    // 标签列内左对齐（font 尺寸三端本就同为 14px，字重交由 FormLabel 默认）
-    labelClass: 'justify-start',
-    // 所有表单项
     componentProps: {
       class: 'w-full',
     },
@@ -377,6 +414,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
     {
       component: 'Textarea',
       fieldName: 'description',
+      formItemClass: 'sm:col-span-2',
       label: $t('ui.table.description'),
       // 与 react/ele 对齐：AI 生成钮进 label、textarea 占满整行（放 suffix 会把
       // 输入框压掉约 90px 宽），3 行起步比默认的两行高（ele rows:3 同款）
@@ -392,51 +430,8 @@ const [BaseForm, baseFormApi] = useVbenForm({
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
-        rows: 3,
+        rows: 2,
       },
-    },
-    {
-      // 分配权限：直接复用权限点抽屉的 PermissionCheckTree（对齐 ele 权限配置
-      // 段的形态——段头顶格左对齐 + 全宽圆角边框盒内滚动 + 空态虚线占位）。
-      // hideLabel 让该行脱离 130px 标签列、通栏铺满，段头由组件 title 承担。
-      component: PermissionCheckTree,
-      fieldName: 'permissions',
-      hideLabel: true,
-      componentProps: () => ({
-        title: $t('page.role.permissions'),
-        hint:
-          permCapIds.value != null ? $t('page.role.permCapHint') : '',
-        treeData: permTreeData.value,
-        loading: permTreeLoading.value,
-        emptyText: $t('common.noData'),
-      }),
-    },
-    {
-      // 字段权限：勾选 = 对该角色用户隐藏（黑名单语义）。对齐 react 基准——
-      // 「字段权限」段头顶格 + 一张边框卡内 提示语 + User/Role 两组竖排勾选。
-      // value 与后端各资源 proto 字段 json_name 逐字一致（当前 User/Role 两资源）。
-      component: RoleFieldPermCard,
-      fieldName: 'fieldPerm',
-      hideLabel: true,
-      componentProps: () => ({
-        title: $t('page.role.fieldPerm.title'),
-        hint: $t('page.role.fieldPerm.hint'),
-        userOptions: [
-          { label: $t('page.role.fieldPerm.field.email'), value: 'email' },
-          { label: $t('page.role.fieldPerm.field.mobile'), value: 'mobile' },
-          { label: $t('page.role.fieldPerm.field.telephone'), value: 'telephone' },
-          { label: $t('page.role.fieldPerm.field.address'), value: 'address' },
-          { label: $t('page.role.fieldPerm.field.region'), value: 'region' },
-          { label: $t('page.role.fieldPerm.field.lastLoginAt'), value: 'lastLoginAt' },
-          { label: $t('page.role.fieldPerm.field.lastLoginIp'), value: 'lastLoginIp' },
-        ],
-        roleOptions: [
-          {
-            label: $t('page.role.fieldPerm.field.permissions'),
-            value: 'permissions',
-          },
-        ],
-      }),
     },
   ],
 });
@@ -501,13 +496,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : undefined;
     }
 
-    if (
-      finalValues.permissions !== null &&
-      Array.isArray(finalValues.permissions) &&
-      finalValues.permissions.length > 0
-    ) {
-      finalValues.permissions = filterIds(values.permissions);
-    }
+    finalValues.permissions = filterIds(
+      Array.isArray(permIds.value) ? permIds.value : [],
+    );
 
     // 父角色始终随表单提交：'0'=根角色（清空父角色须显式 0 进 updateMask，
     // 否则后端三态语义会把它当"未声明"静默跳过）。uint64 经 proto3 JSON 是字符串。
@@ -528,8 +519,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     // 字段，提交前必须折算成 fieldPermissions 多资源数组并移除。
     finalValues.fieldPermissions = (
       [
-        ['User', finalValues.fieldPerm?.user],
-        ['Role', finalValues.fieldPerm?.role],
+        ['User', fieldPerm.value.user],
+        ['Role', fieldPerm.value.role],
       ] as const
     )
       .filter(([, fields]) => Array.isArray(fields) && fields.length > 0)
@@ -537,7 +528,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
         resource,
         hiddenFields: fields.filter((v: unknown) => typeof v === 'string'),
       }));
-    delete finalValues.fieldPerm;
 
 
     try {
@@ -551,7 +541,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
-    } catch {
+    } catch (error) {
+      console.error('Failed to save role:', error);
       notification.error({
         message: data.value?.create
           ? $t('ui.notification.create_failed')
@@ -565,12 +556,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
   async onOpenChange(isOpen) {
     if (isOpen) {
-      // 获取传入的数据
       data.value = drawerApi.getData<Record<string, any>>();
+      activeTab.value = 'permissions';
+      permTreeRef.value?.resetFilters?.();
 
-      // 为表单赋值。注意：setValues 必须只调一次——连调两次时后一次会清掉
-      // 前一次刚设置的值（vee-validate setValues 非合并语义），因此把字段权限
-      // 的中间态 fieldPerm（User/Role 两组）合并在同一次调用里。
       const row = data.value?.row;
       const findHiddenFields = (resource: string) => {
         const entry = Array.isArray(row?.fieldPermissions)
@@ -580,24 +569,27 @@ const [Drawer, drawerApi] = useVbenDrawer({
           ? entry.hiddenFields.filter((v: any) => typeof v === 'string')
           : [];
       };
+      const normalizedParentId =
+        row?.parentId && String(row.parentId) !== '0' ? String(row.parentId) : undefined;
       await baseFormApi.setValues({
         ...(row ?? {}),
-        fieldPerm: {
-          user: findHiddenFields('User'),
-          role: findHiddenFields('Role'),
-        },
+        parentId: normalizedParentId,
       });
+      permIds.value = Array.isArray(row?.permissions)
+        ? row.permissions.filter((v: any) => isIdString(v)).map(String)
+        : [];
+      fieldPerm.value = {
+        user: findHiddenFields('User'),
+        role: findHiddenFields('Role'),
+      };
 
-      // 分配权限勾选树（打开抽屉时拉取，对齐权限点抽屉），随后按初始父角色
-      // （编辑回填值）收窄，并把超出上限的存量勾选收敛为提交所见即所得。
       await Promise.all([loadPermTree(), loadRoleTreeOptions()]);
-      const initialParentId = data.value?.create ? '' : String(row?.parentId || '');
+      const initialParentId = data.value?.create ? '' : normalizedParentId || '';
       await rebuildPermTree(initialParentId || null);
       if (!data.value?.create && permCapIds.value && Array.isArray(row?.permissions)) {
-        const eff = row.permissions.filter(
-          (id: any) => isIdString(id) && permCapIds.value!.includes(id),
-        );
-        await baseFormApi.setFieldValue('permissions', eff);
+        permIds.value = row.permissions
+          .filter((id: any) => isIdString(id) && permCapIds.value!.includes(id))
+          .map(String);
       }
       await closeGuard.syncBaseline();
 
@@ -613,7 +605,61 @@ function setLoading(loading: boolean) {
 </script>
 
 <template>
-  <Drawer :title="getTitle">
-    <BaseForm />
+  <Drawer class="w-[740px]" :title="getTitle">
+    <!-- 基础信息卡片 -->
+    <div
+      class="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50"
+    >
+      <BaseForm />
+    </div>
+
+    <!-- 权限配置 / 字段权限：Tabs 切换 -->
+    <Tabs v-model:active-key="activeTab">
+      <TabPane key="permissions">
+        <template #tab>
+          <span class="inline-flex items-center gap-1.5">
+            <span>{{ $t('page.role.permissions') }}</span>
+            <span
+              class="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+            >
+              {{ permSelectedCount }}/{{ permLeafKeys.length }}
+            </span>
+          </span>
+        </template>
+        <p
+          v-if="permCapIds != null"
+          class="mb-2 text-xs text-slate-500 dark:text-slate-400"
+        >
+          {{ $t('page.role.permCapHint') }}
+        </p>
+        <PermissionCheckTree
+          ref="permTreeRef"
+          v-model="permIds"
+          :empty-text="$t('common.noData')"
+          :loading="permTreeLoading"
+          search-placeholder="搜索权限分组或名称..."
+          :tree-data="permTreeData"
+        />
+      </TabPane>
+
+      <TabPane key="fields">
+        <template #tab>
+          <span class="inline-flex items-center gap-1.5">
+            <span>{{ $t('page.role.fieldPerm.title') }}</span>
+            <span
+              class="rounded-full bg-slate-200/80 px-1.5 text-[11px] leading-4 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+            >
+              {{ totalHiddenFields }}
+            </span>
+          </span>
+        </template>
+        <RoleFieldPermCard
+          v-model="fieldPerm"
+          :hint="$t('page.role.fieldPerm.hint')"
+          :role-options="roleFieldOptions"
+          :user-options="userFieldOptions"
+        />
+      </TabPane>
+    </Tabs>
   </Drawer>
 </template>

@@ -33,7 +33,6 @@
   },
   "policyMethod": {
     "IP": "IP Address",
-    "MAC": "MAC Address",
     "REGION": "Region",
     "TIME": "Time",
     "DEVICE": "Device"

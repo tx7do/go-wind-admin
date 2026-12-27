@@ -4,15 +4,22 @@ import type {
   notificationservicev1_NotificationTemplate as NotificationTemplate,
 } from '#/api';
 
-import { h, reactive, ref } from 'vue';
+import { computed, h, reactive, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
-import { LucideEye, LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import {
+  LucideCheck,
+  LucideCopy,
+  LucideEye,
+  LucideFilePenLine,
+  LucidePlus,
+  LucideTrash2,
+} from '@vben/icons';
 import { $t } from '@vben/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
 
-import { message, notification } from 'ant-design-vue';
+import { Alert, message, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -24,7 +31,7 @@ import {
   useRenderNotificationTemplate,
   useUpdateNotificationTemplate,
 } from '#/api';
-import TableAddButton from '#/components/TableAddButton.vue';
+import JsonHighlight from '#/views/app/system/task/json-highlight.vue';
 
 /**
  * 通知模板管理（可复用的标题/正文占位模板，{{var}} 占位符）。
@@ -38,6 +45,33 @@ const { mutateAsync: createTemplate } = useCreateNotificationTemplate();
 const { mutateAsync: updateTemplate } = useUpdateNotificationTemplate();
 const { mutateAsync: deleteTemplate } = useDeleteNotificationTemplate();
 const { mutateAsync: renderTemplate } = useRenderNotificationTemplate();
+
+/** 从标题+正文模板中提取去重后的 {{var}} 变量名 */
+function extractTemplateVars(...texts: (string | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const vars: string[] = [];
+  for (const text of texts) {
+    if (!text) continue;
+    const matches = text.matchAll(/\{\{\s*([^}\s]+)\s*\}\}/g);
+    for (const m of matches) {
+      const name = m[1];
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        vars.push(name);
+      }
+    }
+  }
+  return vars;
+}
+
+/** 零 XSS 模板变量拆段，供模板声明式渲染蓝色等宽 pill */
+function splitTemplateVars(text?: string): Array<{ isVar: boolean; text: string }> {
+  if (!text) return [];
+  return text.split(/(\{\{[^}]+\}\})/g).filter(Boolean).map((part) => ({
+    isVar: part.startsWith('{{') && part.endsWith('}}'),
+    text: part,
+  }));
+}
 
 const formOptions = {
   showCollapseButton: false,
@@ -53,6 +87,12 @@ const formOptions = {
       component: 'Input',
       fieldName: 'code',
       label: $t('page.notificationTemplate.code'),
+      componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
+    },
+    {
+      component: 'Input',
+      fieldName: 'titleTemplate',
+      label: $t('page.notificationTemplate.titleTemplate'),
       componentProps: { placeholder: $t('ui.placeholder.input'), allowClear: true },
     },
     {
@@ -91,6 +131,7 @@ const gridOptions: VxeGridProps<NotificationTemplate> = {
             formValues: {
               code: values.code,
               name: values.name,
+              titleTemplate: values.titleTemplate,
               isEnabled: values.isEnabled,
             },
           }),
@@ -104,18 +145,20 @@ const gridOptions: VxeGridProps<NotificationTemplate> = {
       title: $t('page.notificationTemplate.code'),
       field: 'code',
       slots: { default: 'code' },
-      width: 180,
+      width: 190,
     },
     {
       title: $t('page.notificationTemplate.titleTemplate'),
       field: 'titleTemplate',
       minWidth: 220,
+      slots: { default: 'titleTemplate' },
       showOverflow: 'tooltip',
     },
     {
       title: $t('page.notificationTemplate.contentTemplate'),
       field: 'contentTemplate',
       minWidth: 280,
+      slots: { default: 'contentTemplate' },
       showOverflow: 'tooltip',
     },
     {
@@ -127,20 +170,37 @@ const gridOptions: VxeGridProps<NotificationTemplate> = {
     {
       title: $t('page.notificationTemplate.updatedAt'),
       field: 'updatedAt',
-      formatter: 'formatDateTime',
-      width: 170,
+      slots: { default: 'updatedAt' },
+      width: 168,
     },
     {
       title: $t('ui.table.action'),
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 200,
+      width: 250,
     },
   ],
 };
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
+
+// ============ 复制编码 ============
+const copiedCodeKey = ref<string>();
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function copyCode(key: string | undefined, code: string) {
+  try {
+    await navigator.clipboard.writeText(code);
+    copiedCodeKey.value = key;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      if (copiedCodeKey.value === key) copiedCodeKey.value = undefined;
+    }, 1500);
+  } catch (error) {
+    console.error('[notification-template] copy code failed', error);
+  }
+}
 
 // ============ 创建/编辑 ============
 const editOpen = ref(false);
@@ -256,9 +316,18 @@ const renderRow = ref<NotificationTemplate>();
 const varsJson = ref('');
 const renderResult = ref<{ content?: string; title?: string }>();
 
+const renderVars = computed(() =>
+  renderRow.value
+    ? extractTemplateVars(renderRow.value.titleTemplate, renderRow.value.contentTemplate)
+    : [],
+);
+
 function openRender(row: NotificationTemplate) {
   renderRow.value = row;
-  varsJson.value = '';
+  const vars = extractTemplateVars(row.titleTemplate, row.contentTemplate);
+  varsJson.value = vars.length > 0
+    ? JSON.stringify(Object.fromEntries(vars.map((k) => [k, ''])), null, 2)
+    : '{}';
   renderResult.value = undefined;
   renderOpen.value = true;
 }
@@ -268,7 +337,7 @@ function buildRowActions(): TableAction[] {
   return [
     {
       key: 'edit',
-      label: $t('common.edit'),
+      label: $t('page.notificationTemplate.shortEdit'),
       icon: h(LucideFilePenLine),
       onClick: openEdit,
     },
@@ -324,20 +393,70 @@ async function handleRender() {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.notification.templates')">
       <template #toolbar-tools>
-        <TableAddButton @click="openCreate" />
+        <a-button type="primary" class="mr-2 whitespace-nowrap" @click="openCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </a-button>
       </template>
       <template #code="{ row }">
-        <a-tag v-if="row.code" color="geekblue">{{ row.code }}</a-tag>
-        <template v-else>-</template>
+        <div v-if="row.code" class="inline-flex max-w-full items-center gap-1">
+          <span
+            class="inline-block max-w-[145px] truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+            :title="row.code"
+          >
+            {{ row.code }}
+          </span>
+          <button
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            :aria-label="row.code"
+            @click.stop="copyCode(row.id, row.code)"
+          >
+            <LucideCheck v-if="copiedCodeKey === row.id" class="size-3.5 text-emerald-500" />
+            <LucideCopy v-else class="size-3.5" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #titleTemplate="{ row }">
+        <span v-if="row.titleTemplate" class="block truncate text-xs" :title="row.titleTemplate">
+          <template v-for="(part, idx) in splitTemplateVars(row.titleTemplate)" :key="idx">
+            <span
+              v-if="part.isVar"
+              class="mx-0.5 inline-block rounded bg-blue-500/15 px-1 py-0 font-mono text-[11px] leading-[18px] text-blue-600 dark:text-blue-300"
+            >{{ part.text }}</span>
+            <span v-else>{{ part.text }}</span>
+          </template>
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #contentTemplate="{ row }">
+        <span v-if="row.contentTemplate" class="block truncate text-xs" :title="row.contentTemplate">
+          <template v-for="(part, idx) in splitTemplateVars(row.contentTemplate)" :key="idx">
+            <span
+              v-if="part.isVar"
+              class="mx-0.5 inline-block rounded bg-blue-500/15 px-1 py-0 font-mono text-[11px] leading-[18px] text-blue-600 dark:text-blue-300"
+            >{{ part.text }}</span>
+            <span v-else>{{ part.text }}</span>
+          </template>
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #isEnabled="{ row }">
-        <a-tag :color="row.isEnabled ? 'green' : 'default'">
-          {{
-            row.isEnabled
-              ? $t('page.notificationTemplate.enabledOn')
-              : $t('page.notificationTemplate.enabledOff')
-          }}
-        </a-tag>
+        <Tag v-if="row.isEnabled" color="success" class="m-0">
+          {{ $t('page.notificationTemplate.enabledOn') }}
+        </Tag>
+        <Tag v-else class="m-0">
+          {{ $t('page.notificationTemplate.enabledOff') }}
+        </Tag>
+      </template>
+      <template #updatedAt="{ row }">
+        <span v-if="row.updatedAt" class="font-mono text-xs tabular-nums">
+          {{ row.updatedAt }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />
@@ -353,53 +472,87 @@ async function handleRender() {
           : $t('page.notificationTemplate.edit')
       "
       destroy-on-close
-      :width="560"
+      :width="680"
     >
-      <a-form layout="vertical" class="pt-2">
-        <a-form-item :label="$t('page.notificationTemplate.name')" required>
-          <a-input
-            v-model:value="form.name"
-            :maxlength="100"
-            :placeholder="$t('ui.placeholder.input')"
-          />
-        </a-form-item>
-        <a-form-item
-          :help="$t('page.notificationTemplate.codeHint')"
-          :label="$t('page.notificationTemplate.code')"
-          required
-        >
-          <!-- 编辑态禁改：它是发送方的引用锚，改码等于让所有引用悬空 -->
-          <a-input
-            v-model:value="form.code"
-            :disabled="editMode === 'edit'"
-            :maxlength="64"
-            :placeholder="$t('page.notificationTemplate.codePattern')"
-          />
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationTemplate.titleTemplate')" required>
-          <a-input
-            v-model:value="form.titleTemplate"
-            :maxlength="500"
-            :placeholder="$t('page.notificationTemplate.titleTemplatePlaceholder')"
-          />
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationTemplate.contentTemplate')" required>
-          <a-textarea
-            v-model:value="form.contentTemplate"
-            :maxlength="20000"
-            :rows="6"
-            show-count
-            :placeholder="$t('page.notificationTemplate.contentTemplatePlaceholder')"
-          />
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationTemplate.isEnabled')">
-          <a-switch v-model:checked="form.isEnabled" />
-        </a-form-item>
-        <a-form-item :label="$t('page.notificationTemplate.remark')">
-          <a-textarea v-model:value="form.remark" :rows="2" />
-        </a-form-item>
+      <a-form layout="vertical">
+        <Alert type="info" show-icon class="mb-3 py-2">
+          <template #message>
+            <span class="text-xs font-medium">{{ $t('page.notificationTemplate.txCodeHintTitle') }}</span>
+          </template>
+          <template #description>
+            <span class="text-xs leading-relaxed opacity-85">{{ $t('page.notificationTemplate.txCodeHint') }}</span>
+          </template>
+        </Alert>
+
+        <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {{ $t('page.notificationTemplate.sectionBasic') }}
+          </div>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <a-form-item :label="$t('page.notificationTemplate.name')" required>
+              <a-input
+                v-model:value="form.name"
+                :maxlength="100"
+                :placeholder="$t('ui.placeholder.input')"
+              />
+            </a-form-item>
+            <a-form-item
+              :label="$t('page.notificationTemplate.code')"
+              :tooltip="$t('page.notificationTemplate.codeHint')"
+              required
+            >
+              <!-- 编辑态禁改：它是发送方的引用锚，改码等于让所有引用悬空 -->
+              <a-input
+                v-model:value="form.code"
+                :disabled="editMode === 'edit'"
+                :maxlength="64"
+                class="font-mono"
+                :placeholder="$t('page.notificationTemplate.codePattern')"
+              />
+            </a-form-item>
+          </div>
+        </div>
+
+        <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {{ $t('page.notificationTemplate.sectionContent') }}
+          </div>
+          <a-form-item :label="$t('page.notificationTemplate.titleTemplate')" required>
+            <a-input
+              v-model:value="form.titleTemplate"
+              :maxlength="500"
+              :placeholder="$t('page.notificationTemplate.titleTemplatePlaceholder')"
+            />
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationTemplate.contentTemplate')" required>
+            <a-textarea
+              v-model:value="form.contentTemplate"
+              :auto-size="{ minRows: 5, maxRows: 12 }"
+              :maxlength="20000"
+              show-count
+              style="resize: none"
+              :placeholder="$t('page.notificationTemplate.contentTemplatePlaceholder')"
+            />
+          </a-form-item>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {{ $t('page.notificationTemplate.sectionStatus') }}
+          </div>
+          <a-form-item :label="$t('page.notificationTemplate.isEnabled')">
+            <a-switch v-model:checked="form.isEnabled" />
+          </a-form-item>
+          <a-form-item :label="$t('page.notificationTemplate.remark')">
+            <a-textarea
+              v-model:value="form.remark"
+              :auto-size="{ minRows: 2, maxRows: 4 }"
+              style="resize: none"
+            />
+          </a-form-item>
+        </div>
       </a-form>
-          <template #footer>
+      <template #footer>
         <a-space style="display: flex; justify-content: flex-end">
           <a-button @click="editOpen = false">{{ $t('ui.button.cancel') }}</a-button>
           <a-button type="primary" :loading="editSaving" @click="handleSave">
@@ -407,7 +560,7 @@ async function handleRender() {
           </a-button>
         </a-space>
       </template>
-</a-drawer>
+    </a-drawer>
 
     <!-- 试渲染 -->
     <a-modal
@@ -416,29 +569,65 @@ async function handleRender() {
         $t('page.notificationTemplate.renderTitle', { name: renderRow?.name ?? '' })
       "
       :confirm-loading="renderSaving"
+      :ok-text="$t('page.notificationTemplate.renderSubmit')"
+      :width="580"
       destroy-on-close
       @ok="handleRender"
     >
-      <a-form layout="vertical" class="pt-2">
+      <div v-if="renderVars.length > 0" class="mb-3 flex flex-wrap items-center gap-1.5">
+        <span
+          v-for="v in renderVars"
+          :key="v"
+          class="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[11px] text-blue-600 dark:text-blue-300"
+        >
+          {{ `\{\{${v}\}\}` }}
+        </span>
+      </div>
+      <a-form layout="vertical">
         <a-form-item
-          :help="$t('page.notificationTemplate.varsJsonHint')"
           :label="$t('page.notificationTemplate.varsJson')"
+          class="mb-2"
         >
           <a-textarea
             v-model:value="varsJson"
-            :rows="4"
+            :auto-size="{ minRows: 4, maxRows: 10 }"
+            class="font-mono text-xs"
+            style="resize: none"
             :placeholder="$t('page.notificationTemplate.varsJsonPlaceholder')"
           />
+          <template #extra>
+            <span class="text-xs">{{ $t('page.notificationTemplate.varsJsonHint') }}</span>
+          </template>
         </a-form-item>
       </a-form>
-      <a-descriptions v-if="renderResult" bordered :column="1" class="mt-2" size="small">
-        <a-descriptions-item :label="$t('page.notificationTemplate.renderedTitle')">
-          {{ renderResult.title }}
-        </a-descriptions-item>
-        <a-descriptions-item :label="$t('page.notificationTemplate.renderedContent')">
-          <pre class="whitespace-pre-wrap">{{ renderResult.content }}</pre>
-        </a-descriptions-item>
-      </a-descriptions>
+      <div
+        v-if="varsJson.trim()"
+        class="mb-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 dark:border-[#243247] dark:bg-[#0f172a]/70"
+      >
+        <JsonHighlight
+          :value="varsJson"
+          class-name="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+        />
+      </div>
+      <div
+        v-if="renderResult"
+        class="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div class="mb-2">
+          <div class="mb-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('page.notificationTemplate.renderedTitle') }}
+          </div>
+          <div class="text-sm font-medium">{{ renderResult.title }}</div>
+        </div>
+        <div>
+          <div class="mb-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {{ $t('page.notificationTemplate.renderedContent') }}
+          </div>
+          <pre
+            class="m-0 max-h-60 overflow-auto whitespace-pre-wrap rounded border border-slate-200/70 bg-white/60 p-2 text-xs dark:border-[#243247] dark:bg-[#0b1220]"
+          >{{ renderResult.content ?? '' }}</pre>
+        </div>
+      </div>
     </a-modal>
   </Page>
 </template>

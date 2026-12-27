@@ -11,8 +11,8 @@ export const internalMessageRoutes: AppRouteObject[] = [
     path: 'internal-message', // 相对路径，会自动拼接到父路由 '/'
     meta: {
       title: 'routes:internal-message',
-      icon: 'lucide:mail', // Iconify 格式
-      order: 2003,
+      icon: 'lucide:mails', // Iconify 格式
+      order: 80,
       keepAlive: true, // 保持组件状态
       authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
@@ -58,7 +58,7 @@ export const internalMessageRoutes: AppRouteObject[] = [
         element: createLazyRoute(() => import('@/pages/app/internal-message/category')),
         meta: {
           title: 'routes:internal-message-categories',
-          icon: 'lucide:calendar-check', // Iconify 格式
+          icon: 'lucide:tags', // Iconify 格式
           order: 2,
           authority: ['sys:platform_admin'],
         },

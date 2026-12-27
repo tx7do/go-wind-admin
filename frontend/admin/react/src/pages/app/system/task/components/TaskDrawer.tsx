@@ -10,14 +10,15 @@ import {
   ProFormRadio,
   ProFormDependency,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Button } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { taskservicev1_Task as Task } from '@/api/generated/admin/service/v1';
 import { useCreateTask, useUpdateTask, fetchListTaskTypeNames } from '@/api/hooks/task';
 import { toProtoTimestamp } from '@/utils/datetime';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
-import { getTaskTypeOptions } from '../constants';
+import JsonHighlight from '@/components/common/JsonHighlight';
+import { describeCronSpec, getTaskTypeOptions } from '../constants';
 
 interface TaskDrawerProps {
   open: boolean;
@@ -50,7 +51,10 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
           const names = res?.typeNames || [];
           setTypeNameOptions(names.map((n: string) => ({ label: n, value: n })));
         })
-        .catch(() => setTypeNameOptions([]));
+        .catch((error) => {
+          console.error('Failed to fetch task type names:', error);
+          setTypeNameOptions([]);
+        });
     }
   }, [open]);
 
@@ -132,6 +136,18 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
     }
   };
 
+  const handleFormatPayload = () => {
+    const raw = formRef.current?.getFieldValue('taskPayload');
+    if (!raw || typeof raw !== 'string' || !raw.trim()) return;
+    try {
+      const formatted = JSON.stringify(JSON.parse(raw), null, 2);
+      formRef.current?.setFieldValue('taskPayload', formatted);
+    } catch {
+      // 用户输入尚未构成合法 JSON 时提示即可
+      message.warning('当前载荷不是合法的 JSON');
+    }
+  };
+
   return (
     <DrawerForm
       formRef={formRef}
@@ -154,129 +170,162 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 740 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        fieldProps={{ allowClear: true, maxLength: 100 }}
-      />
-
-      <ProFormSelect
-        name="type"
-        label={t('type')}
-        placeholder={t('typePlaceholder')}
-        options={getTaskTypeOptions(t)}
-        rules={[{ required: true, message: t('requiredType') }]}
-        fieldProps={{
-          showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
-
-      <ProFormSelect
-        name="typeName"
-        label={t('typeName')}
-        placeholder={t('typeNamePlaceholder')}
-        options={typeNameOptions}
-        rules={[{ required: true, message: t('requiredTypeName') }]}
-        fieldProps={{
-          showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
-
-      <ProFormTextArea
-        name="taskPayload"
-        label={t('taskPayload')}
-        placeholder={t('taskPayloadPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 3 }}
-      />
-
-      {/* Cron 表达式 - 仅周期任务 */}
-      <ProFormDependency name={['type']}>
-        {({ type }) => {
-          if (type !== 'PERIODIC') return null;
-          return (
+      <div className="space-y-4">
+        {/* 基本信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
             <ProFormText
-              name="cronSpec"
-              label={t('cronSpec')}
-              placeholder={t('cronSpecPlaceholder')}
-              fieldProps={{ allowClear: true }}
+              name="name"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
+              fieldProps={{ allowClear: true, maxLength: 100 }}
             />
-          );
-        }}
-      </ProFormDependency>
+            <ProFormRadio.Group
+              name="enable"
+              label={t('enable')}
+              rules={[{ required: true }]}
+              options={[
+                { label: t('enableMap.true'), value: true },
+                { label: t('enableMap.false'), value: false },
+              ]}
+              fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
+            />
+            <ProFormSelect
+              name="type"
+              label={t('type')}
+              placeholder={t('typePlaceholder')}
+              options={getTaskTypeOptions(t)}
+              rules={[{ required: true, message: t('requiredType') }]}
+              fieldProps={{
+                showSearch: true,
+                filterOption: (input: string, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
+            <ProFormSelect
+              name="typeName"
+              label={t('typeName')}
+              placeholder={t('typeNamePlaceholder')}
+              options={typeNameOptions}
+              rules={[{ required: true, message: t('requiredTypeName') }]}
+              fieldProps={{
+                showSearch: true,
+                className: 'font-mono',
+                filterOption: (input: string, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
+          </div>
+        </div>
 
-      <ProFormDigit
-        name="taskOptions.maxRetry"
-        label={t('taskOptionsMaxRetry')}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+        {/* 调度与重试 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+            <ProFormDependency name={['type', 'cronSpec']}>
+              {({ type, cronSpec }) => {
+                if (type !== 'PERIODIC') return null;
+                const desc = describeCronSpec(cronSpec);
+                return (
+                  <ProFormText
+                    name="cronSpec"
+                    label={t('cronSpec')}
+                    placeholder={t('cronSpecPlaceholder')}
+                    extra={desc ? <span className="text-xs text-slate-500 dark:text-slate-400">{desc}</span> : undefined}
+                    fieldProps={{ allowClear: true, className: 'font-mono' }}
+                  />
+                );
+              }}
+            </ProFormDependency>
 
-      {/* 超时时间 - 延迟/等待结果任务 */}
-      <ProFormDependency name={['type']}>
-        {({ type }) => {
-          if (!['DELAY', 'WAIT_RESULT'].includes(type)) return null;
-          return (
             <ProFormDigit
-              name="taskOptions.timeout"
-              label={t('taskOptionsTimeout')}
-              fieldProps={{ precision: 0, min: 0 }}
+              name="taskOptions.maxRetry"
+              label={t('taskOptionsMaxRetry')}
+              fieldProps={{ precision: 0, min: 0, style: { width: '100%' } }}
             />
-          );
-        }}
-      </ProFormDependency>
 
-      {/* 以下字段仅延迟任务 */}
-      <ProFormDependency name={['type']}>
-        {({ type }) => {
-          if (type !== 'DELAY') return null;
-          return (
-            <>
-              <ProFormDateTimePicker
-                name="taskOptions.deadline"
-                label={t('taskOptionsDeadline')}
-                fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
-              />
-              <ProFormDateTimePicker
-                name="taskOptions.processIn"
-                label={t('taskOptionsProcessIn')}
-                fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
-              />
-              <ProFormDateTimePicker
-                name="taskOptions.processAt"
-                label={t('taskOptionsProcessAt')}
-                fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
-              />
-            </>
-          );
-        }}
-      </ProFormDependency>
+            <ProFormDependency name={['type']}>
+              {({ type }) =>
+                ['DELAY', 'WAIT_RESULT'].includes(type) ? (
+                  <ProFormDigit
+                    name="taskOptions.timeout"
+                    label={t('taskOptionsTimeout')}
+                    fieldProps={{ precision: 0, min: 0, style: { width: '100%' } }}
+                  />
+                ) : null
+              }
+            </ProFormDependency>
 
-      <ProFormRadio.Group
-        name="enable"
-        label={t('enable')}
-        rules={[{ required: true }]}
-        options={[
-          { label: t('enableMap.true'), value: true },
-          { label: t('enableMap.false'), value: false },
-        ]}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
+            <ProFormDependency name={['type']}>
+              {({ type }) =>
+                type === 'DELAY' ? (
+                  <>
+                    <ProFormDateTimePicker
+                      name="taskOptions.deadline"
+                      label={t('taskOptionsDeadline')}
+                      fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
+                    />
+                    <ProFormDateTimePicker
+                      name="taskOptions.processIn"
+                      label={t('taskOptionsProcessIn')}
+                      fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
+                    />
+                    <ProFormDateTimePicker
+                      name="taskOptions.processAt"
+                      label={t('taskOptionsProcessAt')}
+                      fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
+                    />
+                  </>
+                ) : null
+              }
+            </ProFormDependency>
+          </div>
+        </div>
 
-      <ProFormTextArea
-        name="remark"
-        label={t('remark')}
-        placeholder={t('remarkPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+        {/* 任务载荷与备注 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <ProFormTextArea
+            name="taskPayload"
+            label={
+              <span className="inline-flex items-center gap-2">
+                <span>{t('taskPayload')}</span>
+                <Button
+                  type="link"
+                  size="small"
+                  className="!h-auto !p-0 text-xs"
+                  onClick={handleFormatPayload}
+                >
+                  格式化 JSON
+                </Button>
+              </span>
+            }
+            placeholder={t('taskPayloadPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 4, className: 'font-mono text-xs' }}
+          />
+          <ProFormDependency name={['taskPayload']}>
+            {({ taskPayload }) =>
+              taskPayload && String(taskPayload).trim() ? (
+                <div className="-mt-2 mb-4 rounded-md border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]">
+                  <div className="mb-1 text-[11px] text-slate-400">预览</div>
+                  <JsonHighlight
+                    value={String(taskPayload)}
+                    className="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+                  />
+                </div>
+              ) : null
+            }
+          </ProFormDependency>
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            placeholder={t('remarkPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };

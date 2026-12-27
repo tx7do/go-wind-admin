@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Modal, Button, Input, Alert, Descriptions, Space, Typography, App } from 'antd';
-import { DeleteOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { Modal, Button, Input, Alert, Space, Tag, Typography, App } from 'antd';
+import { ApiOutlined, DeleteOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
   scriptservicev1_Script as Script,
   scriptservicev1_TestRunScriptResponse,
 } from '@/api/generated/admin/service/v1';
 import { useTestRunScript } from '@/api/hooks/script';
-import { type TestRunInputRow } from '../constants';
+import JsonHighlight from '@/components/common/JsonHighlight';
+import { languageColorMap, type TestRunInputRow } from '../constants';
 
 interface TestRunModalProps {
   open: boolean;
@@ -70,6 +71,7 @@ const TestRunModal: React.FC<TestRunModalProps> = ({ open, script, onClose, onSu
         try {
           JSON.parse(row.value);
         } catch {
+          // 非法 JSON 仅标记提示，仍按原样字符串传给后端
           invalid = true;
         }
       }
@@ -102,12 +104,26 @@ const TestRunModal: React.FC<TestRunModalProps> = ({ open, script, onClose, onSu
         </Space>
       }
     >
-      <Descriptions size="small" column={2} style={{ marginBottom: 16 }}>
-        <Descriptions.Item label={t('language')}>{script?.language || '-'}</Descriptions.Item>
-        <Descriptions.Item label={t('hookPoint')}>{script?.hookPoint || t('unmounted')}</Descriptions.Item>
-      </Descriptions>
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs dark:border-[#263349] dark:bg-[#161f30]/60">
+        <div className="flex items-center gap-2">
+          <span className="text-slate-500 dark:text-slate-400">{t('language')}</span>
+          <Tag color={script?.language ? languageColorMap[script.language] : 'default'} className="!m-0 font-mono">
+            {script?.language || '-'}
+          </Tag>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-500 dark:text-slate-400">{t('hookPoint')}</span>
+          {script?.hookPoint ? (
+            <Tag icon={<ApiOutlined />} color="geekblue" className="!m-0 font-mono text-xs">
+              {script.hookPoint}
+            </Tag>
+          ) : (
+            <Tag className="!m-0">{t('unmounted')}</Tag>
+          )}
+        </div>
+      </div>
 
-      <Typography.Paragraph type="secondary" style={{ marginBottom: 8 }}>
+      <Typography.Paragraph type="secondary" className="!mb-2 text-xs">
         {t('testRunInput')}
       </Typography.Paragraph>
 
@@ -115,16 +131,19 @@ const TestRunModal: React.FC<TestRunModalProps> = ({ open, script, onClose, onSu
         <Space.Compact key={index} style={{ display: 'flex', marginBottom: 8 }}>
           <Input
             style={{ width: 180 }}
+            className="font-mono text-xs"
             placeholder={t('testRunInputKey')}
             value={row.key}
             onChange={(e) => updateRow(index, { key: e.target.value })}
           />
           <Input
+            className="font-mono text-xs"
             placeholder={t('testRunInputValue')}
             value={row.value}
             onChange={(e) => updateRow(index, { value: e.target.value })}
           />
           <Button
+            danger
             icon={<DeleteOutlined />}
             onClick={() => setInputRows((rows) => rows.filter((_, i) => i !== index))}
           />
@@ -153,33 +172,30 @@ const TestRunModal: React.FC<TestRunModalProps> = ({ open, script, onClose, onSu
             title={result.success ? t('testRunSuccess') : t('testRunFailed')}
             description={
               !result.success && result.error ? (
-                <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{result.error}</pre>
+                <pre className="m-0 whitespace-pre-wrap font-mono text-xs">{result.error}</pre>
               ) : undefined
             }
             style={{ marginBottom: 12 }}
           />
-          <Typography.Paragraph style={{ marginBottom: 4 }}>
-            {t('testRunOutput')} · {t('testRunDuration')}: {result.durationMs ?? 0}ms
-          </Typography.Paragraph>
-          <pre
-            style={{
-              margin: 0,
-              maxHeight: 220,
-              overflow: 'auto',
-              padding: 12,
-              borderRadius: 8,
-              fontSize: 12,
-              background: 'var(--ant-color-fill-quaternary)',
-            }}
-          >
-            {contextEntries.length === 0
-              ? t('testRunNoOutput')
-              : JSON.stringify(
+          <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>{t('testRunOutput')}</span>
+            <span className="font-mono tabular-nums">
+              {t('testRunDuration')}: {result.durationMs ?? 0}ms
+            </span>
+          </div>
+          <div className="max-h-60 overflow-auto rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-[#263349] dark:bg-[#161f30]">
+            {contextEntries.length === 0 ? (
+              <span className="text-xs text-slate-400">{t('testRunNoOutput')}</span>
+            ) : (
+              <JsonHighlight
+                value={JSON.stringify(
                   Object.fromEntries(contextEntries.map(([k, v]) => [k, safeParse(v)])),
                   null,
                   2,
                 )}
-          </pre>
+              />
+            )}
+          </div>
         </div>
       )}
     </Modal>
@@ -191,6 +207,7 @@ function safeParse(value: string): unknown {
   try {
     return JSON.parse(value);
   } catch {
+    // 非 JSON 字符串直接按原文回显
     return value;
   }
 }

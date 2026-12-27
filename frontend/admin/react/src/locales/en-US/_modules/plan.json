@@ -51,7 +51,8 @@
   "quotaType": {
     "USER_LIMIT": "User Limit",
     "STORAGE": "Storage",
-    "API_CALL": "API Calls"
+    "API_CALL": "API Calls",
+    "AI_TOKENS": "AI Tokens"
   },
   "moduleWhitelist": "Module Whitelist",
   "moduleWhitelistPlaceholder": "Please select allowed modules",
@@ -66,7 +67,16 @@
     "LOG": "Audit Log",
     "INTERNAL_MESSAGE": "Internal Message",
     "FILE": "File Management",
-    "TASK": "Task Scheduler"
+    "TASK": "Task Scheduler",
+    "WORKFLOW": "Workflow",
+    "AI": "AI Assistant"
   },
+  "sectionBasic": "Basic Settings",
+  "sectionModules": "Module Whitelist",
+  "sectionOther": "Notes",
+  "selectAll": "Select All",
+  "clearAll": "Clear",
+  "selectedCount": "{{selected}} / {{total}} selected",
+  "daysUnit": "days",
   "quotaEdit": "Update Quota"
 }

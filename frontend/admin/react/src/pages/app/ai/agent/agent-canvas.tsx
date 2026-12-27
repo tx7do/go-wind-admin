@@ -165,6 +165,7 @@ function graphToFlow(graphJson: string): { nodes: Node[]; edges: Edge[] } {
       })),
     };
   } catch {
+    // 画布 JSON 解析失败时兜底为空画布
     return { nodes: [], edges: [] };
   }
 }
@@ -844,6 +845,7 @@ function TestRunDrawer({
     try {
       traceSteps = JSON.parse(result.trace);
     } catch {
+      // 响应 trace 非合法 JSON 时保留 SSE 实时帧
       traceSteps = liveSteps;
     }
   }

@@ -9,5 +9,12 @@
   "quotaType": "Quota Type",
   "quotaValue": "Quota Value",
   "moduleWhitelist": "Module Whitelist",
-  "moduleWhitelistPlaceholder": "Please select allowed modules"
+  "moduleWhitelistPlaceholder": "Please select allowed modules",
+  "sectionBasic": "Basic Settings",
+  "sectionModules": "Module Whitelist",
+  "sectionOther": "Notes",
+  "selectAll": "Select All",
+  "clearAll": "Clear",
+  "selectedCount": "{selected} / {total} selected",
+  "daysUnit": "days"
 }

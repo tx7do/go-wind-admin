@@ -13,7 +13,8 @@ export async function ssoEnabled(): Promise<boolean> {
   try {
     const resp = await apiClient.authenticationService.GetSsoLoginInfo({});
     return !!resp.enabled;
-  } catch {
+  } catch (error) {
+    console.error('Failed to check SSO login status:', error);
     return false;
   }
 }

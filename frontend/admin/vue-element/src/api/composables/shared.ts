@@ -91,10 +91,11 @@ export function successToName(success: boolean) {
   return success ? $t("enum.successStatus.success") : $t("enum.successStatus.failed");
 }
 
-export function successToNameWithStatusCode(success: boolean, statusCode: number) {
+export function successToNameWithStatusCode(success: boolean, statusCode?: number) {
+  const code = statusCode ? ` (${statusCode})` : "";
   return success
-    ? $t("enum.successStatus.success")
-    : ` ${$t("enum.successStatus.failed")} (${statusCode})`;
+    ? `${$t("enum.successStatus.success")}${code}`
+    : `${$t("enum.successStatus.failed")}${code}`;
 }
 
 

@@ -5,86 +5,139 @@
     :title="title"
     :config="{
       component: 'drawer',
-      drawer: { size: '100%' },
+      drawer: { size: '100%', bodyClass: 'print-designer-drawer-body' },
     }"
   >
-    <ElForm
-      ref="formRef"
-      :model="formData"
-      :rules="formRules"
-      label-width="110px"
-      class="designer-form"
-    >
-      <ElRow :gutter="16">
-        <ElCol :span="6">
-          <ElFormItem :label="$t('pages.printTemplate.name')" prop="name">
-            <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="6">
-          <ElFormItem :label="$t('pages.printTemplate.code')" prop="code">
-            <ElInput v-model="formData.code" placeholder="biz.order.a4" :disabled="mode === 'edit'" clearable />
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="4">
-          <ElFormItem :label="$t('pages.printTemplate.paperSize')" prop="paperSize">
-            <ElSelect v-model="formData.paperSize">
-              <ElOption v-for="p in PAPER_SIZES" :key="p" :label="p" :value="p" />
-            </ElSelect>
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="4">
-          <ElFormItem :label="$t('pages.printTemplate.orientation')" prop="orientation">
-            <ElSelect v-model="formData.orientation">
-              <ElOption :label="$t('pages.printTemplate.portrait')" value="portrait" />
-              <ElOption :label="$t('pages.printTemplate.landscape')" value="landscape" />
-            </ElSelect>
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="2">
-          <ElFormItem :label="$t('pages.printTemplate.isEnabled')" prop="isEnabled">
-            <ElSwitch v-model="formData.isEnabled" />
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="2">
-          <ElFormItem :label="$t('pages.printTemplate.sortOrder')" prop="sortOrder">
-            <ElInputNumber v-model="formData.sortOrder" :min="0" style="width: 100%" controls-position="right" />
-          </ElFormItem>
-        </ElCol>
-      </ElRow>
-      <ElRow :gutter="16">
-        <ElCol :span="12">
-          <ElFormItem :label="$t('pages.printTemplate.resourceKey')" prop="resourceKey">
-            <ElInput v-model="formData.resourceKey" placeholder="system/user" clearable />
-          </ElFormItem>
-        </ElCol>
-        <ElCol :span="12">
-          <ElFormItem :label="$t('pages.printTemplate.sampleData')" prop="sampleData">
-            <ElInput
-              v-model="formData.sampleData"
-              type="textarea"
-              :rows="2"
-              :placeholder='`{"order":{"no":"SO-001","items":[{"sku":"A1","qty":2}]}}`'
-            />
-          </ElFormItem>
-        </ElCol>
-      </ElRow>
-    </ElForm>
+    <div class="flex min-h-0 flex-1 flex-col">
+      <!-- 顶部单行摘要条（编辑态默认折叠表单，释放画布高度） -->
+      <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2 dark:border-[#263349] dark:bg-[#161f30]/70">
+        <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+          <span class="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+            {{ formData.name || title }}
+          </span>
+          <span
+            v-if="formData.code"
+            class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:text-slate-300"
+          >
+            {{ formData.code }}
+          </span>
+          <span
+            v-if="formData.paperSize"
+            class="rounded bg-blue-500/10 px-1.5 py-0.5 font-mono text-xs text-blue-600 dark:text-blue-400"
+          >
+            {{ formData.paperSize }} · {{ formData.orientation === 'landscape' ? $t('pages.printTemplate.landscape') : $t('pages.printTemplate.portrait') }}
+          </span>
+          <span
+            v-if="formData.resourceKey"
+            class="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:text-slate-400"
+          >
+            {{ formData.resourceKey }}
+          </span>
+          <ElTag :type="formData.isEnabled ? 'success' : 'info'" size="small" class="!m-0">
+            {{ formData.isEnabled ? $t('pages.printTemplate.enabledTag') : $t('pages.printTemplate.disabledTag') }}
+          </ElTag>
+        </div>
+        <ElButton size="small" @click="metaExpanded = !metaExpanded">
+          <ElIcon class="mr-1"><Setting /></ElIcon>
+          <span>{{ metaExpanded ? '收起设置' : '模板设置' }}</span>
+          <ElIcon class="ml-1 text-[10px]">
+            <ArrowUp v-if="metaExpanded" />
+            <ArrowDown v-else />
+          </ElIcon>
+        </ElButton>
+      </div>
 
-    <!-- 画布容器：任何指针交互视为脏 -->
-    <div
-      class="designer-host"
-      @pointerdown.capture="markDirty"
-      @keydown.capture="markDirty"
-    >
-      <PrintDesigner
-        ref="canvasRef"
-        is-edit
-        :show-help="false"
-        :initial-template="initialTemplate"
-        :fields="fields"
-        style="display: block; height: 100%"
-      />
+      <!-- 可折叠元信息表单（v-show 保持挂载，确保收起时仍可校验与取值） -->
+      <div
+        v-show="metaExpanded"
+        class="mb-3 rounded-lg border border-slate-200 bg-slate-50/50 px-4 pt-3 dark:border-[#263349] dark:bg-[#161f30]/50"
+      >
+        <ElForm
+          ref="formRef"
+          :model="formData"
+          :rules="formRules"
+          label-width="110px"
+          class="designer-form"
+        >
+          <ElRow :gutter="16">
+            <ElCol :span="6">
+              <ElFormItem :label="$t('pages.printTemplate.name')" prop="name">
+                <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="6">
+              <ElFormItem :label="$t('pages.printTemplate.code')" prop="code">
+                <ElInput
+                  v-model="formData.code"
+                  placeholder="biz.order.a4"
+                  :disabled="mode === 'edit'"
+                  class="font-mono"
+                  clearable
+                />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="4">
+              <ElFormItem :label="$t('pages.printTemplate.paperSize')" prop="paperSize">
+                <ElSelect v-model="formData.paperSize">
+                  <ElOption v-for="p in PAPER_SIZES" :key="p" :label="p" :value="p" />
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="4">
+              <ElFormItem :label="$t('pages.printTemplate.orientation')" prop="orientation">
+                <ElSelect v-model="formData.orientation">
+                  <ElOption :label="$t('pages.printTemplate.portrait')" value="portrait" />
+                  <ElOption :label="$t('pages.printTemplate.landscape')" value="landscape" />
+                </ElSelect>
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="2">
+              <ElFormItem :label="$t('pages.printTemplate.isEnabled')" prop="isEnabled">
+                <ElSwitch v-model="formData.isEnabled" />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="2">
+              <ElFormItem :label="$t('pages.printTemplate.sortOrder')" prop="sortOrder">
+                <ElInputNumber v-model="formData.sortOrder" :min="0" style="width: 100%" controls-position="right" />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+          <ElRow :gutter="16">
+            <ElCol :span="12">
+              <ElFormItem :label="$t('pages.printTemplate.resourceKey')" prop="resourceKey">
+                <ElInput v-model="formData.resourceKey" placeholder="system/user" class="font-mono" clearable />
+              </ElFormItem>
+            </ElCol>
+            <ElCol :span="12">
+              <ElFormItem :label="$t('pages.printTemplate.sampleData')" prop="sampleData">
+                <ElInput
+                  v-model="formData.sampleData"
+                  type="textarea"
+                  :autosize="{ minRows: 1, maxRows: 4 }"
+                  class="font-mono text-xs"
+                  :placeholder='`{"order":{"no":"SO-001","items":[{"sku":"A1","qty":2}]}}`'
+                />
+              </ElFormItem>
+            </ElCol>
+          </ElRow>
+        </ElForm>
+      </div>
+
+      <!-- 画布容器：自动撑满剩余高度，任何指针交互视为脏 -->
+      <div
+        class="designer-host min-h-[420px] flex-1 overflow-hidden rounded-lg border border-slate-200 dark:border-[#263349]"
+        @pointerdown.capture="markDirty"
+        @keydown.capture="markDirty"
+      >
+        <PrintDesigner
+          ref="canvasRef"
+          is-edit
+          :show-help="false"
+          :initial-template="initialTemplate"
+          :fields="fields"
+          style="display: block; height: 100%"
+        />
+      </div>
     </div>
 
     <template #footer>
@@ -123,6 +176,7 @@ import {
   ElDialog,
   ElForm,
   ElFormItem,
+  ElIcon,
   ElInput,
   ElInputNumber,
   ElMessage,
@@ -131,7 +185,9 @@ import {
   ElRow,
   ElSelect,
   ElSwitch,
+  ElTag,
 } from "element-plus";
+import { ArrowDown, ArrowUp, Setting } from "@element-plus/icons-vue";
 // go-wind-print 设计器画布（Vue3 组件，无 UI 库依赖）；样式全局引一次
 import { PrintDesigner, createDefaultTemplate } from "@go-wind/print-canvas";
 import "@go-wind/print-canvas/style.css";
@@ -167,6 +223,7 @@ const previewLoading = ref(false);
 const previewVisible = ref(false);
 const previewFrameRef = ref<HTMLIFrameElement | null>(null);
 const dirty = ref(false);
+const metaExpanded = ref(true);
 
 const formData = ref({
   name: "",
@@ -213,6 +270,7 @@ async function closeGuard(): Promise<boolean> {
     dirty.value = false;
     return true;
   } catch {
+    // 用户取消确认框，保持当前设计器打开
     return false;
   }
 }
@@ -255,6 +313,7 @@ function parseSample(text?: string): Record<string, unknown> {
     const v = JSON.parse(text);
     return v && typeof v === "object" && !Array.isArray(v) ? v : {};
   } catch {
+    // 非合法 JSON 示例数据兜底为空对象
     return {};
   }
 }
@@ -270,7 +329,7 @@ watch(
 // —— 暗色主题：画布亮色值定义在 .designer-container 上（scoped），宿主注入 !important 覆盖块。
 // 与钉死的 1.3.11 类名耦合；fork 内核应加正式 data-theme 块替代（docs/print_template.md）。
 const DARK_CSS =
-  ".designer-container{--pd-bg:#0b0f19!important;--pd-surface:#111827!important;--pd-sidebar:#111827!important;--pd-sidebar-hover:#1f2937!important;--pd-field-bg:#0d1420!important;--pd-input-bg:#0d1420!important;--pd-hover-tint:rgba(255,255,255,.06)!important;--pd-canvas-bg:#0a0e17!important;--pd-text:#e6e8ef!important;--pd-text-regular:#d1d5db!important;--pd-text-muted:#9aa3b2!important;--pd-text-faint:#6b7280!important;--pd-border:#2a3444!important;--pd-border-soft:#232c3a!important;--pd-accent:#4a8dff!important;--pd-accent-soft:rgba(74,141,255,.16)!important;--pd-accent-2:#7c9dff!important;--pd-accent-secondary:#7c9dff!important;--pd-ruler-bg:#0d1420!important;--pd-ruler:#2a3444!important;--pd-ruler-cursor:#f87171!important;--pd-paper:#ffffff!important;--pd-shadow-paper:rgba(0,0,0,.55)!important;--pd-scrollbar-thumb:#2a3444!important;--pd-scrollbar-thumb-hover:#3a4557!important;--pd-menu-text:#e6e8ef!important;--pd-menu-muted:#9aa3b2!important;--pd-menu-hover:#1f2937!important;--pd-menu-divider:#232c3a!important;--pd-menu-disabled:#4b5563!important;--pd-menu-border:#232c3a!important;--pd-shadow-sm:0 1px 2px rgba(0,0,0,.5)!important;--pd-shadow-md:0 4px 12px rgba(0,0,0,.5)!important}";
+  ".designer-container{--pd-bg:#0b0f19!important;--pd-surface:#111827!important;--pd-sidebar:#111827!important;--pd-sidebar-hover:#1f2937!important;--pd-field-bg:#0d1420!important;--pd-input-bg:#0d1420!important;--pd-hover-tint:rgba(255,255,255,.06)!important;--pd-canvas-bg:#0a0e17!important;--pd-text:#e6e8ef!important;--pd-text-regular:#d1d5db!important;--pd-text-muted:#9aa3b2!important;--pd-text-faint:#6b7280!important;--pd-border:#2a3444!important;--pd-border-soft:#232c3a!important;--pd-accent:#4a8dff!important;--pd-accent-soft:rgba(74,141,255,.16)!important;--pd-accent-2:#7c9dff!important;--pd-accent-secondary:#7c9dff!important;--pd-ruler-bg:#0d1420!important;--pd-ruler:#2a3444!important;--pd-ruler-cursor:#f87171!important;--pd-paper:#ffffff!important;--pd-shadow-paper:rgba(0,0,0,.55)!important;--pd-scrollbar-thumb:#2a3444!important;--pd-scrollbar-thumb-hover:#3a4557!important;--pd-menu-text:#e6e8ef!important;--pd-menu-muted:#9aa3b2!important;--pd-menu-hover:#1f2937!important;--pd-menu-divider:#232c3a!important;--pd-menu-disabled:#4b5563!important;--pd-menu-border:#232c3a!important;--pd-shadow-sm:0 1px 2px rgba(0,0,0,.5)!important;--pd-shadow-md:0 4px 12px rgba(0,0,0,.5)!important;--pd-danger:#f87171!important;--pd-danger-bg:rgba(239,68,68,.12)!important;--pd-danger-border:rgba(239,68,68,.35)!important;--pd-help-field-bg:rgba(56,189,248,.10)!important;--pd-help-field-line:rgba(56,189,248,.28)!important;--pd-help-field-ink:#7dd3fc!important;--pd-help-function-bg:rgba(52,211,153,.10)!important;--pd-help-function-line:rgba(52,211,153,.28)!important;--pd-help-function-ink:#6ee7b7!important;--pd-help-variable-bg:rgba(251,191,36,.10)!important;--pd-help-variable-line:rgba(251,191,36,.28)!important;--pd-help-variable-ink:#fcd34d!important;--pd-help-conditional-bg:rgba(244,114,182,.10)!important;--pd-help-conditional-line:rgba(244,114,182,.28)!important;--pd-help-conditional-ink:#f9a8d4!important}.designer-container .ee-textarea{background:#0d1420!important;color:#e6e8ef!important;border-color:#2a3444!important;resize:none!important}.designer-container .ee-textarea:focus{border-color:#4a8dff!important}.designer-container .ee-help-card-content{color:#cbd5e1!important}";
 
 function syncDarkStyle() {
   const id = "pd-host-dark-theme";
@@ -290,6 +349,7 @@ let classObserver: MutationObserver | null = null;
 watch(visible, (v) => {
   dirty.value = false;
   if (v) {
+    metaExpanded.value = mode.value !== "edit";
     syncDarkStyle();
     classObserver = new MutationObserver(syncDarkStyle);
     classObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -325,6 +385,7 @@ function safeParse(text: string): TemplateData | MultiPageTemplateData {
   try {
     return JSON.parse(text);
   } catch {
+    // 损坏的模板 JSON 兜底为默认空白模板
     return createDefaultTemplate() as any;
   }
 }
@@ -336,7 +397,8 @@ function currentTemplateJson(): string | null {
     const raw = canvasRef.value?.getTemplateJson();
     if (raw === null || raw === undefined) return null;
     return typeof raw === "string" ? raw : JSON.stringify(raw);
-  } catch {
+  } catch (error) {
+    console.error("读取打印模板 JSON 失败", error);
     return null;
   }
 }
@@ -432,23 +494,32 @@ function open(data?: { create?: boolean; row?: any; copy?: boolean; ai?: boolean
     mode.value = "create";
     currentRow.value = null;
   }
+  metaExpanded.value = mode.value !== "edit";
   visible.value = true;
 }
 
 defineExpose({ open });
 </script>
 
+<style lang="scss">
+.print-designer-drawer-body {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 12px 16px;
+
+  > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+}
+</style>
+
 <style lang="scss" scoped>
 .designer-form {
   padding-right: 10px;
-}
-
-.designer-host {
-  height: calc(100vh - 320px);
-  min-height: 420px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 8px;
-  overflow: hidden;
 }
 
 .drawer-footer {

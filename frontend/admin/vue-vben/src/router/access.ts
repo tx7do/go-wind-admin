@@ -50,7 +50,8 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
       if (cachedBackendRoutes.length === 0) {
         effectiveMode = 'frontend';
       }
-    } catch {
+    } catch (error) {
+      console.error('Failed to fetch backend menus:', error);
       effectiveMode = 'frontend';
     }
   }
@@ -64,7 +65,8 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
       }
       try {
         return await getAllMenusApi();
-      } catch {
+      } catch (error) {
+        console.error('Failed to fetch menu list:', error);
         return [];
       }
     },

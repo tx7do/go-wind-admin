@@ -13,7 +13,7 @@ import {
   ProFormSwitch,
   ProFormDependency,
 } from '@ant-design/pro-components';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, App, Form, Typography } from 'antd';
 import type { ProFormItemProps } from '@ant-design/pro-components';
 import { EditOutlined, DeleteOutlined, PlusOutlined, SendOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -63,6 +63,7 @@ function safeParseSettings(raw: string): Record<string, unknown> | undefined {
     const parsed = JSON.parse(raw);
     return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : undefined;
   } catch {
+    // 坏 JSON 容错返回 undefined，动态表单按全空处理
     return undefined;
   }
 }
@@ -143,15 +144,44 @@ const NotificationChannelManagement = () => {
     useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerForm] = Form.useForm();
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(drawerOpen, () => setDrawerOpen(false));
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<NotificationChannel | undefined>();
   const [testTarget, setTestTarget] = useState<NotificationChannel | undefined>();
-  const [hideRemarkColumn, setHideRemarkColumn] = useState(() => window.innerWidth < 1600);
+  const [hideRemarkColumn, setHideRemarkColumn] = useState(() => window.innerWidth < 1440);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1599px)');
+    if (!drawerOpen) return;
+    drawerForm.resetFields();
+    if (drawerMode === 'create') {
+      drawerForm.setFieldsValue({
+        type: 'EMAIL',
+        smtpTls: 'START_TLS',
+        smtpPort: 587,
+        webhookSignStyle: 'CUSTOM',
+        smsProvider: 'ALIYUN',
+        enabled: true,
+      });
+    } else if (selected) {
+      drawerForm.setFieldsValue({
+        ...selected,
+        password: undefined,
+        webhookSecret: undefined,
+        smsAccessSecret: undefined,
+        webhookSignStyle: selected.webhookSignStyle ?? 'CUSTOM',
+        type:
+          selected.type === 'SMS'
+            ? `SMS@${selected.smsProvider ?? 'ALIYUN'}`
+            : selected.type,
+        settings: selected.settings ? safeParseSettings(selected.settings) : undefined,
+      });
+    }
+  }, [drawerOpen, drawerMode, selected, drawerForm]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1439px)');
     const sync = () => setHideRemarkColumn(mq.matches);
     sync();
     mq.addEventListener('change', sync);
@@ -248,20 +278,44 @@ const NotificationChannelManagement = () => {
     }
   };
 
+  const searchTypeOptions = useMemo(() => {
+    const base = [
+      { label: t('typeEmail'), value: 'EMAIL' },
+      { label: t('typeWebhook'), value: 'WEBHOOK' },
+      { label: t('typeSms'), value: 'SMS' },
+    ];
+    for (const s of schemas) {
+      base.push({ label: String(s.label), value: String(s.type) });
+    }
+    return base;
+  }, [schemas, t]);
+
+  const tlsLabelMap: Record<string, string> = {
+    NONE: t('tlsNone'),
+    START_TLS: t('tlsStartTls'),
+    SSL: t('tlsSsl'),
+  };
+
   const columns: ProColumns<NotificationChannel>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
-      width: 150,
+      width: 180,
       ellipsis: true,
     },
     {
       title: t('type'),
       dataIndex: 'type',
-      width: 100,
+      width: 120,
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        showSearch: true,
+        options: searchTypeOptions,
+      },
       render: (_, record) =>
         record.type ? (
-          <Tag color={CHANNEL_TYPE_COLOR[record.type] ?? EXT_TAG_COLOR}>
+          <Tag color={CHANNEL_TYPE_COLOR[record.type] ?? EXT_TAG_COLOR} className="m-0">
             {schemaByType.get(record.type)?.label ?? t(CHANNEL_TYPE_LABEL_KEY[record.type] ?? record.type)}
           </Tag>
         ) : (
@@ -269,124 +323,155 @@ const NotificationChannelManagement = () => {
         ),
     },
     {
-      title: t('smtpHost'),
-      dataIndex: 'smtpHost',
-      width: 160,
-      ellipsis: true,
-      render: (_, record) => record.smtpHost || '-',
-    },
-    {
-      title: t('smtpPort'),
-      dataIndex: 'smtpPort',
-      width: 90,
-      render: (_, record) => record.smtpPort ?? '-',
-    },
-    {
-      title: t('smtpFrom'),
-      dataIndex: 'smtpFrom',
-      width: 180,
-      ellipsis: true,
-      render: (_, record) => record.smtpFrom || '-',
-    },
-    {
-      title: t('smtpTls'),
-      dataIndex: 'smtpTls',
-      width: 110,
+      title: t('configSummary'),
+      dataIndex: 'configSummary',
+      search: false,
+      width: 340,
       render: (_, record) => {
-        const map: Record<string, string> = {
-          NONE: t('tlsNone'),
-          START_TLS: t('tlsStartTls'),
-          SSL: t('tlsSsl'),
-        };
-        return map[record.smtpTls || ''] || record.smtpTls || '-';
+        if (record.type === 'EMAIL') {
+          const endpoint = [record.smtpHost, record.smtpPort].filter(Boolean).join(':');
+          const tlsLabel = record.smtpTls ? tlsLabelMap[record.smtpTls] || record.smtpTls : '';
+          return (
+            <div className="flex min-w-0 flex-col gap-0.5 text-xs">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-mono text-slate-700 dark:text-slate-200">
+                  {endpoint || '-'}
+                </span>
+                {tlsLabel ? (
+                  <Tag className="m-0 shrink-0 px-1.5 py-0 text-[11px] leading-[18px]">
+                    {tlsLabel}
+                  </Tag>
+                ) : null}
+              </div>
+              {record.smtpFrom ? (
+                <span className="truncate text-slate-500 dark:text-slate-400">
+                  {record.smtpFrom}
+                </span>
+              ) : null}
+            </div>
+          );
+        }
+        if (record.type === 'WEBHOOK') {
+          const styleKey = signStyleKeyOf(record);
+          return (
+            <div className="flex min-w-0 items-center gap-1.5 text-xs">
+              {record.webhookUrl ? (
+                <Typography.Text
+                  copyable={{ text: record.webhookUrl }}
+                  ellipsis={{ tooltip: record.webhookUrl }}
+                  className="max-w-[230px] font-mono text-xs"
+                >
+                  {record.webhookUrl}
+                </Typography.Text>
+              ) : (
+                <span className="text-slate-400">-</span>
+              )}
+              {styleKey ? (
+                <Tag className="m-0 shrink-0 px-1.5 py-0 text-[11px] leading-[18px]">
+                  {t(styleKey)}
+                </Tag>
+              ) : null}
+            </div>
+          );
+        }
+        if (record.type === 'SMS') {
+          const providerKey = record.smsProvider
+            ? SMS_PROVIDER_LABEL_KEY[record.smsProvider]
+            : undefined;
+          return (
+            <div className="flex min-w-0 items-center gap-1.5 text-xs">
+              {providerKey ? (
+                <Tag className="m-0 shrink-0 px-1.5 py-0 text-[11px] leading-[18px]">
+                  {t(providerKey)}
+                </Tag>
+              ) : null}
+              <span className="truncate text-slate-600 dark:text-slate-300">
+                {record.smsSignName || '-'}
+              </span>
+            </div>
+          );
+        }
+        // EXT_* 扩展渠道：若有脱敏 settings 对象，摘要展示非空键数量或首个可读值
+        if (isExtType(record.type)) {
+          const parsed = record.settings ? safeParseSettings(record.settings) : undefined;
+          if (!parsed) return <span className="text-slate-400">-</span>;
+          const entries = Object.entries(parsed).filter(([, v]) => v !== '' && v != null);
+          if (entries.length === 0) return <span className="text-slate-400">-</span>;
+          const preview = entries
+            .slice(0, 2)
+            .map(([k, v]) => `${k}: ${String(v)}`)
+            .join(' · ');
+          return (
+            <span className="block truncate font-mono text-xs text-slate-500 dark:text-slate-400" title={preview}>
+              {preview}
+            </span>
+          );
+        }
+        return <span className="text-slate-400">-</span>;
       },
     },
     {
-      title: t('webhookUrl'),
-      dataIndex: 'webhookUrl',
-      width: 200,
-      ellipsis: true,
-      render: (_, record) => record.webhookUrl || '-',
-    },
-    {
-      title: t('webhookSignStyle'),
-      dataIndex: 'webhookSignStyle',
-      width: 140,
-      render: (_, record) => {
-        const key = signStyleKeyOf(record);
-        return key ? <Tag>{t(key)}</Tag> : '-';
-      },
-    },
-    {
-      title: t('smsProvider'),
-      dataIndex: 'smsProvider',
-      width: 110,
-      render: (_, record) => {
-        if (record.type !== 'SMS') return '-';
-        const key = record.smsProvider ? SMS_PROVIDER_LABEL_KEY[record.smsProvider] : undefined;
-        return key ? <Tag>{t(key)}</Tag> : '-';
-      },
-    },
-    {
-      title: t('smsSignName'),
-      dataIndex: 'smsSignName',
-      width: 120,
-      ellipsis: true,
-      render: (_, record) => (record.type === 'SMS' ? record.smsSignName || '-' : '-'),
-    },
-    {
-      title: t('hasPassword'),
+      title: t('credential'),
       dataIndex: 'hasPassword',
+      search: false,
       width: 100,
-      render: (_, record) =>
-        record.hasPassword ? (
-          <Tag color="green">{t('passwordSet')}</Tag>
-        ) : (
-          <Tag>{t('passwordNotSet')}</Tag>
-        ),
-    },
-    {
-      title: t('hasWebhookSecret'),
-      dataIndex: 'hasWebhookSecret',
-      width: 100,
-      render: (_, record) =>
-        record.hasWebhookSecret ? (
-          <Tag color="green">{t('passwordSet')}</Tag>
-        ) : (
-          <Tag>{t('passwordNotSet')}</Tag>
-        ),
-    },
-    {
-      title: t('hasSmsAccessSecret'),
-      dataIndex: 'hasSmsAccessSecret',
-      width: 100,
-      render: (_, record) =>
-        record.hasSmsAccessSecret ? (
-          <Tag color="green">{t('passwordSet')}</Tag>
-        ) : (
-          <Tag>{t('passwordNotSet')}</Tag>
-        ),
+      render: (_, record) => {
+        if (record.type === 'EMAIL') {
+          return record.hasPassword ? (
+            <Tag color="green" className="m-0">{t('passwordSet')}</Tag>
+          ) : (
+            <Tag className="m-0">{t('passwordNotSet')}</Tag>
+          );
+        }
+        if (record.type === 'WEBHOOK') {
+          return record.hasWebhookSecret ? (
+            <Tag color="green" className="m-0">{t('passwordSet')}</Tag>
+          ) : (
+            <Tag className="m-0">{t('passwordNotSet')}</Tag>
+          );
+        }
+        if (record.type === 'SMS') {
+          return record.hasSmsAccessSecret ? (
+            <Tag color="green" className="m-0">{t('passwordSet')}</Tag>
+          ) : (
+            <Tag className="m-0">{t('passwordNotSet')}</Tag>
+          );
+        }
+        return <span className="text-slate-400">-</span>;
+      },
     },
     {
       title: t('enabled'),
       dataIndex: 'enabled',
-      width: 90,
+      width: 96,
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
-        record.enabled ? <Tag color="success">{t('enabledOn')}</Tag> : <Tag>{t('enabledOff')}</Tag>,
+        record.enabled ? (
+          <Tag color="success" className="m-0">{t('enabledOn')}</Tag>
+        ) : (
+          <Tag className="m-0">{t('enabledOff')}</Tag>
+        ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
-      width: 140,
+      search: false,
+      width: 160,
       ellipsis: true,
       hideInTable: hideRemarkColumn,
-      render: (_, record) => record.remark || '-',
+      render: (_, record) => record.remark || <span className="text-slate-400">-</span>,
     },
     {
       title: t('actions'),
       valueType: 'option',
-      // 编辑渠道+测试发送+删除 三个图标+文字按钮实测需 284px，250 会被截断
-      width: 290,
+      width: 240,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -394,7 +479,7 @@ const NotificationChannelManagement = () => {
           actions={[
             {
               key: 'edit',
-              label: t('edit'),
+              label: t('shortEdit'),
               icon: <EditOutlined />,
               onClick: () => {
                 setDrawerMode('edit');
@@ -442,7 +527,7 @@ const NotificationChannelManagement = () => {
             return { data: response.items || [], total: Number(response.total ?? 0), success: true };
           }}
           rowKey="id"
-          search={false}
+          search={{ labelWidth: 'auto', span: 6, defaultCollapsed: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,
@@ -452,8 +537,7 @@ const NotificationChannelManagement = () => {
             <TableExportButton key="export" fetcher={fetchListNotificationChannels} columns={columns} filename="notification-channels" />,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setDrawerMode('create');
@@ -466,13 +550,13 @@ const NotificationChannelManagement = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ x: 2180 }}
         />
       </div>
 
       {/* 新建/编辑用抽屉不用弹窗：扩展渠道的 settings 动态表单字段多（6~8 个），
           弹窗高度挤不下；抽屉纵向空间足、与 ele 端渠道抽屉同形。 */}
       <DrawerForm
+        form={drawerForm}
         title={drawerMode === 'create' ? t('common:modal.create', { moduleName: t('title') }) : t('common:modal.update', { moduleName: t('title') })}
         open={drawerOpen}
         onOpenChange={(v) => {
@@ -480,187 +564,193 @@ const NotificationChannelManagement = () => {
           if (v) setDrawerOpen(true);
         }}
         onValuesChange={handleValuesChange}
-        drawerProps={{ destroyOnHidden: true, size: 600, onClose: guardClose }}
+        drawerProps={{ destroyOnHidden: true, size: 680, onClose: guardClose }}
         submitTimeout={3000}
         onFinish={handleSubmit}
-        initialValues={
-          drawerMode === 'create'
-            ? { type: 'EMAIL', smtpTls: 'START_TLS', smtpPort: 587, webhookSignStyle: 'CUSTOM', smsProvider: 'ALIYUN', enabled: true }
-            : {
-                ...selected,
-                password: undefined,
-                webhookSecret: undefined,
-                smsAccessSecret: undefined,
-                // 同列表列：该列为空时按 CUSTOM 摆进表单，否则这一项是空的、改不动
-                webhookSignStyle: selected?.webhookSignStyle ?? 'CUSTOM',
-                // SMS 行回显成拆分选项的合成键（SMS@ALIYUN / SMS@TENCENT），提交时再拆回
-                type:
-                  selected?.type === 'SMS'
-                    ? `SMS@${selected.smsProvider ?? 'ALIYUN'}`
-                    : selected?.type,
-                // settings 读回显是脱敏 JSON 串：parse 成对象供动态表单回填
-                // （sensitive 字段值为空串=占位，留空提交即保留已存密文）
-                settings: selected?.settings ? safeParseSettings(selected.settings) : undefined,
-              }
-        }
-        layout="horizontal"
-        labelCol={{ flex: '0 0 120px' }}
-        wrapperCol={{ flex: 'auto' }}
+        layout="vertical"
       >
-        <ProFormText
-          name="name"
-          label={t('name')}
-          rules={[{ required: true, message: t('requiredName') }]}
-        />
-        <ProFormSelect
-          name="type"
-          label={t('type')}
-          options={
-            isPlatformAdmin
-              ? [
-                  { label: t('typeEmail'), value: 'EMAIL' },
-                  { label: t('typeWebhook'), value: 'WEBHOOK' },
-                  // 短信 / 消息 分组：阿里云/腾讯云拆成两个一级选项（合成键 SMS@provider，
-                  // 提交/回显时与 type=SMS + smsProvider 互转），与扩展短信渠道并列
-                  {
-                    label: t('extGroup.SMS'),
-                    title: t('extGroup.SMS'),
-                    options: [
-                      { label: t('smsAliyun'), value: 'SMS@ALIYUN' },
-                      { label: t('smsTencent'), value: 'SMS@TENCENT' },
-                      ...(extTypeOptions.find((g) => g.group === 'SMS')?.options ?? []),
-                    ],
-                  },
-                  ...extTypeOptions
-                    .filter((g) => g.group !== 'SMS')
-                    .map((g) => ({ label: g.label, title: g.label, options: g.options })),
-                ]
-              : [
-                  // 租户管理员：仅 WEBHOOK + EXT_*（IM/群聊）；EMAIL/SMS 平台专属
-                  { label: t('typeWebhook'), value: 'WEBHOOK' },
-                  ...extTypeOptions.map((g) => ({
-                    label: g.label,
-                    title: g.label,
-                    options: g.options,
-                  })),
-                ]
-          }
-          disabled={drawerMode === 'edit'}
-          showSearch
-          rules={[{ required: true }]}
-        />
-        {/* 三类渠道各自的配置项分组显示：表单里同时摆几组，管理员要自己猜哪一组生效。
-            编辑态 type 不可改（改类型等于换一条渠道实现），所以几组不会在同一个会话里来回切。 */}
-        <ProFormDependency name={['type']}>
-          {({ type }) =>
-            type === 'WEBHOOK' ? (
-              <>
-                {/* webhook 参数（URL/密钥/风格/模板）已移到「通知路由规则」页——
-                    规则是事件+渠道参数+订阅者的一体化配置点；渠道只留账号级参数 */}
-                <div style={{ padding: '8px 0', color: 'var(--ant-color-text-tertiary)' }}>
+        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionBasic')}
+          </div>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText
+              name="name"
+              label={t('name')}
+              rules={[{ required: true, message: t('requiredName') }]}
+            />
+            <ProFormSelect
+              name="type"
+              label={t('type')}
+              options={
+                isPlatformAdmin
+                  ? [
+                      { label: t('typeEmail'), value: 'EMAIL' },
+                      { label: t('typeWebhook'), value: 'WEBHOOK' },
+                      {
+                        label: t('extGroup.SMS'),
+                        title: t('extGroup.SMS'),
+                        options: [
+                          { label: t('smsAliyun'), value: 'SMS@ALIYUN' },
+                          { label: t('smsTencent'), value: 'SMS@TENCENT' },
+                          ...(extTypeOptions.find((g) => g.group === 'SMS')?.options ?? []),
+                        ],
+                      },
+                      ...extTypeOptions
+                        .filter((g) => g.group !== 'SMS')
+                        .map((g) => ({ label: g.label, title: g.label, options: g.options })),
+                    ]
+                  : [
+                      { label: t('typeWebhook'), value: 'WEBHOOK' },
+                      ...extTypeOptions.map((g) => ({
+                        label: g.label,
+                        title: g.label,
+                        options: g.options,
+                      })),
+                    ]
+              }
+              disabled={drawerMode === 'edit'}
+              showSearch
+              rules={[{ required: true }]}
+            />
+          </div>
+        </div>
+
+        {/* 三类渠道各自的配置项分组显示 */}
+        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionConfig')}
+          </div>
+          <ProFormDependency name={['type']}>
+            {({ type }) =>
+              type === 'WEBHOOK' ? (
+                <div className="mb-3 rounded-md border border-slate-300/40 bg-slate-500/5 px-3 py-2.5 text-xs text-slate-500 dark:border-[#263349] dark:text-slate-400">
                   {t('webhookMovedHint')}
                 </div>
-              </>
-            ) : isExtType(type) ? (
-              <SettingsFormFields schema={schemaByType.get(String(type))} />
-            ) : String(type).startsWith('SMS') ? (
-              <>
-                <ProFormSelect
-                  name="smsProvider"
-                  label={t('smsProvider')}
-                  tooltip={t('smsProviderHint')}
-                  options={[
-                    { label: t('providerAliyun'), value: 'ALIYUN' },
-                    { label: t('providerTencent'), value: 'TENCENT' },
-                  ]}
-                  rules={[{ required: true, message: t('requiredSmsProvider') }]}
-                />
-                <ProFormText
-                  name="smsAccessKeyId"
-                  label={t('smsAccessKeyId')}
-                  rules={[{ required: true, message: t('requiredSmsAccessKeyId') }]}
-                />
-                <ProFormText.Password
-                  name="smsAccessSecret"
-                  label={t('smsAccessSecret')}
-                  placeholder={
-                    drawerMode === 'edit' ? t('smsAccessSecretKeepHint') : t('smsAccessSecretPlaceholder')
-                  }
-                  tooltip={t('smsAccessSecretHint')}
-                  rules={
-                    drawerMode === 'create' ? [{ required: true, message: t('requiredSmsAccessSecret') }] : []
-                  }
-                />
-                <ProFormText
-                  name="smsSignName"
-                  label={t('smsSignName')}
-                  tooltip={t('smsSignNameHint')}
-                  rules={[{ required: true, message: t('requiredSmsSignName') }]}
-                />
-                {/* 腾讯云两项必填、阿里云留空：必留必填差在 tooltip 里说清，
-                    不按服务商切 required——否则选错服务商时表单先于后端把人拦在模糊的 red 星号上。 */}
-                <ProFormText
-                  name="smsAppId"
-                  label={t('smsAppId')}
-                  tooltip={t('smsAppIdHint')}
-                  placeholder="1400000000"
-                />
-                <ProFormText
-                  name="smsRegion"
-                  label={t('smsRegion')}
-                  tooltip={t('smsRegionHint')}
-                  placeholder="ap-guangzhou"
-                />
-              </>
-            ) : (
-              <>
-                <ProFormText name="smtpHost" label={t('smtpHost')} placeholder="smtp.example.com" />
-                <ProFormDigit
-                  name="smtpPort"
-                  label={t('smtpPort')}
-                  min={1}
-                  max={65535}
-                  fieldProps={{ precision: 0 }}
-                />
-                <ProFormText name="smtpUsername" label={t('smtpUsername')} />
-                <ProFormText.Password
-                  name="password"
-                  label={t('password')}
-                  placeholder={drawerMode === 'edit' ? t('passwordKeepHint') : t('passwordPlaceholder')}
-                  rules={
-                    drawerMode === 'create' ? [{ required: true, message: t('requiredPassword') }] : []
-                  }
-                />
-                <ProFormText name="smtpFrom" label={t('smtpFrom')} placeholder="noreply@example.com" />
-                <ProFormText name="smtpFromName" label={t('smtpFromName')} placeholder="GoWind" />
-                <ProFormSelect
-                  name="smtpTls"
-                  label={t('smtpTls')}
-                  options={[
-                    { label: t('tlsNone'), value: 'NONE' },
-                    { label: t('tlsStartTls'), value: 'START_TLS' },
-                    { label: t('tlsSsl'), value: 'SSL' },
-                  ]}
-                />
-              </>
-            )
-          }
-        </ProFormDependency>
-        <ProFormSwitch name="enabled" label={t('enabled')} />
-        <ProFormTextArea
-          name="remark"
-          label={t('remark')}
-          fieldProps={{ rows: 2 }}
-        />
+              ) : isExtType(type) ? (
+                <SettingsFormFields schema={schemaByType.get(String(type))} />
+              ) : String(type).startsWith('SMS') ? (
+                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                  <ProFormSelect
+                    name="smsProvider"
+                    label={t('smsProvider')}
+                    tooltip={t('smsProviderHint')}
+                    options={[
+                      { label: t('providerAliyun'), value: 'ALIYUN' },
+                      { label: t('providerTencent'), value: 'TENCENT' },
+                    ]}
+                    rules={[{ required: true, message: t('requiredSmsProvider') }]}
+                  />
+                  <ProFormText
+                    name="smsSignName"
+                    label={t('smsSignName')}
+                    tooltip={t('smsSignNameHint')}
+                    rules={[{ required: true, message: t('requiredSmsSignName') }]}
+                  />
+                  <ProFormText
+                    name="smsAccessKeyId"
+                    label={t('smsAccessKeyId')}
+                    fieldProps={{ className: 'font-mono' }}
+                    rules={[{ required: true, message: t('requiredSmsAccessKeyId') }]}
+                  />
+                  <ProFormText.Password
+                    name="smsAccessSecret"
+                    label={t('smsAccessSecret')}
+                    placeholder={
+                      drawerMode === 'edit' ? t('smsAccessSecretKeepHint') : t('smsAccessSecretPlaceholder')
+                    }
+                    tooltip={t('smsAccessSecretHint')}
+                    rules={
+                      drawerMode === 'create' ? [{ required: true, message: t('requiredSmsAccessSecret') }] : []
+                    }
+                  />
+                  <ProFormText
+                    name="smsAppId"
+                    label={t('smsAppId')}
+                    tooltip={t('smsAppIdHint')}
+                    placeholder="1400000000"
+                    fieldProps={{ className: 'font-mono' }}
+                  />
+                  <ProFormText
+                    name="smsRegion"
+                    label={t('smsRegion')}
+                    tooltip={t('smsRegionHint')}
+                    placeholder="ap-guangzhou"
+                    fieldProps={{ className: 'font-mono' }}
+                  />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                  <ProFormText
+                    name="smtpHost"
+                    label={t('smtpHost')}
+                    placeholder="smtp.example.com"
+                    fieldProps={{ className: 'font-mono' }}
+                  />
+                  <ProFormDigit
+                    name="smtpPort"
+                    label={t('smtpPort')}
+                    min={1}
+                    max={65535}
+                    fieldProps={{ precision: 0, className: 'w-full font-mono' }}
+                  />
+                  <ProFormText
+                    name="smtpUsername"
+                    label={t('smtpUsername')}
+                    fieldProps={{ className: 'font-mono' }}
+                  />
+                  <ProFormText.Password
+                    name="password"
+                    label={t('password')}
+                    placeholder={drawerMode === 'edit' ? t('passwordKeepHint') : t('passwordPlaceholder')}
+                    rules={
+                      drawerMode === 'create' ? [{ required: true, message: t('requiredPassword') }] : []
+                    }
+                  />
+                  <ProFormText
+                    name="smtpFrom"
+                    label={t('smtpFrom')}
+                    placeholder="noreply@example.com"
+                    fieldProps={{ className: 'font-mono' }}
+                  />
+                  <ProFormText name="smtpFromName" label={t('smtpFromName')} placeholder="GoWind" />
+                  <ProFormSelect
+                    name="smtpTls"
+                    label={t('smtpTls')}
+                    options={[
+                      { label: t('tlsNone'), value: 'NONE' },
+                      { label: t('tlsStartTls'), value: 'START_TLS' },
+                      { label: t('tlsSsl'), value: 'SSL' },
+                    ]}
+                  />
+                </div>
+              )
+            }
+          </ProFormDependency>
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 pb-1 dark:border-[#263349] dark:bg-[#161f30]/50">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionStatus')}
+          </div>
+          <ProFormSwitch name="enabled" label={t('enabled')} />
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            fieldProps={{ autoSize: { minRows: 2, maxRows: 4 }, style: { resize: 'none' } }}
+          />
+        </div>
       </DrawerForm>
 
       <ModalForm<{ recipient: string }>
         title={
           testTarget?.type === 'SMS'
             ? t('testSendTitleSms', { name: testTarget?.name || '' })
-            : t('testSendTitle', { name: testTarget?.name || '' })
+            : isExtType(testTarget?.type)
+              ? t('testSendTitleExt', { name: testTarget?.name || '' })
+              : t('testSendTitle', { name: testTarget?.name || '' })
         }
-        width={440}
+        width={460}
         open={!!testTarget}
         onOpenChange={(open) => {
           if (!open) setTestTarget(undefined);
@@ -669,27 +759,43 @@ const NotificationChannelManagement = () => {
         submitTimeout={5000}
         onFinish={handleTestSend}
       >
-        <ProFormText
-          name="recipient"
-          label={testTarget?.type === 'SMS' ? t('testRecipientPhone') : t('testRecipient')}
-          rules={[
-            {
-              required: true,
-              message:
-                testTarget?.type === 'SMS'
-                  ? t('requiredRecipientPhone')
-                  : t('requiredRecipient'),
-            },
-            // 校验跟随渠道类型：SMS 收手机号、EMAIL 收邮箱；EXT_* 的目标语义按渠道各不相同
-            // （chat_id/topic/设备 Key…），只做非空不做格式——格式错了由服务商报错进台账。
-            ...(testTarget?.type === 'SMS'
-              ? [{ pattern: /^\+?\d[\d\s-]{4,19}$/, message: t('invalidPhone') }]
-              : testTarget?.type === 'EMAIL'
-                ? [{ type: 'email' as const, message: t('invalidEmail') }]
-                : []),
-          ]}
-          placeholder={testTarget?.type === 'SMS' ? '13800138000' : 'you@example.com'}
-        />
+        {(() => {
+          const isSms = testTarget?.type === 'SMS';
+          const isExt = isExtType(testTarget?.type);
+          const extTargetLabel =
+            (testTarget?.type ? schemaByType.get(testTarget.type)?.targetLabel : undefined) ||
+            t('testRecipientExt');
+          const label = isSms
+            ? t('testRecipientPhone')
+            : isExt
+              ? extTargetLabel
+              : t('testRecipient');
+          const requiredMsg = isSms
+            ? t('requiredRecipientPhone')
+            : isExt
+              ? t('requiredRecipientExt', { label: extTargetLabel })
+              : t('requiredRecipient');
+          const placeholder = isSms
+            ? '13800138000'
+            : isExt
+              ? t('requiredRecipientExt', { label: extTargetLabel })
+              : 'you@example.com';
+          return (
+            <ProFormText
+              name="recipient"
+              label={label}
+              rules={[
+                { required: true, message: requiredMsg },
+                ...(isSms
+                  ? [{ pattern: /^\+?\d[\d\s-]{4,19}$/, message: t('invalidPhone') }]
+                  : testTarget?.type === 'EMAIL'
+                    ? [{ type: 'email' as const, message: t('invalidEmail') }]
+                    : []),
+              ]}
+              placeholder={placeholder}
+            />
+          );
+        })()}
       </ModalForm>
     </ContentContainer>
   );

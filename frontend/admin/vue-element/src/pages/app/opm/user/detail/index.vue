@@ -105,8 +105,11 @@ async function handleBanAccount() {
     if (userId.value === undefined) return;
     await updateUser({ id: userId.value, values: { status: "DISABLED" } });
     ElMessage.success($t("common.notification.update_status_success"));
-  } catch {
-    // 用户取消
+  } catch (error) {
+    // 用户取消是 ElMessageBox 的正常拒绝路径；其余错误留痕
+    if (error !== "cancel" && error !== "close") {
+      console.error("禁用用户失败", error);
+    }
   }
 }
 

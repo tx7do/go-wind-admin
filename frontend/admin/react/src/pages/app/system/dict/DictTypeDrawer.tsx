@@ -92,7 +92,8 @@ const DictTypeDrawer: React.FC<DictTypeDrawerProps> = ({
         await createMutation.mutateAsync({ data: values });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Failed to submit dict type form:', error);
       return false;
     } finally {
       setConfirmLoading(false);

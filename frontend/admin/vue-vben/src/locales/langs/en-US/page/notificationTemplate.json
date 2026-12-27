@@ -6,9 +6,9 @@
   "codeHint": "Referenced by senders via templateCode; letters, digits, underscore and hyphen only. Immutable after creation.",
   "codePattern": "Letters, digits, underscore and hyphen only, 1-64 chars",
   "titleTemplate": "Title Template",
-  "titleTemplatePlaceholder": "e.g. Order {{orderNo}} shipped",
+  "titleTemplatePlaceholder": "e.g. Order {'{{orderNo}}'} shipped",
   "contentTemplate": "Content Template",
-  "contentTemplatePlaceholder": "e.g. Dear {{name}}, your order has been shipped",
+  "contentTemplatePlaceholder": "e.g. Dear {'{{name}}'}, your order has been shipped",
   "isEnabled": "Enabled",
   "enabledOn": "Enabled",
   "enabledOff": "Disabled",
@@ -20,7 +20,7 @@
   "renderedTitle": "Rendered Title",
   "renderedContent": "Rendered Content",
   "varsJson": "Variables (JSON)",
-  "varsJsonPlaceholder": "{\"orderNo\": \"A1024\", \"name\": \"Zhang San\"}",
+  "varsJsonPlaceholder": "{'{\"orderNo\": \"A1024\", \"name\": \"Zhang San\"}'}",
   "varsJsonHint": "Rendering fails if the template references a placeholder missing here.",
   "varsJsonInvalid": "Variables is not valid JSON",
   "renderFailed": "Render failed",
@@ -34,5 +34,11 @@
   "requiredCode": "Code is required",
   "requiredTitleTemplate": "Title template is required",
   "requiredContentTemplate": "Content template is required",
-  "delete": "Delete"
+  "txCodeHintTitle": "Transactional email codes",
+  "txCodeHint": "Templates with these codes override system emails when enabled (missing/disabled/render-fail auto-fall back to built-in copy — sending is never blocked): pwd_reset_code (password reset), contact_bind_code (email binding), channel_test_email (channel test), rule_test_notification (routing rule test).",
+  "delete": "Delete",
+  "sectionBasic": "Basic Info",
+  "sectionContent": "Template Content",
+  "sectionStatus": "Status & Notes",
+  "shortEdit": "Edit"
 }

@@ -2,70 +2,122 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '680px' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
-      class="drawer-form"
+      label-position="top"
+      class="pr-2"
     >
-      <ElFormItem :label="t('pages.notification_template.name')" prop="name">
-        <ElInput
-          v-model="formData.name"
-          :placeholder="t('common.placeholder.input')"
-          maxlength="100"
-          clearable
-        />
-      </ElFormItem>
+      <ElAlert
+        type="info"
+        show-icon
+        :closable="false"
+        class="mb-3 !border !border-blue-500/25 !bg-blue-500/10 py-2"
+      >
+        <template #title>
+          <span class="text-xs font-medium text-blue-700 dark:text-blue-200">{{
+            t("pages.notification_template.txCodeHintTitle")
+          }}</span>
+        </template>
+        <span class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          {{ t("pages.notification_template.txCodeHint") }}
+        </span>
+      </ElAlert>
 
-      <ElFormItem :label="t('pages.notification_template.code')" prop="code">
-        <!-- 编辑态 code 不可改：它是发送方的引用锚，改码等于让所有引用悬空 -->
-        <ElInput
-          v-model="formData.code"
-          :disabled="!isCreate"
-          :placeholder="t('pages.notification_template.codePattern')"
-          maxlength="64"
-          clearable
-        />
-        <div class="field-tip">{{ t("pages.notification_template.codeHint") }}</div>
-      </ElFormItem>
+      <!-- 基础信息 -->
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.notification_template.sectionBasic") }}
+        </div>
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ElFormItem :label="t('pages.notification_template.name')" prop="name">
+            <ElInput
+              v-model="formData.name"
+              :placeholder="t('common.placeholder.input')"
+              maxlength="100"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="t('pages.notification_template.titleTemplate')" prop="titleTemplate">
-        <ElInput
-          v-model="formData.titleTemplate"
-          :placeholder="t('pages.notification_template.titleTemplatePlaceholder')"
-          maxlength="500"
-          clearable
-        />
-      </ElFormItem>
+          <ElFormItem prop="code">
+            <template #label>
+              <span class="inline-flex items-center gap-1">
+                <span>{{ t("pages.notification_template.code") }}</span>
+                <ElTooltip
+                  :content="t('pages.notification_template.codeHint')"
+                  placement="top"
+                  :popper-style="{ maxWidth: '300px' }"
+                >
+                  <ElIcon class="cursor-help text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" :size="14">
+                    <QuestionFilled />
+                  </ElIcon>
+                </ElTooltip>
+              </span>
+            </template>
+            <!-- 编辑态 code 不可改：它是发送方的引用锚，改码等于让所有引用悬空 -->
+            <ElInput
+              v-model="formData.code"
+              :disabled="!isCreate"
+              :placeholder="t('pages.notification_template.codePattern')"
+              class="font-mono"
+              maxlength="64"
+              clearable
+            />
+          </ElFormItem>
+        </div>
+      </div>
 
-      <ElFormItem :label="t('pages.notification_template.contentTemplate')" prop="contentTemplate">
-        <ElInput
-          v-model="formData.contentTemplate"
-          type="textarea"
-          :rows="6"
-          maxlength="20000"
-          show-word-limit
-          :placeholder="t('pages.notification_template.contentTemplatePlaceholder')"
-        />
-      </ElFormItem>
+      <!-- 模板内容 -->
+      <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.notification_template.sectionContent") }}
+        </div>
+        <ElFormItem :label="t('pages.notification_template.titleTemplate')" prop="titleTemplate">
+          <ElInput
+            v-model="formData.titleTemplate"
+            :placeholder="t('pages.notification_template.titleTemplatePlaceholder')"
+            maxlength="500"
+            clearable
+          />
+        </ElFormItem>
 
-      <ElFormItem :label="t('pages.notification_template.isEnabled')">
-        <ElSwitch v-model="formData.isEnabled" />
-      </ElFormItem>
+        <ElFormItem :label="t('pages.notification_template.contentTemplate')" prop="contentTemplate">
+          <ElInput
+            v-model="formData.contentTemplate"
+            type="textarea"
+            :autosize="{ minRows: 5, maxRows: 12 }"
+            resize="none"
+            maxlength="20000"
+            show-word-limit
+            :placeholder="t('pages.notification_template.contentTemplatePlaceholder')"
+          />
+        </ElFormItem>
+      </div>
 
-      <ElFormItem :label="t('pages.notification_template.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="2"
-          maxlength="500"
-          :placeholder="t('common.placeholder.input')"
-        />
-      </ElFormItem>
+      <!-- 状态与备注 -->
+      <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t("pages.notification_template.sectionStatus") }}
+        </div>
+        <ElFormItem :label="t('pages.notification_template.isEnabled')">
+          <ElSwitch v-model="formData.isEnabled" />
+        </ElFormItem>
+
+        <ElFormItem :label="t('pages.notification_template.remark')" prop="remark">
+          <ElInput
+            v-model="formData.remark"
+            type="textarea"
+            :autosize="{ minRows: 2, maxRows: 4 }"
+            resize="none"
+            maxlength="500"
+            :placeholder="t('common.placeholder.input')"
+          />
+        </ElFormItem>
+      </div>
     </ElForm>
     <template #footer>
       <ElButton @click="guard.requestClose(handleClose)">{{ $t("common.button.cancel") }}</ElButton>
@@ -79,13 +131,17 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
 import {
+  ElAlert,
   ElButton,
   ElForm,
   ElFormItem,
+  ElIcon,
   ElInput,
   ElMessage,
   ElSwitch,
+  ElTooltip,
 } from "element-plus";
+import { QuestionFilled } from "@element-plus/icons-vue";
 
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
@@ -93,7 +149,6 @@ import type {
   notificationservicev1_NotificationTemplate,
 } from "@/api/generated/admin/service/v1";
 import { useI18n } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import {
   NOTIFICATION_TEMPLATE_UPDATE_MASK,
   useCreateNotificationTemplate,
@@ -224,16 +279,3 @@ async function handleSubmit() {
 
 defineExpose({ open });
 </script>
-
-<style lang="scss" scoped>
-.drawer-form {
-  padding-right: 10px;
-}
-
-.field-tip {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.5;
-  margin-top: 4px;
-}
-</style>

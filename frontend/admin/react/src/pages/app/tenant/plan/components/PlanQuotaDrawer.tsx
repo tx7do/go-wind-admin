@@ -125,7 +125,8 @@ const PlanQuotaDrawer: React.FC<PlanQuotaDrawerProps> = ({
         await createMutation.mutateAsync({ data: values });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Failed to submit plan quota form:', error);
       return false;
     } finally {
       setConfirmLoading(false);

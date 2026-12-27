@@ -21,6 +21,7 @@ function safeRedirectPath(raw: string | undefined | null, fallback: string): str
   try {
     decoded = raw ? decodeURIComponent(raw) : '';
   } catch {
+    // 非法 percent-encoding 按空路径回退默认首页
     decoded = '';
   }
   return decoded.startsWith('/') && !decoded.startsWith('//') ? decoded : fallback;

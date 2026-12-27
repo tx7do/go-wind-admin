@@ -232,7 +232,8 @@ async function handleDelete(row: any) {
     });
 
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to delete menu:', error);
     notification.error({
       message: $t('ui.notification.delete_failed'),
     });
@@ -253,7 +254,8 @@ async function handleSyncMenus() {
     await syncMenus(buildSyncMenusRequest(accessRoutes));
     notification.success({ message: $t('ui.notification.update_success') });
     await gridApi.reload();
-  } catch {
+  } catch (error) {
+    console.error('Failed to sync menus:', error);
     notification.error({ message: $t('ui.notification.update_failed') });
   }
 }

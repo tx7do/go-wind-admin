@@ -15,6 +15,14 @@
   "deleteDocConfirm": "Delete this doc? Its chunks will be removed too.",
   "action": "Actions",
   "uploadSuccess": "Ingested with {chunks} chunks",
+  "sectionBasic": "Basic Info",
+  "sectionModel": "Embedding Config",
+  "docStatusMap": {
+    "READY": "Ready",
+    "PENDING": "Pending",
+    "INDEXING": "Indexing",
+    "FAILED": "Failed"
+  },
   "button": {
     "create": "Create knowledge base"
   }

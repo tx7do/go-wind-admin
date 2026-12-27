@@ -6,7 +6,11 @@
   <div class="h-full">
   <ProSplitter :left-size="25" :left-min-size="20" :left-max-size="40" :right-size="75">
       <template #left>
-        <OrgList v-model:selected-keys="selectedOrgKeys" @org-select="handleOrgSelect" />
+        <OrgList
+          v-model:selected-keys="selectedOrgKeys"
+          @org-select="handleOrgSelect"
+          @tenant-select="handleTenantSelect"
+        />
       </template>
       <template #right>
         <div class="app-container h-full flex flex-1 flex-col">
@@ -69,8 +73,15 @@ const drawerRef = ref();
 
 // 左树选中（issue #5）：键与树同构 `${parentId}-${id}`；右表按 parentId
 // 精确过滤（_id 后缀键不加 __contains，走 exact）。
+const selectedTenantId = ref<string | undefined>(undefined);
 const selectedOrgKeys = ref<(number | string)[]>([]);
 const selectedOrgNode = ref<any | null>(null);
+function handleTenantSelect(tenantId: string | undefined) {
+  selectedTenantId.value = tenantId;
+  selectedOrgNode.value = null;
+  selectedOrgKeys.value = [];
+  pageRef.value?.refresh?.();
+}
 function handleOrgSelect(node: any) {
   selectedOrgNode.value = node ?? null;
   pageRef.value?.refresh?.();
@@ -116,6 +127,9 @@ const pageConfig = computed<ProPageConfig>(() => ({
   table: {
     listAction: async (query: any) => {
       const { page, pageSize, ...queryParams } = query;
+      if (selectedTenantId.value) {
+        queryParams.tenant_id = selectedTenantId.value;
+      }
       // 左树选中注入 parentId（_id 后缀键走精确匹配）
       if (selectedOrgNode.value?.id) {
         queryParams.parentId = String(selectedOrgNode.value.id);
