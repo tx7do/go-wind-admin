@@ -21,6 +21,7 @@ TRUNCATE TABLE sys_membership_roles AUTO_INCREMENT = 1;
 TRUNCATE TABLE sys_plan_modules AUTO_INCREMENT = 1;
 TRUNCATE TABLE sys_plan_quotas AUTO_INCREMENT = 1;
 TRUNCATE TABLE sys_plans AUTO_INCREMENT = 1;
+TRUNCATE TABLE monitor_alert_rules AUTO_INCREMENT = 1;
 
 -- 测试租户
 INSERT INTO sys_tenants(id, name, code, type, audit_status, status, admin_user_id, created_at)
@@ -108,7 +109,7 @@ ALTER TABLE sys_tasks AUTO_INCREMENT = (SELECT COALESCE(MAX(id) + 1, 1) FROM sys
 INSERT INTO sys_login_policies(id, target_id, type, method, value, reason, created_at)
 VALUES
     (1, 1, 'BLACKLIST', 'IP', '127.0.0.1', '无理由', NOW()),
-    (2, 1, 'WHITELIST', 'MAC', '00:1B:44:11:3A:B7 ', '无理由', NOW());
+    (2, 1, 'WHITELIST', 'REGION', 'CN', '办公地区白名单', NOW());
 ALTER TABLE sys_login_policies AUTO_INCREMENT = (SELECT COALESCE(MAX(id) + 1, 1) FROM sys_login_policies);
 
 -- 字典类型（移除PG的序列重置指令，MySQL TRUNCATE已重置）
@@ -226,6 +227,34 @@ VALUES
     (3, 'INTERNAL_MESSAGE', NOW()),
     (3, 'FILE', NOW()),
     (3, 'TASK', NOW());
+
+-- 监控告警规则（指标 tag：GO_GOROUTINES/GO_MEM_ALLOC_MB/DB_OPEN_CONNECTIONS/DB_PING_FAIL/REDIS_DB_SIZE；
+-- 运算 tag：GE/LE；渠道 tag：EMAIL/WEBHOOK。DB_PING_FAIL 是布尔指标，op/threshold 留空。
+-- last_firing=上次扫描是否越限；last_alerted_at 有值而 last_firing=false 表示「曾触发后已恢复」）
+INSERT INTO monitor_alert_rules (name, metric, op, threshold, cooldown_minutes, channel, target,
+                                 is_enabled, last_firing, last_value, last_alerted_at,
+                                 remark, created_by, updated_by, created_at, updated_at) VALUES
+    ('Go 协程数过高告警', 'GO_GOROUTINES', 'GE', 500, 30, 'EMAIL', 'ops@example.com',
+     true, true, 612, NOW() - INTERVAL 5 MINUTE,
+     '协程数超 500 视为疑似泄漏，邮件通知值班', 1, 1, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 5 MINUTE),
+    ('Go 内存占用过高告警', 'GO_MEM_ALLOC_MB', 'GE', 1024, 30, 'WEBHOOK', 'https://hooks.example.com/alert/go-mem',
+     true, false, 456.8, NOW() - INTERVAL 26 HOUR,
+     '内存超 1GB 回调运维机器人，昨日触发后已回落', 1, 1, NOW() - INTERVAL 25 DAY, NOW() - INTERVAL 26 HOUR),
+    ('数据库连接数过高告警', 'DB_OPEN_CONNECTIONS', 'GE', 80, 15, 'WEBHOOK', 'https://hooks.example.com/alert/db-conn',
+     true, true, 87, NOW() - INTERVAL 12 MINUTE,
+     '连接池接近上限，回调告警群', 1, 1, NOW() - INTERVAL 20 DAY, NOW() - INTERVAL 12 MINUTE),
+    ('数据库连通性告警', 'DB_PING_FAIL', NULL, NULL, 5, 'EMAIL', 'ops@example.com',
+     true, false, NULL, NULL,
+     '布尔指标：ping 失败即触发，无需阈值', 1, 1, NOW() - INTERVAL 18 DAY, NOW() - INTERVAL 18 DAY),
+    ('Redis 键数量过高告警', 'REDIS_DB_SIZE', 'GE', 100000, 60, 'EMAIL', 'dba@example.com',
+     true, true, 128450, NOW() - INTERVAL 47 MINUTE,
+     '键数量超十万，提示评估淘汰策略', 1, 1, NOW() - INTERVAL 10 DAY, NOW() - INTERVAL 47 MINUTE),
+    ('Redis 键数量异常回落告警', 'REDIS_DB_SIZE', 'LE', 1000, 60, 'EMAIL', 'dba@example.com',
+     true, false, 8642, NOW() - INTERVAL 3 DAY,
+     '键数量骤降，提示缓存被清空或大量淘汰', 1, 1, NOW() - INTERVAL 8 DAY, NOW() - INTERVAL 3 DAY),
+    ('旧版内存告警（停用）', 'GO_MEM_ALLOC_MB', 'GE', 2048, 30, 'EMAIL', 'legacy@example.com',
+     false, false, NULL, NULL,
+     '已被 WEBHOOK 版本替代，保留备查', 1, 1, NOW() - INTERVAL 60 DAY, NOW() - INTERVAL 60 DAY);
 
 -- 提交事务+恢复外键检查
 COMMIT;
