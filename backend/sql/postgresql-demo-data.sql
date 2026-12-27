@@ -19,6 +19,18 @@ TRUNCATE TABLE public.sys_org_units,
                public.internal_messages,
                public.internal_message_recipients,
                public.monitor_alert_rules,
+               public.notification_templates,
+               public.sys_ai_agent_apps,
+               public.sys_ai_agent_revisions,
+               public.sys_membership_org_units,
+               public.sys_membership_positions,
+               public.sys_permission_policies,
+               public.sys_role_field_permissions,
+               public.sys_role_org_units,
+               public.sys_user_mfa_factors,
+               public.sys_user_org_units,
+               public.sys_user_positions,
+               public.workflow_delegations,
                public.sys_memberships,
                public.sys_membership_roles
 RESTART IDENTITY CASCADE;
@@ -390,6 +402,113 @@ INSERT INTO public.monitor_alert_rules (name, metric, op, threshold, cooldown_mi
     ('旧版内存告警（停用）', 'GO_MEM_ALLOC_MB', 'GE', 2048, 30, 'EMAIL', 'legacy@example.com',
      false, false, NULL, NULL,
      '已被 WEBHOOK 版本替代，保留备查', 1, 1, now() - interval '60 days', now() - interval '60 days')
+;
+
+-- ============================================================
+-- 增补：空表演示数据（通知模板 / AI agent 快照 / 组织岗位关联 /
+--       权限策略 / 数据范围·字段权限 / MFA / 工作流委托）
+-- ============================================================
+
+-- 通知模板（占位符语法 {{var}}；code 唯一）
+INSERT INTO public.notification_templates (name, code, title_template, content_template, is_enabled, remark, created_by, updated_by, created_at, updated_at) VALUES
+    ('验证码通知模板', 'verify-code', '{{title}}', '您的验证码是 {{code}}，{{expireMinutes}} 分钟内有效，请勿泄露给他人。', true, '验证码类通知（登录/重置/绑定）', 1, 1, now() - interval '45 days', now() - interval '45 days'),
+    ('内部消息通知模板', 'internal-message', '新站内信：{{title}}', '{{senderName}} 向您发送了一条站内信：{{content}}，请及时查收。', true, '站内信到达提醒', 1, 1, now() - interval '44 days', now() - interval '44 days'),
+    ('监控告警通知模板', 'monitor-alert', '【告警】{{metricName}} 越限', '指标 {{metricName}} 当前值 {{value}}，已越过阈值 {{threshold}}（规则：{{ruleName}}），请及时处理。', true, '监控告警外发文本', 1, 1, now() - interval '40 days', now() - interval '40 days')
+;
+
+-- AI agent 应用 + 修订快照（graph 为画布 JSON；SAVE=更新前留底，RESTORE=恢复前留底）
+INSERT INTO public.sys_ai_agent_apps (tenant_id, name, description, graph, enabled, created_by, created_at, updated_at) VALUES
+    (0, '客服问答助手', '基于知识库检索的客服问答智能体（演示）',
+     '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}',
+     true, 1, now() - interval '35 days', now() - interval '5 days')
+;
+
+INSERT INTO public.sys_ai_agent_revisions (tenant_id, app_id, graph, source, created_by, created_at)
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}}],"edges":[]}', 'SAVE', 1, now() - interval '30 days'
+FROM public.sys_ai_agent_apps a
+WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
+UNION ALL
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"llm_1","type":"llm","position":{"x":180,"y":180},"data":{"systemPrompt":"你是客服助手。","userPrompt":"请回答：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":270},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'SAVE', 1, now() - interval '10 days'
+FROM public.sys_ai_agent_apps a
+WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
+UNION ALL
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'RESTORE', 1, now() - interval '5 days'
+FROM public.sys_ai_agent_apps a
+WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
+;
+
+-- 演示角色（sys_roles 由服务启动播种，此处只做守卫增量插入，不 TRUNCATE）
+INSERT INTO public.sys_roles (tenant_id, code, name, type, data_scope, status, sort_order, description, remark, is_protected, created_by, updated_by, created_at, updated_at)
+SELECT 1, 'demo:dept-manager', '部门主管（演示）', 'TENANT', 'CUSTOM', 'ON', 90,
+       '演示：数据范围 CUSTOM + 字段级权限黑名单', '演示数据范围与字段权限的样例角色，未绑定任何用户', false, 1, 1, now() - interval '35 days', now() - interval '35 days'
+WHERE NOT EXISTS (SELECT 1 FROM public.sys_roles WHERE tenant_id = 1 AND code = 'demo:dept-manager');
+
+-- 角色数据范围绑定（CUSTOM → 技术部 + 华北大区）
+INSERT INTO public.sys_role_org_units (tenant_id, role_id, org_unit_id, created_by, created_at)
+SELECT r.tenant_id, r.id, o.id, 1, now() - interval '35 days'
+FROM public.sys_roles r
+JOIN public.sys_org_units o ON o.tenant_id = r.tenant_id
+WHERE r.tenant_id = 1 AND r.code = 'demo:dept-manager' AND o.code IN ('TECH', 'NORTH')
+;
+
+-- 角色字段级权限（User 资源黑名单 mobile/email）
+INSERT INTO public.sys_role_field_permissions (tenant_id, role_id, resource, field_name, created_by, created_at)
+SELECT r.tenant_id, r.id, f.resource, f.field_name, 1, now() - interval '35 days'
+FROM public.sys_roles r
+CROSS JOIN (VALUES ('User', 'mobile'), ('User', 'email')) AS f(resource, field_name)
+WHERE r.tenant_id = 1 AND r.code = 'demo:dept-manager'
+;
+
+-- 用户 MFA 因子（DISABLED 不参与登录闸门，仅作已停用认证器展示）
+INSERT INTO public.sys_user_mfa_factors (tenant_id, user_id, method, secret_hash, display_name, status, created_at, updated_at) VALUES
+    (1, 2, 'TOTP', 'demo-disabled-not-a-real-secret', '旧手机认证器（已停用）', 'DISABLED', now() - interval '60 days', now() - interval '30 days')
+;
+
+-- 用户直挂组织/岗位（tenant_admin → 技术部/技术部经理，主组织）
+INSERT INTO public.sys_user_org_units (tenant_id, user_id, org_unit_id, position_id, is_primary, status, assigned_at, assigned_by, remark, created_by, created_at)
+SELECT o.tenant_id, 2, o.id, p.id, true, 'ACTIVE', now() - interval '90 days', 2, '演示：用户直挂组织', 1, now() - interval '90 days'
+FROM public.sys_org_units o
+JOIN public.sys_positions p ON p.tenant_id = o.tenant_id
+WHERE o.tenant_id = 1 AND o.code = 'TECH' AND p.code = 'TECH-MANAGER-001'
+;
+
+INSERT INTO public.sys_user_positions (tenant_id, user_id, position_id, is_primary, status, assigned_at, assigned_by, remark, created_by, created_at)
+SELECT p.tenant_id, 2, p.id, true, 'ACTIVE', now() - interval '90 days', 2, '演示：用户直挂岗位', 1, now() - interval '90 days'
+FROM public.sys_positions p
+WHERE p.tenant_id = 1 AND p.code = 'TECH-MANAGER-001'
+;
+
+-- membership 多组织/多岗位关联（挂到上方 tenant_admin 的 membership）
+INSERT INTO public.sys_membership_org_units (tenant_id, membership_id, org_unit_id, position_id, role_id, is_primary, status, assigned_at, assigned_by, remark, created_by, created_at)
+SELECT m.tenant_id, m.id, o.id, p.id, m.role_id, true, 'ACTIVE', now() - interval '90 days', 2, '演示：membership 多组织挂靠', 1, now() - interval '90 days'
+FROM public.sys_memberships m
+JOIN public.sys_org_units o ON o.tenant_id = m.tenant_id
+JOIN public.sys_positions p ON p.tenant_id = m.tenant_id
+WHERE m.tenant_id = 1 AND m.user_id = 2 AND o.code = 'TECH' AND p.code = 'TECH-MANAGER-001'
+;
+
+INSERT INTO public.sys_membership_positions (tenant_id, membership_id, position_id, is_primary, status, assigned_at, assigned_by, remark, created_by, created_at)
+SELECT m.tenant_id, m.id, p.id, true, 'ACTIVE', now() - interval '90 days', 2, '演示：membership 多岗位兼任', 1, now() - interval '90 days'
+FROM public.sys_memberships m
+JOIN public.sys_positions p ON p.tenant_id = m.tenant_id
+WHERE m.tenant_id = 1 AND m.user_id = 2 AND p.code = 'TECH-MANAGER-001'
+;
+
+-- 权限点动态策略（演示数据置 OFF，不参与真实鉴权；permission 按稳定 code 解析——权限行由服务启动播种）
+INSERT INTO public.sys_permission_policies (status, permission_id, policy_engine, definition, version, eval_order, cache_ttl, created_by, created_at, updated_at)
+SELECT 'OFF', p.id, 'CEL', '{"expression":"claims.tenant_id == request.tenant_id","description":"租户上下文一致性校验（演示）"}'::jsonb, 1, 10, 300, 1, now() - interval '30 days', now() - interval '30 days'
+FROM public.sys_permissions p
+WHERE p.code = 'sys:tenant_manager'
+UNION ALL
+SELECT 'OFF', p.id, 'CASBIN', '{"model":"rbac","effect":"allow","policy":["p, demo_role, tenants, list"],"description":"租户列表访问的 ABAC 示例（演示）"}'::jsonb, 1, 20, 300, 1, now() - interval '28 days', now() - interval '28 days'
+FROM public.sys_permissions p
+WHERE p.code = 'sys:manage_tenants'
+;
+
+-- 工作流委托（每委托人在租户内唯一；委托链演示 tenant_admin→admin 与 admin→tenant_admin）
+INSERT INTO public.workflow_delegations (tenant_id, delegator_user_id, delegate_user_id, created_by, created_at) VALUES
+    (1, 2, 1, 2, now() - interval '20 days'),
+    (0, 1, 2, 1, now() - interval '20 days')
 ;
 
 COMMIT;
