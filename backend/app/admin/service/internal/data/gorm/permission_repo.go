@@ -196,7 +196,7 @@ func (r *PermissionRepo) ListBizPermissions(ctx context.Context) ([]*permissionV
 	}
 	dtos := make([]*permissionV1.Permission, 0, len(rows))
 	for _, row := range rows {
-		dtos = append(dtos, &permissionV1.Permission{Id: trans.Ptr(int64(row.ID)), Code: row.Code, Name: row.Name})
+		dtos = append(dtos, &permissionV1.Permission{Id: trans.Ptr(row.ID), Code: row.Code, Name: row.Name})
 	}
 	return dtos, nil
 }

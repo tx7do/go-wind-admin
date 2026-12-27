@@ -123,7 +123,7 @@ func (r *ApiRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*p
 	}
 
 	return &permissionV1.ListApiResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }
@@ -394,7 +394,7 @@ func (r *ApiRepo) SyncMerge(ctx context.Context, apis []*permissionV1.Api, opera
 				BusinessModule:    trans.Ptr(dto.GetBusinessModule().String()),
 			}
 			if operatorID != 0 {
-				row.CreatedBy = trans.Ptr(uint64(operatorID))
+				row.CreatedBy = trans.Ptr(operatorID)
 			}
 			// created_at/updated_at 由 mixin BeforeCreate 钩子自动填充
 			if err := tx.Create(row).Error; err != nil {

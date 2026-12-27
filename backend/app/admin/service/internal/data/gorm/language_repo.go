@@ -81,7 +81,7 @@ func (r *LanguageRepo) List(ctx context.Context, req *paginationV1.PagingRequest
 	}
 
 	return &dictV1.ListLanguageResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }

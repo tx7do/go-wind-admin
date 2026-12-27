@@ -186,7 +186,7 @@ func (r *MembershipRepo) GetMembershipIDByUserID(ctx context.Context, userID int
 		r.log.Errorf(ctx, "get membership failed: %s", err.Error())
 		return 0, identityV1.ErrorInternalServerError("get membership failed")
 	}
-	return int64(entity.ID), nil
+	return entity.ID, nil
 }
 
 func (r *MembershipRepo) ListUserIDs(ctx context.Context, membershipID int64, excludeExpired bool) ([]int64, error) {

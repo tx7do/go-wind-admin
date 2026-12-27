@@ -87,7 +87,7 @@ func (r *PermissionAuditLogRepo) List(ctx context.Context, req *paginationV1.Pag
 	}
 
 	return &auditV1.ListPermissionAuditLogResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }

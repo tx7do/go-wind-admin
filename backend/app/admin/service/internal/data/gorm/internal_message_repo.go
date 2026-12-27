@@ -90,7 +90,7 @@ func (r *InternalMessageRepo) List(ctx context.Context, req *paginationV1.Paging
 	}
 
 	return &internalMessageV1.ListInternalMessageResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }
@@ -149,7 +149,7 @@ func (r *InternalMessageRepo) ListByIds(ctx context.Context, ids []int64) (map[i
 
 	ret := make(map[int64]*internalMessageV1.InternalMessage, len(entities))
 	for _, entity := range entities {
-		ret[int64(entity.ID)] = r.mapper.ToDTO(entity)
+		ret[entity.ID] = r.mapper.ToDTO(entity)
 	}
 	return ret, nil
 }

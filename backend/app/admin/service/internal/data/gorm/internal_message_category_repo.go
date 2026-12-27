@@ -76,7 +76,7 @@ func (r *InternalMessageCategoryRepo) List(ctx context.Context, req *paginationV
 	}
 
 	return &internalMessageV1.ListInternalMessageCategoryResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }

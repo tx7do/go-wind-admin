@@ -81,7 +81,7 @@ func (r *PermissionApiRepo) resolveEndpoints(ctx context.Context, apiIDs []int64
 		if a == nil || a.Path == nil || a.Method == nil || *a.Path == "" || *a.Method == "" {
 			continue
 		}
-		byID[int64(a.ID)] = Endpoint{Path: *a.Path, Method: *a.Method}
+		byID[a.ID] = Endpoint{Path: *a.Path, Method: *a.Method}
 	}
 
 	seen := make(map[string]struct{}, len(apiIDs))
@@ -158,7 +158,7 @@ func (r *PermissionApiRepo) ListApiIDs(ctx context.Context, permissionIDs []int6
 		if a == nil || a.Path == nil || a.Method == nil {
 			continue
 		}
-		byEndpoint[(Endpoint{Path: *a.Path, Method: *a.Method}).key()] = int64(a.ID)
+		byEndpoint[(Endpoint{Path: *a.Path, Method: *a.Method}).key()] = a.ID
 	}
 
 	ids := make([]int64, 0, len(endpoints))

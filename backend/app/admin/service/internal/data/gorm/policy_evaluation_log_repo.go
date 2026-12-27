@@ -81,7 +81,7 @@ func (r *PolicyEvaluationLogRepo) List(ctx context.Context, req *paginationV1.Pa
 	}
 
 	return &permissionV1.ListPolicyEvaluationLogResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }

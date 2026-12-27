@@ -91,7 +91,7 @@ func (r *OperationAuditLogRepo) List(ctx context.Context, req *paginationV1.Pagi
 	}
 
 	return &auditV1.ListOperationAuditLogResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }

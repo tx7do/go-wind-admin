@@ -113,7 +113,7 @@ func (r *FileRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 	}
 
 	return &storageV1.ListFileResponse{
-		Total: int64(ret.Total),
+		Total: ret.Total,
 		Items: ret.Items,
 	}, nil
 }
