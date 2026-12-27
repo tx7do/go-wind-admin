@@ -102,7 +102,7 @@ func (r *TenantRepo) List(ctx context.Context, req *paginationV1.PagingRequest) 
 	}
 
 	return &identityV1.ListTenantResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

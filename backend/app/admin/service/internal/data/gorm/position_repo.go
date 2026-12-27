@@ -92,7 +92,7 @@ func (r *PositionRepo) List(ctx context.Context, req *paginationV1.PagingRequest
 	}
 
 	return &identityV1.ListPositionResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

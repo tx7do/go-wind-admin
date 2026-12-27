@@ -81,7 +81,7 @@ func (r *DictTypeRepo) List(ctx context.Context, req *paginationV1.PagingRequest
 	}
 
 	return &dictV1.ListDictTypeResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

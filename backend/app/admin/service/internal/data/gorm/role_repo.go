@@ -129,7 +129,7 @@ func (r *RoleRepo) ListRoleIDsByRoleCodes(ctx context.Context, codes []string) (
 
 	ids := make([]int64, 0, len(entities))
 	for _, entity := range entities {
-		ids = append(ids, entity.ID)
+		ids = append(ids, int64(entity.ID))
 	}
 
 	return ids, nil

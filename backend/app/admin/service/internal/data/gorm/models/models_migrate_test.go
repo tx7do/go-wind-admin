@@ -37,17 +37,27 @@ func TestAllModelsMigrate(t *testing.T) {
 // 模型列表，集中维护以避免两处漂移。
 func allMigrateModelsForTest() []interface{} {
 	return []interface{}{
-		&Api{}, &ApiAuditLog{}, &DataAccessAuditLog{},
+		&AccessKey{}, &AiAgentApp{}, &AiAgentRevision{}, &AiAgentRun{}, &AiChunk{},
+		&AiConversation{}, &AiDoc{}, &AiKnowledgeBase{}, &AiMessage{}, &AiProvider{}, &AiUsageLog{},
+		&Api{}, &ApiAuditLog{}, &BiDashboard{}, &BiDashboardRevision{}, &SysConfig{},
+		&DataAccessAuditLog{},
 		&DictEntry{}, &DictEntryI18n{}, &DictType{},
 		&File{}, &InternalMessage{}, &InternalMessageCategory{}, &InternalMessageRecipient{},
-		&Language{}, &LoginAuditLog{}, &LoginPolicy{},
+		&Language{}, &LeaveRequest{}, &LoginAuditLog{}, &LoginPolicy{},
 		&Membership{}, &MembershipOrgUnit{}, &MembershipPosition{}, &MembershipRole{},
-		&Menu{}, &OperationAuditLog{}, &OrgUnit{},
+		&Menu{}, &MonitorAlertRule{},
+		&NotificationChannel{}, &NotificationDelivery{}, &NotificationPreference{},
+		&NotificationRule{}, &NotificationTemplate{},
+		&OperationAuditLog{}, &OrgUnit{},
 		&Permission{}, &PermissionApi{}, &PermissionAuditLog{}, &PermissionGroup{},
 		&PermissionMenu{}, &PermissionPolicy{},
 		&Plan{}, &PlanModule{}, &PlanQuota{},
-		&PolicyEvaluationLog{}, &Position{}, &Role{}, &RoleMetadata{}, &RolePermission{},
+		&PolicyEvaluationLog{}, &Position{}, &PrintTemplate{},
+		&Role{}, &RoleFieldPermission{}, &RoleMetadata{}, &RoleOrgUnit{}, &RolePermission{},
+		&Script{}, &ScriptLog{},
 		&Task{}, &Tenant{}, &User{}, &UserCredential{}, &UserMfaFactor{},
 		&UserOrgUnit{}, &UserPosition{}, &UserRole{},
+		&WorkflowDefinition{}, &WorkflowDelegation{}, &WorkflowInstance{},
+		&WorkflowLog{}, &WorkflowTask{}, &WorkflowToken{},
 	}
 }

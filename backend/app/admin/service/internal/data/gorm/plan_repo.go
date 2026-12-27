@@ -92,7 +92,7 @@ func (r *PlanRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 	}
 
 	return &identityV1.ListPlanResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

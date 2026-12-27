@@ -100,7 +100,7 @@ func (r *InternalMessageRecipientRepo) List(ctx context.Context, req *pagination
 	}
 
 	return &internalMessageV1.ListUserInboxResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

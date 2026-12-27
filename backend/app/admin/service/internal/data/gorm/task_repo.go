@@ -85,7 +85,7 @@ func (r *TaskRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 	}
 
 	return &taskV1.ListTaskResponse{
-		Total: ret.Total,
+		Total: int64(ret.Total),
 		Items: ret.Items,
 	}, nil
 }

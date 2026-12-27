@@ -21,6 +21,7 @@ type User struct {
 	Region      *string    `gorm:"column:region;type:varchar(255);comment:国家地区"`
 	Description *string    `gorm:"column:description;type:varchar(1023);comment:个人说明"`
 	Gender      *string    `gorm:"column:gender;type:varchar(128);comment:性别;index:idx_sys_user_gender"`
+	Locale      *string    `gorm:"column:locale;type:varchar(255);default:'';comment:偏好语言（事务性邮件按此渲染；zh-CN/en-US，空=按请求 Accept-Language）"`
 	LastLoginAt *time.Time `gorm:"column:last_login_at;type:datetime;comment:最后一次登录的时间"`
 	LastLoginIP *string    `gorm:"column:last_login_ip;type:varchar(45);comment:最后一次登录的IP"`
 	LockedUntil *time.Time `gorm:"column:locked_until;type:datetime;comment:锁定截止时间"`

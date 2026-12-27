@@ -91,7 +91,7 @@ func (r *PermissionMenuRepo) buildMenuFullPathIDIndex(ctx context.Context) (map[
 		if row.ParentID == nil || *row.ParentID == 0 {
 			roots = append(roots, row)
 		} else {
-			childrenOf[*row.ParentID] = append(childrenOf[*row.ParentID], row)
+			childrenOf[int64(*row.ParentID)] = append(childrenOf[int64(*row.ParentID)], row)
 		}
 	}
 
@@ -100,13 +100,13 @@ func (r *PermissionMenuRepo) buildMenuFullPathIDIndex(ctx context.Context) (map[
 	var walk func(rows []*models.Menu, parentFullPath string)
 	walk = func(rows []*models.Menu, parentFullPath string) {
 		for _, row := range rows {
-			if visited[row.ID] {
+			if visited[int64(row.ID)] {
 				continue // 脏数据成环防护
 			}
-			visited[row.ID] = true
+			visited[int64(row.ID)] = true
 			fullPath := joinMenuFullPathGorm(parentFullPath, derefStrPtr(row.Path))
-			byID[row.ID] = fullPath
-			walk(childrenOf[row.ID], fullPath)
+			byID[int64(row.ID)] = fullPath
+			walk(childrenOf[int64(row.ID)], fullPath)
 		}
 	}
 	walk(roots, "")
