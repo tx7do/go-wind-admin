@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"github.com/hibiken/asynq"
+	"github.com/tx7do/go-crud/viewer"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
+	"go-wind-admin/pkg/audit"
 	"go-wind-admin/pkg/task"
 )
 
@@ -59,6 +61,15 @@ func auditLogSyncFallback(ctx context.Context, log fallbackLogger, kind string, 
 	if log != nil {
 		log.Warnf(ctx, "audit log [%s] enqueue failed, falling back to sync write: %s", kind, err.Error())
 	}
+}
+
+// auditSyncWriteCtx 构造与异步消费者（audit_log_write_handler.go）相同的落库
+// 不变量：SystemContext + 防递归 SinkKey。刻意脱离请求 ctx——同步回退发生在
+// 请求收尾的边缘，客户端此刻断开（context canceled）不应连带丢掉这条审计
+// （历史事故：2026-12-24 stderr 两条 "insert api audit log failed: context
+// canceled" 即此因，回退落库沿用请求 ctx 所致）。
+func auditSyncWriteCtx() context.Context {
+	return viewer.WithSystemContext(context.WithValue(context.Background(), audit.SinkKey(), true))
 }
 
 // fallbackLogger 生产者回退告警所需的最小日志面（bLogger.Helper 满足）。

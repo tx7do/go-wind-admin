@@ -79,7 +79,7 @@ func NewRestMiddleware(
 			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindApi, data, occurredAt); err != nil {
 				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindApi, err)
 				// 回退同步落库（宁可慢不可丢）；Hash/Signature 在 middleware 侧已生成，原样保留
-				return apiAuditLogRepo.Create(ctx, &auditV1.CreateApiAuditLogRequest{Data: data})
+				return apiAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateApiAuditLogRequest{Data: data})
 			}
 			return nil
 		}),
@@ -87,7 +87,7 @@ func NewRestMiddleware(
 			occurredAt := time.Now()
 			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindLogin, data, occurredAt); err != nil {
 				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindLogin, err)
-				return loginLogRepo.Create(ctx, &auditV1.CreateLoginAuditLogRequest{Data: data})
+				return loginLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateLoginAuditLogRequest{Data: data})
 			}
 			return nil
 		}),
@@ -95,7 +95,7 @@ func NewRestMiddleware(
 			occurredAt := time.Now()
 			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindOperation, data, occurredAt); err != nil {
 				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindOperation, err)
-				return operationAuditLogRepo.Create(ctx, &auditV1.CreateOperationAuditLogRequest{Data: data})
+				return operationAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateOperationAuditLogRequest{Data: data})
 			}
 			return nil
 		}),
@@ -103,7 +103,7 @@ func NewRestMiddleware(
 			occurredAt := time.Now()
 			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindPermission, data, occurredAt); err != nil {
 				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindPermission, err)
-				return permissionAuditLogRepo.Create(ctx, &auditV1.CreatePermissionAuditLogRequest{Data: data})
+				return permissionAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreatePermissionAuditLogRequest{Data: data})
 			}
 			return nil
 		}),
@@ -111,7 +111,7 @@ func NewRestMiddleware(
 			occurredAt := time.Now()
 			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindDataAccess, data, occurredAt); err != nil {
 				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindDataAccess, err)
-				return dataAccessAuditLogRepo.Create(ctx, &auditV1.CreateDataAccessAuditLogRequest{Data: data})
+				return dataAccessAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateDataAccessAuditLogRequest{Data: data})
 			}
 			return nil
 		}),

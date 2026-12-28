@@ -226,6 +226,38 @@ func TestApiAuditLogRepoSqlite_ListFilterAndPaging(t *testing.T) {
 		[]int64{page1.Items[0].GetId(), page2.Items[0].GetId()}, "两页合并应覆盖全部行")
 }
 
+// TestApiAuditLogRepoSqlite_CreateDuplicateRequestIdIdempotent 验证 at-least-once
+// 重投的幂等容忍：同一 (tenant_id, request_id) 第二次插入撞
+// uidx_sys_api_audit_logs_tenant_request_id 唯一索引时应视为成功（行已存在），
+// 不返回错误、不产生第二行。
+func TestApiAuditLogRepoSqlite_CreateDuplicateRequestIdIdempotent(t *testing.T) {
+	repo := newApiAuditLogRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	first := &auditV1.ApiAuditLog{
+		TenantId:  trans.Ptr(int64(7)),
+		Username:  trans.Ptr("sqlite_user_dup"),
+		RequestId: trans.Ptr("req-sqlite-dup-1"),
+		LogHash:   trans.Ptr("hash-sqlite-dup-first"),
+	}
+	require.NoError(t, repo.Create(ctx, &auditV1.CreateApiAuditLogRequest{Data: first}), "首插应成功")
+
+	// 重投：同 (tenant_id, request_id)、不同 log_hash（内容不同的重投载荷）
+	dup := &auditV1.ApiAuditLog{
+		TenantId:  trans.Ptr(int64(7)),
+		Username:  trans.Ptr("sqlite_user_dup"),
+		RequestId: trans.Ptr("req-sqlite-dup-1"),
+		LogHash:   trans.Ptr("hash-sqlite-dup-redelivered"),
+	}
+	require.NoError(t, repo.Create(ctx, &auditV1.CreateApiAuditLogRequest{Data: dup}),
+		"重投撞唯一索引应按幂等成功处理，不再返回错误")
+
+	rows, err := repo.entClient.Client().ApiAuditLog.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1, "重投不应产生第二行")
+	require.Equal(t, "hash-sqlite-dup-first", *rows[0].LogHash, "保留的应是首插的行")
+}
+
 // TestApiAuditLogRepoSqlite_Get 验证 Get 按主键的命中与未命中。
 func TestApiAuditLogRepoSqlite_Get(t *testing.T) {
 	repo := newApiAuditLogRepoSqlite(t)

@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"strings"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/jinzhu/copier"
@@ -184,6 +185,14 @@ func (r *ApiAuditLogRepo) Create(ctx context.Context, req *auditV1.CreateApiAudi
 
 	err := builder.Exec(ctx)
 	if err != nil {
+		// asynq at-least-once 重投（落库成功但 ack 失败）会携带同一 (tenant_id,
+		// request_id) 再次插入，撞 uidx_sys_api_audit_logs_tenant_request_id /
+		// _tenant_log_hash 唯一索引。此时行已存在，按幂等成功处理——审计宁可重复
+		// 不可丢失，重复在此被去重接受，不再进重试/死信制造错误噪音。
+		if ent.IsConstraintError(err) && strings.Contains(strings.ToLower(err.Error()), "unique constraint") {
+			r.log.Warnf(ctx, "api audit log already exists (unique tenant+request_id), treat as success")
+			return nil
+		}
 		r.log.Errorf(ctx, "insert api audit log failed: %s", err.Error())
 		return adminV1.ErrorInternalServerError("insert api audit log failed")
 	}
