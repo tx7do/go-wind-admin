@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -13,23 +15,30 @@ import (
 	"go-wind-admin/pkg/audit"
 )
 
-// TestAuditAsyncWriteEnabled GOWIND_AUDIT_ASYNC 开关解析：缺省/非法值一律按
-// 同步处理（默认同步），true/1 显式开启异步。
-func TestAuditAsyncWriteEnabled(t *testing.T) {
-	t.Setenv("GOWIND_AUDIT_ASYNC", "")
-	require.False(t, auditAsyncWriteEnabled(), "缺省应为同步模式")
+// writeAuditConfFile 在临时目录写一份 server.yaml 审计段，返回目录路径。
+func writeAuditConfFile(t *testing.T, asyncWrite string) string {
+	t.Helper()
+	dir := t.TempDir()
+	body := "server:\n  audit:\n    async_write: " + asyncWrite + "\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "server.yaml"), []byte(body), 0o644))
+	return dir
+}
 
-	t.Setenv("GOWIND_AUDIT_ASYNC", "true")
-	require.True(t, auditAsyncWriteEnabled(), "true 应开启异步")
+// TestAuditAsyncEnabledFromConfig server.yaml 的 audit.async_write 解析：
+// 缺文件/缺段/显式 false 一律同步；true 开异步。
+func TestAuditAsyncEnabledFromConfig(t *testing.T) {
+	require.False(t, auditAsyncEnabledFrom(t.TempDir()), "server.yaml 缺失应按同步处理")
 
-	t.Setenv("GOWIND_AUDIT_ASYNC", "1")
-	require.True(t, auditAsyncWriteEnabled(), "1 应开启异步")
+	dir := writeAuditConfFile(t, "true")
+	require.True(t, auditAsyncEnabledFrom(dir), "async_write: true 应开启异步")
 
-	t.Setenv("GOWIND_AUDIT_ASYNC", "false")
-	require.False(t, auditAsyncWriteEnabled(), "false 应为同步模式")
+	dir = writeAuditConfFile(t, "false")
+	require.False(t, auditAsyncEnabledFrom(dir), "async_write: false 应为同步")
 
-	t.Setenv("GOWIND_AUDIT_ASYNC", "garbage")
-	require.False(t, auditAsyncWriteEnabled(), "非法取值应按同步处理")
+	// 段缺失（只有别的配置键）也按同步
+	dir2 := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir2, "server.yaml"), []byte("server:\n  rest:\n    addr: \":7788\"\n"), 0o644))
+	require.False(t, auditAsyncEnabledFrom(dir2), "缺 audit 段应按同步处理")
 }
 
 // fakeEnqueuer 捕获 NewTask 调用的最小 enqueuer。
@@ -59,8 +68,7 @@ func TestWriteAuditLog_SyncModeIsDefault(t *testing.T) {
 	require.True(t, audit.IsSinking(gotCtx), "同步落库 ctx 应带防递归 Sink 标记")
 }
 
-// TestWriteAuditLog_AsyncMode 异步模式（enqueuer 非空）应入队且不落库；
-// 入队失败时告警并回退同步落库（失败构造：nil enqueuer 不适用，这里只验成功路）。
+// TestWriteAuditLog_AsyncMode 异步模式（enqueuer 非空）应入队且不落库。
 func TestWriteAuditLog_AsyncMode(t *testing.T) {
 	fake := &fakeEnqueuer{}
 	dto := &auditV1.ApiAuditLog{Username: trans.Ptr("async_probe")}

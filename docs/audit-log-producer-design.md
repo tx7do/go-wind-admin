@@ -9,7 +9,7 @@
 > 包装均已实施并通过 e2e（各节内注日期）。本文档已由设计稿重组为参考形态；
 > 方案比选过程保留于第 7 节设计沿革。
 > **写入形态已改为默认同步、asynq 异步降级为可选（2026-12-28，见 §1「写入形态」）**：
-> `GOWIND_AUDIT_ASYNC=true` 才启用 asynq 队列化（at-least-once + 入队失败回退同步）；
+> `server.yaml` 设 `server.audit.async_write: true` 才启用 asynq 队列化（at-least-once + 入队失败回退同步）；
 > 同步模式省去队列故障面，行为与 2026-11-09 改造前一致（另补审计专用独立 ctx 与
 > API 表幂等容忍，见 §1）。
 
@@ -32,14 +32,14 @@ repo `Create` 全字段落库。全部采集在 **post-handler** 阶段执行（
 audit 域 proto 有 Create RPC 但同样无 HTTP 绑定。
 
 **写入形态（2026-12-28 起默认同步，asynq 异步降级为可选项）**：六类统一经
-`internal/server/audit_log_async.go` 的 `writeAuditLog` 落库，模式由
-**`GOWIND_AUDIT_ASYNC`** 环境变量控制（部署级开关，重启生效）：
+`internal/server/audit_log_async.go` 的 `writeAuditLog` 落库，模式由引导配置
+`server.yaml` 的 **`server.audit.async_write`** 控制（部署级开关，重启生效）：
 
-- **同步直写（默认，未设置或取值非 true）**：回调闭包内直接 `repo.Create`
+- **同步直写（默认，未配置或 false）**：回调闭包内直接 `repo.Create`
   （审计专用 ctx：脱离请求 ctx + SystemContext + SinkKey，见 §5）。admin 负载
   低，同步省去队列的全部故障面（死信/重投/积压/消费者注册缺失——2026-12-28
   本机实测 3382 条 handler-not-found 死信即此类故障），行落库即时可见。
-- **asynq 异步（`GOWIND_AUDIT_ASYNC=true`）**：先经 asynq 入队（`audit_log_write`
+- **asynq 异步（`async_write: true`）**：先经 asynq 入队（`audit_log_write`
   任务，at-least-once——`asynq.MaxRetry(3)`，落库失败交重试），消费侧
   （`AuditLogWriteHandler`，注册于 asynq_server.go）解 DTO 落对应审计表；
   入队失败或 asynq 未配置时告警并回退同步落库——宁可慢不可丢。

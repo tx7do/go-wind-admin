@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	nethttp "net/http"
 	"os"
-	"strconv"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -40,6 +40,7 @@ import (
 	"go-wind-admin/pkg/middleware/auth"
 	applogging "go-wind-admin/pkg/middleware/logging"
 	"go-wind-admin/pkg/task"
+	"gopkg.in/yaml.v3"
 )
 
 // NewRestMiddleware 创建中间件
@@ -73,8 +74,8 @@ func NewRestMiddleware(
 
 	// 审计落库模式（docs/audit-log-producer-design.md）：**默认同步直写**——admin
 	// 负载低，同步省去 asynq 队列的全部故障面（死信/重投/积压/消费者注册缺失），
-	// 行落库即时可见；高负载部署可设 GOWIND_AUDIT_ASYNC=true 切回 asynq 异步
-	// （at-least-once + 入队失败同步回退），修改后重启进程生效。
+	// 行落库即时可见；高负载部署可在 server.yaml 设 audit.async_write=true 切回
+	// asynq 异步（at-least-once + 入队失败同步回退），修改后重启进程生效。
 	var auditEnqueuer auditLogEnqueuer
 	var auditProducerLog *bLogger.Helper
 	if taskService != nil && auditAsyncWriteEnabled() {
@@ -193,20 +194,54 @@ func ensureRequestID(req *nethttp.Request) string {
 	return rid
 }
 
-// auditAsyncWriteEnabled 读取审计落库模式开关：GOWIND_AUDIT_ASYNC（默认
-// false=同步直写；true=asynq 异步入队 + 入队失败同步回退）。部署级开关，
-// 修改后重启进程生效；非法取值告警并按同步处理（不吞错）。
+// auditAsyncWriteEnabled 读取审计落库模式开关：引导配置目录 server.yaml 的
+// server.audit.async_write（默认 false=同步直写；true=asynq 异步入队 + 入队
+// 失败同步回退）。配置路径取启动参数 -c/--conf（与 kratos-bootstrap 引导同源，
+// 缺省 "../../configs" 即 bootstrap 默认值）。文件缺失/解析失败一律按同步处理，
+// 解析失败告警（不吞错）。修改配置后重启进程生效。
 func auditAsyncWriteEnabled() bool {
-	v := strings.TrimSpace(os.Getenv("GOWIND_AUDIT_ASYNC"))
-	if v == "" {
-		return false
-	}
-	b, err := strconv.ParseBool(v)
+	return auditAsyncEnabledFrom(auditConfPath())
+}
+
+func auditAsyncEnabledFrom(confPath string) bool {
+	file := filepath.Join(confPath, "server.yaml")
+	raw, err := os.ReadFile(file)
 	if err != nil {
-		slog.Warn("invalid GOWIND_AUDIT_ASYNC value, audit falls back to sync write", "value", v)
 		return false
 	}
-	return b
+	var doc struct {
+		Server struct {
+			Audit struct {
+				AsyncWrite bool `yaml:"async_write"`
+			} `yaml:"audit"`
+		} `yaml:"server"`
+	}
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		slog.Warn("parse audit config failed, audit falls back to sync write",
+			"path", file, "error", err.Error())
+		return false
+	}
+	return doc.Server.Audit.AsyncWrite
+}
+
+// auditConfPath 从启动参数取引导配置目录：-c/--conf（含 = 形态），与
+// kratos-bootstrap 的 CommandFlags 同名同义；未传时回落其默认值 "../../configs"。
+func auditConfPath() string {
+	args := os.Args
+	for i := 1; i < len(args); i++ {
+		a := args[i]
+		switch {
+		case a == "-c" || a == "--conf":
+			if i+1 < len(args) {
+				return args[i+1]
+			}
+		case strings.HasPrefix(a, "--conf="):
+			return strings.TrimPrefix(a, "--conf=")
+		case strings.HasPrefix(a, "-c="):
+			return strings.TrimPrefix(a, "-c=")
+		}
+	}
+	return "../../configs"
 }
 
 // securityHeaders 全站安全响应头（P3 加固）：
