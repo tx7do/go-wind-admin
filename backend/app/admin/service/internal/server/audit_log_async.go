@@ -8,6 +8,7 @@ import (
 
 	"github.com/hibiken/asynq"
 	"github.com/tx7do/go-crud/viewer"
+	"github.com/tx7do/go-utils/netutil"
 	bConfig "github.com/tx7do/kratos-bootstrap/config"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -89,11 +90,29 @@ func writeAuditLog(ctx context.Context, enqueuer auditLogEnqueuer, log fallbackL
 // 配置源通吃），替代任何手读 yaml / 环境变量的旁路。
 var AuditConfigProto = &auditconf.AuditConfig{}
 
+// TrustedProxiesProto 注册进 kratos-bootstrap 引导装载的可信代理网段配置
+// 载体（yaml 键位 trusted_proxies，configs/trusted_proxies.yaml）。同一
+// RegisterConfig 正规通道；原 GOWIND_TRUSTED_PROXIES 环境变量已废弃。
+var TrustedProxiesProto = &auditconf.TrustedProxiesConfig{}
+
 // RegisterAuditBootstrapConfig 把审计配置注册进 kratos-bootstrap config 包。
 // 必须在 bootstrap.RunApp 之前调用（RunApp 内部的 LoadBootstrapConfig 会
 // Scan 全部已注册配置）；重复调用被 RegisterConfig 去重，幂等安全。
 func RegisterAuditBootstrapConfig() {
 	bConfig.RegisterConfig(AuditConfigProto)
+}
+
+// RegisterTrustedProxiesBootstrapConfig 把可信代理网段配置注册进引导装载，
+// 时序与幂等语义同 RegisterAuditBootstrapConfig。
+func RegisterTrustedProxiesBootstrapConfig() {
+	bConfig.RegisterConfig(TrustedProxiesProto)
+}
+
+// applyTrustedProxiesFromBootstrap 把引导装载回填的可信代理网段应用到
+// netutil——审计真实 IP 与登录限流的取值依据。在服务器构造期调用
+// （此时 LoadBootstrapConfig 已完成，早于任何请求服务）。
+func ApplyTrustedProxiesFromBootstrap() {
+	netutil.SetTrustedProxies(TrustedProxiesProto.GetTrustedProxies().GetCidrs())
 }
 
 // auditSyncWriteCtx 构造与异步消费者（audit_log_write_handler.go）相同的落库

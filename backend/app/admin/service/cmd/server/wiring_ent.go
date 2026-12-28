@@ -38,6 +38,10 @@ import (
 //   - 本文件只做构造与传参,不写业务逻辑。
 //     Construction and parameter passing only; no business logic in this file.
 func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
+	// 可信代理网段应用（原 GOWIND_TRUSTED_PROXIES 环境变量）：此时引导配置已
+	// 装载、所有 server 尚未开始监听，取真实客户端 IP 的全局依据先行落位。
+	server.ApplyTrustedProxiesFromBootstrap()
+
 	// cleanup 注册表:rollback 时逆序执行。
 	// Cleanup registry; rollback runs entries in reverse order.
 	var cleanups []func()

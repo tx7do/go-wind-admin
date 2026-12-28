@@ -95,9 +95,11 @@ func runApp() error {
 			Version: version,
 		},
 	)
-	// 审计配置 + 业务运维调优参数注册进引导装载（LoadBootstrapConfig 的 Scan
-	// 会回填 audit.async_write 与 ops.* 各旋钮），必须在 RunApp 之前。
+	// 审计配置 + 可信代理网段 + 业务运维调优参数注册进引导装载
+	// （LoadBootstrapConfig 的 Scan 会回填 audit.async_write、trusted_proxies.cidrs
+	// 与 ops.* 各旋钮），必须在 RunApp 之前。
 	server.RegisterAuditBootstrapConfig()
+	server.RegisterTrustedProxiesBootstrapConfig()
 	opsconf.Register()
 	return bootstrap.RunApp(ctx, initApp)
 }
