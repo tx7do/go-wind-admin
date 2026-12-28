@@ -60,7 +60,9 @@ const InboxList = () => {
   // 打开全文抽屉时的静默已读（不弹 toast，列表与徽标仍刷新）
   const silentMarkReadMutation = useMarkNotificationAsRead({
     onSuccess: refreshInbox,
-    onError: () => {},
+    onError: (err: Error) => {
+      console.error('Failed to silently mark inbox message as read:', err);
+    },
   });
 
   // 一键全部已读（后端约定：recipientIds 为空 = 该用户全部未读）
@@ -109,11 +111,32 @@ const InboxList = () => {
       fieldProps: {
         style: { width: '100%' },
       },
-      render: (_, record) => (
-        <a onClick={() => openDetail(record)} style={{ cursor: 'pointer' }}>
-          {record.title || '-'}
-        </a>
-      ),
+      render: (_, record) => {
+        const isUnread = record.status === 'RECEIVED';
+        return (
+          <button
+            type="button"
+            className="group inline-flex max-w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left"
+            onClick={() => openDetail(record)}
+          >
+            {isUnread && (
+              <span
+                className="inline-block h-2 w-2 shrink-0 rounded-full bg-blue-500"
+                aria-hidden="true"
+              />
+            )}
+            <span
+              className={
+                isUnread
+                  ? 'truncate font-semibold text-blue-600 transition-colors group-hover:text-blue-500 dark:text-blue-400 dark:group-hover:text-blue-300'
+                  : 'truncate font-normal text-slate-600 transition-colors group-hover:text-blue-600 dark:text-slate-300 dark:group-hover:text-blue-400'
+              }
+            >
+              {record.title || '-'}
+            </span>
+          </button>
+        );
+      },
     },
     {
       title: t('status'),
@@ -122,27 +145,42 @@ const InboxList = () => {
       colSize: 0.625,
       fieldProps: {
         options: getRecipientStatusOptions(t),
+        style: { width: '100%' },
       },
       width: 100,
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return <Tag color={config.color} className="!m-0">{config.text}</Tag>;
       },
     },
     {
       title: t('readAt'),
       dataIndex: 'readAt',
       width: 180,
-      valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.readAt && dayjs(record.readAt).isValid() ? (
+          <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+            {dayjs(record.readAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400 dark:text-slate-500">-</span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
       width: 180,
-      valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt && dayjs(record.createdAt).isValid() ? (
+          <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400 dark:text-slate-500">-</span>
+        ),
     },
     {
       // 创建时间区间搜索：只进搜索表单不进表格；transform 映射为 go-crud 的时间范围
@@ -166,6 +204,7 @@ const InboxList = () => {
       },
       fieldProps: {
         showTime: true,
+        style: { width: '100%' },
         // 快捷区间（对齐 ele/vben）：今天/昨天/本周/上周/本月/上月
         presets: [
           {
@@ -199,6 +238,7 @@ const InboxList = () => {
       title: t('action'),
       valueType: 'option',
       width: 180,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}

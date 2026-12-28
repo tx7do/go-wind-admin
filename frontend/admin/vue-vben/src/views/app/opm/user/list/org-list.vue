@@ -13,7 +13,7 @@ import { $t } from '@vben/locales';
 import { VbenIconButton } from '@vben-core/shadcn-ui';
 import { mapTree } from '@vben-core/shared/utils';
 
-import { Select } from 'ant-design-vue';
+import { Input, Select, Tree } from 'ant-design-vue';
 
 import { type identityservicev1_OrgUnit as OrgUnit } from '#/api';
 
@@ -134,7 +134,7 @@ function handleMenuUnselectedAll(_data: any) {
  * 展开单个节点
  * @param keys
  */
-const handleExpandNode = (keys: string[]) => {
+const handleExpandNode = (keys: (number | string)[]) => {
   expandedKeys.value = keys;
   autoExpandParent.value = false;
 };
@@ -263,17 +263,51 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- 对齐 React OrgList：统一单张 L1 卡片（顶栏回显 + 全宽租户选择 + 搜索与 3 枚直出工具钮） -->
+  <!-- 对齐 React OrgList：统一单张 L1 卡片（标题行含工具钮 + 冷海军蓝当前选择条 + 全宽租户选择 + 100% 宽度搜索框） -->
   <div class="dept-container mr-3 h-full rounded-xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#111827]">
     <div class="org-header border-b border-slate-200 dark:border-white/[0.08]">
-      <div class="text-sm font-semibold text-foreground">
-        {{ $t('page.orgUnit.moduleName') }}
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-semibold text-foreground">
+          {{ $t('page.orgUnit.moduleName') }}
+        </span>
+        <div class="flex items-center gap-0.5">
+          <VbenIconButton :title="$t('ui.tree.expand_all')" @click="handleMenuExpandAll({})">
+            <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7 15 5 5 5-5" />
+              <path d="m7 9 5-5 5 5" />
+            </svg>
+          </VbenIconButton>
+          <VbenIconButton :title="$t('ui.tree.collapse_all')" @click="handleMenuCollapseAll({})">
+            <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7 20 5-5 5 5" />
+              <path d="m7 4 5 5 5-5" />
+            </svg>
+          </VbenIconButton>
+          <VbenIconButton :title="$t('ui.tree.unselect_all')" @click="handleMenuUnselectedAll({})">
+            <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m15 9-6 6" />
+              <path d="m9 9 6 6" />
+            </svg>
+          </VbenIconButton>
+        </div>
       </div>
-      <div class="current-node">
-        <span class="current-label">
+
+      <!-- 当前选择回显 -->
+      <div
+        class="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs dark:border-[#243247] dark:bg-[#0f172a]/55"
+        :title="selectedTitle || $t('page.orgUnit.allUnits')"
+      >
+        <span class="shrink-0 text-slate-500 dark:text-slate-400">
           {{ $t('page.orgUnit.currentSelection') }}
         </span>
-        <span class="current-value" :title="selectedTitle">
+        <span
+          :class="
+            selectedTitle
+              ? 'truncate font-medium text-blue-600 dark:text-blue-300'
+              : 'truncate font-medium text-slate-600 dark:text-slate-300'
+          "
+        >
           {{ selectedTitle || $t('page.orgUnit.allUnits') }}
         </span>
       </div>
@@ -290,44 +324,23 @@ onMounted(async () => {
         @change="handleTenantChanged"
       />
 
-      <div class="search-row">
-        <a-input
-          class="search-input"
-          allow-clear
-          v-model:value="searchValue"
-          :placeholder="$t('ui.input-search.placeholder')"
-        >
-          <template #prefix>
-            <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          </template>
-        </a-input>
-        <VbenIconButton :title="$t('ui.tree.expand_all')" @click="handleMenuExpandAll({})">
-          <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m7 15 5 5 5-5" />
-            <path d="m7 9 5-5 5 5" />
+      <Input
+        class="w-full"
+        allow-clear
+        v-model:value="searchValue"
+        :placeholder="$t('ui.input-search.placeholder')"
+      >
+        <template #prefix>
+          <svg class="size-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
-        </VbenIconButton>
-        <VbenIconButton :title="$t('ui.tree.collapse_all')" @click="handleMenuCollapseAll({})">
-          <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m7 20 5-5 5 5" />
-            <path d="m7 4 5 5 5-5" />
-          </svg>
-        </VbenIconButton>
-        <VbenIconButton :title="$t('ui.tree.unselect_all')" @click="handleMenuUnselectedAll({})">
-          <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="m15 9-6 6" />
-            <path d="m9 9 6 6" />
-          </svg>
-        </VbenIconButton>
-      </div>
+        </template>
+      </Input>
     </div>
 
     <div class="tree-scroll">
-      <a-tree
+      <Tree
         :expanded-keys="expandedKeys"
         :auto-expand-parent="autoExpandParent"
         :tree-data="treeData"
@@ -350,7 +363,7 @@ onMounted(async () => {
             <span v-else>{{ title }}</span>
           </span>
         </template>
-      </a-tree>
+      </Tree>
     </div>
   </div>
 </template>
@@ -372,38 +385,11 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.search-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .tree-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding: 6px 6px 10px;
-}
-
-.current-node {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-
-  .current-label {
-    color: hsl(var(--muted-foreground));
-    white-space: nowrap;
-  }
-
-  .current-value {
-    color: hsl(var(--foreground));
-    font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
 .node-title {
@@ -418,11 +404,5 @@ onMounted(async () => {
     height: 14px;
     color: hsl(var(--muted-foreground));
   }
-}
-
-.search-input {
-  flex: 1 1 0;
-  min-width: 0;
-  width: 100%;
 }
 </style>

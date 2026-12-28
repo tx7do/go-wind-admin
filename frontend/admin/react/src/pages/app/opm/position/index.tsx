@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { TableExportButton } from '@go-wind/admin-react';
+import { TableExportButton, ListTable, PaginationQuery } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, Typography, App } from 'antd';
+import dayjs from 'dayjs';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -13,7 +13,6 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { identityservicev1_Position as Position } from '@/api/generated/admin/service/v1';
-import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListPositions, useCreatePosition, useDeletePosition } from '@/api/hooks/position';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import ImportModal from '@/components/common/ImportModal';
@@ -36,7 +35,6 @@ const PositionManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -77,10 +75,24 @@ const PositionManagement = () => {
     {
       title: t('name'),
       dataIndex: 'name',
+      width: 160,
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
+      width: 210,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('type'),
@@ -93,31 +105,48 @@ const PositionManagement = () => {
       render: (_, record) => {
         const type = record.type as keyof typeof positionTypeMap;
         const config = positionTypeMap[type] || { text: type, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return type ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('description'),
       dataIndex: 'description',
+      width: 240,
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.description ? (
+          <span>{record.description}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('orgUnitName'),
       dataIndex: 'orgUnitName',
-      width: 150,
+      width: 140,
       hideInSearch: true,
+      render: (_, record) =>
+        record.orgUnitName ? (
+          <span>{record.orgUnitName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('headcount'),
       dataIndex: 'headcount',
-      width: 80,
+      width: 84,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.headcount ?? 0}</span>
+      ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -125,31 +154,50 @@ const PositionManagement = () => {
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
-      width: 70,
+      width: 72,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.sortOrder ?? 0}</span>
+      ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 180,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.remark ? (
+          <span>{record.remark}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -211,9 +259,11 @@ const PositionManagement = () => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
+              defaultCollapsed: false,
+              collapseRender: false,
             }}
             pagination={{
               defaultPageSize: 20,
@@ -231,8 +281,7 @@ const PositionManagement = () => {
               </Button>,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -256,7 +305,6 @@ const PositionManagement = () => {
         </div>
       </ContentContainer>
 
-      {/* 职位编辑/创建 Drawer */}
       <PositionDrawer
         open={drawerOpen}
         mode={drawerMode}
@@ -270,7 +318,6 @@ const PositionManagement = () => {
         }}
       />
 
-      {/* Excel 导入 */}
       <ImportModal
         open={importOpen}
         fields={importFields}

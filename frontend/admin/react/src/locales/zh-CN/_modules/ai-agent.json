@@ -21,6 +21,7 @@
   "saveFailed": "保存失败",
   "requiredName": "请输入应用名称",
   "openCanvas": "画布",
+  "testRun": "试运行",
   "canvas": {
     "title": "画布编辑器",
     "save": "保存画布",
@@ -68,6 +69,7 @@
     "invalidVarName": "变量名只能是字母/数字/下划线且不以数字开头",
     "varName": "变量名",
     "varLabel": "显示名",
+    "defaultQuestionLabel": "提问",
     "addVar": "添加输入变量",
     "remove": "删除",
     "configAutoSaved": "配置修改即时写入画布，点「保存画布」才落库",
@@ -96,6 +98,10 @@
   },
   "test": {
     "title": "试运行",
+    "titleWithName": "试运行（{{name}}）",
+    "inputTitle": "输入参数",
+    "resultTitle": "运行结果",
+    "inputPlaceholder": "请输入{{label}}",
     "run": "运行",
     "requiredInput": "该项必填",
     "noInputs": "开始节点未声明输入变量",

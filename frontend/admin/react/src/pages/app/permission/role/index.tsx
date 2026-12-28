@@ -1,22 +1,25 @@
 import { useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { TableExportButton } from '@go-wind/admin-react';
+import {
+  TableExportButton,
+  ListTable,
+  PaginationQuery,
+  TABLE,
+  useUserStore,
+} from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, Typography, App } from 'antd';
+import dayjs from 'dayjs';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { permissionservicev1_Role as Role } from '@/api/generated/admin/service/v1';
-import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListRoles, useDeleteRole } from '@/api/hooks/role';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getStatusMap, getStatusOptions, getDataScopeMap } from './constants';
 import RoleDrawer from './components/RoleDrawer';
-import { TABLE } from '@go-wind/admin-react';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
-import { useUserStore } from '@go-wind/admin-react';
 
 /**
  * 角色管理页面
@@ -26,13 +29,10 @@ const RoleManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-  // 角色值（code）仅平台管理员可见/可搜——其余用户的角色码由系统生成，
-  // 页面不再展示与维护（issue #14）。
+  // 角色值（code）仅平台管理员可见/可搜
   const isPlatformAdmin =
     useUserStore((s) => s.userRoles?.includes('platform:admin')) ?? false;
 
-
-  // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selectedRole, setSelectedRole] = useState<Role | undefined>();
@@ -40,7 +40,6 @@ const RoleManagement = () => {
   const statusMap = getStatusMap(t);
   const dataScopeMap = getDataScopeMap(t);
 
-  // 删除操作
   const deleteMutation = useDeleteRole({
     onSuccess: () => {
       message.success(t('deleteSuccess'));
@@ -52,48 +51,59 @@ const RoleManagement = () => {
     },
   });
 
-  // 列配置
   const columns: ProColumns<Role>[] = [
-    {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, _record, index) => {
-        const pagination = actionRef.current?.pageInfo;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || TABLE.DEFAULT_PAGE_SIZE;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
     {
       title: t('name'),
       dataIndex: 'name',
-      width: 150,
+      width: 170,
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
-      width: 150,
+      width: 220,
       hideInTable: !isPlatformAdmin,
       hideInSearch: !isPlatformAdmin,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('parentName'),
       dataIndex: 'parentName',
       width: 130,
       hideInSearch: true,
+      render: (_, record) =>
+        record.parentName ? (
+          <span>{record.parentName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('tenantName'),
       dataIndex: 'tenantName',
       width: 150,
       hideInSearch: true,
+      render: (_, record) =>
+        record.tenantName ? (
+          <span>{record.tenantName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -101,7 +111,11 @@ const RoleManagement = () => {
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? (
+          <Tag color={config.color}>{config.text}</Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
@@ -110,27 +124,50 @@ const RoleManagement = () => {
       width: 120,
       hideInSearch: true,
       render: (_, record) => {
-        const ds = record.dataScope as keyof typeof dataScopeMap;
-        const config = dataScopeMap[ds] || { text: ds, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        const ds = record.dataScope as string | undefined;
+        if (!ds || ds === 'UNSPECIFIED' || ds === 'DATA_SCOPE_UNSPECIFIED') {
+          return <span className="text-slate-400">-</span>;
+        }
+        const config = dataScopeMap[ds];
+        return config ? (
+          <Tag color={config.color}>{config.text}</Tag>
+        ) : (
+          <Tag color="default">{ds}</Tag>
+        );
       },
     },
     {
       title: t('description'),
       dataIndex: 'description',
+      width: 260,
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.description ? (
+          <span>{record.description}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 180,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -192,9 +229,11 @@ const RoleManagement = () => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
+              defaultCollapsed: false,
+              collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -205,8 +244,7 @@ const RoleManagement = () => {
               <TableExportButton key="export" fetcher={fetchListRoles} columns={columns} filename="roles" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -230,7 +268,6 @@ const RoleManagement = () => {
         </div>
       </ContentContainer>
 
-      {/* 角色编辑/创建 Drawer */}
       <RoleDrawer
         open={drawerOpen}
         mode={drawerMode}

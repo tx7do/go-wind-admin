@@ -90,6 +90,7 @@
       :title="t('pages.notification_template.renderTitle', { name: renderTarget?.name ?? '' })"
       width="580px"
       align-center
+      append-to-body
       :close-on-click-modal="false"
       @closed="renderTarget = undefined; renderResult = undefined"
     >

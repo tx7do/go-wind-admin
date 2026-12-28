@@ -1,5 +1,5 @@
 <template>
-  <el-dropdown ref="dropdownRef" class="notice__dropdown" trigger="click">
+  <el-dropdown ref="dropdownRef" class="notice__dropdown" trigger="click" placement="bottom-end">
     <div class="notice__trigger">
       <el-badge v-if="unreadTotal > 0" :value="unreadTotal" :max="99">
         <SvgIcon icon="bell" />
@@ -26,7 +26,7 @@
             :disabled="unreadTotal <= 0"
             @click="readAll"
           >
-            <el-icon class="mr-4px"><Check /></el-icon>
+            <el-icon class="mr-1"><Check /></el-icon>
             {{ t("core.notice.markAllRead") }}
           </el-button>
         </div>
@@ -57,7 +57,7 @@
                 </div>
               </div>
 
-              <span class="notice-item__time">{{ fromNow(item.createdAt) }}</span>
+              <span v-if="fromNow(item.createdAt)" class="notice-item__time">{{ fromNow(item.createdAt) }}</span>
             </div>
           </template>
 
@@ -72,7 +72,7 @@
 
         <!-- 底部：进入收件箱 -->
         <div class="notice-dropdown__footer">
-          <el-button link type="primary" size="small" @click="goInbox">
+          <el-button text type="primary" size="small" class="w-full !h-8" @click="goInbox">
             {{ t("core.notice.viewAll") }}
           </el-button>
         </div>
@@ -116,11 +116,11 @@ function stripHtml(html?: string): string {
     .slice(0, 46);
 }
 
-/** 相对时间（如"5 分钟前"），跟随界面语言 */
+/** 相对时间（如"5 分钟前"），跟随界面语言；无时间返回空串不占右侧视觉空间 */
 function fromNow(value?: string): string {
-  if (!value) return "-";
+  if (!value) return "";
   const d = dateUtil(value);
-  if (!d.isValid()) return "-";
+  if (!d.isValid()) return "";
   return String(locale.value).startsWith("zh")
     ? d.locale("zh-cn").fromNow()
     : d.fromNow();
@@ -193,8 +193,9 @@ function goInbox() {
   box-sizing: border-box;
   padding: 10px 10px 6px;
   background-color: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  box-shadow: var(--el-box-shadow-light);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 
   // 头部
   &__header {
@@ -249,7 +250,7 @@ function goInbox() {
 .notice-item {
   display: flex;
   gap: 10px;
-  align-items: center;
+  align-items: flex-start;
   padding: 9px 8px;
   cursor: pointer;
   border-radius: 8px;
@@ -262,7 +263,7 @@ function goInbox() {
   &__dot {
     width: 6px;
     height: 6px;
-    margin-top: 6px;
+    margin-top: 7px;
     flex-shrink: 0;
     background: transparent;
     border-radius: 50%;

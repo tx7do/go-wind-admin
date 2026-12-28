@@ -192,6 +192,12 @@ function buildRowActions(): TableAction[] {
       onClick: (row) => openEdit(row),
     },
     {
+      key: 'test-run',
+      label: $t('page.aiAgent.testRun'),
+      icon: h(LucideCirclePlay),
+      onClick: (row) => openRun(row),
+    },
+    {
       key: 'runs',
       label: $t('page.aiAgent.runsTitle'),
       icon: h(LucideHistory),
@@ -202,12 +208,6 @@ function buildRowActions(): TableAction[] {
       label: $t('page.aiAgent.openRevisions'),
       icon: h(LucideRotateCcw),
       onClick: (row) => openRevisions(row),
-    },
-    {
-      key: 'test-run',
-      label: $t('page.aiAgent.testRun'),
-      icon: h(LucideCirclePlay),
-      onClick: (row) => openRun(row),
     },
     {
       key: 'delete',

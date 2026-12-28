@@ -4,11 +4,13 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag, TypographyText } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { type identityservicev1_Position as Position } from '#/api';
 import {
   fetchListPositions,
   PaginationQuery,
@@ -21,14 +23,12 @@ import {
   useCreatePosition,
   useDeletePosition,
 } from '#/api';
-import { type identityservicev1_Position as Position } from '#/api';
 import ImportModal from '#/components/ImportModal.vue';
-import type { ImportField } from '#/utils/import';
-import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
+import type { ImportField } from '#/utils/import';
 
 import PositionDrawer from './position-drawer.vue';
 
@@ -107,7 +107,6 @@ const gridOptions: VxeGridProps<Position> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-
         return await fetchListPositions(
           new PaginationQuery({
             paging: { page: page.currentPage, pageSize: page.pageSize },
@@ -121,35 +120,70 @@ const gridOptions: VxeGridProps<Position> = {
   columns: [
     // 弹性列一律给 minWidth（同 org_unit：裸弹性列在窄视口被钳到 40px 且溢出被
     // 裁剪——表头折行、固定列前露画布黑带、滚动失灵）。
-    { title: $t('page.position.name'), field: 'name', minWidth: 140 },
-    { title: $t('page.position.code'), field: 'code', minWidth: 100 },
+    {
+      title: $t('page.position.name'),
+      field: 'name',
+      minWidth: 150,
+      slots: { default: 'name' },
+    },
+    {
+      title: $t('page.position.code'),
+      field: 'code',
+      minWidth: 180,
+      slots: { default: 'code' },
+    },
     {
       title: $t('page.position.type'),
       field: 'type',
       slots: { default: 'type' },
       width: 95,
     },
-    { title: $t('page.position.description'), field: 'description', minWidth: 120 },
+    {
+      title: $t('page.position.description'),
+      field: 'description',
+      minWidth: 200,
+      showOverflow: true,
+      slots: { default: 'description' },
+    },
     {
       title: $t('page.position.orgUnitName'),
       field: 'orgUnitName',
-      width: 150,
+      width: 140,
+      slots: { default: 'orgUnitName' },
     },
-    { title: $t('page.position.headcount'), field: 'headcount', width: 80 },
+    {
+      title: $t('page.position.headcount'),
+      field: 'headcount',
+      width: 84,
+      align: 'right',
+      slots: { default: 'headcount' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',
       slots: { default: 'status' },
-      width: 95,
+      width: 90,
     },
-    { title: $t('ui.table.sortOrder'), field: 'sortOrder', width: 70 },
+    {
+      title: $t('ui.table.sortOrder'),
+      field: 'sortOrder',
+      width: 72,
+      align: 'right',
+      slots: { default: 'sortOrder' },
+    },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      width: 168,
+      slots: { default: 'createdAt' },
     },
-    { title: $t('ui.table.remark'), field: 'remark', minWidth: 100 },
+    {
+      title: $t('ui.table.remark'),
+      field: 'remark',
+      minWidth: 120,
+      showOverflow: true,
+      slots: { default: 'remark' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
@@ -174,7 +208,7 @@ const importFields: ImportField[] = [
   { label: $t('page.position.type'), prop: 'type' },
   { label: $t('ui.table.status'), prop: 'status' },
   { label: $t('page.position.headcount'), prop: 'headcount' },
-  { label: $t('ui.table.sortOrder'), prop: 'sortOrder' },
+  { label: $t('page.position.sortOrder'), prop: 'sortOrder' },
   { label: $t('page.position.description'), prop: 'description' },
   { label: $t('ui.table.remark'), prop: 'remark' },
 ];
@@ -205,7 +239,6 @@ function openDrawer(create: boolean, row?: any) {
 
 /* 创建 */
 function handleCreate() {
-
   openDrawer(true);
 }
 
@@ -216,7 +249,6 @@ function handleEdit(row: any) {
 
 /* 删除 */
 async function handleDelete(row: any) {
-
   try {
     await deletePosition({ id: row.id });
 
@@ -262,21 +294,65 @@ function buildRowActions(): TableAction[] {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.opm.position')">
       <template #toolbar-tools>
-        <a-button class="mr-2" @click="importOpen = true">
+        <Button class="mr-2" @click="importOpen = true">
           {{ $t('ui.import.title') }}
-        </a-button>
+        </Button>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="positions" />
-        <TableAddButton @click="handleCreate" />
+        <Button type="primary" class="whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
       </template>
-      <template #status="{ row }">
-        <a-tag :color="statusToColor(row.status)">
-          {{ statusToName(row.status) }}
-        </a-tag>
+      <template #name="{ row }">
+        <span class="font-medium">{{ row.name || '-' }}</span>
+      </template>
+      <template #code="{ row }">
+        <TypographyText
+          v-if="row.code"
+          :copyable="{ text: row.code }"
+          class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ row.code }}
+        </TypographyText>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #type="{ row }">
-        <a-tag :color="positionTypeToColor(row.type)">
+        <Tag v-if="row.type" :color="positionTypeToColor(row.type)">
           {{ positionTypeToName(row.type) }}
-        </a-tag>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #description="{ row }">
+        <span v-if="row.description">{{ row.description }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #orgUnitName="{ row }">
+        <span v-if="row.orgUnitName">{{ row.orgUnitName }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #headcount="{ row }">
+        <span class="font-mono text-xs tabular-nums">{{ row.headcount ?? 0 }}</span>
+      </template>
+      <template #status="{ row }">
+        <Tag v-if="row.status" :color="statusToColor(row.status)">
+          {{ statusToName(row.status) }}
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #sortOrder="{ row }">
+        <span class="font-mono text-xs tabular-nums">{{ row.sortOrder ?? 0 }}</span>
+      </template>
+      <template #createdAt="{ row }">
+        <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #remark="{ row }">
+        <span v-if="row.remark">{{ row.remark }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

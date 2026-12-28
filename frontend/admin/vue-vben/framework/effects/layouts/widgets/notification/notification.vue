@@ -65,7 +65,7 @@ function handleClick() {
 <template>
   <VbenPopover
     v-model:open="open"
-    content-class="relative right-2 w-[336px] p-0"
+    content-class="relative right-3 w-[336px] border border-slate-200 p-0 shadow-xl dark:border-[#263349] dark:bg-[#111827]"
   >
     <template #trigger>
       <div class="flex-center mr-2 h-full" @click.stop="toggle()">
@@ -115,7 +115,7 @@ function handleClick() {
           variant="ghost"
           @click="handleMakeAll"
         >
-          <Check class="size-3.5" />
+          <Check class="mr-1 size-3.5" />
           {{ $t('ui.widgets.markAllAsRead') }}
         </VbenButton>
       </div>
@@ -126,11 +126,11 @@ function handleClick() {
           <div
             v-for="item in notifications"
             :key="item.id"
-            class="hover:bg-accent flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-[9px]"
+            class="hover:bg-accent flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2 py-[9px]"
             @click="handleClick()"
           >
             <span
-              class="mt-1.5 size-1.5 shrink-0 rounded-full"
+              class="mt-[7px] size-1.5 shrink-0 rounded-full"
               :class="item.isRead ? 'bg-transparent' : 'bg-primary'"
             ></span>
             <div class="min-w-0 flex-1">
@@ -151,7 +151,10 @@ function handleClick() {
                 {{ item.message }}
               </p>
             </div>
-            <span class="text-muted-foreground shrink-0 text-xs">
+            <span
+              v-if="item.date && item.date !== '-'"
+              class="text-muted-foreground mt-0.5 shrink-0 text-xs"
+            >
               {{ item.date }}
             </span>
           </div>
@@ -166,9 +169,10 @@ function handleClick() {
       </div>
 
       <!-- 底部：进入收件箱 -->
-      <div class="border-border mt-1 border-t pt-2 text-center">
+      <div class="border-border mt-1 border-t pt-1.5 text-center">
         <VbenButton
-          class="text-primary"
+          class="h-8 w-full rounded-md"
+          style="color: var(--gowind-primary-text)"
           size="sm"
           variant="ghost"
           @click="handleClick()"

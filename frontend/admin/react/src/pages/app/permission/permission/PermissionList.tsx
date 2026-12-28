@@ -1,15 +1,12 @@
 import { useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { TableExportButton } from '@go-wind/admin-react';
+import { TableExportButton, ListTable, PaginationQuery, TABLE } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App, Empty, Popconfirm } from 'antd';
+import { Button, Tag, Typography, App, Empty, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { PaginationQuery } from '@go-wind/admin-react';
-import { TABLE } from '@go-wind/admin-react';
 import { fetchListPermissions, useDeletePermission, useSyncPermissions } from '@/api/hooks/permission';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionDrawer from './PermissionDrawer';
@@ -18,12 +15,13 @@ import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface PermissionListProps {
   groupId: number | null;
+  group?: any | null;
 }
 
 /**
  * 权限点列表
  */
-const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
+const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
   const { t } = useTranslation('permission');
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
@@ -35,7 +33,6 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
 
   const statusMap = getStatusMap(t);
 
-  // 删除 mutation
   const deleteMutation = useDeletePermission({
     onSuccess: () => {
       message.success(t('deleteSuccess'));
@@ -47,7 +44,6 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
     },
   });
 
-  // 同步权限点：按菜单树重建业务权限分组与权限点
   const syncMutation = useSyncPermissions({
     onSuccess: () => {
       message.success(t('syncSuccess'));
@@ -60,30 +56,47 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
     },
   });
 
-  // 列配置
   const columns: ProColumns<any>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
-      width: 150,
+      width: 160,
       fixed: 'left',
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
-      width: 150,
-      fixed: 'left',
+      width: 210,
+      ellipsis: true,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('groupName'),
       dataIndex: 'groupName',
-      width: 120,
+      width: 140,
       hideInSearch: true,
+      render: (_, record) =>
+        record.groupName ? (
+          <span className="text-slate-600 dark:text-slate-300">{record.groupName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -91,13 +104,14 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      fixed: 'right',
+      width: 140,
       render: (_, record) => (
         <TableActions
           record={record}
@@ -136,7 +150,20 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
           <ListTable<any>
             actionRef={actionRef}
             columns={columns}
-            headerTitle={false}
+            headerTitle={
+              group ? (
+                <span className="inline-flex items-center gap-2 text-sm font-medium">
+                  <span>{group.name}</span>
+                  {group.module && (
+                    <span className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-normal text-slate-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-400">
+                      {group.module}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                false
+              )
+            }
             params={{ groupId }}
             request={async (params) => {
               const query = new PaginationQuery({
@@ -163,9 +190,11 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
+              defaultCollapsed: false,
+              collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -188,8 +217,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
               </Popconfirm>,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setEditingPermission(null);

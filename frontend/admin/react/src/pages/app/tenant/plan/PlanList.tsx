@@ -22,7 +22,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PlanListProps {
   currentPlanId: number | null;
-  onPlanSelect: (planId: number) => void;
+  onPlanSelect: (plan: any) => void;
 }
 
 /**
@@ -53,51 +53,80 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
     },
   });
 
-  // 列配置
+  // 列配置（精简主视图列，避免半屏截断；次要列收进列设置/导出）
   const columns: ProColumns<any>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
+      width: 120,
+      ellipsis: true,
     },
     {
       title: t('versionLabel'),
       dataIndex: 'version',
+      width: 96,
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
         options: getPlanVersionOptions(t),
       },
       render: (_, record) => {
-        const item = (versionMap as Record<string, { text: string; color: string }>)[record.version as string];
-        return item ? <Tag color={item.color}>{item.text}</Tag> : '-';
+        const item = (versionMap as Record<string, { text: string; color: string }>)[
+          record.version as string
+        ];
+        return item ? (
+          <Tag color={item.color} className="m-0">
+            {item.text}
+          </Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
       title: t('expiryPolicyLabel'),
       dataIndex: 'expiryPolicy',
+      width: 112,
       valueType: 'select',
       fieldProps: {
+        allowClear: true,
         options: getExpiryPolicyOptions(t),
       },
       render: (_, record) => {
-        const item = (expiryPolicyMap as Record<string, { text: string; color: string }>)[record.expiryPolicy as string];
-        return item ? <Tag color={item.color}>{item.text}</Tag> : '-';
+        const item = (expiryPolicyMap as Record<string, { text: string; color: string }>)[
+          record.expiryPolicy as string
+        ];
+        return item ? (
+          <Tag color={item.color} className="m-0">
+            {item.text}
+          </Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
       title: t('dataRetentionDays'),
       dataIndex: 'dataRetentionDays',
+      width: 100,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.dataRetentionDays ?? 0}</span>
+      ),
     },
     {
       title: t('description'),
       dataIndex: 'description',
       hideInSearch: true,
+      hideInTable: true,
       ellipsis: true,
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
       hideInSearch: true,
+      hideInTable: true,
       ellipsis: true,
     },
     {
@@ -105,12 +134,14 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
       dataIndex: 'createdAt',
       valueType: 'dateTime',
       hideInSearch: true,
+      hideInTable: true,
       sorter: true,
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      width: 140,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -178,10 +209,12 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
             };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender,
+          search={{
+            optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: false, collapseRender: false,
-            span: 12,
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: 8,
           }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -192,8 +225,7 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
             <TableExportButton key="export" fetcher={fetchListPlans} columns={columns} filename="plans" />,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingPlan(null);
@@ -215,7 +247,7 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
           cardBordered={false}
           onRow={(record) => ({
             onClick: () => {
-              onPlanSelect(record.id);
+              onPlanSelect(record);
             },
             className: record.id === currentPlanId ? 'ant-table-row-selected' : undefined,
             style: {

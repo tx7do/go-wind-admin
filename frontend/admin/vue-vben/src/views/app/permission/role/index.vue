@@ -4,9 +4,10 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { computed, h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag, TypographyText } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useUserStore } from '@vben/stores';
@@ -24,7 +25,6 @@ import { type permissionservicev1_Role as Role } from '#/api';
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import RoleDrawer from './role-drawer.vue';
@@ -114,13 +114,34 @@ const gridOptions: VxeGridProps<Role> = {
   },
 
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.role.name'), field: 'name' },
+    {
+      title: $t('page.role.name'),
+      field: 'name',
+      slots: { default: 'name' },
+      minWidth: 170,
+    },
     ...(isPlatformAdmin.value
-      ? [{ title: $t('page.role.code'), field: 'code' }]
+      ? [
+          {
+            title: $t('page.role.code'),
+            field: 'code',
+            slots: { default: 'code' },
+            minWidth: 220,
+          },
+        ]
       : []),
-    { title: $t('page.role.parentName'), field: 'parentName' },
-    { title: $t('page.role.tenantName'), field: 'tenantName' },
+    {
+      title: $t('page.role.parentName'),
+      field: 'parentName',
+      slots: { default: 'parentName' },
+      minWidth: 130,
+    },
+    {
+      title: $t('page.role.tenantName'),
+      field: 'tenantName',
+      slots: { default: 'tenantName' },
+      minWidth: 150,
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',
@@ -131,14 +152,19 @@ const gridOptions: VxeGridProps<Role> = {
       title: $t('page.role.dataScope'),
       field: 'dataScope',
       slots: { default: 'dataScope' },
-      width: 95,
+      width: 120,
     },
-    { title: $t('ui.table.description'), field: 'description' },
+    {
+      title: $t('ui.table.description'),
+      field: 'description',
+      slots: { default: 'description' },
+      minWidth: 220,
+    },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      slots: { default: 'createdAt' },
+      width: 168,
     },
     {
       title: $t('ui.table.action'),
@@ -235,17 +261,63 @@ function buildRowActions(): TableAction[] {
     <Grid :table-title="$t('menu.permission.role')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="roles" />
-        <TableAddButton @click="handleCreate" />
+        <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
+      </template>
+      <template #name="{ row }">
+        <span v-if="row.name" class="font-medium">{{ row.name }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #code="{ row }">
+        <TypographyText
+          v-if="row.code"
+          :copyable="{ text: row.code }"
+          class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ row.code }}
+        </TypographyText>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #parentName="{ row }">
+        <span v-if="row.parentName">{{ row.parentName }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #tenantName="{ row }">
+        <span v-if="row.tenantName">{{ row.tenantName }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #status="{ row }">
-        <a-tag :color="statusToColor(row.status)">
+        <Tag v-if="row.status" :color="statusToColor(row.status)">
           {{ statusToName(row.status) }}
-        </a-tag>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #dataScope="{ row }">
-        <a-tag :color="dataScopeToColor(row.dataScope)">
+        <span
+          v-if="
+            !row.dataScope ||
+            row.dataScope === 'UNSPECIFIED' ||
+            row.dataScope === 'DATA_SCOPE_UNSPECIFIED'
+          "
+          class="text-slate-400"
+        >-</span>
+        <Tag v-else :color="dataScopeToColor(row.dataScope)">
           {{ roleDataScopeToName(row.dataScope) }}
-        </a-tag>
+        </Tag>
+      </template>
+      <template #description="{ row }">
+        <span v-if="row.description">{{ row.description }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #createdAt="{ row }">
+        <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

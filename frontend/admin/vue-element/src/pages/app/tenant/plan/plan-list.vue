@@ -9,20 +9,35 @@
     >
       <!-- 套餐版本 -->
       <template #version="scope: any">
-        <ElTag size="small" round :type="planVersionToType(scope.row.version)">
+        <ElTag
+          v-if="scope.row.version"
+          size="small"
+          round
+          :type="planVersionToType(scope.row.version)"
+        >
           {{ planVersionToName(scope.row.version) }}
         </ElTag>
+        <span v-else class="text-slate-400 dark:text-slate-500">-</span>
       </template>
 
       <!-- 到期处置策略 -->
       <template #expiryPolicy="scope: any">
         <ElTag
+          v-if="scope.row.expiryPolicy"
           size="small"
           round
           :type="planExpiryPolicyToType(scope.row.expiryPolicy)"
         >
           {{ planExpiryPolicyToName(scope.row.expiryPolicy) }}
         </ElTag>
+        <span v-else class="text-slate-400 dark:text-slate-500">-</span>
+      </template>
+
+      <!-- 数据保留天数 -->
+      <template #dataRetentionDays="scope: any">
+        <span class="font-mono text-xs tabular-nums">
+          {{ scope.row.dataRetentionDays ?? 0 }}
+        </span>
       </template>
     </ProPage>
 
@@ -32,8 +47,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { ElTag } from "element-plus";
+import { Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -51,6 +67,10 @@ import {
 } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
 import { usePlanViewStore } from "@/pages/app/tenant/plan/plan-view.state";
+
+const emit = defineEmits<{
+  select: [plan: any];
+}>();
 
 const { mutateAsync: deletePlan } = useDeletePlan();
 const planViewStore = usePlanViewStore();
@@ -103,7 +123,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deletePlan({ id: ids as any });
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", plain: false, icon: Plus },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: {
       border: true,
@@ -111,8 +137,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
       height: "auto",
       "show-overflow": "title",
       "show-header-overflow": "title",
+      "row-class-name": ({ row }: any) =>
+        row?.id && String(row.id) === String(planViewStore.currentPlanId)
+          ? "is-selected-plan-row"
+          : "",
     },
-    // 左栏分栏主表：内容列不设宽度（均分贴合容器防横向溢出），仅操作列定宽
+    // 精简主视图列，避免半屏截断；次要列（description/remark/createdAt）已移除
     columns: [
       {
         prop: "name",
@@ -133,26 +163,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "dataRetentionDays",
         label: $t("pages.plan.dataRetentionDays"),
         align: "right",
-      },
-      {
-        prop: "description",
-        label: $t("common.table.description"),
-        align: "left",
-      },
-      {
-        prop: "remark",
-        label: $t("common.table.remark"),
-        align: "left",
-      },
-      {
-        prop: "createdAt",
-        label: $t("common.table.createdAt"),
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        slotName: "dataRetentionDays",
       },
       {
         prop: "action",
         label: $t("common.table.action"),
+        fixed: "right",
         width: 150,
         cellType: "tool",
         buttons: [
@@ -177,10 +193,11 @@ function handleEdit(row: any) {
   modalApi.open({ create: false, row });
 }
 
-// 行点击联动 - 切换套餐时刷新套餐配额列表
+// 行点击联动 - 切换套餐时通知父组件并刷新套餐配额列表
 function handleRowClick(row: any) {
   if (row?.id) {
     planViewStore.setCurrentPlanId(row.id);
+    emit("select", row);
   }
 }
 </script>
@@ -191,5 +208,17 @@ function handleRowClick(row: any) {
   width: 100%;
   min-width: 0;
   flex-shrink: 0;
+
+  :deep(.vxe-body--row.is-selected-plan-row) {
+    background-color: color-mix(
+      in srgb,
+      var(--el-color-primary) 12%,
+      var(--el-bg-color)
+    ) !important;
+
+    > td:first-child {
+      box-shadow: inset 3px 0 0 var(--el-color-primary);
+    }
+  }
 }
 </style>

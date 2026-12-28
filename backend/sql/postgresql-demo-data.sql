@@ -419,20 +419,20 @@ INSERT INTO public.notification_templates (name, code, title_template, content_t
 -- AI agent 应用 + 修订快照（graph 为画布 JSON；SAVE=更新前留底，RESTORE=恢复前留底）
 INSERT INTO public.sys_ai_agent_apps (tenant_id, name, description, graph, enabled, created_by, created_at, updated_at) VALUES
     (0, '客服问答助手', '基于知识库检索的客服问答智能体（演示）',
-     '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}',
+     '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"提问","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}',
      true, 1, now() - interval '35 days', now() - interval '5 days')
 ;
 
 INSERT INTO public.sys_ai_agent_revisions (tenant_id, app_id, graph, source, created_by, created_at)
-SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}}],"edges":[]}', 'SAVE', 1, now() - interval '30 days'
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"提问","required":true}]}}],"edges":[]}', 'SAVE', 1, now() - interval '30 days'
 FROM public.sys_ai_agent_apps a
 WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
 UNION ALL
-SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"llm_1","type":"llm","position":{"x":180,"y":180},"data":{"systemPrompt":"你是客服助手。","userPrompt":"请回答：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":270},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'SAVE', 1, now() - interval '10 days'
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"提问","required":true}]}},{"id":"llm_1","type":"llm","position":{"x":180,"y":180},"data":{"systemPrompt":"你是客服助手。","userPrompt":"请回答：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":270},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'SAVE', 1, now() - interval '10 days'
 FROM public.sys_ai_agent_apps a
 WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
 UNION ALL
-SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"question","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'RESTORE', 1, now() - interval '5 days'
+SELECT a.tenant_id, a.id, '{"nodes":[{"id":"start_1","type":"start","position":{"x":120,"y":90},"data":{"inputVars":[{"name":"question","label":"提问","required":true}]}},{"id":"kb_1","type":"knowledge","position":{"x":150,"y":180},"data":{"topK":3}},{"id":"llm_1","type":"llm","position":{"x":180,"y":240},"data":{"systemPrompt":"你是客服助手，优先依据检索到的知识回答。","userPrompt":"参考：{{kb_1.chunks}} 问题：{{start_1.question}}","temperature":0.3}},{"id":"end_1","type":"end","position":{"x":240,"y":330},"data":{"output":"{{llm_1.answer}}"}}],"edges":[{"source":"start_1","target":"kb_1"},{"source":"kb_1","target":"llm_1"},{"source":"llm_1","target":"end_1"}]}', 'RESTORE', 1, now() - interval '5 days'
 FROM public.sys_ai_agent_apps a
 WHERE a.tenant_id = 0 AND a.name = '客服问答助手'
 ;

@@ -203,7 +203,7 @@ const PlanDrawer: React.FC<PlanDrawerProps> = ({
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 620 }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 620, placement: 'left' }}
       layout="vertical"
     >
       {/* 分组 1：基础配置 */}

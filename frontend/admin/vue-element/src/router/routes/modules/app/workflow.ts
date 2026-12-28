@@ -29,6 +29,7 @@ const routes: RouteRecordRaw[] = [
         path: "/workflow/designer",
         component: () => import("@/pages/app/workflow/designer.vue"),
         meta: {
+          activePath: "/workflow/approval-center",
           hideInMenu: true,
           icon: "lucide:pencil-ruler",
           title: "pages.workflow.designerTitle",

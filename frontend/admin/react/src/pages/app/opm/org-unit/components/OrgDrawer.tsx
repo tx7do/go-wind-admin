@@ -6,10 +6,8 @@ import {
   ProFormDigit,
   ProFormTextArea,
   ProFormSelect,
-  ProFormRadio,
-  ProFormSwitch,
 } from '@ant-design/pro-components';
-import { App, TreeSelect, Form } from 'antd';
+import { App, TreeSelect, Form, Segmented, Switch } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { identityservicev1_OrgUnit as OrgUnit } from '@/api/generated/admin/service/v1';
@@ -46,17 +44,17 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
   // 加载上级组织树和用户列表
   useEffect(() => {
     if (open) {
-      // 加载上级组织树
       fetchListOrgUnits(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
           const items = res?.items || [];
-          // 构建树形选择数据
           const treeData = buildOrgTreeSelect(items as any[], data?.id);
           setParentTreeData(treeData);
         })
-        .catch(() => setParentTreeData([]));
+        .catch((error) => {
+          console.error('Failed to fetch org units for OrgDrawer:', error);
+          setParentTreeData([]);
+        });
 
-      // 加载用户列表（负责人）
       fetchListUsers(new PaginationQuery({}))
         .then((res) => {
           const items = res?.items || [];
@@ -67,14 +65,16 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
             })),
           );
         })
-        .catch(() => setLeaderOptions([]));
+        .catch((error) => {
+          console.error('Failed to fetch users for OrgDrawer:', error);
+          setLeaderOptions([]);
+        });
     }
   }, [open, data?.id]);
 
   // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      // 使用 setTimeout 确保 DrawerForm 内部初始化完成后再设值
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
@@ -154,119 +154,151 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 640 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      <div className="space-y-4">
+        {/* 卡片 1：基础信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            基础信息
+          </div>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText
+              name="name"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
+              rules={[{ required: true, message: t('requiredName') }]}
+              fieldProps={{ allowClear: true }}
+            />
 
-      <ProFormText
-        name="code"
-        label={t('code')}
-        placeholder={t('codePlaceholder')}
-        rules={[{ required: true, message: t('requiredCode') }]}
-        fieldProps={{ allowClear: true }}
-      />
+            <ProFormText
+              name="code"
+              label={t('code')}
+              placeholder={t('codePlaceholder')}
+              rules={[{ required: true, message: t('requiredCode') }]}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+            />
 
-      <Form.Item
-        name="parentId"
-        label={t('parentId')}
-      >
-        <TreeSelect
-          showSearch
-          allowClear
-          treeDefaultExpandAll
-          placeholder={t('parentIdPlaceholder')}
-          treeData={parentTreeData}
-        />
-      </Form.Item>
+            <Form.Item name="parentId" label={t('parentId')}>
+              <TreeSelect
+                showSearch
+                allowClear
+                treeDefaultExpandAll
+                placeholder={t('parentIdPlaceholder')}
+                treeData={parentTreeData}
+              />
+            </Form.Item>
 
-      <ProFormSelect
-        name="leaderId"
-        label={t('leaderId')}
-        placeholder={t('leaderIdPlaceholder')}
-        options={leaderOptions}
-        fieldProps={{
-          showSearch: true,
-          allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
+            <ProFormSelect
+              name="leaderId"
+              label={t('leaderId')}
+              placeholder={t('leaderIdPlaceholder')}
+              options={leaderOptions}
+              fieldProps={{
+                showSearch: true,
+                allowClear: true,
+                filterOption: (input: string, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
 
-      <ProFormSelect
-        name="type"
-        label={t('type')}
-        placeholder={t('typePlaceholder')}
-        options={getOrgTypeOptions(t)}
-        rules={[{ required: true, message: t('requiredType') }]}
-        fieldProps={{
-          showSearch: true,
-          allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
+            <ProFormSelect
+              name="type"
+              label={t('type')}
+              placeholder={t('typePlaceholder')}
+              options={getOrgTypeOptions(t)}
+              rules={[{ required: true, message: t('requiredType') }]}
+              fieldProps={{
+                showSearch: true,
+                allowClear: true,
+                filterOption: (input: string, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        rules={[{ required: true }]}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+            <ProFormDigit
+              name="sortOrder"
+              label={t('sortOrder')}
+              placeholder={t('sortOrderPlaceholder')}
+              rules={[{ required: true }]}
+              fieldProps={{ precision: 0, min: 0, style: { width: '100%' }, className: 'font-mono tabular-nums' }}
+            />
+          </div>
 
-      <ProFormRadio.Group
-        name="status"
-        label={t('status')}
-        rules={[{ required: true }]}
-        options={getStatusOptions(t)}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
+          <Form.Item
+            name="status"
+            label={t('status')}
+            rules={[{ required: true }]}
+            className="!mb-0"
+          >
+            <Segmented options={getStatusOptions(t)} />
+          </Form.Item>
+        </div>
 
-      <ProFormSwitch name="isLegalEntity" label={t('isLegalEntity')} />
+        {/* 卡片 2：工商信息（标题栏右侧放法人实体开关） */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2 dark:border-[#243247]">
+            <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              工商信息
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {t('isLegalEntity')}
+              </span>
+              <Form.Item name="isLegalEntity" valuePropName="checked" className="!mb-0">
+                <Switch size="small" />
+              </Form.Item>
+            </div>
+          </div>
 
-      <ProFormText
-        name="registrationNumber"
-        label={t('registrationNumber')}
-        placeholder={t('registrationNumberPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText
+              name="registrationNumber"
+              label={t('registrationNumber')}
+              placeholder={t('registrationNumberPlaceholder')}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+            />
 
-      <ProFormText
-        name="taxId"
-        label={t('taxId')}
-        placeholder={t('taxIdPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
+            <ProFormText
+              name="taxId"
+              label={t('taxId')}
+              placeholder={t('taxIdPlaceholder')}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+            />
+          </div>
 
-      <ProFormText
-        name="address"
-        label={t('address')}
-        placeholder={t('addressPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
+          <ProFormText
+            name="address"
+            label={t('address')}
+            placeholder={t('addressPlaceholder')}
+            fieldProps={{ allowClear: true }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
 
-      <ProFormTextArea
-        name="description"
-        label={t('description')}
-        placeholder={t('descriptionPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+        {/* 卡片 3：描述与备注 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            描述与备注
+          </div>
 
-      <ProFormTextArea
-        name="remark"
-        label={t('remark')}
-        placeholder={t('remarkPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+          <ProFormTextArea
+            name="description"
+            label={t('description')}
+            placeholder={t('descriptionPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+          />
+
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            placeholder={t('remarkPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };
@@ -279,7 +311,6 @@ function buildOrgTreeSelect(items: any[], excludeId?: number | string): any[] {
   const result: any[] = [];
 
   for (const item of items) {
-    // 排除当前编辑节点
     if (excludeId && item.id === Number(excludeId)) continue;
 
     const node: any = {

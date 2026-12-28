@@ -56,6 +56,7 @@ const opm: RouteRecordRaw[] = [
         path: 'users/detail/:id',
         name: 'UserDetail',
         meta: {
+          activePath: '/opm/users',
           hideInMenu: true,
           title: $t('menu.opm.userDetail'),
           authority: ['sys:platform_admin', 'sys:tenant_manager'],

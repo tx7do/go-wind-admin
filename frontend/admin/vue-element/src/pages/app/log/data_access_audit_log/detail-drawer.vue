@@ -25,8 +25,13 @@
             <span class="truncate font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
               {{ data?.tableName || "-" }}
             </span>
-            <ElTag v-if="data?.dataCategory" size="small" effect="plain">
-              {{ data.dataCategory }}
+            <ElTag
+              v-if="data?.dataCategory"
+              size="small"
+              effect="light"
+              :type="dataAccessAuditLogCategoryToType(data.dataCategory)"
+            >
+              {{ dataAccessAuditLogCategoryToName(data.dataCategory) || data.dataCategory }}
             </ElTag>
           </div>
 
@@ -326,6 +331,8 @@ import {
   successToName,
   dataAccessAuditLogAccessTypeToType,
   dataAccessAuditLogAccessTypeToName,
+  dataAccessAuditLogCategoryToType,
+  dataAccessAuditLogCategoryToName,
 } from "@/api/composables";
 import type { auditservicev1_DataAccessAuditLog } from "@/api/generated/admin/service/v1";
 

@@ -6,5 +6,6 @@ export enum TabEnum {
   BASIC_INFO = "basicInfo",
   INTERNAL_MESSAGE = "internalMessage",
   LOGIN_AUDIT_LOG = "loginAuditLog",
+  LOGIN_LOG = "loginLog",
   PERMISSION_INFO = "permissionInfo",
 }

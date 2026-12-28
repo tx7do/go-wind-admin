@@ -7,11 +7,65 @@
       @edit="handleEdit"
       @toolbar="handleToolbar"
     >
+      <!-- 工具栏左侧：当前选中分组标题与模块标识 -->
+      <template #toolbar-left>
+        <span
+          v-if="permissionViewStore.currentGroup"
+          class="inline-flex items-center gap-2 text-sm font-medium"
+        >
+          <span>{{ permissionViewStore.currentGroup.name }}</span>
+          <span
+            v-if="permissionViewStore.currentGroup.module"
+            class="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-normal text-slate-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-400"
+          >
+            {{ permissionViewStore.currentGroup.module }}
+          </span>
+        </span>
+      </template>
+
+      <!-- 权限名称 -->
+      <template #name="scope: any">
+        <span v-if="scope.row.name" class="font-medium">{{ scope.row.name }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 权限编码（冷海军蓝等宽可复制徽标） -->
+      <template #code="scope: any">
+        <button
+          v-if="scope.row.code"
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-[#3b4f6e] dark:hover:bg-[#1a263b]"
+          :title="$t('common.button.copy')"
+          @click.stop="handleCopyCode(scope.row.code)"
+        >
+          <span class="truncate">{{ scope.row.code }}</span>
+          <ElIcon :size="12" class="flex-shrink-0 text-slate-400 dark:text-slate-500">
+            <CopyDocument />
+          </ElIcon>
+        </button>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 所属分组 -->
+      <template #groupName="scope: any">
+        <span v-if="scope.row.groupName" class="text-slate-600 dark:text-slate-300">
+          {{ scope.row.groupName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 状态 -->
       <template #status="scope: any">
-        <ElTag size="small" effect="plain" round :type="statusToType(scope.row.status)">
+        <ElTag
+          v-if="scope.row.status"
+          size="small"
+          effect="plain"
+          round
+          :type="statusToType(scope.row.status)"
+        >
           {{ statusToName(scope.row.status) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
 
@@ -22,7 +76,8 @@
 
 <script lang="ts" setup>
 import { ref, watch, onMounted } from "vue";
-import { ElTag, ElMessage, ElMessageBox } from "element-plus";
+import { ElIcon, ElTag, ElMessage, ElMessageBox } from "element-plus";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types";
@@ -103,14 +158,19 @@ const pageConfig = computed<ProPageConfig>(() => ({
     deleteAction: async (ids: string) => {
       await deletePermission({ id: ids as any });
     },
-    toolbar: [
+    toolbar: [],
+    toolbarRight: [
       {
         name: "syncPermissions",
         label: $t("pages.permission.syncPermissions"),
         attrs: { type: "warning", plain: true, icon: "Refresh", loading: isSyncing.value },
       } as ToolsButton,
+      {
+        name: "add",
+        label: $t("common.button.add"),
+        attrs: { type: "primary", plain: false, icon: Plus },
+      } as ToolsButton,
     ],
-    toolbarRight: ["add"],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: true, height: "auto" },
     columns: [
@@ -119,17 +179,20 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.permission.name"),
         minWidth: 120,
         align: "left",
+        slotName: "name",
       },
       {
         prop: "code",
         label: $t("pages.permission.code"),
-        minWidth: 120,
+        minWidth: 210,
         align: "left",
+        slotName: "code",
       },
       {
         prop: "groupName",
         label: $t("pages.permission.groupName"),
         minWidth: 120,
+        slotName: "groupName",
       },
       {
         prop: "status",
@@ -156,6 +219,15 @@ const pageConfig = computed<ProPageConfig>(() => ({
     ],
   },
 }));
+
+async function handleCopyCode(code: string) {
+  try {
+    await navigator.clipboard.writeText(code);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("Failed to copy permission code:", error);
+  }
+}
 
 function handleAdd() {
   // 新建权限点默认归属左侧当前选中的分组（issue #20）

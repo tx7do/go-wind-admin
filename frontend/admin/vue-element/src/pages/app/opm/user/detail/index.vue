@@ -8,11 +8,15 @@
             <ArrowLeft />
           </template>
         </ElButton>
-        <span class="page-title">{{ $t("pages.user.detail.title", { userId }) }}</span>
+        <span class="page-title">用户详情</span>
       </div>
       <div class="header-right">
-        <ElButton type="danger" @click="handleBanAccount">
-          {{ $t("pages.user.button.banAccount") }}
+        <ElButton
+          :type="isDisabled ? 'primary' : 'danger'"
+          :loading="statusUpdating"
+          @click="handleToggleAccountStatus"
+        >
+          {{ isDisabled ? "启用账户" : $t("pages.user.button.banAccount") }}
         </ElButton>
         <ElButton type="primary" @click="handleEditPassword">
           {{ $t("pages.user.button.editPassword") }}
@@ -23,17 +27,46 @@
     <!-- 标签页 -->
     <div class="page-content">
       <ElTabs v-model="activeTab" class="detail-tabs">
-        <ElTabPane :label="$t('pages.user.detail.tab.basicInfo')" :name="TabEnum.BASIC_INFO" />
-        <ElTabPane :label="$t('pages.user.detail.tab.apiAuditLog')" :name="TabEnum.API_AUDIT_LOG" />
-        <ElTabPane
-          :label="$t('pages.user.detail.tab.internalMessage')"
-          :name="TabEnum.INTERNAL_MESSAGE"
-        />
+        <ElTabPane :name="TabEnum.BASIC_INFO">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <ElIcon><User /></ElIcon>
+              <span>{{ $t("pages.user.detail.tab.basicInfo") }}</span>
+            </span>
+          </template>
+        </ElTabPane>
+        <ElTabPane :name="TabEnum.LOGIN_LOG">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <ElIcon><Key /></ElIcon>
+              <span>登录日志</span>
+            </span>
+          </template>
+        </ElTabPane>
+        <ElTabPane :name="TabEnum.API_AUDIT_LOG">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <ElIcon><Document /></ElIcon>
+              <span>{{ $t("pages.user.detail.tab.apiAuditLog") }}</span>
+            </span>
+          </template>
+        </ElTabPane>
+        <ElTabPane :name="TabEnum.INTERNAL_MESSAGE">
+          <template #label>
+            <span class="inline-flex items-center gap-1.5">
+              <ElIcon><Message /></ElIcon>
+              <span>{{ $t("pages.user.detail.tab.internalMessage") }}</span>
+            </span>
+          </template>
+        </ElTabPane>
       </ElTabs>
 
       <!-- 标签页内容 -->
       <ElCard v-show="activeTab === TabEnum.BASIC_INFO" class="tab-content">
-        <BasicInfoPage :user-id="userId" />
+        <BasicInfoPage ref="basicInfoRef" :user-id="userId" />
+      </ElCard>
+      <ElCard v-show="activeTab === TabEnum.LOGIN_LOG" class="tab-content">
+        <LoginLogPage :user-id="userId" />
       </ElCard>
       <ElCard v-show="activeTab === TabEnum.API_AUDIT_LOG" class="tab-content">
         <ApiLogPage :user-id="userId" />
@@ -49,19 +82,30 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElMessage, ElMessageBox, ElButton, ElTabs, ElTabPane, ElCard } from "element-plus";
-import { ArrowLeft } from "@element-plus/icons-vue";
+import {
+  ElButton,
+  ElCard,
+  ElIcon,
+  ElMessage,
+  ElMessageBox,
+  ElTabPane,
+  ElTabs,
+} from "element-plus";
+import { ArrowLeft, Document, Key, Message, User } from "@element-plus/icons-vue";
 import { $t } from "@go-wind/admin-element";
 
-import { useUpdateUser } from "@/api/composables";
+import { fetchUser, useUpdateUser } from "@/api/composables";
+import type { identityservicev1_User } from "@/api/generated/admin/service/v1";
+import { queryClient } from "@/plugins/vue-query";
 import { TabEnum } from "@/pages/app/opm/user/detail/types";
 
 import ApiLogPage from "./api-log-page.vue";
 import BasicInfoPage from "./basic-info-page.vue";
 import EditPasswordModal from "./components/edit-password-modal.vue";
 import InternalMessagePage from "./internal-message-page.vue";
+import LoginLogPage from "./login-log-page.vue";
 
 const activeTab = ref<TabEnum>(TabEnum.BASIC_INFO);
 const route = useRoute();
@@ -74,8 +118,25 @@ const userId = computed(() => {
   return id || undefined;
 });
 
-const { mutateAsync: updateUser } = useUpdateUser();
+const userData = ref<identityservicev1_User>();
+const isDisabled = computed(() => userData.value?.status === "DISABLED");
 
+async function loadUserStatus() {
+  if (!userId.value) return;
+  try {
+    userData.value = await fetchUser({ id: userId.value });
+  } catch (error) {
+    console.error("加载用户信息失败", error);
+  }
+}
+
+watch(userId, () => {
+  loadUserStatus();
+}, { immediate: true });
+
+const { mutateAsync: updateUser, isPending: statusUpdating } = useUpdateUser();
+
+const basicInfoRef = ref<InstanceType<typeof BasicInfoPage>>();
 const editPasswordModalRef = ref();
 
 /**
@@ -86,29 +147,42 @@ function goBack() {
 }
 
 /**
- * 禁用账户
+ * 启用 / 禁用账户
  */
-async function handleBanAccount() {
+async function handleToggleAccountStatus() {
+  const disabling = !isDisabled.value;
   try {
     await ElMessageBox.confirm(
-      $t("common.text.do_you_want_disable", {
-        moduleName: $t("pages.user.moduleName"),
-      }),
-      $t("common.dialog.confirm"),
+      disabling
+        ? $t("common.text.do_you_want_disable", {
+            moduleName: $t("pages.user.moduleName"),
+          })
+        : "启用后该用户可恢复正常登录。",
+      disabling ? $t("common.dialog.confirm") : "确定启用该账户吗？",
       {
         confirmButtonText: $t("common.button.ok"),
         cancelButtonText: $t("common.button.cancel"),
-        type: "warning",
+        type: disabling ? "warning" : "info",
       }
     );
 
     if (userId.value === undefined) return;
-    await updateUser({ id: userId.value, values: { status: "DISABLED" } });
-    ElMessage.success($t("common.notification.update_status_success"));
+    await updateUser({
+      id: userId.value,
+      values: { status: disabling ? "DISABLED" : "NORMAL" },
+    });
+    ElMessage.success(
+      disabling
+        ? $t("common.notification.update_status_success")
+        : $t("common.notification.update_success")
+    );
+    await queryClient.invalidateQueries({ queryKey: ["getUser"] });
+    await loadUserStatus();
+    await basicInfoRef.value?.reload();
   } catch (error) {
     // 用户取消是 ElMessageBox 的正常拒绝路径；其余错误留痕
     if (error !== "cancel" && error !== "close") {
-      console.error("禁用用户失败", error);
+      console.error(disabling ? "禁用用户失败" : "启用用户失败", error);
     }
   }
 }

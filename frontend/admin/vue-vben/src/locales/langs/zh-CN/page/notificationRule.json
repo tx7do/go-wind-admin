@@ -40,5 +40,8 @@
   "sectionTarget": "渠道参数与订阅者",
   "sectionStatus": "状态与备注",
   "shortEdit": "编辑",
-  "subscribers": "订阅者"
+  "subscribers": "订阅者",
+  "subscriberUsers": "站内信订阅者",
+  "subscriberEmails": "邮箱订阅者",
+  "subscriberPhones": "手机号订阅者"
 }

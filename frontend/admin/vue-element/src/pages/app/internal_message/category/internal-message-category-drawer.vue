@@ -2,43 +2,101 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: '560px' } }"
     :close-guard="guard.allowClose"
   >
-    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <ElFormItem :label="$t('pages.internal_message_category.name')" prop="name">
-        <ElInput v-model="formData.name" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+    <ElForm
+      ref="formRef"
+      :model="formData"
+      :rules="formRules"
+      label-position="top"
+      class="drawer-form"
+    >
+      <div class="space-y-4">
+        <!-- 卡片 1：基础信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            基础信息
+          </div>
 
-      <ElFormItem :label="$t('pages.internal_message_category.code')" prop="code">
-        <ElInput v-model="formData.code" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.internal_message_category.name')" prop="name">
+            <ElInput
+              v-model="formData.name"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
-        <ElInputNumber
-          v-model="formData.sortOrder"
-          :min="1"
-          :max="9999"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('pages.internal_message_category.code')" prop="code">
+            <ElInput
+              v-model="formData.code"
+              class="font-mono"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.status')" prop="isEnabled">
-        <ElRadioGroup v-model="formData.isEnabled">
-          <ElRadio :value="true">{{ $t("common.switch.active") }}</ElRadio>
-          <ElRadio :value="false">{{ $t("common.switch.inactive") }}</ElRadio>
-        </ElRadioGroup>
-      </ElFormItem>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder" class="!mb-0">
+              <ElInputNumber
+                v-model="formData.sortOrder"
+                :min="0"
+                :max="9999"
+                :precision="0"
+                controls-position="right"
+                class="w-full font-mono tabular-nums"
+                style="width: 100%"
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :placeholder="$t('common.placeholder.input')"
-          :rows="4"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('common.table.status')" prop="isEnabled" class="!mb-0">
+              <div
+                class="inline-flex rounded-md border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#2a394f] dark:bg-[#0b1220]"
+              >
+                <button
+                  v-for="opt in enabledOptions"
+                  :key="String(opt.value)"
+                  type="button"
+                  class="cursor-pointer rounded px-3 py-1 text-xs font-medium transition-colors"
+                  :class="
+                    formData.isEnabled === opt.value
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1e2c44] dark:text-slate-100'
+                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                  "
+                  @click="formData.isEnabled = opt.value"
+                >
+                  {{ opt.label }}
+                </button>
+              </div>
+            </ElFormItem>
+          </div>
+        </div>
+
+        <!-- 卡片 2：备注说明 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            备注说明
+          </div>
+
+          <ElFormItem :label="$t('common.table.remark')" prop="remark" class="!mb-0">
+            <ElInput
+              v-model="formData.remark"
+              type="textarea"
+              :placeholder="$t('common.placeholder.input')"
+              :rows="2"
+              clearable
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -58,7 +116,6 @@ import { ref, reactive, computed, watch } from "vue";
 
 import { useCreateMessageCategory, useUpdateMessageCategory } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
 
@@ -72,6 +129,11 @@ const loading = ref(false);
 const formRef = ref<FormInstance>();
 const isCreate = ref(true);
 const currentId = ref<string | undefined>();
+
+const enabledOptions = computed(() => [
+  { label: $t("common.switch.active"), value: true },
+  { label: $t("common.switch.inactive"), value: false },
+]);
 
 // 表单数据
 const formData = reactive({

@@ -423,6 +423,35 @@ input:-webkit-autofill:active {
     transform-origin: top;
 }
 
+.header-bell-btn:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.header-bell-btn:focus-visible {
+    outline: 1px solid rgba(148, 163, 184, 0.35) !important;
+    outline-offset: 0 !important;
+}
+
+.dark .ant-popover .ant-popover-inner,
+html.dark .ant-popover .ant-popover-inner {
+    background-color: #111827 !important;
+    border: 1px solid #263349 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.dark .ant-popover .ant-popover-arrow::before,
+.dark .ant-popover .ant-popover-arrow::after,
+html.dark .ant-popover .ant-popover-arrow::before,
+html.dark .ant-popover .ant-popover-arrow::after {
+    background-color: #111827 !important;
+}
+
+.dark .notification-item:hover,
+html.dark .notification-item:hover {
+    background-color: rgba(148, 163, 184, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .header-bell-btn:hover .anticon svg {
         animation: none;
@@ -486,4 +515,28 @@ input:-webkit-autofill:active {
 }
 .workflow-tabs .ant-tabs-body-holder > div {
   overflow: auto;
+}
+
+/* ========== 亮色模式：Segmented 轨道底色与描边（对齐 vue-element，避免在浅灰卡片上发虚） ========== */
+html:not([data-theme='dark']) .ant-segmented {
+  background-color: #eef2f6 !important;
+  border: 1px solid #d9e2ec !important;
+  border-radius: 8px !important;
+  padding: 2px !important;
+}
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-item,
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-thumb {
+  border-radius: 6px !important;
+}
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-item {
+  color: #475569 !important;
+}
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+  color: #0f172a !important;
+}
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-item-selected,
+html:not([data-theme='dark']) .ant-segmented .ant-segmented-thumb {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
 }

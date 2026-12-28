@@ -1,121 +1,335 @@
 <template>
-  <div v-loading="pageLoading" class="basic-info-page">
-    <!-- 基本信息卡片 -->
-    <div class="basic-info-container">
-      <!-- 头像与状态 -->
-      <div class="avatar-section">
-        <ElAvatar
-          :size="140"
-          :src="data?.avatar ?? ''"
-          class="avatar"
-          :style="!data?.avatar ? { backgroundColor: getAvatarColor() } : {}"
-        >
-          <!-- 头像加载失败/无头像时显示姓名首字母 -->
-          <span class="avatar-placeholder">
-            {{ data?.username?.substring(0, 1) || "?" }}
-          </span>
-        </ElAvatar>
+  <div v-loading="pageLoading" class="h-full w-full overflow-auto">
+    <div v-if="data" class="space-y-4 p-5">
+      <!-- 顶部用户概览横幅 -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div class="flex items-center gap-4">
+          <UserAvatar :user="data" :size="72" :font-size="32" />
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+                {{ data.realname || data.username }}
+              </span>
+              <ElTag
+                v-if="data.status"
+                size="small"
+                :type="userStatusToType(data.status)"
+                class="!m-0"
+              >
+                {{ userStatusToName(data.status) || data.status }}
+              </ElTag>
+              <ElTag size="small" :type="genderToType(data.gender)" class="!m-0">
+                {{ genderToName(data.gender) || "-" }}
+              </ElTag>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-[#3b4e6b] dark:hover:text-slate-100"
+                @click="copyText(data.username)"
+              >
+                <span>@{{ data.username }}</span>
+                <ElIcon class="text-[11px] opacity-70"><CopyDocument /></ElIcon>
+              </button>
+              <ElTag
+                v-for="role in data.roleNames || []"
+                :key="role"
+                size="small"
+                type="info"
+                class="!m-0"
+              >
+                {{ role }}
+              </ElTag>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- 详细信息列表 -->
-      <ElDescriptions class="info-list" :column="2" border>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.username')">
-          {{ data?.username }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.realname')">
-          {{ data?.realname }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.nickname')">
-          {{ data?.nickname }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.gender')">
-          <ElTag :type="genderToType(data?.gender)" round>
-            {{ genderToName(data?.gender) }}
-          </ElTag>
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.roleNames')">
-          <ElTag
-            v-for="role in data?.roleNames"
-            :key="role"
-            class="tag-item"
-            :style="{
-              backgroundColor: getRandomColor(role),
-              color: '#333',
-              border: 'none',
-            }"
+      <!-- 分组信息卡片（2×2 响应网格） -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <!-- 卡片 1：账号与联系方式 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            {{ role }}
-          </ElTag>
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('mobile')" :label="$t('pages.user.detail.desc.mobile')">
-          {{ data?.mobile }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('email')" :label="$t('pages.user.detail.desc.email')">
-          {{ data?.email }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('region')" :label="$t('pages.user.detail.desc.region')">
-          {{ data?.region }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('address')" :label="$t('pages.user.detail.desc.address')">
-          {{ data?.address }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.tenantName')">
-          {{ data?.tenantName }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.orgUnitName')">
-          <ElTag
-            v-for="orgUnit in data?.orgUnitNames"
-            :key="orgUnit"
-            class="tag-item"
-            :style="{
-              backgroundColor: getRandomColor(orgUnit),
-              color: '#333',
-              border: 'none',
-            }"
+            <ElIcon><Message /></ElIcon>
+            <span>账号与联系方式</span>
+          </div>
+          <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.nickname") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span v-if="data.nickname">{{ data.nickname }}</span>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('email')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.email") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <button
+                  v-if="data.email"
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-1 font-mono text-xs text-slate-800 transition-colors hover:text-primary dark:text-slate-200"
+                  @click="copyText(data.email)"
+                >
+                  <span>{{ data.email }}</span>
+                  <ElIcon class="text-[11px] text-slate-400"><CopyDocument /></ElIcon>
+                </button>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('mobile')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.mobile") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <button
+                  v-if="data.mobile"
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-1 font-mono text-xs tabular-nums text-slate-800 transition-colors hover:text-primary dark:text-slate-200"
+                  @click="copyText(data.mobile)"
+                >
+                  <ElIcon class="text-[12px] text-slate-400"><Phone /></ElIcon>
+                  <span>{{ data.mobile }}</span>
+                  <ElIcon class="text-[11px] text-slate-400"><CopyDocument /></ElIcon>
+                </button>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('region')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.region") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span v-if="data.region">{{ data.region }}</span>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('address')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.address") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span v-if="data.address">{{ data.address }}</span>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 2：组织与权限 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            {{ orgUnit }}
-          </ElTag>
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('pages.user.detail.desc.positionName')">
-          <ElTag
-            v-for="position in data?.positionNames"
-            :key="position"
-            class="tag-item"
-            :style="{
-              backgroundColor: getRandomColor(position),
-              color: '#333',
-              border: 'none',
-            }"
+            <ElIcon><OfficeBuilding /></ElIcon>
+            <span>组织与权限</span>
+          </div>
+          <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.tenantName") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span v-if="data.tenantName">{{ data.tenantName }}</span>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.orgUnitName") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <div
+                  v-if="(data.orgUnitNames ?? []).length > 0"
+                  class="flex flex-wrap justify-end gap-1"
+                >
+                  <ElTag
+                    v-for="org in data.orgUnitNames ?? []"
+                    :key="org"
+                    size="small"
+                    type="info"
+                    class="!m-0"
+                  >
+                    {{ org }}
+                  </ElTag>
+                </div>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.positionName") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <div
+                  v-if="(data.positionNames ?? []).length > 0"
+                  class="flex flex-wrap justify-end gap-1"
+                >
+                  <ElTag
+                    v-for="pos in data.positionNames ?? []"
+                    :key="pos"
+                    size="small"
+                    type="primary"
+                    class="!m-0"
+                  >
+                    {{ pos }}
+                  </ElTag>
+                </div>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.roleNames") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <div
+                  v-if="(data.roleNames ?? []).length > 0"
+                  class="flex flex-wrap justify-end gap-1"
+                >
+                  <ElTag
+                    v-for="role in data.roleNames ?? []"
+                    :key="role"
+                    size="small"
+                    type="info"
+                    class="!m-0"
+                  >
+                    {{ role }}
+                  </ElTag>
+                </div>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 3：登录与时间 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            {{ position }}
-          </ElTag>
-        </ElDescriptionsItem>
-        <ElDescriptionsItem :label="$t('common.table.createdAt')">
-          {{ formatDateTime(data?.createdAt ?? "") }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('lastLoginAt')" :label="$t('pages.user.detail.desc.lastLoginAt')">
-          {{ data?.lastLoginAt }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem v-if="!isFieldHidden('lastLoginIp')" :label="$t('pages.user.detail.desc.lastLoginIp')">
-          {{ data?.lastLoginIp }}
-        </ElDescriptionsItem>
-      </ElDescriptions>
+            <ElIcon><Clock /></ElIcon>
+            <span>登录与时间</span>
+          </div>
+          <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+            <div class="flex items-start justify-between gap-4 py-2 text-sm">
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("common.table.createdAt") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span class="font-mono text-xs tabular-nums">
+                  {{ formatDateTime(data.createdAt ?? "") || "-" }}
+                </span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('lastLoginAt')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.lastLoginAt") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <span class="font-mono text-xs tabular-nums">
+                  {{ formatDateTime(data.lastLoginAt ?? "") || "-" }}
+                </span>
+              </div>
+            </div>
+            <div
+              v-if="!isFieldHidden('lastLoginIp')"
+              class="flex items-start justify-between gap-4 py-2 text-sm"
+            >
+              <span class="shrink-0 text-slate-500 dark:text-slate-400">
+                {{ $t("pages.user.detail.desc.lastLoginIp") }}
+              </span>
+              <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+                <button
+                  v-if="data.lastLoginIp"
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-1 font-mono text-xs tabular-nums text-slate-800 transition-colors hover:text-primary dark:text-slate-200"
+                  @click="copyText(data.lastLoginIp)"
+                >
+                  <span>{{ data.lastLoginIp }}</span>
+                  <ElIcon class="text-[11px] text-slate-400"><CopyDocument /></ElIcon>
+                </button>
+                <span v-else class="text-slate-400">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 4：备注说明 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            <ElIcon><Document /></ElIcon>
+            <span>备注说明</span>
+          </div>
+          <div class="py-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <span v-if="data.remark">{{ data.remark }}</span>
+            <span v-else class="text-slate-400">暂无备注</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-
-import { ElDescriptions, ElDescriptionsItem, ElAvatar, ElTag } from "element-plus";
+import { ElAvatar, ElIcon, ElMessage, ElTag } from "element-plus";
+import {
+  Clock,
+  CopyDocument,
+  Document,
+  Message,
+  OfficeBuilding,
+  Phone,
+} from "@element-plus/icons-vue";
 import { formatDateTime } from "@/utils";
-import { $t } from "@go-wind/admin-element";
-import { isFieldHidden as isFieldHiddenBase } from "@go-wind/admin-element";
-import { useAccessStore } from '@go-wind/admin-element';
+import UserAvatar from "@/components/UserAvatar/index.vue";
+import {
+  $t,
+  isFieldHidden as isFieldHiddenBase,
+  useAccessStore,
+} from "@go-wind/admin-element";
 
 import { type identityservicev1_User as User } from "@/api/generated/admin/service/v1";
-import { genderToType, genderToName, fetchUser } from "@/api/composables";
-import { getCharColor, getRandomColor } from "@go-wind/admin-core";
+import {
+  fetchUser,
+  genderToName,
+  genderToType,
+  userStatusToName,
+  userStatusToType,
+} from "@/api/composables";
 
 const props = defineProps({
   userId: { type: String, default: undefined },
@@ -130,16 +344,18 @@ function isFieldHidden(field: string): boolean {
   return isFieldHiddenBase(accessStore.hiddenFields, "User", field);
 }
 
-// 获取首字母（默认用'?'）
-const getFirstChar = computed(() => {
-  if (!data.value?.username) return "?";
-  return data.value.username.slice(0, 1).toUpperCase();
-});
+// 默认头像由 <UserAvatar> 统一处理
 
-// 根据首字母生成固定随机色
-const getAvatarColor = () => {
-  return getCharColor(getFirstChar.value);
-};
+async function copyText(text?: string) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success("已复制");
+  } catch (error) {
+    console.error("复制失败", error);
+    ElMessage.error("复制失败");
+  }
+}
 
 /**
  * 重新加载用户信息
@@ -156,56 +372,6 @@ async function reload() {
 }
 
 reload();
+
+defineExpose({ reload });
 </script>
-
-<style scoped>
-.basic-info-page {
-  width: 100%;
-  height: 100%;
-}
-
-.basic-info-container {
-  display: flex;
-  gap: 32px;
-  padding: 24px;
-  flex-wrap: wrap;
-}
-
-.avatar-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* 首字母占位样式 */
-.avatar-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 85px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.info-list {
-  flex: 1;
-  min-width: 400px;
-}
-
-.tag-item {
-  margin-bottom: 4px;
-  margin-right: 4px;
-}
-</style>

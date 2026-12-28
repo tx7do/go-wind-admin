@@ -4,9 +4,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import {
+  Button,
+  notification,
+  Popconfirm,
+  Tag,
+  TypographyText,
+} from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -21,7 +28,6 @@ import { type permissionservicev1_Api as Api } from '#/api';
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import ApiDrawer from './api-drawer.vue';
@@ -111,24 +117,45 @@ const gridOptions: VxeGridProps<Api> = {
   },
 
   columns: [
-    { title: $t('ui.table.description'), field: 'description', align: 'left' },
-    { title: $t('page.api.path'), field: 'path', align: 'left' },
+    {
+      title: $t('ui.table.description'),
+      field: 'description',
+      align: 'left',
+      showOverflow: true,
+      slots: { default: 'description' },
+    },
+    {
+      title: $t('page.api.path'),
+      field: 'path',
+      align: 'left',
+      minWidth: 300,
+      showOverflow: true,
+      slots: { default: 'path' },
+    },
     {
       title: $t('page.api.method'),
       field: 'method',
       slots: { default: 'apiMethod' },
-      width: 90,
+      width: 96,
     },
-    { title: $t('page.api.module'), field: 'module' },
+    {
+      title: $t('page.api.module'),
+      field: 'module',
+      align: 'left',
+      slots: { default: 'module' },
+    },
     {
       title: $t('page.api.moduleDescription'),
       field: 'moduleDescription',
+      align: 'left',
+      showOverflow: true,
+      slots: { default: 'moduleDescription' },
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      slots: { default: 'createdAt' },
+      width: 168,
     },
     {
       title: $t('ui.table.action'),
@@ -214,6 +241,11 @@ async function handleSync() {
   }
 }
 
+function formatDateTime(value?: string) {
+  if (!value) return '';
+  return dayjs(value).format('YYYY-MM-DD HH:mm:ss');
+}
+
 /* 操作列描述符：编辑行内、删除 Popconfirm 确认（≤3 个全行内，定式由 TableActions 统一执行） */
 function buildRowActions(): TableAction[] {
   return [
@@ -243,7 +275,7 @@ function buildRowActions(): TableAction[] {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.permission.api')">
       <template #toolbar-tools>
-        <a-popconfirm
+        <Popconfirm
           :cancel-text="$t('ui.button.cancel')"
           :ok-text="$t('ui.button.ok')"
           :title="
@@ -253,17 +285,60 @@ function buildRowActions(): TableAction[] {
           "
           @confirm="() => handleSync()"
         >
-          <a-button class="gowind-btn-warning-outline mr-2">
+          <Button class="gowind-btn-warning-outline mr-2">
             {{ $t('page.api.button.sync') }}
-          </a-button>
-        </a-popconfirm>
+          </Button>
+        </Popconfirm>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="apis" />
-        <TableAddButton @click="handleCreate" />
+        <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
+      </template>
+      <template #description="{ row }">
+        <span v-if="row.description">{{ row.description }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #path="{ row }">
+        <TypographyText
+          v-if="row.path"
+          :copyable="{ text: row.path }"
+          class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ row.path }}
+        </TypographyText>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #apiMethod="{ row }">
-        <a-tag :color="httpMethodTagColor(row.method)">
+        <Tag
+          v-if="row.method"
+          :color="httpMethodTagColor(row.method)"
+          class="!m-0 font-mono text-[11px]"
+        >
           {{ row.method }}
-        </a-tag>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #module="{ row }">
+        <span
+          v-if="row.module"
+          class="font-mono text-xs text-slate-500 dark:text-slate-400"
+        >
+          {{ row.module }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #moduleDescription="{ row }">
+        <span v-if="row.moduleDescription">{{ row.moduleDescription }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #createdAt="{ row }">
+        <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ formatDateTime(row.createdAt) }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

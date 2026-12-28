@@ -40,6 +40,10 @@ const UserProfile = () => {
   const usageQuery = useMyTenantUsage(isTenantUser);
 
   const handleSwitchTab = (key: string) => {
+    // 切换前释放旧面板内按钮的焦点，避免其被 aria-hidden="true" 隐藏时触发 WAI-ARIA 警告
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setActiveKey(key);
   };
 

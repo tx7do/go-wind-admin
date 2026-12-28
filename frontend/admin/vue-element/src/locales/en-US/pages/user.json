@@ -38,6 +38,8 @@
       "uploadFailed": "Failed to upload avatar"
     },
     "notification": {
+      "on": "On",
+      "off": "Off",
       "quietTitle": "Quiet Hours",
       "quietDesc": "During quiet hours, internal message notifications are not pushed in real time (no instant desktop toasts or badge updates). Messages still arrive in your inbox.",
       "quietEnable": "Enable quiet hours",

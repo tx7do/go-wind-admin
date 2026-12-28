@@ -46,9 +46,29 @@
             v-bind="getBindAttrs(field)"
             v-on="field.events || {}"
           >
-            <!-- 选项渲染：select/radio/checkbox -->
+            <!-- 选项渲染：select 支持 ElOptionGroup 分组，radio/checkbox 平铺渲染 -->
+            <template v-if="field.type === 'select'">
+              <template v-for="(opt, idx) in field.options || []" :key="opt.value ?? `${opt.label}-${idx}`">
+                <ElOptionGroup v-if="Array.isArray((opt as any).options)" :label="opt.label">
+                  <ElOption
+                    v-for="sub in (opt as any).options"
+                    :key="sub.value"
+                    :label="sub.label"
+                    :value="sub.value"
+                    :disabled="sub.disabled"
+                  />
+                </ElOptionGroup>
+                <ElOption
+                  v-else
+                  :label="opt.label"
+                  :value="opt.value"
+                  :disabled="opt.disabled"
+                />
+              </template>
+            </template>
             <component
               :is="getChildrenComponent(field.type!)"
+              v-else
               v-for="opt in field.options || []"
               :key="opt.value"
               :label="opt.label"
@@ -72,6 +92,7 @@ import {
   ElInput,
   ElSelect,
   ElOption,
+  ElOptionGroup,
   ElSwitch,
   ElDatePicker,
   ElTimePicker,

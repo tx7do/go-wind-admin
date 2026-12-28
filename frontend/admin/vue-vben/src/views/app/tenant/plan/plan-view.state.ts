@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import {
   type identityservicev1_ListPlanQuotaResponse as ListPlanQuotaResponse,
   type identityservicev1_ListPlanResponse as ListPlanResponse,
+  type identityservicev1_Plan as Plan,
 } from '#/api';
 import {
   fetchListPlanQuotas,
@@ -17,6 +18,7 @@ interface PlanViewState {
   loading: boolean; // 加载状态
 
   currentPlanId: null | string; // 当前选中的套餐ID
+  currentPlan: null | Plan; // 当前选中的套餐对象
   planList: ListPlanResponse; // 套餐列表
   planQuotaList: ListPlanQuotaResponse; // 套餐配额列表
 }
@@ -27,6 +29,7 @@ interface PlanViewState {
 export const usePlanViewStore = defineStore('plan-view', {
   state: (): PlanViewState => ({
     currentPlanId: null,
+    currentPlan: null,
     loading: false,
     planList: { items: [], total: '0' },
     planQuotaList: { items: [], total: '0' },
@@ -113,11 +116,20 @@ export const usePlanViewStore = defineStore('plan-view', {
     },
 
     /**
-     * 点击套餐时触发：设置当前套餐ID
+     * 点击套餐时触发：设置当前套餐ID + 当前套餐对象（用于右侧标题展示）
      * @param planId 套餐ID
+     * @param planInfo 套餐对象
      */
-    async setCurrentPlanId(planId: null | string) {
+    async setCurrentPlanId(planId: null | string, planInfo?: null | Plan) {
       this.currentPlanId = planId; // 更新当前选中的套餐ID
+      if (planInfo !== undefined) {
+        this.currentPlan = planInfo;
+      } else if (!planId) {
+        this.currentPlan = null;
+      } else {
+        this.currentPlan =
+          this.planList.items?.find((item) => String(item.id) === String(planId)) ?? null;
+      }
     },
 
     resetPlanList() {

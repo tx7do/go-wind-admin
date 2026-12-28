@@ -12,7 +12,7 @@ import { dateUtil } from '@vben/utils';
 import DOMPurify from 'dompurify';
 import { MdPreview } from 'md-editor-v3';
 import 'md-editor-v3/lib/preview.css';
-import { Avatar, Spin } from 'ant-design-vue';
+import { notification, Spin, Tag } from 'ant-design-vue';
 
 import {
   fetchGetInternalMessage,
@@ -21,10 +21,9 @@ import {
   useMarkNotificationAsRead,
 } from '#/api';
 import { isDarkMode } from '#/adapter/component/Editor/src/utils';
+import UserAvatar from '#/components/UserAvatar/index.vue';
 import { $t } from '#/locales';
-import { preferences } from '@vben/preferences';
 import { useUserStore } from '@vben/stores';
-import { notification } from 'ant-design-vue';
 
 const userStore = useUserStore();
 const { mutateAsync: markNotificationAsRead } = useMarkNotificationAsRead();
@@ -132,36 +131,52 @@ async function loadDetail() {
 <template>
     <Drawer :title="getTitle" class="w-full max-w-[800px]">
       <Spin :spinning="loading" class="min-h-[200px] w-full">
-        <div class="message-detail mx-4 py-2">
-          <!-- 发送人元信息头：头像 + 发送人/时间，状态 Tag 右置（对齐 react 抽屉） -->
-          <div class="mb-4 flex items-center justify-between gap-3">
+        <div class="message-detail mx-4 flex flex-col gap-4 py-2">
+          <!-- 发送人元信息头：冷海军蓝卡片 + 渐变首字母头像 + 发送人/接收时间，状态 Tag 右置 -->
+          <div
+            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+          >
             <div class="flex min-w-0 items-center gap-3">
-              <Avatar :size="40" :src="preferences.app.defaultAvatar" />
+              <UserAvatar
+                :name="senderShown"
+                :seed="detail?.senderId"
+                :size="42"
+                :font-size="16"
+              />
               <div class="flex min-w-0 flex-col gap-1">
-                <div class="truncate text-sm font-semibold">
+                <div
+                  class="truncate text-sm font-semibold text-slate-900 dark:text-slate-100"
+                >
                   {{ senderShown }}
                 </div>
-                <div class="text-xs text-muted-foreground">
-                  {{ $t('page.internalMessage.createdAt') }} {{ receivedTime || '-' }}
-                </div>
-                <div v-if="readTime" class="text-xs text-muted-foreground">
-                  {{ $t('page.internalMessage.readAt') }} {{ readTime }}
+                <div
+                  class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400"
+                >
+                  <span>
+                    {{ $t('page.internalMessage.createdAt') }}
+                    <span class="font-mono tabular-nums">{{
+                      receivedTime || '-'
+                    }}</span>
+                  </span>
+                  <span v-if="readTime">
+                    {{ $t('page.internalMessage.readAt') }}
+                    <span class="font-mono tabular-nums">{{ readTime }}</span>
+                  </span>
                 </div>
               </div>
             </div>
-            <a-tag
+            <Tag
               v-if="row?.status"
               :color="internalMessageRecipientStatusColor(row.status)"
+              class="!m-0 shrink-0"
             >
               {{ internalMessageRecipientStatusLabel(row.status) }}
-            </a-tag>
+            </Tag>
           </div>
-
-          <div class="border-t border-border my-4" />
 
           <!-- 正文：富文本 HTML 净化渲染；纯文本/Markdown 走 MdPreview -->
           <div
-            class="message-detail__content rounded-lg border border-border bg-background p-4"
+            class="message-detail__content rounded-lg border border-slate-200 bg-white p-5 dark:border-[#243247] dark:bg-[#0d1424]"
           >
             <MdPreview
               v-if="!isHtmlContent"

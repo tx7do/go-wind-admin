@@ -36,7 +36,7 @@
   "action": "操作",
   "create": "创建用户",
   "edit": "更新用户",
-  "detail": "用户详情",
+  "detail": "详情",
   "deleteConfirmTitle": "确认删除",
   "deleteConfirmDesc": "确定要删除该{{moduleName}}吗？",
   "createSuccess": "创建成功",

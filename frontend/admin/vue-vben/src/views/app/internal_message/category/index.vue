@@ -4,24 +4,25 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag, TypographyText } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { type internal_messageservicev1_InternalMessageCategory as InternalMessageCategory } from '#/api';
 import {
+  enableBoolList,
   enableBoolToColor,
   enableBoolToName,
   fetchListMessageCategories,
   PaginationQuery,
   useDeleteMessageCategory,
 } from '#/api';
-import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
+import { $t } from '#/locales';
 
 import InternalMessageCategoryDrawer from './internal-message-category-drawer.vue';
 
@@ -49,6 +50,16 @@ const formOptions: VbenFormProps = {
       label: $t('page.internalMessageCategory.code'),
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'isEnabled',
+      label: $t('ui.table.status'),
+      componentProps: {
+        options: enableBoolList,
+        placeholder: $t('ui.placeholder.select'),
         allowClear: true,
       },
     },
@@ -92,25 +103,41 @@ const gridOptions: VxeGridProps<InternalMessageCategory> = {
     {
       title: $t('page.internalMessageCategory.name'),
       field: 'name',
+      minWidth: 180,
+      slots: { default: 'name' },
     },
     {
       title: $t('page.internalMessageCategory.code'),
       field: 'code',
+      minWidth: 220,
+      slots: { default: 'code' },
     },
-    { title: $t('ui.table.sortOrder'), field: 'sortOrder', width: 70 },
+    {
+      title: $t('ui.table.sortOrder'),
+      field: 'sortOrder',
+      width: 72,
+      align: 'right',
+      slots: { default: 'sortOrder' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'isEnabled',
       slots: { default: 'isEnabled' },
-      width: 95,
+      width: 90,
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      width: 168,
+      slots: { default: 'createdAt' },
     },
-    { title: $t('ui.table.remark'), field: 'remark' },
+    {
+      title: $t('ui.table.remark'),
+      field: 'remark',
+      minWidth: 120,
+      showOverflow: true,
+      slots: { default: 'remark' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
@@ -208,12 +235,48 @@ function buildRowActions(): TableAction[] {
     <Grid :table-title="$t('menu.internalMessage.internalMessageCategory')">
       <template #toolbar-tools>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="im-categories" />
-        <TableAddButton @click="handleCreate" />
+        <Button type="primary" class="whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
+      </template>
+      <template #name="{ row }">
+        <span v-if="row.name" class="font-medium">{{ row.name }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #code="{ row }">
+        <TypographyText
+          v-if="row.code"
+          :copyable="{ text: row.code }"
+          class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ row.code }}
+        </TypographyText>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #sortOrder="{ row }">
+        <span class="font-mono text-xs tabular-nums">{{ row.sortOrder ?? 0 }}</span>
       </template>
       <template #isEnabled="{ row }">
-        <a-tag :color="enableBoolToColor(row.isEnabled)">
+        <Tag
+          v-if="row.isEnabled !== undefined && row.isEnabled !== null"
+          :color="enableBoolToColor(row.isEnabled)"
+        >
           {{ enableBoolToName(row.isEnabled) }}
-        </a-tag>
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #createdAt="{ row }">
+        <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #remark="{ row }">
+        <span v-if="row.remark">{{ row.remark }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

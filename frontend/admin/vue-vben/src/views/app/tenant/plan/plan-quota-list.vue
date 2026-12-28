@@ -1,18 +1,24 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, watch } from 'vue';
+import { computed, h, ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Select, Tag, Tooltip } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
-import { type identityservicev1_PlanQuota as PlanQuota } from '#/api';
-import { planQuotaTypeToName, useDeletePlanQuota } from '#/api';
+import {
+  type identityservicev1_PlanQuota as PlanQuota,
+  planQuotaTypeList,
+  planQuotaTypeToName,
+  planVersionToColor,
+  planVersionToName,
+  useDeletePlanQuota,
+} from '#/api';
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
@@ -22,6 +28,36 @@ import PlanQuotaDrawer from './plan-quota-drawer.vue';
 
 const { mutateAsync: deletePlanQuota } = useDeletePlanQuota();
 const planViewStore = usePlanViewStore();
+const quotaTypeFilter = ref<string | undefined>(undefined);
+
+function handleQuotaTypeChange() {
+  gridApi.reload();
+}
+
+/** 将字节配额格式化为易读单位（保留原始字节 Tooltip） */
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return String(bytes);
+  if (bytes === 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / Math.pow(1024, i);
+  return `${val % 1 === 0 ? val : val.toFixed(1)} ${units[i]}`;
+}
+
+function formatQuotaValue(row: PlanQuota): string {
+  const num = Number(row.quotaValue ?? 0);
+  return row.quotaType === 'STORAGE' ? formatBytes(num) : num.toLocaleString();
+}
+
+const tableTitle = computed(() => {
+  const current = planViewStore.currentPlan;
+  if (!current) {
+    return $t('page.plan.planQuotaList');
+  }
+  return current.version
+    ? `${current.name} (${planVersionToName(current.version)})`
+    : (current.name ?? $t('page.plan.planQuotaList'));
+});
 
 const gridOptions: VxeGridProps<PlanQuota> = {
   stripe: true,
@@ -48,7 +84,10 @@ const gridOptions: VxeGridProps<PlanQuota> = {
           planViewStore.currentPlanId,
           page.currentPage,
           page.pageSize,
-          formValues,
+          {
+            ...(formValues ?? {}),
+            ...(quotaTypeFilter.value ? { quotaType: quotaTypeFilter.value } : {}),
+          },
         );
       },
     },
@@ -64,13 +103,15 @@ const gridOptions: VxeGridProps<PlanQuota> = {
     {
       title: $t('page.plan.quotaValue'),
       field: 'quotaValue',
-      minWidth: 95,
+      align: 'right',
+      minWidth: 140,
+      slots: { default: 'quotaValue' },
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      minWidth: 95,
-      formatter: 'formatDateTime',
+      width: 168,
+      slots: { default: 'createdAt' },
     },
     {
       title: $t('ui.table.action'),
@@ -168,13 +209,63 @@ function buildRowActions(): TableAction[] {
 </script>
 
 <template>
-  <Grid :table-title="$t('page.plan.planQuotaList')">
+  <Grid :table-title="tableTitle">
+    <template #table-title>
+      <div
+        v-if="planViewStore.currentPlan"
+        class="mr-2 flex items-center gap-2 text-[15px] font-medium"
+      >
+        <span>{{ planViewStore.currentPlan.name }}</span>
+        <Tag
+          v-if="planViewStore.currentPlan.version"
+          :color="planVersionToColor(planViewStore.currentPlan.version)"
+          class="m-0"
+        >
+          {{ planVersionToName(planViewStore.currentPlan.version) }}
+        </Tag>
+      </div>
+      <div v-else class="mr-2 text-[15px] font-medium">
+        {{ $t('page.plan.planQuotaList') }}
+      </div>
+    </template>
     <template #toolbar-tools>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
-          <TableAddButton @click="handleCreate" />
+      <Select
+        v-model:value="quotaTypeFilter"
+        allow-clear
+        :options="planQuotaTypeList"
+        :placeholder="$t('page.plan.quotaType')"
+        class="mr-2 w-[140px]"
+        @change="handleQuotaTypeChange"
+      />
+      <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
+      <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+        <template #icon>
+          <LucidePlus />
+        </template>
+        {{ $t('ui.button.add') }}
+      </Button>
     </template>
     <template #quotaType="{ row }">
       {{ planQuotaTypeToName(row.quotaType) }}
+    </template>
+    <template #quotaValue="{ row }">
+      <Tooltip
+        v-if="row.quotaType === 'STORAGE'"
+        :title="`${Number(row.quotaValue ?? 0).toLocaleString()} B`"
+      >
+        <span class="cursor-help font-mono text-xs font-medium tabular-nums">
+          {{ formatQuotaValue(row) }}
+        </span>
+      </Tooltip>
+      <span v-else class="font-mono text-xs font-medium tabular-nums">
+        {{ formatQuotaValue(row) }}
+      </span>
+    </template>
+    <template #createdAt="{ row }">
+      <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+        {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #action="{ row }">
       <TableActions :row="row" :actions="buildRowActions()" />

@@ -5,158 +5,225 @@
     :loading="pageLoading"
     :config="{
       component: 'drawer',
-      drawer: { size: 600 }, // 600：容纳 6 个状态按钮一行排开（对齐 react 基线）
+      drawer: { size: '640px' },
     }"
-  
-    :close-guard="guard.allowClose">
+    :close-guard="guard.allowClose"
+  >
     <ElForm
       ref="formRef"
       v-loading="pageLoading"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.user.table.username')" prop="username">
-        <ElInput
-          v-model="formData.username"
-          :placeholder="$t('common.placeholder.input')"
-          :disabled="!isCreate"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem v-if="isCreate" :label="$t('pages.user.table.password')" prop="password">
-        <ElInput
-          v-model="formData.password"
-          :type="pwdVisible ? 'text' : 'password'"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
+      <div class="space-y-4">
+        <!-- 卡片 1：账号信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
-          <template #suffix>
-            <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
-            <PasswordToggle v-model="pwdVisible" />
-          </template>
-        </ElInput>
-      </ElFormItem>
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            账号信息
+          </div>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ElFormItem :label="$t('pages.user.table.username')" prop="username">
+              <ElInput
+                v-model="formData.username"
+                :placeholder="$t('common.placeholder.input')"
+                :disabled="!isCreate"
+                class="font-mono"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.form.role')" prop="roleIds">
-        <ElTreeSelect
-          v-model="formData.roleIds"
-          :data="roleTreeData"
-          node-key="id"
-          multiple
-          check-strictly
-          :render-after-expand="false"
-          filterable
-          clearable
-          :props="{ label: 'name', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem v-if="isCreate" :label="$t('pages.user.table.password')" prop="password">
+              <ElInput
+                v-model="formData.password"
+                :type="pwdVisible ? 'text' : 'password'"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              >
+                <template #suffix>
+                  <!-- 自实现眼睛：EP 2.14 的 show-password 空值不渲染图标，见 PasswordToggle -->
+                  <PasswordToggle v-model="pwdVisible" />
+                </template>
+              </ElInput>
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.form.orgUnit')" prop="orgUnitIds">
-        <ElTreeSelect
-          v-model="formData.orgUnitIds"
-          :data="orgUnitTreeData"
-          node-key="id"
-          multiple
-          check-strictly
-          :render-after-expand="false"
-          default-expand-all
-          filterable
-          clearable
-          :props="{ label: 'name', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
-          @change="handleOrgUnitChange"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.user.table.nickname')" prop="nickname">
+              <ElInput
+                v-model="formData.nickname"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.form.position')" prop="positionIds">
-        <ElTreeSelect
-          v-model="formData.positionIds"
-          :data="positionTreeData"
-          node-key="id"
-          multiple
-          check-strictly
-          :render-after-expand="false"
-          filterable
-          clearable
-          :props="{ label: 'name', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.user.table.realname')" prop="realname">
+              <ElInput
+                v-model="formData.realname"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.table.gender')" prop="gender">
-        <ElSelect
-          v-model="formData.gender"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+            <ElFormItem
+              v-if="!isFieldHidden('email')"
+              :label="$t('pages.user.table.email')"
+              prop="email"
+              class="!mb-0"
+            >
+              <ElInput
+                v-model="formData.email"
+                :placeholder="$t('common.placeholder.input')"
+                class="font-mono"
+                clearable
+              />
+            </ElFormItem>
+
+            <ElFormItem
+              v-if="!isFieldHidden('mobile')"
+              :label="$t('pages.user.table.mobile')"
+              prop="mobile"
+              class="!mb-0"
+            >
+              <ElInput
+                v-model="formData.mobile"
+                :placeholder="$t('common.placeholder.input')"
+                class="font-mono tabular-nums"
+                clearable
+              />
+            </ElFormItem>
+          </div>
+        </div>
+
+        <!-- 卡片 2：归属与权限 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
-          <ElOption
-            v-for="item in genderList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            归属与权限
+          </div>
+          <ElFormItem :label="$t('pages.user.form.role')" prop="roleIds">
+            <ElTreeSelect
+              v-model="formData.roleIds"
+              :data="roleTreeData"
+              node-key="id"
+              multiple
+              check-strictly
+              :render-after-expand="false"
+              filterable
+              clearable
+              :props="{ label: 'name', value: 'id', children: 'children' } as any"
+              :placeholder="$t('common.placeholder.select')"
+              class="w-full"
+            />
+          </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.table.nickname')" prop="nickname">
-        <ElInput
-          v-model="formData.nickname"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ElFormItem :label="$t('pages.user.form.orgUnit')" prop="orgUnitIds" class="!mb-0">
+              <ElTreeSelect
+                v-model="formData.orgUnitIds"
+                :data="orgUnitTreeData"
+                node-key="id"
+                multiple
+                check-strictly
+                :render-after-expand="false"
+                default-expand-all
+                filterable
+                clearable
+                :props="{ label: 'name', value: 'id', children: 'children' } as any"
+                :placeholder="$t('common.placeholder.select')"
+                class="w-full"
+                @change="handleOrgUnitChange"
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.table.realname')" prop="realname">
-        <ElInput
-          v-model="formData.realname"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.user.form.position')" prop="positionIds" class="!mb-0">
+              <ElTreeSelect
+                v-model="formData.positionIds"
+                :data="positionTreeData"
+                node-key="id"
+                multiple
+                check-strictly
+                :render-after-expand="false"
+                filterable
+                clearable
+                :props="{ label: 'name', value: 'id', children: 'children' } as any"
+                :placeholder="$t('common.placeholder.select')"
+                class="w-full"
+              />
+            </ElFormItem>
+          </div>
+        </div>
 
-      <ElFormItem v-if="!isFieldHidden('email')" :label="$t('pages.user.table.email')" prop="email">
-        <ElInput v-model="formData.email" :placeholder="$t('common.placeholder.input')" clearable />
-      </ElFormItem>
+        <!-- 卡片 3：其他信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            其他信息
+          </div>
+          <div class="mb-4 flex flex-col gap-4">
+            <ElFormItem :label="$t('pages.user.table.gender')" prop="gender" class="!mb-0">
+              <div
+                class="inline-flex flex-wrap gap-0.5 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-[#263349] dark:bg-[#131c2e]"
+              >
+                <button
+                  v-for="item in genderList"
+                  :key="item.value"
+                  type="button"
+                  :class="[
+                    'cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                    formData.gender === item.value
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#24344d] dark:text-slate-100'
+                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
+                  ]"
+                  @click="formData.gender = item.value"
+                >
+                  {{ item.label }}
+                </button>
+              </div>
+            </ElFormItem>
 
-      <ElFormItem v-if="!isFieldHidden('mobile')" :label="$t('pages.user.table.mobile')" prop="mobile">
-        <ElInput
-          v-model="formData.mobile"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('common.table.status')" prop="status" class="!mb-0">
+              <div
+                class="grid w-full grid-cols-6 gap-0.5 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-[#263349] dark:bg-[#131c2e]"
+              >
+                <button
+                  v-for="item in userStatusList"
+                  :key="item.value"
+                  type="button"
+                  :class="[
+                    'cursor-pointer rounded-md px-2 py-1 text-xs font-medium transition-colors',
+                    formData.status === item.value
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#24344d] dark:text-slate-100'
+                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
+                  ]"
+                  @click="formData.status = item.value"
+                >
+                  {{ item.label }}
+                </button>
+              </div>
+            </ElFormItem>
+          </div>
 
-      <!-- 其他信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.other") }}</ElDivider>
-
-      <ElFormItem :label="$t('common.table.status')" prop="status">
-        <ElRadioGroup v-model="formData.status">
-          <ElRadioButton v-for="item in userStatusList" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
-
-      <ElFormItem :label="$t('common.table.remark')" prop="remark">
-        <ElInput
-          v-model="formData.remark"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+          <ElFormItem :label="$t('common.table.remark')" prop="remark" class="!mb-0">
+            <ElInput
+              v-model="formData.remark"
+              type="textarea"
+              :rows="3"
+              clearable
+              :placeholder="$t('common.placeholder.input')"
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -392,6 +459,7 @@ async function handleSubmit() {
     emit("success");
   } catch (error) {
     if (error !== false) {
+      console.error("Failed to submit user form:", error);
       ElMessage.error(
         isCreate.value
           ? $t("common.notification.create_failed")

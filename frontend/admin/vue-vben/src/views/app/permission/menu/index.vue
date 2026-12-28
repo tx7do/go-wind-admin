@@ -4,15 +4,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { IconifyIcon, LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { IconifyIcon, LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
 import { Icon } from '@iconify/vue';
-import { notification } from 'ant-design-vue';
+import { Button, notification, Popconfirm, Tag, TypographyText } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   buildSyncMenusRequest,
   fetchListMenus,
+  menuTypeList,
   menuTypeToColor,
   menuTypeToName,
   PaginationQuery,
@@ -27,7 +28,6 @@ import { accessRoutes } from '#/router/routes';
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { getRandomColor } from '#/utils/color';
 
@@ -44,19 +44,26 @@ const { mutateAsync: syncMenus, isPending: isSyncing } = useSyncMenus();
  * 译文 + 库里原文 + 路由名三路 contains；命中行连同祖先链一起保留，
  * vxe 的 treeConfig.transform 才能还原树形。
  */
-function filterMenusByTitle(items: Menu[], keyword?: string): Menu[] {
-  const kw = (keyword ?? '').trim().toLowerCase();
-  if (!kw) return items;
+function filterMenus(
+  items: Menu[],
+  filters: { keyword?: string; type?: string; path?: string },
+): Menu[] {
+  const kw = (filters.keyword ?? '').trim().toLowerCase();
+  const type = (filters.type ?? '').trim();
+  const pathKw = (filters.path ?? '').trim().toLowerCase();
+  if (!kw && !type && !pathKw) return items;
+
   const byId = new Map<string, Menu>(
     items.map((item) => [item.id as string, item]),
   );
   const keep = new Set<string>();
   for (const item of items) {
     const title = item.meta?.title ?? '';
-    const haystack = [$t(title), title, item.name ?? '']
-      .join('\n')
-      .toLowerCase();
-    if (!haystack.includes(kw)) continue;
+    const matchTitle =
+      !kw || [$t(title), title, item.name ?? ''].join('\n').toLowerCase().includes(kw);
+    const matchType = !type || item.type === type;
+    const matchPath = !pathKw || (item.path ?? '').toLowerCase().includes(pathKw);
+    if (!matchTitle || !matchType || !matchPath) continue;
     keep.add(item.id as string);
     let parentId = item.parentId;
     while (parentId != null && parentId !== '0' && !keep.has(parentId)) {
@@ -78,6 +85,28 @@ const formOptions: VbenFormProps = {
       component: 'Input',
       fieldName: 'name',
       label: $t('page.menu.name'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Select',
+      fieldName: 'type',
+      label: $t('page.menu.type'),
+      componentProps: {
+        options: menuTypeList,
+        placeholder: $t('ui.placeholder.select'),
+        filterOption: (input: string, option: any) =>
+          option.label.toLowerCase().includes(input.toLowerCase()),
+        allowClear: true,
+        showSearch: true,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'path',
+      label: $t('page.menu.path'),
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
         allowClear: true,
@@ -138,7 +167,15 @@ const gridOptions: VxeGridProps<Menu> = {
             orderBy: ['id'],
           }),
         );
-        const items = filterMenusByTitle(resp.items ?? [], formValues.name);
+        const items = filterMenus(resp.items ?? [], {
+          keyword: formValues.name,
+          type: formValues.type,
+          path: formValues.path,
+        }).sort((a, b) => {
+          const orderDiff = (a.meta?.order ?? 0) - (b.meta?.order ?? 0);
+          if (orderDiff !== 0) return orderDiff;
+          return Number(a.id ?? 0) - Number(b.id ?? 0);
+        });
         return { ...resp, items, total: items.length };
       },
     },
@@ -166,15 +203,33 @@ const gridOptions: VxeGridProps<Menu> = {
       align: 'left',
       slots: { default: 'authority' },
     },
-    { title: $t('page.menu.path'), field: 'path', align: 'left' },
-    { title: $t('page.menu.component'), field: 'component', align: 'left' },
+    {
+      title: $t('page.menu.path'),
+      field: 'path',
+      align: 'left',
+      minWidth: 220,
+      slots: { default: 'path' },
+    },
+    {
+      title: $t('page.menu.component'),
+      field: 'component',
+      align: 'left',
+      minWidth: 220,
+      slots: { default: 'component' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',
       slots: { default: 'status' },
       width: 95,
     },
-    { title: $t('ui.table.sortOrder'), field: 'meta.order', width: 70 },
+    {
+      title: $t('ui.table.sortOrder'),
+      field: 'meta.order',
+      width: 72,
+      align: 'right',
+      slots: { default: 'order' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
@@ -300,28 +355,33 @@ function buildRowActions(): TableAction[] {
   <Page auto-content-height>
     <Grid :table-title="$t('menu.permission.menu')">
       <template #toolbar-tools>
-        <a-popconfirm
+        <Popconfirm
           :cancel-text="$t('ui.button.cancel')"
           :ok-text="$t('ui.button.ok')"
           :title="$t('page.menu.text.do_you_want_sync_menus')"
           @confirm="handleSyncMenus"
         >
-          <a-button class="gowind-btn-warning-outline mr-2" :loading="isSyncing">
+          <Button class="gowind-btn-warning-outline mr-2" :loading="isSyncing">
             {{ $t('page.menu.button.sync') }}
-          </a-button>
-        </a-popconfirm>
-        <a-button class="mr-2" @click="expandAll">
+          </Button>
+        </Popconfirm>
+        <Button class="mr-2" @click="expandAll">
           {{ $t('ui.tree.expand_all') }}
-        </a-button>
-        <a-button class="mr-2" @click="collapseAll">
+        </Button>
+        <Button class="mr-2" @click="collapseAll">
           {{ $t('ui.tree.collapse_all') }}
-        </a-button>
+        </Button>
         <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="menus" />
-        <TableAddButton @click="handleCreate" />
+        <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
       </template>
       <template #title="{ row }">
-        <div class="flex w-full items-center gap-1">
-          <div class="size-5 flex-shrink-0">
+        <div class="flex w-full items-center gap-1.5">
+          <div class="flex size-5 flex-shrink-0 items-center justify-center">
             <IconifyIcon
               v-if="row.type === 'button'"
               icon="carbon:security"
@@ -335,7 +395,7 @@ function buildRowActions(): TableAction[] {
           </div>
           <!-- meta 缺失（直接 API 创建的菜单）时回退 name；$t(undefined) 会抛
                Invalid arguments 使整个 grid 渲染崩溃（__vnode 污染） -->
-          <span class="flex-auto">
+          <span class="flex-auto font-medium">
             {{ row.meta?.title ? $t(row.meta.title) : (row.name ?? '-') }}
           </span>
           <div class="items-center justify-end"></div>
@@ -349,24 +409,59 @@ function buildRowActions(): TableAction[] {
         />
       </template>
       <template #status="{ row }">
-        <a-tag :color="statusToColor(row.status)">
+        <Tag :color="statusToColor(row.status)">
           {{ statusToName(row.status) }}
-        </a-tag>
+        </Tag>
       </template>
       <template #type="{ row }">
-        <a-tag :color="menuTypeToColor(row.type)">
+        <Tag :color="menuTypeToColor(row.type)">
           {{ menuTypeToName(row.type) }}
-        </a-tag>
+        </Tag>
       </template>
       <template #authority="{ row }">
-        <a-tag
-          v-for="auth in normalizeAuthority(row.meta?.authority)"
-          :key="auth"
-          class="mb-1 mr-1"
-          :color="getRandomColor(auth)"
+        <div
+          v-if="normalizeAuthority(row.meta?.authority).length > 0"
+          class="flex flex-wrap gap-1"
         >
-          {{ auth }}
-        </a-tag>
+          <Tag
+            v-for="auth in normalizeAuthority(row.meta?.authority)"
+            :key="auth"
+            class="!m-0 font-mono text-[11px]"
+            :color="getRandomColor(auth)"
+            :style="{ color: '#333', border: 'none' }"
+          >
+            {{ auth }}
+          </Tag>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #path="{ row }">
+        <TypographyText
+          v-if="row.path"
+          :copyable="{ text: row.path }"
+          class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ row.path }}
+        </TypographyText>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #component="{ row }">
+        <span
+          v-if="row.component"
+          class="font-mono text-xs text-slate-500 dark:text-slate-400"
+        >
+          {{ row.component }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #order="{ row }">
+        <span
+          v-if="row.meta?.order !== undefined && row.meta?.order !== null"
+          class="font-mono text-xs tabular-nums"
+        >
+          {{ row.meta.order }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

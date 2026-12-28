@@ -110,7 +110,10 @@ const formOptions: VbenFormProps = {
       componentProps: {
         options: notificationDeliveryChannelFilterList,
         placeholder: $t('ui.placeholder.select'),
+        filterOption: (input: string, option: any) =>
+          String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
+        showSearch: true,
       },
     },
     {

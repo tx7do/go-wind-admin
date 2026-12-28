@@ -9,27 +9,23 @@
     >
       <!-- 标题 -->
       <template #title="scope: any">
-        <div class="flex w-full items-center gap-1">
-          <div class="size-5 flex-shrink-0">
-            <IconifyIcon
-              v-if="scope.row.type === 'BUTTON'"
-              icon="carbon:security"
-              class="size-full"
-            />
-            <IconifyIcon
-              v-else-if="scope.row.meta?.icon"
-              :icon="scope.row.meta?.icon || 'carbon:circle-dash'"
-              class="size-full"
-            />
-          </div>
+        <span class="inline-flex max-w-full min-w-0 items-center gap-1.5 align-middle">
+          <IconifyIcon
+            v-if="scope.row.type === 'BUTTON'"
+            icon="carbon:security"
+            class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
+          />
+          <IconifyIcon
+            v-else-if="scope.row.meta?.icon"
+            :icon="scope.row.meta?.icon || 'carbon:circle-dash'"
+            class="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300"
+          />
           <!-- meta.title 可为空（BUTTON 型菜单常无 meta）：$t(undefined) 会抛
-               SyntaxError: Invalid arguments 打崩 VxeTableBody 渲染（整页表格
-               空白 + tableBodyElem.querySelector 连锁报错）。空标题回退路由名，
-               与 vben 基准端同款守卫。 -->
-          <span class="flex-auto">
+               SyntaxError: Invalid arguments 打崩 VxeTableBody 渲染。空标题回退路由名。 -->
+          <span class="truncate font-medium text-slate-800 dark:text-slate-100">
             {{ scope.row.meta?.title ? $t(scope.row.meta.title) : (scope.row.name ?? "-") }}
           </span>
-        </div>
+        </span>
       </template>
 
       <!-- 类型 -->
@@ -48,18 +44,64 @@
 
       <!-- 权限标识 -->
       <template #authority="scope: any">
-        <ElTag
-          v-for="auth in normalizeAuthority(scope.row.meta?.authority)"
-          :key="auth"
-          class="mb-1 mr-1"
-          :style="{
-            backgroundColor: getRandomColor(auth),
-            color: '#333',
-            border: 'none',
-          }"
+        <div
+          v-if="normalizeAuthority(scope.row.meta?.authority).length"
+          class="flex flex-wrap gap-1"
         >
-          {{ auth }}
-        </ElTag>
+          <ElTag
+            v-for="auth in normalizeAuthority(scope.row.meta?.authority)"
+            :key="auth"
+            size="small"
+            class="font-mono text-[11px]"
+            :style="{
+              backgroundColor: getRandomColor(auth),
+              color: '#333',
+              border: 'none',
+            }"
+          >
+            {{ auth }}
+          </ElTag>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 路由路径（冷海军蓝等宽可复制徽标） -->
+      <template #path="scope: any">
+        <button
+          v-if="scope.row.path"
+          type="button"
+          class="inline-flex max-w-full cursor-pointer items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-[#3b4f6e] dark:hover:bg-[#1a263b]"
+          :title="$t('common.button.copy')"
+          @click.stop="handleCopyPath(scope.row.path)"
+        >
+          <span class="truncate">{{ scope.row.path }}</span>
+          <ElIcon :size="12" class="flex-shrink-0 text-slate-400 dark:text-slate-500">
+            <CopyDocument />
+          </ElIcon>
+        </button>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 组件路径 -->
+      <template #component="scope: any">
+        <span
+          v-if="scope.row.component"
+          class="font-mono text-xs text-slate-500 dark:text-slate-400"
+        >
+          {{ scope.row.component }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 排序 -->
+      <template #order="scope: any">
+        <span
+          v-if="scope.row.meta?.order !== undefined && scope.row.meta?.order !== null"
+          class="font-mono text-xs tabular-nums"
+        >
+          {{ scope.row.meta.order }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
 
@@ -70,7 +112,8 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-import { ElMessage, ElMessageBox, ElTag } from "element-plus";
+import { ElIcon, ElMessage, ElMessageBox, ElTag } from "element-plus";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
 import { Icon as IconifyIcon } from "@iconify/vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
@@ -80,6 +123,7 @@ import MenuDrawer from "./menu-drawer.vue";
 import {
   buildMenuTree,
   buildSyncMenusRequest,
+  menuTypeList,
   menuTypeToType,
   menuTypeToName,
   statusList,
@@ -105,15 +149,24 @@ const { mutateAsync: syncMenus, isPending: isSyncing } = useSyncMenus();
  * 译文 + 库里原文 + 路由名三路 contains；命中行连同祖先链一起保留，
  * 才能还原完整树形。
  */
-function filterMenusByTitle(items: any[], keyword?: string): any[] {
-  const kw = (keyword ?? "").trim().toLowerCase();
-  if (!kw) return items;
+function filterMenus(
+  items: any[],
+  filters: { keyword?: string; type?: string; path?: string },
+): any[] {
+  const kw = (filters.keyword ?? "").trim().toLowerCase();
+  const type = (filters.type ?? "").trim();
+  const pathKw = (filters.path ?? "").trim().toLowerCase();
+  if (!kw && !type && !pathKw) return items;
+
   const byId = new Map<number, any>(items.map((item) => [item.id as number, item]));
   const keep = new Set<number>();
   for (const item of items) {
     const title = item.meta?.title ?? "";
-    const haystack = [$t(title), title, item.name ?? ""].join("\n").toLowerCase();
-    if (!haystack.includes(kw)) continue;
+    const matchTitle =
+      !kw || [$t(title), title, item.name ?? ""].join("\n").toLowerCase().includes(kw);
+    const matchType = !type || item.type === type;
+    const matchPath = !pathKw || (item.path ?? "").toLowerCase().includes(pathKw);
+    if (!matchTitle || !matchType || !matchPath) continue;
     keep.add(item.id as number);
     let parentId = item.parentId;
     while (parentId != null && !keep.has(parentId)) {
@@ -136,6 +189,23 @@ const pageConfig = computed<ProPageConfig>(() => ({
         type: "input",
         label: $t("pages.menu.name"),
         field: "name",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "select",
+        label: $t("pages.menu.type"),
+        field: "type",
+        attrs: {
+          placeholder: $t("common.placeholder.select"),
+          clearable: true,
+          filterable: true,
+        },
+        options: menuTypeList.value,
+      },
+      {
+        type: "input",
+        label: $t("pages.menu.path"),
+        field: "path",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
       },
       {
@@ -166,7 +236,11 @@ const pageConfig = computed<ProPageConfig>(() => ({
           orderBy: ["id"],
         })
       );
-      const items = filterMenusByTitle(result.items || [], queryParams.name);
+      const items = filterMenus(result.items || [], {
+        keyword: queryParams.name,
+        type: queryParams.type,
+        path: queryParams.path,
+      });
       return { items: buildMenuTree(items), total: items.length };
     },
     deleteAction: async (ids: string) => {
@@ -189,7 +263,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
         attrs: { type: "warning", plain: true, icon: "Refresh", loading: isSyncing.value },
       } as ToolsButton,
     ],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: $t("common.button.add"),
+        attrs: { type: "primary", plain: false, icon: Plus },
+      } as ToolsButton,
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     pagination: false,
     tableAttrs: {
@@ -198,14 +278,15 @@ const pageConfig = computed<ProPageConfig>(() => ({
       "tree-config": {
         parentField: "parentId",
         rowField: "id",
-        expandAll: true,
+        expandAll: false,
       },
     },
     columns: [
       {
         prop: "meta.title",
         label: $t("pages.menu.name"),
-        minWidth: 180,
+        minWidth: 200,
+        align: "left",
         fixed: "left",
         treeNode: true,
         slotName: "title",
@@ -222,15 +303,33 @@ const pageConfig = computed<ProPageConfig>(() => ({
         minWidth: 150,
         slotName: "authority",
       },
-      { prop: "path", label: $t("pages.menu.path"), minWidth: 150 },
-      { prop: "component", label: $t("pages.menu.component"), minWidth: 150 },
+      {
+        prop: "path",
+        label: $t("pages.menu.path"),
+        minWidth: 220,
+        showOverflowTooltip: true,
+        slotName: "path",
+      },
+      {
+        prop: "component",
+        label: $t("pages.menu.component"),
+        minWidth: 220,
+        showOverflowTooltip: true,
+        slotName: "component",
+      },
       {
         prop: "status",
         label: $t("common.table.status"),
         width: 95,
         slotName: "status",
       },
-      { prop: "meta.order", label: $t("common.table.sortOrder"), width: 70 },
+      {
+        prop: "meta.order",
+        label: $t("common.table.sortOrder"),
+        width: 72,
+        align: "right",
+        slotName: "order",
+      },
       {
         prop: "action",
         label: $t("common.table.action"),
@@ -250,6 +349,15 @@ const pageConfig = computed<ProPageConfig>(() => ({
     ],
   },
 }));
+
+async function handleCopyPath(path: string) {
+  try {
+    await navigator.clipboard.writeText(path);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("Failed to copy menu path:", error);
+  }
+}
 
 function handleAdd() {
   drawerRef.value?.open();

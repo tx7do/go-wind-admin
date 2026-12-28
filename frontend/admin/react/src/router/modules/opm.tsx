@@ -57,6 +57,7 @@ export const opmRoutes: AppRouteObject[] = [
         meta: {
           title: 'routes:user-detail',
           hideInMenu: true, // 隐藏在菜单中，仅通过编程导航访问
+          activeMenu: '/opm/users',
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },

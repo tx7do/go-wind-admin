@@ -4,9 +4,10 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h, ref } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag, TypographyText } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { type identityservicev1_OrgUnit as OrgUnit } from '#/api';
@@ -25,7 +26,6 @@ import { $t } from '#/locales';
 import SplitPane from '#/components/SplitPane.vue';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import OrgDrawer from './org-drawer.vue';
@@ -154,30 +154,64 @@ const gridOptions: VxeGridProps<OrgUnit> = {
     // 滚动机制失灵（scrollW 仍报容器宽）。给 minWidth 后 vxe 走"真溢出→横向滚动"路径。
     // minWidth 总和压到 ~1030（默认 75% 分栏右栏 ~1052px）：原先 1100 让备注列
     // 常态被压出横向滚动（2026-12-04 实测），收掉各列下限后默认视图免滚。
-    { title: $t('page.orgUnit.name'), field: 'name', treeNode: true, minWidth: 120 },
-    { title: $t('page.orgUnit.code'), field: 'code', minWidth: 90 },
+    {
+      title: $t('page.orgUnit.name'),
+      field: 'name',
+      treeNode: true,
+      minWidth: 160,
+      slots: { default: 'name' },
+    },
+    {
+      title: $t('page.orgUnit.code'),
+      field: 'code',
+      minWidth: 140,
+      slots: { default: 'code' },
+    },
     {
       title: $t('page.orgUnit.type'),
       field: 'type',
       slots: { default: 'orgUnitType' },
       width: 95,
     },
-    { title: $t('page.orgUnit.description'), field: 'description', minWidth: 100 },
-    { title: $t('page.orgUnit.leaderName'), field: 'leaderName', minWidth: 95 },
+    {
+      title: $t('page.orgUnit.description'),
+      field: 'description',
+      minWidth: 160,
+      showOverflow: true,
+      slots: { default: 'description' },
+    },
+    {
+      title: $t('page.orgUnit.leaderName'),
+      field: 'leaderName',
+      minWidth: 100,
+      slots: { default: 'leaderName' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',
       slots: { default: 'status' },
       width: 95,
     },
-    { title: $t('ui.table.sortOrder'), field: 'sortOrder', width: 70 },
+    {
+      title: $t('ui.table.sortOrder'),
+      field: 'sortOrder',
+      width: 72,
+      align: 'right',
+      slots: { default: 'sortOrder' },
+    },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      width: 168,
+      slots: { default: 'createdAt' },
     },
-    { title: $t('ui.table.remark'), field: 'remark', minWidth: 80 },
+    {
+      title: $t('ui.table.remark'),
+      field: 'remark',
+      minWidth: 120,
+      showOverflow: true,
+      slots: { default: 'remark' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
@@ -306,26 +340,67 @@ function buildRowActions(): TableAction[] {
       </template>
       <div class="ml-3 h-full">
         <Grid :table-title="$t('menu.opm.orgUnit')">
-      <template #toolbar-tools>
-        <a-button class="mr-2" @click="expandAll">
-          {{ $t('ui.tree.expand_all') }}
-        </a-button>
-        <a-button class="mr-2" @click="collapseAll">
-          {{ $t('ui.tree.collapse_all') }}
-        </a-button>
-        <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="org-units" />
-        <TableAddButton @click="handleCreate" />
-      </template>
-      <template #status="{ row }">
-        <a-tag :color="orgUnitStatusToColor(row.status)">
-          {{ orgUnitStatusToName(row.status) }}
-        </a-tag>
-      </template>
-      <template #orgUnitType="{ row }">
-        <a-tag :color="orgUnitTypeToColor(row.type)">
-          {{ orgUnitTypeToName(row.type) }}
-        </a-tag>
-      </template>
+          <template #toolbar-tools>
+            <Button class="mr-2" @click="expandAll">
+              {{ $t('ui.tree.expand_all') }}
+            </Button>
+            <Button class="mr-2" @click="collapseAll">
+              {{ $t('ui.tree.collapse_all') }}
+            </Button>
+            <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="org-units" />
+            <Button type="primary" class="whitespace-nowrap" @click="handleCreate">
+              <template #icon>
+                <LucidePlus />
+              </template>
+              {{ $t('ui.button.add') }}
+            </Button>
+          </template>
+          <template #name="{ row }">
+            <span class="font-medium">{{ row.name || '-' }}</span>
+          </template>
+          <template #code="{ row }">
+            <TypographyText
+              v-if="row.code"
+              :copyable="{ text: row.code }"
+              class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+            >
+              {{ row.code }}
+            </TypographyText>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #description="{ row }">
+            <span v-if="row.description">{{ row.description }}</span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #leaderName="{ row }">
+            <span v-if="row.leaderName" class="font-mono text-xs">{{ row.leaderName }}</span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #sortOrder="{ row }">
+            <span class="font-mono text-xs tabular-nums">{{ row.sortOrder ?? 0 }}</span>
+          </template>
+          <template #createdAt="{ row }">
+            <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+              {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+            </span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #remark="{ row }">
+            <span v-if="row.remark">{{ row.remark }}</span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #status="{ row }">
+            <Tag v-if="row.status" :color="orgUnitStatusToColor(row.status)">
+              {{ orgUnitStatusToName(row.status) }}
+            </Tag>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #orgUnitType="{ row }">
+            <Tag v-if="row.type" :color="orgUnitTypeToColor(row.type)">
+              {{ orgUnitTypeToName(row.type) }}
+            </Tag>
+            <span v-else class="text-slate-400">-</span>
+          </template>
           <template #action="{ row }">
             <TableActions :row="row" :actions="buildRowActions()" />
           </template>

@@ -52,11 +52,28 @@
             v-bind="{ style: { width: '100%' }, clearable: true, ...field.attrs }"
             @keyup.enter="handleSearch"
           >
-            <template v-if="['select', 'radio', 'checkbox'].includes(field.type ?? '')">
+            <template v-if="field.type === 'select'">
+              <template v-for="(opt, idx) in field.options || []" :key="opt.value ?? `${opt.label}-${idx}`">
+                <ElOptionGroup v-if="Array.isArray((opt as any).options)" :label="opt.label">
+                  <ElOption
+                    v-for="sub in (opt as any).options"
+                    :key="sub.value"
+                    :label="sub.label"
+                    :value="sub.value"
+                    :disabled="sub.disabled"
+                  />
+                </ElOptionGroup>
+                <ElOption
+                  v-else
+                  :label="opt.label"
+                  :value="opt.value"
+                  :disabled="opt.disabled"
+                />
+              </template>
+            </template>
+            <template v-else-if="['radio', 'checkbox'].includes(field.type ?? '')">
               <component
-                :is="
-                  field.type === 'select' ? ElOption : field.type === 'radio' ? ElRadio : ElCheckbox
-                "
+                :is="field.type === 'radio' ? ElRadio : ElCheckbox"
                 v-for="opt in field.options"
                 :key="opt.value"
                 :label="opt.label"
@@ -114,6 +131,7 @@ import {
   ElInputNumber,
   ElSelect,
   ElOption,
+  ElOptionGroup,
   ElRadio,
   ElCheckbox,
   ElCascader,

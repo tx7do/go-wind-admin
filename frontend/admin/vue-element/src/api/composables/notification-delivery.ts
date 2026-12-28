@@ -84,7 +84,13 @@ export const notificationDeliveryChannelList = computed(() =>
  * WEBHOOK 规则，台账里就会出现 WEBHOOK 行——筛选项跟着渠道全集走。SMS 自 2026-10-15 起有投递实现
  * （渠道页配好短信账号后即可写出台账行），进下拉。
  */
-const FILTERED_CHANNEL_KEYS: notificationservicev1_Channel[] = ["EMAIL", "WEBHOOK", "SMS", "EXT", "INTERNAL"];
+const FILTERED_CHANNEL_KEYS: notificationservicev1_Channel[] = [
+  "EMAIL",
+  "WEBHOOK",
+  "INTERNAL",
+  "SMS",
+  "EXT",
+];
 
 export const notificationDeliveryChannelFilterList = computed(
   () =>

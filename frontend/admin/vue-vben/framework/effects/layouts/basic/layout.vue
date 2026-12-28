@@ -69,6 +69,11 @@ const logoClass = computed(() => {
     classes.push('flex-center');
   }
 
+  // 侧栏顶部 Logo 与右侧顶栏底线连成一条贯穿横线（对齐 react / vue-element）
+  if (!showHeaderNav.value) {
+    classes.push('border-b border-border');
+  }
+
   return classes.join(' ');
 });
 

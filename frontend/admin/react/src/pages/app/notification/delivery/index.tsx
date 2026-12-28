@@ -66,7 +66,7 @@ const eventTypeOptions = (t: (key: string, opts?: Record<string, unknown>) => st
   }));
 
 const channelOptions = (t: (key: string) => string) =>
-  (['EMAIL', 'WEBHOOK', 'SMS', 'EXT', 'INTERNAL'] as const).map((value) => ({
+  (['EMAIL', 'WEBHOOK', 'INTERNAL', 'SMS', 'EXT'] as const).map((value) => ({
     value,
     label: t(`channelMap.${value}`),
   }));
@@ -116,6 +116,7 @@ const NotificationDeliveryPage = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
+        showSearch: true,
         options: channelOptions(t),
       },
       render: (_, record) =>

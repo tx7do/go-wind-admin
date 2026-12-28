@@ -1,9 +1,17 @@
 <template>
-  <div v-loading="pageLoading" class="page-container">
-    <ElRow :gutter="24">
-      <!-- 中宽以下堆叠，避免表单与头像栏互相挤压（对齐 react 基准） -->
-      <ElCol :xs="24" :md="14">
-        <ElForm ref="formRef" :model="formData" label-width="120px" class="profile-form">
+  <div v-loading="pageLoading" class="flex flex-col gap-4 lg:flex-row lg:items-start">
+    <!-- 左侧表单区 -->
+    <div
+      class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div
+        class="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+      >
+        个人资料
+      </div>
+
+      <ElForm ref="formRef" :model="formData" label-position="top">
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <ElFormItem :label="$t('pages.user.profile.field.nickname')">
             <ElInput
               v-model="formData.nickname"
@@ -25,6 +33,7 @@
               v-model="formData.email"
               :placeholder="$t('common.placeholder.input')"
               disabled
+              :input-style="monoInputStyle"
             />
           </ElFormItem>
 
@@ -33,6 +42,7 @@
               v-model="formData.mobile"
               :placeholder="$t('common.placeholder.input')"
               disabled
+              :input-style="monoTabularInputStyle"
             />
           </ElFormItem>
 
@@ -41,24 +51,29 @@
               v-model="formData.telephone"
               :placeholder="$t('common.placeholder.input')"
               clearable
+              :input-style="monoTabularInputStyle"
             />
           </ElFormItem>
 
           <ElFormItem :label="$t('pages.user.profile.field.gender')">
-            <ElSelect
-              v-model="formData.gender"
-              :placeholder="$t('common.placeholder.select')"
-              filterable
-              clearable
-              style="width: 100%"
+            <div
+              class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#243247] dark:bg-[#0d1424]"
             >
-              <ElOption
-                v-for="item in genderList"
+              <button
+                v-for="item in genderOptions"
                 :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </ElSelect>
+                type="button"
+                class="cursor-pointer rounded px-3.5 py-1 text-xs font-medium transition-all"
+                :class="
+                  formData.gender === item.value
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1e293b] dark:text-slate-100'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                "
+                @click="formData.gender = item.value"
+              >
+                {{ item.label }}
+              </button>
+            </div>
           </ElFormItem>
 
           <ElFormItem :label="$t('pages.user.profile.field.region')">
@@ -69,127 +84,211 @@
             />
           </ElFormItem>
 
-          <ElFormItem :label="$t('pages.user.profile.field.address')">
-            <ElInput
-              v-model="formData.address"
-              :placeholder="$t('common.placeholder.input')"
-              clearable
-            />
-          </ElFormItem>
-
-          <ElFormItem :label="$t('pages.user.profile.field.description')">
-            <ElInput
-              v-model="formData.description"
-              type="textarea"
-              :rows="3"
-              :placeholder="$t('common.placeholder.input')"
-            />
-          </ElFormItem>
-
           <!-- 偏好语言：事务性邮件（找回密码/换绑验证码）按此渲染，留空 = 跟随请求头 -->
           <ElFormItem :label="$t('pages.user.profile.field.locale')">
-            <ElSelect v-model="formData.locale" clearable style="width: 100%">
+            <ElSelect
+              v-model="formData.locale"
+              :placeholder="$t('common.placeholder.select')"
+              clearable
+              class="w-full"
+            >
               <ElOption label="中文" value="zh-CN" />
               <ElOption label="English" value="en-US" />
             </ElSelect>
           </ElFormItem>
-        </ElForm>
-      </ElCol>
-
-      <ElCol :xs="24" :md="10">
-        <div class="change-avatar">
-          <div class="avatar-label">{{ $t("pages.user.profile.field.avatar") }}</div>
-          <ElAvatar :size="96" :src="userInfo?.avatar || undefined" class="avatar-preview">
-            {{ firstChar }}
-          </ElAvatar>
-          <div class="avatar-actions">
-            <ElUpload
-              :show-file-list="false"
-              accept="image/*"
-              :before-upload="beforeAvatarUpload"
-              :http-request="handleUploadAvatar"
-            >
-              <ElButton type="primary">{{ $t("pages.user.button.uploadAvatar") }}</ElButton>
-            </ElUpload>
-            <ElButton v-if="userInfo?.avatar" type="danger" @click="handleDeleteAvatar">
-              {{ $t("pages.user.button.deleteAvatar") }}
-            </ElButton>
-          </div>
         </div>
 
-        <!-- 账号归属信息（只读）：自助页里唯一能看到自己的角色/组织/岗位/租户的入口 -->
-        <ElDescriptions :column="1" size="small" class="account-info">
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.username')">
-            {{ userInfo?.username || "-" }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.roleNames')">
-            <template v-if="userInfo?.roleNames?.length">
+        <ElFormItem :label="$t('pages.user.profile.field.address')">
+          <ElInput
+            v-model="formData.address"
+            :placeholder="$t('common.placeholder.input')"
+            clearable
+          />
+        </ElFormItem>
+
+        <ElFormItem :label="$t('pages.user.profile.field.description')" class="!mb-5">
+          <ElInput
+            v-model="formData.description"
+            type="textarea"
+            :rows="3"
+            :placeholder="$t('common.placeholder.input')"
+            clearable
+          />
+        </ElFormItem>
+
+        <div class="flex justify-end border-t border-slate-200 pt-4 dark:border-[#243247]">
+          <ElButton type="primary" :loading="submitLoading" @click="handleSubmit">
+            {{ $t("pages.user.button.updateUserInfo") }}
+          </ElButton>
+        </div>
+      </ElForm>
+    </div>
+
+    <!-- 右侧头像与账号概览卡片 -->
+    <div
+      class="w-full shrink-0 rounded-lg border border-slate-200 bg-slate-50/70 p-5 lg:w-[320px] dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div class="flex flex-col items-center border-b border-slate-200 pb-5 dark:border-[#243247]">
+        <UserAvatar :user="userInfo" :size="88" :font-size="36" />
+        <div class="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
+          {{ userInfo?.realname || userInfo?.nickname || userInfo?.username || "-" }}
+        </div>
+        <button
+          v-if="userInfo?.username"
+          type="button"
+          class="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-blue-400/60 dark:hover:text-blue-300"
+          :title="copiedKey === 'username' ? '已复制' : '点击复制'"
+          @click="copyText(userInfo.username, 'username')"
+        >
+          <span>@{{ userInfo.username }}</span>
+          <IconifyIcon
+            :icon="copiedKey === 'username' ? 'ri:check-line' : 'ri:file-copy-line'"
+            class="text-[12px]"
+            :class="copiedKey === 'username' ? 'text-emerald-500' : 'opacity-70'"
+          />
+        </button>
+
+        <div class="mt-4 flex items-center gap-2">
+          <ElUpload
+            :show-file-list="false"
+            accept="image/*"
+            :before-upload="beforeAvatarUpload"
+            :http-request="handleUploadAvatar"
+          >
+            <ElButton type="primary" size="small">
+              <IconifyIcon icon="ri:upload-2-line" class="mr-1 text-sm" />
+              {{ $t("pages.user.button.uploadAvatar") }}
+            </ElButton>
+          </ElUpload>
+          <ElButton v-if="userInfo?.avatar" type="danger" plain size="small" @click="handleDeleteAvatar">
+            <IconifyIcon icon="ri:delete-bin-line" class="mr-1 text-sm" />
+            {{ $t("pages.user.button.deleteAvatar") }}
+          </ElButton>
+        </div>
+      </div>
+
+      <!-- 账号归属信息（只读）：自助页里唯一能看到自己的角色/组织/岗位/租户的入口 -->
+      <div class="mt-3 divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.roleNames") }}
+          </span>
+          <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+            <div v-if="userInfo?.roleNames?.length" class="flex flex-wrap justify-end gap-1">
               <ElTag
                 v-for="role in userInfo.roleNames"
                 :key="role"
                 size="small"
+                type="info"
                 effect="plain"
-                class="info-tag"
+                class="!m-0"
               >
                 {{ role }}
               </ElTag>
-            </template>
-            <span v-else>-</span>
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.orgUnitNames')">
-            <template v-if="userInfo?.orgUnitNames?.length">
+            </div>
+            <span v-else class="text-slate-400">-</span>
+          </div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.orgUnitNames") }}
+          </span>
+          <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+            <div v-if="userInfo?.orgUnitNames?.length" class="flex flex-wrap justify-end gap-1">
               <ElTag
                 v-for="org in userInfo.orgUnitNames"
                 :key="org"
                 size="small"
                 effect="plain"
-                class="info-tag"
+                class="!m-0"
               >
                 {{ org }}
               </ElTag>
-            </template>
-            <span v-else>-</span>
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.positionNames')">
-            <template v-if="userInfo?.positionNames?.length">
+            </div>
+            <span v-else class="text-slate-400">-</span>
+          </div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.positionNames") }}
+          </span>
+          <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+            <div v-if="userInfo?.positionNames?.length" class="flex flex-wrap justify-end gap-1">
               <ElTag
                 v-for="pos in userInfo.positionNames"
                 :key="pos"
                 size="small"
+                type="primary"
                 effect="plain"
-                class="info-tag"
+                class="!m-0"
               >
                 {{ pos }}
               </ElTag>
-            </template>
-            <span v-else>-</span>
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.tenantName')">
-            {{ userInfo?.tenantName || "-" }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.lastLoginAt')">
-            {{ formatDateTime(userInfo?.lastLoginAt ?? "") || "-" }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.lastLoginIp')">
-            {{ userInfo?.lastLoginIp || "-" }}
-          </ElDescriptionsItem>
-          <ElDescriptionsItem :label="$t('pages.user.profile.info.createdAt')">
-            {{ formatDateTime(userInfo?.createdAt ?? "") || "-" }}
-          </ElDescriptionsItem>
-        </ElDescriptions>
-      </ElCol>
-    </ElRow>
+            </div>
+            <span v-else class="text-slate-400">-</span>
+          </div>
+        </div>
 
-    <div class="form-actions">
-      <ElButton type="primary" :loading="submitLoading" @click="handleSubmit">
-        {{ $t("pages.user.button.updateUserInfo") }}
-      </ElButton>
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.tenantName") }}
+          </span>
+          <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+            <span v-if="userInfo?.tenantName">{{ userInfo.tenantName }}</span>
+            <span v-else class="text-slate-400">-</span>
+          </div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.lastLoginAt") }}
+          </span>
+          <div class="min-w-0 text-right font-mono font-medium tabular-nums text-slate-800 dark:text-slate-200">
+            {{ formatDateTime(userInfo?.lastLoginAt ?? "") || "-" }}
+          </div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.lastLoginIp") }}
+          </span>
+          <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+            <button
+              v-if="userInfo?.lastLoginIp"
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 font-mono text-xs tabular-nums text-slate-800 transition-colors hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-400"
+              :title="copiedKey === 'lastLoginIp' ? '已复制' : '点击复制'"
+              @click="copyText(userInfo.lastLoginIp, 'lastLoginIp')"
+            >
+              <span>{{ userInfo.lastLoginIp }}</span>
+              <IconifyIcon
+                :icon="copiedKey === 'lastLoginIp' ? 'ri:check-line' : 'ri:file-copy-line'"
+                class="text-[12px]"
+                :class="copiedKey === 'lastLoginIp' ? 'text-emerald-500' : 'opacity-60'"
+              />
+            </button>
+            <span v-else class="text-slate-400">-</span>
+          </div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 py-2 text-xs">
+          <span class="shrink-0 text-slate-500 dark:text-slate-400">
+            {{ $t("pages.user.profile.info.createdAt") }}
+          </span>
+          <div class="min-w-0 text-right font-mono font-medium tabular-nums text-slate-800 dark:text-slate-200">
+            {{ formatDateTime(userInfo?.createdAt ?? "") || "-" }}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
+import { Icon as IconifyIcon } from "@iconify/vue";
 import { ElMessage } from "element-plus";
 import type { UploadRequestOptions, UploadRawFile } from "element-plus";
 
@@ -202,6 +301,7 @@ import {
 } from "@/api/composables";
 import { queryClient } from "@/plugins/vue-query";
 import { formatDateTime } from "@/utils";
+import UserAvatar from "@/components/UserAvatar/index.vue";
 import type { identityservicev1_User } from "@/api/generated/admin/service/v1";
 import { $t } from "@go-wind/admin-element";
 
@@ -214,6 +314,15 @@ const submitLoading = ref(false);
 const pageLoading = ref(true);
 const formRef = ref();
 const userInfo = ref<identityservicev1_User | null>(null);
+const copiedKey = ref<string | null>(null);
+
+const monoInputStyle = {
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+};
+const monoTabularInputStyle = {
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  fontVariantNumeric: "tabular-nums",
+};
 
 // 表单数据
 const formData = reactive({
@@ -222,16 +331,41 @@ const formData = reactive({
   email: "",
   mobile: "",
   telephone: "",
-  gender: undefined as string | undefined,
+  gender: "SECRET" as string,
   region: "",
   address: "",
   description: "",
   locale: "",
 });
 
-const firstChar = computed(
-  () => userInfo.value?.username?.slice(0, 1).toUpperCase() || "?",
-);
+const genderOptions = computed(() => {
+  const allowed = ["MALE", "FEMALE", "SECRET"];
+  const mapped = genderList.value.filter((item) => allowed.includes(String(item.value)));
+  if (mapped.length === 3) {
+    return mapped.map((item) => ({ value: String(item.value), label: item.label }));
+  }
+  return [
+    { value: "MALE", label: "男" },
+    { value: "FEMALE", label: "女" },
+    { value: "SECRET", label: "保密" },
+  ];
+});
+
+// 默认头像由 <UserAvatar> 统一处理
+
+async function copyText(text: string, key: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedKey.value = key;
+    ElMessage.success("已复制");
+    window.setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = null;
+    }, 1500);
+  } catch (error) {
+    console.error("Failed to copy text:", error);
+    ElMessage.error("复制失败");
+  }
+}
 
 // 加载用户信息：资料表单与右侧只读块/头像同源，故直接取 getMe 的完整 User
 async function loadUserData() {
@@ -247,7 +381,7 @@ async function loadUserData() {
         email: data.email || "",
         mobile: data.mobile || "",
         telephone: data.telephone || "",
-        gender: data.gender,
+        gender: data.gender || "SECRET",
         region: data.region || "",
         address: data.address || "",
         description: data.description || "",
@@ -339,52 +473,3 @@ async function handleDeleteAvatar() {
 // 初始化
 loadUserData();
 </script>
-
-<style lang="scss" scoped>
-.page-container {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-.profile-form {
-  padding-top: 20px;
-}
-
-.form-actions {
-  padding-top: 20px;
-  text-align: left;
-}
-
-.change-avatar {
-  padding-top: 20px;
-
-  .avatar-label {
-    font-size: 14px;
-    font-weight: 500;
-    margin-bottom: 16px;
-  }
-
-  // 无图时的占位首字母：字号随 96px 头像放大，底色用 fill 档（暗亮两端均由 EP 变量兜底）
-  .avatar-preview {
-    background-color: var(--el-fill-color);
-    font-size: 40px;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
-  .avatar-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
-}
-
-.account-info {
-  margin-top: 24px;
-
-  .info-tag {
-    margin: 0 4px 4px 0;
-  }
-}
-</style>

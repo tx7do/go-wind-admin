@@ -6,9 +6,8 @@ import {
   ProFormDigit,
   ProFormTextArea,
   ProFormSelect,
-  ProFormRadio,
 } from '@ant-design/pro-components';
-import { App, TreeSelect, Form } from 'antd';
+import { App, TreeSelect, Form, Segmented } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { identityservicev1_Position as Position } from '@/api/generated/admin/service/v1';
@@ -55,14 +54,16 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
           const items = res?.items || [];
           setOrgTreeData(buildOrgTreeData(items as any[]));
         })
-        .catch(() => setOrgTreeData([]));
+        .catch((error) => {
+          console.error('Failed to fetch org units for PositionDrawer:', error);
+          setOrgTreeData([]);
+        });
     }
   }, [open]);
 
   // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      // 使用 setTimeout 确保 DrawerForm 内部初始化完成后再设值
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
@@ -140,92 +141,118 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
         resetButtonProps: { onClick: guardClose },
       }}
       drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      <div className="space-y-4">
+        {/* 卡片 1：基础信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            基础信息
+          </div>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText
+              name="name"
+              label={t('name')}
+              placeholder={t('namePlaceholder')}
+              rules={[{ required: true, message: t('requiredName') }]}
+              fieldProps={{ allowClear: true }}
+            />
 
-      <ProFormText
-        name="code"
-        label={t('code')}
-        placeholder={t('codePlaceholder')}
-        rules={[{ required: true, message: t('requiredCode') }]}
-        fieldProps={{ allowClear: true }}
-      />
+            <ProFormText
+              name="code"
+              label={t('code')}
+              placeholder={t('codePlaceholder')}
+              rules={[{ required: true, message: t('requiredCode') }]}
+              fieldProps={{ allowClear: true, className: 'font-mono' }}
+            />
 
-      <ProFormSelect
-        name="type"
-        label={t('type')}
-        placeholder={t('typePlaceholder')}
-        options={getPositionTypeOptions(t)}
-        rules={[{ required: true, message: t('requiredType') }]}
-        fieldProps={{
-          showSearch: true,
-          allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
+            <ProFormSelect
+              name="type"
+              label={t('type')}
+              placeholder={t('typePlaceholder')}
+              options={getPositionTypeOptions(t)}
+              rules={[{ required: true, message: t('requiredType') }]}
+              fieldProps={{
+                showSearch: true,
+                allowClear: true,
+                filterOption: (input: string, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
 
-      {/* 所属组织 - TreeSelect */}
-      <Form.Item
-        name="orgUnitId"
-        label={t('orgUnit')}
-        rules={[{ required: true, message: t('requiredOrgUnit') }]}
-      >
-        <TreeSelect
-          showSearch
-          allowClear
-          treeDefaultExpandAll
-          placeholder={t('orgUnitPlaceholder')}
-          treeData={orgTreeData}
-        />
-      </Form.Item>
+            <Form.Item
+              name="orgUnitId"
+              label={t('orgUnit')}
+              rules={[{ required: true, message: t('requiredOrgUnit') }]}
+            >
+              <TreeSelect
+                showSearch
+                allowClear
+                treeDefaultExpandAll
+                placeholder={t('orgUnitPlaceholder')}
+                treeData={orgTreeData}
+              />
+            </Form.Item>
 
-      <ProFormDigit
-        name="headcount"
-        label={t('headcount')}
-        placeholder={t('headcountPlaceholder')}
-        rules={[{ required: true }]}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+            <ProFormDigit
+              name="headcount"
+              label={t('headcount')}
+              placeholder={t('headcountPlaceholder')}
+              rules={[{ required: true }]}
+              fieldProps={{
+                precision: 0,
+                min: 0,
+                style: { width: '100%' },
+                className: 'font-mono tabular-nums',
+              }}
+            />
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        rules={[{ required: true }]}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+            <ProFormDigit
+              name="sortOrder"
+              label={t('sortOrder')}
+              placeholder={t('sortOrderPlaceholder')}
+              rules={[{ required: true }]}
+              fieldProps={{
+                precision: 0,
+                min: 0,
+                style: { width: '100%' },
+                className: 'font-mono tabular-nums',
+              }}
+            />
+          </div>
 
-      <ProFormRadio.Group
-        name="status"
-        label={t('status')}
-        rules={[{ required: true }]}
-        options={getStatusOptions(t)}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
+          <Form.Item
+            name="status"
+            label={t('status')}
+            rules={[{ required: true }]}
+            className="!mb-0"
+          >
+            <Segmented options={getStatusOptions(t)} />
+          </Form.Item>
+        </div>
 
-      <ProFormTextArea
-        name="description"
-        label={t('description')}
-        placeholder={t('descriptionPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+        {/* 卡片 2：描述与备注 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            描述与备注
+          </div>
 
-      <ProFormTextArea
-        name="remark"
-        label={t('remark')}
-        placeholder={t('remarkPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+          <ProFormTextArea
+            name="description"
+            label={t('description')}
+            placeholder={t('descriptionPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+          />
+
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            placeholder={t('remarkPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };

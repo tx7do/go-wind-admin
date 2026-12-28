@@ -14,7 +14,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface ApiLogPageProps {
-  userId: number | undefined;
+  userId: string | number | undefined;
 }
 
 /**

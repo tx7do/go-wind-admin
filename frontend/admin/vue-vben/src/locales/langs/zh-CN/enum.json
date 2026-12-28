@@ -15,9 +15,9 @@
     "false": "禁用"
   },
   "gender": {
-    "SECRET": "保密",
-    "MALE": "男性",
-    "FEMALE": "女性"
+    "MALE": "男",
+    "FEMALE": "女",
+    "SECRET": "保密"
   },
   "successStatus": {
     "success": "成功",
@@ -339,7 +339,8 @@
       "EMAIL": "邮件",
       "SMS": "短信",
       "WEBHOOK": "Webhook",
-      "INTERNAL": "站内信"
+      "INTERNAL": "站内信",
+      "EXT": "扩展渠道"
     },
     "asyncMode": {
       "ASYNC": "异步",

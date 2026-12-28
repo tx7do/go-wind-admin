@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Form, Input, Select, Button, Avatar, Row, Col, Descriptions, Tag, App, Upload } from 'antd';
+import { Form, Input, Select, Button, Tag, Typography, App, Upload, Segmented } from 'antd';
+import { UploadOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import type { identityservicev1_User as User } from '@/api/generated/admin/service/v1';
@@ -9,8 +10,22 @@ import {
   useUploadAvatar,
   useDeleteAvatar,
 } from '@/api/hooks/user-profile';
-import { getCharColor, getRandomColor } from '@go-wind/admin-react';
 import { formatDateTime } from '@go-wind/admin-react';
+import { UserAvatar } from '@/components/common/UserAvatar';
+
+interface InfoRowProps {
+  label: string;
+  children: React.ReactNode;
+}
+
+const InfoRow: React.FC<InfoRowProps> = ({ label, children }) => (
+  <div className="flex items-start justify-between gap-3 py-2 text-xs">
+    <span className="shrink-0 text-slate-500 dark:text-slate-400">{label}</span>
+    <div className="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+      {children}
+    </div>
+  </div>
+);
 
 const BaseSetting = () => {
   const { t } = useTranslation(['profile', 'common']);
@@ -23,9 +38,6 @@ const BaseSetting = () => {
   const user = userData as User | undefined | null;
   const { mutateAsync: uploadAvatar } = useUploadAvatar();
   const { mutateAsync: deleteAvatar } = useDeleteAvatar();
-
-  const firstChar = user?.username?.slice(0, 1).toUpperCase() || '?';
-  const avatarColor = getCharColor(firstChar);
 
   const updateMutation = useUpdateUserProfile({
     onSuccess: () => {
@@ -46,7 +58,6 @@ const BaseSetting = () => {
       await updateMutation.mutateAsync({ id: user.id, values: profileValues });
     } catch (error) {
       console.error('Failed to save profile:', error);
-      // 表单校验失败时 Antd 已就地标红字段；接口错误已由 mutation onError 提示
     } finally {
       setSaving(false);
     }
@@ -54,7 +65,6 @@ const BaseSetting = () => {
 
   /**
    * 头像上传：选中文件转 base64（剥离 dataURL 前缀）后提交。
-   * 后端用 base64.StdEncoding.DecodeString 解码，不识别 dataURL 前缀，故必须传纯 base64。
    */
   const handleUploadAvatar = async (file: File) => {
     const reader = new FileReader();
@@ -75,7 +85,7 @@ const BaseSetting = () => {
       message.error(t('avatarUploadFailed'));
     });
     reader.readAsDataURL(file);
-    return false; // 阻止 antd 默认上传行为
+    return false;
   };
 
   const beforeAvatarUpload = (file: File) => {
@@ -106,146 +116,186 @@ const BaseSetting = () => {
   if (isLoading) return null;
 
   return (
-    <div style={{ overflowX: 'hidden' }}>
-      <Row gutter={24}>
-      <Col xs={24} md={14}>
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+      {/* 左侧表单区 */}
+      <div className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+          个人资料
+        </div>
+
         <Form
           form={form}
-          layout="horizontal"
-          labelCol={{ flex: '0 0 120px' }}
-          wrapperCol={{ flex: 'auto' }}
+          layout="vertical"
           initialValues={{
             nickname: user?.nickname || '',
             realname: user?.realname || '',
             email: user?.email || '',
             mobile: user?.mobile || '',
             telephone: user?.telephone || '',
-            gender: user?.gender,
+            gender: user?.gender || 'SECRET',
             region: user?.region || '',
             address: user?.address || '',
             description: user?.description || '',
-            locale: user?.locale || '',
+            locale: user?.locale || undefined,
           }}
         >
-          <Form.Item name="nickname" label={t('field.nickname')}>
-            <Input placeholder={t('common:placeholder.input')} />
-          </Form.Item>
-          <Form.Item name="realname" label={t('field.realname')}>
-            <Input placeholder={t('common:placeholder.input')} />
-          </Form.Item>
-          <Form.Item name="email" label={t('field.email')}>
-            <Input disabled placeholder={t('common:placeholder.input')} />
-          </Form.Item>
-          <Form.Item name="mobile" label={t('field.mobile')}>
-            <Input disabled placeholder={t('common:placeholder.input')} />
-          </Form.Item>
-          <Form.Item name="telephone" label={t('field.telephone')}>
-            <Input placeholder={t('common:placeholder.input')} />
-          </Form.Item>
-          <Form.Item name="gender" label={t('field.gender')}>
-            <Select placeholder={t('common:placeholder.select')} allowClear options={[
-              { value: 'MALE', label: t('genderMap.MALE') },
-              { value: 'FEMALE', label: t('genderMap.FEMALE') },
-              { value: 'SECRET', label: t('genderMap.SECRET') },
-            ]} />
-          </Form.Item>
-          <Form.Item name="region" label={t('field.region')}>
-            <Input placeholder={t('common:placeholder.input')} />
-          </Form.Item>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <Form.Item name="nickname" label={t('field.nickname')}>
+              <Input allowClear placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="realname" label={t('field.realname')}>
+              <Input allowClear placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="email" label={t('field.email')}>
+              <Input disabled className="font-mono" placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="mobile" label={t('field.mobile')}>
+              <Input disabled className="font-mono tabular-nums" placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="telephone" label={t('field.telephone')}>
+              <Input allowClear className="font-mono tabular-nums" placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="gender" label={t('field.gender')}>
+              <Segmented
+                options={[
+                  { value: 'MALE', label: t('genderMap.MALE') },
+                  { value: 'FEMALE', label: t('genderMap.FEMALE') },
+                  { value: 'SECRET', label: t('genderMap.SECRET') },
+                ]}
+              />
+            </Form.Item>
+            <Form.Item name="region" label={t('field.region')}>
+              <Input allowClear placeholder={t('common:placeholder.input')} />
+            </Form.Item>
+            <Form.Item name="locale" label={t('field.locale')}>
+              <Select
+                placeholder={t('common:placeholder.select')}
+                allowClear
+                options={[
+                  { value: 'zh-CN', label: '中文' },
+                  { value: 'en-US', label: 'English' },
+                ]}
+              />
+            </Form.Item>
+          </div>
+
           <Form.Item name="address" label={t('field.address')}>
-            <Input placeholder={t('common:placeholder.input')} />
+            <Input allowClear placeholder={t('common:placeholder.input')} />
           </Form.Item>
-          <Form.Item name="description" label={t('field.description')}>
-            <Input.TextArea rows={3} placeholder={t('common:placeholder.input')} />
+
+          <Form.Item name="description" label={t('field.description')} className="!mb-5">
+            <Input.TextArea rows={3} allowClear placeholder={t('common:placeholder.input')} />
           </Form.Item>
-          <Form.Item name="locale" label={t('field.locale')}>
-            <Select placeholder={t('common:placeholder.select')} allowClear options={[
-              { value: 'zh-CN', label: '中文' },
-              { value: 'en-US', label: 'English' },
-            ]} />
-          </Form.Item>
-          <Form.Item>
+
+          <div className="flex justify-end border-t border-slate-200 pt-4 dark:border-[#243247]">
             <Button type="primary" loading={saving} onClick={handleSave}>
               {t('save')}
             </Button>
-          </Form.Item>
+          </div>
         </Form>
-      </Col>
+      </div>
 
-      <Col xs={24} md={10}>
-        <div style={{ paddingTop: 20 }}>
-          <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 16 }}>{t('field.avatar')}</div>
-          <Avatar
-            src={user?.avatar || undefined}
-            size={96}
-            style={!user?.avatar ? { backgroundColor: avatarColor, fontSize: 40, fontWeight: 700 } : {}}
-          >
-            {firstChar}
-          </Avatar>
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+      {/* 右侧头像与账号概览卡片 */}
+      <div className="w-full shrink-0 rounded-lg border border-slate-200 bg-slate-50/70 p-5 lg:w-[320px] dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="flex flex-col items-center border-b border-slate-200 pb-5 dark:border-[#243247]">
+          <UserAvatar user={user} size={88} fontSize={36} />
+          <div className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
+            {user?.realname || user?.nickname || user?.username || '-'}
+          </div>
+          {user?.username && (
+            <Typography.Text
+              copyable={{ text: user.username }}
+              className="!mb-0 mt-1 inline-flex items-center rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+            >
+              @{user.username}
+            </Typography.Text>
+          )}
+          <div className="mt-4 flex items-center gap-2">
             <Upload
               showUploadList={false}
               accept="image/*"
               beforeUpload={beforeAvatarUpload}
               customRequest={({ file }) => handleUploadAvatar(file as File)}
             >
-              <Button type="primary">{t('button.uploadAvatar')}</Button>
+              <Button type="primary" size="small" icon={<UploadOutlined />}>
+                {t('button.uploadAvatar')}
+              </Button>
             </Upload>
             {user?.avatar && (
-              <Button danger onClick={handleDeleteAvatar}>{t('button.deleteAvatar')}</Button>
+              <Button danger size="small" icon={<DeleteOutlined />} onClick={handleDeleteAvatar}>
+                {t('button.deleteAvatar')}
+              </Button>
             )}
           </div>
         </div>
 
-        {/* 账号归属信息（只读） */}
-        <Descriptions column={1} size="small" style={{ marginTop: 24 }}>
-          <Descriptions.Item label={t('info.username')}>
-            {user?.username || '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.roleNames')}>
+        <div className="mt-3 divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+          <InfoRow label={t('info.roleNames')}>
             {user?.roleNames?.length ? (
-              user.roleNames.map((role) => (
-                // getRandomColor 返回 85% 高明度浅色，只能作背景配深字；直接塞给 color
-                // 会被 antd v6 当前景色且自动提亮背景，标签几乎不可读
-                <Tag key={role} style={{ backgroundColor: getRandomColor(role), color: '#333', border: 'none', marginRight: 4 }}>
-                  {role}
-                </Tag>
-              ))
-            ) : '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.orgUnitNames')}>
+              <div className="flex flex-wrap justify-end gap-1">
+                {user.roleNames.map((role) => (
+                  <Tag key={role} color="purple" className="!m-0">
+                    {role}
+                  </Tag>
+                ))}
+              </div>
+            ) : (
+              <span className="text-slate-400">-</span>
+            )}
+          </InfoRow>
+          <InfoRow label={t('info.orgUnitNames')}>
             {user?.orgUnitNames?.length ? (
-              user.orgUnitNames.map((org) => (
-                <Tag key={org} style={{ backgroundColor: getRandomColor(org), color: '#333', border: 'none', marginRight: 4 }}>
-                  {org}
-                </Tag>
-              ))
-            ) : '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.positionNames')}>
+              <div className="flex flex-wrap justify-end gap-1">
+                {user.orgUnitNames.map((org) => (
+                  <Tag key={org} className="!m-0">
+                    {org}
+                  </Tag>
+                ))}
+              </div>
+            ) : (
+              <span className="text-slate-400">-</span>
+            )}
+          </InfoRow>
+          <InfoRow label={t('info.positionNames')}>
             {user?.positionNames?.length ? (
-              user.positionNames.map((pos) => (
-                <Tag key={pos} style={{ backgroundColor: getRandomColor(pos), color: '#333', border: 'none', marginRight: 4 }}>
-                  {pos}
-                </Tag>
-              ))
-            ) : '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.tenantName')}>
-            {user?.tenantName || '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.lastLoginAt')}>
-            {formatDateTime(user?.lastLoginAt ?? '') || '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.lastLoginIp')}>
-            {user?.lastLoginIp || '-'}
-          </Descriptions.Item>
-          <Descriptions.Item label={t('info.createdAt')}>
-            {formatDateTime(user?.createdAt ?? '') || '-'}
-          </Descriptions.Item>
-        </Descriptions>
-      </Col>
-    </Row>
+              <div className="flex flex-wrap justify-end gap-1">
+                {user.positionNames.map((pos) => (
+                  <Tag key={pos} color="blue" className="!m-0">
+                    {pos}
+                  </Tag>
+                ))}
+              </div>
+            ) : (
+              <span className="text-slate-400">-</span>
+            )}
+          </InfoRow>
+          <InfoRow label={t('info.tenantName')}>
+            {user?.tenantName || <span className="text-slate-400">-</span>}
+          </InfoRow>
+          <InfoRow label={t('info.lastLoginAt')}>
+            <span className="font-mono tabular-nums">
+              {formatDateTime(user?.lastLoginAt ?? '') || '-'}
+            </span>
+          </InfoRow>
+          <InfoRow label={t('info.lastLoginIp')}>
+            {user?.lastLoginIp ? (
+              <Typography.Text
+                copyable={{ text: user.lastLoginIp }}
+                className="!mb-0 font-mono text-xs tabular-nums text-slate-800 dark:text-slate-200"
+              >
+                {user.lastLoginIp}
+              </Typography.Text>
+            ) : (
+              <span className="text-slate-400">-</span>
+            )}
+          </InfoRow>
+          <InfoRow label={t('info.createdAt')}>
+            <span className="font-mono tabular-nums">
+              {formatDateTime(user?.createdAt ?? '') || '-'}
+            </span>
+          </InfoRow>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,13 +1,20 @@
 import { useState } from 'react';
 import { Button, Tabs, Popconfirm, App, theme } from 'antd';
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import {
+  ArrowLeftOutlined,
+  UserOutlined,
+  LoginOutlined,
+  AuditOutlined,
+  MailOutlined,
+} from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useUpdateUser } from '@/api/hooks/user';
+import { useGetUser, useUpdateUser } from '@/api/hooks/user';
 import { queryClient } from '@go-wind/admin-react';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TabEnum } from './types';
 import BasicInfoPage from './BasicInfoPage';
+import LoginLogPage from './LoginLogPage';
 import ApiLogPage from './ApiLogPage';
 import InternalMessagePage from './InternalMessagePage';
 import EditPasswordModal from './EditPasswordModal';
@@ -21,27 +28,31 @@ const UserDetail = () => {
   const { message } = App.useApp();
 
   const { id } = useParams<{ id: string }>();
-  // 路由参数本就是字符串，ID 为 uint64 字符串直接透传，无需数值转换
   const userId = id || undefined;
 
   const [activeTab, setActiveTab] = useState<string>(TabEnum.BASIC_INFO);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
-  // 禁用账户
-  const banMutation = useUpdateUser({
+  const { data: userData } = useGetUser({ id: userId }, { enabled: !!userId } as any);
+  const isDisabled = (userData as any)?.status === 'DISABLED';
+
+  // 启用 / 禁用账户
+  const statusMutation = useUpdateUser({
     onSuccess: () => {
-      message.success(t('banSuccess'));
+      message.success(isDisabled ? t('common:notification.updateSuccess') : t('banSuccess'));
       queryClient.invalidateQueries({ queryKey: ['getUser'] });
     },
     onError: (error: Error) => {
-      message.error(error.message || t('banFailed'));
+      message.error(error.message || (isDisabled ? t('common:notification.updateFailed') : t('banFailed')));
     },
   });
 
-  const handleBanAccount = () => {
-    if (userId) {
-      banMutation.mutate({ id: userId, values: { status: 'DISABLED' } });
-    }
+  const handleToggleAccountStatus = () => {
+    if (!userId) return;
+    statusMutation.mutate({
+      id: userId,
+      values: { status: isDisabled ? 'NORMAL' : 'DISABLED' },
+    });
   };
 
   const { token } = theme.useToken();
@@ -52,7 +63,6 @@ const UserDetail = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      {/* 内容卡片 */}
       <div
         style={{
           flex: 1,
@@ -83,13 +93,15 @@ const UserDetail = () => {
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <Popconfirm
-              title={t('banConfirmTitle')}
-              description={t('banConfirmDesc')}
-              onConfirm={handleBanAccount}
+              title={isDisabled ? '确定启用该账户吗？' : t('banConfirmTitle')}
+              description={isDisabled ? '启用后该用户可恢复正常登录。' : t('banConfirmDesc')}
+              onConfirm={handleToggleAccountStatus}
               okText={t('common:button.ok')}
               cancelText={t('common:button.cancel')}
             >
-              <Button danger>{t('button.banAccount')}</Button>
+              <Button danger={!isDisabled} loading={statusMutation.isPending}>
+                {isDisabled ? '启用账户' : t('button.banAccount')}
+              </Button>
             </Popconfirm>
             <Button type="primary" onClick={() => setPasswordModalOpen(true)}>
               {t('button.editPassword')}
@@ -104,22 +116,55 @@ const UserDetail = () => {
             onChange={setActiveTab}
             style={{ marginBottom: 0 }}
             items={[
-              { key: TabEnum.BASIC_INFO, label: t('tab.basicInfo') },
-              { key: TabEnum.API_AUDIT_LOG, label: t('tab.apiAuditLog') },
-              { key: TabEnum.INTERNAL_MESSAGE, label: t('tab.internalMessage') },
+              {
+                key: TabEnum.BASIC_INFO,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <UserOutlined />
+                    {t('tab.basicInfo')}
+                  </span>
+                ),
+              },
+              {
+                key: TabEnum.LOGIN_LOG,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <LoginOutlined />
+                    登录日志
+                  </span>
+                ),
+              },
+              {
+                key: TabEnum.API_AUDIT_LOG,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <AuditOutlined />
+                    {t('tab.apiAuditLog')}
+                  </span>
+                ),
+              },
+              {
+                key: TabEnum.INTERNAL_MESSAGE,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MailOutlined />
+                    {t('tab.internalMessage')}
+                  </span>
+                ),
+              },
             ]}
           />
         </div>
 
         {/* Tab 内容区 */}
-        <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
           {activeTab === TabEnum.BASIC_INFO && <BasicInfoPage userId={userId} />}
+          {activeTab === TabEnum.LOGIN_LOG && <LoginLogPage userId={userId} />}
           {activeTab === TabEnum.API_AUDIT_LOG && <ApiLogPage userId={userId} />}
           {activeTab === TabEnum.INTERNAL_MESSAGE && <InternalMessagePage userId={userId} />}
         </div>
       </div>
 
-      {/* 修改密码弹窗 */}
       <EditPasswordModal
         open={passwordModalOpen}
         userId={userId}

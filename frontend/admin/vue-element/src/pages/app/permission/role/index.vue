@@ -1,18 +1,80 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
+      <!-- 名称 -->
+      <template #name="scope: any">
+        <span v-if="scope.row.name" class="font-medium">{{ scope.row.name }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 编码（冷海军蓝等宽可复制徽标） -->
+      <template #code="scope: any">
+        <button
+          v-if="scope.row.code"
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-[#3b4f6e] dark:hover:bg-[#1a263b]"
+          :title="$t('common.button.copy')"
+          @click.stop="handleCopyCode(scope.row.code)"
+        >
+          <span>{{ scope.row.code }}</span>
+          <ElIcon :size="12" class="text-slate-400 dark:text-slate-500">
+            <CopyDocument />
+          </ElIcon>
+        </button>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 上级角色 -->
+      <template #parentName="scope: any">
+        <span v-if="scope.row.parentName">{{ scope.row.parentName }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 所属租户 -->
+      <template #tenantName="scope: any">
+        <span v-if="scope.row.tenantName">{{ scope.row.tenantName }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 状态 -->
       <template #status="scope: any">
-        <ElTag size="small" effect="plain" round :type="statusToType(scope.row.status)">
+        <ElTag
+          v-if="scope.row.status"
+          size="small"
+          effect="plain"
+          round
+          :type="statusToType(scope.row.status)"
+        >
           {{ statusToName(scope.row.status) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
       </template>
 
       <!-- 数据权限范围 -->
       <template #dataScope="scope: any">
-        <ElTag size="small" round :type="dataScopeToType(scope.row.dataScope)">
+        <ElTag
+          v-if="hasDataScope(scope.row.dataScope)"
+          size="small"
+          round
+          :type="dataScopeToType(scope.row.dataScope)"
+        >
           {{ roleDataScopeToName(scope.row.dataScope) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 描述 -->
+      <template #description="scope: any">
+        <span v-if="scope.row.description">{{ scope.row.description }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 创建时间 -->
+      <template #createdAt="scope: any">
+        <span v-if="scope.row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ formatDateTime(scope.row.createdAt) }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
 
@@ -23,10 +85,12 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { ElTag } from "element-plus";
+import dayjs from "dayjs";
+import { ElIcon, ElMessage, ElTag } from "element-plus";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
-import type { ProPageConfig } from "@/components/Pro/ProPage/types";
+import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types";
 import type { ProFormField } from "@/components/Pro/ProForm/types";
 import RoleDrawer from "./role-drawer.vue";
 
@@ -101,36 +165,63 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteRole({ id: ids as any });
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: $t("common.button.add"),
+        attrs: { type: "primary", plain: false, icon: Plus },
+      } as ToolsButton,
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "name", label: $t("pages.role.name"), minWidth: 120 },
+      {
+        prop: "name",
+        label: $t("pages.role.name"),
+        minWidth: 160,
+        align: "left",
+        slotName: "name",
+      },
       ...(isPlatformAdmin.value
-        ? [{ prop: "code", label: $t("pages.role.code"), minWidth: 120 }]
+        ? [{ prop: "code", label: $t("pages.role.code"), minWidth: 220, slotName: "code" }]
         : []),
-      { prop: "parentName", label: $t("pages.role.parentName"), minWidth: 120 },
-      { prop: "tenantName", label: $t("pages.role.tenantName"), minWidth: 120 },
+      {
+        prop: "parentName",
+        label: $t("pages.role.parentName"),
+        minWidth: 130,
+        slotName: "parentName",
+      },
+      {
+        prop: "tenantName",
+        label: $t("pages.role.tenantName"),
+        minWidth: 140,
+        slotName: "tenantName",
+      },
       {
         prop: "status",
         label: $t("common.table.status"),
-        minWidth: 100,
+        minWidth: 90,
         slotName: "status",
       },
       {
         prop: "dataScope",
         label: $t("pages.role.dataScope"),
-        minWidth: 100,
+        minWidth: 120,
         slotName: "dataScope",
       },
-      { prop: "description", label: $t("common.table.description"), minWidth: 150 },
+      {
+        prop: "description",
+        label: $t("common.table.description"),
+        minWidth: 200,
+        align: "left",
+        showOverflowTooltip: true,
+        slotName: "description",
+      },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
-        minWidth: 160,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        width: 168,
+        slotName: "createdAt",
       },
       {
         prop: "action",
@@ -151,6 +242,28 @@ const pageConfig = computed<ProPageConfig>(() => ({
     ],
   },
 }));
+
+function hasDataScope(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value !== "UNSPECIFIED" &&
+    value !== "DATA_SCOPE_UNSPECIFIED"
+  );
+}
+
+function formatDateTime(value: any): string {
+  return value ? dayjs(value).format("YYYY-MM-DD HH:mm:ss") : "-";
+}
+
+async function handleCopyCode(code: string) {
+  try {
+    await navigator.clipboard.writeText(code);
+    ElMessage.success($t("common.notification.copy_success"));
+  } catch (error) {
+    console.error("Failed to copy role code:", error);
+  }
+}
 
 function handleAdd() {
   drawerRef.value?.open({ create: true });

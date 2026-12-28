@@ -1,16 +1,29 @@
 ﻿<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, ref } from 'vue';
+import { h, onBeforeUnmount, ref } from 'vue';
 
 import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import {
+  createIconifyIcon,
+  LucideCheck,
+  LucideCopy,
+  LucideFilePenLine,
+  LucidePlus,
+  LucideTrash2,
+} from '@vben/icons';
 // 包内 iconify 集未导出 ArchiveRestore —— 宿主自建（同 createIconifyIcon 工厂）
-import { createIconifyIcon } from '@vben/icons';
 
 const LucideArchiveRestore = createIconifyIcon('lucide:archive-restore');
 
-import { notification } from 'ant-design-vue';
+import {
+  Button,
+  notification,
+  RadioButton,
+  RadioGroup,
+  Tag,
+} from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { type identityservicev1_Tenant as Tenant } from '#/api';
@@ -34,7 +47,6 @@ import {
 import { $t } from '#/locales';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 
 import TenantDrawer from './tenant-drawer.vue';
@@ -45,6 +57,28 @@ const { mutateAsync: purgeTenant } = usePurgeTenant();
 
 // 回收站二态（issue #3）：active=在营名录 / trash=已删除（停车）租户
 const viewMode = ref<'active' | 'trash'>('active');
+
+const copiedCode = ref<string | null>(null);
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function handleCopyCode(code: string) {
+  try {
+    await navigator.clipboard.writeText(code);
+    copiedCode.value = code;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      if (copiedCode.value === code) {
+        copiedCode.value = null;
+      }
+    }, 1500);
+  } catch (error) {
+    console.error('Failed to copy tenant code:', error);
+  }
+}
+
+onBeforeUnmount(() => {
+  if (copyTimer) clearTimeout(copyTimer);
+});
 
 const formOptions: VbenFormProps = {
   // 默认展开
@@ -150,10 +184,19 @@ const gridOptions: VxeGridProps<Tenant> = {
   },
 
   columns: [
-    { title: $t('ui.table.seq'), type: 'seq', width: 50 },
-    { title: $t('page.tenant.name'), field: 'name' },
-    { title: $t('page.tenant.code'), field: 'code' },
-    { title: $t('page.tenant.adminUserName'), field: 'adminUserName' },
+    { title: $t('page.tenant.name'), field: 'name', width: 190 },
+    {
+      title: $t('page.tenant.code'),
+      field: 'code',
+      width: 180,
+      slots: { default: 'code' },
+    },
+    {
+      title: $t('page.tenant.adminUserName'),
+      field: 'adminUserName',
+      width: 150,
+      slots: { default: 'admin-user-name' },
+    },
     {
       title: $t('page.tenant.type'),
       field: 'type',
@@ -175,20 +218,27 @@ const gridOptions: VxeGridProps<Tenant> = {
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 140,
+      slots: { default: 'created-at' },
+      width: 170,
     },
     {
       title: $t('page.tenant.memberCount'),
       field: 'memberCount',
+      width: 96,
+      align: 'right',
+      slots: { default: 'member-count' },
     },
-    { title: $t('ui.table.remark'), field: 'remark' },
+    {
+      title: $t('ui.table.remark'),
+      field: 'remark',
+      slots: { default: 'remark' },
+    },
     {
       title: $t('ui.table.action'),
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 140,
+      width: 160,
     },
   ],
 };
@@ -257,6 +307,7 @@ async function handleRestore(row: any) {
     notification.success({ message: $t('page.tenant.restoreSuccess') });
     await gridApi.reload();
   } catch (error: any) {
+    console.error('Failed to restore tenant:', error);
     notification.error({
       message: error?.message || $t('ui.notification.delete_failed'),
     });
@@ -270,6 +321,7 @@ async function handlePurge(row: any) {
     notification.success({ message: $t('page.tenant.purgeSuccess') });
     await gridApi.reload();
   } catch (error: any) {
+    console.error('Failed to purge tenant:', error);
     notification.error({
       message: error?.message || $t('ui.notification.delete_failed'),
     });
@@ -344,42 +396,98 @@ function buildRowActions(): TableAction[] {
       "
     >
       <template #toolbar-tools>
-        <a-radio-group
+        <RadioGroup
           size="small"
           :value="viewMode"
           class="mr-2"
           @change="(e: any) => handleViewModeChange(e.target.value)"
         >
-          <a-radio-button value="active">
+          <RadioButton value="active">
             {{ $t('page.tenant.activeTenants') }}
-          </a-radio-button>
-          <a-radio-button value="trash">
+          </RadioButton>
+          <RadioButton value="trash">
             {{ $t('page.tenant.trash') }}
-          </a-radio-button>
-        </a-radio-group>
+          </RadioButton>
+        </RadioGroup>
         <TableExportButton
           v-if="viewMode === 'active'"
           :fetcher="exportFetcher"
           :columns="gridOptions.columns"
           filename="tenants"
         />
-        <TableAddButton v-if="viewMode === 'active'" @click="handleCreate" />
+        <Button
+          v-if="viewMode === 'active'"
+          type="primary"
+          class="mr-2 whitespace-nowrap"
+          @click="handleCreate"
+        >
+          <template #icon>
+            <LucidePlus />
+          </template>
+          {{ $t('ui.button.add') }}
+        </Button>
       </template>
 
+      <template #code="{ row }">
+        <div
+          v-if="row.code"
+          class="inline-flex max-w-[155px] items-center gap-1 rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+        >
+          <span class="truncate">{{ row.code }}</span>
+          <button
+            type="button"
+            class="shrink-0 text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-100"
+            @click.stop="handleCopyCode(row.code)"
+          >
+            <LucideCheck
+              v-if="copiedCode === row.code"
+              class="h-3 w-3 text-emerald-500"
+            />
+            <LucideCopy v-else class="h-3 w-3" />
+          </button>
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #admin-user-name="{ row }">
+        <span v-if="row.adminUserName" class="font-mono text-xs">
+          {{ row.adminUserName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
       <template #status="{ row }">
-        <a-tag :color="tenantStatusToColor(row.status)">
+        <Tag :color="tenantStatusToColor(row.status)">
           {{ tenantStatusToName(row.status) }}
-        </a-tag>
+        </Tag>
       </template>
       <template #type="{ row }">
-        <a-tag :color="tenantTypeToColor(row.type)">
+        <Tag :color="tenantTypeToColor(row.type)">
           {{ tenantTypeToName(row.type) }}
-        </a-tag>
+        </Tag>
       </template>
       <template #audit-status="{ row }">
-        <a-tag :color="tenantAuditStatusToColor(row.auditStatus)">
-          {{ tenantAuditStatusToName(row.auditStatus) }}
-        </a-tag>
+        <Tag
+          v-if="row.auditStatus"
+          :color="tenantAuditStatusToColor(row.auditStatus)"
+          class="m-0"
+        >
+          {{ tenantAuditStatusToName(row.auditStatus) || row.auditStatus }}
+        </Tag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #created-at="{ row }">
+        <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(row.createdAt).format('YYYY-MM-DD HH:mm:ss') }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+      <template #member-count="{ row }">
+        <span class="font-mono text-xs tabular-nums">
+          {{ row.memberCount ?? 0 }}
+        </span>
+      </template>
+      <template #remark="{ row }">
+        <span v-if="row.remark">{{ row.remark }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions()" />

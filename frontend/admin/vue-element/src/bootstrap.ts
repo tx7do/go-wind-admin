@@ -1,4 +1,5 @@
 import { createApp } from "vue";
+import { ElDialog, ElDrawer } from "element-plus";
 
 // ===== 样式导入 =====
 import "element-plus/dist/index.css";
@@ -37,6 +38,10 @@ import App from "./App.vue";
 import { setupVueQuery } from "@/plugins/vue-query";
 
 async function bootstrap(namespace: string) {
+  // Element Plus 2.14 中 appendToBody 是 bare Boolean 构造器而非对象，必须整项替换描述符对象
+  (ElDialog.props as Record<string, unknown>).appendToBody = { type: Boolean, default: true };
+  (ElDrawer.props as Record<string, unknown>).appendToBody = { type: Boolean, default: true };
+
   const app = createApp(App);
 
   // 抑制 Element Plus ElForm labelWidth="auto" ResizeObserver 的无害警告

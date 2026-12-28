@@ -92,5 +92,15 @@
   "sectionBasic": "基础信息",
   "sectionConfig": "连接与凭证配置",
   "sectionStatus": "状态与备注",
-  "shortEdit": "编辑"
+  "shortEdit": "编辑",
+  "extGroup": {
+    "IM": "IM / 群聊",
+    "PUSH": "个人推送",
+    "MOBILE": "移动推送",
+    "SMS": "短信 / 消息",
+    "MAIL": "邮件 API",
+    "AUTO": "效率自动化",
+    "OPS": "运维告警",
+    "EXT": "其他扩展渠道"
+  }
 }

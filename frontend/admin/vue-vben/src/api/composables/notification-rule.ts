@@ -220,6 +220,7 @@ export const notificationRuleChannelList = computed(() => [
   { value: 'SMS', label: t('enum.notificationRule.channel.SMS') },
   { value: 'WEBHOOK', label: t('enum.notificationRule.channel.WEBHOOK') },
   { value: 'INTERNAL', label: t('enum.notificationRule.channel.INTERNAL') },
+  { value: 'EXT', label: t('enum.notificationRule.channel.EXT') },
 ]);
 
 // 可新建的渠道：SMS 还没有投递实现，给个选了也发不出去的选项只会把人引向
@@ -270,6 +271,7 @@ const RULE_CHANNEL_COLOR_MAP: Record<string, RuleTagColor> = {
   SMS: 'green',
   WEBHOOK: 'purple',
   INTERNAL: 'cyan',
+  EXT: 'geekblue',
   DEFAULT: 'default',
 };
 

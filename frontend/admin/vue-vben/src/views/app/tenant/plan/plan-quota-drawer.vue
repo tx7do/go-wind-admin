@@ -5,76 +5,93 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { useFormCloseGuard } from '#/composables/use-form-close-guard';
 import { $t } from '@vben/locales';
 
-import { notification } from 'ant-design-vue';
+import { notification, Tag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  fetchListPlans,
-  PaginationQuery,
   planQuotaTypeList,
+  planVersionToColor,
+  planVersionToName,
   useCreatePlanQuota,
   useUpdatePlanQuota,
 } from '#/api';
 import { usePlanViewStore } from '#/views/app/tenant/plan/plan-view.state';
 
+const STORAGE_PRESETS = [
+  { label: '1 GB', value: 1024 ** 3 },
+  { label: '10 GB', value: 10 * 1024 ** 3 },
+  { label: '100 GB', value: 100 * 1024 ** 3 },
+  { label: '1 TB', value: 1024 ** 4 },
+];
+
+/** 将字节配额格式化为易读单位 */
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return String(bytes);
+  if (bytes === 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / Math.pow(1024, i);
+  return `${val % 1 === 0 ? val : val.toFixed(2)} ${units[i]}`;
+}
+
 const { mutateAsync: createPlanQuota } = useCreatePlanQuota();
 const { mutateAsync: updatePlanQuota } = useUpdatePlanQuota();
 const planViewStore = usePlanViewStore();
 
-const data = ref();
+const data = ref<Record<string, any>>();
+const selectedQuotaType = ref<string | undefined>(undefined);
+const currentQuotaValue = ref<number | undefined>(undefined);
+
+const currentPlan = computed(() => planViewStore.currentPlan);
+
+const filteredQuotaTypeOptions = computed(() =>
+  planQuotaTypeList.value.filter((item) => item.value !== 'PLAN_QUOTA_TYPE_UNSPECIFIED'),
+);
+
+const valueHint = computed(() => {
+  const qt = selectedQuotaType.value;
+  if (!qt) return null;
+  if (qt === 'STORAGE') {
+    const val = currentQuotaValue.value;
+    return val !== undefined && Number.isFinite(val) && val >= 0
+      ? `= ${formatBytes(val)}（${val.toLocaleString()} Bytes）`
+      : '单位：Bytes（支持下方快捷容量）';
+  }
+  if (qt === 'USER_LIMIT') return '单位：人 / 个用户';
+  if (qt === 'API_CALL') return '单位：次';
+  if (qt === 'AI_TOKENS') return '单位：Tokens';
+  return null;
+});
 
 const getTitle = computed(() =>
   data.value?.create
     ? $t('ui.modal.create', { moduleName: $t('page.plan.planQuota') })
     : $t('ui.modal.update', { moduleName: $t('page.plan.planQuota') }),
 );
-// const isCreate = computed(() => data.value?.create);
 
 const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
-  // 所有表单项共用，可单独在表单内覆盖
+  layout: 'vertical',
   commonConfig: {
-    // 所有表单项
     componentProps: {
       class: 'w-full',
     },
   },
   schema: [
     {
-      component: 'ApiSelect',
-      fieldName: 'planId',
-      label: $t('page.plan.plan'),
-      defaultValue: planViewStore.currentPlanId ?? undefined,
-      componentProps: {
-        placeholder: $t('ui.placeholder.select'),
-        disabled: true,
-        showSearch: true,
-        allowClear: false,
-        filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
-        labelField: 'name',
-        valueField: 'id',
-        api: async () => {
-          const result = await fetchListPlans(
-            new PaginationQuery({
-              formValues: {},
-            }),
-          );
-          return result.items;
-        },
-      },
-    },
-    {
       component: 'Select',
       fieldName: 'quotaType',
       label: $t('page.plan.quotaType'),
       componentProps: {
         placeholder: $t('ui.placeholder.select'),
-        options: planQuotaTypeList,
+        options: filteredQuotaTypeOptions,
         filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
+        onChange: (val: string | undefined) => {
+          selectedQuotaType.value = val;
+        },
       },
       rules: 'selectRequired',
     },
@@ -84,12 +101,22 @@ const [BaseForm, baseFormApi] = useVbenForm({
       label: $t('page.plan.quotaValue'),
       componentProps: {
         placeholder: $t('ui.placeholder.input'),
-        allowClear: true,
+        min: 0,
+        precision: 0,
+        class: 'w-full font-mono tabular-nums',
+        onChange: (val: number | null) => {
+          currentQuotaValue.value = typeof val === 'number' ? val : undefined;
+        },
       },
       rules: 'required',
     },
   ],
 });
+
+function applyPreset(val: number) {
+  currentQuotaValue.value = val;
+  baseFormApi.setValues({ quotaValue: val });
+}
 
 // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const closeGuard = useFormCloseGuard(baseFormApi);
@@ -101,24 +128,23 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 
   async onConfirm() {
-
-    // 校验输入的数据
     const validate = await baseFormApi.validate();
     if (!validate.valid) {
       return;
     }
 
-    // 加载条设置为加载状态
     setLoading(true);
 
-    // 获取表单数据
     const values = await baseFormApi.getValues();
-
+    const payload = {
+      ...values,
+      planId: planViewStore.currentPlanId,
+    };
 
     try {
       await (data.value?.create
-        ? createPlanQuota(values)
-        : updatePlanQuota({ id: data.value.row.id, values }));
+        ? createPlanQuota(payload)
+        : updatePlanQuota({ id: data.value?.row?.id, values: payload }));
 
       notification.success({
         message: data.value?.create
@@ -126,6 +152,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_success'),
       });
       closeGuard.markClean();
+      drawerApi.close();
     } catch (error) {
       console.error('Failed to save plan quota:', error);
       notification.error({
@@ -134,28 +161,36 @@ const [Drawer, drawerApi] = useVbenDrawer({
           : $t('ui.notification.update_failed'),
       });
     } finally {
-      // 关闭窗口
-      drawerApi.close();
       setLoading(false);
     }
   },
 
   async onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      // 获取传入的数据
       data.value = drawerApi.getData<Record<string, any>>();
 
-      // 为表单赋值
-      if (data.value.row === undefined) {
-        baseFormApi.setValues({ planId: planViewStore.currentPlanId });
+      if (data.value?.row === undefined) {
+        await baseFormApi.resetForm();
+        selectedQuotaType.value = undefined;
+        currentQuotaValue.value = undefined;
       } else {
-        data.value.row.planId = planViewStore.currentPlanId;
-        await baseFormApi.setValues(data.value?.row);
+        const row = data.value.row;
+        const nextVal =
+          row.quotaValue !== undefined && row.quotaValue !== null
+            ? Number(row.quotaValue)
+            : undefined;
+        selectedQuotaType.value =
+          row.quotaType && row.quotaType !== 'PLAN_QUOTA_TYPE_UNSPECIFIED'
+            ? row.quotaType
+            : undefined;
+        currentQuotaValue.value = Number.isFinite(nextVal) ? nextVal : undefined;
+        await baseFormApi.setValues({
+          quotaType: selectedQuotaType.value,
+          quotaValue: currentQuotaValue.value,
+        });
       }
       await closeGuard.syncBaseline();
-
       setLoading(false);
-
     }
   },
 });
@@ -166,7 +201,62 @@ function setLoading(loading: boolean) {
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-full max-w-[800px]">
-    <BaseForm class="mx-0" />
+  <Drawer :title="getTitle" class="w-full max-w-[560px]">
+    <div class="space-y-4">
+      <!-- 所属套餐上下文栏 -->
+      <div
+        class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {{ $t('page.plan.plan') }}
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{
+              currentPlan?.name ??
+                (planViewStore.currentPlanId ? `#${planViewStore.currentPlanId}` : '-')
+            }}
+          </span>
+          <Tag
+            v-if="currentPlan?.version"
+            :color="planVersionToColor(currentPlan.version)"
+            class="m-0"
+          >
+            {{ planVersionToName(currentPlan.version) }}
+          </Tag>
+        </div>
+      </div>
+
+      <!-- 配额配置卡片 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <BaseForm class="mx-0" />
+
+        <div
+          v-if="valueHint"
+          class="mt-1 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"
+        >
+          {{ valueHint }}
+        </div>
+
+        <div v-if="selectedQuotaType === 'STORAGE'" class="mt-2.5 flex flex-wrap gap-1.5">
+          <button
+            v-for="preset in STORAGE_PRESETS"
+            :key="preset.label"
+            type="button"
+            class="cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs transition-colors"
+            :class="
+              currentQuotaValue === preset.value
+                ? 'border-blue-500/60 bg-blue-500/15 font-medium text-blue-600 dark:text-blue-300'
+                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-blue-500/60 dark:hover:text-blue-300'
+            "
+            @click="applyPreset(preset.value)"
+          >
+            {{ preset.label }}
+          </button>
+        </div>
+      </div>
+    </div>
   </Drawer>
 </template>

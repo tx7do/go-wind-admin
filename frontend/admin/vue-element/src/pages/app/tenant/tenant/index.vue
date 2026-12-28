@@ -8,6 +8,34 @@
       @toolbar="handleToolbar"
       @operate="handleOperate"
     >
+      <!-- 租户编码 -->
+      <template #code="scope: any">
+        <div v-if="scope.row.code" class="flex min-w-0 items-center gap-1.5">
+          <span
+            class="inline-block max-w-[155px] truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+          >
+            {{ scope.row.code }}
+          </span>
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            class="shrink-0 !p-0"
+            :icon="CopyDocument"
+            @click.stop="copyCode(scope.row.code)"
+          />
+        </div>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 管理员用户名 -->
+      <template #adminUserName="scope: any">
+        <span v-if="scope.row.adminUserName" class="font-mono text-xs">
+          {{ scope.row.adminUserName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 类型 -->
       <template #type="scope: any">
         <ElTag size="small" round :type="tenantTypeToType(scope.row.type)">
@@ -17,9 +45,15 @@
 
       <!-- 审核状态 -->
       <template #auditStatus="scope: any">
-        <ElTag size="small" round :type="tenantAuditStatusToType(scope.row.auditStatus)">
+        <ElTag
+          v-if="scope.row.auditStatus && tenantAuditStatusToName(scope.row.auditStatus)"
+          size="small"
+          round
+          :type="tenantAuditStatusToType(scope.row.auditStatus)"
+        >
           {{ tenantAuditStatusToName(scope.row.auditStatus) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
       </template>
 
       <!-- 状态 -->
@@ -27,6 +61,25 @@
         <ElTag size="small" round :type="tenantStatusToType(scope.row.status)">
           {{ tenantStatusToName(scope.row.status) }}
         </ElTag>
+      </template>
+
+      <!-- 创建时间 -->
+      <template #createdAt="scope: any">
+        <span v-if="scope.row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(scope.row.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 成员数 -->
+      <template #memberCount="scope: any">
+        <span class="font-mono text-xs tabular-nums">{{ scope.row.memberCount ?? 0 }}</span>
+      </template>
+
+      <!-- 备注 -->
+      <template #remark="scope: any">
+        <span v-if="scope.row.remark">{{ scope.row.remark }}</span>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
 
@@ -36,8 +89,10 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
-import { ElMessage, ElMessageBox, ElTag } from "element-plus";
+import { computed, markRaw, ref } from "vue";
+import dayjs from "dayjs";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
+import { ElButton, ElMessage, ElMessageBox, ElTag } from "element-plus";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types";
 import { useProModal } from "@/components/Pro";
@@ -147,14 +202,26 @@ const pageConfig = computed<ProPageConfig>(() => ({
         icon: "lucide:trash-2",
       } as ToolsButton,
     ],
-    toolbarRight: trashMode.value ? [] : ["add"],
+    toolbarRight: trashMode.value
+      ? []
+      : [
+          {
+            name: "add",
+            label: "common.button.add",
+            attrs: { type: "primary", plain: false, icon: markRaw(Plus) },
+          },
+        ],
     defaultToolbar: ["exports", "imports", "refresh", "zoom", "filter"],
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { type: "index", label: $t("common.table.seq"), width: 60 },
-      { prop: "name", label: $t("pages.tenant.name"), minWidth: 120 },
-      { prop: "code", label: $t("pages.tenant.code"), minWidth: 120 },
-      { prop: "adminUserName", label: $t("pages.tenant.adminUserName"), minWidth: 120 },
+      { prop: "name", label: $t("pages.tenant.name"), minWidth: 160 },
+      { prop: "code", label: $t("pages.tenant.code"), minWidth: 180, slotName: "code" },
+      {
+        prop: "adminUserName",
+        label: $t("pages.tenant.adminUserName"),
+        minWidth: 150,
+        slotName: "adminUserName",
+      },
       { prop: "type", label: $t("pages.tenant.type"), minWidth: 100, slotName: "type" },
       {
         prop: "auditStatus",
@@ -166,12 +233,17 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
-        minWidth: 160,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        minWidth: 170,
+        slotName: "createdAt",
       },
-      { prop: "memberCount", label: $t("pages.tenant.memberCount"), minWidth: 80 },
-      { prop: "remark", label: $t("common.table.remark"), minWidth: 150 },
+      {
+        prop: "memberCount",
+        label: $t("pages.tenant.memberCount"),
+        width: 96,
+        align: "right",
+        slotName: "memberCount",
+      },
+      { prop: "remark", label: $t("common.table.remark"), minWidth: 150, slotName: "remark" },
       {
         prop: "action",
         label: $t("common.table.action"),
@@ -209,6 +281,15 @@ const pageConfig = computed<ProPageConfig>(() => ({
 }));
 
 // === 事件处理 ===
+async function copyCode(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ElMessage.success($t("common.message.copySuccess"));
+  } catch (error) {
+    console.error("copy tenant code failed:", error);
+  }
+}
+
 function handleAdd() {
   modalApi.open({ create: true });
 }

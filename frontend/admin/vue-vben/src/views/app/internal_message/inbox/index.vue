@@ -9,7 +9,7 @@ import { Page, useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
 import { LucideCheck, LucideTrash2 } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import TableExportButton from '#/components/TableExportButton.vue';
@@ -193,16 +193,16 @@ const gridOptions: VxeGridProps<InternalMessageRecipient> = {
     {
       title: $t('page.internalMessage.readAt'),
       field: 'readAt',
-      formatter: 'formatDateTime',
-      width: 160,
+      width: 180,
       align: 'left',
+      slots: { default: 'readAt' },
     },
     {
       title: $t('page.internalMessage.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      width: 160,
+      width: 180,
       align: 'left',
+      slots: { default: 'createdAt' },
     },
     {
       title: $t('ui.table.action'),
@@ -244,6 +244,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
   },
 });
+
+/* 格式化时间戳；无效或空值返回空串以便模板渲染占位符 */
+function formatDateTime(value?: string | null) {
+  return value && dayjs(value).isValid()
+    ? dayjs(value).format('YYYY-MM-DD HH:mm:ss')
+    : '';
+}
 
 /* 打开消息详情抽屉 */
 function handleView(row: any) {
@@ -349,14 +356,14 @@ function buildRowActions(row: any): TableAction[] {
     <Grid :table-title="$t('page.user.detail.tab.internalMessage')">
       <template #toolbar-tools>
         <!-- 全部已读：recipientIds 传空 = 标记该用户全部未读 -->
-        <a-button
+        <Button
           class="mr-2"
           :loading="markAllReadLoading"
           :disabled="!userStore.userInfo?.id"
           @click="handleMarkAllRead"
         >
           {{ $t('page.internalMessage.button.markAllRead') }}
-        </a-button>
+        </Button>
         <!-- userId 未就绪不提供导出入口（同 react 端口径）：隐私过滤无法注入时宁可不导 -->
         <TableExportButton
           v-if="userStore.userInfo?.id"
@@ -367,19 +374,52 @@ function buildRowActions(row: any): TableAction[] {
       </template>
 
       <template #title="{ row }">
-        <!-- 链接形态：常显主题色，悬停下划线；未读消息加粗，便于和已读区分 -->
-        <span
-          :class="{ 'font-semibold': row.status !== 'READ' }"
-          class="cursor-pointer text-primary hover:underline"
+        <button
+          type="button"
+          class="group inline-flex max-w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left"
           @click="handleView(row)"
         >
-          {{ row.title }}
-        </span>
+          <span
+            v-if="row.status === 'RECEIVED'"
+            class="inline-block h-2 w-2 shrink-0 rounded-full bg-blue-500"
+            aria-hidden="true"
+          />
+          <span
+            :class="
+              row.status === 'RECEIVED'
+                ? 'truncate font-semibold text-blue-600 transition-colors group-hover:text-blue-500 dark:text-blue-400 dark:group-hover:text-blue-300'
+                : 'truncate font-normal text-slate-600 transition-colors group-hover:text-blue-600 dark:text-slate-300 dark:group-hover:text-blue-400'
+            "
+          >
+            {{ row.title || '-' }}
+          </span>
+        </button>
       </template>
       <template #status="{ row }">
-        <a-tag :color="internalMessageRecipientStatusColor(row.status)">
+        <Tag
+          :color="internalMessageRecipientStatusColor(row.status)"
+          class="!m-0"
+        >
           {{ internalMessageRecipientStatusLabel(row.status) }}
-        </a-tag>
+        </Tag>
+      </template>
+      <template #readAt="{ row }">
+        <span
+          v-if="formatDateTime(row.readAt)"
+          class="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300"
+        >
+          {{ formatDateTime(row.readAt) }}
+        </span>
+        <span v-else class="text-slate-400 dark:text-slate-500">-</span>
+      </template>
+      <template #createdAt="{ row }">
+        <span
+          v-if="formatDateTime(row.createdAt)"
+          class="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300"
+        >
+          {{ formatDateTime(row.createdAt) }}
+        </span>
+        <span v-else class="text-slate-400 dark:text-slate-500">-</span>
       </template>
       <template #action="{ row }">
         <TableActions :row="row" :actions="buildRowActions(row)" />

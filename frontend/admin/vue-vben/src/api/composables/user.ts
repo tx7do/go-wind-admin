@@ -221,9 +221,9 @@ export function userStatusToName(status?: User_Status) {
 }
 
 export const genderList = computed(() => [
-  { value: 'SECRET', label: t('enum.gender.SECRET') },
   { value: 'MALE', label: t('enum.gender.MALE') },
   { value: 'FEMALE', label: t('enum.gender.FEMALE') },
+  { value: 'SECRET', label: t('enum.gender.SECRET') },
 ]);
 
 export function genderToName(gender?: User_Gender) {

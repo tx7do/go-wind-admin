@@ -32,6 +32,8 @@ import type { AppRouteObject } from '@go-wind/admin-react';
 interface LayoutRouteHandle {
   title?: string;
   icon?: string;
+  activeMenu?: string;
+  activePath?: string;
 }
 
 interface LayoutRouteMatch {
@@ -169,10 +171,20 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
     return () => window.removeEventListener('resize', checkMobile);
   }, [setIsMobile, setPreferences]);
 
-  // 根据当前路径计算选中的菜单项
+  // 解析当前匹配路由上的 activeMenu（用于 hideInMenu 子页如流程设计器/消息编辑器保持父菜单展开并高亮目标项）
+  const activeMenuPath = useMemo(() => {
+    for (let i = matches.length - 1; i >= 0; i--) {
+      const handle = matches[i]?.handle;
+      if (handle?.activeMenu) return handle.activeMenu;
+      if (handle?.activePath) return handle.activePath;
+    }
+    return location.pathname;
+  }, [matches, location.pathname]);
+
+  // 根据当前路径（或路由 meta.activeMenu）计算选中的菜单项
   const selectedKeys = useMemo(() => {
-    return [location.pathname];
-  }, [location.pathname]);
+    return [activeMenuPath];
+  }, [activeMenuPath]);
 
   // 根据当前路径和菜单数据计算应该展开的菜单项
   useEffect(() => {
@@ -220,9 +232,9 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
       return [];
     };
 
-    const openKeys = calculateOpenKeys(menuData, location.pathname);
+    const openKeys = calculateOpenKeys(menuData, activeMenuPath);
     setOpenKeys(openKeys);
-  }, [location.pathname, menuData, setOpenKeys]);
+  }, [activeMenuPath, menuData, setOpenKeys]);
 
   // 顶栏右侧
   const headerContentRender = useCallback(() => {

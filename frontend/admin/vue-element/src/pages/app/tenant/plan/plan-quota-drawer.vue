@@ -2,43 +2,94 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: 560 } }"
     :close-guard="guard.allowClose"
   >
-    <ElForm ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <!-- 所属套餐（只读，来自主表选中项） -->
-      <ElFormItem :label="$t('pages.plan.planId')">
-        <ElInput :model-value="String(parentPlanId ?? '')" readonly />
-      </ElFormItem>
+    <div class="space-y-4">
+      <!-- 所属套餐上下文栏 -->
+      <div
+        class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          {{ $t("pages.plan.planId") }}
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ currentPlan?.name ?? (parentPlanId ? `#${parentPlanId}` : "-") }}
+          </span>
+          <ElTag
+            v-if="currentPlan?.version"
+            size="small"
+            round
+            :type="planVersionToType(currentPlan.version)"
+          >
+            {{ planVersionToName(currentPlan.version) }}
+          </ElTag>
+        </div>
+      </div>
 
-      <ElFormItem :label="$t('pages.plan.quotaType')" prop="quotaType" required>
-        <ElSelect
-          v-model="formData.quotaType"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          class="w-full"
+      <!-- 配额配置卡片 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
+          <ElFormItem :label="$t('pages.plan.quotaType')" prop="quotaType" required>
+            <ElSelect
+              v-model="formData.quotaType"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              class="w-full"
+            >
+              <ElOption
+                v-for="item in filteredQuotaTypeList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('pages.plan.quotaValue')" prop="quotaValue" class="!mb-0">
+            <ElInputNumber
+              v-model="formData.quotaValue"
+              :min="0"
+              :precision="0"
+              controls-position="right"
+              :placeholder="$t('common.placeholder.input')"
+              class="!w-full [&_.el-input__inner]:!text-left [&_.el-input__inner]:!font-mono [&_.el-input__inner]:!tabular-nums"
+            />
+          </ElFormItem>
+        </ElForm>
+
+        <div
+          v-if="valueHint"
+          class="mt-2 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"
         >
-          <ElOption
-            v-for="item in planQuotaTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          {{ valueHint }}
+        </div>
 
-      <ElFormItem :label="$t('pages.plan.quotaValue')" prop="quotaValue">
-        <ElInputNumber
-          v-model="formData.quotaValue"
-          :min="0"
-          :placeholder="$t('common.placeholder.input')"
-          class="w-full"
-        />
-      </ElFormItem>
-    </ElForm>
+        <div v-if="formData.quotaType === 'STORAGE'" class="mt-2.5 flex flex-wrap gap-1.5">
+          <button
+            v-for="preset in STORAGE_PRESETS"
+            :key="preset.label"
+            type="button"
+            class="cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs transition-colors"
+            :class="
+              formData.quotaValue === preset.value
+                ? 'border-blue-500/60 bg-blue-500/15 font-medium text-blue-600 dark:text-blue-300'
+                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300 dark:hover:border-blue-500/60 dark:hover:text-blue-300'
+            "
+            @click="formData.quotaValue = preset.value"
+          >
+            {{ preset.label }}
+          </button>
+        </div>
+      </div>
+    </div>
 
     <template #footer>
-      <div class="drawer-footer">
+      <div class="flex justify-end gap-2">
         <ElButton @click="guard.requestClose(handleClose)">{{ $t("common.button.cancel") }}</ElButton>
         <ElButton type="primary" :loading="loading" @click="handleSubmit">
           {{ $t("common.button.confirm") }}
@@ -51,24 +102,56 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue";
 
-import { ElMessage } from "element-plus";
+import { ElButton, ElForm, ElFormItem, ElInputNumber, ElMessage, ElOption, ElSelect, ElTag } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 
-import { planQuotaTypeList, useCreatePlanQuota, useUpdatePlanQuota } from "@/api/composables";
+import {
+  planQuotaTypeList,
+  planVersionToName,
+  planVersionToType,
+  useCreatePlanQuota,
+  useUpdatePlanQuota,
+} from "@/api/composables";
 import type { identityservicev1_PlanQuota as PlanQuota } from "@/api/generated/admin/service/v1";
 import { $t } from "@go-wind/admin-element";
-import { DRAWER_WIDTH } from "@/constants";
 import { injectProModalApi } from "@/components/Pro";
 import ProModal from "@/components/Pro/ProModal/index.vue";
 import { useDrawerCloseGuard } from "@/components/Pro/composables/use-drawer-close-guard";
 import { usePlanViewStore } from "@/pages/app/tenant/plan/plan-view.state";
 
+const STORAGE_PRESETS = [
+  { label: "1 GB", value: 1024 ** 3 },
+  { label: "10 GB", value: 10 * 1024 ** 3 },
+  { label: "100 GB", value: 100 * 1024 ** 3 },
+  { label: "1 TB", value: 1024 ** 4 },
+];
+
+/** 将字节配额格式化为易读单位 */
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return String(bytes);
+  if (bytes === 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / Math.pow(1024, i);
+  return `${val % 1 === 0 ? val : val.toFixed(2)} ${units[i]}`;
+}
+
 // 通过 inject 获取列表页传入的 modalApi
 const modalApi = injectProModalApi();
 
-// 主表选中套餐 ID：从 store 读取，不经 setData 传入。
+// 主表选中套餐：从 store 读取
 const planViewStore = usePlanViewStore();
 const parentPlanId = computed(() => planViewStore.currentPlanId);
+const currentPlan = computed(() => {
+  const id = parentPlanId.value;
+  if (!id) return null;
+  return planViewStore.planList.items?.find((item) => String(item.id) === String(id)) ?? null;
+});
+
+// 过滤掉 UNSPECIFIED 占位项
+const filteredQuotaTypeList = computed(() =>
+  planQuotaTypeList.value.filter((item) => item.value !== "PLAN_QUOTA_TYPE_UNSPECIFIED")
+);
 
 // 直接读取响应式的 store.sharedData。
 const data = computed(() => modalApi.store.sharedData as { create?: boolean; row?: PlanQuota });
@@ -88,9 +171,12 @@ const { mutateAsync: updatePlanQuotaMut } = useUpdatePlanQuota();
 const loading = ref(false);
 
 // 表单数据
-const formData = ref({
-  quotaType: "PLAN_QUOTA_TYPE_UNSPECIFIED",
-  quotaValue: 0,
+const formData = ref<{
+  quotaType: string | undefined;
+  quotaValue: number | undefined;
+}>({
+  quotaType: undefined,
+  quotaValue: undefined,
 });
 
 const formRef = ref<FormInstance>();
@@ -102,6 +188,22 @@ const formRules: FormRules = {
   ],
 };
 
+// 动态单位换算提示
+const valueHint = computed(() => {
+  const qt = formData.value.quotaType;
+  if (!qt) return null;
+  if (qt === "STORAGE") {
+    const val = formData.value.quotaValue;
+    return val !== undefined && Number.isFinite(val) && val >= 0
+      ? `= ${formatBytes(val)}（${val.toLocaleString()} Bytes）`
+      : "单位：Bytes（支持下方快捷容量）";
+  }
+  if (qt === "USER_LIMIT") return "单位：人 / 个用户";
+  if (qt === "API_CALL") return "单位：次";
+  if (qt === "AI_TOKENS") return "单位：Tokens";
+  return null;
+});
+
 // 弹窗标题
 const title = computed(() =>
   isCreate.value
@@ -109,7 +211,6 @@ const title = computed(() =>
     : $t("common.modal.update", { moduleName: $t("pages.plan.quotaName") })
 );
 
-// 监听弹窗打开/关闭
 // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
 const guard = useDrawerCloseGuard(() => ({ ...formData.value }));
 
@@ -119,9 +220,15 @@ watch(visible, (val) => {
       // 编辑模式
       const row = data.value.row;
       formData.value = {
-        quotaType: row.quotaType || "PLAN_QUOTA_TYPE_UNSPECIFIED",
+        quotaType:
+          row.quotaType && row.quotaType !== "PLAN_QUOTA_TYPE_UNSPECIFIED"
+            ? row.quotaType
+            : undefined,
         // uint64 经 protojson 是字符串，表单数值输入框需要数字
-        quotaValue: Number(row.quotaValue ?? 0),
+        quotaValue:
+          row.quotaValue !== undefined && row.quotaValue !== null
+            ? Number(row.quotaValue)
+            : undefined,
       };
     } else {
       // 创建模式
@@ -131,7 +238,6 @@ watch(visible, (val) => {
     // 填充完成后记录基线快照（回填不算脏）
     guard.syncBaseline();
   } else {
-    // ProModal 关闭时自动重置表单
     resetForm();
   }
 });
@@ -139,9 +245,10 @@ watch(visible, (val) => {
 // 重置表单
 const resetForm = () => {
   formData.value = {
-    quotaType: "PLAN_QUOTA_TYPE_UNSPECIFIED",
-    quotaValue: 0,
+    quotaType: undefined,
+    quotaValue: undefined,
   };
+  formRef.value?.clearValidate();
 };
 
 // 关闭弹窗
@@ -164,11 +271,13 @@ const handleSubmit = async () => {
       return;
     }
 
+    const quotaValue = formData.value.quotaValue ?? 0;
+
     if (isCreate.value) {
       await createPlanQuotaMut({
         planId,
-        quotaType: formData.value.quotaType,
-        quotaValue: formData.value.quotaValue,
+        quotaType: formData.value.quotaType!,
+        quotaValue,
       });
       ElMessage.success($t("common.notification.createSuccess"));
     } else {
@@ -180,8 +289,8 @@ const handleSubmit = async () => {
         id: data.value.row!.id,
         values: {
           planId,
-          quotaType: formData.value.quotaType,
-          quotaValue: formData.value.quotaValue,
+          quotaType: formData.value.quotaType!,
+          quotaValue,
         },
       });
       ElMessage.success($t("common.notification.update_success"));
@@ -195,11 +304,3 @@ const handleSubmit = async () => {
   }
 };
 </script>
-
-<style scoped>
-.drawer-footer {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-</style>

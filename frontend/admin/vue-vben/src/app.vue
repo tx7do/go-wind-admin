@@ -93,6 +93,30 @@ html:not(.dark) .ant-tag.ant-tag-orange {
   color: #ad4e00 !important;
 }
 
+/* 亮色模式：Segmented 轨道底色与描边（对齐 vue-element，避免在浅灰卡片上发虚） */
+html:not(.dark) .ant-segmented {
+  background-color: #eef2f6 !important;
+  border: 1px solid #d9e2ec !important;
+  border-radius: 8px !important;
+  padding: 2px !important;
+}
+html:not(.dark) .ant-segmented .ant-segmented-item,
+html:not(.dark) .ant-segmented .ant-segmented-thumb {
+  border-radius: 6px !important;
+}
+html:not(.dark) .ant-segmented .ant-segmented-item {
+  color: #475569 !important;
+}
+html:not(.dark) .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+  color: #0f172a !important;
+}
+html:not(.dark) .ant-segmented .ant-segmented-item-selected,
+html:not(.dark) .ant-segmented .ant-segmented-thumb {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+}
+
 /* Chrome 页签去灰微光（§4：浅色激活 12% 主色、悬停 6% 主色；暗色激活 18% 主色 + #161F30 深蓝微光） */
 html:not(.dark) .tabs-chrome .tabs-chrome__item.is-active .tabs-chrome__background-content {
   background-color: hsl(var(--primary) / 12%);

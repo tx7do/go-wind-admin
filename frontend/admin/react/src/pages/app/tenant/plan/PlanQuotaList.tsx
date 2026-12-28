@@ -3,7 +3,8 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App, Empty } from 'antd';
+import { Button, Select, Tag, Tooltip, App, Empty } from 'antd';
+import dayjs from 'dayjs';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -11,29 +12,41 @@ import { useTranslation } from 'react-i18next';
 import { PaginationQuery } from '@go-wind/admin-react';
 import { TABLE } from '@go-wind/admin-react';
 import { fetchListPlanQuotas, useDeletePlanQuota } from '@/api/hooks/plan';
-import { getQuotaTypeMap, getQuotaTypeOptions } from './constants';
+import { getPlanVersionMap, getQuotaTypeMap, getQuotaTypeOptions } from './constants';
 import PlanQuotaDrawer from './components/PlanQuotaDrawer';
-import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface PlanQuotaListProps {
   planId: number | null;
+  plan?: any | null;
+}
+
+/** 将字节配额格式化为易读单位（保留原始字节 Tooltip） */
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return String(bytes);
+  if (bytes === 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / Math.pow(1024, i);
+  return `${val % 1 === 0 ? val : val.toFixed(1)} ${units[i]}`;
 }
 
 /**
  * 套餐配额列表（右侧）
  */
-const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
+const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId, plan }) => {
   const { t } = useTranslation('plan');
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
   const quotaTypeMap = getQuotaTypeMap(t);
+  const versionMap = getPlanVersionMap(t);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [editingQuota, setEditingQuota] = useState<any>(null);
+  const [quotaTypeFilter, setQuotaTypeFilter] = useState<string | undefined>(undefined);
 
   // 当 planId 变化时自动刷新列表
   useEffect(() => {
@@ -72,16 +85,42 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
     {
       title: t('quotaValue'),
       dataIndex: 'quotaValue',
-      width: 120,
+      width: 140,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => {
+        const num = Number(record.quotaValue ?? 0);
+        if (record.quotaType === 'STORAGE') {
+          return (
+            <Tooltip title={`${num.toLocaleString()} B`}>
+              <span className="cursor-help font-mono text-xs font-medium tabular-nums">
+                {formatBytes(num)}
+              </span>
+            </Tooltip>
+          );
+        }
+        return (
+          <span className="font-mono text-xs font-medium tabular-nums">
+            {num.toLocaleString()}
+          </span>
+        );
+      },
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
       valueType: 'dateTime',
-      width: 150,
+      width: 168,
       hideInSearch: true,
       sorter: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
@@ -125,8 +164,26 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
           <ListTable<any>
             actionRef={actionRef}
             columns={columns}
-            headerTitle={false}
-            params={{ planId }}
+            headerTitle={
+              plan ? (
+                <span className="inline-flex items-center gap-2 text-sm font-medium">
+                  <span>{plan.name}</span>
+                  {(() => {
+                    const v = (versionMap as Record<string, { text: string; color: string }>)[
+                      plan.version as string
+                    ];
+                    return v ? (
+                      <Tag color={v.color} className="m-0">
+                        {v.text}
+                      </Tag>
+                    ) : null;
+                  })()}
+                </span>
+              ) : (
+                false
+              )
+            }
+            params={{ planId, quotaType: quotaTypeFilter }}
             request={async (params, sorter) => {
               const orderBy: string[] = [];
               if (sorter && Object.keys(sorter).length > 0) {
@@ -140,12 +197,8 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
                   pageSize: params.pageSize || TABLE.DEFAULT_PAGE_SIZE,
                 },
                 formValues: {
-                  ...Object.fromEntries(
-                    Object.entries(params).filter(
-                      ([key]) => !['current', 'pageSize', 'planId'].includes(key),
-                    ),
-                  ),
                   plan_id: planId,
+                  ...(params.quotaType ? { quotaType: params.quotaType } : {}),
                 },
                 orderBy,
               });
@@ -159,21 +212,26 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
-              labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
-            }}
+            search={false}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
               showSizeChanger: true,
               showQuickJumper: true,
             }}
             toolBarRender={() => [
+              <Select
+                key="quotaTypeFilter"
+                allowClear
+                placeholder={t('quotaTypeLabel')}
+                value={quotaTypeFilter}
+                onChange={(val) => setQuotaTypeFilter(val)}
+                options={getQuotaTypeOptions(t)}
+                style={{ width: 140 }}
+              />,
               <TableExportButton key="export" fetcher={fetchListPlanQuotas} columns={columns} filename="plan-quotas" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setEditingQuota(null);
@@ -206,6 +264,7 @@ const PlanQuotaList: React.FC<PlanQuotaListProps> = ({ planId }) => {
         mode={drawerMode}
         data={editingQuota}
         planId={planId!}
+        plan={plan}
         onClose={() => {
           setDrawerOpen(false);
           setEditingQuota(null);

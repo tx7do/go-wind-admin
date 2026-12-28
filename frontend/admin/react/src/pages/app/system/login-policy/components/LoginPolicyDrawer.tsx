@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
@@ -43,6 +43,15 @@ const LoginPolicyDrawer: React.FC<LoginPolicyDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (mode === 'edit' && data) {
+      formRef.current?.setFieldsValue(data);
+    } else {
+      formRef.current?.resetFields();
+    }
+  }, [open, mode, data]);
 
   // 创建策略
   const createMutation = useCreateLoginPolicy({
@@ -96,7 +105,6 @@ const LoginPolicyDrawer: React.FC<LoginPolicyDrawerProps> = ({
       title={mode === 'create' ? t('create') : t('edit')}
       open={open}
       onValuesChange={handleValuesChange}
-      initialValues={mode === 'edit' ? { ...data } : undefined}
       onFinish={handleSubmit}
       submitter={{
         searchConfig: {

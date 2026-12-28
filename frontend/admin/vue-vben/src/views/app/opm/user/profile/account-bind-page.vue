@@ -1,25 +1,19 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 
 import { computed, reactive, ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
-import { IconifyIcon } from '@vben/icons';
 
-import { List, message } from 'ant-design-vue';
+import { Button, Drawer, Form, FormItem, Input, message, Tag } from 'ant-design-vue';
+import { Mail, Smartphone } from 'lucide-vue-next';
 
 import { apiClient, useGetUserProfile } from '#/api';
 import { queryClient } from '#/plugins/vue-query';
 
-const ListItem = List.Item;
-const ListItemMeta = List.Item.Meta;
-
 const emit = defineEmits<{ switchTab: [key: string] }>();
 
 const { data: user } = useGetUserProfile();
-
-// 图标颜色统一使用主题感知前景色（亮/暗模式自动切换）
-const ICON_COLOR = 'hsl(var(--foreground))';
 
 const maskEmail = (email: string) => {
   const at = email.lastIndexOf('@');
@@ -32,14 +26,7 @@ const maskPhone = (phone: string) => {
   return `${phone.slice(0, 3)}****${phone.slice(-4)}`;
 };
 
-interface BindItem {
-  key: string;
-  title: string;
-  description: string;
-  avatar: string;
-}
-
-const bindList = computed<BindItem[]>(() => {
+const bindList = computed(() => {
   const email = user.value?.email ?? '';
   const mobile = user.value?.mobile ?? '';
 
@@ -47,24 +34,27 @@ const bindList = computed<BindItem[]>(() => {
     {
       key: 'email',
       title: $t('page.user.profile.bind.email'),
+      bound: !!email,
+      valueText: email ? maskEmail(email) : '',
       description: email
         ? $t('page.user.profile.bind.bound', { value: maskEmail(email) })
         : $t('page.user.profile.bind.unbound'),
-      avatar: 'ri:mail-fill',
     },
     {
       key: 'phone',
       title: $t('page.user.profile.bind.phone'),
+      bound: !!mobile,
+      valueText: mobile ? maskPhone(mobile) : '',
       description: mobile
         ? $t('page.user.profile.bind.bound', { value: maskPhone(mobile) })
         : $t('page.user.profile.bind.unbound'),
-      avatar: 'ri:smartphone-fill',
     },
   ];
 });
 
 // ===== 绑定邮箱（发送验证码 → 校验并写入 EMAIL 凭证）=====
 const bindOpen = ref(false);
+const bindFormRef = ref<FormInstance>();
 const bindForm = reactive({ email: '', code: '' });
 const codeSent = ref(false);
 const sending = ref(false);
@@ -78,6 +68,11 @@ function openBind() {
 }
 
 async function handleSendCode() {
+  try {
+    await bindFormRef.value?.validateFields(['email']);
+  } catch {
+    return;
+  }
   const email = bindForm.email.trim();
   if (!email) {
     message.error($t('page.user.profile.bind.newEmailRequired'));
@@ -97,19 +92,24 @@ async function handleSendCode() {
 }
 
 async function handleVerify() {
+  try {
+    await bindFormRef.value?.validate();
+  } catch {
+    return;
+  }
   const email = bindForm.email.trim();
-  if (!email || !bindForm.code) {
+  const code = bindForm.code.trim();
+  if (!email || !code) {
     message.error($t('page.user.profile.bind.vcodeRequired'));
     return;
   }
   verifying.value = true;
   try {
     await apiClient.userProfileService.VerifyContact({
-      email: { email, code: bindForm.code },
+      email: { email, code },
     });
     message.success($t('page.user.profile.bind.bindSuccess'));
     bindOpen.value = false;
-    // 刷新用户信息以更新绑定状态展示
     queryClient.invalidateQueries({ queryKey: ['getMe'] });
   } catch (error: any) {
     console.error('Failed to verify bind code:', error);
@@ -118,97 +118,116 @@ async function handleVerify() {
     verifying.value = false;
   }
 }
-
 </script>
 
 <template>
-  <Page>
-    <List>
-      <template v-for="item in bindList" :key="item.key">
-        <ListItem>
-          <ListItemMeta>
-            <template #avatar>
-              <IconifyIcon
-                class="avatar"
-                :icon="item.avatar"
-                :color="ICON_COLOR"
-              />
-            </template>
-            <template #title>
-              {{ item.title }}
-              <a-button
-                v-if="item.key === 'email'"
-                type="link"
-                size="small"
-                class="extra"
-                @click="openBind"
-              >
-                {{ user?.email ? $t('page.user.profile.bind.rebind') : $t('page.user.profile.bind.bindNow') }}
-              </a-button>
-              <a-button
-                type="link"
-                size="small"
-                class="extra"
-                @click="emit('switchTab', '1')"
-              >
-                {{ $t('page.user.profile.bind.modify') }}
-              </a-button>
-            </template>
-            <template #description>
-              <div>{{ item.description }}</div>
-            </template>
-          </ListItemMeta>
-        </ListItem>
-      </template>
-    </List>
-
-    <!-- 绑定邮箱对话框：发送验证码 → 校验并写入 EMAIL 凭证 -->
-    <a-drawer
-      v-model:open="bindOpen"
-      :title="$t('page.user.profile.bind.bindEmailTitle')"
-      destroy-on-close
-      :width="480"
+  <div class="max-w-[720px] space-y-3">
+    <div
+      v-for="item in bindList"
+      :key="item.key"
+      class="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
     >
-      <a-form layout="vertical" class="pt-2">
-        <a-form-item :label="$t('page.user.profile.bind.newEmail')" required>
-          <a-input
+      <div class="flex min-w-0 items-center gap-3.5">
+        <div
+          :class="
+            item.bound
+              ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+              : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-500 dark:bg-[#1a2436] dark:text-slate-400'
+          "
+        >
+          <Mail v-if="item.key === 'email'" class="h-5 w-5" />
+          <Smartphone v-else class="h-5 w-5" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {{ item.title }}
+            </span>
+            <Tag :color="item.bound ? 'success' : 'default'" class="!m-0">
+              {{ item.bound ? '已绑定' : '未绑定' }}
+            </Tag>
+          </div>
+          <div class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+            <span v-if="item.bound" class="font-mono">{{ item.valueText }}</span>
+            <span v-else>{{ item.description }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <Button
+          v-if="item.key === 'email'"
+          type="primary"
+          ghost
+          size="small"
+          @click="openBind"
+        >
+          {{
+            user?.email
+              ? $t('page.user.profile.bind.rebind')
+              : $t('page.user.profile.bind.bindNow')
+          }}
+        </Button>
+        <Button size="small" @click="emit('switchTab', '1')">
+          {{ $t('page.user.profile.bind.modify') }}
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 绑定邮箱抽屉：发送验证码 → 校验并写入 EMAIL 凭证 -->
+  <Drawer
+    v-model:open="bindOpen"
+    :title="$t('page.user.profile.bind.bindEmailTitle')"
+    destroy-on-close
+    :width="480"
+  >
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <Form ref="bindFormRef" layout="vertical" :model="bindForm">
+        <FormItem
+          name="email"
+          :label="$t('page.user.profile.bind.newEmail')"
+          :rules="[{ required: true, message: $t('page.user.profile.bind.newEmailRequired') }]"
+        >
+          <Input
             v-model:value="bindForm.email"
+            class="font-mono"
             :placeholder="$t('page.user.profile.bind.newEmailPlaceholder')"
           />
-        </a-form-item>
-        <a-form-item :label="$t('page.user.profile.bind.vcode')" required>
-          <div class="flex items-center gap-2">
-            <a-input
+        </FormItem>
+        <FormItem
+          name="code"
+          :label="$t('page.user.profile.bind.vcode')"
+          :rules="[{ required: true, message: $t('page.user.profile.bind.vcodeRequired') }]"
+          class="!mb-0"
+        >
+          <div class="flex gap-2">
+            <Input
               v-model:value="bindForm.code"
+              class="font-mono tabular-nums"
               :placeholder="$t('page.user.profile.bind.vcodePlaceholder')"
             />
-            <a-button :disabled="codeSent" :loading="sending" @click="handleSendCode">
-              {{ codeSent ? $t('page.user.profile.bind.codeSent') : $t('page.user.profile.bind.sendVcode') }}
-            </a-button>
+            <Button :disabled="codeSent" :loading="sending" @click="handleSendCode">
+              {{
+                codeSent
+                  ? $t('page.user.profile.bind.codeSent')
+                  : $t('page.user.profile.bind.sendVcode')
+              }}
+            </Button>
           </div>
-        </a-form-item>
-      </a-form>
-          <template #footer>
-        <a-space style="display: flex; justify-content: flex-end">
-          <a-button @click="bindOpen = false">{{ $t('ui.button.cancel') }}</a-button>
-          <a-button type="primary" :loading="verifying" @click="handleVerify">
-            {{ $t('ui.button.ok') }}
-          </a-button>
-        </a-space>
-      </template>
-</a-drawer>
-  </Page>
+        </FormItem>
+      </Form>
+    </div>
+
+    <template #footer>
+      <div class="flex justify-end gap-2">
+        <Button @click="bindOpen = false">{{ $t('ui.button.cancel') }}</Button>
+        <Button type="primary" :loading="verifying" @click="handleVerify">
+          {{ $t('ui.button.ok') }}
+        </Button>
+      </div>
+    </template>
+  </Drawer>
 </template>
-
-<style lang="less" scoped>
-.avatar {
-  font-size: 40px !important;
-}
-
-.extra {
-  float: right;
-  margin-top: 10px;
-  margin-right: 30px;
-  cursor: pointer;
-}
-</style>

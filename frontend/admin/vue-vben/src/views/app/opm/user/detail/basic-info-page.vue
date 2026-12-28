@@ -1,23 +1,36 @@
 ﻿<script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import {
+  Clock,
+  FileText,
+  Mail,
+  Phone,
+  Users,
+} from 'lucide-vue-next';
 import { $t } from '@vben/locales';
+import { useAccessStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
 
-import { Avatar, Descriptions, DescriptionsItem } from 'ant-design-vue';
+import { Spin, Tag, TypographyText } from 'ant-design-vue';
+import UserAvatar from '#/components/UserAvatar/index.vue';
 
-import { type identityservicev1_User as User } from '#/api';
-import { fetchUser, genderToColor, genderToName } from '#/api';
+import {
+  type identityservicev1_User as User,
+  fetchUser,
+  genderToColor,
+  genderToName,
+  userStatusToColor,
+  userStatusToName,
+} from '#/api';
 import { parseResourceHiddenFields } from '#/utils';
-import { getRandomColor } from '#/utils/color';
-import { useAccessStore } from '@vben/stores';
 
 const props = defineProps({
   userId: { type: String, default: undefined },
 });
 
 const data = ref<User>();
+const loading = ref(false);
 
 // 字段权限：User 资源上被隐藏的字段整项不渲染（隐藏集仅随登录聚合，取一次快照）
 const userHiddenFields = parseResourceHiddenFields(
@@ -25,168 +38,329 @@ const userHiddenFields = parseResourceHiddenFields(
   'User',
 );
 
-/**
- * 重新加载用户信息
- */
+// 默认头像由 <UserAvatar> 统一处理
+
 async function reload() {
-  if (props.userId) {
+  if (!props.userId) {
+    data.value = undefined;
+    return;
+  }
+  loading.value = true;
+  try {
     data.value = await fetchUser({ id: props.userId });
+  } catch (error) {
+    console.error('Failed to load user basic info:', error);
+  } finally {
+    loading.value = false;
   }
 }
 
-reload();
+watch(
+  () => props.userId,
+  () => {
+    reload();
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
-  <Page>
-    <!-- 基本信息卡片 -->
-    <div class="basic-info-container">
-      <!-- 头像与状态 -->
-      <div class="avatar-section">
-        <Avatar :src="data?.avatar ?? ''" class="avatar">
-          <!-- 头像加载失败/无头像时显示姓名首字母，占位背景由 antd 主题 token 提供 -->
-          <span class="avatar-placeholder">
-            {{ data?.username?.substring(0, 1) || '?' }}
-          </span>
-        </Avatar>
+  <div v-if="loading" class="flex justify-center p-12">
+    <Spin size="large" />
+  </div>
+  <div v-else-if="data" class="space-y-4 p-1">
+    <!-- 顶部用户概览横幅 -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div class="flex items-center gap-4">
+        <UserAvatar :user="data" :size="72" :font-size="32" />
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xl font-semibold text-slate-900 dark:text-slate-100">
+              {{ data.realname || data.username }}
+            </span>
+            <Tag
+              v-if="data.status"
+              class="!m-0"
+              :color="userStatusToColor(data.status)"
+            >
+              {{ userStatusToName(data.status) || data.status }}
+            </Tag>
+            <Tag class="!m-0" :color="genderToColor(data.gender)">
+              {{ genderToName(data.gender) || '-' }}
+            </Tag>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <TypographyText
+              class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+              :copyable="{ text: data.username || '' }"
+            >
+              @{{ data.username }}
+            </TypographyText>
+            <Tag
+              v-for="role in data.roleNames || []"
+              :key="role"
+              class="!m-0"
+              color="purple"
+            >
+              {{ role }}
+            </Tag>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分组信息卡片（2×2 响应网格） -->
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <!-- 卡片 1：账号与联系方式 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div
+          class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+        >
+          <Mail class="size-3.5" />
+          <span>账号与联系方式</span>
+        </div>
+        <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.nickname') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span v-if="data.nickname">{{ data.nickname }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('email')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
+          >
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.email') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <TypographyText
+                v-if="data.email"
+                class="!mb-0 font-mono text-xs text-slate-800 dark:text-slate-200"
+                :copyable="{ text: data.email }"
+              >
+                {{ data.email }}
+              </TypographyText>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('mobile')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
+          >
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.mobile') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <TypographyText
+                v-if="data.mobile"
+                class="!mb-0 inline-flex items-center gap-1 font-mono text-xs tabular-nums text-slate-800 dark:text-slate-200"
+                :copyable="{ text: data.mobile }"
+              >
+                <Phone class="inline size-3 text-slate-400" />
+                {{ data.mobile }}
+              </TypographyText>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('region')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
+          >
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.region') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span v-if="data.region">{{ data.region }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('address')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
+          >
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.address') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span v-if="data.address">{{ data.address }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- 详细信息列表 -->
-      <Descriptions class="info-list">
-        <DescriptionsItem :label="$t('page.user.detail.desc.username')">
-          {{ data?.username }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.realname')">
-          {{ data?.realname }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.nickname')">
-          {{ data?.nickname }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.gender')">
-          <a-tag :color="genderToColor(data?.gender)">
-            {{ genderToName(data?.gender) }}
-          </a-tag>
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.roleNames')">
-          <a-tag
-            v-for="role in data?.roleNames"
-            :key="role"
-            class="mb-1 mr-1"
-            :color="getRandomColor(role)"
+      <!-- 卡片 2：组织与权限 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div
+          class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+        >
+          <Users class="size-3.5" />
+          <span>组织与权限</span>
+        </div>
+        <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.tenantName') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span v-if="data.tenantName">{{ data.tenantName }}</span>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.orgUnitName') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <div
+                v-if="(data.orgUnitNames ?? []).length > 0"
+                class="flex flex-wrap justify-end gap-1"
+              >
+                <Tag
+                  v-for="org in data.orgUnitNames"
+                  :key="org"
+                  class="!m-0"
+                >
+                  {{ org }}
+                </Tag>
+              </div>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.positionName') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <div
+                v-if="(data.positionNames ?? []).length > 0"
+                class="flex flex-wrap justify-end gap-1"
+              >
+                <Tag
+                  v-for="pos in data.positionNames"
+                  :key="pos"
+                  class="!m-0"
+                  color="blue"
+                >
+                  {{ pos }}
+                </Tag>
+              </div>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.roleNames') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <div
+                v-if="(data.roleNames ?? []).length > 0"
+                class="flex flex-wrap justify-end gap-1"
+              >
+                <Tag
+                  v-for="role in data.roleNames"
+                  :key="role"
+                  class="!m-0"
+                  color="purple"
+                >
+                  {{ role }}
+                </Tag>
+              </div>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 3：登录与时间 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div
+          class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+        >
+          <Clock class="size-3.5" />
+          <span>登录与时间</span>
+        </div>
+        <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
+          <div class="flex items-start justify-between gap-4 py-2 text-sm">
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('ui.table.createdAt') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span class="font-mono text-xs tabular-nums">
+                {{ data.createdAt ? formatDateTime(data.createdAt) : '-' }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('lastLoginAt')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
           >
-            {{ role }}
-          </a-tag>
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('mobile')" :label="$t('page.user.detail.desc.mobile')">
-          {{ data?.mobile }}
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('email')" :label="$t('page.user.detail.desc.email')">
-          {{ data?.email }}
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('region')" :label="$t('page.user.detail.desc.region')">
-          {{ data?.region }}
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('address')" :label="$t('page.user.detail.desc.address')">
-          {{ data?.address }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.tenantName')">
-          {{ data?.tenantName }}
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.orgUnitName')">
-          <a-tag
-            v-for="orgUnit in data?.orgUnitNames"
-            :key="orgUnit"
-            class="mb-1 mr-1"
-            :color="getRandomColor(orgUnit)"
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.lastLoginAt') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <span class="font-mono text-xs tabular-nums">
+                {{ data.lastLoginAt ? formatDateTime(data.lastLoginAt) : '-' }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            v-if="!userHiddenFields.has('lastLoginIp')"
+            class="flex items-start justify-between gap-4 py-2 text-sm"
           >
-            {{ orgUnit }}
-          </a-tag>
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('page.user.detail.desc.positionName')">
-          <a-tag
-            v-for="position in data?.positionNames"
-            :key="position"
-            class="mb-1 mr-1"
-            :color="getRandomColor(position)"
-          >
-            {{ position }}
-          </a-tag>
-        </DescriptionsItem>
-        <DescriptionsItem :label="$t('ui.table.createdAt')">
-          {{ formatDateTime(data?.createdAt ?? '') }}
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('lastLoginAt')" :label="$t('page.user.detail.desc.lastLoginAt')">
-          {{ data?.lastLoginAt }}
-        </DescriptionsItem>
-        <DescriptionsItem v-if="!userHiddenFields.has('lastLoginIp')" :label="$t('page.user.detail.desc.lastLoginIp')">
-          {{ data?.lastLoginIp }}
-        </DescriptionsItem>
-      </Descriptions>
+            <span class="shrink-0 text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.detail.desc.lastLoginIp') }}
+            </span>
+            <div class="min-w-0 text-right font-medium text-slate-800 dark:text-slate-200">
+              <TypographyText
+                v-if="data.lastLoginIp"
+                class="!mb-0 font-mono text-xs tabular-nums text-slate-800 dark:text-slate-200"
+                :copyable="{ text: data.lastLoginIp }"
+              >
+                {{ data.lastLoginIp }}
+              </TypographyText>
+              <span v-else class="text-slate-400">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 4：备注说明 -->
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div
+          class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+        >
+          <FileText class="size-3.5" />
+          <span>备注说明</span>
+        </div>
+        <div class="py-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <span v-if="data.remark">{{ data.remark }}</span>
+          <span v-else class="text-slate-400">暂无备注</span>
+        </div>
+      </div>
     </div>
-  </Page>
+  </div>
 </template>
-
-<style scoped>
-.basic-info-container {
-  display: flex;
-  gap: 32px; /* 头像与信息的间距 */
-  padding: 24px;
-  flex-wrap: wrap; /* 小屏幕自动换行 */
-}
-
-.avatar-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.avatar {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%; /* 确保是正圆形（部分组件可能默认非圆形） */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden; /* 防止头像或文字溢出圆形 */
-}
-
-/* 首字母占位样式：占满容器并居中 */
-.avatar-placeholder {
-  /* 充满整个头像容器 */
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 85px;
-  font-weight: 700;
-  color: hsl(var(--foreground));
-  line-height: 1; /* 消除行高带来的垂直偏移 */
-  text-transform: uppercase; /* 统一转为大写，视觉更规整 */
-}
-
-.status-badge {
-  padding: 4px 12px;
-  font-size: 14px;
-}
-
-.info-list {
-  flex: 1;
-  min-width: 400px; /* 确保小屏幕不挤压 */
-}
-
-/* 描述项样式优化 */
-:deep(.ant-descriptions-item) {
-  padding: 12px 0;
-}
-
-:deep(.ant-descriptions-item-label) {
-  font-weight: 500;
-  width: 120px;
-}
-
-.mt-4 {
-  margin-top: 16px;
-}
-</style>

@@ -1,33 +1,55 @@
 <template>
-  <div class="page-container">
-    <div class="account-list">
-      <div v-for="item in bindList" :key="item.key" class="account-item">
-        <div class="account-item-content">
-          <!-- 左侧：图标和标题 -->
-          <div class="item-left">
-            <IconifyIcon
-              :icon="item.avatar"
-              :width="28"
-              :height="28"
-              color="var(--el-text-color-regular)"
-              class="item-avatar"
-            />
-            <div class="item-info">
-              <span class="item-title">{{ item.title }}</span>
-              <span class="item-description">{{ item.description }}</span>
+  <div>
+    <div class="max-w-[720px] space-y-3">
+      <div
+        v-for="item in bindList"
+        :key="item.key"
+        class="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <div class="flex min-w-0 items-center gap-3.5">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+            :class="
+              item.bound
+                ? 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+                : 'bg-slate-200/70 text-slate-500 dark:bg-[#1a2436] dark:text-slate-400'
+            "
+          >
+            <IconifyIcon :icon="item.avatar" class="text-lg" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {{ item.title }}
+              </span>
+              <ElTag :type="item.bound ? 'success' : 'info'" size="small" class="!m-0">
+                {{ item.bound ? "已绑定" : "未绑定" }}
+              </ElTag>
+            </div>
+            <div class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+              <span v-if="item.bound" class="font-mono">{{ item.valueText }}</span>
+              <span v-else>{{ item.description }}</span>
             </div>
           </div>
-          <!-- 右侧：操作 -->
-          <div class="item-actions">
-            <template v-if="item.key === 'email'">
-              <ElLink type="primary" underline="never" class="item-link" @click="openBind">
-                {{ user?.email ? $t("pages.user.accountBind.rebind") : $t("pages.user.accountBind.bindNow") }}
-              </ElLink>
-            </template>
-            <ElLink type="primary" underline="never" class="item-link" @click="emit('switchTab', '1')">
-              {{ $t("pages.user.accountBind.modify") }}
-            </ElLink>
-          </div>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <ElButton
+            v-if="item.key === 'email'"
+            type="primary"
+            plain
+            size="small"
+            @click="openBind"
+          >
+            {{
+              user?.email
+                ? $t("pages.user.accountBind.rebind")
+                : $t("pages.user.accountBind.bindNow")
+            }}
+          </ElButton>
+          <ElButton size="small" @click="emit('switchTab', '1')">
+            {{ $t("pages.user.accountBind.modify") }}
+          </ElButton>
         </div>
       </div>
     </div>
@@ -40,24 +62,42 @@
       :append-to-body="true"
       :destroy-on-close="true"
     >
-      <ElForm label-position="top">
-        <ElFormItem :label="$t('pages.user.accountBind.newEmail')" required>
-          <ElInput v-model="bindEmail" :placeholder="$t('pages.user.accountBind.newEmailPlaceholder')" />
-        </ElFormItem>
-        <ElFormItem :label="$t('pages.user.accountBind.vcode')" required>
-          <div class="vcode-row">
-            <ElInput v-model="bindCode" :placeholder="$t('pages.user.accountBind.vcodePlaceholder')" />
-            <ElButton :disabled="codeSent" :loading="sending" @click="handleSendCode">
-              {{ codeSent ? $t("pages.user.accountBind.codeSent") : $t("pages.user.accountBind.sendVcode") }}
-            </ElButton>
-          </div>
-        </ElFormItem>
-      </ElForm>
+      <div
+        class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+      >
+        <ElForm label-position="top">
+          <ElFormItem :label="$t('pages.user.accountBind.newEmail')" required>
+            <ElInput
+              v-model="bindEmail"
+              :placeholder="$t('pages.user.accountBind.newEmailPlaceholder')"
+              :input-style="monoInputStyle"
+            />
+          </ElFormItem>
+          <ElFormItem :label="$t('pages.user.accountBind.vcode')" required class="!mb-0">
+            <div class="flex w-full gap-2">
+              <ElInput
+                v-model="bindCode"
+                :placeholder="$t('pages.user.accountBind.vcodePlaceholder')"
+                :input-style="monoTabularInputStyle"
+              />
+              <ElButton :disabled="codeSent" :loading="sending" @click="handleSendCode">
+                {{
+                  codeSent
+                    ? $t("pages.user.accountBind.codeSent")
+                    : $t("pages.user.accountBind.sendVcode")
+                }}
+              </ElButton>
+            </div>
+          </ElFormItem>
+        </ElForm>
+      </div>
       <template #footer>
-        <ElButton @click="bindOpen = false">{{ $t("common.button.cancel") }}</ElButton>
-        <ElButton type="primary" :loading="verifying" @click="handleVerify">
-          {{ $t("common.button.confirm") }}
-        </ElButton>
+        <div class="flex justify-end gap-2">
+          <ElButton @click="bindOpen = false">{{ $t("common.button.cancel") }}</ElButton>
+          <ElButton type="primary" :loading="verifying" @click="handleVerify">
+            {{ $t("common.button.confirm") }}
+          </ElButton>
+        </div>
       </template>
     </ElDrawer>
   </div>
@@ -77,6 +117,14 @@ const emit = defineEmits<{ switchTab: [key: string] }>();
 
 const { data: user } = useGetUserProfile();
 
+const monoInputStyle = {
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+};
+const monoTabularInputStyle = {
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+  fontVariantNumeric: "tabular-nums",
+};
+
 const maskEmail = (email: string) => {
   const at = email.lastIndexOf("@");
   if (at <= 0) return email;
@@ -91,6 +139,8 @@ const maskPhone = (phone: string) => {
 interface BindItem {
   key: string;
   title: string;
+  bound: boolean;
+  valueText: string;
   description: string;
   avatar: string;
 }
@@ -103,18 +153,22 @@ const bindList = computed<BindItem[]>(() => {
     {
       key: "email",
       title: $t("pages.user.accountBind.email"),
+      bound: !!email,
+      valueText: email ? maskEmail(email) : "",
       description: email
         ? $t("pages.user.accountBind.bound", { value: maskEmail(email) })
         : $t("pages.user.accountBind.unbound"),
-      avatar: "ri:mail-fill",
+      avatar: "ri:mail-line",
     },
     {
       key: "phone",
       title: $t("pages.user.accountBind.phone"),
+      bound: !!mobile,
+      valueText: mobile ? maskPhone(mobile) : "",
       description: mobile
         ? $t("pages.user.accountBind.bound", { value: maskPhone(mobile) })
         : $t("pages.user.accountBind.unbound"),
-      avatar: "ri:smartphone-fill",
+      avatar: "ri:smartphone-line",
     },
   ];
 });
@@ -177,83 +231,3 @@ async function handleVerify() {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.page-container {
-  width: 100%;
-  max-width: 800px;
-}
-
-.account-list {
-  padding-top: 20px;
-}
-
-.account-item {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.account-item-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.item-left {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-}
-
-.item-avatar {
-  margin-right: 16px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.item-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--el-text-color-primary);
-  line-height: 1.4;
-}
-
-.item-description {
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.5;
-}
-
-.item-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-shrink: 0;
-}
-
-.item-link {
-  flex-shrink: 0;
-  font-size: 14px;
-}
-
-.vcode-row {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-}
-</style>

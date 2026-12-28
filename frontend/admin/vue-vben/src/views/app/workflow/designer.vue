@@ -160,9 +160,9 @@
 /**
  * 流程设计器独立全屏工作室页（/workflow/designer?id=<id>，vue-vben 端）。
  */
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useDark, useFullscreen } from '@vueuse/core';
+import { useFullscreen } from '@vueuse/core';
 
 import {
   Empty,
@@ -197,7 +197,23 @@ type DesignerMode = 'canvas' | 'tree';
 
 const route = useRoute();
 const router = useRouter();
-const isDark = useDark();
+// 只读跟随宿主 <html class="dark">，禁止使用 VueUse useDark()（会按 OS 深色偏好反写并污染全局主题）
+const isDark = ref(
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
+);
+let darkObserver: MutationObserver | null = null;
+onMounted(() => {
+  const syncDark = () => {
+    isDark.value = document.documentElement.classList.contains('dark');
+  };
+  syncDark();
+  darkObserver = new MutationObserver(syncDark);
+  darkObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+});
+onBeforeUnmount(() => {
+  darkObserver?.disconnect();
+  darkObserver = null;
+});
 const rootRef = ref<HTMLElement | null>(null);
 const { isFullscreen, toggle: toggleFs } = useFullscreen(rootRef);
 

@@ -8,11 +8,35 @@
       @row-click="handleRowClick"
       @toolbar="handleToolbar"
     >
+      <!-- 分组名称 -->
+      <template #name="scope: any">
+        <span v-if="scope.row.name" class="font-medium">{{ scope.row.name }}</span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 模块标识（冷海军蓝等宽徽标） -->
+      <template #module="scope: any">
+        <span
+          v-if="scope.row.module"
+          class="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+        >
+          {{ scope.row.module }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 状态 -->
       <template #status="scope: any">
-        <ElTag size="small" effect="plain" round :type="statusToType(scope.row.status)">
+        <ElTag
+          v-if="scope.row.status"
+          size="small"
+          effect="plain"
+          round
+          :type="statusToType(scope.row.status)"
+        >
           {{ statusToName(scope.row.status) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
 
@@ -24,6 +48,7 @@
 <script lang="ts" setup>
 import { ref } from "vue";
 import { ElTag } from "element-plus";
+import { Plus } from "@element-plus/icons-vue";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig, ToolsButton } from "@/components/Pro/ProPage/types";
@@ -97,7 +122,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
         attrs: { icon: "SortUp" },
       } as ToolsButton,
     ],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: $t("common.button.add"),
+        attrs: { type: "primary", plain: false, icon: Plus },
+      } as ToolsButton,
+    ],
     defaultToolbar: ["exports", "refresh"],
     tableAttrs: {
       border: true,
@@ -118,11 +149,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.permission_group.name"),
         treeNode: true,
         align: "left",
+        slotName: "name",
       },
       {
         prop: "module",
         label: $t("pages.permission_group.module"),
         align: "left",
+        slotName: "module",
       },
       {
         prop: "status",
@@ -132,6 +165,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         prop: "action",
         label: $t("common.table.action"),
+        fixed: "right",
         width: 150,
         cellType: "tool",
         buttons: [
@@ -163,7 +197,7 @@ function handleSuccess() {
 // 行点击联动 - 切换分组时刷新权限列表
 function handleRowClick(row: any) {
   if (row?.id) {
-    permissionViewStore.setCurrentGroupId(row.id);
+    permissionViewStore.setCurrentGroupId(row.id, row);
   }
 }
 

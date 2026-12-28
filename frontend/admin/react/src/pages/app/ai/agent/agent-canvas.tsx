@@ -16,7 +16,7 @@ import {
   useEdgesState,
   useNodesState,
 } from '@xyflow/react';
-import { Drawer, Button, Space, Form, Input, InputNumber, Select, Switch, App, Tag, Timeline, Descriptions, Popconfirm, Typography, Spin } from 'antd';
+import { Drawer, Button, Space, Form, Input, InputNumber, Select, Switch, App, Tag, Timeline, Popconfirm, Typography, Spin } from 'antd';
 import { SaveOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiAgentApp as AiAgentApp } from '@/api/generated/admin/service/v1';
@@ -263,12 +263,16 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
         id,
         type: 'agent',
         position: { x: 120 + (nodes.length % 3) * 60, y: max + 90 },
-        data: { nodeType, label: id, config: defaultConfig(nodeType) } satisfies CanvasNodeData,
+        data: {
+          nodeType,
+          label: id,
+          config: defaultConfig(nodeType, t('canvas.defaultQuestionLabel')),
+        } satisfies CanvasNodeData,
       };
       setNodes((ns) => ns.concat(node));
       setSelectedId(id);
     },
-    [nodes, nextNodeId, setNodes],
+    [nodes, nextNodeId, setNodes, t],
   );
 
   const onConnect = useCallback(
@@ -455,10 +459,10 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   );
 }
 
-function defaultConfig(nodeType: AgentNodeType): Record<string, any> {
+function defaultConfig(nodeType: AgentNodeType, defaultQuestionLabel: string): Record<string, any> {
   switch (nodeType) {
     case 'start':
-      return { inputVars: [{ name: 'question', label: 'question', required: true }] };
+      return { inputVars: [{ name: 'question', label: defaultQuestionLabel, required: true }] };
     case 'knowledge':
       return { topK: 4 };
     case 'llm':
@@ -782,16 +786,20 @@ type RunResult = {
   durationMs?: number;
 };
 
-function TestRunDrawer({
+export function TestRunDrawer({
   open,
   appId,
+  appName,
   inputVars,
+  loading,
   onClose,
   runMutation,
 }: {
   open: boolean;
   appId: string | undefined;
+  appName?: string;
   inputVars: any[];
+  loading?: boolean;
   onClose: () => void;
   runMutation: ReturnType<typeof useRunAiAgentApp>;
 }) {
@@ -802,10 +810,8 @@ function TestRunDrawer({
   // 响应到达后以 result.trace 全量覆盖（尽力而为丢帧可容忍）
   const [liveSteps, setLiveSteps] = useState<Array<Record<string, any>>>([]);
 
-  // useAgentRunStream 以 appId 过滤帧；仅抽屉打开时订阅
-  useEffect(() => {
-    if (!open || !appId) return;
-    return useAgentRunStream(appId, (frame) => {
+  const handleStreamFrame = useCallback(
+    (frame: { phase: string; nodeId?: string; status?: string; summary?: string }) => {
       if (frame.phase === 'node_end') {
         setLiveSteps((prev) => [
           ...prev,
@@ -817,9 +823,12 @@ function TestRunDrawer({
           { nodeId: '', type: '', status: 'error', ms: 0, error: frame.summary },
         ]);
       }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, appId]);
+    },
+    [],
+  );
+
+  // useAgentRunStream 是自定义 Hook，必须在组件顶层调用；仅抽屉打开时订阅
+  useAgentRunStream(appId, handleStreamFrame, open && !!appId);
 
   // 打开新一次试运行时清空上一次的实时帧
   useEffect(() => {
@@ -850,87 +859,138 @@ function TestRunDrawer({
     }
   }
 
+  const handleClose = () => {
+    setResult(undefined);
+    setLiveSteps([]);
+    onClose();
+  };
+
   return (
     <Drawer
-      title={t('test.title')}
+      title={appName ? t('test.titleWithName', { name: appName }) : t('test.title')}
       open={open}
-      onClose={() => {
-        setResult(undefined);
-        onClose();
-      }}
-      size={480}
+      onClose={handleClose}
+      size={520}
       mask={false}
       destroyOnHidden
-    >
-      <Form form={form} layout="vertical">
-        {inputVars.map((v: any, i: number) => (
-          <Form.Item
-            key={`${v.name}_${i}`}
-            name={v.name}
-            label={v.label || v.name}
-            rules={v.required ? [{ required: true, message: t('test.requiredInput') }] : []}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button onClick={handleClose}>{t('common:button.cancel')}</Button>
+          <Button
+            type="primary"
+            icon={<PlayCircleOutlined />}
+            loading={runMutation.isPending}
+            disabled={loading}
+            onClick={handleRun}
           >
-            <Input.TextArea rows={2} autoSize />
-          </Form.Item>
-        ))}
-        {inputVars.length === 0 && (
-          <div style={{ color: 'var(--ant-color-text-tertiary, #aaa)', marginBottom: 12 }}>
-            {t('test.noInputs')}
+            {t('test.run')}
+          </Button>
+        </div>
+      }
+    >
+      <Spin spinning={!!loading}>
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('test.inputTitle')}
           </div>
-        )}
-        <Button type="primary" block loading={runMutation.isPending} onClick={handleRun}>
-          {t('test.run')}
-        </Button>
-      </Form>
-
-      {result && (
-        <div style={{ marginTop: 16 }}>
-          <Space style={{ marginBottom: 8 }}>
-            {result.status === 'SUCCEEDED' ? (
-              <Tag color="success">{t('test.succeeded')}</Tag>
-            ) : (
-              <Tag color="error">{t('test.failed')}</Tag>
+          <Form form={form} layout="vertical">
+            {inputVars.map((v: any, i: number) => {
+              const displayLabel = v.label || v.name;
+              return (
+                <Form.Item
+                  key={`${v.name}_${i}`}
+                  name={v.name}
+                  label={displayLabel}
+                  rules={v.required ? [{ required: true, message: t('test.requiredInput') }] : []}
+                >
+                  <Input.TextArea
+                    autoSize={{ minRows: 3, maxRows: 8 }}
+                    placeholder={t('test.inputPlaceholder', { label: displayLabel })}
+                  />
+                </Form.Item>
+              );
+            })}
+            {inputVars.length === 0 && !loading && (
+              <div className="pb-3 text-xs text-slate-400 dark:text-slate-500">
+                {t('test.noInputs')}
+              </div>
             )}
-            {result.totalTokens != null && <Tag>{t('test.tokens', { total: result.totalTokens })}</Tag>}
-            {result.durationMs != null && <Tag>{result.durationMs}ms</Tag>}
-          </Space>
+          </Form>
+        </div>
+      </Spin>
 
-          {result.error && (
-            <div style={{ color: 'var(--ant-color-error, #cf1322)', whiteSpace: 'pre-wrap', marginBottom: 8 }}>
+      {(result || traceSteps.length > 0) && (
+        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t('test.resultTitle')}
+            </div>
+            {result && (
+              <Space size={6} wrap>
+                {result.status === 'SUCCEEDED' ? (
+                  <Tag color="success" className="m-0">
+                    {t('test.succeeded')}
+                  </Tag>
+                ) : (
+                  <Tag color="error" className="m-0">
+                    {t('test.failed')}
+                  </Tag>
+                )}
+                {result.totalTokens != null && (
+                  <Tag className="m-0 font-mono text-xs">{t('test.tokens', { total: result.totalTokens })}</Tag>
+                )}
+                {result.durationMs != null && (
+                  <Tag className="m-0 font-mono text-xs">{result.durationMs}ms</Tag>
+                )}
+              </Space>
+            )}
+          </div>
+
+          {result?.error && (
+            <div className="mb-3 whitespace-pre-wrap rounded-md border border-red-200 bg-red-50/80 px-3 py-2 text-xs text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
               {result.error}
             </div>
           )}
 
-          {result.output != null && (
-            <Descriptions size="small" column={1} className="mb-3">
-              <Descriptions.Item label={t('test.output')}>
-                <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{result.output}</pre>
-              </Descriptions.Item>
-            </Descriptions>
+          {result?.output != null && (
+            <div className="mb-3">
+              <div className="mb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                {t('test.output')}
+              </div>
+              <pre className="m-0 max-h-72 overflow-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-white px-3 py-2.5 text-xs leading-relaxed text-slate-800 dark:border-[#243247] dark:bg-[#0b1220] dark:text-slate-200">
+                {result.output}
+              </pre>
+            </div>
           )}
 
           {traceSteps.length > 0 && (
-            <>
-              <div style={{ fontWeight: 600, margin: '8px 0' }}>{t('test.trace')}</div>
+            <div>
+              <div className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                {t('test.trace')}
+              </div>
               <Timeline
                 items={traceSteps.map((step: any) => ({
                   color: step.status === 'ok' ? 'green' : 'red',
                   content: (
-                    <div style={{ fontSize: 12 }}>
-                      <div>
-                        <code>{step.nodeId}</code> <Tag>{step.type}</Tag> {step.ms}ms
+                    <div className="text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <code className="font-mono text-[11px]">{step.nodeId}</code>
+                        {step.type && <Tag className="m-0 text-[11px]">{step.type}</Tag>}
+                        {step.ms > 0 && <span className="text-slate-400">{step.ms}ms</span>}
                       </div>
                       {step.summary && (
-                        <div style={{ whiteSpace: 'pre-wrap', color: 'var(--ant-color-text-secondary, #888)' }}>
+                        <div className="mt-1 whitespace-pre-wrap text-slate-500 dark:text-slate-400">
                           {String(step.summary).slice(0, 200)}
                         </div>
                       )}
-                      {step.error && <div style={{ color: 'var(--ant-color-error, #cf1322)' }}>{step.error}</div>}
+                      {step.error && (
+                        <div className="mt-1 text-red-600 dark:text-red-400">{step.error}</div>
+                      )}
                     </div>
                   ),
                 }))}
               />
-            </>
+            </div>
           )}
         </div>
       )}

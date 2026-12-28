@@ -1,8 +1,9 @@
 <template>
-  <ElDrawer
+  <ElDialog
     v-model="visible"
     :title="$t('pages.user.button.editPassword')"
-    width="520px"
+    width="460px"
+    align-center
     :close-on-click-modal="false"
     :destroy-on-close="true"
     @close="handleClose"
@@ -11,8 +12,8 @@
       ref="formRef"
       :model="formData"
       :rules="formRules"
-      label-width="120px"
-      class="modal-form"
+      label-position="top"
+      class="pt-1"
     >
       <ElFormItem :label="$t('pages.user.form.newPassword')" prop="newPassword">
         <ElInput
@@ -28,7 +29,7 @@
         </ElInput>
       </ElFormItem>
 
-      <ElFormItem :label="$t('pages.user.form.confirmPassword')" prop="confirmPassword">
+      <ElFormItem :label="$t('pages.user.form.confirmPassword')" prop="confirmPassword" class="!mb-0">
         <ElInput
           v-model="formData.confirmPassword"
           :type="confirmPwdVisible ? 'text' : 'password'"
@@ -43,19 +44,19 @@
     </ElForm>
 
     <template #footer>
-      <div class="dialog-footer">
+      <div class="flex justify-end gap-2">
         <ElButton @click="handleClose">{{ $t("common.button.cancel") }}</ElButton>
         <ElButton type="primary" :loading="submitLoading" @click="handleSubmit">
           {{ $t("common.button.confirm") }}
         </ElButton>
       </div>
     </template>
-  </ElDrawer>
+  </ElDialog>
 </template>
 
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
-import { ElMessage } from "element-plus";
+import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElMessage } from "element-plus";
 
 import { useEditUserPassword } from "@/api/composables";
 import { $t } from "@go-wind/admin-element";
@@ -102,8 +103,6 @@ function resetForm() {
 function open(data: { userId: string }) {
   visible.value = true;
   userId.value = data.userId;
-
-  // 重置表单
   resetForm();
 }
 
@@ -135,6 +134,7 @@ async function handleSubmit() {
     emit("success");
   } catch (error) {
     if (error !== false) {
+      console.error("Failed to update user password:", error);
       ElMessage.error($t("common.notification.updateFailed"));
     }
   } finally {
@@ -142,20 +142,7 @@ async function handleSubmit() {
   }
 }
 
-// 暴露方法
 defineExpose({
   open,
 });
 </script>
-
-<style lang="scss" scoped>
-.modal-form {
-  padding-right: 12px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-</style>

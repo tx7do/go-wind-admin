@@ -1,25 +1,33 @@
 import { useState, useEffect, useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { TableExportButton } from '@go-wind/admin-react';
+import {
+  TableExportButton,
+  ListTable,
+  PaginationQuery,
+  TABLE,
+  useAuthStore,
+  useUserStore,
+  parseResourceHiddenFields,
+} from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { ListTable } from '@go-wind/admin-react';
 import { Button, Tag, App } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined, InfoCircleOutlined , SafetyOutlined, PrinterOutlined } from '@ant-design/icons';
+import {
+  EditOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  InfoCircleOutlined,
+  SafetyOutlined,
+  PrinterOutlined,
+} from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { usePrintTemplateDialog } from '@/components/common/PrintTemplatePrint';
-
-import { PaginationQuery } from '@go-wind/admin-react';
-import { TABLE } from '@go-wind/admin-react';
 import { fetchListUsers, useDeleteUser } from '@/api/hooks/user';
 import { fetchListRoles } from '@/api/hooks/role';
 import { fetchListPositions } from '@/api/hooks/position';
 import { useAdminResetMfa } from '@/api/hooks/mfa';
-import { useAuthStore } from '@go-wind/admin-react';
-import { useUserStore } from '@go-wind/admin-react';
-import { parseResourceHiddenFields } from '@go-wind/admin-react';
 import { getUserStatusMap, getUserStatusOptions } from '../constants';
 import UserDrawer from './UserDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -41,8 +49,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
 
   const navigate = useNavigate();
 
-  // 行打印定式（docs/print_template.md §5）：模板按 resourceKey 匹配，无绑定回退通用模板；
-  // print 入参传数组即批量（内核份数合并单文档）
+  // 行打印定式（docs/print_template.md §5）
   const { node: printDialogNode, print: printRow } = usePrintTemplateDialog();
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -118,9 +125,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
     },
   });
 
-  // 列配置
-  // 管理端救援重置：清空目标用户 TOTP 因子（认证器丢失解锁用，仅平台管理员生效）
-  // 仅平台侧操作者（tenantId 为空/'0'）显示救援重置；非平台用户由后端 403 兜底
+  // 管理端救援重置：清空目标用户 TOTP 因子（仅平台侧操作者可见）
   const isPlatformSide = ['0', ''].includes(useAuthStore((s) => s.userInfo?.tenantId ?? ''));
   const adminResetMfa = useAdminResetMfa({
     onSuccess: () => {
@@ -134,73 +139,125 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
     {
       title: t('username'),
       dataIndex: 'username',
-      width: 120,
+      width: 150,
       fixed: 'left',
+      ellipsis: true,
+      render: (_, record) =>
+        record.username ? (
+          <button
+            type="button"
+            className="cursor-pointer border-0 bg-transparent p-0 font-mono text-xs font-medium text-blue-600 transition-colors hover:underline dark:text-blue-400"
+            onClick={() => navigate(`/opm/users/detail/${record.id}`)}
+          >
+            {record.username}
+          </button>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('realname'),
       dataIndex: 'realname',
-      width: 130,
+      width: 110,
+      ellipsis: true,
+      render: (_, record) =>
+        record.realname ? (
+          <span>{record.realname}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('nickname'),
       dataIndex: 'nickname',
-      width: 100,
+      width: 120,
+      ellipsis: true,
+      render: (_, record) =>
+        record.nickname ? (
+          <span>{record.nickname}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('email'),
       dataIndex: 'email',
-      width: 160,
+      width: 190,
+      ellipsis: true,
+      render: (_, record) =>
+        record.email ? (
+          <span className="font-mono text-xs">{record.email}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('mobile'),
       dataIndex: 'mobile',
       width: 130,
+      render: (_, record) =>
+        record.mobile ? (
+          <span className="font-mono text-xs tabular-nums">{record.mobile}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('orgUnitIds'),
       dataIndex: 'orgUnitNames',
       width: 130,
       hideInSearch: true,
-      render: (_, record) => (
-        <span>
-          {(record.orgUnitNames || []).map((name: string, idx: number) => (
-            <Tag key={idx} style={{ marginBottom: 2 }}>
-              {name}
-            </Tag>
-          ))}
-        </span>
-      ),
+      render: (_, record) => {
+        const names: string[] = record.orgUnitNames || [];
+        if (names.length === 0) return <span className="text-slate-400">-</span>;
+        return (
+          <div className="flex flex-wrap gap-1">
+            {names.map((name, idx) => (
+              <Tag key={idx} className="!m-0">
+                {name}
+              </Tag>
+            ))}
+          </div>
+        );
+      },
     },
     {
       title: t('positionIds'),
       dataIndex: 'positionNames',
       width: 130,
       hideInSearch: true,
-      render: (_, record) => (
-        <span>
-          {(record.positionNames || []).map((name: string, idx: number) => (
-            <Tag key={idx} color="blue" style={{ marginBottom: 2 }}>
-              {name}
-            </Tag>
-          ))}
-        </span>
-      ),
+      render: (_, record) => {
+        const names: string[] = record.positionNames || [];
+        if (names.length === 0) return <span className="text-slate-400">-</span>;
+        return (
+          <div className="flex flex-wrap gap-1">
+            {names.map((name, idx) => (
+              <Tag key={idx} color="blue" className="!m-0">
+                {name}
+              </Tag>
+            ))}
+          </div>
+        );
+      },
     },
     {
       title: t('roleIds'),
       dataIndex: 'roleNames',
       width: 120,
       hideInSearch: true,
-      render: (_, record) => (
-        <span>
-          {(record.roleNames || []).map((name: string, idx: number) => (
-            <Tag key={idx} color="purple" style={{ marginBottom: 2 }}>
-              {name}
-            </Tag>
-          ))}
-        </span>
-      ),
+      render: (_, record) => {
+        const names: string[] = record.roleNames || [];
+        if (names.length === 0) return <span className="text-slate-400">-</span>;
+        return (
+          <div className="flex flex-wrap gap-1">
+            {names.map((name, idx) => (
+              <Tag key={idx} color="purple" className="!m-0">
+                {name}
+              </Tag>
+            ))}
+          </div>
+        );
+      },
     },
     {
       title: t('roleIds'),
@@ -229,7 +286,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getUserStatusOptions(t),
@@ -237,40 +294,54 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
       render: (_, record) => {
         const status = record.status as string;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('lastLoginAt'),
       dataIndex: 'lastLoginAt',
-      width: 160,
+      width: 168,
       hideInSearch: true,
-      render: (_, record) => {
-        if (!record.lastLoginAt) return '-';
-        return formatTimestamp(record.lastLoginAt);
-      },
+      render: (_, record) =>
+        record.lastLoginAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {formatTimestamp(record.lastLoginAt)}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 160,
+      width: 168,
       hideInSearch: true,
-      render: (_, record) => {
-        if (!record.createdAt) return '-';
-        return formatTimestamp(record.createdAt);
-      },
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {formatTimestamp(record.createdAt)}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
-      width: 200,
+      width: 180,
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.remark ? (
+          <span>{record.remark}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 280,
+      width: 260,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -330,7 +401,6 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
   return (
     <>
       <div
-       
         className="page-container-content flex flex-col"
         style={{ padding: '0 0 0 8px', height: '100%' }}
       >
@@ -347,11 +417,9 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
                 ),
               ),
             };
-            // tenantId 存在时带上租户筛选
             if (tenantId != null) {
               formValues.tenant_id = tenantId;
             }
-            // orgUnitId 存在时带上组织筛选
             if (orgUnitId != null) {
               formValues.org_unit_id = orgUnitId;
             }
@@ -376,7 +444,8 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
             onChange: (_keys, rows) => setSelectedRows(rows),
             selections: true,
           }}
-          search={{ optionRender: searchOptionRender,
+          search={{
+            optionRender: searchOptionRender,
             labelWidth: 'auto',
             defaultCollapsed: true,
           }}
@@ -397,8 +466,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
             </Button>,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingUser(null);
@@ -449,7 +517,6 @@ function formatTimestamp(ts: any): string {
   if (!ts) return '-';
   let ms: number;
   if (typeof ts === 'object' && ts.seconds !== undefined) {
-    // protobuf Timestamp: { seconds: string|number, nanos?: number }
     ms = Number(ts.seconds) * 1000 + Math.floor((ts.nanos || 0) / 1e6);
   } else if (typeof ts === 'number') {
     ms = ts > 1e12 ? ts : ts * 1000;

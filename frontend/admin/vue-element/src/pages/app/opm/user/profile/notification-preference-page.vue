@@ -1,59 +1,150 @@
 <template>
-  <div class="notification-preference-page">
-    <!-- 静音时段 -->
-    <h3 class="section-title">{{ $t("pages.user.profile.notification.quietTitle") }}</h3>
-    <div class="section-hint">{{ $t("pages.user.profile.notification.quietDesc") }}</div>
-    <div class="section-row">
-      <el-switch v-model="quietEnabled" />
-      <span class="switch-label">{{ $t("pages.user.profile.notification.quietEnable") }}</span>
-    </div>
-    <div v-if="quietEnabled" class="section-row">
-      <span class="field-label">{{ $t("pages.user.profile.notification.quietTimeRange") }}</span>
-      <!-- 两个独立单点选择器而非 is-range：EP 的 range 时间选择器对 start>end（跨零点）的
-           合法窗口会在挂载时把值改写成 00:00/23:00（实测 EP 2.14），单点选择器无此问题 -->
-      <el-time-picker
-        v-model="quietStart"
-        format="HH:mm"
-        :minute-step="5"
-        :clearable="false"
-        :placeholder="$t('pages.user.profile.notification.startTime')"
-        style="width: 120px"
-      />
-      <span>-</span>
-      <el-time-picker
-        v-model="quietEnd"
-        format="HH:mm"
-        :minute-step="5"
-        :clearable="false"
-        :placeholder="$t('pages.user.profile.notification.endTime')"
-        style="width: 120px"
-      />
+  <div class="max-w-[760px] space-y-4">
+    <!-- 卡片 1：静音时段 -->
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
+          >
+            <IconifyIcon icon="ri:time-line" class="text-base" />
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {{ $t("pages.user.profile.notification.quietTitle") }}
+            </div>
+            <div class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {{ $t("pages.user.profile.notification.quietDesc") }}
+            </div>
+          </div>
+        </div>
+        <ElSwitch
+          v-model="quietEnabled"
+          inline-prompt
+          :active-text="$t('pages.user.profile.notification.on')"
+          :inactive-text="$t('pages.user.profile.notification.off')"
+        />
+      </div>
+
+      <div
+        v-if="quietEnabled"
+        class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-[#243247]"
+      >
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          {{ $t("pages.user.profile.notification.quietTimeRange") }}
+        </span>
+        <!-- 两个独立单点选择器而非 is-range：EP 的 range 时间选择器对 start>end（跨零点）的
+             合法窗口会在挂载时把值改写成 00:00/23:00（实测 EP 2.14），单点选择器无此问题 -->
+        <ElTimePicker
+          v-model="quietStart"
+          format="HH:mm"
+          :minute-step="5"
+          :clearable="false"
+          :placeholder="$t('pages.user.profile.notification.startTime')"
+          style="width: 120px"
+        />
+        <span class="text-slate-400">→</span>
+        <ElTimePicker
+          v-model="quietEnd"
+          format="HH:mm"
+          :minute-step="5"
+          :clearable="false"
+          :placeholder="$t('pages.user.profile.notification.endTime')"
+          style="width: 120px"
+        />
+        <span class="text-[11px] text-slate-400 dark:text-slate-500">
+          支持跨零点时段（如 22:00 → 08:00）
+        </span>
+      </div>
     </div>
 
-    <!-- 分类退订 -->
-    <h3 class="section-title mt">{{ $t("pages.user.profile.notification.muteTitle") }}</h3>
-    <div class="section-hint">{{ $t("pages.user.profile.notification.muteDesc") }}</div>
-    <div v-if="categoryOptions.length > 0" class="section-row checkbox-block">
-      <el-checkbox-group v-model="mutedCategoryIds">
-        <el-checkbox v-for="item in categoryOptions" :key="item.value" :value="item.value">
-          {{ item.label }}
-        </el-checkbox>
-      </el-checkbox-group>
+    <!-- 卡片 2：分类退订（网格勾选卡片 + 全选/清空） -->
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div
+        class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-[#243247]"
+      >
+        <div class="flex items-center gap-2">
+          <IconifyIcon icon="ri:notification-3-line" class="text-slate-500 dark:text-slate-400" />
+          <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ $t("pages.user.profile.notification.muteTitle") }}
+          </span>
+          <ElTag type="primary" size="small" class="!m-0 !rounded-full font-mono text-[11px]">
+            {{ mutedCategoryIds.length }}/{{ allCategoryIds.length }}
+          </ElTag>
+        </div>
+        <div v-if="categoryOptions.length > 0" class="flex items-center gap-1">
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            class="!h-auto !px-1.5 !py-0 !text-xs"
+            @click="mutedCategoryIds = [...allCategoryIds]"
+          >
+            全选
+          </ElButton>
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            class="!h-auto !px-1.5 !py-0 !text-xs"
+            @click="mutedCategoryIds = []"
+          >
+            清空
+          </ElButton>
+        </div>
+      </div>
+
+      <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
+        {{ $t("pages.user.profile.notification.muteDesc") }}
+      </p>
+
+      <div
+        v-if="categoryOptions.length > 0"
+        class="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4"
+      >
+        <label
+          v-for="opt in categoryOptions"
+          :key="opt.value"
+          class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition-colors"
+          :class="
+            mutedCategoryIds.includes(opt.value)
+              ? 'border-blue-500/70 bg-blue-500/15 text-slate-900 dark:border-blue-400/70 dark:bg-blue-500/20 dark:text-white'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[#2c3d57] dark:bg-[#0d1424] dark:text-slate-300 dark:hover:border-[#3f5578] dark:hover:bg-[#131d31]'
+          "
+        >
+          <input
+            v-model="mutedCategoryIds"
+            type="checkbox"
+            :value="opt.value"
+            class="h-3.5 w-3.5 shrink-0 cursor-pointer accent-blue-500"
+          />
+          <span class="truncate font-medium">{{ opt.label }}</span>
+        </label>
+      </div>
+      <div v-else class="py-4 text-center text-xs text-slate-400">
+        {{ $t("pages.user.profile.notification.noCategories") }}
+      </div>
     </div>
-    <div v-else class="section-hint">{{ $t("pages.user.profile.notification.noCategories") }}</div>
 
-    <el-button type="primary" :loading="saving" @click="handleSave">
-      {{ $t("pages.user.profile.notification.save") }}
-    </el-button>
-
-    <div class="section-hint footer-hint">
-      {{ $t("pages.user.profile.notification.transactionalNote") }}
+    <!-- 底部操作栏 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <span class="text-xs text-slate-500 dark:text-slate-400">
+        {{ $t("pages.user.profile.notification.transactionalNote") }}
+      </span>
+      <ElButton type="primary" :loading="saving" @click="handleSave">
+        {{ $t("pages.user.profile.notification.save") }}
+      </ElButton>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue";
+import { Icon as IconifyIcon } from "@iconify/vue";
 import { ElMessage } from "element-plus";
 import {
   useMyNotificationPreference,
@@ -84,9 +175,10 @@ const updateMutation = useUpdateMyNotificationPreference();
 const categoryOptions = computed(() =>
   (categoriesData.value?.items ?? []).map((c) => ({
     label: c.name ?? "",
-    value: c.id ?? 0,
-  }))
+    value: String(c.id ?? ""),
+  })),
 );
+const allCategoryIds = computed(() => categoryOptions.value.map((c) => c.value));
 
 function minutesToDate(minutes: number): Date {
   const d = new Date();
@@ -109,7 +201,7 @@ watch(
     quietEnd.value = minutesToDate(pref.quietEndMinute ?? 480);
     mutedCategoryIds.value = [...(pref.mutedCategoryIds ?? [])];
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 async function handleSave() {
@@ -141,59 +233,3 @@ async function handleSave() {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.notification-preference-page {
-  max-width: 560px;
-}
-
-.section-title {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-
-  &.mt {
-    margin-top: 24px;
-  }
-}
-
-.section-hint {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.6;
-}
-
-.section-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  margin-bottom: 16px;
-
-  .switch-label {
-    font-size: 14px;
-    color: var(--el-text-color-regular);
-  }
-
-  .field-label {
-    font-size: 13px;
-    color: var(--el-text-color-secondary);
-    margin-right: 8px;
-  }
-
-  &.checkbox-block {
-    display: block;
-
-    :deep(.el-checkbox-group) {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-    }
-  }
-}
-
-.footer-hint {
-  margin-top: 16px;
-}
-</style>

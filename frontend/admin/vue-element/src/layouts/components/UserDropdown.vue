@@ -1,7 +1,14 @@
 <template>
   <el-dropdown trigger="click" placement="bottom-end">
     <div class="user-profile">
-      <img :src="avatar" class="user-profile__avatar" />
+      <img v-if="userStore.userInfo?.avatar" :src="avatar" class="user-profile__avatar" />
+      <span
+        v-else
+        class="user-profile__avatar flex items-center justify-center text-xs font-semibold text-white"
+        :style="avatarFallbackStyle"
+      >
+        {{ avatarChar }}
+      </span>
       <span class="user-profile__name">{{ userStore.userInfo?.username || "" }}</span>
     </div>
 
@@ -10,7 +17,14 @@
         <!-- 头部卡：昵称 + 邮箱 + 在线点 -->
         <div class="user-dropdown__header">
           <span class="user-dropdown__avatar-wrap">
-            <img :src="avatar" class="user-dropdown__avatar" />
+            <img v-if="userStore.userInfo?.avatar" :src="avatar" class="user-dropdown__avatar" />
+            <span
+              v-else
+              class="user-dropdown__avatar flex items-center justify-center text-xl font-semibold text-white"
+              :style="avatarFallbackStyle"
+            >
+              {{ avatarChar }}
+            </span>
             <span class="user-dropdown__dot" />
           </span>
           <span class="user-dropdown__identity">
@@ -103,6 +117,11 @@ import { ElMessageBox } from "element-plus";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 import { preferences, usePreferences } from "@go-wind/admin-element";
 import { useAuth } from "@go-wind/admin-element";
+import {
+  getTelegramAvatarBackground,
+  getUserAvatarInitial,
+  TELEGRAM_AVATAR_TEXT_SHADOW,
+} from "@/utils";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -120,6 +139,16 @@ const altView = computed(() => (/Mac|iPod|iPhone|iPad/.test(navigator.platform) 
 const avatar = computed(
   () => userStore.userInfo?.avatar || preferences.app.defaultAvatar || "/default-avatar.png"
 );
+const avatarChar = computed(() =>
+  getUserAvatarInitial(userStore.userInfo as { nickname?: string; realname?: string; username?: string } | null)
+);
+const avatarFallbackStyle = computed(() => ({
+  background: getTelegramAvatarBackground(
+    userStore.userInfo?.id,
+    userStore.userInfo?.username || userStore.userInfo?.realname
+  ),
+  textShadow: TELEGRAM_AVATAR_TEXT_SHADOW,
+}));
 const displayName = computed(
   () => userStore.userInfo?.realname || userStore.userInfo?.username || ""
 );

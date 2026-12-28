@@ -163,6 +163,7 @@ const PermissionAuditLogPage = () => {
       title: t('rowActions'),
       valueType: 'option',
       width: 110,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}

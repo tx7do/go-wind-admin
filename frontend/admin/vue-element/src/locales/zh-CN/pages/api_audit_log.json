@@ -13,7 +13,7 @@
   "requestUri": "请求URI",
   "apiModule": "API模块",
   "apiOperation": "API操作",
-  "apiDescription": "API描述",
+  "apiDescription": "API 描述",
   "requestBody": "请求体",
   "requestHeader": "请求头",
   "response": "响应内容",

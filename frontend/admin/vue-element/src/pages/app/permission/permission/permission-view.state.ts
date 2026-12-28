@@ -16,6 +16,7 @@ interface PermissionViewState {
   needReloadPermissionList: boolean; // 是否需要重新加载权限列表
 
   currentGroupId: null | string; // 当前选中的分组ID
+  currentGroup: any | null; // 当前选中的分组对象
   groupList: ListPermissionGroupResponse; // 权限分组列表
   permList: ListPermissionResponse; // 权限列表
 }
@@ -26,6 +27,7 @@ interface PermissionViewState {
 export const usePermissionViewStore = defineStore("permission-view", {
   state: (): PermissionViewState => ({
     currentGroupId: null,
+    currentGroup: null,
     loading: false,
     needReloadGroupList: false,
     needReloadPermissionList: false,
@@ -99,9 +101,11 @@ export const usePermissionViewStore = defineStore("permission-view", {
     /**
      * 设置当前选中的分组ID，并联动刷新权限列表
      * @param groupId 分组ID
+     * @param group 分组对象
      */
-    async setCurrentGroupId(groupId: string) {
+    async setCurrentGroupId(groupId: string, group?: any) {
       this.currentGroupId = groupId; // 更新当前选中的分组ID
+      this.currentGroup = group ?? null;
       this.needReloadPermissionList = true;
     },
 
@@ -117,6 +121,7 @@ export const usePermissionViewStore = defineStore("permission-view", {
       this.groupList = { items: [], total: "0" };
       this.permList = { items: [], total: "0" };
       this.currentGroupId = null;
+      this.currentGroup = null;
       this.needReloadGroupList = true;
       this.needReloadPermissionList = true;
     },

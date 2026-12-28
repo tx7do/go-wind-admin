@@ -153,6 +153,7 @@
     }
   },
   "resetMfaConfirmTitle": "Reset MFA for this user?",
+  "resetMfaConfirmDesc": "This clears the user's TOTP authenticator binding. They will not need 2FA on their next login and must re-bind it.",
   "resetMfaSuccess": "MFA reset successfully",
   "resetMfaFailed": "Failed to reset MFA"
 }

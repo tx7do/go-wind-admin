@@ -2,7 +2,7 @@
   <ProModal
     v-model:visible="visible"
     :title="title"
-    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH } }"
+    :config="{ component: 'drawer', drawer: { size: DRAWER_WIDTH, direction: 'ltr' } }"
     :close-guard="guard.allowClose"
   >
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">

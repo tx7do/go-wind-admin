@@ -46,9 +46,13 @@ const { mutateAsync: sendTest } = useSendTest();
 
 // ---- 扩展渠道 schema（类型下拉分组 + 动态表单的数据源）----
 const extSchemas = ref<NotificationChannelSchema[]>([]);
-fetchListChannelSchemas().then((items) => {
-  extSchemas.value = items;
-});
+fetchListChannelSchemas()
+  .then((items) => {
+    extSchemas.value = items;
+  })
+  .catch((error) => {
+    console.error('[notification-channel] fetch channel schemas failed:', error);
+  });
 
 function isExtType(type?: string): boolean {
   return !!type && extSchemas.value.some((s) => s.type === type);
@@ -91,15 +95,25 @@ const extTypeGroups = computed(() => {
 });
 
 const searchTypeOptions = computed(() => {
-  const base = [
+  const groups = extTypeGroups.value.map((g) => ({
+    label: g.label,
+    options:
+      g.group === 'SMS'
+        ? [
+            { label: $t('page.notificationChannel.typeSms'), value: 'SMS' },
+            ...g.options.filter((opt) => !opt.value.startsWith('SMS@')),
+          ]
+        : g.options,
+  }));
+  const hasSmsGroup = extTypeGroups.value.some((g) => g.group === 'SMS');
+  return [
     { label: $t('page.notificationChannel.typeEmail'), value: 'EMAIL' },
     { label: $t('page.notificationChannel.typeWebhook'), value: 'WEBHOOK' },
-    { label: $t('page.notificationChannel.typeSms'), value: 'SMS' },
+    ...(hasSmsGroup
+      ? []
+      : [{ label: $t('page.notificationChannel.typeSms'), value: 'SMS' }]),
+    ...groups,
   ];
-  for (const s of extSchemas.value) {
-    base.push({ label: String(s.label ?? s.type), value: String(s.type) });
-  }
-  return base;
 });
 
 // 渠道租户化：租户管理员仅 WEBHOOK + EXT_*（IM/群聊），EMAIL 与 SMS 分组隐藏
@@ -197,7 +211,7 @@ const gridOptions: VxeGridProps<NotificationChannel> = {
     {
       title: $t('page.notificationChannel.type'),
       field: 'type',
-      width: 120,
+      width: 140,
       slots: { default: 'type' },
     },
     {
@@ -776,7 +790,7 @@ async function handleTestSend() {
             </span>
             <button
               type="button"
-              class="inline-flex shrink-0 cursor-pointer items-center rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              class="inline-flex shrink-0 cursor-pointer items-center rounded border-0 bg-transparent p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               :aria-label="row.webhookUrl"
               @click.stop="copyWebhookUrl(row.id, row.webhookUrl)"
             >

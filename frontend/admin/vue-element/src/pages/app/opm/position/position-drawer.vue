@@ -6,114 +6,150 @@
     :loading="drawer.pageLoading.value"
     :config="{
       component: 'drawer',
-      drawer: { size: drawer.drawerWidth },
+      drawer: { size: '600px' },
     }"
   >
     <ElForm
       ref="formRef"
       :model="drawer.formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('pages.position.name')" prop="name">
-        <ElInput
-          v-model="drawer.formData.name"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.position.code')" prop="code">
-        <ElInput
-          v-model="drawer.formData.code"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.position.type')" prop="type">
-        <ElSelect
-          v-model="drawer.formData.type"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+      <div class="space-y-4">
+        <!-- 卡片 1：基础信息 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
-          <ElOption
-            v-for="item in positionTypeList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            {{ $t("common.section.basic") }}
+          </div>
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ElFormItem :label="$t('pages.position.name')" prop="name">
+              <ElInput
+                v-model="drawer.formData.name"
+                :placeholder="$t('common.placeholder.input')"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.position.orgUnit')" prop="orgUnitId">
-        <ElTreeSelect
-          v-model="drawer.formData.orgUnitId"
-          :data="orgUnitTreeData"
-          node-key="id"
-          check-strictly
-          :render-after-expand="false"
-          default-expand-all
-          filterable
-          clearable
-          :props="{ label: 'name', value: 'id', children: 'children' } as any"
-          :placeholder="$t('common.placeholder.select')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.position.code')" prop="code">
+              <ElInput
+                v-model="drawer.formData.code"
+                :placeholder="$t('common.placeholder.input')"
+                class="font-mono"
+                clearable
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.position.headcount')" prop="headcount">
-        <ElInputNumber
-          v-model="drawer.formData.headcount"
-          :min="1"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.position.type')" prop="type">
+              <ElSelect
+                v-model="drawer.formData.type"
+                :placeholder="$t('common.placeholder.select')"
+                filterable
+                clearable
+                class="w-full"
+              >
+                <ElOption
+                  v-for="item in positionTypeList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </ElSelect>
+            </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
-        <ElInputNumber
-          v-model="drawer.formData.sortOrder"
-          :min="1"
-          :placeholder="$t('common.placeholder.input')"
-          style="width: 100%"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.position.orgUnit')" prop="orgUnitId">
+              <ElTreeSelect
+                v-model="drawer.formData.orgUnitId"
+                :data="orgUnitTreeData"
+                node-key="id"
+                check-strictly
+                :render-after-expand="false"
+                default-expand-all
+                filterable
+                clearable
+                :props="{ label: 'name', value: 'id', children: 'children' } as any"
+                :placeholder="$t('common.placeholder.select')"
+                class="w-full"
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('common.table.status')" prop="status">
-        <ElRadioGroup v-model="drawer.formData.status">
-          <ElRadioButton v-for="item in statusList" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </ElRadioButton>
-        </ElRadioGroup>
-      </ElFormItem>
+            <ElFormItem :label="$t('pages.position.headcount')" prop="headcount">
+              <ElInputNumber
+                v-model="drawer.formData.headcount"
+                :min="1"
+                :precision="0"
+                :placeholder="$t('common.placeholder.input')"
+                class="!w-full font-mono tabular-nums"
+              />
+            </ElFormItem>
 
-      <!-- 其他信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.other") }}</ElDivider>
+            <ElFormItem :label="$t('common.table.sortOrder')" prop="sortOrder">
+              <ElInputNumber
+                v-model="drawer.formData.sortOrder"
+                :min="1"
+                :precision="0"
+                :placeholder="$t('common.placeholder.input')"
+                class="!w-full font-mono tabular-nums"
+              />
+            </ElFormItem>
 
-      <ElFormItem :label="$t('pages.position.description')" prop="description">
-        <ElInput
-          v-model="drawer.formData.description"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+            <ElFormItem :label="$t('common.table.status')" prop="status" class="!mb-0">
+              <div
+                class="inline-grid grid-cols-2 rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-[#263349] dark:bg-[#131c2e]"
+              >
+                <button
+                  v-for="item in statusList"
+                  :key="item.value"
+                  type="button"
+                  :class="[
+                    'cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors',
+                    drawer.formData.status === item.value
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#24344d] dark:text-slate-100'
+                      : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
+                  ]"
+                  @click="drawer.formData.status = item.value"
+                >
+                  {{ item.label }}
+                </button>
+              </div>
+            </ElFormItem>
+          </div>
+        </div>
 
-      <ElFormItem :label="$t('common.table.remark')" prop="remark">
-        <ElInput
-          v-model="drawer.formData.remark"
-          type="textarea"
-          :rows="3"
-          :placeholder="$t('common.placeholder.input')"
-        />
-      </ElFormItem>
+        <!-- 卡片 2：描述与备注 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            描述与备注
+          </div>
+          <ElFormItem :label="$t('pages.position.description')" prop="description">
+            <ElInput
+              v-model="drawer.formData.description"
+              type="textarea"
+              :rows="2"
+              clearable
+              :placeholder="$t('common.placeholder.input')"
+            />
+          </ElFormItem>
+
+          <ElFormItem :label="$t('common.table.remark')" prop="remark" class="!mb-0">
+            <ElInput
+              v-model="drawer.formData.remark"
+              type="textarea"
+              :rows="2"
+              clearable
+              :placeholder="$t('common.placeholder.input')"
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -171,8 +207,13 @@ const drawer = useDrawerForm({
   createFn: createPosition,
   updateFn: (id, values) => updatePosition({ id, values }),
   asyncSetup: async () => {
-    const result = await fetchListOrgUnits(new PaginationQuery({ formValues: { status: "ON" } }));
-    orgUnitTreeData.value = result.items || [];
+    try {
+      const result = await fetchListOrgUnits(new PaginationQuery({ formValues: { status: "ON" } }));
+      orgUnitTreeData.value = result.items || [];
+    } catch (error) {
+      console.error("Failed to fetch org units for PositionDrawer:", error);
+      throw error;
+    }
   },
 });
 

@@ -4,13 +4,12 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { h, watch } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 import { isEqual } from '@vben/utils';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag, TypographyText } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import {
   statusList,
@@ -112,14 +111,21 @@ const gridOptions: VxeGridProps<Permission> = {
       field: 'name',
       fixed: 'left',
       align: 'left',
+      slots: { default: 'name' },
     },
     {
       title: $t('page.permission.code'),
       field: 'code',
       fixed: 'left',
       align: 'left',
+      minWidth: 210,
+      slots: { default: 'code' },
     },
-    { title: $t('page.permission.groupName'), field: 'groupName' },
+    {
+      title: $t('page.permission.groupName'),
+      field: 'groupName',
+      slots: { default: 'groupName' },
+    },
     {
       title: $t('ui.table.status'),
       field: 'status',
@@ -248,7 +254,22 @@ function buildRowActions(): TableAction[] {
 </script>
 
 <template>
-  <Grid :table-title="$t('menu.permission.permission')">
+  <Grid>
+    <template #table-title>
+      <span
+        v-if="permissionViewStore.currentGroup"
+        class="inline-flex items-center gap-2 text-sm font-medium"
+      >
+        <span>{{ permissionViewStore.currentGroup.name }}</span>
+        <span
+          v-if="permissionViewStore.currentGroup.module"
+          class="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-normal text-slate-600 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-400"
+        >
+          {{ permissionViewStore.currentGroup.module }}
+        </span>
+      </span>
+      <span v-else>{{ $t('menu.permission.permission') }}</span>
+    </template>
     <template #toolbar-tools>
       <a-popconfirm
         :cancel-text="$t('ui.button.cancel')"
@@ -265,12 +286,38 @@ function buildRowActions(): TableAction[] {
         </a-button>
       </a-popconfirm>
           <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
-          <TableAddButton @click="handleCreate" />
+          <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+            <template #icon>
+              <LucidePlus />
+            </template>
+            {{ $t('ui.button.add') }}
+          </Button>
+    </template>
+    <template #name="{ row }">
+      <span v-if="row.name" class="font-medium">{{ row.name }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #code="{ row }">
+      <TypographyText
+        v-if="row.code"
+        :copyable="{ text: row.code }"
+        class="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+      >
+        {{ row.code }}
+      </TypographyText>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #groupName="{ row }">
+      <span v-if="row.groupName" class="text-slate-600 dark:text-slate-300">
+        {{ row.groupName }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #status="{ row }">
-      <a-tag :color="statusToColor(row.status)">
+      <Tag v-if="row.status" :color="statusToColor(row.status)">
         {{ statusToName(row.status) }}
-      </a-tag>
+      </Tag>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #action="{ row }">
       <TableActions :row="row" :actions="buildRowActions()" />

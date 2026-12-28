@@ -1,5 +1,4 @@
-import { Avatar, Divider, Drawer, Tag } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
+import { Drawer, Tag } from 'antd';
 import dayjs from 'dayjs';
 import DOMPurify from 'dompurify';
 import ReactMarkdown from 'react-markdown';
@@ -7,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import type { internal_messageservicev1_InternalMessageRecipient as InboxItem } from '@/api/generated/admin/service/v1';
 import { useGetInternalMessage } from '@/api/hooks/internal-message';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { getRecipientStatusMap } from '../constants';
 
 interface InboxDetailDrawerProps {
@@ -50,37 +50,46 @@ export const InboxDetailDrawer = ({ open, record, onClose }: InboxDetailDrawerPr
     <Drawer title={record?.title || t('detailTitle')} open={open} onClose={onClose} size={640}>
       {record && (
         <div className="flex flex-col gap-4">
-          {/* 发送人元信息头：头像 + 发送人/接收时间，状态 Tag 右置 */}
-          <div className="flex items-center justify-between gap-3">
+          {/* 发送人元信息头：冷海军蓝卡片 + 渐变首字母头像 + 发送人/接收时间，状态 Tag 右置 */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar size={40} icon={<UserOutlined />} />
+              <UserAvatar
+                name={senderName}
+                seed={messageDetail?.senderId}
+                size={42}
+                fontSize={16}
+              />
               <div className="flex min-w-0 flex-col gap-1">
-                <div className="truncate text-sm font-semibold text-[color:var(--ant-color-text)]">
+                <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {senderName}
                 </div>
-                <div className="text-xs text-[color:var(--ant-color-text-secondary)]">
-                  {t('createdAt')} {formatTime(record.createdAt)}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span>
+                    {t('createdAt')}{' '}
+                    <span className="font-mono tabular-nums">{formatTime(record.createdAt)}</span>
+                  </span>
+                  {status === 'READ' && (
+                    <span>
+                      {t('readAt')}{' '}
+                      <span className="font-mono tabular-nums">{formatTime(record.readAt)}</span>
+                    </span>
+                  )}
                 </div>
-                {status === 'READ' && (
-                  <div className="text-xs text-[color:var(--ant-color-text-secondary)]">
-                    {t('readAt')} {formatTime(record.readAt)}
-                  </div>
-                )}
               </div>
             </div>
             {statusConfig ? (
-              <Tag color={statusConfig.color}>{statusConfig.text}</Tag>
+              <Tag color={statusConfig.color} className="!m-0 shrink-0">
+                {statusConfig.text}
+              </Tag>
             ) : (
               record.status || '-'
             )}
           </div>
 
-          <Divider style={{ margin: '4px 0' }} />
-
           {/* 消息正文：富文本内容 DOMPurify 净化渲染；纯文本/Markdown 走 react-markdown
               （gfm 表格/列表；v10 默认忽略裸 HTML，路径安全）。样式约束在内容块内
               避免外部样式溢出 */}
-          <div className="inbox-detail-content rounded-lg border border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 text-sm leading-6 break-words">
+          <div className="inbox-detail-content rounded-lg border border-slate-200 bg-white p-5 text-sm leading-6 break-words dark:border-[#243247] dark:bg-[#0d1424]">
             {content ? (
               isHtml ? (
                 <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }} />

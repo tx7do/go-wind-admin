@@ -225,6 +225,7 @@ const ApiAuditLog = () => {
       title: t('action'),
       valueType: 'option',
       width: 110,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}

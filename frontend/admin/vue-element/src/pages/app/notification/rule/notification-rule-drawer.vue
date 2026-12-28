@@ -41,16 +41,29 @@
             <ElSelect
               v-model="formData.channel"
               :placeholder="t('pages.notification_rule.requiredChannel')"
+              filterable
               :teleported="false"
               class="w-full"
               @change="onChannelChange"
             >
               <ElOption
-                v-for="item in notificationRuleChannelOptionList"
+                v-for="item in baseChannelOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
+              <ElOptionGroup
+                v-for="group in extChannelGroups"
+                :key="group.group"
+                :label="group.label"
+              >
+                <ElOption
+                  v-for="opt in group.options"
+                  :key="opt.value"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
+              </ElOptionGroup>
             </ElSelect>
           </ElFormItem>
         </div>
@@ -276,6 +289,7 @@ import {
   ElIcon,
   ElInput,
   ElOption,
+  ElOptionGroup,
   ElRadioButton,
   ElRadioGroup,
   ElSelect,
@@ -294,12 +308,13 @@ import type {
 import { useAppUserStore, useI18n } from "@go-wind/admin-element";
 import { PaginationQuery } from "@go-wind/admin-core";
 import {
+  fetchListChannelSchemas,
   fetchListNotificationChannels,
   fetchListUsers,
-  notificationRuleChannelOptionList,
   TENANT_SUBSCRIBABLE_EVENT_KEYS,
   useCreateNotificationRule,
   useUpdateNotificationRule,
+  type NotificationChannelSchema,
 } from "@/api/composables";
 
 /**
@@ -332,6 +347,47 @@ const { mutateAsync: updateNotificationRule } = useUpdateNotificationRule();
 const isPlatformAdmin = computed(() =>
   (useAppUserStore().userInfo?.roles ?? []).includes("platform:admin")
 );
+
+const extSchemas = ref<NotificationChannelSchema[]>([]);
+fetchListChannelSchemas()
+  .then((items) => {
+    extSchemas.value = items;
+  })
+  .catch((error) => {
+    console.error("fetch notification channel schemas failed:", error);
+  });
+
+const BASE_CHANNEL_KEYS = ["EMAIL", "WEBHOOK", "INTERNAL", "SMS"] as const;
+
+const extGroupLabel = (group: string): string => {
+  const key = `pages.notification_channel.extGroup.${group}`;
+  const label = t(key);
+  return label === key ? group : label;
+};
+
+const baseChannelOptions = computed(() =>
+  BASE_CHANNEL_KEYS.map((value) => ({
+    value,
+    label: t(`enum.notificationRule.channel.${value}`),
+  }))
+);
+
+const extChannelGroups = computed(() => {
+  const groups = new Map<string, { label: string; value: string }[]>();
+  for (const s of extSchemas.value) {
+    const g = String(s.group || "EXT");
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push({
+      label: String(s.label || s.type || ""),
+      value: String(s.type || ""),
+    });
+  }
+  return [...groups.entries()].map(([group, options]) => ({
+    group,
+    label: extGroupLabel(group),
+    options,
+  }));
+});
 
 const visible = ref(false);
 const submitLoading = ref(false);

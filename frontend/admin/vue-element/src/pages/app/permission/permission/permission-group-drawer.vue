@@ -6,7 +6,7 @@
     :loading="drawer.pageLoading.value"
     :config="{
       component: 'drawer',
-      drawer: { size: drawer.drawerWidth },
+      drawer: { size: drawer.drawerWidth, direction: 'ltr' },
     }"
   >
     <ElForm

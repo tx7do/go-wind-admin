@@ -5,9 +5,8 @@ import {
   ProFormText,
   ProFormDigit,
   ProFormTextArea,
-  ProFormRadio,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Form, Segmented } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { internal_messageservicev1_InternalMessageCategory as Category } from '@/api/generated/admin/service/v1';
@@ -29,14 +28,12 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({ open, mode, data, onClo
   const { t } = useTranslation('message-category');
   const formRef = useRef<ProFormInstance>(null);
 
-  // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(open, onClose);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
 
-  // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
       setTimeout(() => {
@@ -112,51 +109,77 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({ open, mode, data, onClo
         },
         resetButtonProps: { onClick: guardClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 600 }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 560 }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      <div className="space-y-4">
+        {/* 卡片 1：基础信息 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            基础信息
+          </div>
 
-      <ProFormText
-        name="code"
-        label={t('code')}
-        placeholder={t('codePlaceholder')}
-        rules={[{ required: true, message: t('requiredCode') }]}
-        fieldProps={{ allowClear: true }}
-      />
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[{ required: true, message: t('requiredName') }]}
+            fieldProps={{ allowClear: true }}
+          />
 
-      <ProFormDigit
-        name="sortOrder"
-        label={t('sortOrder')}
-        placeholder={t('sortOrderPlaceholder')}
-        fieldProps={{ precision: 0, min: 0 }}
-      />
+          <ProFormText
+            name="code"
+            label={t('code')}
+            placeholder={t('codePlaceholder')}
+            rules={[{ required: true, message: t('requiredCode') }]}
+            fieldProps={{ allowClear: true, className: 'font-mono' }}
+          />
 
-      <ProFormRadio.Group
-        name="isEnabled"
-        label={t('isEnabled')}
-        rules={[{ required: true }]}
-        options={[
-          { label: t('yes'), value: true },
-          { label: t('no'), value: false },
-        ]}
-        fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
-      />
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormDigit
+              name="sortOrder"
+              label={t('sortOrder')}
+              placeholder={t('sortOrderPlaceholder')}
+              fieldProps={{
+                precision: 0,
+                min: 0,
+                style: { width: '100%' },
+                className: 'font-mono tabular-nums',
+              }}
+              formItemProps={{ className: '!mb-0' }}
+            />
 
-      <ProFormTextArea
-        name="remark"
-        label={t('remark')}
-        placeholder={t('remarkPlaceholder')}
-        fieldProps={{ allowClear: true, rows: 2 }}
-      />
+            <Form.Item
+              name="isEnabled"
+              label={t('isEnabled')}
+              rules={[{ required: true }]}
+              className="!mb-0"
+            >
+              <Segmented
+                options={[
+                  { label: t('yes'), value: true },
+                  { label: t('no'), value: false },
+                ]}
+              />
+            </Form.Item>
+          </div>
+        </div>
+
+        {/* 卡片 2：备注 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            备注说明
+          </div>
+
+          <ProFormTextArea
+            name="remark"
+            label={t('remark')}
+            placeholder={t('remarkPlaceholder')}
+            fieldProps={{ allowClear: true, rows: 2 }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };

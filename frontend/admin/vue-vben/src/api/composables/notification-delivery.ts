@@ -114,12 +114,12 @@ export const notificationDeliveryChannelList = computed(() => [
     value: 'WEBHOOK',
     label: t('enum.notificationDelivery.channel.WEBHOOK'),
   },
-  { value: 'SMS', label: t('enum.notificationDelivery.channel.SMS') },
-  { value: 'EXT', label: t('enum.notificationDelivery.channel.EXT') },
   {
     value: 'INTERNAL',
     label: t('enum.notificationDelivery.channel.INTERNAL'),
   },
+  { value: 'SMS', label: t('enum.notificationDelivery.channel.SMS') },
+  { value: 'EXT', label: t('enum.notificationDelivery.channel.EXT') },
 ]);
 
 /**

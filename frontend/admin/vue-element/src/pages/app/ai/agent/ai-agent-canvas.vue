@@ -588,7 +588,15 @@ function flowToGraph(): string {
 function defaultConfig(nodeType: AgentNodeType): Record<string, any> {
   switch (nodeType) {
     case "start": {
-      return { inputVars: [{ name: "question", label: "question", required: true }] };
+      return {
+        inputVars: [
+          {
+            name: "question",
+            label: t("pages.ai_agent.canvas.defaultQuestionLabel"),
+            required: true,
+          },
+        ],
+      };
     }
     case "knowledge": {
       return { topK: 4 };

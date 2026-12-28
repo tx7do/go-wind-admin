@@ -12,60 +12,87 @@
       ref="formRef"
       :model="drawer.formData"
       :rules="formRules"
-      label-width="120px"
+      label-position="top"
       class="drawer-form"
     >
-      <!-- 基本信息 -->
-      <ElDivider content-position="left">{{ $t("common.section.basic") }}</ElDivider>
-
-      <ElFormItem :label="$t('common.table.description')" prop="description">
-        <ElInput
-          v-model="drawer.formData.description"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.api.module')" prop="module">
-        <ElInput
-          v-model="drawer.formData.module"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.api.moduleDescription')" prop="moduleDescription">
-        <ElInput
-          v-model="drawer.formData.moduleDescription"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.api.path')" prop="path">
-        <ElInput
-          v-model="drawer.formData.path"
-          :placeholder="$t('common.placeholder.input')"
-          clearable
-        />
-      </ElFormItem>
-
-      <ElFormItem :label="$t('pages.api.method')" prop="method">
-        <ElSelect
-          v-model="drawer.formData.method"
-          :placeholder="$t('common.placeholder.select')"
-          filterable
-          clearable
-          style="width: 100%"
+      <div class="space-y-4">
+        <!-- 卡片 1：接口定义 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
-          <ElOption
-            v-for="item in methodList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </ElSelect>
-      </ElFormItem>
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            接口定义
+          </div>
+
+          <ElFormItem :label="$t('pages.api.method')" prop="method">
+            <ElSelect
+              v-model="drawer.formData.method"
+              :placeholder="$t('common.placeholder.select')"
+              filterable
+              clearable
+              style="width: 100%"
+            >
+              <ElOption
+                v-for="item in methodList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </ElSelect>
+          </ElFormItem>
+
+          <ElFormItem :label="$t('pages.api.path')" prop="path">
+            <ElInput
+              v-model="drawer.formData.path"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+              class="font-mono"
+            />
+          </ElFormItem>
+
+          <ElFormItem :label="$t('common.table.description')" prop="description" class="!mb-0">
+            <ElInput
+              v-model="drawer.formData.description"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
+        </div>
+
+        <!-- 卡片 2：所属模块 -->
+        <div
+          class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
+        >
+          <div
+            class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
+          >
+            所属模块
+          </div>
+
+          <ElFormItem :label="$t('pages.api.module')" prop="module">
+            <ElInput
+              v-model="drawer.formData.module"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+              class="font-mono"
+            />
+          </ElFormItem>
+
+          <ElFormItem
+            :label="$t('pages.api.moduleDescription')"
+            prop="moduleDescription"
+            class="!mb-0"
+          >
+            <ElInput
+              v-model="drawer.formData.moduleDescription"
+              :placeholder="$t('common.placeholder.input')"
+              clearable
+            />
+          </ElFormItem>
+        </div>
+      </div>
     </ElForm>
 
     <template #footer>
@@ -101,6 +128,7 @@ const formRef = ref();
 
 const drawer = useDrawerForm({
   moduleKey: "pages.api.moduleName",
+  width: "560px",
   defaults: {
     description: "",
     module: "",

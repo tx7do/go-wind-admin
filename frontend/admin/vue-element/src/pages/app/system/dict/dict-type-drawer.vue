@@ -5,7 +5,7 @@
     :title="drawer.title.value"
     :config="{
       component: 'drawer',
-      drawer: { size: drawer.drawerWidth },
+      drawer: { size: drawer.drawerWidth, direction: 'ltr' },
     }"
   >
     <ElForm

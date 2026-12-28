@@ -1,9 +1,9 @@
 {
   "title": "API 管理",
   "serial": "序号",
-  "description": "API描述",
-  "descriptionPlaceholder": "请输入API描述",
-  "path": "API路径",
+  "description": "API 描述",
+  "descriptionPlaceholder": "请输入 API 描述",
+  "path": "API 路径",
   "pathPlaceholder": "例如：/api/v1/users",
   "method": "请求方法",
   "methodPlaceholder": "请选择请求方法",
@@ -29,6 +29,6 @@
   "syncSuccess": "同步成功",
   "syncFailed": "同步失败",
   "maxChars": "最多 {{max}} 个字符",
-  "requiredPath": "请输入API路径",
+  "requiredPath": "请输入 API 路径",
   "requiredMethod": "请选择请求方法"
 }

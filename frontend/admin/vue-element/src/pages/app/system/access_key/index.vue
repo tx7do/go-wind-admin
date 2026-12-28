@@ -3,9 +3,9 @@
   <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
     <!-- Access Key -->
     <template #accessKey="scope: any">
-      <div v-if="scope.row.accessKey" class="flex min-w-0 items-center gap-1.5">
+      <div v-if="scope.row.accessKey" class="inline-flex max-w-full min-w-0 items-center justify-center gap-1.5">
         <ElTooltip :content="scope.row.accessKey" placement="top" :show-after="300">
-          <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ scope.row.accessKey }}</span>
+          <span class="min-w-0 truncate font-mono text-xs">{{ scope.row.accessKey }}</span>
         </ElTooltip>
         <ElButton
           link

@@ -15,7 +15,7 @@
       />
       <span class="breadcrumb__text">{{ $t("common.breadcrumb.home") }}</span>
     </el-breadcrumb-item>
-    <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="item.path">
+    <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="`${item.path}-${index}`">
       <span
         v-if="item.redirect === 'noredirect' || index === breadcrumbs.length - 1"
         class="breadcrumb__current"

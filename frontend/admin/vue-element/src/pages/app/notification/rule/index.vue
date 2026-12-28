@@ -7,15 +7,16 @@
       @edit="handleEdit"
       @operate="handleOperate"
     >
-      <!-- 渠道：色由 composable 的枚举映射给，槽里不硬编码 -->
+      <!-- 渠道：色由枚举映射给（对齐 React 色板），宽度足够避免标签截断 -->
       <template #channel="scope: any">
         <ElTag
           v-if="scope.row.channel"
           size="small"
           round
           :type="notificationRuleChannelToType(scope.row.channel)"
+          :class="channelTagClass(scope.row.channel)"
         >
-          {{ notificationRuleChannelToName(scope.row.channel) }}
+          {{ channelLabel(scope.row.channel) }}
         </ElTag>
         <span v-else class="text-muted">-</span>
       </template>
@@ -107,6 +108,7 @@
       :title="t('pages.notification_rule.testDispatchTitle', { event: testEventLabel })"
       width="480px"
       align-center
+      append-to-body
       :close-on-click-modal="false"
       @closed="testTarget = undefined"
     >
@@ -166,8 +168,8 @@ import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 import NotificationRuleDrawer from "./notification-rule-drawer.vue";
 import type { notificationservicev1_NotificationRule as NotificationRule } from "@/api/generated/admin/service/v1";
 import {
+  fetchListChannelSchemas,
   fetchListNotificationRules,
-  notificationRuleChannelOptionList,
   notificationRuleChannelToName,
   notificationRuleChannelToType,
   notificationRuleEventTypeList,
@@ -175,6 +177,7 @@ import {
   TENANT_SUBSCRIBABLE_EVENT_KEYS,
   useDeleteNotificationRule,
   useTestDispatchNotification,
+  type NotificationChannelSchema,
 } from "@/api/composables";
 import { PaginationQuery } from "@go-wind/admin-core";
 import { useAppUserStore, useI18n } from "@go-wind/admin-element";
@@ -183,6 +186,71 @@ const { t } = useI18n();
 const isPlatformAdmin = computed(() =>
   (useAppUserStore().userInfo?.roles ?? []).includes("platform:admin")
 );
+
+const extSchemas = ref<NotificationChannelSchema[]>([]);
+fetchListChannelSchemas()
+  .then((items) => {
+    extSchemas.value = items;
+  })
+  .catch((error) => {
+    console.error("fetch notification channel schemas failed:", error);
+  });
+
+const BASE_CHANNEL_KEYS = ["EMAIL", "WEBHOOK", "INTERNAL", "SMS"] as const;
+
+const extGroupLabel = (group: string): string => {
+  const key = `pages.notification_channel.extGroup.${group}`;
+  const label = t(key);
+  return label === key ? group : label;
+};
+
+const channelSearchOptions = computed(() => {
+  const base = BASE_CHANNEL_KEYS.map((value) => ({
+    value,
+    label: t(`enum.notificationRule.channel.${value}`),
+  }));
+  const groups = new Map<string, { label: string; value: string }[]>();
+  for (const s of extSchemas.value) {
+    const g = String(s.group || "EXT");
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push({
+      label: String(s.label || s.type || ""),
+      value: String(s.type || ""),
+    });
+  }
+  const grouped = [...groups.entries()].map(([group, options]) => ({
+    label: extGroupLabel(group),
+    value: `group:${group}`,
+    options,
+  }));
+  return [...base, ...grouped];
+});
+
+function channelLabel(channel?: string): string {
+  if (!channel) return "";
+  if (channel === "EXT") return t("enum.notificationRule.channel.EXT");
+  const matched = extSchemas.value.find((s) => s.type === channel);
+  if (matched?.label) return matched.label;
+  return notificationRuleChannelToName(channel as any) || channel;
+}
+
+function channelTagClass(channel?: string): string {
+  switch (channel) {
+    case "EMAIL":
+      return "!border-blue-200 !bg-blue-50 !text-blue-700 dark:!border-blue-500/30 dark:!bg-blue-500/15 dark:!text-blue-300";
+    case "SMS":
+      return "!border-green-200 !bg-green-50 !text-green-700 dark:!border-green-500/30 dark:!bg-green-500/15 dark:!text-green-300";
+    case "WEBHOOK":
+      return "!border-purple-200 !bg-purple-50 !text-purple-700 dark:!border-purple-500/30 dark:!bg-purple-500/15 dark:!text-purple-300";
+    case "INTERNAL":
+      return "!border-cyan-200 !bg-cyan-50 !text-cyan-700 dark:!border-cyan-500/30 dark:!bg-cyan-500/15 dark:!text-cyan-300";
+    default:
+      if (channel === "EXT" || channel?.startsWith("EXT_")) {
+        return "!border-indigo-200 !bg-indigo-50 !text-indigo-700 dark:!border-indigo-500/30 dark:!bg-indigo-500/15 dark:!text-indigo-300";
+      }
+      return "";
+  }
+}
 
 function formatUpdatedAt(value?: string): string {
   if (!value) return "";
@@ -235,7 +303,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
           clearable: true,
           filterable: true,
         },
-        options: notificationRuleChannelOptionList.value,
+        options: channelSearchOptions.value,
       },
       {
         type: "select",
@@ -297,7 +365,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       {
         prop: "channel",
         label: t("pages.notification_rule.channel"),
-        width: 110,
+        width: 140,
         slotName: "channel",
       },
       {

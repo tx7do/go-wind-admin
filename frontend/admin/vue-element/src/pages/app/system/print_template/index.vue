@@ -10,9 +10,9 @@
     >
       <!-- 模板编码 -->
       <template #code="scope: any">
-        <div v-if="scope.row.code" class="flex min-w-0 items-center gap-1.5">
+        <div v-if="scope.row.code" class="inline-flex max-w-full min-w-0 items-center justify-center gap-1.5">
           <ElTooltip :content="scope.row.code" placement="top" :show-after="300">
-            <span class="min-w-0 flex-1 truncate font-mono text-xs">{{ scope.row.code }}</span>
+            <span class="min-w-0 truncate font-mono text-xs">{{ scope.row.code }}</span>
           </ElTooltip>
           <ElIcon
             class="shrink-0 cursor-pointer text-[var(--el-color-primary)] opacity-75 hover:opacity-100"

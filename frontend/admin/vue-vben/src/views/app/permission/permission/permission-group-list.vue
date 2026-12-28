@@ -4,13 +4,12 @@ import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 import { h, watch } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideTrash2 } from '@vben/icons';
+import { LucideFilePenLine, LucidePlus, LucideTrash2 } from '@vben/icons';
 import { isEqual } from '@vben/utils';
 
-import { notification } from 'ant-design-vue';
+import { Button, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import {
   statusList,
@@ -88,10 +87,8 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
     isCurrent: true,
   },
   treeConfig: {
-    // 后端 List 返回平铺 items，transform 让 vxe 按 rowField/parentField
-    // 自行组树（issue #9：分组列表体现上下级关系）
-    transform: true,
-    parentField: 'parentId',
+    // 后端 List 已返回嵌套 children 树形结构，勿设 transform: true（否则 vxe 按平铺重排丢失树）
+    childrenField: 'children',
     rowField: 'id',
     expandAll: true,
   },
@@ -118,11 +115,13 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
       field: 'name',
       align: 'left',
       treeNode: true,
+      slots: { default: 'name' },
     },
     {
       title: $t('page.permissionGroup.module'),
       field: 'module',
       align: 'left',
+      slots: { default: 'module' },
     },
     {
       title: $t('ui.table.status'),
@@ -132,6 +131,7 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
     {
       title: $t('ui.table.action'),
       field: 'action',
+      fixed: 'right',
       slots: { default: 'action' },
       width: 140,
     },
@@ -141,9 +141,11 @@ const gridOptions: VxeGridProps<PermissionGroup> = {
 const gridEvents: VxeGridListeners<PermissionGroup> = {
   cellClick: ({ row }) => {
     const id = typeof row.id === 'string' && row.id !== '' ? row.id : '';
+    const isDeselect = permissionViewStore.currentGroupId === id;
     // 再点已选中分组 = 取消选中，右表回到全部（users 左树 toggle 同款语义）
     permissionViewStore.setCurrentGroupId(
-      permissionViewStore.currentGroupId === id ? '' : id,
+      isDeselect ? '' : id,
+      isDeselect ? null : row,
     );
   },
 };
@@ -261,12 +263,31 @@ function buildRowActions(): TableAction[] {
         {{ $t('ui.tree.collapse_all') }}
       </a-button>
           <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
-          <TableAddButton @click="handleCreate" />
+          <Button type="primary" class="mr-2 whitespace-nowrap" @click="handleCreate">
+            <template #icon>
+              <LucidePlus />
+            </template>
+            {{ $t('ui.button.add') }}
+          </Button>
+    </template>
+    <template #name="{ row }">
+      <span v-if="row.name" class="font-medium">{{ row.name }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #module="{ row }">
+      <span
+        v-if="row.module"
+        class="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+      >
+        {{ row.module }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #status="{ row }">
-      <a-tag :color="statusToColor(row.status)">
+      <Tag v-if="row.status" :color="statusToColor(row.status)">
         {{ statusToName(row.status) }}
-      </a-tag>
+      </Tag>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #action="{ row }">
       <TableActions :row="row" :actions="buildRowActions()" />

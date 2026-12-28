@@ -4,13 +4,19 @@ import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 import { computed, h, ref, watch } from 'vue';
 
 import { useVbenDrawer, type VbenFormProps } from '@vben/common-ui';
-import { LucideFilePenLine, LucideInfo, LucidePrinter, LucideShieldOff, LucideTrash2 } from '@vben/icons';
+import {
+  LucideFilePenLine,
+  LucideInfo,
+  LucidePlus,
+  LucidePrinter,
+  LucideShieldOff,
+  LucideTrash2,
+} from '@vben/icons';
 import { isEqual } from '@vben/utils';
 
-import { Modal, notification } from 'ant-design-vue';
+import { Button, Modal, notification, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import TableAddButton from '#/components/TableAddButton.vue';
 import TableExportButton from '#/components/TableExportButton.vue';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { type identityservicev1_User as User } from '#/api';
@@ -18,8 +24,6 @@ import {
   disableMfa,
   fetchListPositions,
   fetchListRoles,
-  genderToColor,
-  genderToName,
   PaginationQuery,
   useDeleteUser,
   userStatusList,
@@ -32,7 +36,6 @@ import PrintTemplatePrint from '#/components/PrintTemplatePrint.vue';
 import type { TableAction } from '#/components/TableActions.vue';
 import { router } from '#/router';
 import { parseResourceHiddenFields } from '#/utils';
-import { getRandomColor } from '#/utils/color';
 
 import UserDrawer from './user-drawer.vue';
 import { useUserViewStore } from './user-view.state';
@@ -234,53 +237,82 @@ const gridOptions: VxeGridProps<User> = {
   },
 
   columns: ([
-    // 数据列一律 minWidth（弹性跟随容器、铺满无拖尾空白），仅选择框/序号/固定操作列
-    // 用 width。floor 组合按「折叠左树后的右栏 ~1421px 能免滚容下全 15 列」反推
-    // （固定列 44+50+220=314，数据列 floor 总和 ≤1107；2026-12-05 实测定档）。
+    // 数据列一律 minWidth（弹性跟随容器、铺满无拖尾空白），仅选择框/固定操作列用 width。
     { type: 'checkbox', width: 44, fixed: 'left' },
-    { title: $t('page.user.table.username'), field: 'username', width: 110, fixed: 'left' },
-    { title: $t('page.user.table.realname'), field: 'realname', minWidth: 75 },
-    { title: $t('page.user.table.nickname'), field: 'nickname', minWidth: 75 },
-    { title: $t('page.user.table.email'), field: 'email', minWidth: 105 },
-    { title: $t('page.user.table.mobile'), field: 'mobile', minWidth: 90 },
+    {
+      title: $t('page.user.table.username'),
+      field: 'username',
+      minWidth: 150,
+      fixed: 'left',
+      slots: { default: 'username' },
+    },
+    {
+      title: $t('page.user.table.realname'),
+      field: 'realname',
+      minWidth: 110,
+      slots: { default: 'realname' },
+    },
+    {
+      title: $t('page.user.table.nickname'),
+      field: 'nickname',
+      minWidth: 120,
+      slots: { default: 'nickname' },
+    },
+    {
+      title: $t('page.user.table.email'),
+      field: 'email',
+      minWidth: 190,
+      slots: { default: 'email' },
+    },
+    {
+      title: $t('page.user.table.mobile'),
+      field: 'mobile',
+      minWidth: 130,
+      slots: { default: 'mobile' },
+    },
     {
       title: $t('page.user.table.orgUnitId'),
       field: 'orgUnitNames',
       slots: { default: 'orgUnit' },
-      minWidth: 90,
+      minWidth: 130,
     },
     {
       title: $t('page.user.table.positionId'),
       field: 'positionNames',
       slots: { default: 'position' },
-      minWidth: 90,
+      minWidth: 130,
     },
     {
       title: $t('page.user.table.roleId'),
       field: 'roleNames',
       slots: { default: 'role' },
-      minWidth: 75,
-      showOverflow: 'tooltip',
+      minWidth: 120,
     },
     {
       title: $t('page.user.table.status'),
       field: 'status',
-      minWidth: 70,
+      minWidth: 90,
       slots: { default: 'status' },
     },
     {
       title: $t('page.user.table.lastLoginAt'),
       field: 'lastLoginAt',
-      formatter: 'formatDateTime',
-      minWidth: 125,
+      slots: { default: 'lastLoginAt' },
+      minWidth: 168,
     },
     {
       title: $t('ui.table.createdAt'),
       field: 'createdAt',
-      formatter: 'formatDateTime',
-      minWidth: 125,
+      slots: { default: 'createdAt' },
+      minWidth: 168,
     },
-    { title: $t('ui.table.remark'), field: 'remark', minWidth: 60 },
+    {
+      title: $t('ui.table.remark'),
+      field: 'remark',
+      minWidth: 160,
+      showOverflow: true,
+      slots: { default: 'remark' },
+    },
 
     {
       title: $t('ui.table.action'),
@@ -356,8 +388,8 @@ function handleEdit(row: any) {
 }
 
 /* 删除 */
-// 仅平台侧操作者（tenantId 空）显示救援重置；非平台用户由后端 403 兜底
-const isPlatformSide = computed(() => !useUserStore().userInfo?.tenantId);
+// 仅平台侧操作者（tenantId 为 "0"/0/空）显示救援重置；非平台用户由后端 403 兜底
+const isPlatformSide = computed(() => Number(useUserStore().userInfo?.tenantId ?? 0) === 0);
 
 // 管理端救援重置：清空目标用户 TOTP 因子（仅平台管理员生效，后端强制校验）
 async function handleResetMfa(row: any) {
@@ -432,7 +464,10 @@ function buildRowActions(): TableAction[] {
       label: $t('page.user.button.resetMfa'),
       icon: h(LucideShieldOff),
       hidden: !isPlatformSide.value,
-      confirm: { title: $t('page.user.resetMfaConfirmTitle') },
+      confirm: {
+        title: $t('page.user.resetMfaConfirmTitle'),
+        description: $t('page.user.resetMfaConfirmDesc'),
+      },
       onClick: handleResetMfa,
     },
     {
@@ -444,6 +479,27 @@ function buildRowActions(): TableAction[] {
       onClick: confirmDelete,
     },
   ];
+}
+
+/**
+ * 格式化时间戳（ISO 字符串、秒/毫秒数字或 Timestamp 对象）
+ */
+function formatTimestamp(ts: any): string {
+  if (!ts) return '';
+  let ms: number;
+  if (typeof ts === 'object' && ts.seconds !== undefined) {
+    ms = Number(ts.seconds) * 1000 + Math.floor((ts.nanos || 0) / 1e6);
+  } else if (typeof ts === 'number') {
+    ms = ts > 1e12 ? ts : ts * 1000;
+  } else if (typeof ts === 'string') {
+    ms = new Date(ts).getTime();
+  } else {
+    return '';
+  }
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 watch(
@@ -460,60 +516,128 @@ watch(
 <template>
   <Grid :table-title="$t('menu.opm.user')">
     <template #toolbar-tools>
-        <a-button
-          class="mr-2"
-          @click="handleBatchPrint"
-        >
-          {{ $t('page.printTemplate.batchPrint') }}
-        </a-button>
-          <TableExportButton :fetcher="exportFetcher" :columns="gridOptions.columns" filename="export" />
-          <TableAddButton @click="handleCreate" />
+      <Button class="mr-2" @click="handleBatchPrint">
+        {{ $t('page.printTemplate.batchPrint') }}
+      </Button>
+      <TableExportButton
+        :fetcher="exportFetcher"
+        :columns="gridOptions.columns"
+        filename="export"
+      />
+      <Button
+        type="primary"
+        class="mr-2 whitespace-nowrap"
+        @click="handleCreate"
+      >
+        <template #icon>
+          <LucidePlus />
+        </template>
+        {{ $t('ui.button.add') }}
+      </Button>
+    </template>
+    <template #username="{ row }">
+      <button
+        v-if="row.username"
+        type="button"
+        class="cursor-pointer border-0 bg-transparent p-0 font-mono text-xs font-medium text-blue-600 transition-colors hover:underline dark:text-blue-400"
+        @click="handleDetail(row)"
+      >
+        {{ row.username }}
+      </button>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #realname="{ row }">
+      <span v-if="row.realname">{{ row.realname }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #nickname="{ row }">
+      <span v-if="row.nickname">{{ row.nickname }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #email="{ row }">
+      <span v-if="row.email" class="font-mono text-xs">{{ row.email }}</span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #mobile="{ row }">
+      <span v-if="row.mobile" class="font-mono text-xs tabular-nums">
+        {{ row.mobile }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #status="{ row }">
-      <a-tag :color="userStatusToColor(row.status)">
+      <Tag v-if="row.status" :color="userStatusToColor(row.status)">
         {{ userStatusToName(row.status) }}
-      </a-tag>
-    </template>
-    <template #gender="{ row }">
-      <a-tag :color="genderToColor(row.gender)">
-        {{ genderToName(row.gender) }}
-      </a-tag>
+      </Tag>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #role="{ row }">
-      <div>
-        <a-tag
+      <div
+        v-if="row.roleNames && row.roleNames.length > 0"
+        class="flex flex-wrap gap-1"
+      >
+        <Tag
           v-for="role in row.roleNames"
           :key="role"
-          class="mb-1 mr-1"
-          :color="getRandomColor(role)"
+          color="purple"
+          class="!m-0"
         >
           {{ role }}
-        </a-tag>
+        </Tag>
       </div>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #orgUnit="{ row }">
-      <div>
-        <a-tag
+      <div
+        v-if="row.orgUnitNames && row.orgUnitNames.length > 0"
+        class="flex flex-wrap gap-1"
+      >
+        <Tag
           v-for="orgUnit in row.orgUnitNames"
           :key="orgUnit"
-          class="mb-1 mr-1"
-          :color="getRandomColor(orgUnit)"
+          class="!m-0"
         >
           {{ orgUnit }}
-        </a-tag>
+        </Tag>
       </div>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #position="{ row }">
-      <div>
-        <a-tag
+      <div
+        v-if="row.positionNames && row.positionNames.length > 0"
+        class="flex flex-wrap gap-1"
+      >
+        <Tag
           v-for="position in row.positionNames"
           :key="position"
-          class="mb-1 mr-1"
-          :color="getRandomColor(position)"
+          color="blue"
+          class="!m-0"
         >
           {{ position }}
-        </a-tag>
+        </Tag>
       </div>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #lastLoginAt="{ row }">
+      <span
+        v-if="formatTimestamp(row.lastLoginAt)"
+        class="font-mono text-xs tabular-nums"
+      >
+        {{ formatTimestamp(row.lastLoginAt) }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #createdAt="{ row }">
+      <span
+        v-if="formatTimestamp(row.createdAt)"
+        class="font-mono text-xs tabular-nums"
+      >
+        {{ formatTimestamp(row.createdAt) }}
+      </span>
+      <span v-else class="text-slate-400">-</span>
+    </template>
+    <template #remark="{ row }">
+      <span v-if="row.remark">{{ row.remark }}</span>
+      <span v-else class="text-slate-400">-</span>
     </template>
     <template #action="{ row }">
       <TableActions :row="row" :actions="buildRowActions()" />

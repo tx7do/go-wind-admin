@@ -27,6 +27,11 @@ import { message, notification, Segmented, Tag, Tooltip } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useUserStore } from '@vben/stores';
 import {
+  EXT_GROUP_LABELS,
+  fetchListChannelSchemas,
+  type NotificationChannelSchema,
+} from '#/api/composables/notification-channel-schema';
+import {
   TENANT_SUBSCRIBABLE_EVENT_KEYS,
   fetchListNotificationChannels,
   fetchListNotificationRules,
@@ -34,7 +39,6 @@ import {
   NOTIFICATION_RULE_UPDATE_MASK,
   notificationRuleAsyncToColor,
   notificationRuleAsyncToName,
-  notificationRuleChannelOptionList,
   notificationRuleChannelToColor,
   notificationRuleChannelToName,
   notificationRuleEnabledToColor,
@@ -81,6 +85,40 @@ const userStore = useUserStore();
 const isPlatformAdmin = computed(
   () => (userStore.userInfo?.roles ?? []).includes('platform:admin'),
 );
+
+// ---- 扩展渠道 schema（渠道下拉分组的数据源）----
+const extSchemas = ref<NotificationChannelSchema[]>([]);
+fetchListChannelSchemas()
+  .then((items) => {
+    extSchemas.value = items;
+  })
+  .catch((error) => {
+    console.error('[notification-rule] fetch channel schemas failed:', error);
+  });
+
+const extGroupedOptions = computed(() => {
+  const groups = new Map<string, { label: string; value: string }[]>();
+  for (const s of extSchemas.value) {
+    const g = String(s.group || 'EXT');
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push({
+      label: String(s.label ?? s.type ?? ''),
+      value: String(s.type ?? ''),
+    });
+  }
+  return [...groups.entries()].map(([group, options]) => ({
+    label: EXT_GROUP_LABELS[group] ?? group,
+    options,
+  }));
+});
+
+const channelSelectOptions = computed(() => [
+  ...(['EMAIL', 'WEBHOOK', 'INTERNAL', 'SMS'] as const).map((value) => ({
+    value,
+    label: notificationRuleChannelToName(value),
+  })),
+  ...extGroupedOptions.value,
+]);
 
 const copiedKey = ref<string>();
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -136,10 +174,12 @@ const formOptions = {
       fieldName: 'channel',
       label: $t('page.notificationRule.channel'),
       componentProps: {
-        options: notificationRuleChannelOptionList,
+        options: channelSelectOptions,
         placeholder: $t('ui.placeholder.select'),
         filterOption: (input: string, option: any) =>
-          option.label.toLowerCase().includes(input.toLowerCase()),
+          String(option?.label ?? '')
+            .toLowerCase()
+            .includes(input.toLowerCase()),
         allowClear: true,
         showSearch: true,
       },
@@ -217,7 +257,7 @@ const gridOptions: VxeGridProps<NotificationRule> = {
       title: $t('page.notificationRule.channel'),
       field: 'channel',
       slots: { default: 'channel' },
-      width: 110,
+      width: 140,
     },
     {
       title: $t('page.notificationRule.subscribers'),
@@ -711,17 +751,12 @@ async function handleTestDispatch() {
             <a-form-item :label="$t('page.notificationRule.channel')" required>
               <a-select
                 v-model:value="form.channel"
+                :filter-option="filterSelectOption"
+                :options="channelSelectOptions"
                 :placeholder="$t('ui.placeholder.select')"
+                show-search
                 @change="(v: any) => loadAuxData(v)"
-              >
-                <a-select-option
-                  v-for="item in notificationRuleChannelOptionList"
-                  :key="item.value"
-                  :value="item.value"
-                >
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
+              />
             </a-form-item>
           </div>
           <a-form-item

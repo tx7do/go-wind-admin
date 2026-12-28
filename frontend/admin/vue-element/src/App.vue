@@ -15,11 +15,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed, watchEffect } from "vue";
 import { TanstackQueryDevtools } from "@/plugins/vue-query";
 import { APP_PREFIX } from "@/constants";
 import { preferences, usePreferences } from "@go-wind/admin-element";
 
 const { isDark, getElementPlusLocale } = usePreferences();
+
+// 显式同步 data-theme="dark|light" 到 <html>：@go-wind/editor-vue 等库在未检测到 data-theme 时会
+// 回退到 OS prefers-color-scheme: dark，导致「应用亮色 + 系统暗色」下代码编辑器误渲染为 vs-dark。
+watchEffect(() => {
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", isDark.value ? "dark" : "light");
+  }
+});
 
 const isDev = import.meta.env.DEV;
 

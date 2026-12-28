@@ -21,6 +21,7 @@
   "saveFailed": "Save failed",
   "requiredName": "Name is required",
   "openCanvas": "Canvas",
+  "testRun": "Test Run",
   "canvas": {
     "title": "Canvas Editor",
     "save": "Save Canvas",
@@ -68,6 +69,7 @@
     "invalidVarName": "Letters/digits/underscore only, must not start with a digit",
     "varName": "Name",
     "varLabel": "Label",
+    "defaultQuestionLabel": "Question",
     "addVar": "Add Input Variable",
     "remove": "Remove",
     "configAutoSaved": "Edits apply to the canvas immediately; click \"Save Canvas\" to persist",
@@ -96,6 +98,10 @@
   },
   "test": {
     "title": "Test Run",
+    "titleWithName": "Test Run ({{name}})",
+    "inputTitle": "Inputs",
+    "resultTitle": "Result",
+    "inputPlaceholder": "Enter {{label}}",
     "run": "Run",
     "requiredInput": "This field is required",
     "noInputs": "The start node declares no input variables",

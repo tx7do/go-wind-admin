@@ -9,7 +9,12 @@
     >
       <!-- 渠道类型：按 row.type 渲染，不写死成邮件 -->
       <template #type="scope: any">
-        <ElTag v-if="scope.row.type" size="small" :type="typeTagType(scope.row.type)">
+        <ElTag
+          v-if="scope.row.type"
+          size="small"
+          :type="typeTagType(scope.row.type)"
+          :class="typeTagClass(scope.row.type)"
+        >
           {{ typeLabel(scope.row.type) }}
         </ElTag>
         <span v-else class="text-muted">-</span>
@@ -127,6 +132,7 @@
       :title="testDialogTitle"
       width="480px"
       align-center
+      append-to-body
       :close-on-click-modal="false"
       @closed="testTarget = undefined"
     >
@@ -231,6 +237,19 @@ function typeTagType(type?: string): "primary" | "info" | "warning" {
   return (type && typeTagTypes[type]) || "info";
 }
 
+function typeTagClass(type?: string): string {
+  if (type === "WEBHOOK") {
+    return "!border-purple-200 !bg-purple-50 !text-purple-700 dark:!border-purple-500/30 dark:!bg-purple-500/15 dark:!text-purple-300";
+  }
+  if (type === "SMS") {
+    return "!border-cyan-200 !bg-cyan-50 !text-cyan-700 dark:!border-cyan-500/30 dark:!bg-cyan-500/15 dark:!text-cyan-300";
+  }
+  if (isExtType(type)) {
+    return "!border-indigo-200 !bg-indigo-50 !text-indigo-700 dark:!border-indigo-500/30 dark:!bg-indigo-500/15 dark:!text-indigo-300";
+  }
+  return "";
+}
+
 const smsProviderLabels: Record<string, string> = {
   ALIYUN: t("pages.notification_channel.providerAliyun"),
   TENCENT: t("pages.notification_channel.providerTencent"),
@@ -292,15 +311,29 @@ async function copyText(text: string) {
 }
 
 const searchTypeOptions = computed(() => {
-  const base = [
+  const groupLabels: Record<string, string> = {
+    SMS: t("pages.notification_channel.extGroup.SMS"),
+    IM: t("pages.notification_channel.extGroup.IM"),
+    PUSH: t("pages.notification_channel.extGroup.PUSH"),
+    EXT: t("pages.notification_channel.extGroup.EXT"),
+  };
+  const groupMap = new Map<string, { label: string; value: string }[]>();
+  for (const s of extSchemas.value) {
+    const g = String(s.group || "EXT");
+    if (!groupMap.has(g)) groupMap.set(g, []);
+    groupMap.get(g)!.push({ label: String(s.label ?? s.type), value: String(s.type) });
+  }
+  const hasSmsGroup = groupMap.has("SMS");
+  const groups = [...groupMap.entries()].map(([g, opts]) => ({
+    label: groupLabels[g] || g,
+    options: g === "SMS" ? [{ label: t("pages.notification_channel.typeSms"), value: "SMS" }, ...opts] : opts,
+  }));
+  return [
     { label: t("pages.notification_channel.typeEmail"), value: "EMAIL" },
     { label: t("pages.notification_channel.typeWebhook"), value: "WEBHOOK" },
-    { label: t("pages.notification_channel.typeSms"), value: "SMS" },
-  ];
-  for (const s of extSchemas.value) {
-    base.push({ label: String(s.label ?? s.type), value: String(s.type) });
-  }
-  return base;
+    ...(hasSmsGroup ? [] : [{ label: t("pages.notification_channel.typeSms"), value: "SMS" }]),
+    ...groups,
+  ] as any[];
 });
 
 const pageConfig = computed<ProPageConfig>(() => ({
@@ -377,7 +410,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         minWidth: 160,
         showOverflowTooltip: true,
       },
-      { prop: "type", label: t("pages.notification_channel.type"), width: 120, slotName: "type" },
+      { prop: "type", label: t("pages.notification_channel.type"), width: 140, slotName: "type" },
       {
         prop: "configSummary",
         label: t("pages.notification_channel.configSummary"),

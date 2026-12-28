@@ -36,6 +36,7 @@ export const workflowRoutes: AppRouteObject[] = [
           title: 'workflow:designerTitle',
           icon: 'lucide:pencil-ruler',
           hideInMenu: true,
+          activeMenu: '/workflow/approval-center',
           authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },

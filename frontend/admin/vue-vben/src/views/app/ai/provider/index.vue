@@ -290,15 +290,15 @@ function endpointText(row: AiProvider): string {
         <span v-else class="text-slate-400">-</span>
       </template>
       <template #endpoint="{ row }">
-        <div v-if="endpointText(row)" class="flex items-center gap-1.5">
+        <div v-if="endpointText(row)" class="inline-flex max-w-full min-w-0 items-center gap-1.5">
           <Tooltip :title="endpointText(row)">
-            <span class="min-w-0 flex-1 truncate font-mono text-xs">
+            <span class="min-w-0 truncate font-mono text-xs">
               {{ endpointText(row) }}
             </span>
           </Tooltip>
           <button
             type="button"
-            class="shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-500/10 hover:text-slate-700 dark:hover:text-slate-200"
+            class="shrink-0 rounded border-0 bg-transparent p-0.5 text-slate-400 transition-colors hover:bg-slate-500/10 hover:text-slate-700 dark:hover:text-slate-200"
             @click.stop="copyEndpoint(row)"
           >
             <LucideCheck v-if="copiedId === row.id" class="size-3.5 text-emerald-500" />

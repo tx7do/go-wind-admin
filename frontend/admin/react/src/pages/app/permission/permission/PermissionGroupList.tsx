@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
-import { TableExportButton } from '@go-wind/admin-react';
+import { TableExportButton, ListTable, PaginationQuery } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { ListTable } from '@go-wind/admin-react';
 import { Button, Tag, App } from 'antd';
 import {
   EditOutlined,
@@ -14,7 +13,6 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { PaginationQuery } from '@go-wind/admin-react';
 import { fetchListPermissionGroups, useDeletePermissionGroup } from '@/api/hooks/permission-group';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionGroupDrawer from './PermissionGroupDrawer';
@@ -22,7 +20,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PermissionGroupListProps {
   currentGroupId: number | null;
-  onGroupSelect: (groupId: number) => void;
+  onGroupSelect: (groupId: number, group?: any) => void;
 }
 
 /**
@@ -41,13 +39,11 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [editingGroup, setEditingGroup] = useState<any>(null);
 
-  // 树形展开控制
   const [treeData, setTreeData] = useState<any[]>([]);
   const [expandedRowKeys, setExpandedRowKeys] = useState<readonly React.Key[]>([]);
 
   const statusMap = getStatusMap(t);
 
-  // 清理 API 返回树形数据中的空 children 数组
   const cleanEmptyChildren = (nodes: any[]): void => {
     nodes.forEach((n) => {
       if (n.children) {
@@ -60,7 +56,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     });
   };
 
-  // 删除 mutation
   const deleteMutation = useDeletePermissionGroup({
     onSuccess: () => {
       message.success(t('deleteSuccess'));
@@ -72,7 +67,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     },
   });
 
-  // 展开全部
   const handleExpandAll = (data: any[]) => {
     const keys: React.Key[] = [];
     const collectKeys = (items: any[]) => {
@@ -85,24 +79,36 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     setExpandedRowKeys(keys);
   };
 
-  // 折叠全部
   const handleCollapseAll = () => {
     setExpandedRowKeys([]);
   };
 
-  // 列配置
   const columns: ProColumns<any>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
+      width: 180,
+      ellipsis: true,
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('module'),
       dataIndex: 'module',
+      width: 150,
+      ellipsis: true,
+      render: (_, record) =>
+        record.module ? (
+          <span className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300">
+            {record.module}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
+      width: 84,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -110,13 +116,14 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      fixed: 'right',
+      width: 136,
       render: (_, record) => (
         <TableActions
           record={record}
@@ -166,11 +173,9 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
             const response = await fetchListPermissionGroups(query);
             const items = (response.items || []) as any[];
-            // API 已返回树形结构，只需清理空 children
             cleanEmptyChildren(items);
             setTreeData(items);
 
-            // 默认展开全部
             const keys: React.Key[] = [];
             const collectKeys = (nodes: any[]) => {
               nodes.forEach((n) => {
@@ -188,10 +193,12 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender,
+          search={{
+            optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: false, collapseRender: false,
-            span: 12,
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: 8,
           }}
           pagination={false}
           toolBarRender={() => [
@@ -214,8 +221,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             </Button>,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingGroup(null);
@@ -241,7 +247,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           }}
           onRow={(record) => ({
             onClick: () => {
-              onGroupSelect(record.id);
+              onGroupSelect(record.id, record);
             },
             className: record.id === currentGroupId ? 'ant-table-row-selected' : undefined,
             style: {

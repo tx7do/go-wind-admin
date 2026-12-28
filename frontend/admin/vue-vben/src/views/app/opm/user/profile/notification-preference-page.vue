@@ -1,21 +1,23 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 
-import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import {
   Button,
   Checkbox,
   CheckboxGroup,
-  Switch,
-  TimePicker,
   message,
+  Spin,
+  Switch,
+  Tag,
+  TimePicker,
 } from 'ant-design-vue';
+import { Bell, Clock } from 'lucide-vue-next';
 
 import {
-  useMyNotificationPreference,
   useMyNotifiableCategories,
+  useMyNotificationPreference,
   useUpdateMyNotificationPreference,
 } from '#/api';
 
@@ -33,7 +35,7 @@ const quietEnd = ref<string>('08:00');
 const mutedCategoryIds = ref<string[]>([]);
 const saving = ref(false);
 
-const { data: prefData } = useMyNotificationPreference();
+const { data: prefData, isLoading: prefLoading } = useMyNotificationPreference();
 const { data: categoriesData } = useMyNotifiableCategories();
 
 const updateMutation = useUpdateMyNotificationPreference();
@@ -44,6 +46,8 @@ const categoryOptions = computed(() =>
     value: c.id ?? '',
   })),
 );
+
+const allCategoryIds = computed(() => categoryOptions.value.map((c) => c.value));
 
 function timeToMinutes(value: string | undefined): number | undefined {
   if (!value) return undefined;
@@ -106,25 +110,41 @@ async function handleSave() {
 </script>
 
 <template>
-  <Page>
-    <div class="notification-preference-page">
-      <h3 class="section-title">{{ $t('page.user.profile.notification.quietTitle') }}</h3>
-      <div class="section-hint">
-        {{ $t('page.user.profile.notification.quietDesc') }}
-      </div>
-      <div class="section-row">
+  <Spin v-if="prefLoading" class="my-12 block" />
+
+  <div v-else class="max-w-[760px] space-y-4">
+    <!-- 卡片 1：静音时段 -->
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
+          >
+            <Clock class="h-4 w-4" />
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {{ $t('page.user.profile.notification.quietTitle') }}
+            </div>
+            <div class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {{ $t('page.user.profile.notification.quietDesc') }}
+            </div>
+          </div>
+        </div>
         <Switch v-model:checked="quietEnabled" />
-        <span class="switch-label">
-          {{ $t('page.user.profile.notification.quietEnable') }}
-        </span>
       </div>
-      <div v-if="quietEnabled" class="section-row">
-        <span class="field-label">
+
+      <div
+        v-if="quietEnabled"
+        class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-[#243247]"
+      >
+        <span class="text-xs text-slate-500 dark:text-slate-400">
           {{ $t('page.user.profile.notification.quietTimeRange') }}
         </span>
         <!-- 两个独立单点选择器而非 TimeRangePicker：antd-vue 的范围时间选择器会把
-             start>end（跨零点）的合法窗口交换/改写（实测 4.2.6），单点选择器无此问题；
-             valueFormat 字符串绑定，省 dayjs 转换 -->
+             start>end（跨零点）的合法窗口交换/改写（实测 4.2.6），单点选择器无此问题 -->
         <TimePicker
           v-model:value="quietStart"
           value-format="HH:mm"
@@ -132,9 +152,9 @@ async function handleSave() {
           :minute-step="5"
           :allow-clear="false"
           :placeholder="$t('page.user.profile.notification.startTime')"
-          style="width: 120px"
+          class="w-[120px] font-mono tabular-nums"
         />
-        <span>-</span>
+        <span class="text-slate-400">→</span>
         <TimePicker
           v-model:value="quietEnd"
           value-format="HH:mm"
@@ -142,90 +162,87 @@ async function handleSave() {
           :minute-step="5"
           :allow-clear="false"
           :placeholder="$t('page.user.profile.notification.endTime')"
-          style="width: 120px"
+          class="w-[120px] font-mono tabular-nums"
         />
+        <span class="text-[11px] text-slate-400 dark:text-slate-500">
+          支持跨零点时段（如 22:00 → 08:00）
+        </span>
+      </div>
+    </div>
+
+    <!-- 卡片 2：分类退订（网格勾选卡片 + 全选/清空） -->
+    <div
+      class="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55"
+    >
+      <div
+        class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-[#243247]"
+      >
+        <div class="flex items-center gap-2">
+          <Bell class="h-4 w-4 text-slate-500 dark:text-slate-400" />
+          <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ $t('page.user.profile.notification.muteTitle') }}
+          </span>
+          <Tag color="blue" :bordered="false" class="!m-0 !rounded-full font-mono text-[11px]">
+            {{ mutedCategoryIds.length }}/{{ allCategoryIds.length }}
+          </Tag>
+        </div>
+
+        <div v-if="categoryOptions.length > 0" class="flex items-center gap-1">
+          <Button
+            type="link"
+            size="small"
+            class="!h-auto !px-1.5 !py-0 !text-xs"
+            @click="mutedCategoryIds = [...allCategoryIds]"
+          >
+            全选
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            class="!h-auto !px-1.5 !py-0 !text-xs"
+            @click="mutedCategoryIds = []"
+          >
+            清空
+          </Button>
+        </div>
       </div>
 
-      <h3 class="section-title mt">
-        {{ $t('page.user.profile.notification.muteTitle') }}
-      </h3>
-      <div class="section-hint">
+      <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">
         {{ $t('page.user.profile.notification.muteDesc') }}
-      </div>
-      <div v-if="categoryOptions.length > 0" class="section-row checkbox-block">
-        <CheckboxGroup v-model:value="mutedCategoryIds">
-          <div class="category-list">
-            <Checkbox v-for="item in categoryOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </Checkbox>
-          </div>
-        </CheckboxGroup>
-      </div>
-      <div v-else class="section-hint">
+      </p>
+
+      <CheckboxGroup
+        v-if="categoryOptions.length > 0"
+        v-model:value="mutedCategoryIds"
+        class="!grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4"
+      >
+        <label
+          v-for="opt in categoryOptions"
+          :key="opt.value"
+          :class="[
+            'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition-colors',
+            mutedCategoryIds.includes(opt.value)
+              ? 'border-blue-500/70 bg-blue-500/15 text-slate-900 dark:border-blue-400/70 dark:bg-blue-500/20 dark:text-white'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[#2c3d57] dark:bg-[#0d1424] dark:text-slate-300 dark:hover:border-[#3f5578] dark:hover:bg-[#131d31]',
+          ]"
+        >
+          <Checkbox :value="opt.value" />
+          <span class="truncate font-medium">{{ opt.label }}</span>
+        </label>
+      </CheckboxGroup>
+      <div v-else class="py-4 text-center text-xs text-slate-400">
         {{ $t('page.user.profile.notification.noCategories') }}
       </div>
+    </div>
 
+    <!-- 底部操作栏 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <span class="text-xs text-slate-500 dark:text-slate-400">
+        {{ $t('page.user.profile.notification.transactionalNote') }}
+      </span>
       <Button type="primary" :loading="saving" @click="handleSave">
         {{ $t('page.user.profile.notification.save') }}
       </Button>
-
-      <div class="section-hint footer-hint">
-        {{ $t('page.user.profile.notification.transactionalNote') }}
-      </div>
     </div>
-  </Page>
+  </div>
 </template>
-
-<style lang="scss" scoped>
-.notification-preference-page {
-  max-width: 560px;
-}
-
-.section-title {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-
-  &.mt {
-    margin-top: 24px;
-  }
-}
-
-.section-hint {
-  font-size: 12px;
-  color: hsl(var(--foreground) / 60%);
-  line-height: 1.6;
-}
-
-.section-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  margin-bottom: 16px;
-
-  .switch-label {
-    font-size: 14px;
-  }
-
-  .field-label {
-    font-size: 13px;
-    color: hsl(var(--foreground) / 60%);
-    margin-right: 8px;
-  }
-
-  &.checkbox-block {
-    display: block;
-
-    .category-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-    }
-  }
-}
-
-.footer-hint {
-  margin-top: 16px;
-}
-</style>

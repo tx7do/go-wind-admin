@@ -1,14 +1,31 @@
 ﻿<script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { LucideArrowLeft } from '@vben/icons';
+import {
+  LogIn,
+  Mail,
+  ShieldCheck,
+  User as UserIcon,
+} from 'lucide-vue-next';
 import { $t } from '@vben/locales';
 
-import { notification } from 'ant-design-vue';
+import {
+  Button,
+  Card,
+  notification,
+  Popconfirm,
+  TabPane,
+  Tabs,
+} from 'ant-design-vue';
 
-import { useUpdateUser } from '#/api';
+import {
+  type identityservicev1_User as User,
+  fetchUser,
+  useUpdateUser,
+} from '#/api';
 import { router } from '#/router';
 import { TabEnum } from '#/views/app/opm/user/detail/types';
 
@@ -16,9 +33,9 @@ import ApiLogPage from './api-log-page.vue';
 import BasicInfoPage from './basic-info-page.vue';
 import EditPasswordModal from './components/edit-password-modal.vue';
 import InternalMessagePage from './internal-message-page.vue';
+import LoginLogPage from './login-log-page.vue';
 
 const activeTab = ref<TabEnum>(TabEnum.BASIC_INFO);
-
 const route = useRoute();
 
 // 路由参数本就是字符串（uint64 ID → proto3 JSON 为字符串），直接透传
@@ -27,126 +44,160 @@ const userId = computed(() => {
   return Array.isArray(id) ? id[0]! : id;
 });
 
+const userData = ref<User>();
+const statusLoading = ref(false);
+const refreshKey = ref(0);
+
+const isDisabled = computed(() => userData.value?.status === 'DISABLED');
+
+async function loadUser() {
+  if (!userId.value) {
+    userData.value = undefined;
+    return;
+  }
+  try {
+    userData.value = await fetchUser({ id: userId.value });
+  } catch (error) {
+    console.error('Failed to fetch user detail:', error);
+  }
+}
+
+watch(userId, () => {
+  loadUser();
+}, { immediate: true });
+
 const { mutateAsync: updateUser } = useUpdateUser();
 
 const [Modal, modalApi] = useVbenModal({
-  // 连接抽离的组件
   connectedComponent: EditPasswordModal,
 });
 
-/* 打开模态窗口 */
-function openModal(create: boolean, userId?: any) {
+function openModal(create: boolean, id?: any) {
   modalApi.setData({
     create,
-    userId,
+    userId: id,
   });
-
   modalApi.open();
 }
 
-/**
- * 返回上一级页面
- */
 function goBack() {
   router.push('/opm/users');
 }
 
-/**
- * 禁用账户
- */
-async function handleBanAccount() {
+async function handleToggleAccountStatus() {
+  if (!userId.value) return;
+  const targetStatus = isDisabled.value ? 'NORMAL' : 'DISABLED';
+  statusLoading.value = true;
   try {
-    await updateUser({ id: userId.value, values: { status: 'DISABLED' } });
-
+    await updateUser({ id: userId.value, values: { status: targetStatus } });
     notification.success({
       message: $t('ui.notification.update_status_success'),
     });
+    await loadUser();
+    refreshKey.value += 1;
   } catch (error) {
-    console.error('Failed to disable user account:', error);
+    console.error('Failed to toggle user account status:', error);
     notification.error({
       message: $t('ui.notification.update_status_failed'),
     });
+  } finally {
+    statusLoading.value = false;
   }
 }
 
-/**
- * 编辑密码
- */
 function handleEditPassword() {
-  openModal(true, userId);
+  openModal(true, userId.value);
 }
 </script>
 
 <template>
   <Page content-class="flex flex-col gap-4">
     <template #title>
-      <div
-        style="
-          display: flex;
-          justify-content: flex-start;
-          align-items: center;
-          gap: 10px;
-        "
-      >
-        <a-button type="text" @click="goBack">
+      <div class="flex items-center gap-2.5">
+        <Button type="text" @click="goBack">
           <template #icon>
-            <LucideArrowLeft class="text-align:center" />
+            <LucideArrowLeft class="size-4" />
           </template>
-        </a-button>
-        <span>{{ $t('page.user.detail.title', { userId }) }}</span>
+        </Button>
+        <span class="text-base font-semibold">用户详情</span>
       </div>
     </template>
     <template #extra>
-      <a-popconfirm
-        :cancel-text="$t('ui.button.cancel')"
-        :ok-text="$t('ui.button.ok')"
-        :title="
-          $t('ui.text.do_you_want_disable', {
-            moduleName: $t('page.user.moduleName'),
-          })
-        "
-        @confirm="handleBanAccount"
-      >
-        <a-button class="mr-2" danger type="primary">
-          {{ $t('page.user.button.banAccount') }}
-        </a-button>
-      </a-popconfirm>
-      <a-button class="mr-2" type="primary" @click="handleEditPassword">
-        {{ $t('page.user.button.editPassword') }}
-      </a-button>
+      <div class="flex items-center gap-2">
+        <Popconfirm
+          :cancel-text="$t('ui.button.cancel')"
+          :ok-text="$t('ui.button.ok')"
+          :title="
+            isDisabled
+              ? '确定启用该账户吗？'
+              : $t('ui.text.do_you_want_disable', {
+                  moduleName: $t('page.user.moduleName'),
+                })
+          "
+          @confirm="handleToggleAccountStatus"
+        >
+          <Button :danger="!isDisabled" :loading="statusLoading">
+            {{ isDisabled ? '启用账户' : '禁用账户' }}
+          </Button>
+        </Popconfirm>
+        <Button type="primary" @click="handleEditPassword">
+          {{ $t('page.user.button.editPassword') }}
+        </Button>
+      </div>
     </template>
     <template #description>
-      <a-tabs
+      <Tabs
         v-model:active-key="activeTab"
         :tab-bar-style="{ marginBottom: 0 }"
       >
-        <a-tab-pane
-          :key="TabEnum.BASIC_INFO"
-          :tab="$t('page.user.detail.tab.basicInfo')"
-        />
-        <a-tab-pane
-          :key="TabEnum.API_AUDIT_LOG"
-          :tab="$t('page.user.detail.tab.apiAuditLog')"
-        />
-        <a-tab-pane
-          :key="TabEnum.INTERNAL_MESSAGE"
-          :tab="$t('page.user.detail.tab.internalMessage')"
-        />
-      </a-tabs>
+        <TabPane :key="TabEnum.BASIC_INFO">
+          <template #tab>
+            <span class="inline-flex items-center gap-1.5">
+              <UserIcon class="size-4" />
+              {{ $t('page.user.detail.tab.basicInfo') }}
+            </span>
+          </template>
+        </TabPane>
+        <TabPane :key="TabEnum.LOGIN_LOG">
+          <template #tab>
+            <span class="inline-flex items-center gap-1.5">
+              <LogIn class="size-4" />
+              登录日志
+            </span>
+          </template>
+        </TabPane>
+        <TabPane :key="TabEnum.API_AUDIT_LOG">
+          <template #tab>
+            <span class="inline-flex items-center gap-1.5">
+              <ShieldCheck class="size-4" />
+              {{ $t('page.user.detail.tab.apiAuditLog') }}
+            </span>
+          </template>
+        </TabPane>
+        <TabPane :key="TabEnum.INTERNAL_MESSAGE">
+          <template #tab>
+            <span class="inline-flex items-center gap-1.5">
+              <Mail class="size-4" />
+              {{ $t('page.user.detail.tab.internalMessage') }}
+            </span>
+          </template>
+        </TabPane>
+      </Tabs>
     </template>
 
-    <a-card v-show="activeTab === TabEnum.BASIC_INFO">
-      <BasicInfoPage :key="userId" :user-id="userId" />
-    </a-card>
-    <a-card v-show="activeTab === TabEnum.API_AUDIT_LOG">
+    <Card v-show="activeTab === TabEnum.BASIC_INFO">
+      <BasicInfoPage :key="`${userId}-${refreshKey}`" :user-id="userId" />
+    </Card>
+    <Card v-show="activeTab === TabEnum.LOGIN_LOG">
+      <LoginLogPage :key="userId" :user-id="userId" />
+    </Card>
+    <Card v-show="activeTab === TabEnum.API_AUDIT_LOG">
       <ApiLogPage :key="userId" :user-id="userId" />
-    </a-card>
-    <a-card v-show="activeTab === TabEnum.INTERNAL_MESSAGE">
+    </Card>
+    <Card v-show="activeTab === TabEnum.INTERNAL_MESSAGE">
       <InternalMessagePage :key="userId" :user-id="userId" />
-    </a-card>
+    </Card>
 
     <Modal />
   </Page>
 </template>
-
-<style></style>

@@ -1,22 +1,67 @@
 <template>
   <div class="app-container h-full flex flex-1 flex-col">
     <ProPage ref="pageRef" :config="pageConfig" @add="handleAdd" @edit="handleEdit">
+      <!-- 消息标题 -->
+      <template #title="scope: any">
+        <button
+          v-if="scope.row.title"
+          type="button"
+          class="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-blue-600 transition-colors hover:underline dark:text-blue-400"
+          @click="handleEdit(scope.row)"
+        >
+          {{ scope.row.title }}
+        </button>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 分类 -->
+      <template #categoryName="scope: any">
+        <ElTag v-if="scope.row.categoryName" size="small">
+          {{ scope.row.categoryName }}
+        </ElTag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
       <!-- 状态 -->
       <template #status="scope: any">
         <ElTag
+          v-if="scope.row.status"
           size="small"
           round
           :type="internalMessageStatusToType(scope.row.status)"
         >
           {{ internalMessageStatusLabel(scope.row.status) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
       </template>
 
       <!-- 类型 -->
       <template #type="scope: any">
-        <ElTag size="small" round :type="internalMessageTypeToType(scope.row.type)">
+        <ElTag
+          v-if="scope.row.type"
+          size="small"
+          round
+          :type="internalMessageTypeToType(scope.row.type)"
+        >
           {{ internalMessageTypeLabel(scope.row.type) }}
         </ElTag>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 发送人 -->
+      <template #senderName="scope: any">
+        <span v-if="scope.row.senderName" class="font-mono text-xs">
+          {{ scope.row.senderName }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 创建时间 -->
+      <template #createdAt="scope: any">
+        <span v-if="scope.row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(scope.row.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
       </template>
     </ProPage>
   </div>
@@ -26,6 +71,8 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElTag } from "element-plus";
+import { Plus } from "@element-plus/icons-vue";
+import dayjs from "dayjs";
 
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
@@ -100,32 +147,53 @@ const pageConfig = computed<ProPageConfig>(() => ({
       await deleteMessage({ id: ids as any });
     },
     toolbar: [],
-    toolbarRight: ["add"],
+    toolbarRight: [
+      {
+        name: "add",
+        label: "common.button.add",
+        attrs: { type: "primary", plain: false, icon: Plus },
+      },
+    ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     pagination: false,
     tableAttrs: { border: true, stripe: false },
     columns: [
-      { prop: "title", label: $t("pages.internal_message.title"), minWidth: 200 },
-      { prop: "categoryName", label: $t("pages.internal_message.categoryName"), minWidth: 150 },
+      {
+        prop: "title",
+        label: $t("pages.internal_message.title"),
+        minWidth: 240,
+        align: "left",
+        slotName: "title",
+      },
+      {
+        prop: "categoryName",
+        label: $t("pages.internal_message.categoryName"),
+        width: 140,
+        slotName: "categoryName",
+      },
       {
         prop: "status",
         label: $t("pages.internal_message.status"),
-        width: 120,
+        width: 110,
         slotName: "status",
       },
       {
         prop: "type",
         label: $t("pages.internal_message.type"),
-        width: 120,
+        width: 110,
         slotName: "type",
       },
-      { prop: "senderName", label: $t("pages.internal_message.senderName"), minWidth: 120 },
+      {
+        prop: "senderName",
+        label: $t("pages.internal_message.senderName"),
+        width: 130,
+        slotName: "senderName",
+      },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
-        width: 160,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        width: 168,
+        slotName: "createdAt",
       },
       {
         prop: "action",

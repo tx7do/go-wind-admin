@@ -2,6 +2,8 @@
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
+import { Progress, Tag } from 'ant-design-vue';
+
 import { useMyTenantUsage } from '#/api';
 
 /**
@@ -81,12 +83,12 @@ const quotaLabel = (quotaType?: string): string => {
             <span class="quota-numbers">
               {{ currentOf(q.quotaType) }}{{ unitOf(q.quotaType) }} /
               {{ num(q.quotaValue) }}{{ unitOf(q.quotaType) }}
-              <a-tag v-if="pctOf(q.quotaType, q.quotaValue) >= 100" color="error">
+              <Tag v-if="pctOf(q.quotaType, q.quotaValue) >= 100" color="error">
                 {{ $t('page.user.profile.usage.reached') }}
-              </a-tag>
+              </Tag>
             </span>
           </div>
-          <a-progress
+          <Progress
             size="small"
             :percent="pctOf(q.quotaType, q.quotaValue)"
             :status="

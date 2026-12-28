@@ -14,6 +14,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   HistoryOutlined,
+  PlayCircleOutlined,
   PlusOutlined,
   RollbackOutlined,
 } from '@ant-design/icons';
@@ -22,21 +23,38 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiAgentApp as AiAgentApp } from '@/api/generated/admin/service/v1';
 import {
+  fetchGetAiAgentApp,
   fetchListAiAgentApps,
   useCreateAiAgentApp,
   useDeleteAiAgentApp,
+  useRunAiAgentApp,
   useUpdateAiAgentApp,
 } from '@/api/hooks/ai-agent';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import AgentCanvas from './agent-canvas';
+import AgentCanvas, { TestRunDrawer } from './agent-canvas';
 import AgentRunsDrawer from './agent-runs-drawer';
 import AgentRevisionsDrawer from './agent-revisions-drawer';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 
 /**
- * AI Agent 编排应用列表（M1）：
- * 基本信息在这里维护，画布与试运行进全屏编辑器（agent-canvas.tsx）。
+ * 从应用 graph JSON 中解析 start 节点声明的 inputVars。
+ */
+function parseStartInputVars(graph?: string): Array<{ name?: string; label?: string; required?: boolean }> {
+  if (!graph) return [];
+  try {
+    const parsed = JSON.parse(graph);
+    const startNode = (parsed.nodes ?? []).find((n: any) => n.type === 'start');
+    return Array.isArray(startNode?.data?.inputVars) ? startNode.data.inputVars : [];
+  } catch {
+    // 非法 JSON 图配置按无输入变量处理
+    return [];
+  }
+}
+
+/**
+ * AI Agent 编排应用列表：
+ * 基本信息、画布编辑与试运行均可从列表直接进入；试运行复用画布同款 TestRunDrawer。
  */
 const AiAgentAppManagement = () => {
   const { t } = useTranslation('ai-agent');
@@ -51,6 +69,9 @@ const AiAgentAppManagement = () => {
   );
   const [editing, setEditing] = useState<AiAgentApp | undefined>();
   const [canvasApp, setCanvasApp] = useState<AiAgentApp | undefined>();
+  const [testRunApp, setTestRunApp] = useState<AiAgentApp | undefined>();
+  const [testRunInputVars, setTestRunInputVars] = useState<Array<{ name?: string; label?: string; required?: boolean }>>([]);
+  const [testRunLoading, setTestRunLoading] = useState(false);
   const [runsApp, setRunsApp] = useState<AiAgentApp | undefined>();
   const [revisionsApp, setRevisionsApp] = useState<AiAgentApp | undefined>();
 
@@ -76,6 +97,25 @@ const AiAgentAppManagement = () => {
   const deleteMutation = useDeleteAiAgentApp();
   const createMutation = useCreateAiAgentApp();
   const updateMutation = useUpdateAiAgentApp();
+  const runMutation = useRunAiAgentApp();
+
+  const handleOpenTestRun = (record: AiAgentApp) => {
+    setTestRunApp(record);
+    setTestRunInputVars(parseStartInputVars(record.graph));
+    if (!record.id) return;
+    // 列表行字段可能被裁剪/滞后，graph 事实源走 Get
+    setTestRunLoading(true);
+    fetchGetAiAgentApp(record.id)
+      .then((detail) => {
+        setTestRunApp((prev) => (prev?.id === detail.id ? detail : prev));
+        setTestRunInputVars(parseStartInputVars(detail.graph));
+      })
+      .catch((error: any) => {
+        console.error('[ai-agent] load app detail for test run failed:', error);
+        message.error(error?.message || t('canvas.loadFailed'));
+      })
+      .finally(() => setTestRunLoading(false));
+  };
 
   const handleDelete = async (record: AiAgentApp) => {
     if (!record.id) return;
@@ -185,6 +225,12 @@ const AiAgentAppManagement = () => {
                 setEditing(record);
                 setFormOpen(true);
               },
+            },
+            {
+              key: 'testRun',
+              label: t('testRun'),
+              icon: <PlayCircleOutlined />,
+              onClick: () => handleOpenTestRun(record),
             },
             {
               key: 'runs',
@@ -308,6 +354,18 @@ const AiAgentAppManagement = () => {
           setCanvasApp(undefined);
           refresh();
         }}
+      />
+      <TestRunDrawer
+        open={!!testRunApp}
+        appId={testRunApp?.id}
+        appName={testRunApp?.name}
+        inputVars={testRunInputVars}
+        loading={testRunLoading}
+        onClose={() => {
+          setTestRunApp(undefined);
+          setTestRunInputVars([]);
+        }}
+        runMutation={runMutation}
       />
       <AgentRunsDrawer open={!!runsApp} app={runsApp} onClose={() => setRunsApp(undefined)} />
       <AgentRevisionsDrawer

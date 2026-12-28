@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { Listy, Button, Drawer, Form, Input, App } from 'antd';
+import { Button, Drawer, Form, Input, Tag, App } from 'antd';
 import { MailOutlined, MobileOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { useGetUserProfile } from '@/api/hooks/user-profile';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
-
-const ICON_STYLE = { fontSize: 40 };
 
 interface AccountBindProps {
   onSwitchTab: (key: string) => void;
@@ -31,31 +29,11 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
   const { data: user } = useGetUserProfile();
 
   const [bindOpen, setBindOpen] = useState(false);
-  // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(bindOpen, () => setBindOpen(false));
   const [bindForm] = Form.useForm();
   const [codeSent, setCodeSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
-
-  const bindList = [
-    {
-      key: 'email',
-      title: t('accountBind.email'),
-      description: user?.email
-        ? t('accountBind.bound', { value: maskEmail(user.email) })
-        : t('accountBind.unbound'),
-      icon: <MailOutlined style={ICON_STYLE} />,
-    },
-    {
-      key: 'phone',
-      title: t('accountBind.phone'),
-      description: user?.mobile
-        ? t('accountBind.bound', { value: maskPhone(user.mobile) })
-        : t('accountBind.unbound'),
-      icon: <MobileOutlined style={ICON_STYLE} />,
-    },
-  ];
 
   const openBind = () => {
     bindForm.setFieldsValue({ email: user?.email ?? '' });
@@ -99,7 +77,6 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
       });
       message.success(t('accountBind.bindSuccess'));
       setBindOpen(false);
-      // 刷新用户信息以更新绑定状态展示（本页读 getMe，顶栏头像等也读 getMe）
       queryClient.invalidateQueries({ queryKey: ['getMe'] });
     } catch (error: any) {
       console.error('Failed to verify bind code:', error);
@@ -109,60 +86,79 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
     }
   };
 
+  const bindList = [
+    {
+      key: 'email',
+      title: t('accountBind.email'),
+      bound: !!user?.email,
+      valueText: user?.email ? maskEmail(user.email) : '',
+      description: user?.email
+        ? t('accountBind.bound', { value: maskEmail(user.email) })
+        : t('accountBind.unbound'),
+      icon: <MailOutlined className="text-lg" />,
+    },
+    {
+      key: 'phone',
+      title: t('accountBind.phone'),
+      bound: !!user?.mobile,
+      valueText: user?.mobile ? maskPhone(user.mobile) : '',
+      description: user?.mobile
+        ? t('accountBind.bound', { value: maskPhone(user.mobile) })
+        : t('accountBind.unbound'),
+      icon: <MobileOutlined className="text-lg" />,
+    },
+  ];
+
   return (
     <>
-      {/* antd 6 弃用 List（提示改用 Listy），这里用 Listy + 自绘行还原原
-          List.Item.Meta(avatar) + actions 的观感：行距/配色按原 List 样式 token
-          写死（item padding 8px 0、头像右距 16、标题下 4px、描述用
-          colorTextDescription、actions 与内容间距 24px、按钮间 8px），
-          分隔线只在行间（末行无线）。 */}
-      <Listy
-        items={bindList}
-        rowKey="key"
-        styles={{ item: { padding: '8px 0', background: 'transparent' } }}
-        itemRender={(item, index) => (
+      <div className="max-w-[720px] space-y-3">
+        {bindList.map((item) => (
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 24,
-              borderBottom:
-                index < bindList.length - 1
-                  ? '1px solid var(--ant-color-split)'
-                  : undefined,
-            }}
+            key={item.key}
+            className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
           >
-            <div style={{ display: 'flex', alignItems: 'flex-start', flex: 1, minWidth: 0, gap: 16 }}>
-              {item.icon}
-              <div style={{ minWidth: 0 }}>
-                <div
-                  style={{
-                    fontSize: 14,
-                    color: 'var(--ant-color-text)',
-                    marginBottom: 4,
-                  }}
-                >
-                  {item.title}
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div
+                className={
+                  item.bound
+                    ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+                    : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-500 dark:bg-[#1a2436] dark:text-slate-400'
+                }
+              >
+                {item.icon}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {item.title}
+                  </span>
+                  <Tag color={item.bound ? 'success' : 'default'} className="!m-0">
+                    {item.bound ? '已绑定' : '未绑定'}
+                  </Tag>
                 </div>
-                <div style={{ fontSize: 14, color: 'var(--ant-color-text-description)' }}>
-                  {item.description}
+                <div className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                  {item.bound ? (
+                    <span className="font-mono">{item.valueText}</span>
+                  ) : (
+                    item.description
+                  )}
                 </div>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 8 }}>
+
+            <div className="flex shrink-0 items-center gap-2">
               {item.key === 'email' && (
-                <Button type="link" size="small" onClick={openBind}>
+                <Button type="primary" ghost size="small" onClick={openBind}>
                   {user?.email ? t('accountBind.rebind') : t('accountBind.bindNow')}
                 </Button>
               )}
-              <Button type="link" size="small" onClick={() => onSwitchTab('1')}>
+              <Button size="small" onClick={() => onSwitchTab('1')}>
                 {t('accountBind.modify')}
               </Button>
             </div>
           </div>
-        )}
-      />
+        ))}
+      </div>
 
       <Drawer
         title={t('accountBind.bindEmailTitle')}
@@ -171,7 +167,7 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
         size={480}
         destroyOnHidden
         footer={
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <div className="flex justify-end gap-2">
             <Button onClick={guardClose}>{t('common:button.cancel')}</Button>
             <Button type="primary" loading={verifying} onClick={handleVerify}>
               {t('common:button.ok')}
@@ -179,27 +175,30 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
           </div>
         }
       >
-        <Form form={bindForm} layout="horizontal" labelCol={{ flex: '0 0 120px' }} wrapperCol={{ flex: 'auto' }} onValuesChange={handleValuesChange}>
-          <Form.Item
-            name="email"
-            label={t('accountBind.newEmail')}
-            rules={[{ required: true, message: t('accountBind.newEmailRequired') }]}
-          >
-            <Input placeholder={t('accountBind.newEmailPlaceholder')} />
-          </Form.Item>
-          <Form.Item
-            name="code"
-            label={t('accountBind.vcode')}
-            rules={[{ required: true, message: t('accountBind.vcodeRequired') }]}
-          >
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Input placeholder={t('accountBind.vcodePlaceholder')} />
-              <Button disabled={codeSent} loading={sending} onClick={handleSendCode}>
-                {codeSent ? t('accountBind.codeSent') : t('accountBind.sendVcode')}
-              </Button>
-            </div>
-          </Form.Item>
-        </Form>
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <Form form={bindForm} layout="vertical" onValuesChange={handleValuesChange}>
+            <Form.Item
+              name="email"
+              label={t('accountBind.newEmail')}
+              rules={[{ required: true, message: t('accountBind.newEmailRequired') }]}
+            >
+              <Input className="font-mono" placeholder={t('accountBind.newEmailPlaceholder')} />
+            </Form.Item>
+            <Form.Item
+              name="code"
+              label={t('accountBind.vcode')}
+              rules={[{ required: true, message: t('accountBind.vcodeRequired') }]}
+              className="!mb-0"
+            >
+              <div className="flex gap-2">
+                <Input className="font-mono tabular-nums" placeholder={t('accountBind.vcodePlaceholder')} />
+                <Button disabled={codeSent} loading={sending} onClick={handleSendCode}>
+                  {codeSent ? t('accountBind.codeSent') : t('accountBind.sendVcode')}
+                </Button>
+              </div>
+            </Form.Item>
+          </Form>
+        </div>
       </Drawer>
     </>
   );

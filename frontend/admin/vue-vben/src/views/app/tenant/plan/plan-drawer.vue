@@ -286,7 +286,7 @@ function setLoading(loading: boolean) {
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-full max-w-[640px]">
+  <Drawer :title="getTitle" placement="left" class="w-full max-w-[640px]">
     <BaseForm class="mx-0">
       <template #moduleWhitelist>
         <div class="w-full">

@@ -95,6 +95,7 @@
       v-model="detailVisible"
       :title="$t('pages.notification_delivery.detailTitle')"
       size="560px"
+      append-to-body
       destroy-on-close
       @closed="detailRecord = undefined"
     >
@@ -330,7 +331,7 @@ const pageConfig = computed<ProPageConfig<NotificationDelivery>>(() => ({
         type: "select",
         label: $t("pages.notification_delivery.channel"),
         field: "channel",
-        attrs: { placeholder: $t("common.placeholder.select"), clearable: true },
+        attrs: { placeholder: $t("common.placeholder.select"), clearable: true, filterable: true },
         options: notificationDeliveryChannelFilterList.value,
       },
       {

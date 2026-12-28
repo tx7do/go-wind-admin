@@ -2,16 +2,57 @@
   <!-- 对齐 React OrgList：统一单张 L1 卡片（顶栏回显 + 全宽租户选择 + 搜索与 3 枚直出工具钮） -->
   <div class="dept-container rounded-xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-[#111827]">
     <div class="org-header border-b border-slate-200 dark:border-white/[0.08]">
-      <div class="text-sm font-semibold text-[color:var(--el-text-color-primary)]">
-        {{ $t("pages.org_unit.moduleName") }}
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-semibold text-[color:var(--el-text-color-primary)]">
+          {{ $t("pages.org_unit.moduleName") }}
+        </span>
+        <div class="flex shrink-0 items-center gap-0.5">
+          <ElButton
+            text
+            circle
+            size="small"
+            :title="$t('common.tree.expand_all')"
+            @click="handleMenuExpandAll"
+          >
+            <ElIcon :size="14"><Expand /></ElIcon>
+          </ElButton>
+          <ElButton
+            text
+            circle
+            size="small"
+            :title="$t('common.tree.collapse_all')"
+            @click="handleMenuCollapseAll"
+          >
+            <ElIcon :size="14"><Fold /></ElIcon>
+          </ElButton>
+          <ElButton
+            text
+            circle
+            size="small"
+            :title="$t('common.tree.unselect_all')"
+            @click="handleMenuUnselectedAll"
+          >
+            <ElIcon :size="14"><CircleClose /></ElIcon>
+          </ElButton>
+        </div>
       </div>
-      <div class="current-node" :title="selectedTitle">
-        <span class="current-label">{{
-          $t("pages.org_unit.currentSelection")
-        }}</span>
-        <span class="current-value">{{
-          selectedTitle || $t("pages.org_unit.allUnits")
-        }}</span>
+
+      <div
+        class="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs dark:border-[#243247] dark:bg-[#0f172a]/55"
+        :title="selectedTitle || $t('pages.org_unit.allUnits')"
+      >
+        <span class="shrink-0 text-slate-500 dark:text-slate-400">
+          {{ $t("pages.org_unit.currentSelection") }}
+        </span>
+        <span
+          :class="
+            selectedTitle
+              ? 'truncate font-medium text-blue-600 dark:text-blue-300'
+              : 'truncate font-medium text-slate-600 dark:text-slate-300'
+          "
+        >
+          {{ selectedTitle || $t("pages.org_unit.allUnits") }}
+        </span>
       </div>
 
       <ElSelect
@@ -31,42 +72,13 @@
         />
       </ElSelect>
 
-      <div class="search-wrapper">
-        <ElInput
-          v-model="searchValue"
-          class="search-input"
-          clearable
-          :placeholder="$t('common.input-search.placeholder')"
-          :prefix-icon="Search"
-        />
-        <ElButton
-          text
-          circle
-          size="small"
-          :title="$t('common.tree.expand_all')"
-          @click="handleMenuExpandAll"
-        >
-          <ElIcon :size="14"><Expand /></ElIcon>
-        </ElButton>
-        <ElButton
-          text
-          circle
-          size="small"
-          :title="$t('common.tree.collapse_all')"
-          @click="handleMenuCollapseAll"
-        >
-          <ElIcon :size="14"><Fold /></ElIcon>
-        </ElButton>
-        <ElButton
-          text
-          circle
-          size="small"
-          :title="$t('common.tree.unselect_all')"
-          @click="handleMenuUnselectedAll"
-        >
-          <ElIcon :size="14"><CircleClose /></ElIcon>
-        </ElButton>
-      </div>
+      <ElInput
+        v-model="searchValue"
+        class="w-full"
+        clearable
+        :placeholder="$t('common.input-search.placeholder')"
+        :prefix-icon="Search"
+      />
     </div>
 
     <div class="tree-scroll">
@@ -353,17 +365,6 @@ onMounted(async () => {
     flex-shrink: 0;
   }
 
-  .search-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    .search-input {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
   .tree-scroll {
     flex: 1;
     overflow-y: auto;
@@ -388,27 +389,6 @@ onMounted(async () => {
 
     :deep(.el-tree-node__label) {
       font-size: 13px;
-    }
-  }
-
-  .current-node {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font-size: 13px;
-
-    .current-label {
-      color: var(--el-text-color-secondary);
-      white-space: nowrap;
-    }
-
-    .current-value {
-      color: var(--el-text-color-primary);
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
   }
 

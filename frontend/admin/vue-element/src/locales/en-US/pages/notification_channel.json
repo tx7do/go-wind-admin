@@ -92,5 +92,15 @@
   "sectionBasic": "Basic Info",
   "sectionConfig": "Connection & Credentials",
   "sectionStatus": "Status & Notes",
-  "shortEdit": "Edit"
+  "shortEdit": "Edit",
+  "extGroup": {
+    "IM": "IM / Chat",
+    "PUSH": "Personal Push",
+    "MOBILE": "Mobile Push",
+    "SMS": "SMS / Messaging",
+    "MAIL": "Email API",
+    "AUTO": "Automation",
+    "OPS": "Ops Alerting",
+    "EXT": "Other Channels"
+  }
 }

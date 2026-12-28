@@ -279,16 +279,22 @@ const NotificationChannelManagement = () => {
   };
 
   const searchTypeOptions = useMemo(() => {
+    const groups = extTypeOptions.map((g) => ({
+      label: g.label,
+      title: g.label,
+      options:
+        g.group === 'SMS'
+          ? [{ label: t('typeSms'), value: 'SMS' }, ...g.options]
+          : g.options,
+    }));
+    const hasSmsGroup = extTypeOptions.some((g) => g.group === 'SMS');
     const base = [
       { label: t('typeEmail'), value: 'EMAIL' },
       { label: t('typeWebhook'), value: 'WEBHOOK' },
-      { label: t('typeSms'), value: 'SMS' },
+      ...(hasSmsGroup ? [] : [{ label: t('typeSms'), value: 'SMS' }]),
     ];
-    for (const s of schemas) {
-      base.push({ label: String(s.label), value: String(s.type) });
-    }
-    return base;
-  }, [schemas, t]);
+    return [...base, ...groups];
+  }, [extTypeOptions, t]);
 
   const tlsLabelMap: Record<string, string> = {
     NONE: t('tlsNone'),
@@ -306,7 +312,7 @@ const NotificationChannelManagement = () => {
     {
       title: t('type'),
       dataIndex: 'type',
-      width: 120,
+      width: 140,
       valueType: 'select',
       fieldProps: {
         allowClear: true,

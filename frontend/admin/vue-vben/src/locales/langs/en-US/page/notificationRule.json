@@ -40,5 +40,8 @@
   "sectionTarget": "Channel Config & Subscribers",
   "sectionStatus": "Status & Notes",
   "shortEdit": "Edit",
-  "subscribers": "Subscribers"
+  "subscribers": "Subscribers",
+  "subscriberUsers": "In-app subscribers",
+  "subscriberEmails": "Email subscribers",
+  "subscriberPhones": "Phone subscribers"
 }

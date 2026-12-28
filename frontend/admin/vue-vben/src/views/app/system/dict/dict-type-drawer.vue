@@ -82,6 +82,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
 const closeGuard = useFormCloseGuard(baseFormApi);
 
 const [Drawer, drawerApi] = useVbenDrawer({
+  placement: 'left',
   onBeforeClose: () => closeGuard.onBeforeClose(),
   onCancel() {
     drawerApi.close();

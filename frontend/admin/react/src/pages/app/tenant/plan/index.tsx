@@ -10,22 +10,25 @@ import PlanQuotaList from './PlanQuotaList';
  * 使用 SplitPane 实现左右分栏布局：左侧套餐目录，右侧套餐配额（窄容器自动上下堆叠）
  */
 const PlanManagement = () => {
-  const [currentPlanId, setCurrentPlanId] = useState<number | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<any | null>(null);
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <SplitPane>
         <SplitPane.Panel
           collapsible
-          defaultSize="45%"
-          min="25%"
-          max="75%"
+          defaultSize="48%"
+          min="28%"
+          max="72%"
           style={{ display: 'flex', flexDirection: 'column' }}
         >
-          <PlanList currentPlanId={currentPlanId} onPlanSelect={setCurrentPlanId} />
+          <PlanList
+            currentPlanId={currentPlan?.id ?? null}
+            onPlanSelect={(plan) => setCurrentPlan(plan)}
+          />
         </SplitPane.Panel>
         <SplitPane.Panel style={{ display: 'flex', flexDirection: 'column' }}>
-          <PlanQuotaList planId={currentPlanId} />
+          <PlanQuotaList planId={currentPlan?.id ?? null} plan={currentPlan} />
         </SplitPane.Panel>
       </SplitPane>
     </ContentContainer>

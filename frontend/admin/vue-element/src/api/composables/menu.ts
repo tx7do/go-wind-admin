@@ -290,5 +290,19 @@ export function buildMenuTree(menus: Menu[], excludeId?: string): Menu[] {
     if (menu?.name) menu.name = t(menu?.name ?? "");
     tree.push(menu);
   }
+  sortMenuTree(tree);
   return tree;
+}
+
+function sortMenuTree(nodes: Menu[]) {
+  nodes.sort((a, b) => {
+    const orderDiff = (a.meta?.order ?? 0) - (b.meta?.order ?? 0);
+    if (orderDiff !== 0) return orderDiff;
+    return Number(a.id ?? 0) - Number(b.id ?? 0);
+  });
+  for (const node of nodes) {
+    if (node.children?.length) {
+      sortMenuTree(node.children);
+    }
+  }
 }

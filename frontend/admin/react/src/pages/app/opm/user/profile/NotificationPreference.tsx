@@ -1,23 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Checkbox, TimePicker, Spin, Switch, Typography, App } from 'antd';
+import { Button, Checkbox, TimePicker, Spin, Switch, Tag, App } from 'antd';
+import { BellOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import dayjs, { type Dayjs } from 'dayjs';
-
-const { Text, Title } = Typography;
-
-/**
- * 个人中心「通知偏好」：实时推送静音时段 + 站内信分类退订（仅全员广播）。
- *
- * 后端语义（通知域 P3）：
- *  - 静音时段只抑制 SSE 实时推送（桌面通知/角标即时性），收件行照常落库；
- *  - 分类退订只约束全员广播，点对点定向发送不受影响。
- * 验证码等事务性出站邮件不经偏好层，不受本页任何配置影响。
- *
- * 静音时段使用两个独立的时间选择器（而非 RangePicker），以支持跨零点窗口（如 22:00 至 08:00）。
- * RangePicker 会强制 start < end，无法表达合法的跨天区间。
- */
 
 const minutesToDayjs = (minutes: number) => dayjs().startOf('day').add(minutes, 'minute');
 
@@ -43,7 +30,7 @@ const NotificationPreference = () => {
   const [quietEnabled, setQuietEnabled] = useState<boolean>(false);
   const [quietStart, setQuietStart] = useState<Dayjs | undefined>(minutesToDayjs(1320));
   const [quietEnd, setQuietEnd] = useState<Dayjs | undefined>(minutesToDayjs(480));
-  const [mutedCategoryIds, setMutedCategoryIds] = useState<string[]>([]); // 分类 id 为 uint64 字符串
+  const [mutedCategoryIds, setMutedCategoryIds] = useState<string[]>([]);
 
   useEffect(() => {
     const pref = prefQuery.data;
@@ -85,34 +72,46 @@ const NotificationPreference = () => {
   }, [quietEnabled, quietStart, quietEnd, mutedCategoryIds, prefQuery, message, t]);
 
   if (prefQuery.isLoading) {
-    return <Spin style={{ display: 'block', margin: '48px auto' }} />;
+    return <Spin className="my-12 block" />;
   }
 
   const categoryOptions = (categoriesQuery.data?.items ?? []).map((c) => ({
     label: c.name ?? '',
     value: c.id ?? '',
   }));
+  const allCategoryIds = categoryOptions.map((c) => c.value);
 
   return (
-    <div style={{ maxWidth: 560 }}>
-      <Title level={5} style={{ marginBottom: 4 }}>{t('notification.quietTitle')}</Title>
-      <Text type="secondary">{t('notification.quietDesc')}</Text>
-      <div style={{ marginTop: 12, marginBottom: 16 }}>
-        <Switch
-          checked={quietEnabled}
-          onChange={(checked) => setQuietEnabled(checked)}
-          checkedChildren={t('notification.on')}
-          unCheckedChildren={t('notification.off')}
-        />
-        <span style={{ marginLeft: 8 }}>{t('notification.quietEnable')}</span>
-      </div>
-      {quietEnabled && (
-        <div style={{ marginBottom: 16 }}>
-          <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
-            {t('notification.quietTimeRange')}
-          </Text>
-          {/* 两个独立的时间选择器，支持跨零点窗口（如 22:00 至 08:00） */}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+    <div className="max-w-[760px] space-y-4">
+      {/* 卡片 1：静音时段 */}
+      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+              <ClockCircleOutlined />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {t('notification.quietTitle')}
+              </div>
+              <div className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {t('notification.quietDesc')}
+              </div>
+            </div>
+          </div>
+          <Switch
+            checked={quietEnabled}
+            onChange={(checked) => setQuietEnabled(checked)}
+            checkedChildren={t('notification.on')}
+            unCheckedChildren={t('notification.off')}
+          />
+        </div>
+
+        {quietEnabled && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-[#243247]">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {t('notification.quietTimeRange')}
+            </span>
             <TimePicker
               value={quietStart}
               onChange={(value) => setQuietStart(value ?? undefined)}
@@ -120,9 +119,9 @@ const NotificationPreference = () => {
               minuteStep={5}
               allowClear={false}
               placeholder={t('notification.startTime')}
-              style={{ width: 130 }}
+              className="w-[120px] font-mono tabular-nums"
             />
-            <span>-</span>
+            <span className="text-slate-400">→</span>
             <TimePicker
               value={quietEnd}
               onChange={(value) => setQuietEnd(value ?? undefined)}
@@ -130,34 +129,93 @@ const NotificationPreference = () => {
               minuteStep={5}
               allowClear={false}
               placeholder={t('notification.endTime')}
-              style={{ width: 130 }}
+              className="w-[120px] font-mono tabular-nums"
             />
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+              支持跨零点时段（如 22:00 → 08:00）
+            </span>
           </div>
-        </div>
-      )}
-
-      <Title level={5} style={{ marginBottom: 4, marginTop: 24 }}>{t('notification.muteTitle')}</Title>
-      <Text type="secondary">{t('notification.muteDesc')}</Text>
-      <div style={{ marginTop: 12, marginBottom: 16 }}>
-        {categoryOptions.length > 0 ? (
-          <Checkbox.Group
-            options={categoryOptions}
-            value={mutedCategoryIds}
-            onChange={(values) => setMutedCategoryIds(values as string[])}
-            style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}
-          />
-        ) : (
-          <Text type="secondary">{t('notification.noCategories')}</Text>
         )}
       </div>
 
-      <Button type="primary" onClick={handleSave} loading={saving}>
-        {t('notification.save')}
-      </Button>
+      {/* 卡片 2：分类退订（网格勾选卡片 + 全选/清空） */}
+      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-[#243247]">
+          <div className="flex items-center gap-2">
+            <BellOutlined className="text-slate-500 dark:text-slate-400" />
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t('notification.muteTitle')}
+            </span>
+            <Tag color="blue" variant="filled" className="!m-0 !rounded-full font-mono text-[11px]">
+              {mutedCategoryIds.length}/{allCategoryIds.length}
+            </Tag>
+          </div>
+          {categoryOptions.length > 0 && (
+            <div className="flex items-center gap-1">
+              <Button
+                type="link"
+                size="small"
+                className="!h-auto !px-1.5 !py-0 !text-xs"
+                onClick={() => setMutedCategoryIds(allCategoryIds)}
+              >
+                全选
+              </Button>
+              <Button
+                type="link"
+                size="small"
+                className="!h-auto !px-1.5 !py-0 !text-xs"
+                onClick={() => setMutedCategoryIds([])}
+              >
+                清空
+              </Button>
+            </div>
+          )}
+        </div>
 
-      <Text type="secondary" style={{ display: 'block', marginTop: 16, fontSize: 12 }}>
-        {t('notification.transactionalNote')}
-      </Text>
+        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+          {t('notification.muteDesc')}
+        </p>
+
+        {categoryOptions.length > 0 ? (
+          <Checkbox.Group
+            className="!grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4"
+            value={mutedCategoryIds}
+            onChange={(values) => setMutedCategoryIds(values as string[])}
+          >
+            {categoryOptions.map((opt) => {
+              const checked = mutedCategoryIds.includes(opt.value);
+              return (
+                <label
+                  key={opt.value}
+                  className={
+                    'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition-colors ' +
+                    (checked
+                      ? 'border-blue-500/70 bg-blue-500/15 text-slate-900 dark:border-blue-400/70 dark:bg-blue-500/20 dark:text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[#2c3d57] dark:bg-[#0d1424] dark:text-slate-300 dark:hover:border-[#3f5578] dark:hover:bg-[#131d31]')
+                  }
+                >
+                  <Checkbox value={opt.value} />
+                  <span className="truncate font-medium">{opt.label}</span>
+                </label>
+              );
+            })}
+          </Checkbox.Group>
+        ) : (
+          <div className="py-4 text-center text-xs text-slate-400">
+            {t('notification.noCategories')}
+          </div>
+        )}
+      </div>
+
+      {/* 底部操作栏 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {t('notification.transactionalNote')}
+        </span>
+        <Button type="primary" onClick={handleSave} loading={saving}>
+          {t('notification.save')}
+        </Button>
+      </div>
     </div>
   );
 };
