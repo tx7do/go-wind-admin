@@ -11,42 +11,55 @@ import "workflow/service/v1/workflow.proto";
 // 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
 // 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
 service WorkflowService {
+  // 创建流程定义
   rpc CreateWorkflowDefinition (workflow.service.v1.CreateWorkflowDefinitionRequest) returns (workflow.service.v1.WorkflowDefinition) {
     option (google.api.http) = { post: "/admin/v1/workflow/create-workflow-definition" body: "*" };
   }
+  // 查询流程定义列表
   rpc ListWorkflowDefinition (pagination.PagingRequest) returns (workflow.service.v1.ListWorkflowDefinitionResponse) {
     option (google.api.http) = { get: "/admin/v1/workflow/list-workflow-definition" };
   }
+  // 更新流程定义（仅允许切换 definition_status）
   rpc UpdateWorkflowDefinition (workflow.service.v1.UpdateWorkflowDefinitionRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = { post: "/admin/v1/workflow/update-workflow-definition" body: "*" };
   }
+  // 查询流程定义详情
   rpc GetWorkflowDefinition (workflow.service.v1.GetWorkflowDefinitionRequest) returns (workflow.service.v1.WorkflowDefinition) {
     option (google.api.http) = { get: "/admin/v1/workflow/get-workflow-definition" };
   }
+  // 提交申请
   rpc SubmitApply (workflow.service.v1.SubmitApplyRequest) returns (workflow.service.v1.SubmitApplyResponse) {
     option (google.api.http) = { post: "/admin/v1/workflow/submit-apply" body: "*" };
   }
+  // 审批任务（通过/驳回）
   rpc AuditTask (workflow.service.v1.AuditTaskRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = { post: "/admin/v1/workflow/audit-task" body: "*" };
   }
+  // 撤回申请（仅申请人本人，仅进行中的实例）
   rpc WithdrawApply (workflow.service.v1.WithdrawApplyRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = { post: "/admin/v1/workflow/withdraw-apply" body: "*" };
   }
+  // 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
   rpc GetApplyForm (workflow.service.v1.GetApplyFormRequest) returns (workflow.service.v1.GetApplyFormResponse) {
     option (google.api.http) = { get: "/admin/v1/workflow/get-apply-form" };
   }
+  // 查询我的任务（待办/已办/我的申请）
   rpc GetMyTasks (workflow.service.v1.GetMyTasksRequest) returns (workflow.service.v1.GetMyTasksResponse) {
     option (google.api.http) = { get: "/admin/v1/workflow/get-my-tasks" };
   }
+  // 查询任务详情
   rpc GetTask (workflow.service.v1.GetTaskRequest) returns (workflow.service.v1.GetTaskResponse) {
     option (google.api.http) = { get: "/admin/v1/workflow/get-task" };
   }
+  // 设置审批委托（审批人指定代理人，待办自动转发）
   rpc SetWorkflowDelegation (workflow.service.v1.SetWorkflowDelegationRequest) returns (workflow.service.v1.WorkflowDelegation) {
     option (google.api.http) = { post: "/admin/v1/workflow/set-workflow-delegation" body: "*" };
   }
+  // 查询审批委托列表
   rpc ListWorkflowDelegation (pagination.PagingRequest) returns (workflow.service.v1.ListWorkflowDelegationResponse) {
     option (google.api.http) = { get: "/admin/v1/workflow/list-workflow-delegation" };
   }
+  // 删除审批委托
   rpc DeleteWorkflowDelegation (workflow.service.v1.DeleteWorkflowDelegationRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = { post: "/admin/v1/workflow/delete-workflow-delegation" body: "*" };
   }
