@@ -138,6 +138,37 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt_private_ke
 openssl pkey -in jwt_private_key.pem -pubout -out jwt_public_key.pem
 ```
 
+其余部署期环境变量集中收录于下节「环境变量总表」。
+
+## 环境变量总表（部署期）
+
+全仓环境变量只承载**部署期密钥与部署拓扑对接信息**；业务运维调优参数一律在配置文件
+（`configs/*.yaml`，见上文各节）。均为进程**启动时读取一次**，修改后重启生效。
+
+| 变量 | 用途 | 未设置时 | 何时必须 |
+|---|---|---|---|
+| `GOWIND_CRYPTO_KEY` | 全局 AES-GCM 加密器密钥（AI api_key、通知渠道凭据、MFA secret 等敏感字段落库加密） | 加密功能禁用（敏感字段明文落库，no-op） | 启用敏感字段加密后必须 |
+| `GOWIND_PASSWORD_RSA_PRIVATE_KEY` | 口令信封 RSA 私钥（前端加密口令的传输解密，PEM） | 回落内置开发私钥（启动显著告警） | 生产必须 |
+| `GWA_AUTH_JWT_PRIVATE_KEY` / `GWA_AUTH_JWT_PUBLIC_KEY` | 非对称算法（RS256 / ES256 / Ed25519）JWT 签名密钥（PEM，见上节） | 回落 `configs/auth.yaml` 开发示例密钥（启动告警） | 生产必须 |
+| `GWA_AUTH_JWT_KEY` | 对称算法（HS256 等）JWT 共享密钥（与上二行按所用算法三选一） | 同上 | 对称算法路径必须 |
+| `SSO_OIDC_ISSUER` | OIDC Issuer（不带路径，discovery 自动拼 `/.well-known/...`） | SSO 登录整体禁用（登录页按钮隐藏） | 启用 SSO 才需要 |
+| `SSO_OIDC_CLIENT_ID` / `SSO_OIDC_CLIENT_SECRET` | OIDC 客户端凭据 | 同上 | 启用 SSO 才需要 |
+| `SSO_OIDC_REDIRECT_URL` | IdP 回调地址（指向前端 `/auth/sso/callback`） | 同上 | 启用 SSO 才需要 |
+| `SSO_OIDC_SCOPES` | OIDC scope 列表 | 默认 `openid email profile` | 可选 |
+| `SSO_AUTO_CREATE` | 取 `true`/`1` 时按邮箱自动预置 SSO 用户 | 不自动建号 | 可选 |
+| `SSO_TENANT_CODE` | SSO 用户归属租户 code | 空 = 平台租户（0） | 可选 |
+| `NOTIFICATION_WEBHOOK_ALLOW_PRIVATE` | 仅认精确值 `1`：允许 webhook 推送到内网地址（关闭 SSRF 防线） | 默认拒绝内网目标 | 确有内网接收端才开 |
+| `TZ` | 进程本地时区（Go 运行时隐式读取） | 按宿主机时区 | 见「时区要求」节 |
+
+**已迁出环境变量**（老部署升级时清理 env 并补对应配置文件，见各节）：
+
+| 旧变量 | 现配置 |
+|---|---|
+| `GOWIND_TRUSTED_PROXIES` | `configs/trusted_proxies.yaml`（见「客户端真实 IP 与可信代理」节） |
+| `AUDIT_ARCHIVE_DIR` / `AUDIT_RETENTION_DAYS` | `configs/ops.yaml` 的 `ops.audit_archive.dir` / `ops.audit_archive.retention_days`（详见 [task_system.md](./task_system.md) 第 5.2 节） |
+| `BACKUP_RETENTION_DAYS` | `configs/ops.yaml` 的 `ops.backup.retention_days`（同上文件） |
+| `NOTIFICATION_DELIVERY_STALE_MINUTES` / `NOTIFICATION_ARCHIVED_RETENTION_HOURS` | `configs/ops.yaml` 的 `ops.notification.delivery_stale_minutes` / `ops.notification.archived_retention_hours`（详见 [notification_domain_design.md](./notification_domain_design.md)） |
+
 ## 客户端真实 IP 与可信代理（configs/trusted_proxies.yaml）
 
 审计日志 / 登录日志记录的客户端 IP、登录限流的 IP 维度，统一由 `netutil.ClientIPFromRequest`
