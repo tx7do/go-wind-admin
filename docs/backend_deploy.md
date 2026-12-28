@@ -138,6 +138,54 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt_private_ke
 openssl pkey -in jwt_private_key.pem -pubout -out jwt_public_key.pem
 ```
 
+## 客户端真实 IP 与可信代理（GOWIND_TRUSTED_PROXIES）
+
+审计日志 / 登录日志记录的客户端 IP、登录限流的 IP 维度，统一由 `netutil.ClientIPFromRequest`
+解析。该解析是 **fail-closed** 的（防 XFF 伪造绕过审计与限流）：
+
+- **未设置本变量**：完全不信任 `X-Forwarded-For` / `X-Real-IP`，一律记录 TCP 直连对端 IP。
+  nginx 与后端同机的反代部署会表现为**外网访问日志全记成 `127.0.0.1`**；
+  后端直连暴露的部署不受影响，保持不设即可。
+- **设置后**：仅当直连对端命中可信代理链时，才从 `X-Forwarded-For` 从右向左逐跳跳过可信代理，
+  第一个非可信 IP 即客户端；XFF 为空时采信 `X-Real-IP`。
+
+| 部署拓扑 | 建议取值 |
+|---|---|
+| 后端直连暴露（无反代） | 不设置（默认 fail-closed 即正确） |
+| 同机 nginx 反代（本仓默认生产拓扑） | `127.0.0.1` |
+| 反代前面还有 CDN / 云 LB | 逗号分隔追加其回源网段，如 `127.0.0.1,173.245.48.0/20` |
+
+约束：
+
+- 进程**启动时读取一次**，修改后必须重启后端才生效；HTTP（:7788）与 SSE（:7789）是同一进程，一并生效。
+- **不要配宽网段**（如 `0.0.0.0/0`、全 RFC1918）：等于重新打开 XFF 伪造门。解析语义里不存在
+  "安全的默认内网网段"，内网主机同样是潜在客户端。
+- nginx 侧 `X-Real-IP` / `X-Forwarded-For` 透传定式见
+  [scripts/deploy/sse/nginx.conf](../backend/scripts/deploy/sse/nginx.conf)（`$proxy_add_x_forwarded_for`），无需改动。
+- 验证：配置后从外网登录一次，登录 / 审计日志应记录真实公网 IP，登录限流的 IP 维度同步开始正常计数。
+
+Ubuntu 持久化按部署方式三选一：
+
+```bash
+# ① 裸机 / PM2（登录 shell 生效）：写 /etc/profile.d
+echo 'GOWIND_TRUSTED_PROXIES=127.0.0.1' | sudo tee /etc/profile.d/gowind.sh
+# PM2 补充：pm2 的环境捕获自启动它的 shell，写入后需刷新运行中实例并落盘快照
+source /etc/profile.d/gowind.sh && pm2 restart gwa-admin --update-env && pm2 save
+
+# ② systemd 部署：systemd 系统服务不读 shell profile，必须走 unit 级环境
+sudo systemctl edit go-wind-admin.service    # [Service] 段加 Environment=GOWIND_TRUSTED_PROXIES=127.0.0.1
+sudo systemctl restart go-wind-admin.service
+
+# ③ Docker / docker-compose：写在 environment: 段（与 TZ 同位）
+#    admin-service:
+#      environment:
+#        - TZ=Asia/Shanghai
+#        - GOWIND_TRUSTED_PROXIES=127.0.0.1
+```
+
+> PM2 实例名按 `pm2_service.sh` 的 `${PROJECT_NAME:-gwa}-<app>` 规则（`pm2 ls` 现查）；
+> 机重启由 `pm2 resurrect` 恢复快照环境，所以 `pm2 save` 这步不可省。
+
 ## 时区要求（TZ=Asia/Shanghai）
 
 后端进程的本地时区是**部署契约**，不是可选项。二进制内多处按进程本地时区产出"人类可读"的时间：
