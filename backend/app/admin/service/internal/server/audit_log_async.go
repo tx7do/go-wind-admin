@@ -8,9 +8,11 @@ import (
 
 	"github.com/hibiken/asynq"
 	"github.com/tx7do/go-crud/viewer"
+	bConfig "github.com/tx7do/kratos-bootstrap/config"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
+	auditconf "go-wind-admin/api/gen/go/conf/v1"
 	"go-wind-admin/pkg/audit"
 	"go-wind-admin/pkg/task"
 )
@@ -66,8 +68,8 @@ func auditLogSyncFallback(ctx context.Context, log fallbackLogger, kind string, 
 // writeAuditLog 六类审计统一的落库入口。
 //   - 同步模式（enqueuer 为空，默认）：直接落库，零告警噪音——admin 负载低，
 //     同步省去 asynq 队列的全部故障面（死信/重投/积压），行落库即时可见；
-//   - 异步模式（enqueuer 非空，需显式开启 GOWIND_AUDIT_ASYNC）：先经 asynq 入队
-//     （at-least-once），入队失败告警并回退同步——宁可慢不可丢。
+//   - 异步模式（enqueuer 非空，需配置 server.audit.async_write=true）：先经
+//     asynq 入队（at-least-once），入队失败告警并回退同步——宁可慢不可丢。
 //
 // 两条路径的落库均使用脱离请求 ctx 的审计专用 ctx（见 auditSyncWriteCtx）。
 func writeAuditLog(ctx context.Context, enqueuer auditLogEnqueuer, log fallbackLogger, kind string, dto proto.Message, occurredAt time.Time, syncWrite func(context.Context) error) error {
@@ -79,6 +81,19 @@ func writeAuditLog(ctx context.Context, enqueuer auditLogEnqueuer, log fallbackL
 		return syncWrite(auditSyncWriteCtx())
 	}
 	return nil
+}
+
+// AuditConfigProto 注册进 kratos-bootstrap 引导装载的审计配置载体：指针注入，
+// LoadBootstrapConfig 的 Scan 原地回填（yaml 键位 server.audit）。经
+// RegisterConfig 正规通道=与 conf.Bootstrap 同一装载面（本地配置目录与远程
+// 配置源通吃），替代任何手读 yaml / 环境变量的旁路。
+var AuditConfigProto = &auditconf.AuditConfig{}
+
+// RegisterAuditBootstrapConfig 把审计配置注册进 kratos-bootstrap config 包。
+// 必须在 bootstrap.RunApp 之前调用（RunApp 内部的 LoadBootstrapConfig 会
+// Scan 全部已注册配置）；重复调用被 RegisterConfig 去重，幂等安全。
+func RegisterAuditBootstrapConfig() {
+	bConfig.RegisterConfig(AuditConfigProto)
 }
 
 // auditSyncWriteCtx 构造与异步消费者（audit_log_write_handler.go）相同的落库

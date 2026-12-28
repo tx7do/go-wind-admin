@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package go_wind_admin.conf.v1;
+
+option go_package = "go-wind-admin/api/gen/go/conf/v1;confpb";
+
+// AuditConfig 审计落库配置。经 kratos-bootstrap config 包的 RegisterConfig
+// 通道注册进引导装载（与 conf.Bootstrap 同一装载面——本地配置目录与远程
+// 配置源通吃），LoadBootstrapConfig 的 Scan 原地回填本消息；
+// yaml 键位：server.audit.async_write（configs/server.yaml）。
+message AuditConfig {
+  message Audit {
+    // false（默认）= 同步直写（admin 负载下推荐）；
+    // true = asynq 异步入队（at-least-once）+ 入队失败同步回退。
+    optional bool async_write = 1;
+  }
+  optional Audit audit = 1;
+}

@@ -1,0 +1,4 @@
+audit:
+  # 审计落库模式：false=同步直写（默认，admin 负载下推荐）；
+  # true=asynq 异步入队（at-least-once + 入队失败同步回退）。重启生效。
+  async_write: false

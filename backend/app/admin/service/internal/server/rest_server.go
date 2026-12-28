@@ -2,10 +2,7 @@ package server
 
 import (
 	"context"
-	"log/slog"
 	nethttp "net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -32,6 +29,7 @@ import (
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditconf "go-wind-admin/api/gen/go/conf/v1"
 
 	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/authorizer"
@@ -40,7 +38,6 @@ import (
 	"go-wind-admin/pkg/middleware/auth"
 	applogging "go-wind-admin/pkg/middleware/logging"
 	"go-wind-admin/pkg/task"
-	"gopkg.in/yaml.v3"
 )
 
 // NewRestMiddleware 创建中间件
@@ -194,54 +191,16 @@ func ensureRequestID(req *nethttp.Request) string {
 	return rid
 }
 
-// auditAsyncWriteEnabled 读取审计落库模式开关：引导配置目录 server.yaml 的
-// server.audit.async_write（默认 false=同步直写；true=asynq 异步入队 + 入队
-// 失败同步回退）。配置路径取启动参数 -c/--conf（与 kratos-bootstrap 引导同源，
-// 缺省 "../../configs" 即 bootstrap 默认值）。文件缺失/解析失败一律按同步处理，
-// 解析失败告警（不吞错）。修改配置后重启进程生效。
+// auditAsyncWriteEnabled 审计落库模式开关：引导配置 audit.async_write（configs/audit.yaml）
+// （默认 false=同步直写；true=asynq 异步入队 + 入队失败同步回退）。配置由
+// RegisterAuditBootstrapConfig 注册进引导装载（LoadBootstrapConfig 原地回填；独立配置文件 configs/audit.yaml），
+// 修改 server.yaml 后重启进程生效。
 func auditAsyncWriteEnabled() bool {
-	return auditAsyncEnabledFrom(auditConfPath())
+	return auditAsyncEnabledFrom(AuditConfigProto)
 }
 
-func auditAsyncEnabledFrom(confPath string) bool {
-	file := filepath.Join(confPath, "server.yaml")
-	raw, err := os.ReadFile(file)
-	if err != nil {
-		return false
-	}
-	var doc struct {
-		Server struct {
-			Audit struct {
-				AsyncWrite bool `yaml:"async_write"`
-			} `yaml:"audit"`
-		} `yaml:"server"`
-	}
-	if err := yaml.Unmarshal(raw, &doc); err != nil {
-		slog.Warn("parse audit config failed, audit falls back to sync write",
-			"path", file, "error", err.Error())
-		return false
-	}
-	return doc.Server.Audit.AsyncWrite
-}
-
-// auditConfPath 从启动参数取引导配置目录：-c/--conf（含 = 形态），与
-// kratos-bootstrap 的 CommandFlags 同名同义；未传时回落其默认值 "../../configs"。
-func auditConfPath() string {
-	args := os.Args
-	for i := 1; i < len(args); i++ {
-		a := args[i]
-		switch {
-		case a == "-c" || a == "--conf":
-			if i+1 < len(args) {
-				return args[i+1]
-			}
-		case strings.HasPrefix(a, "--conf="):
-			return strings.TrimPrefix(a, "--conf=")
-		case strings.HasPrefix(a, "-c="):
-			return strings.TrimPrefix(a, "-c=")
-		}
-	}
-	return "../../configs"
+func auditAsyncEnabledFrom(cfg *auditconf.AuditConfig) bool {
+	return cfg.GetAudit().GetAsyncWrite()
 }
 
 // securityHeaders 全站安全响应头（P3 加固）：

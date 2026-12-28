@@ -23,6 +23,9 @@ managed:
     # per-directory go_package options
     # value第一部分是生成代码的包路径，第二部分是go包名。
     - file_option: go_package
+      path: conf/v1
+      value: go-wind-admin/api/gen/go/conf/v1;confpb
+    - file_option: go_package
       path: admin/service/v1
       value: go-wind-admin/api/gen/go/admin/service/v1;adminpb
     - file_option: go_package

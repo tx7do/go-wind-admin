@@ -10,8 +10,8 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"github.com/tx7do/go-crud/viewer"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"

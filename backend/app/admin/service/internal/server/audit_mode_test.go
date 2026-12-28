@@ -10,35 +10,50 @@ import (
 	"github.com/hibiken/asynq"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
+	bConfig "github.com/tx7do/kratos-bootstrap/config"
 
 	auditV1 "go-wind-admin/api/gen/go/audit/service/v1"
+	auditconf "go-wind-admin/api/gen/go/conf/v1"
 	"go-wind-admin/pkg/audit"
 )
 
-// writeAuditConfFile 在临时目录写一份 server.yaml 审计段，返回目录路径。
-func writeAuditConfFile(t *testing.T, asyncWrite string) string {
-	t.Helper()
-	dir := t.TempDir()
-	body := "server:\n  audit:\n    async_write: " + asyncWrite + "\n"
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "server.yaml"), []byte(body), 0o644))
-	return dir
+// TestAuditAsyncEnabledFromConfig 零值配置按同步；显式 true 按异步
+// （proto3 optional 的 getter 对 nil 安全，缺段部署天然落同步）。
+func TestAuditAsyncEnabledFromConfig(t *testing.T) {
+	require.False(t, auditAsyncEnabledFrom(&auditconf.AuditConfig{}), "零值配置应按同步处理")
+	require.True(t, auditAsyncEnabledFrom(&auditconf.AuditConfig{
+		Audit: &auditconf.AuditConfig_Audit{AsyncWrite: trans.Ptr(true)},
+	}), "async_write=true 应开启异步")
+	require.False(t, auditAsyncEnabledFrom(&auditconf.AuditConfig{
+		Audit: &auditconf.AuditConfig_Audit{AsyncWrite: trans.Ptr(false)},
+	}), "async_write=false 应为同步")
 }
 
-// TestAuditAsyncEnabledFromConfig server.yaml 的 audit.async_write 解析：
-// 缺文件/缺段/显式 false 一律同步；true 开异步。
-func TestAuditAsyncEnabledFromConfig(t *testing.T) {
-	require.False(t, auditAsyncEnabledFrom(t.TempDir()), "server.yaml 缺失应按同步处理")
+// TestKratosConfigScanFillsAuditConfig 端到端装载契约验证：kratos config 目录
+// 源 + Scan 必须能把 audit.yaml 的 audit.async_write 灌进 AuditConfig——
+// 这是 RegisterAuditBootstrapConfig 通道生效的前提。
+func TestKratosConfigScanFillsAuditConfig(t *testing.T) {
+	dir := t.TempDir()
+	body := "audit:\n  async_write: true\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "audit.yaml"), []byte(body), 0o644))
 
-	dir := writeAuditConfFile(t, "true")
-	require.True(t, auditAsyncEnabledFrom(dir), "async_write: true 应开启异步")
+	provider, err := bConfig.NewConfigProvider(dir)
+	require.NoError(t, err)
+	require.NoError(t, provider.Load())
 
-	dir = writeAuditConfFile(t, "false")
-	require.False(t, auditAsyncEnabledFrom(dir), "async_write: false 应为同步")
+	cfg := &auditconf.AuditConfig{}
+	require.NoError(t, provider.Scan(cfg))
+	require.True(t, cfg.GetAudit().GetAsyncWrite(), "Scan 应把 audit.async_write 灌进 AuditConfig")
+}
 
-	// 段缺失（只有别的配置键）也按同步
-	dir2 := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(dir2, "server.yaml"), []byte("server:\n  rest:\n    addr: \":7788\"\n"), 0o644))
-	require.False(t, auditAsyncEnabledFrom(dir2), "缺 audit 段应按同步处理")
+// TestRegisterAuditBootstrapConfig_Idempotent 重复注册被 RegisterConfig 去重，
+// 不应 panic 或产生重复项。
+func TestRegisterAuditBootstrapConfig_Idempotent(t *testing.T) {
+	require.NotPanics(t, func() {
+		RegisterAuditBootstrapConfig()
+		RegisterAuditBootstrapConfig()
+	})
+	require.False(t, AuditConfigProto.GetAudit().GetAsyncWrite(), "未装载前应保持零值（同步默认）")
 }
 
 // fakeEnqueuer 捕获 NewTask 调用的最小 enqueuer。

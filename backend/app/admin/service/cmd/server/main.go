@@ -41,6 +41,7 @@ import (
 
 	appCrypto "github.com/tx7do/go-utils/crypto"
 	"github.com/tx7do/go-utils/netutil"
+	"go-wind-admin/app/admin/service/internal/server"
 	"go-wind-admin/pkg/passwordcrypto"
 	"go-wind-admin/pkg/serviceid"
 )
@@ -93,6 +94,9 @@ func runApp() error {
 			Version: version,
 		},
 	)
+	// 审计配置注册进引导装载（LoadBootstrapConfig 的 Scan 会回填
+	// server.audit.async_write），必须在 RunApp 之前。
+	server.RegisterAuditBootstrapConfig()
 	return bootstrap.RunApp(ctx, initApp)
 }
 
