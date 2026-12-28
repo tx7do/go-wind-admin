@@ -1,6 +1,8 @@
 import { useAccessStore } from '@go-wind/admin-element';
 import type { PaginationQuery } from "@go-wind/admin-core";
 
+import { newRequestId } from "@/utils/request-id";
+
 /** 服务端审计导出支持的日志类型（与后端 ExportService 的 type 参数一致） */
 export type AuditExportLogType =
   | "api"
@@ -35,7 +37,13 @@ export async function exportAuditLogsServer(
   const res = await fetch(
     `${apiBase}/admin/v1/audit-logs:export?${params.toString()}`,
     {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    // 裸 fetch 绕过了 RequestClient 的请求 id 拦截器，手动补齐：让这条请求的
+    // 审计行与其余请求一样持有 X-Request-ID（缺失时后端兜底会按中间件各
+    // 生成一个，同一请求跨表 request_id 对不上）。
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "X-Request-ID": newRequestId(),
+    },
   });
   if (!res.ok) {
     throw new Error(`export failed (${res.status})`);

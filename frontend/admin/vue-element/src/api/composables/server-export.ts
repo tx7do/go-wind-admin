@@ -1,6 +1,8 @@
 import { useAccessStore } from '@go-wind/admin-element';
 import type { PaginationQuery } from "@go-wind/admin-core";
 
+import { newRequestId } from "@/utils/request-id";
+
 /**
  * 服务端全量导出（XLSX，后端统一行数上限）：URL 指向各资源的 :export 手动锚点，
  * query 经 PaginationQuery 的同源序列化（contains 转换/租户字段清理与列表页一致）
@@ -25,7 +27,13 @@ export async function serverExportFile(
   const res = await fetch(
     `${apiBase}/${url}?${params.toString()}`,
     {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    // 裸 fetch 绕过了 RequestClient 的请求 id 拦截器，手动补齐：让这条请求的
+    // 审计行与其余请求一样持有 X-Request-ID（缺失时后端兜底会按中间件各
+    // 生成一个，同一请求跨表 request_id 对不上）。
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "X-Request-ID": newRequestId(),
+    },
   });
   if (!res.ok) {
     throw new Error(`export failed (${res.status})`);

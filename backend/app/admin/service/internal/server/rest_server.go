@@ -32,6 +32,7 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/authorizer"
+	"github.com/tx7do/go-utils/id"
 	"github.com/tx7do/go-utils/ossutil"
 	"go-wind-admin/pkg/middleware/auth"
 	applogging "go-wind-admin/pkg/middleware/logging"
@@ -56,6 +57,9 @@ func NewRestMiddleware(
 	// recovery 必须置于链首：任何中间件/handler 的 panic（如审计日志解析畸形 JWT）
 	// 兜底为 500，避免崩溃请求 goroutine、被用作未认证 DoS。
 	ms = append(ms, recovery.Recovery())
+	// requestID 紧随 recovery（仍在一切读取方之前）：缺头请求就地生成并回写
+	// X-Request-ID，保证同一请求的五类审计行与策略评估日志共享同一 request_id。
+	ms = append(ms, requestID())
 	// 注意：请求体上限不能放在这个中间件链里。kratos 的中间件由 handler 内部
 	// 调用（ctx.Middleware），生成代码的 ctx.Bind 与上传 handler 的 FormFile
 	// 都在中间件之前执行，挂在中间件里的限制永远晚于 body 读取。
@@ -165,6 +169,38 @@ func NewRestMiddleware(
 	)
 
 	return ms
+}
+
+// requestID 就地补齐 X-Request-ID。三端 transport 的常规请求都带该头，但裸
+// fetch 通道（服务端导出）与任何未带头的外部调用不会带；而 auditutil.RequestID
+// 在无头时是"每次调用各生成一个"——同一请求的五类审计行（login/api/operation/
+// permission/data_access）与策略评估日志会各拿各的 ID，跨表无法关联。故在链首
+// 对缺头请求统一生成并回写（请求头 + 响应头），使"同一请求全链路共享同一
+// request_id"成为不变量；已带头（前端/网关生成）则原样保留、不覆盖。
+func requestID() middleware.Middleware {
+	return func(handler middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req interface{}) (interface{}, error) {
+			if tr, ok := transport.FromServerContext(ctx); ok {
+				if htr, ok := tr.(*http.Transport); ok {
+					if req := htr.Request(); req != nil {
+						htr.ReplyHeader().Set("X-Request-ID", ensureRequestID(req))
+					}
+				}
+			}
+			return handler(ctx, req)
+		}
+	}
+}
+
+// ensureRequestID 取/生成请求 ID：缺头（或仅有空白头）时生成 GUIDv4 并写回
+// 请求头，使本次请求后续 auditutil.RequestID 的每次调用都命中同一值。
+func ensureRequestID(req *nethttp.Request) string {
+	if v := strings.TrimSpace(req.Header.Get("X-Request-ID")); v != "" {
+		return v
+	}
+	rid := id.NewGUIDv4(false)
+	req.Header.Set("X-Request-ID", rid)
+	return rid
 }
 
 // securityHeaders 全站安全响应头（P3 加固）：

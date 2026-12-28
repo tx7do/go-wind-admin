@@ -5,6 +5,9 @@
 // 数据验证
 export { isExternal, isValidURL, isEmail, isMobile, VALIDATORS } from "./validate";
 
+// 请求 ID（裸 fetch 导出通道手动补 X-Request-ID 用）
+export { newRequestId } from "./request-id";
+
 // 文件下载
 export { downloadFile } from "@go-wind/admin-core";
 

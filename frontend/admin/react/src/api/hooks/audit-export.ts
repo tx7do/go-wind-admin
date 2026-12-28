@@ -1,6 +1,8 @@
 import { useAuthStore } from '@go-wind/admin-react';
 import type { PaginationQuery } from '@go-wind/admin-react';
 
+import { newRequestId } from '@/utils/request-id';
+
 /**
  * 审计日志服务端导出：走 /admin/v1/audit-logs:export（XLSX，突破客户端
  * 聚合导出的 1 万行上限，服务端上限 50 万）。query 经 PaginationQuery 的
@@ -23,7 +25,13 @@ export async function exportAuditLogsServer(
   const res = await fetch(
     `${apiBase}/admin/v1/audit-logs:export?${params.toString()}`,
     {
-    headers: token ? { authorization: `Bearer ${token}` } : undefined,
+    // 裸 fetch 绕过了 transport 的请求 id 拦截器，手动补齐：让这条请求的
+    // 审计行与其余请求一样持有 X-Request-ID（缺失时后端兜底会按中间件各
+    // 生成一个，同一请求跨表 request_id 对不上）。
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      'X-Request-ID': newRequestId(),
+    },
   });
   if (!res.ok) {
     throw new Error(`export failed (${res.status})`);
