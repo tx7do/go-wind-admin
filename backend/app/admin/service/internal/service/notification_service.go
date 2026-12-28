@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -33,6 +32,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 	"go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/pkg/mailtext"
+	"go-wind-admin/pkg/opsconf"
 	"go-wind-admin/pkg/task"
 )
 
@@ -1228,7 +1228,7 @@ const (
 // 这正是阈值要明显大于派发预算的原因，也是它可经环境变量放宽的原因；
 // 反过来，阈值太小会误伤正在重试的行，所以下限被钉死。
 //
-// 阈值走 NOTIFICATION_DELIVERY_STALE_MINUTES（分钟），缺省 15、下限 10。
+// 阈值走 configs/ops.yaml 的 ops.notification.delivery_stale_minutes（分钟），缺省 15、下限 10。
 func (s *NotificationService) AsyncDeliverySweep(taskType string, taskData *task.NotificationDeliverySweepTaskData) error {
 	// SystemContext 与同族的两个系统级任务保持一致；台账本身没有租户列，这一层今天不改变读写范围。
 	ctx := viewer.WithSystemContext(context.Background())
@@ -1257,27 +1257,27 @@ func (s *NotificationService) AsyncDeliverySweep(taskType string, taskData *task
 	return nil
 }
 
-// deliveryStaleAfter 解析超期阈值，坏值不静默采纳（要么按缺省、要么按下限，并且都留一条日志）。
+// deliveryStaleAfter 解析超期阈值（configs/ops.yaml 的
+// ops.notification.delivery_stale_minutes），非正值按缺省、低于下限抬回下限，并留日志。
 func (s *NotificationService) deliveryStaleAfter(ctx context.Context) time.Duration {
-	const envVar = "NOTIFICATION_DELIVERY_STALE_MINUTES"
-
-	v := strings.TrimSpace(os.Getenv(envVar))
-	if v == "" {
-		return deliverySweepDefaultStaleAfter
+	minutes := opsconf.NotificationDeliveryStaleMinutes()
+	after, clamped := staleAfterFromMinutes(minutes)
+	if clamped {
+		s.log.Warnf(ctx, "ops.notification.delivery_stale_minutes=%d 低于异步派发的重试预算，抬到下限 %s", minutes, deliverySweepMinStaleAfter)
 	}
+	return after
+}
 
-	minutes, err := strconv.Atoi(v)
-	if err != nil || minutes <= 0 {
-		s.log.Warnf(ctx, "%s=%q 不是正整数分钟数，按缺省 %s 处理", envVar, v, deliverySweepDefaultStaleAfter)
-		return deliverySweepDefaultStaleAfter
+// staleAfterFromMinutes 阈值解析（纯函数，可测）：非正值按缺省 15；
+// 低于异步派发重试预算（下限 10 分钟）的值抬回下限。
+func staleAfterFromMinutes(minutes int32) (time.Duration, bool) {
+	if minutes <= 0 {
+		return deliverySweepDefaultStaleAfter, false
 	}
-
 	if after := time.Duration(minutes) * time.Minute; after >= deliverySweepMinStaleAfter {
-		return after
+		return after, false
 	}
-
-	s.log.Warnf(ctx, "%s=%d 低于异步派发的重试预算，抬到下限 %s", envVar, minutes, deliverySweepMinStaleAfter)
-	return deliverySweepMinStaleAfter
+	return deliverySweepMinStaleAfter, true
 }
 
 // AsyncArchivedCleanup 清理 asynq 归档集里超保留期的通知派发任务（决策点 7 的收尾）。
@@ -1362,28 +1362,28 @@ func (s *NotificationService) getArchivedInspector() (*asynq.Inspector, error) {
 	return s.archivedInspector, nil
 }
 
-// archivedRetention 解析归档保留期（env NOTIFICATION_ARCHIVED_RETENTION_HOURS，小时），
-// 坏值不静默采纳（口径同 deliveryStaleAfter：要么按缺省、要么按下限，都留日志）。
+// archivedRetention 解析归档保留期（configs/ops.yaml 的
+// ops.notification.archived_retention_hours，小时），非正值按缺省、低于下限抬回
+// 下限，并留日志（口径同 deliveryStaleAfter）。
 func (s *NotificationService) archivedRetention(ctx context.Context) time.Duration {
-	const envVar = "NOTIFICATION_ARCHIVED_RETENTION_HOURS"
-
-	v := strings.TrimSpace(os.Getenv(envVar))
-	if v == "" {
-		return archivedCleanupDefaultRetention
+	hours := opsconf.NotificationArchivedRetentionHours()
+	d, clamped := archivedRetentionFromHours(hours)
+	if clamped {
+		s.log.Warnf(ctx, "ops.notification.archived_retention_hours=%d 低于清理周期粒度，抬到下限 %s", hours, archivedCleanupMinRetention)
 	}
+	return d
+}
 
-	hours, err := strconv.Atoi(v)
-	if err != nil || hours <= 0 {
-		s.log.Warnf(ctx, "%s=%q 不是正整数小时数，按缺省 %s 处理", envVar, v, archivedCleanupDefaultRetention)
-		return archivedCleanupDefaultRetention
+// archivedRetentionFromHours 保留期解析（纯函数，可测）：非正值按缺省 24；
+// 低于清理周期粒度（下限 1 小时）的值抬回下限。
+func archivedRetentionFromHours(hours int32) (time.Duration, bool) {
+	if hours <= 0 {
+		return archivedCleanupDefaultRetention, false
 	}
-
 	if d := time.Duration(hours) * time.Hour; d >= archivedCleanupMinRetention {
-		return d
+		return d, false
 	}
-
-	s.log.Warnf(ctx, "%s=%d 低于清理周期粒度，抬到下限 %s", envVar, hours, archivedCleanupMinRetention)
-	return archivedCleanupMinRetention
+	return archivedCleanupMinRetention, true
 }
 
 // shouldDeleteArchivedNotification 判断一条归档任务是否该删：类型匹配且最后失败时间早于 cutoff。

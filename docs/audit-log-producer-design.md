@@ -139,8 +139,8 @@ schema 无 `geo_location`/`success` 字段，故不采集这两项。
   （csv / html / xml / txt / xlsx）；vue-vben 六类页面同样带 xlsx 导出。
 - **归档**：系统级 asynq 周期任务（每日 03:30，`audit_log_archive`）：超保留期行导出
   JSONL 归档文件后从库删除。调度/注册机制见 [task_system.md](./task_system.md) 第 5.2 节；
-  参数：`AUDIT_ARCHIVE_DIR`（默认 `./data/audit-archive`）、`AUDIT_RETENTION_DAYS`
-  （默认 180，库内留存天数）。
+  参数：`configs/ops.yaml` 的 `ops.audit_archive.dir`（默认 `./data/audit-archive`）、
+  `ops.audit_archive.retention_days`（默认 180，库内留存天数）。
 - 留存策略（库内 180 天 + 归档文件留痕）为等保 ≥6 个月要求的落地形态。
 
 ## 7. 设计沿革（方案比选记录，2026-08-28）

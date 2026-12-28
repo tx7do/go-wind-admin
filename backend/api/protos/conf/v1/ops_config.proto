@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package go_wind_admin.conf.v1;
+
+option go_package = "go-wind-admin/api/gen/go/conf/v1;confpb";
+
+// OpsConfig 业务运维调优参数。经 kratos-bootstrap config 包的 RegisterConfig
+// 通道注册进引导装载（与 conf.Bootstrap 同一装载面——本地配置目录与远程
+// 配置源通吃），LoadBootstrapConfig 的 Scan 原地回填本消息；
+// 配置文件：configs/ops.yaml（顶层 ops 段）。零值=未配置，各消费方按各自缺省。
+message OpsConfig {
+  message Ops {
+    message Notification {
+      // 通知投递超期阈值（分钟）。缺省 15；低于下限 10 会被消费方抬回下限。
+      optional int32 delivery_stale_minutes = 1;
+      // asynq 归档死信（通知派发）保留时长（小时）。缺省 24；下限 1。
+      optional int32 archived_retention_hours = 2;
+    }
+    message AuditArchive {
+      // 审计归档 JSONL 输出目录。缺省 ./data/audit-archive。
+      optional string dir = 1;
+      // 库内审计保留天数（超期行导出 JSONL 后删除）。缺省 180；非正值按缺省。
+      optional int32 retention_days = 2;
+    }
+    message Backup {
+      // 备份自动清理保留天数。缺省 30；0/负数=显式关闭自动清理。
+      optional int32 retention_days = 1;
+    }
+    optional Notification notification = 1;
+    optional AuditArchive audit_archive = 2;
+    optional Backup backup = 3;
+  }
+  optional Ops ops = 1;
+}

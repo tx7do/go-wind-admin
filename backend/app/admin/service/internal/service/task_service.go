@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -26,6 +24,7 @@ import (
 
 	"github.com/tx7do/go-crud/viewer"
 	"go-wind-admin/pkg/middleware/auth"
+	"go-wind-admin/pkg/opsconf"
 	"go-wind-admin/pkg/oss"
 	"go-wind-admin/pkg/task"
 )
@@ -728,8 +727,8 @@ func (s *TaskService) startTask(t *taskV1.Task) error {
 
 // AsyncAuditLogArchive 审计日志归档任务：把超过保留期的审计行导出为本地
 // JSONL 文件后从库中删除（等保要求日志留存 ≥6 个月）。
-// 目录：AUDIT_ARCHIVE_DIR（默认 ./data/audit-archive）；
-// 保留天数：AUDIT_RETENTION_DAYS（默认 180）。
+// 目录：ops.audit_archive.dir（默认 ./data/audit-archive，configs/ops.yaml）；
+// 保留天数：ops.audit_archive.retention_days（默认 180）。
 func (s *TaskService) AsyncAuditLogArchive(taskType string, taskData *task.AuditLogArchiveTaskData) error {
 	s.log.Infof(context.Background(), "AsyncAuditLogArchive [%s] [%+v]", taskType, taskData)
 
@@ -737,15 +736,13 @@ func (s *TaskService) AsyncAuditLogArchive(taskType string, taskData *task.Audit
 		return errors.New("audit log archive repo is not configured")
 	}
 
-	outDir := os.Getenv("AUDIT_ARCHIVE_DIR")
+	outDir := opsconf.AuditArchiveDir()
 	if outDir == "" {
 		outDir = "./data/audit-archive"
 	}
 	retentionDays := 180
-	if v := os.Getenv("AUDIT_RETENTION_DAYS"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 {
-			retentionDays = n
-		}
+	if n := opsconf.AuditArchiveRetentionDays(); n > 0 {
+		retentionDays = int(n)
 	}
 	before := time.Now().AddDate(0, 0, -retentionDays)
 

@@ -36,8 +36,8 @@ docker exec -i -e PGPASSWORD='*Abcd12345' citus-server-standalone \
 `audit_log_archive` 系统级定时任务（每天 03:30）把超过保留期的六类审计日志行
 导出为本地 JSONL 归档文件后从库中删除：
 
-- 归档目录：`AUDIT_ARCHIVE_DIR`（默认 `./data/audit-archive`）——**纳入服务器备份范围**（脚本备份的是库，归档文件在磁盘上，需随主机/卷一起备份）；
-- 库内保留天数：`AUDIT_RETENTION_DAYS`（默认 180，即 ≥6 个月留在库内，更早的行在归档文件中长期保存，按需另行转存）。
+- 归档目录：`configs/ops.yaml` 的 `ops.audit_archive.dir`（默认 `./data/audit-archive`）——**纳入服务器备份范围**（脚本备份的是库，归档文件在磁盘上，需随主机/卷一起备份）；
+- 库内保留天数：`ops.audit_archive.retention_days`（默认 180，即 ≥6 个月留在库内，更早的行在归档文件中长期保存，按需另行转存）。
 
 ## 口令策略（等保"身份鉴别"）
 

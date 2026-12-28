@@ -2,20 +2,16 @@ package service
 
 import (
 	"context"
-	"os"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/minio/minio-go/v7"
 
+	"go-wind-admin/pkg/opsconf"
 	"go-wind-admin/pkg/oss"
 )
 
-// backupRetentionEnv 备份保留期环境变量（天）。
-// 与审计归档的 AUDIT_LOG_ARCHIVE_* 同模式：运维面走环境变量而非 sys_config，
-// 因为清理策略与部署形态（磁盘/桶容量）强相关而与业务租户无关。
-const backupRetentionEnv = "BACKUP_RETENTION_DAYS"
+// 清理策略与部署形态（磁盘/桶容量）强相关而与业务租户无关，参数收在
+// configs/ops.yaml（ops.backup.retention_days），不走 sys_config。
 
 // backupRetentionDefault 备份保留期默认值（天）。
 const backupRetentionDefault = 30
@@ -64,17 +60,14 @@ func (c *minioBackupCleaner) removeObject(ctx context.Context, bucket, key strin
 	return c.client.RemoveObject(ctx, bucket, key, minio.RemoveObjectOptions{})
 }
 
-// parseBackupRetentionDays 解析保留期环境变量；未设/非法回默认 30，
-// 非正值（0/负数）视为"关闭清理"——运维显式关掉比悄悄清空更安全。
-func parseBackupRetentionDays(raw string, now time.Time) int {
-	if raw == "" {
+// parseBackupRetentionDays 解析保留期配置（configs/ops.yaml 的
+// ops.backup.retention_days）；未配置回默认 30，配置为非正值（0/负数）视为
+// "关闭清理"——运维显式关掉比悄悄清空更安全。
+func parseBackupRetentionDays(days int32, has bool, now time.Time) int {
+	if !has {
 		return backupRetentionDefault
 	}
-	v, err := strconv.Atoi(strings.TrimSpace(raw))
-	if err != nil {
-		return backupRetentionDefault
-	}
-	return v
+	return int(days)
 }
 
 // expiredBackupKeys 挑出 LastModified 早于 cutoff 的对象 key（纯函数，可测）。
@@ -93,11 +86,12 @@ func expiredBackupKeys(metas []backupObjectMeta, cutoff time.Time) []string {
 // 在 AsyncBackup 上传成功后调用：备份本体已成功，清理是顺手维护——
 // 单个对象删除失败只留日志并继续删其余，整段失败也不影响任务结论
 // （把备份任务标 FAILED 会让告警指向错误的故障点）。错误全部 Errorf 留痕。
-// 关闭方式：BACKUP_RETENTION_DAYS<=0（显式关闭，不悄悄清空）。
+// 关闭方式：ops.backup.retention_days<=0（显式关闭，不悄悄清空）。
 func (s *TaskService) cleanupOldBackups(ctx context.Context, cleaner backupCleaner) {
-	retentionDays := parseBackupRetentionDays(os.Getenv(backupRetentionEnv), time.Now())
+	backupRetentionDays, backupRetentionSet := opsconf.BackupRetentionDays()
+	retentionDays := parseBackupRetentionDays(backupRetentionDays, backupRetentionSet, time.Now())
 	if retentionDays <= 0 {
-		s.log.Infof(ctx, "backup cleanup: disabled (%s<=%d)", backupRetentionEnv, retentionDays)
+		s.log.Infof(ctx, "backup cleanup: disabled (ops.backup.retention_days<=%d)", retentionDays)
 		return
 	}
 

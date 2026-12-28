@@ -44,18 +44,31 @@ const (
 // 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
 // 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
 type WorkflowServiceClient interface {
+	// 创建流程定义
 	CreateWorkflowDefinition(ctx context.Context, in *v1.CreateWorkflowDefinitionRequest, opts ...grpc.CallOption) (*v1.WorkflowDefinition, error)
+	// 查询流程定义列表
 	ListWorkflowDefinition(ctx context.Context, in *v11.PagingRequest, opts ...grpc.CallOption) (*v1.ListWorkflowDefinitionResponse, error)
+	// 更新流程定义（仅允许切换 definition_status）
 	UpdateWorkflowDefinition(ctx context.Context, in *v1.UpdateWorkflowDefinitionRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 查询流程定义详情
 	GetWorkflowDefinition(ctx context.Context, in *v1.GetWorkflowDefinitionRequest, opts ...grpc.CallOption) (*v1.WorkflowDefinition, error)
+	// 提交申请
 	SubmitApply(ctx context.Context, in *v1.SubmitApplyRequest, opts ...grpc.CallOption) (*v1.SubmitApplyResponse, error)
+	// 审批任务（通过/驳回）
 	AuditTask(ctx context.Context, in *v1.AuditTaskRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 撤回申请（仅申请人本人，仅进行中的实例）
 	WithdrawApply(ctx context.Context, in *v1.WithdrawApplyRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
 	GetApplyForm(ctx context.Context, in *v1.GetApplyFormRequest, opts ...grpc.CallOption) (*v1.GetApplyFormResponse, error)
+	// 查询我的任务（待办/已办/我的申请）
 	GetMyTasks(ctx context.Context, in *v1.GetMyTasksRequest, opts ...grpc.CallOption) (*v1.GetMyTasksResponse, error)
+	// 查询任务详情
 	GetTask(ctx context.Context, in *v1.GetTaskRequest, opts ...grpc.CallOption) (*v1.GetTaskResponse, error)
+	// 设置审批委托（审批人指定代理人，待办自动转发）
 	SetWorkflowDelegation(ctx context.Context, in *v1.SetWorkflowDelegationRequest, opts ...grpc.CallOption) (*v1.WorkflowDelegation, error)
+	// 查询审批委托列表
 	ListWorkflowDelegation(ctx context.Context, in *v11.PagingRequest, opts ...grpc.CallOption) (*v1.ListWorkflowDelegationResponse, error)
+	// 删除审批委托
 	DeleteWorkflowDelegation(ctx context.Context, in *v1.DeleteWorkflowDelegationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -204,18 +217,31 @@ func (c *workflowServiceClient) DeleteWorkflowDelegation(ctx context.Context, in
 // 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
 // 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
 type WorkflowServiceServer interface {
+	// 创建流程定义
 	CreateWorkflowDefinition(context.Context, *v1.CreateWorkflowDefinitionRequest) (*v1.WorkflowDefinition, error)
+	// 查询流程定义列表
 	ListWorkflowDefinition(context.Context, *v11.PagingRequest) (*v1.ListWorkflowDefinitionResponse, error)
+	// 更新流程定义（仅允许切换 definition_status）
 	UpdateWorkflowDefinition(context.Context, *v1.UpdateWorkflowDefinitionRequest) (*emptypb.Empty, error)
+	// 查询流程定义详情
 	GetWorkflowDefinition(context.Context, *v1.GetWorkflowDefinitionRequest) (*v1.WorkflowDefinition, error)
+	// 提交申请
 	SubmitApply(context.Context, *v1.SubmitApplyRequest) (*v1.SubmitApplyResponse, error)
+	// 审批任务（通过/驳回）
 	AuditTask(context.Context, *v1.AuditTaskRequest) (*emptypb.Empty, error)
+	// 撤回申请（仅申请人本人，仅进行中的实例）
 	WithdrawApply(context.Context, *v1.WithdrawApplyRequest) (*emptypb.Empty, error)
+	// 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
 	GetApplyForm(context.Context, *v1.GetApplyFormRequest) (*v1.GetApplyFormResponse, error)
+	// 查询我的任务（待办/已办/我的申请）
 	GetMyTasks(context.Context, *v1.GetMyTasksRequest) (*v1.GetMyTasksResponse, error)
+	// 查询任务详情
 	GetTask(context.Context, *v1.GetTaskRequest) (*v1.GetTaskResponse, error)
+	// 设置审批委托（审批人指定代理人，待办自动转发）
 	SetWorkflowDelegation(context.Context, *v1.SetWorkflowDelegationRequest) (*v1.WorkflowDelegation, error)
+	// 查询审批委托列表
 	ListWorkflowDelegation(context.Context, *v11.PagingRequest) (*v1.ListWorkflowDelegationResponse, error)
+	// 删除审批委托
 	DeleteWorkflowDelegation(context.Context, *v1.DeleteWorkflowDelegationRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedWorkflowServiceServer()
 }

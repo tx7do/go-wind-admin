@@ -8,6 +8,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+
+	"github.com/tx7do/go-utils/trans"
+
+	opsconfv1 "go-wind-admin/api/gen/go/conf/v1"
+	"go-wind-admin/pkg/opsconf"
 )
 
 type fakeBackupCleaner struct {
@@ -35,11 +40,12 @@ func (f *fakeBackupCleaner) removeObject(_ context.Context, _, key string) error
 }
 
 func TestParseBackupRetentionDays(t *testing.T) {
-	require.Equal(t, 30, parseBackupRetentionDays("", time.Now()), "未设回默认 30")
-	require.Equal(t, 30, parseBackupRetentionDays("not-a-number", time.Now()), "非法值回默认 30")
-	require.Equal(t, 7, parseBackupRetentionDays("7", time.Now()), "合法值生效")
-	require.Equal(t, 0, parseBackupRetentionDays("0", time.Now()), "0 允许显式关闭清理")
-	require.Equal(t, -1, parseBackupRetentionDays("-1", time.Now()), "负值允许显式关闭清理")
+	// 未配置（ops.backup.retention_days 缺段）回默认 30
+	require.Equal(t, 30, parseBackupRetentionDays(0, false, time.Now()), "未配置回默认 30")
+	// proto3 optional 装载期已校验类型，"非法字符串"形态不复存在
+	require.Equal(t, 7, parseBackupRetentionDays(7, true, time.Now()), "合法值生效")
+	require.Equal(t, 0, parseBackupRetentionDays(0, true, time.Now()), "0 允许显式关闭清理")
+	require.Equal(t, -1, parseBackupRetentionDays(-1, true, time.Now()), "负值允许显式关闭清理")
 }
 
 func TestExpiredBackupKeys(t *testing.T) {
@@ -75,7 +81,11 @@ func TestCleanupOldBackups(t *testing.T) {
 }
 
 func TestCleanupOldBackupsDisabled(t *testing.T) {
-	t.Setenv(backupRetentionEnv, "0")
+	prev := opsconf.Proto.Ops
+	opsconf.Proto.Ops = &opsconfv1.OpsConfig_Ops{
+		Backup: &opsconfv1.OpsConfig_Ops_Backup{RetentionDays: trans.Ptr(int32(0))},
+	}
+	t.Cleanup(func() { opsconf.Proto.Ops = prev })
 	now := time.Now()
 	cleaner := &fakeBackupCleaner{
 		metas: []backupObjectMeta{

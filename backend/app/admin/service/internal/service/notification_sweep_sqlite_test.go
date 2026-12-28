@@ -171,22 +171,25 @@ func TestNotificationServiceSqlite_SweepAdvancesInBatches(t *testing.T) {
 	require.Zero(t, count)
 }
 
-// TestSweepThresholdResolution 阈值解析：缺省 15 分钟，环境变量可放宽，坏值与低于预算的值都兜住。
-func TestNotificationServiceSqlite_SweepThresholdResolution(t *testing.T) {
-	e := newNotificationServiceForTest(t)
-
-	t.Setenv("NOTIFICATION_DELIVERY_STALE_MINUTES", "")
-	require.Equal(t, deliverySweepDefaultStaleAfter, e.svc.deliveryStaleAfter(e.ctx))
-
-	t.Setenv("NOTIFICATION_DELIVERY_STALE_MINUTES", "60")
-	require.Equal(t, time.Hour, e.svc.deliveryStaleAfter(e.ctx))
-
-	t.Setenv("NOTIFICATION_DELIVERY_STALE_MINUTES", "1")
-	require.Equal(t, deliverySweepMinStaleAfter, e.svc.deliveryStaleAfter(e.ctx),
-		"低于重试预算的阈值会把还在投递的行扫死，必须抬回下限")
-
-	t.Setenv("NOTIFICATION_DELIVERY_STALE_MINUTES", "abc")
-	require.Equal(t, deliverySweepDefaultStaleAfter, e.svc.deliveryStaleAfter(e.ctx), "坏值按缺省，不静默采纳")
+// TestSweepThresholdResolution 阈值解析：缺省 15 分钟，配置可放宽，非正值与低于预算的值都兜住。
+// 配置来源为 configs/ops.yaml 的 ops.notification.delivery_stale_minutes（分钟，
+// proto3 optional 整数天然规避了旧环境变量的"字符串坏值"形态——装载期就校验类型）。
+func TestSweepThresholdResolution(t *testing.T) {
+	cases := []struct {
+		minutes     int32
+		want        time.Duration
+		wantClamped bool
+	}{
+		{minutes: 0, want: deliverySweepDefaultStaleAfter},                // 未配置=缺省
+		{minutes: 60, want: time.Hour},                                    // 放宽
+		{minutes: 1, want: deliverySweepMinStaleAfter, wantClamped: true}, // 低于预算抬回下限
+		{minutes: -3, want: deliverySweepDefaultStaleAfter},               // 负值按缺省
+	}
+	for _, tc := range cases {
+		after, clamped := staleAfterFromMinutes(tc.minutes)
+		require.Equal(t, tc.want, after, "minutes=%d", tc.minutes)
+		require.Equal(t, tc.wantClamped, clamped, "minutes=%d 的抬限标记", tc.minutes)
+	}
 }
 
 // TestSweepAfterHandlerCrash 端到端形状：handler 死在拨号中途（attempts 已记、结论未回写），

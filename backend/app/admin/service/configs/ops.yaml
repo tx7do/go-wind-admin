@@ -1,0 +1,9 @@
+ops:
+  notification:
+    # delivery_stale_minutes: 15     # 通知投递超期阈值（分钟），下限 10
+    # archived_retention_hours: 24   # asynq 归档死信保留时长（小时），下限 1
+  audit_archive:
+    # dir: ./data/audit-archive      # 审计归档 JSONL 输出目录
+    # retention_days: 180            # 库内审计保留天数（超期行导出 JSONL 后删除）
+  backup:
+    # retention_days: 30             # 备份自动清理保留天数；0/负数=关闭自动清理

@@ -37,18 +37,31 @@ const OperationWorkflowServiceUpdateWorkflowDefinition = "/admin.service.v1.Work
 const OperationWorkflowServiceWithdrawApply = "/admin.service.v1.WorkflowService/WithdrawApply"
 
 type WorkflowServiceHTTPServer interface {
+	// AuditTask 审批任务（通过/驳回）
 	AuditTask(context.Context, *v1.AuditTaskRequest) (*emptypb.Empty, error)
+	// CreateWorkflowDefinition 创建流程定义
 	CreateWorkflowDefinition(context.Context, *v1.CreateWorkflowDefinitionRequest) (*v1.WorkflowDefinition, error)
+	// DeleteWorkflowDelegation 删除审批委托
 	DeleteWorkflowDelegation(context.Context, *v1.DeleteWorkflowDelegationRequest) (*emptypb.Empty, error)
+	// GetApplyForm 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
 	GetApplyForm(context.Context, *v1.GetApplyFormRequest) (*v1.GetApplyFormResponse, error)
+	// GetMyTasks 查询我的任务（待办/已办/我的申请）
 	GetMyTasks(context.Context, *v1.GetMyTasksRequest) (*v1.GetMyTasksResponse, error)
+	// GetTask 查询任务详情
 	GetTask(context.Context, *v1.GetTaskRequest) (*v1.GetTaskResponse, error)
+	// GetWorkflowDefinition 查询流程定义详情
 	GetWorkflowDefinition(context.Context, *v1.GetWorkflowDefinitionRequest) (*v1.WorkflowDefinition, error)
+	// ListWorkflowDefinition 查询流程定义列表
 	ListWorkflowDefinition(context.Context, *v11.PagingRequest) (*v1.ListWorkflowDefinitionResponse, error)
+	// ListWorkflowDelegation 查询审批委托列表
 	ListWorkflowDelegation(context.Context, *v11.PagingRequest) (*v1.ListWorkflowDelegationResponse, error)
+	// SetWorkflowDelegation 设置审批委托（审批人指定代理人，待办自动转发）
 	SetWorkflowDelegation(context.Context, *v1.SetWorkflowDelegationRequest) (*v1.WorkflowDelegation, error)
+	// SubmitApply 提交申请
 	SubmitApply(context.Context, *v1.SubmitApplyRequest) (*v1.SubmitApplyResponse, error)
+	// UpdateWorkflowDefinition 更新流程定义（仅允许切换 definition_status）
 	UpdateWorkflowDefinition(context.Context, *v1.UpdateWorkflowDefinitionRequest) (*emptypb.Empty, error)
+	// WithdrawApply 撤回申请（仅申请人本人，仅进行中的实例）
 	WithdrawApply(context.Context, *v1.WithdrawApplyRequest) (*emptypb.Empty, error)
 }
 
@@ -338,18 +351,31 @@ func _WorkflowService_DeleteWorkflowDelegation0_HTTP_Handler(srv WorkflowService
 }
 
 type WorkflowServiceHTTPClient interface {
+	// AuditTask 审批任务（通过/驳回）
 	AuditTask(ctx context.Context, req *v1.AuditTaskRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// CreateWorkflowDefinition 创建流程定义
 	CreateWorkflowDefinition(ctx context.Context, req *v1.CreateWorkflowDefinitionRequest, opts ...http.CallOption) (rsp *v1.WorkflowDefinition, err error)
+	// DeleteWorkflowDelegation 删除审批委托
 	DeleteWorkflowDelegation(ctx context.Context, req *v1.DeleteWorkflowDelegationRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GetApplyForm 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
 	GetApplyForm(ctx context.Context, req *v1.GetApplyFormRequest, opts ...http.CallOption) (rsp *v1.GetApplyFormResponse, err error)
+	// GetMyTasks 查询我的任务（待办/已办/我的申请）
 	GetMyTasks(ctx context.Context, req *v1.GetMyTasksRequest, opts ...http.CallOption) (rsp *v1.GetMyTasksResponse, err error)
+	// GetTask 查询任务详情
 	GetTask(ctx context.Context, req *v1.GetTaskRequest, opts ...http.CallOption) (rsp *v1.GetTaskResponse, err error)
+	// GetWorkflowDefinition 查询流程定义详情
 	GetWorkflowDefinition(ctx context.Context, req *v1.GetWorkflowDefinitionRequest, opts ...http.CallOption) (rsp *v1.WorkflowDefinition, err error)
+	// ListWorkflowDefinition 查询流程定义列表
 	ListWorkflowDefinition(ctx context.Context, req *v11.PagingRequest, opts ...http.CallOption) (rsp *v1.ListWorkflowDefinitionResponse, err error)
+	// ListWorkflowDelegation 查询审批委托列表
 	ListWorkflowDelegation(ctx context.Context, req *v11.PagingRequest, opts ...http.CallOption) (rsp *v1.ListWorkflowDelegationResponse, err error)
+	// SetWorkflowDelegation 设置审批委托（审批人指定代理人，待办自动转发）
 	SetWorkflowDelegation(ctx context.Context, req *v1.SetWorkflowDelegationRequest, opts ...http.CallOption) (rsp *v1.WorkflowDelegation, err error)
+	// SubmitApply 提交申请
 	SubmitApply(ctx context.Context, req *v1.SubmitApplyRequest, opts ...http.CallOption) (rsp *v1.SubmitApplyResponse, err error)
+	// UpdateWorkflowDefinition 更新流程定义（仅允许切换 definition_status）
 	UpdateWorkflowDefinition(ctx context.Context, req *v1.UpdateWorkflowDefinitionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// WithdrawApply 撤回申请（仅申请人本人，仅进行中的实例）
 	WithdrawApply(ctx context.Context, req *v1.WithdrawApplyRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 }
 
@@ -361,6 +387,7 @@ func NewWorkflowServiceHTTPClient(client *http.Client) WorkflowServiceHTTPClient
 	return &WorkflowServiceHTTPClientImpl{client}
 }
 
+// AuditTask 审批任务（通过/驳回）
 func (c *WorkflowServiceHTTPClientImpl) AuditTask(ctx context.Context, in *v1.AuditTaskRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/admin/v1/workflow/audit-task"
@@ -374,6 +401,7 @@ func (c *WorkflowServiceHTTPClientImpl) AuditTask(ctx context.Context, in *v1.Au
 	return &out, nil
 }
 
+// CreateWorkflowDefinition 创建流程定义
 func (c *WorkflowServiceHTTPClientImpl) CreateWorkflowDefinition(ctx context.Context, in *v1.CreateWorkflowDefinitionRequest, opts ...http.CallOption) (*v1.WorkflowDefinition, error) {
 	var out v1.WorkflowDefinition
 	pattern := "/admin/v1/workflow/create-workflow-definition"
@@ -387,6 +415,7 @@ func (c *WorkflowServiceHTTPClientImpl) CreateWorkflowDefinition(ctx context.Con
 	return &out, nil
 }
 
+// DeleteWorkflowDelegation 删除审批委托
 func (c *WorkflowServiceHTTPClientImpl) DeleteWorkflowDelegation(ctx context.Context, in *v1.DeleteWorkflowDelegationRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/admin/v1/workflow/delete-workflow-delegation"
@@ -400,6 +429,7 @@ func (c *WorkflowServiceHTTPClientImpl) DeleteWorkflowDelegation(ctx context.Con
 	return &out, nil
 }
 
+// GetApplyForm 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
 func (c *WorkflowServiceHTTPClientImpl) GetApplyForm(ctx context.Context, in *v1.GetApplyFormRequest, opts ...http.CallOption) (*v1.GetApplyFormResponse, error) {
 	var out v1.GetApplyFormResponse
 	pattern := "/admin/v1/workflow/get-apply-form"
@@ -413,6 +443,7 @@ func (c *WorkflowServiceHTTPClientImpl) GetApplyForm(ctx context.Context, in *v1
 	return &out, nil
 }
 
+// GetMyTasks 查询我的任务（待办/已办/我的申请）
 func (c *WorkflowServiceHTTPClientImpl) GetMyTasks(ctx context.Context, in *v1.GetMyTasksRequest, opts ...http.CallOption) (*v1.GetMyTasksResponse, error) {
 	var out v1.GetMyTasksResponse
 	pattern := "/admin/v1/workflow/get-my-tasks"
@@ -426,6 +457,7 @@ func (c *WorkflowServiceHTTPClientImpl) GetMyTasks(ctx context.Context, in *v1.G
 	return &out, nil
 }
 
+// GetTask 查询任务详情
 func (c *WorkflowServiceHTTPClientImpl) GetTask(ctx context.Context, in *v1.GetTaskRequest, opts ...http.CallOption) (*v1.GetTaskResponse, error) {
 	var out v1.GetTaskResponse
 	pattern := "/admin/v1/workflow/get-task"
@@ -439,6 +471,7 @@ func (c *WorkflowServiceHTTPClientImpl) GetTask(ctx context.Context, in *v1.GetT
 	return &out, nil
 }
 
+// GetWorkflowDefinition 查询流程定义详情
 func (c *WorkflowServiceHTTPClientImpl) GetWorkflowDefinition(ctx context.Context, in *v1.GetWorkflowDefinitionRequest, opts ...http.CallOption) (*v1.WorkflowDefinition, error) {
 	var out v1.WorkflowDefinition
 	pattern := "/admin/v1/workflow/get-workflow-definition"
@@ -452,6 +485,7 @@ func (c *WorkflowServiceHTTPClientImpl) GetWorkflowDefinition(ctx context.Contex
 	return &out, nil
 }
 
+// ListWorkflowDefinition 查询流程定义列表
 func (c *WorkflowServiceHTTPClientImpl) ListWorkflowDefinition(ctx context.Context, in *v11.PagingRequest, opts ...http.CallOption) (*v1.ListWorkflowDefinitionResponse, error) {
 	var out v1.ListWorkflowDefinitionResponse
 	pattern := "/admin/v1/workflow/list-workflow-definition"
@@ -465,6 +499,7 @@ func (c *WorkflowServiceHTTPClientImpl) ListWorkflowDefinition(ctx context.Conte
 	return &out, nil
 }
 
+// ListWorkflowDelegation 查询审批委托列表
 func (c *WorkflowServiceHTTPClientImpl) ListWorkflowDelegation(ctx context.Context, in *v11.PagingRequest, opts ...http.CallOption) (*v1.ListWorkflowDelegationResponse, error) {
 	var out v1.ListWorkflowDelegationResponse
 	pattern := "/admin/v1/workflow/list-workflow-delegation"
@@ -478,6 +513,7 @@ func (c *WorkflowServiceHTTPClientImpl) ListWorkflowDelegation(ctx context.Conte
 	return &out, nil
 }
 
+// SetWorkflowDelegation 设置审批委托（审批人指定代理人，待办自动转发）
 func (c *WorkflowServiceHTTPClientImpl) SetWorkflowDelegation(ctx context.Context, in *v1.SetWorkflowDelegationRequest, opts ...http.CallOption) (*v1.WorkflowDelegation, error) {
 	var out v1.WorkflowDelegation
 	pattern := "/admin/v1/workflow/set-workflow-delegation"
@@ -491,6 +527,7 @@ func (c *WorkflowServiceHTTPClientImpl) SetWorkflowDelegation(ctx context.Contex
 	return &out, nil
 }
 
+// SubmitApply 提交申请
 func (c *WorkflowServiceHTTPClientImpl) SubmitApply(ctx context.Context, in *v1.SubmitApplyRequest, opts ...http.CallOption) (*v1.SubmitApplyResponse, error) {
 	var out v1.SubmitApplyResponse
 	pattern := "/admin/v1/workflow/submit-apply"
@@ -504,6 +541,7 @@ func (c *WorkflowServiceHTTPClientImpl) SubmitApply(ctx context.Context, in *v1.
 	return &out, nil
 }
 
+// UpdateWorkflowDefinition 更新流程定义（仅允许切换 definition_status）
 func (c *WorkflowServiceHTTPClientImpl) UpdateWorkflowDefinition(ctx context.Context, in *v1.UpdateWorkflowDefinitionRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/admin/v1/workflow/update-workflow-definition"
@@ -517,6 +555,7 @@ func (c *WorkflowServiceHTTPClientImpl) UpdateWorkflowDefinition(ctx context.Con
 	return &out, nil
 }
 
+// WithdrawApply 撤回申请（仅申请人本人，仅进行中的实例）
 func (c *WorkflowServiceHTTPClientImpl) WithdrawApply(ctx context.Context, in *v1.WithdrawApplyRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/admin/v1/workflow/withdraw-apply"

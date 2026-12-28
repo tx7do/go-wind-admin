@@ -95,8 +95,8 @@ cron `0 * * * *`（`pkg/task/tenant_expiry.go`）。handler 语义完整见
 ### 5.2 审计日志归档（`audit_log_archive`）
 
 cron `30 3 * * *`。把超过保留期的六类审计行导出 JSONL 归档文件后从库中删除
-（库瘦身 + ≥6 个月留痕的等保平衡）。环境变量：`AUDIT_ARCHIVE_DIR`（默认
-`./data/audit-archive`）、`AUDIT_RETENTION_DAYS`（默认 180）。采集与字段语义见
+（库瘦身 + ≥6 个月留痕的等保平衡）。配置：`configs/ops.yaml` 的 `ops.audit_archive.dir`
+（默认 `./data/audit-archive`）、`ops.audit_archive.retention_days`（默认 180）。采集与字段语义见
 [audit-log-producer-design.md](./audit-log-producer-design.md)。
 
 ### 5.3 备份（`backup`，一次性）
@@ -151,7 +151,7 @@ cron `*/5 * * * *`（`pkg/task/notification_delivery_sweep.go`）。把 `sys_not
 
 - **handler 在通知域、调度项在这里注册**：与 5.1/5.2 同因——只有 `startAllTask` 会在
   `RestartAllTask`（先 `RemoveAllPeriodicTask`）之后被再次调用，调度项放别处就会在那条路径上丢失。
-- **阈值** `NOTIFICATION_DELIVERY_STALE_MINUTES`（分钟，默认 15，下限 10）。默认值照着 5.5 的预算放。
+- **阈值** `configs/ops.yaml` 的 `ops.notification.delivery_stale_minutes`（分钟，默认 15，下限 10）。默认值照着 5.5 的预算放。
   预算 = 最多 4 次尝试 × asynq **v0.26** 的 `Timeout(30s)`，加上默认退避 `n^4 + 15 + rand(0..29)×(n+1)` 秒。
   **`n` 取的是 `msg.Retried`，而 asynq 只在写 retry 状态时才自增它**，所以第一次失败用的是 `n=0`：
   三次退避落在 15~44 / 16~74 / 31~118 秒（第 4 次失败时 `Retried` 已等于 `MaxRetry(3)`，直接归档、
@@ -196,7 +196,7 @@ cron `*/5 * * * *`（`pkg/task/notification_delivery_sweep.go`）。把 `sys_not
 分页列出归档集（排序按 LastFailedAt 降序，超期的都在队尾），**只删 `notification_dispatch` 一个类型**——
 队列无命名空间，共库部署下归档集里可能躺着别的生产者的任务，不越界代删；先分页收集再统一删除
 （避免边删边翻页的游标漂移），单条删除失败留痕不中断。保留期走 env
-`NOTIFICATION_ARCHIVED_RETENTION_HOURS`（小时），缺省 24、下限 1，坏值不静默采纳
+`ops.notification.archived_retention_hours`（小时），缺省 24、下限 1，非正值按缺省
 （口径同 5.6 的阈值解析）。asynq 未配置（纯同步投递）时 handler 直接 no-op——同步形态不会产生归档任务。
 谓词与队列名推导有单测（`notification_archived_cleanup_test.go`）。
 
@@ -253,7 +253,7 @@ asynq mux 的"Start 后不能注册 handler"约束 vs 脚本处理器运行期�
 | 任务没跑 | ① `enable` 位；② typeName 是否在注册面（ListTaskTypeName / 启动日志里 `…定时任务已注册（cron=…）`：多条前后缀并不一致，只有到期扫描那条带"系统级"字样，检索请用 `定时任务已注册` 而不是 `系统级`）；③ H8 拒绝创建的报错（未注册类型）；④ 调度器是否配置（`server.asynq.uri`，未配置整个子系统静默缺失） |
 | StopAllTask 后系统任务还在 | 正常——StartAllTask 末尾自动重注册；要彻底停系统任务只能停服务或改代码 |
 | 备份对象 | 对象存储 `backups` 桶（SeaweedFS），日期分层对象名；恢复 = 下载 JSON 反序列化（当前无自动恢复流程） |
-| 归档目录/保留期 | `AUDIT_ARCHIVE_DIR` / `AUDIT_RETENTION_DAYS`（改后下个 03:30 周期生效） |
+| 归档目录/保留期 | `configs/ops.yaml` 的 `ops.audit_archive.dir` / `ops.audit_archive.retention_days`（改后下个 03:30 周期生效） |
 | 改了 cron 没生效 | Update 走 stop→start 重装载；确认后看管理页行内状态与调度器日志 |
 | 通知台账一直 `SENDING` / 验证码邮件迟迟不来 | ① 先确认还在不在阈值内（默认 15 分钟）：超期的行会被 5.6 扫成 `FAILED`，`last_error` 里带 `swept by notification_delivery_sweep` 就说明"没人给它结论"已经是既成事实，重点转向②③；② `server.asynq.uri` 是否配置（没配 ⇒ 通知整体退回同步投递，属预期不是故障）；③ 任务有没有被同机的别的项目抢走（第 10 节"队列无命名空间"）：`asynq:{default}:retry` / `:archived` 里躺着它，而 `asynq:servers:*` 心跳里有多个进程 ⇒ 就是这个；④ 读台账的 `attempts` 与 `last_error`：`attempts=0` 且 `SKIPPED` = 入队前的配置预检就没过，是渠道配置问题，与队列无关；`attempts>0` 而状态被扫定案 = 拨过号但结论没写回来 |
 
@@ -262,7 +262,7 @@ asynq mux 的"Start 后不能注册 handler"约束 vs 脚本处理器运行期�
 | 项 | 现状 |
 |---|---|
 | ~~typeName 路由/去重键合一~~ | **已根治（2026-11-09）**：entryID 按行账本 + `RemovePeriodicTaskByID` 精准注销，同名 PERIODIC 各租户并存注册/按行注销（第 8 节）；Update 覆盖与 Restart 累积两类孤儿泄漏同步消除 |
-| 备份恢复流程 | 导出上传 + 桶生命周期清理已备；**恢复侧已补（2026-10-03）**：`BackupRepo.RestoreCoreTables`（备份 JSON data 段 → 8 张核心表，保留原 ID、单事务、仅允许空库非空即中止；动态 INSERT 表无关实现，逻辑名→sys_ 物理表映射）。**演练流程见 docs/backup-restore-drill.md**。restore 管理页/RPC 未做（演练走测试/一次性程序，避免活库误恢复入口） |~~桶内对象无生命周期清理~~ 已补（2026-10-03）：AsyncBackup 上传成功后顺手清理超过保留期的旧备份——`BACKUP_RETENTION_DAYS` 环境变量（默认 30 天；<=0 显式关闭）；清理为 best-effort，单个删除失败留日志并继续，不影响任务结论；列举/删除失败 Errorf 留痕 |
+| 备份恢复流程 | 导出上传 + 桶生命周期清理已备；**恢复侧已补（2026-10-03）**：`BackupRepo.RestoreCoreTables`（备份 JSON data 段 → 8 张核心表，保留原 ID、单事务、仅允许空库非空即中止；动态 INSERT 表无关实现，逻辑名→sys_ 物理表映射）。**演练流程见 docs/backup-restore-drill.md**。restore 管理页/RPC 未做（演练走测试/一次性程序，避免活库误恢复入口） |~~桶内对象无生命周期清理~~ 已补（2026-10-03）：AsyncBackup 上传成功后顺手清理超过保留期的旧备份——`configs/ops.yaml` 的 `ops.backup.retention_days`（默认 30 天；<=0 显式关闭）；清理为 best-effort，单个删除失败留日志并继续，不影响任务结论；列举/删除失败 Errorf 留痕 |
 | WAIT_RESULT 型 | 枚举与装载路径在，无内置消费方示范；语义同 asynq wait-result |
 | ~~系统级任务的可见性~~ | **已落地（方案 C'，asynq Inspector 只读视图，零新表）**：`TaskMonitorService`（`task_monitor_service.go`，平台管理员守卫）懒构造 Inspector（`server.asynq` 同一 Redis URI——队列无命名空间的坑自动自洽），`POST /admin/v1/system-tasks:inspect` 返回 `SchedulerEntries()`（各常驻任务 cron + Next/Prev 入队时间，Prev 零值=从未跑过）与各队列 active/retry/archived 状态及失败明细（TaskInfo.LastErr/LastFailedAt/Retried）；三端任务页「系统级任务」弹窗消费（react `SystemTasksModal.tsx` 先行，ele/vben 同构）。不入 sys_tasks、不可停的设计不变；asynq 给不了的持久执行历史仍按原评估：需要时配 asynq Retention（零表）或再立执行流水表 |
 | **时间窗谓词要看驱动怎么渲染时间** | `created_at` 这类经 `timestamptz`（Postgres）存的列按"瞬间"比较，任何时区渲染都对；但同一句谓词跑在把时间渲染成**带时区文本**的驱动上（本机 sqlite 回归测试即此形）就成了字典序比较。坑的来源是写入侧：`SendDirect` 的 `created_at` 经过 `timestamppb` 往返（渲染成 UTC），而谓词参数 `time.Now()` 带本地时区（+08）—— 实测会把"一分钟前"的行判成"十五分钟前"。`SweepStaleSending` 因此把比较侧统一 `.UTC()`；**新写按时间窗筛行的任务时同样注意**（审计归档 `CreatedAtLT`、到期扫描 `ExpiredAtLTE` 目前只在 Postgres 上实测过） |

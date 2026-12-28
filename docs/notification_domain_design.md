@@ -518,7 +518,7 @@ asynq 消费者 —— 三种情况都会留下一行永远 `SENDING` 的台账�
 2. **年龄锚点用 `created_at`，不是 `updated_at`**：本仓没有任何一处会写 `updated_at`（mixin 列
    `Optional().Nillable()` 且无默认值），下表里被扫过的那两行至今 `updated_at` 为空 —— 这就是证据。
    顺带复用已有的 `(status, created_at)` 索引。代价是"一行被合法地反复推进"这种场景扫不出来，目前没有这种场景。
-3. **阈值缺省 15 分钟、下限 10 分钟**（`NOTIFICATION_DELIVERY_STALE_MINUTES` 覆盖；坏值按缺省并 WARN，不静默采纳）：
+3. **阈值缺省 15 分钟、下限 10 分钟**（`configs/ops.yaml` 的 `ops.notification.delivery_stale_minutes` 覆盖；非正值按缺省并 WARN，不静默采纳）：
    下限由异步派发的重试预算推出 —— 预算在 v0.26 的 asynq 下是一个**区间**而非一个数
    （`n^4 + 15 + rand(0..29)*(n+1)` 秒的退避，`n` 从 0 起算 ⇒ 15~44 / 16~74 / 31~118，
    加 4 次 × 30s 拨号超时 ⇒ 最坏 ≈ 356s ≈ 5.9 分钟；见 §6 决策点 8）。低于该预算的阈值会把还在正常重试的投递扫死。
@@ -1521,7 +1521,7 @@ locale 渲染，订阅侧不再按人二次渲染）。
      此前本仓没有任何清理代码（`grep Archiv` 只命中审计日志归档任务，与 asynq 无关），载荷会永久躺在 Redis。
      现由系统级常驻任务 `notification_archived_cleanup`（每小时整点，handler 属 NotificationService，
      调度项在 startAllTask 末尾注册）按保留期删除归档集里的 `notification_dispatch` 任务：
-     env `NOTIFICATION_ARCHIVED_RETENTION_HOURS` 缺省 24h、下限 1h，只删本仓类型、
+     配置 `configs/ops.yaml` 的 `ops.notification.archived_retention_hours` 缺省 24h、下限 1h，只删本仓类型、
      不越界代删共库部署下别的生产者的任务；asynq 未配置（纯同步投递）时 no-op。
      台账行仍由决策点 8 的清扫先行定案，两边不同步是有意的：Redis 载荷有保留期、Postgres 台账是永久结论。
    若将来引入模板（P3），这一条应重估：载荷换成 `{delivery_id, template_id, render_params}` 才是既无明文
