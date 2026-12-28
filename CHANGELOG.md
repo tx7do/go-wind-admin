@@ -47,7 +47,8 @@
   修复：CSS（先还原注释与 `\75rl` 转义）与 SVG 地址走与元素属性相同的校验，并补齐
   `tr/th/thead/tbody/tfoot` 与 SVG `image/use/feimage` 的属性登记。
 
-**致谢上报者 Iefken（负责任地私下披露，附完整复现、修复 patch 与测试）**。
+**致谢上报者 Ief（GitHub: [@iefken](https://github.com/iefken)）——AI 辅助发现（Claude），
+人工隔离容器复现与确认后负责任地私下披露，附完整复现、修复 patch 与测试**。
 
 ### 新增
 
