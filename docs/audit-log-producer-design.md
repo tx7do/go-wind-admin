@@ -8,9 +8,10 @@
 > **状态**：设计定稿于 2026-08-28，三类型补全（操作 / 数据访问 / 权限变更）连同策略评估
 > 包装均已实施并通过 e2e（各节内注日期）。本文档已由设计稿重组为参考形态；
 > 方案比选过程保留于第 7 节设计沿革。
-> **写入异步化已落地（2026-11-09，见 §1「写入形态」）**：六类审计落库改为
-> asynq 队列化 producer（at-least-once + 入队失败回退同步），审计链路最后一块
-> 代码级 TODO（rest_server.go:65/69）就此收口。
+> **写入形态已改为默认同步、asynq 异步降级为可选（2026-12-28，见 §1「写入形态」）**：
+> `GOWIND_AUDIT_ASYNC=true` 才启用 asynq 队列化（at-least-once + 入队失败回退同步）；
+> 同步模式省去队列故障面，行为与 2026-11-09 改造前一致（另补审计专用独立 ctx 与
+> API 表幂等容忍，见 §1）。
 
 ## 1. 机制总览
 
@@ -30,21 +31,27 @@ repo `Create` 全字段落库。全部采集在 **post-handler** 阶段执行（
 审计写入只能由进程内组件（中间件/driver 包装器回调）触发，不经 HTTP 暴露；
 audit 域 proto 有 Create RPC 但同样无 HTTP 绑定。
 
-**写入形态（2026-11-09 异步化落地）**：六类的落库回调改为先经 asynq 入队
-（`audit_log_write` 任务，at-least-once——`asynq.MaxRetry(3)`，落库失败交重试；
-极小概率的 ack 失败重复被接受，审计场景宁可重复不可丢失），消费侧
-（`AuditLogWriteHandler`，注册于 asynq_server.go）以 SystemContext + audit.SinkKey
-不变量解 DTO 落对应审计表。回退双保险：入队失败或 asynq 未配置（enqueuer 为 nil，
-小负载部署不配 asynq）时回退同步落库——宁可慢不可丢，行为与改造前完全一致。
-事件时间：payload 携带 producer 侧 `OccurredAt`，api/login 两类消费时覆写
-DTO.CreatedAt（两个 repo honor 非空 CreatedAt；同步路径中间件不设该字段，行为不变），
-其余四类保持落库时间语义。Hash/Signature 仍留在 producer 侧（middleware 内 EC 私钥
-与写入时刻语义），不经队列。残余窗口：消费落库成功但 ack 失败时可能重复一行，
-不另加幂等键（audit 行无自然唯一键，等保要"不丢"优先于"不重"）。
-策略评估（第 6 类）同批接入：`newEvalLoggingEngine` 加 enqueuer 形参，
-入队失败回退同步。producer：`internal/server/audit_log_async.go` 的
-`enqueueAuditLog`（protojson→map 装载，kratos json codec 对 proto DTO 自动
-protojson 往返）；消费：`internal/server/audit_log_write_handler.go`。
+**写入形态（2026-12-28 起默认同步，asynq 异步降级为可选项）**：六类统一经
+`internal/server/audit_log_async.go` 的 `writeAuditLog` 落库，模式由
+**`GOWIND_AUDIT_ASYNC`** 环境变量控制（部署级开关，重启生效）：
+
+- **同步直写（默认，未设置或取值非 true）**：回调闭包内直接 `repo.Create`
+  （审计专用 ctx：脱离请求 ctx + SystemContext + SinkKey，见 §5）。admin 负载
+  低，同步省去队列的全部故障面（死信/重投/积压/消费者注册缺失——2026-12-28
+  本机实测 3382 条 handler-not-found 死信即此类故障），行落库即时可见。
+- **asynq 异步（`GOWIND_AUDIT_ASYNC=true`）**：先经 asynq 入队（`audit_log_write`
+  任务，at-least-once——`asynq.MaxRetry(3)`，落库失败交重试），消费侧
+  （`AuditLogWriteHandler`，注册于 asynq_server.go）解 DTO 落对应审计表；
+  入队失败或 asynq 未配置时告警并回退同步落库——宁可慢不可丢。
+
+事件时间：异步模式下 payload 携带 producer 侧 `OccurredAt`，api/login 两类消费时
+覆写 DTO.CreatedAt（两个 repo honor 非空 CreatedAt；同步路径不设该字段，
+以落库时间为准），其余四类两类模式下均为落库时间语义。Hash/Signature 仍在
+producer 侧生成，不经队列。API 表唯一索引（tenant+request_id / tenant+log_hash）
+使重投重复按幂等成功处理（2026-12-28，`api_audit_log_repo.go`）。
+策略评估（第 6 类）同管线：enqueuer 为空时引擎自身即走同步
+（`policy_eval_logging_engine.go`）。producer：`enqueueAuditLog`（protojson→map
+装载）；消费：`internal/server/audit_log_write_handler.go`。
 
 ## 2. 采集层机制
 

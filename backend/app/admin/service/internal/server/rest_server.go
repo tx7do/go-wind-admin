@@ -2,7 +2,10 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	nethttp "net/http"
+	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -68,56 +71,43 @@ func NewRestMiddleware(
 	ms = append(ms, securityHeaders())
 	ms = append(ms, logging.Server(bLogger.AsKratosLogger(ctx.GetLogger())))
 
-	// 审计日志异步化（docs/audit-log-producer-design.md）：五个审计回调先经 asynq
-	// 入队（at-least-once），入队失败或 asynq 未配置时回退同步落库——宁可慢不可丢。
+	// 审计落库模式（docs/audit-log-producer-design.md）：**默认同步直写**——admin
+	// 负载低，同步省去 asynq 队列的全部故障面（死信/重投/积压/消费者注册缺失），
+	// 行落库即时可见；高负载部署可设 GOWIND_AUDIT_ASYNC=true 切回 asynq 异步
+	// （at-least-once + 入队失败同步回退），修改后重启进程生效。
 	var auditEnqueuer auditLogEnqueuer
 	var auditProducerLog *bLogger.Helper
-	if taskService != nil {
+	if taskService != nil && auditAsyncWriteEnabled() {
 		auditEnqueuer = taskService
 		auditProducerLog = ctx.NewLoggerHelper("audit/async-producer")
 	}
 
 	ms = append(ms, applogging.Server(
 		applogging.WithWriteApiLogFunc(func(ctx context.Context, data *auditV1.ApiAuditLog) error {
-			occurredAt := time.Now()
-			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindApi, data, occurredAt); err != nil {
-				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindApi, err)
-				// 回退同步落库（宁可慢不可丢）；Hash/Signature 在 middleware 侧已生成，原样保留
-				return apiAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateApiAuditLogRequest{Data: data})
-			}
-			return nil
+			return writeAuditLog(ctx, auditEnqueuer, auditProducerLog, task.AuditLogKindApi, data, time.Now(), func(wctx context.Context) error {
+				// Hash/Signature 在 middleware 侧已生成，原样保留
+				return apiAuditLogRepo.Create(wctx, &auditV1.CreateApiAuditLogRequest{Data: data})
+			})
 		}),
 		applogging.WithWriteLoginLogFunc(func(ctx context.Context, data *auditV1.LoginAuditLog) error {
-			occurredAt := time.Now()
-			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindLogin, data, occurredAt); err != nil {
-				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindLogin, err)
-				return loginLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateLoginAuditLogRequest{Data: data})
-			}
-			return nil
+			return writeAuditLog(ctx, auditEnqueuer, auditProducerLog, task.AuditLogKindLogin, data, time.Now(), func(wctx context.Context) error {
+				return loginLogRepo.Create(wctx, &auditV1.CreateLoginAuditLogRequest{Data: data})
+			})
 		}),
 		applogging.WithWriteOperationAuditLogFunc(func(ctx context.Context, data *auditV1.OperationAuditLog) error {
-			occurredAt := time.Now()
-			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindOperation, data, occurredAt); err != nil {
-				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindOperation, err)
-				return operationAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateOperationAuditLogRequest{Data: data})
-			}
-			return nil
+			return writeAuditLog(ctx, auditEnqueuer, auditProducerLog, task.AuditLogKindOperation, data, time.Now(), func(wctx context.Context) error {
+				return operationAuditLogRepo.Create(wctx, &auditV1.CreateOperationAuditLogRequest{Data: data})
+			})
 		}),
 		applogging.WithWritePermissionAuditLogFunc(func(ctx context.Context, data *auditV1.PermissionAuditLog) error {
-			occurredAt := time.Now()
-			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindPermission, data, occurredAt); err != nil {
-				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindPermission, err)
-				return permissionAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreatePermissionAuditLogRequest{Data: data})
-			}
-			return nil
+			return writeAuditLog(ctx, auditEnqueuer, auditProducerLog, task.AuditLogKindPermission, data, time.Now(), func(wctx context.Context) error {
+				return permissionAuditLogRepo.Create(wctx, &auditV1.CreatePermissionAuditLogRequest{Data: data})
+			})
 		}),
 		applogging.WithWriteDataAccessAuditLogFunc(func(ctx context.Context, data *auditV1.DataAccessAuditLog) error {
-			occurredAt := time.Now()
-			if err := enqueueAuditLog(ctx, auditEnqueuer, task.AuditLogKindDataAccess, data, occurredAt); err != nil {
-				auditLogSyncFallback(ctx, auditProducerLog, task.AuditLogKindDataAccess, err)
-				return dataAccessAuditLogRepo.Create(auditSyncWriteCtx(), &auditV1.CreateDataAccessAuditLogRequest{Data: data})
-			}
-			return nil
+			return writeAuditLog(ctx, auditEnqueuer, auditProducerLog, task.AuditLogKindDataAccess, data, time.Now(), func(wctx context.Context) error {
+				return dataAccessAuditLogRepo.Create(wctx, &auditV1.CreateDataAccessAuditLogRequest{Data: data})
+			})
 		}),
 	))
 
@@ -201,6 +191,22 @@ func ensureRequestID(req *nethttp.Request) string {
 	rid := id.NewGUIDv4(false)
 	req.Header.Set("X-Request-ID", rid)
 	return rid
+}
+
+// auditAsyncWriteEnabled 读取审计落库模式开关：GOWIND_AUDIT_ASYNC（默认
+// false=同步直写；true=asynq 异步入队 + 入队失败同步回退）。部署级开关，
+// 修改后重启进程生效；非法取值告警并按同步处理（不吞错）。
+func auditAsyncWriteEnabled() bool {
+	v := strings.TrimSpace(os.Getenv("GOWIND_AUDIT_ASYNC"))
+	if v == "" {
+		return false
+	}
+	b, err := strconv.ParseBool(v)
+	if err != nil {
+		slog.Warn("invalid GOWIND_AUDIT_ASYNC value, audit falls back to sync write", "value", v)
+		return false
+	}
+	return b
 }
 
 // securityHeaders 全站安全响应头（P3 加固）：

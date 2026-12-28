@@ -63,6 +63,24 @@ func auditLogSyncFallback(ctx context.Context, log fallbackLogger, kind string, 
 	}
 }
 
+// writeAuditLog 六类审计统一的落库入口。
+//   - 同步模式（enqueuer 为空，默认）：直接落库，零告警噪音——admin 负载低，
+//     同步省去 asynq 队列的全部故障面（死信/重投/积压），行落库即时可见；
+//   - 异步模式（enqueuer 非空，需显式开启 GOWIND_AUDIT_ASYNC）：先经 asynq 入队
+//     （at-least-once），入队失败告警并回退同步——宁可慢不可丢。
+//
+// 两条路径的落库均使用脱离请求 ctx 的审计专用 ctx（见 auditSyncWriteCtx）。
+func writeAuditLog(ctx context.Context, enqueuer auditLogEnqueuer, log fallbackLogger, kind string, dto proto.Message, occurredAt time.Time, syncWrite func(context.Context) error) error {
+	if enqueuer == nil {
+		return syncWrite(auditSyncWriteCtx())
+	}
+	if err := enqueueAuditLog(ctx, enqueuer, kind, dto, occurredAt); err != nil {
+		auditLogSyncFallback(ctx, log, kind, err)
+		return syncWrite(auditSyncWriteCtx())
+	}
+	return nil
+}
+
 // auditSyncWriteCtx 构造与异步消费者（audit_log_write_handler.go）相同的落库
 // 不变量：SystemContext + 防递归 SinkKey。刻意脱离请求 ctx——同步回退发生在
 // 请求收尾的边缘，客户端此刻断开（context canceled）不应连带丢掉这条审计
