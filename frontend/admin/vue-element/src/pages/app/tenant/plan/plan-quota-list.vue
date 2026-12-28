@@ -183,7 +183,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       },
     ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: [
       {
         prop: "quotaType",

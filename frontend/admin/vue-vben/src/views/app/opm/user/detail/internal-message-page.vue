@@ -1,7 +1,7 @@
 ﻿<script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page, type VbenFormProps } from '@vben/common-ui';
+import { type VbenFormProps } from '@vben/common-ui';
 
 import dayjs from 'dayjs';
 
@@ -162,7 +162,7 @@ const [Grid] = useVbenVxeGrid({ gridOptions, formOptions });
 </script>
 
 <template>
-  <Page auto-content-height>
+  <div class="h-full min-h-0">
     <Grid>
       <template #status="{ row }">
         <a-tag :color="internalMessageRecipientStatusColor(row.status)">
@@ -173,5 +173,5 @@ const [Grid] = useVbenVxeGrid({ gridOptions, formOptions });
         <span> {{ row.osName }} {{ row.browserName }}</span>
       </template>
     </Grid>
-  </Page>
+  </div>
 </template>

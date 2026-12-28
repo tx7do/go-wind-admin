@@ -11,6 +11,22 @@
           {{ internalMessageRecipientStatusLabel(scope.row.status) }}
         </ElTag>
       </template>
+
+      <!-- 已读时间 -->
+      <template #readAt="scope: any">
+        <span v-if="scope.row.readAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(scope.row.readAt).format("YYYY-MM-DD HH:mm:ss") }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
+
+      <!-- 创建时间 -->
+      <template #createdAt="scope: any">
+        <span v-if="scope.row.createdAt" class="font-mono text-xs tabular-nums">
+          {{ dayjs(scope.row.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+        </span>
+        <span v-else class="text-slate-400">-</span>
+      </template>
     </ProPage>
   </div>
 </template>
@@ -137,18 +153,19 @@ const pageConfig = computed<ProPageConfig>(() => ({
 
       return {
         items: result.items || [],
-        total: result.total || 0,
+        total: Number(result.total ?? 0),
       };
     },
     toolbarRight: [],
     defaultToolbar: ["refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: [
       {
         prop: "title",
         label: $t("pages.internal_message.title"),
         minWidth: 200,
         align: "left",
+        attrs: { headerAlign: "left" },
       },
       {
         prop: "status",
@@ -160,15 +177,13 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "readAt",
         label: $t("pages.internal_message.readAt"),
         width: 160,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        slotName: "readAt",
       },
       {
         prop: "createdAt",
         label: $t("common.table.createdAt"),
         width: 160,
-        cellType: "date",
-        dateFormat: "YYYY-MM-DD HH:mm:ss",
+        slotName: "createdAt",
       },
     ],
   },

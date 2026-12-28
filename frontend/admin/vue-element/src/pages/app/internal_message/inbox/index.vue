@@ -340,7 +340,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
     // 导出与列表同口径：区间归一为 gte/lte、recipient_user_id 强制注入（隐私闸门）
     exportFilename: "im-inbox",
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: [
       {
         prop: "title",

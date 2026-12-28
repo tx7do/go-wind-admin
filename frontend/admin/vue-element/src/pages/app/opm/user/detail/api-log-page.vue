@@ -175,12 +175,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
 
       return {
         items: result.items || [],
-        total: result.total || 0,
+        total: Number(result.total ?? 0),
       };
     },
     toolbarRight: [],
     defaultToolbar: ["refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: [
       {
         prop: "createdAt",
@@ -212,6 +212,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         label: $t("pages.api_audit_log.path"),
         minWidth: 200,
         align: "left",
+        attrs: { headerAlign: "left" },
       },
       {
         prop: "latencyMs",

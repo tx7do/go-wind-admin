@@ -317,7 +317,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
       } as ToolsButton,
     ],
     defaultToolbar: ["exports", "refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: ([
       // 数据列一律 minWidth（弹性跟随容器），仅选择框/固定冻结列用 width：
       // 原先全固定 width 总和 ~1944px，分栏容器 ~1030px，必然横向滚一大截

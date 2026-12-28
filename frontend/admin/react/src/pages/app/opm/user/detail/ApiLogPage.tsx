@@ -248,6 +248,7 @@ const ApiLogPage: React.FC<ApiLogPageProps> = ({ userId }) => {
           };
         }}
         rowKey="id"
+        form={{ colon: false }}
         search={{ optionRender: searchOptionRender,
           labelWidth: 'auto',
           defaultCollapsed: true,
@@ -265,7 +266,7 @@ const ApiLogPage: React.FC<ApiLogPageProps> = ({ userId }) => {
         }}
         size="middle"
         bordered
-        cardBordered={false}
+        cardBordered
         scroll={{ y: tableScrollY }}
       />
     </div>

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page, type VbenFormProps } from '@vben/common-ui';
+import { type VbenFormProps } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -214,7 +214,7 @@ function formatDeviceInfo(info: any): string {
 </script>
 
 <template>
-  <Page auto-content-height>
+  <div class="h-full min-h-0">
     <Grid>
       <template #createdAt="{ row }">
         <span v-if="row.createdAt" class="font-mono text-xs tabular-nums">
@@ -271,5 +271,5 @@ function formatDeviceInfo(info: any): string {
         <span v-else class="text-slate-400">-</span>
       </template>
     </Grid>
-  </Page>
+  </div>
 </template>

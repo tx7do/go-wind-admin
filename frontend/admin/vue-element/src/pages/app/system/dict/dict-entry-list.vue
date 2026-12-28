@@ -123,7 +123,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
     toolbar: [],
     toolbarRight: ["add"],
     defaultToolbar: ["refresh"],
-    tableAttrs: { border: true, stripe: false, height: "auto" },
+    tableAttrs: { border: true, stripe: false },
     columns: [
       {
         prop: "entryLabel",

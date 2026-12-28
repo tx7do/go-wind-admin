@@ -212,6 +212,7 @@ const LoginLogPage: React.FC<LoginLogPageProps> = ({ userId }) => {
           };
         }}
         rowKey="id"
+        form={{ colon: false }}
         search={{
           optionRender: searchOptionRender,
           labelWidth: 'auto',
@@ -230,7 +231,7 @@ const LoginLogPage: React.FC<LoginLogPageProps> = ({ userId }) => {
         }}
         size="middle"
         bordered
-        cardBordered={false}
+        cardBordered
         scroll={{ y: tableScrollY }}
       />
     </div>

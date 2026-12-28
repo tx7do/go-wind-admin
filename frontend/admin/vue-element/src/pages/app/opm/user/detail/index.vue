@@ -26,54 +26,67 @@
 
     <!-- 标签页 -->
     <div class="page-content">
-      <ElTabs v-model="activeTab" class="detail-tabs">
-        <ElTabPane :name="TabEnum.BASIC_INFO">
-          <template #label>
-            <span class="inline-flex items-center gap-1.5">
-              <ElIcon><User /></ElIcon>
-              <span>{{ $t("pages.user.detail.tab.basicInfo") }}</span>
-            </span>
-          </template>
-        </ElTabPane>
-        <ElTabPane :name="TabEnum.LOGIN_LOG">
-          <template #label>
-            <span class="inline-flex items-center gap-1.5">
-              <ElIcon><Key /></ElIcon>
-              <span>登录日志</span>
-            </span>
-          </template>
-        </ElTabPane>
-        <ElTabPane :name="TabEnum.API_AUDIT_LOG">
-          <template #label>
-            <span class="inline-flex items-center gap-1.5">
-              <ElIcon><Document /></ElIcon>
-              <span>{{ $t("pages.user.detail.tab.apiAuditLog") }}</span>
-            </span>
-          </template>
-        </ElTabPane>
-        <ElTabPane :name="TabEnum.INTERNAL_MESSAGE">
-          <template #label>
-            <span class="inline-flex items-center gap-1.5">
-              <ElIcon><Message /></ElIcon>
-              <span>{{ $t("pages.user.detail.tab.internalMessage") }}</span>
-            </span>
-          </template>
-        </ElTabPane>
-      </ElTabs>
+      <div class="detail-tabs-wrap">
+        <ElTabs v-model="activeTab" class="detail-tabs">
+          <ElTabPane :name="TabEnum.BASIC_INFO">
+            <template #label>
+              <span class="inline-flex items-center gap-1.5">
+                <ElIcon><User /></ElIcon>
+                <span>{{ $t("pages.user.detail.tab.basicInfo") }}</span>
+              </span>
+            </template>
+          </ElTabPane>
+          <ElTabPane :name="TabEnum.LOGIN_LOG">
+            <template #label>
+              <span class="inline-flex items-center gap-1.5">
+                <ElIcon><Key /></ElIcon>
+                <span>登录日志</span>
+              </span>
+            </template>
+          </ElTabPane>
+          <ElTabPane :name="TabEnum.API_AUDIT_LOG">
+            <template #label>
+              <span class="inline-flex items-center gap-1.5">
+                <ElIcon><Document /></ElIcon>
+                <span>{{ $t("pages.user.detail.tab.apiAuditLog") }}</span>
+              </span>
+            </template>
+          </ElTabPane>
+          <ElTabPane :name="TabEnum.INTERNAL_MESSAGE">
+            <template #label>
+              <span class="inline-flex items-center gap-1.5">
+                <ElIcon><Message /></ElIcon>
+                <span>{{ $t("pages.user.detail.tab.internalMessage") }}</span>
+              </span>
+            </template>
+          </ElTabPane>
+        </ElTabs>
+      </div>
 
-      <!-- 标签页内容 -->
-      <ElCard v-show="activeTab === TabEnum.BASIC_INFO" class="tab-content">
-        <BasicInfoPage ref="basicInfoRef" :user-id="userId" />
-      </ElCard>
-      <ElCard v-show="activeTab === TabEnum.LOGIN_LOG" class="tab-content">
-        <LoginLogPage :user-id="userId" />
-      </ElCard>
-      <ElCard v-show="activeTab === TabEnum.API_AUDIT_LOG" class="tab-content">
-        <ApiLogPage :user-id="userId" />
-      </ElCard>
-      <ElCard v-show="activeTab === TabEnum.INTERNAL_MESSAGE" class="tab-content">
-        <InternalMessagePage :user-id="userId" />
-      </ElCard>
+      <div class="page-body">
+        <!-- 标签页内容 -->
+        <ElCard v-if="activeTab === TabEnum.BASIC_INFO" class="tab-content">
+          <BasicInfoPage ref="basicInfoRef" :user-id="userId" />
+        </ElCard>
+        <LoginLogPage
+          v-else-if="activeTab === TabEnum.LOGIN_LOG"
+          :key="`login-${userId}`"
+          class="min-h-0 flex-1"
+          :user-id="userId"
+        />
+        <ApiLogPage
+          v-else-if="activeTab === TabEnum.API_AUDIT_LOG"
+          :key="`api-${userId}`"
+          class="min-h-0 flex-1"
+          :user-id="userId"
+        />
+        <InternalMessagePage
+          v-else-if="activeTab === TabEnum.INTERNAL_MESSAGE"
+          :key="`msg-${userId}`"
+          class="min-h-0 flex-1"
+          :user-id="userId"
+        />
+      </div>
     </div>
 
     <!-- 编辑密码弹窗 -->
@@ -237,14 +250,37 @@ function handlePasswordSuccess() {
 .page-content {
   flex: 1;
   min-height: 0;
-  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 
+  .detail-tabs-wrap {
+    flex-shrink: 0;
+    padding: 0 20px;
+    background-color: var(--el-bg-color);
+    border-bottom: 1px solid var(--el-border-color);
+  }
+
   .detail-tabs {
     flex-shrink: 0;
-    margin-bottom: 16px;
+
+    :deep(.el-tabs__header) {
+      margin-bottom: 0;
+    }
+
+    :deep(.el-tabs__nav-wrap::after) {
+      display: none;
+    }
+  }
+
+  .page-body {
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--el-bg-color-page);
   }
 
   .tab-content {

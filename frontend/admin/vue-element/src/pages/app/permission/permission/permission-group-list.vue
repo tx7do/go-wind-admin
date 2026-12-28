@@ -133,7 +133,6 @@ const pageConfig = computed<ProPageConfig>(() => ({
     tableAttrs: {
       border: true,
       stripe: false,
-      height: "auto",
       "show-overflow": "title",
       "show-header-overflow": "title",
       "tree-config": {

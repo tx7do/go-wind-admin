@@ -238,7 +238,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
     },
     toolbarRight: [],
     defaultToolbar: ["refresh", "zoom", "filter"],
-    tableAttrs: { border: true, stripe: true, height: "auto" },
+    tableAttrs: { border: true, stripe: true },
     columns: [
       {
         prop: "createdAt",

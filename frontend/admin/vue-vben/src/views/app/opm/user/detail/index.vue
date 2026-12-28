@@ -111,43 +111,48 @@ function handleEditPassword() {
 </script>
 
 <template>
-  <Page content-class="flex flex-col gap-4">
+  <Page
+    auto-content-height
+    header-class="!pb-0"
+    content-class="flex flex-col gap-4"
+  >
     <template #title>
-      <div class="flex items-center gap-2.5">
-        <Button type="text" @click="goBack">
-          <template #icon>
-            <LucideArrowLeft class="size-4" />
-          </template>
-        </Button>
-        <span class="text-base font-semibold">用户详情</span>
-      </div>
-    </template>
-    <template #extra>
-      <div class="flex items-center gap-2">
-        <Popconfirm
-          :cancel-text="$t('ui.button.cancel')"
-          :ok-text="$t('ui.button.ok')"
-          :title="
-            isDisabled
-              ? '确定启用该账户吗？'
-              : $t('ui.text.do_you_want_disable', {
-                  moduleName: $t('page.user.moduleName'),
-                })
-          "
-          @confirm="handleToggleAccountStatus"
-        >
-          <Button :danger="!isDisabled" :loading="statusLoading">
-            {{ isDisabled ? '启用账户' : '禁用账户' }}
+      <div class="flex items-center justify-between gap-4 pb-3">
+        <div class="flex items-center gap-2.5">
+          <Button type="text" @click="goBack">
+            <template #icon>
+              <LucideArrowLeft class="size-4" />
+            </template>
           </Button>
-        </Popconfirm>
-        <Button type="primary" @click="handleEditPassword">
-          {{ $t('page.user.button.editPassword') }}
-        </Button>
+          <span class="text-base font-semibold">用户详情</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <Popconfirm
+            :cancel-text="$t('ui.button.cancel')"
+            :ok-text="$t('ui.button.ok')"
+            :title="
+              isDisabled
+                ? '确定启用该账户吗？'
+                : $t('ui.text.do_you_want_disable', {
+                    moduleName: $t('page.user.moduleName'),
+                  })
+            "
+            @confirm="handleToggleAccountStatus"
+          >
+            <Button :danger="!isDisabled" :loading="statusLoading">
+              {{ isDisabled ? '启用账户' : '禁用账户' }}
+            </Button>
+          </Popconfirm>
+          <Button type="primary" @click="handleEditPassword">
+            {{ $t('page.user.button.editPassword') }}
+          </Button>
+        </div>
       </div>
     </template>
     <template #description>
       <Tabs
         v-model:active-key="activeTab"
+        class="[&_.ant-tabs-nav::before]:!border-b-0 [&_.ant-tabs-nav]:!mb-0"
         :tab-bar-style="{ marginBottom: 0 }"
       >
         <TabPane :key="TabEnum.BASIC_INFO">
@@ -185,18 +190,27 @@ function handleEditPassword() {
       </Tabs>
     </template>
 
-    <Card v-show="activeTab === TabEnum.BASIC_INFO">
+    <Card v-if="activeTab === TabEnum.BASIC_INFO" class="shrink-0">
       <BasicInfoPage :key="`${userId}-${refreshKey}`" :user-id="userId" />
     </Card>
-    <Card v-show="activeTab === TabEnum.LOGIN_LOG">
-      <LoginLogPage :key="userId" :user-id="userId" />
-    </Card>
-    <Card v-show="activeTab === TabEnum.API_AUDIT_LOG">
-      <ApiLogPage :key="userId" :user-id="userId" />
-    </Card>
-    <Card v-show="activeTab === TabEnum.INTERNAL_MESSAGE">
-      <InternalMessagePage :key="userId" :user-id="userId" />
-    </Card>
+    <LoginLogPage
+      v-else-if="activeTab === TabEnum.LOGIN_LOG"
+      :key="`login-${userId}`"
+      class="min-h-0 flex-1"
+      :user-id="userId"
+    />
+    <ApiLogPage
+      v-else-if="activeTab === TabEnum.API_AUDIT_LOG"
+      :key="`api-${userId}`"
+      class="min-h-0 flex-1"
+      :user-id="userId"
+    />
+    <InternalMessagePage
+      v-else-if="activeTab === TabEnum.INTERNAL_MESSAGE"
+      :key="`msg-${userId}`"
+      class="min-h-0 flex-1"
+      :user-id="userId"
+    />
 
     <Modal />
   </Page>
