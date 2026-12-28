@@ -51,6 +51,7 @@ declare global {
   const ThemeLoading: typeof import('../src/components/common/Loading/index').ThemeLoading
   const TiptapEditor: typeof import('../src/components/common/Editor/src/TiptapEditor').default
   const Toolbar: typeof import('../src/components/common/Editor/src/TiptapEditor/index').Toolbar
+  const UserAvatar: typeof import('../src/components/common/UserAvatar').default
   const VideoModal: typeof import('../src/components/common/Editor/src/TiptapEditor/modals').VideoModal
   const cache: typeof import('react').cache
   const cacheSignal: typeof import('react').cacheSignal
@@ -142,6 +143,6 @@ declare global {
 // for type re-export
 declare global {
   // @ts-ignore
-  export type { JsonToken, DesignerDrawerDef, SplitPanePanelProps, SplitPaneProps, EditorEnv, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
+  export type { UserAvatarSubject, UserAvatarProps, JsonToken, DesignerDrawerDef, SplitPanePanelProps, SplitPaneProps, EditorEnv, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
   import('./autoImports.d')
 }
