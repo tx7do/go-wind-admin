@@ -10,6 +10,7 @@ import (
 	"github.com/tx7do/go-utils/auditutil"
 	"github.com/tx7do/go-utils/geoip"
 	"github.com/tx7do/go-utils/geoip/geolite"
+	"github.com/tx7do/go-utils/geoip/ip2region"
 	"github.com/tx7do/go-utils/jwtutil"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -22,7 +23,24 @@ import (
 	"go-wind-admin/pkg/jwt"
 )
 
-var ipClient, _ = geolite.NewClient()
+// IP 地理位置双库降级链：geolite 优先（zh-CN 地名质量好），查不到（报错或
+// 三个地理字段全空——GeoLite 对大量国内外网段没有 zh-CN 名，会 err==nil 但
+// 零值）落 ip2region（国内覆盖与 ISP 数据远好于 GeoLite，xdb 内嵌无外部依赖）；
+// 两库都空则放弃，GeoLocation 留空。两库数据均随二进制内嵌，部署零改动。
+var (
+	ipClient, _       = geolite.NewClient()
+	ipRegionClient, _ = ip2region.NewClient()
+)
+
+func init() {
+	// 构造失败基本只可能是内嵌资源损坏，属于部署事故，启动即报——不吞错。
+	if ipClient == nil {
+		bLogger.GetLogger().Error(context.Background(), "geolite client init failed: geolocation falls back to ip2region only")
+	}
+	if ipRegionClient == nil {
+		bLogger.GetLogger().Error(context.Background(), "ip2region client init failed: geolocation falls back to geolite only")
+	}
+}
 
 // extractAuthToken 从JWT Token中提取用户信息
 func extractAuthToken(htr *http.Transport) *authenticationV1.UserTokenPayload {
@@ -82,13 +100,29 @@ func getStatusCode(err error) (uint32, string, bool) {
 	}
 }
 
-// clientIpToLocation 获取客户端IP的地理位置
+// clientIpToLocation 获取客户端IP的地理位置：geolite → ip2region 双库降级。
 func clientIpToLocation(ip string) *geoip.Result {
-	res, err := ipClient.Query(ip)
-	if err != nil {
-		return nil
+	if ipClient != nil {
+		if res, err := ipClient.Query(ip); err == nil && meaningfulLocation(res) {
+			return &res
+		}
 	}
-	return &res
+	if ipRegionClient != nil {
+		if res, err := ipRegionClient.Query(ip); err == nil && meaningfulLocation(res) {
+			return &res
+		}
+	}
+	return nil
+}
+
+// meaningfulLocation 判定查询结果是否可用：国家/省/市任一非空（空串与 "0"
+// 均视为缺——ip2region 对无记录网段返回 "0|0|0|0" 形态）。
+func meaningfulLocation(res geoip.Result) bool {
+	has := func(s string) bool {
+		s = strings.TrimSpace(s)
+		return s != "" && s != "0"
+	}
+	return has(res.Country) || has(res.Province) || has(res.City)
 }
 
 // fillDeviceInfo 填写设备信息
