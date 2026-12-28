@@ -117,7 +117,7 @@ export default function AgentRunsDrawer({
                 style={{ marginTop: 10 }}
                 items={trace.map((s: any) => ({
                   color: s.status === 'ok' ? 'green' : 'red',
-                  children: (
+                  content: (
                     <div style={{ fontSize: 12 }}>
                       <code>{s.nodeId}</code> <Tag>{s.type}</Tag> {s.ms}ms
                     </div>

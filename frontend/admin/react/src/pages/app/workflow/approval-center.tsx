@@ -132,7 +132,7 @@ const TaskDetailDrawer: React.FC<{
           <h4>{t('detailLogs')}</h4>
           <Timeline
             items={logs.map((log) => ({
-              children: `#${log.id} ${log.logAction ?? ''} ${log.comment ?? ''} · ${formatDateTimeText(log.createdAt)}`,
+              content: `#${log.id} ${log.logAction ?? ''} ${log.comment ?? ''} · ${formatDateTimeText(log.createdAt)}`,
             }))}
           />
         </>
@@ -149,7 +149,7 @@ const TaskDetailDrawer: React.FC<{
           <h4>{t('detailLogs')}</h4>
           <Timeline
             items={logs.map((log) => ({
-              children: `#${log.id} ${log.logAction ?? ''} ${log.comment ?? ''} · ${formatDateTimeText(log.createdAt)}`,
+              content: `#${log.id} ${log.logAction ?? ''} ${log.comment ?? ''} · ${formatDateTimeText(log.createdAt)}`,
             }))}
           />
         </>

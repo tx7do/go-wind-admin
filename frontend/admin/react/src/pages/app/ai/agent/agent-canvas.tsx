@@ -915,7 +915,7 @@ function TestRunDrawer({
               <Timeline
                 items={traceSteps.map((step: any) => ({
                   color: step.status === 'ok' ? 'green' : 'red',
-                  children: (
+                  content: (
                     <div style={{ fontSize: 12 }}>
                       <div>
                         <code>{step.nodeId}</code> <Tag>{step.type}</Tag> {step.ms}ms
