@@ -27,6 +27,7 @@ import {
   i18n,
 } from "@go-wind/admin-element";
 import { RequestClient } from "@go-wind/admin-core";
+import type { HttpResponse } from "@go-wind/admin-core";
 import { encryptPasswordEnvelope } from "@go-wind/admin-core";
 import { router, setupRouter } from "@/router";
 import { localesMap } from "@/locales";
@@ -114,8 +115,66 @@ async function bootstrap(namespace: string) {
     refreshToken,
     onReAuthenticate: logoutToLoginPage,
     onError: (msg) => console.error("[RequestClient]", msg),
-    getErrorMsg: createI18nGetErrorMsg(),
+    getErrorMsg: withBusinessErrorDetail(createI18nGetErrorMsg()),
   });
+
+/**
+ * issue #31：业务拒绝详情回显。包内 createI18nGetErrorMsg 只认 reason 表，
+ * 后端写在 message 里的业务细节（typeCode is required / tenant already
+ * exists）被通用文案掩盖。规则：仅 4xx（5xx 的 message 可能携带底层错误串
+ * 不外泄）；凭据/验证码/令牌族豁免（i18n 文案已是完整语义，拼接英文 message
+ * 只会双语重复）；detail 与主文案相同则不重复拼接。
+ */
+const DETAIL_SUPPRESSED_REASONS = new Set([
+  "INVALID_PASSWORD",
+  "USER_NOT_FOUND",
+  "INVALID_TENANT",
+  "USER_FREEZE",
+  "CAPTCHA_INVALID",
+  "CAPTCHA_REQUIRED",
+  "INVALID_GRANT_TYPE",
+  "UNAUTHORIZED",
+  "INVALID_TOKEN",
+  "TOKEN_EXPIRED",
+  "TOKEN_NOT_EXIST",
+  "INCORRECT_ACCESS_TOKEN",
+  "INCORRECT_REFRESH_TOKEN",
+  "ACCESS_TOKEN_NOT_FOUND",
+  "REFRESH_TOKEN_NOT_FOUND",
+]);
+
+function extractResponseData(error: unknown): HttpResponse | undefined {
+  if (error && typeof error === "object") {
+    if (
+      "response" in error &&
+      error.response &&
+      typeof error.response === "object" &&
+      "data" in error.response
+    ) {
+      return error.response.data as HttpResponse;
+    }
+    if ("reason" in error || "code" in error || "message" in error) {
+      // request() 方法 catch 中 throw error.response.data 的场景
+      return error as unknown as HttpResponse;
+    }
+  }
+  return undefined;
+}
+
+function withBusinessErrorDetail(
+  getErrorMsg: (error: unknown) => string,
+): (error: unknown) => string {
+  return (error: unknown): string => {
+    const base = getErrorMsg(error);
+    const resData = extractResponseData(error);
+    if (!resData) return base;
+    const status = Number(resData.code) || 0;
+    const detail = (resData.message ?? "").trim();
+    if (status < 400 || status >= 500 || !detail) return base;
+    if (resData.reason && DETAIL_SUPPRESSED_REASONS.has(resData.reason)) return base;
+    return detail === base ? base : `${base}: ${detail}`;
+  };
+}
 
   // 登出/会话失效（access token 被清空）即退出代租户态：否则同一浏览器里下一个
   // 平台账号登录会静默继承上一个管理员的租户选择。必须比较前后值：启动/静默恢复

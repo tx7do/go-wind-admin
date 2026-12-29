@@ -81,6 +81,54 @@ func (s *AdminPortalService) menuListToQueryString(menus []int64, onlyButton boo
 	return string(queryStr)
 }
 
+// expandMenuAncestorIDs 在授权菜单 id 集上补全全部祖先目录 id（issue #30）。
+// 以 ON 状态菜单全集的 parent 链向上展开；已加入的子树短路，幂等且防环。
+// 角色绑定的按钮/叶子 id 原样保留，只增不减。
+func (s *AdminPortalService) expandMenuAncestorIDs(ctx context.Context, boundIDs []int64) ([]int64, error) {
+	if len(boundIDs) == 0 {
+		return boundIDs, nil
+	}
+
+	rows, err := s.menuRepo.List(ctx, &paginationV1.PagingRequest{
+		NoPaging: trans.Ptr(true),
+		FilteringType: &paginationV1.PagingRequest_Query{
+			Query: `{"status":"ON"}`,
+		},
+	}, false)
+	if err != nil {
+		return nil, adminV1.ErrorInternalServerError("expand menu ancestors failed")
+	}
+	parentByID := make(map[int64]*int64, len(rows.Items))
+	for _, m := range rows.Items {
+		parentByID[m.GetId()] = m.ParentId
+	}
+
+	keep := make(map[int64]struct{}, len(boundIDs))
+	for _, id := range boundIDs {
+		keep[id] = struct{}{} // 绑定 id 原样保留（已下线的 id__in 自然查空）
+	}
+	for _, id := range boundIDs {
+		current := id
+		for {
+			parent, ok := parentByID[current]
+			if !ok || parent == nil || *parent == 0 {
+				break
+			}
+			if _, seen := keep[*parent]; seen {
+				break
+			}
+			keep[*parent] = struct{}{}
+			current = *parent
+		}
+	}
+
+	out := make([]int64, 0, len(keep))
+	for id := range keep {
+		out = append(out, id)
+	}
+	return out, nil
+}
+
 // queryMultipleRolesMenusByRoleCodes 使用RoleCodes查询菜单，即多个角色的菜单。
 // 菜单授权绑定存全路径快照（菜单身份键，免疫菜单重建换 id），这里把多角色的
 // 绑定快照反解回当前菜单 id 再走原有的 id__in 菜单查询。
@@ -198,6 +246,14 @@ func (s *AdminPortalService) GetNavigation(ctx context.Context, _ *emptypb.Empty
 
 	// 多角色的菜单
 	roleMenus, err := s.queryMultipleRolesMenusByRoleCodes(identityCtx, user.GetRoleIds())
+	if err != nil {
+		return nil, err
+	}
+
+	// issue #30：只授权子页面时自动补全其祖先目录。id__in 平铺过滤下父目录
+	// 缺席，BuildTree 组树时子页成孤儿无法出现在导航里（原先靠种子把父目录
+	// 一起绑定来绕过）。祖先闭包在 ON 菜单全集的 parent 链上向上展开。
+	roleMenus, err = s.expandMenuAncestorIDs(identityCtx, roleMenus)
 	if err != nil {
 		return nil, err
 	}
