@@ -307,9 +307,9 @@ const formComponents = {
   }
 }
 
-// 右侧登录表单（对齐 react UserLayout / design-language.md §4：右半区取画布色托起 24px 表单卡片）
+// 右侧登录表单（对齐 react UserLayout / design-language.md §4：56:44 布局，右半区取画布色托起 24px 表单卡片）
 .login-form-wrapper {
-  width: 46%;
+  width: 44%;
   min-width: 480px;
   display: flex;
   flex-direction: column;

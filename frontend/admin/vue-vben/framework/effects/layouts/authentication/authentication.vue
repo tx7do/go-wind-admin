@@ -145,10 +145,10 @@ const { authPanelCenter, authPanelLeft, authPanelRight, isDark } =
       </AuthenticationFormView>
     </div>
 
-    <!-- 右侧认证面板 -->
+    <!-- 右侧认证面板（56:44 布局，对齐 design-language.md §4） -->
     <AuthenticationFormView
       v-if="authPanelRight"
-      class="min-h-full w-full lg:w-[46%] lg:min-w-[480px]"
+      class="min-h-full w-full lg:w-[44%] lg:min-w-[480px]"
     >
       <template v-if="copyright" #copyright>
         <div class="lg:hidden">
