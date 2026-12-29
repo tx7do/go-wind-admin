@@ -11,9 +11,11 @@ import (
 	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-wind-flow/flow"
 
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
 	workflowV1 "go-wind-admin/api/gen/go/workflow/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
+	"go-wind-admin/pkg/middleware/auth"
 	"go-wind-admin/pkg/task"
 )
 
@@ -89,6 +91,16 @@ func (s *WorkflowTimeoutScheduler) scanTimeouts(now time.Time) {
 	// 策略强制 viewer——裸 background 会被拒）。与 AsyncDeliverySweep 等系统级
 	// 任务的既有口径一致。
 	ctx := viewer.WithSystemContext(context.Background())
+	// 机器身份：sendNotify 经 InternalMessageService.sendMessage 落站内信，
+	// 其从 auth ctx 推导发送者——系统扫描无请求 claims，缺身份会让催办/升级
+	// 通知每次都在 auth.FromContext 处发送失败（且 reminded_at/escalated_at
+	// 已落列，永不重试）。注入机器身份对齐 ai_agent_task.go 的 scheduled
+	// agent 口径。
+	ctx = auth.NewContext(ctx, &authenticationV1.UserTokenPayload{
+		UserId:   0,
+		Username: trans.Ptr("system:workflow-timeout"),
+		Roles:    []string{"machine"},
+	})
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 

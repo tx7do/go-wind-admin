@@ -165,7 +165,10 @@ func (r *LanguageRepo) Create(ctx context.Context, req *dictV1.CreateLanguageReq
 	builder := r.entClient.Client().Language.Create().
 		SetLanguageName(req.Data.GetLanguageName()).
 		SetLanguageCode(req.Data.GetLanguageCode()).
-		SetNativeName(req.Data.GetNativeName()).
+		// native_name 声明为 Optional+Nillable+NotEmpty：DTO 指针为 nil 时必须走
+		// SetNillable 留空；SetNativeName(GetXxx()) 会落成空串撞 NotEmpty 校验器，
+		// 无 native_name 的创建请求将 500。
+		SetNillableNativeName(req.Data.NativeName).
 		SetNillableIsEnabled(req.Data.IsEnabled).
 		SetNillableIsDefault(req.Data.IsDefault).
 		SetNillableSortOrder(req.Data.SortOrder).
@@ -212,7 +215,8 @@ func (r *LanguageRepo) Update(ctx context.Context, req *dictV1.UpdateLanguageReq
 			builder.
 				SetLanguageName(req.Data.GetLanguageName()).
 				//SetLanguageCode(req.Data.GetLanguageCode()).
-				SetNativeName(req.Data.GetNativeName()).
+				// 同 Create：nil 必须走 SetNillable，避免空串撞 NotEmpty 校验器 500。
+				SetNillableNativeName(req.Data.NativeName).
 				SetNillableIsEnabled(req.Data.IsEnabled).
 				SetNillableIsDefault(req.Data.IsDefault).
 				SetNillableSortOrder(req.Data.SortOrder).

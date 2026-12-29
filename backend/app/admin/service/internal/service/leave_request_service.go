@@ -103,10 +103,13 @@ func (s *LeaveRequestService) ApplyLeave(ctx context.Context, req *demoV1.ApplyL
 		return nil, adminV1.ErrorForbidden("leave requires a tenant context: select a tenant (X-Tenant-Id) first")
 	}
 
-	start, end := req.GetStartDate().AsTime(), req.GetEndDate().AsTime()
-	if start.IsZero() || end.IsZero() {
+	// 缺日期守卫必须判 nil 而非 AsTime().IsZero()：AsTime 对 nil 时间戳返回
+	// Unix 纪元（1970-01-01，非零值），原 IsZero 判空永不命中——缺日期的
+	// 申请单会以 1970 年日期成功落库并发起审批。
+	if req.GetStartDate() == nil || req.GetEndDate() == nil {
 		return nil, adminV1.ErrorBadRequest("start_date and end_date are required")
 	}
+	start, end := req.GetStartDate().AsTime(), req.GetEndDate().AsTime()
 	// 归一到日期（去时分秒），含首尾按日历日计数。
 	startDay := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
 	endDay := time.Date(end.Year(), end.Month(), end.Day(), 0, 0, 0, 0, end.Location())

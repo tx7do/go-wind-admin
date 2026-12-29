@@ -684,6 +684,11 @@ func (s *AiQueryService) RunScheduledQuery(ctx context.Context, question, lang s
 // AsyncAiQueryRun 定时问数任务 handler：执行问题 → 站内信推送结果给任务创建人。
 func (s *AiQueryService) AsyncAiQueryRun(taskType string, data *task.AiQueryRunTaskData) error {
 	ctx := viewer.WithSystemContext(context.Background())
+	// nil payload 守卫（对齐 agent_run 桥的形态）：asynq 投递空载荷不应 panic worker，
+	// 返回 error 交由重试/死信语义处理。
+	if data == nil {
+		return fmt.Errorf("question is required")
+	}
 	question := data.Question
 	if question == "" {
 		return fmt.Errorf("question is required")

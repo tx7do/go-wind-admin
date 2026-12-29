@@ -210,6 +210,8 @@ func mapEntQuotaTypeToProto(qt planquota.QuotaType) identityV1.PlanQuota_QuotaTy
 		return identityV1.PlanQuota_API_CALL
 	case planquota.QuotaTypeAiTokens:
 		return identityV1.PlanQuota_AI_TOKENS
+	case planquota.QuotaTypeWorkflowInstance:
+		return identityV1.PlanQuota_WORKFLOW_INSTANCE
 	default:
 		return identityV1.PlanQuota_PLAN_QUOTA_TYPE_UNSPECIFIED
 	}
