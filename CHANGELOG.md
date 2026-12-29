@@ -49,6 +49,9 @@
 
 **致谢上报者 Ief（GitHub: [@iefken](https://github.com/iefken)）——AI 辅助发现（Claude），
 人工隔离容器复现与确认后负责任地私下披露，附完整复现、修复 patch 与测试**。
+文件记录越权一项已发布
+[GHSA-qw8r-2qvh-r8x4](https://github.com/tx7do/go-wind-admin/security/advisories/GHSA-qw8r-2qvh-r8x4)
+并申请 CVE。
 
 ### 新增
 

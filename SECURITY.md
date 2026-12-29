@@ -69,4 +69,4 @@ GoWind Admin 处于活跃开发中，仅对 `main` 分支最新版本提供安�
 感谢每一位帮助我们提升安全性的朋友。已修复的漏洞将在 CHANGELOG 中记录，并在征得同意后致谢上报者。
 
 - **Chua Wei Feng** —— 未认证请求体 DoS（GHSA-vq5w-97vx-4gj3，2026-11）
-- **Ief（[@iefken](https://github.com/iefken)）** —— 文件记录越权读写删 OSS 对象等六项（AI 辅助发现、人工复现确认；advisory 与 CVE 发布后回填编号，2026-12）
+- **Ief（[@iefken](https://github.com/iefken)）** —— 文件记录越权读写删 OSS 对象等六项（AI 辅助发现、人工复现确认；GHSA-qw8r-2qvh-r8x4，CVE 申请中，2026-12）
