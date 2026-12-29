@@ -133,10 +133,10 @@ UNSPECIFIED 剔除、空集不兜底（交库规则 fail-closed），语义见 d
 |---|---|---|
 | 1 | 租户行 + WithPlan(WithQuotas) 预载（expiry_policy 供第 2 段、API_CALL 上限供第 4 段） | 查不到 / `status != ON` → 403（OFF/EXPIRED/FREEZE 一律拒）。边界：判定是 `t.Status != nil && *t.Status != On`（`internal/data/tenant_access_checker.go:59`），**status 为 NULL 的租户行放行** |
 | 2 | 到期只读判定 | `expired_at` 已过 **且** 套餐 `expiry_policy == READONLY` 时：非 GET/HEAD/OPTIONS → 403 |
-| 3 | Api 表 `(path, method)` → `business_module` → 套餐白名单 | Api 表缺行 → 403；模块 UNSPECIFIED（未归类）→ 403；租户未挂套餐 → 拒全部业务模块；白名单 `sys_plan_modules` 计数为 0 → 403 |
+| 3 | Api 表 `(path, method)` → 生效业务模块 code（`business_module_code` 优先，回退 `business_module`）→ 套餐白名单（`sys_plan_modules` 行生效 code：`module_code` 优先，回退 `module`） | Api 表缺行 → 403；生效 code 为空 / `MODULE_UNSPECIFIED`（未归类）→ 403 `module not allowed`；租户未挂套餐 → `no subscription plan`；白名单 `sys_plan_modules` 该套餐零行 → `tenant plan has no whitelisted modules`；生效 code 不在白名单 → 403 `module not allowed` |
 | 4 | 套餐配额（API_CALL 调用量）：上限取自第 1 段预载的配额边，当前计数 = `sys_api_audit_logs` 按租户 COUNT（与 [plan_billing.md](./plan_billing.md) §7.1 `ApiCallCount` 同源同语义，含被闸门拒绝的请求） | 上限存在且计数已达上限 → 403 `plan quota exceeded: API_CALL ...`。**fail-open**：无套餐配额条目 / 计量查询失败 → 放行——与第 1–3 段的 fail-closed 取向相反（配额缺失 = 未限售），语义见 [plan_billing.md](./plan_billing.md) §7.2 |
 
-枚举映射：ent `api.BusinessModule` ↔ proto `identityV1.Module`（checker 内两张 switch 表）。
+模块标识：`business_module_code` / `module_code` 是开放字符串 code（issue #29），内置模块沿用枚举名并双写旧枚举列，自定义业务模块（如 `ERP`/`MALL`）只写字符串列；旧仅枚举行由生效 code 规则兼容（无需回填）。
 白名单查询用 `SystemContext`（闸门自身跨租户查询的合法通道）。
 
 **注意**：闸门本体只实现 READONLY 档的只读降级——这是刻意的分工：BLOCK_LOGIN / FREEZE 两档
@@ -151,9 +151,11 @@ EXPIRED / FREEZE 并吊销该租户全部用户令牌，随后由本闸门第 1 
   元数据变了才 UPDATE、库有 spec 无→删行并级联清该端点的权限绑定；已有行 id 永不漂移）
   → `authorizer.ResetPolicies`（authz 策略同步重建）；spec 解析自内嵌 OpenAPI 文档
   `assets.OpenApiData`，`module`/`module_description` 取 OpenAPI **tag**，
-  `business_module` 经 `pkg/constants/module_mapping.go` 的 `ServiceTagToBusinessModule` 映射；
-- **新服务的登记义务**：`ServiceTagToBusinessModule` 不登记新服务 tag ⇒ 其全部端点
-  `business_module = UNSPECIFIED` ⇒ **所有租户（含挂了对应模块套餐的）一概 403**；
+  `business_module` / `business_module_code` 经 `pkg/constants/module_mapping.go` 的 `ServiceTagToBusinessModule` 映射双写；
+  删除段只清理 `/admin` 前缀的 admin 面旧行，非 admin 业务路由由各模块 seed 自管；
+- **新服务的登记义务**：内置新服务 tag 未在 `ServiceTagToBusinessModule` 登记 ⇒ 生效 code 为空/UNSPECIFIED ⇒
+  **所有租户（含挂了对应模块套餐的）一概 403**；自定义业务模块不经该映射表，由模块 seed 在 `sys_apis`
+  写 `business_module_code = <自定义 code>`（同时往 `sys_business_modules` 注册 code）：
 - 播种时机：Api 表仅在**空表**时启动期自动同步（count==0 守卫）；已部署实例新增端点必须在
   管理页「接口管理 → 接口同步」手动触发（MERGE 增量，不动既有行），否则新端点对租户 fail-closed；
 - 同步后建议核对菜单（菜单播种同理见 `default_data.go`）。
@@ -242,8 +244,8 @@ repo 的查询/变更构造上，而不是指望调用方传对——三端各�
 
 1. **生效 tid**（代租户时看 `X-Tenant-Id` 覆写后的值）是否>0（平台管理员且未代租户不走闸门）；
 2. Api 表是否有该 (路由模板, method) 行——没有=该实例没跑「接口同步」；
-3. 该行 `business_module` 是否 UNSPECIFIED——是=服务未在 `module_mapping.go` 登记；
-4. 租户是否挂套餐、套餐白名单是否含该模块；
+3. 该行生效业务模块 code（`business_module_code` 优先，回退 `business_module`）是否为空 / UNSPECIFIED——是=内置服务未在 `module_mapping.go` 登记，或自定义业务模块 seed 未写 `business_module_code`；
+4. 租户是否挂套餐、套餐白名单（`sys_plan_modules` 行生效 code：`module_code` 优先，回退 `module`）是否含该生效 code；
 5. 租户 `status` 是否 ON；`expired_at` 是否已过且套餐 READONLY（只读降级会让写操作 403）。
 
 代租户专属：平台管理员在目标租户上下文里访问平台级页面（租户/套餐/接口/菜单同步等）同样受

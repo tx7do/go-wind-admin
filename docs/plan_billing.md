@@ -56,11 +56,34 @@
 
 | 字段 | 说明 |
 |---|---|
-| `module` | enum，取值即 `identityV1.Module` 的十档：DASHBOARD / OPM / SYSTEM / DICT / TENANT / PERMISSION / LOG / INTERNAL_MESSAGE / FILE / TASK |
+| `module` | enum，legacy 内置枚举列（DASHBOARD / OPM / SYSTEM / DICT / TENANT / PERMISSION / LOG / INTERNAL_MESSAGE / FILE / TASK / AI / PRINT / WORKFLOW…）；仅内置模块双写 |
+| `module_code` | string，**生效模块编码**：内置枚举名或自定义业务模块 code（如 `ERP` / `MALL` / `TEMPLATE`）。读面与闸门优先取此列，为空回退 `module` 列；写面显式 `module_code` 优先，自定义 code 只落此列（issue #29） |
 | `plan_id` | 外键 → sys_plans（级联删除） |
 
-闸门消费方式：`planmodule.HasPlanWith(plan.IDEQ).ModuleEQ(...)` 计数 >0 即放行
-（tenant_access_checker 第 3 段，见 tenant_isolation §4.2）。
+闸门消费方式：取该套餐全部白名单行的**生效 code**（`EffectiveModuleCode(module_code, module)`），
+与路由行的生效 code 做集合包含判定（tenant_access_checker 第 3 段，见 tenant_isolation §4.2）。
+旧行只有枚举列（`module = Dict`）或新旧混配（路由旧枚举列 + 白名单 `module_code = 'DICT'`）按同名放行；
+新建 PlanModule 时模块标识两者皆空 / `MODULE_UNSPECIFIED` 被拒绝（`module is required`）。
+
+### 2.2.1 `sys_business_modules`（业务模块注册表）
+
+| 字段 | 说明 |
+|---|---|
+| `code` | 模块编码（唯一索引 `uix_sys_business_modules_code`）：内置枚举名或自定义业务模块 code |
+| `name` | 展示名（前端缺省回退显示 `code`） |
+| `status` | `ON` / `OFF`；`OFF` 仅从套餐白名单下拉隐藏，不改变闸门判定 |
+| `sort_order` | 下拉排序（按 `sort_order`、`id` 升序） |
+
+启动时 `PlanModuleService` 初始化按 code fill-missing 写入 13 个内置模块（`constants.DefaultBusinessModules`：
+DASHBOARD/OPM/SYSTEM/DICT/TENANT/PERMISSION/LOG/INTERNAL_MESSAGE/FILE/TASK/AI/PRINT/WORKFLOW）；
+业务模块 seed 在同表追加自定义 code 行。发现接口：
+
+```http
+GET /admin/v1/business-modules   # PlanModuleService.ListBusinessModules
+```
+
+三套前端的套餐模块白名单下拉由该接口驱动（停用项过滤、缺展示名回退 code、接口未返回时回退内置 13 项），
+不再维护硬编码的 `planModuleList` / `MODULE_LABEL_KEYS` 选项表。
 
 ### 2.3 `sys_plan_quotas`（配额）
 
@@ -158,15 +181,22 @@ handler 为 `TaskService.AsyncTenantExpiryScan`。它**不在** sys_tasks 表（
 
 ## 6. 模块白名单联动（新模块上线 checklist）
 
-新功能模块上线的完整链（缺一环 = 租户 403）：
+新功能模块上线的完整链（缺一环 = 租户 403）；模块标识自 issue #29 起开放为**字符串 code**，
+新增业务模块不需要修改 `identity.service.v1.Module` 枚举或白名单硬编码：
 
-1. 新服务的 OpenAPI tag 在 `pkg/constants/module_mapping.go` 登记（否则 Api 表
-   `business_module=UNSPECIFIED`，所有租户被拒）；
-2. 部署后在管理页跑「接口同步」（Api 表全量重建）；
-3. **给需要放行的套餐补 `sys_plan_modules` 白名单行**（套餐管理页）——第 1/2 步只让
-   模块"可归类"，第 3 步才让"某套餐的租户"真正可达；
-4. 平台管理员验收 ≠ 租户验收（平台上下文不走闸门，见 tenant_isolation §4.1）；
-5. **菜单侧的归类是另一条链，而且方向相反（fail-open）**：`GetNavigation` 的白名单过滤
+1. **登记模块 code**：内置模块由启动种子自动登记进 `sys_business_modules`；自定义业务模块
+   在模块 seed 中按 code fill-missing 插入注册表（code/name/status/sort），或直接写表；
+2. **路由归类**：内置服务在 `pkg/constants/module_mapping.go` 登记 OpenAPI tag 映射（双写
+   `business_module` 与 `business_module_code`）；自定义业务模块的 seed 把路由按 (path, method)
+   upsert 进 `sys_apis`，写 `business_module_code = <code>`（无需写旧枚举列、无需改映射表）。
+   租户闸门对未登记路由 / 生效 code 为空或 `MODULE_UNSPECIFIED` fail-closed；
+3. **接口同步**：内置 admin 面由部署后在管理页跑「接口同步」（MERGE 增量）或启动空表同步对齐；
+   `/admin` 前缀之外的业务路由行由所属模块 seed 管理，admin 同步的删除段不会碰它们；
+4. **给需要放行的套餐补 `sys_plan_modules` 白名单行**（套餐管理页）：模块白名单下拉由
+   `ListBusinessModules` 注册表驱动，勾选即写 `module_code = <code>`（`module` 仅内置模块双写）；
+   第 1–3 步只让模块"可归类"，第 4 步才让"某套餐的租户"真正可达；
+5. 平台管理员验收 ≠ 租户验收（平台上下文不走闸门，见 tenant_isolation §4.1）；
+6. **菜单侧的归类是另一条链，而且方向相反（fail-open）**：`GetNavigation` 的白名单过滤
    （`internal/service/admin_portal_service.go:212-243`）遇到 `module IS NULL` 的行是
    **保留**（`:233-236`，设计意图是给 catalog 容器放行），而 `menu_repo.go:589` 的
    `moduleForComponent` 在"归类不出来"时**也返回 nil**。两者叠加 = 归类失败的页面菜单
@@ -186,6 +216,10 @@ handler 为 `TaskService.AsyncTenantExpiryScan`。它**不在** sys_tasks 表（
      未擅自落地。
    排障口径：`SELECT name, component FROM sys_menus WHERE module IS NULL AND component <> 'BasicLayout' AND deleted_at IS NULL;`
    列出的就是"当前不受模块白名单约束"的页面。
+   > issue #29 起菜单与接口均可直接携带字符串 `module_code` / `business_module_code`：
+   > 自定义业务模块（含枚举缺档的如 `NOTIFICATION`）直接写字符串列即可归类，不再受
+   > `identityV1.Module` 枚举档位限制；`GetNavigation` 白名单过滤按生效 code（`module_code`
+   > 优先，回退枚举列）比对。
 
 ## 7. 配额与用量计量
 
