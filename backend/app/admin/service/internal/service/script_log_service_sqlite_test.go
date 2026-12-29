@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/trans"
 
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -142,4 +143,34 @@ func TestScriptLogService_Purge(t *testing.T) {
 	cnt, err = svc.repo.CountLog(ctx)
 	require.NoError(t, err)
 	require.Equal(t, int64(2), cnt.GetCount(), "钳制后近期行应全部保留")
+}
+
+// ---- 补测缺口：生产构造器、非平台管理员的 Purge 平台闸门 ----
+
+// TestScriptLogService_ConstructorAndPurgeGuard 验证 NewScriptLogService 构造
+// 与 Purge 的平台管理员闸门（脚本执行台账是全平台审计痕迹，租户操作者不可清理）。
+func TestScriptLogService_ConstructorAndPurgeGuard(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bootstrapCtx := bootstrap.NewContextWithParam(context.Background(), nil, nil, bLogger.NopLogger())
+	svc := NewScriptLogService(bootstrapCtx, data.NewScriptLogRepoForTest(entClient))
+	require.NotNil(t, svc)
+
+	ctx := enttest.NewSystemContext(context.Background())
+	recordLogRows(t, svc, ctx)
+
+	// 非平台管理员（租户管理员也不行：台账是平台级）
+	tenantAdminCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{
+		UserId: 51, TenantId: trans.Ptr(int64(7)), IsTenantAdmin: trans.Ptr(true),
+	})
+	_, err := svc.Purge(tenantAdminCtx, &scriptV1.PurgeScriptLogsRequest{})
+	require.Error(t, err, "租户管理员清理脚本日志应被平台闸拒绝")
+
+	// 缺操作人上下文同样拒绝
+	_, err = svc.Purge(ctx, &scriptV1.PurgeScriptLogsRequest{})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// 行数不受影响
+	cnt, err := svc.repo.CountLog(ctx)
+	require.NoError(t, err)
+	require.Equal(t, int64(2), cnt.GetCount(), "被拒的清理不得删行")
 }

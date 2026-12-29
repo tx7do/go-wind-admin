@@ -625,6 +625,15 @@ func (a *Authenticator) UnblockToken(
 		return authenticationV1.ErrorBadRequest("invalid block token request target")
 	}
 
+	// 解封的本义是把令牌移出黑名单：BlockToken 写入的 bl:{jti} 是 Authenticate
+	// 的硬拒绝源，此前本函数只吊销会话（RevokeTokenByJti 不触碰 bl: 键），
+	// 黑名单条目残留到自身 TTL 结束——「解封」实际不解封。先摘除黑名单键，
+	// 再吊销对应会话（AT/RT/会话元数据随行清理，对齐原行为）。
+	if err := a.userTokenCache.RevokeBlockedAccessToken(ctx, jti); err != nil {
+		a.log.Errorf(ctx, "revoke blocked access token failed: %v", err)
+		return err
+	}
+
 	return a.userTokenCache.RevokeTokenByJti(ctx, req.GetClientType(), req.GetUserId(), jti)
 }
 

@@ -194,3 +194,89 @@ func TestPositionServiceSqlite_Delete(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, cnt, "删除后 position 表计数应归零")
 }
+
+// ---- 以下为补测缺口：org 关联富集（fetchRelationInfo/bindRelations）、
+// Create/Update 入参守卫、Delete 幂等 ----
+
+// TestPositionServiceSqlite_OrgUnitEnrichment 验证职位携带 OrgUnitId 时
+// Get/List 回填组织单元名（fetchRelationInfo 经 orgUnitRepo.ListOrgUnitsByIds 真查）。
+func TestPositionServiceSqlite_OrgUnitEnrichment(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	orgRepo := data.NewOrgUnitRepoForTest(entClient)
+	svc := newPositionServiceForTest(t, entClient)
+	svc.orgUnitRepo = orgRepo
+	ctx := enttest.NewSystemContext(context.Background())
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+
+	require.NoError(t, orgRepo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("职位富集单元"), Code: trans.Ptr("POS_ENRICH_ORG"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+		},
+	}))
+	orgList, err := orgRepo.List(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, orgList.GetItems(), 1)
+	orgID := orgList.GetItems()[0].GetId()
+
+	_, err = svc.Create(opCtx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			Name: trans.Ptr("挂组织职位"), Code: trans.Ptr("POS_ENRICH_1"),
+			Status: identityV1.Position_ON.Enum(), OrgUnitId: trans.Ptr(orgID),
+		},
+	})
+	require.NoError(t, err)
+
+	// Get：单条富集。
+	rows, err := entClient.Client().Position.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	got, err := svc.Get(ctx, &identityV1.GetPositionRequest{
+		QueryBy: &identityV1.GetPositionRequest_Id{Id: rows[0].ID},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "职位富集单元", got.GetOrgUnitName(), "Get 应回填组织单元名")
+
+	// List：批量富集。
+	listResp, err := svc.List(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, listResp.GetItems(), 1)
+	require.Equal(t, "职位富集单元", listResp.GetItems()[0].GetOrgUnitName(),
+		"List 应回填组织单元名")
+}
+
+// TestPositionServiceSqlite_Guards 验证 Create/Update 的入参守卫与缺操作人拒绝、
+// Delete 不存在主键的行为。
+func TestPositionServiceSqlite_Guards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := newPositionServiceForTest(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+	opCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 7})
+
+	// Create：nil / 缺 Data / 缺操作人
+	_, err := svc.Create(opCtx, nil)
+	require.Error(t, err, "nil 请求应 BadRequest")
+	_, err = svc.Create(opCtx, &identityV1.CreatePositionRequest{})
+	require.Error(t, err, "缺 Data 应 BadRequest")
+	_, err = svc.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{Name: trans.Ptr("无主职位")},
+	})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// Update：nil / 缺 Data / 缺操作人
+	_, err = svc.Update(opCtx, nil)
+	require.Error(t, err, "nil 请求应 BadRequest")
+	_, err = svc.Update(opCtx, &identityV1.UpdatePositionRequest{Id: 1})
+	require.Error(t, err, "缺 Data 应 BadRequest")
+	_, err = svc.Update(ctx, &identityV1.UpdatePositionRequest{
+		Id:   1,
+		Data: &identityV1.Position{Name: trans.Ptr("x")},
+	})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// Delete：不存在的主键。
+	_, err = svc.Delete(ctx, &identityV1.DeletePositionRequest{
+		QueryBy: &identityV1.DeletePositionRequest_Id{Id: 987654},
+	})
+	require.NoError(t, err, "按主键删除不存在记录应幂等成功")
+}

@@ -30,6 +30,7 @@ import (
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/authorizer"
 	"go-wind-admin/pkg/constants"
 	"go-wind-admin/pkg/middleware/auth"
@@ -540,4 +541,169 @@ func TestRoleServiceSqlite_ReservedCodeRowKeepsOwnCode(t *testing.T) {
 		UpdateMask: mask,
 	})
 	require.Error(t, uerr, "改成另一个保留码仍应被拒")
+}
+
+// ---- 补测缺口：Count、三个按 id/code 的查询口、租户操作者赋权越界校验
+// （validateTenantOperatorPermissions）、Delete 管理闸门 ----
+
+// TestRoleServiceSqlite_CountAndLookupHelpers 验证 Count 与三个跨模块查询口
+// （GetRoleCodesByRoleIds / GetRolesByRoleCodes / GetRolesByRoleIds）。
+func TestRoleServiceSqlite_CountAndLookupHelpers(t *testing.T) {
+	svc := newRoleServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	listResp, err := svc.List(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.NotEmpty(t, listResp.GetItems(), "默认播种角色应存在")
+	var seededID int64
+	var seededCode string
+	for _, item := range listResp.GetItems() {
+		if item.GetCode() == constants.PlatformAdminRoleCode {
+			seededID = item.GetId()
+			seededCode = item.GetCode()
+		}
+	}
+	require.NotZero(t, seededID, "应能定位播种的平台管理员角色")
+
+	countResp, err := svc.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, listResp.GetTotal(), countResp.GetCount(), "Count 与 List Total 应一致")
+
+	codesResp, err := svc.GetRoleCodesByRoleIds(ctx, &permissionV1.GetRoleCodesByRoleIdsRequest{
+		RoleIds: []int64{seededID},
+	})
+	require.NoError(t, err)
+	require.Equal(t, []string{seededCode}, codesResp.GetRoleCodes(), "按 id 查码应命中播种角色")
+
+	// 按码查角色要求具名租户上下文（防跨租户码枚举），用租户 viewer 查租户角色。
+	require.NoError(t, svc.roleRepo.Create(ctx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:     trans.Ptr("按码查租户角色"),
+			Code:     trans.Ptr("ROLESVC_LOOKUP_T7"),
+			Status:   permissionV1.Role_ON.Enum(),
+			Type:     permissionV1.Role_TENANT.Enum(),
+			TenantId: trans.Ptr(int64(7)),
+		},
+	}))
+	tenantCtx := viewer.WithContext(context.Background(), viewer.NewUserContext(5001, 7, 0, "", nil))
+	byCodes, err := svc.GetRolesByRoleCodes(tenantCtx, &permissionV1.GetRolesByRoleCodesRequest{
+		RoleCodes: []string{"ROLESVC_LOOKUP_T7"},
+	})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), byCodes.GetTotal(), "按码查角色应只命中一条")
+	require.Equal(t, "ROLESVC_LOOKUP_T7", byCodes.GetItems()[0].GetCode())
+
+	// 平台上下文（无具名租户）按码查必须被拒绝（跨租户泄露防线）。
+	_, err = svc.GetRolesByRoleCodes(ctx, &permissionV1.GetRolesByRoleCodesRequest{
+		RoleCodes: []string{"ROLESVC_LOOKUP_T7"},
+	})
+	require.Error(t, err, "缺租户上下文的按码查询应被拒绝")
+	require.Contains(t, err.Error(), "tenant scope required")
+
+	byIds, err := svc.GetRolesByRoleIds(ctx, &permissionV1.GetRolesByRoleIdsRequest{
+		RoleIds: []int64{seededID},
+	})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), byIds.GetTotal(), "按 id 查角色应只命中一条")
+}
+
+// TestRoleServiceSqlite_TenantOperatorPermissionExceed 验证租户操作者给角色
+// 赋权不得超出自身已拥有的权限集（根角色越权补漏：validateTenantOperatorPermissions）。
+func TestRoleServiceSqlite_TenantOperatorPermissionExceed(t *testing.T) {
+	svc := newRoleServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 操作者自己的角色（按 code 解析其权限集）绑定 [101,102]。
+	err := svc.roleRepo.Create(ctx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:        trans.Ptr("操作者自身角色"),
+			Code:        trans.Ptr("ROLESVC_OP_SELF"),
+			Status:      permissionV1.Role_ON.Enum(),
+			Type:        permissionV1.Role_TENANT.Enum(),
+			TenantId:    trans.Ptr(int64(7)),
+			Permissions: []int64{101, 102},
+		},
+	})
+	require.NoError(t, err)
+
+	// 租户操作者（tenant 7，携带自身角色码）。按码查权限要求具名租户 viewer，
+	// 因此上下文同时带 viewer（租户谓词）与操作人载荷。
+	opCtx := auth.NewContext(
+		viewer.WithContext(ctx, viewer.NewUserContext(4343, 7, 0, "", nil)),
+		&authenticationV1.UserTokenPayload{
+			UserId:        4343,
+			TenantId:      trans.Ptr(int64(7)),
+			IsTenantAdmin: trans.Ptr(true),
+			Roles:         []string{"ROLESVC_OP_SELF"},
+		})
+
+	// 越界：申请 [101,999]，999 不在操作者权限集内 → 拒绝（父为 0 的根角色也拦）。
+	_, err = svc.Create(opCtx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:        trans.Ptr("越界根角色"),
+			Code:        trans.Ptr("ROLESVC_TENANT_EXCEED"),
+			Status:      permissionV1.Role_ON.Enum(),
+			Type:        permissionV1.Role_TENANT.Enum(),
+			TenantId:    trans.Ptr(int64(7)),
+			Permissions: []int64{101, 999},
+		},
+	})
+	require.Error(t, err, "租户操作者赋权超出自身权限集应被拒绝")
+	require.Contains(t, err.Error(), "exceed the operator")
+
+	// 子集：申请 [101] → 放行。
+	_, err = svc.Create(opCtx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:        trans.Ptr("合规根角色"),
+			Code:        trans.Ptr("ROLESVC_TENANT_OK"),
+			Status:      permissionV1.Role_ON.Enum(),
+			Type:        permissionV1.Role_TENANT.Enum(),
+			TenantId:    trans.Ptr(int64(7)),
+			Permissions: []int64{101},
+		},
+	})
+	require.NoError(t, err, "操作者权限集内的赋权应放行")
+
+	// Update 侧：改权限越界同样被拦（permsChanged 分支）。
+	var okID int64
+	listResp, lerr := svc.List(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, lerr)
+	for _, item := range listResp.GetItems() {
+		if item.GetCode() == "ROLESVC_TENANT_OK" {
+			okID = item.GetId()
+		}
+	}
+	require.NotZero(t, okID)
+	_, err = svc.Update(opCtx, &permissionV1.UpdateRoleRequest{
+		Id:         okID,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"permissions"}},
+		Data:       &permissionV1.Role{Permissions: []int64{101, 888}},
+	})
+	require.Error(t, err, "Update 改权限越出操作者权限集应被拒绝")
+}
+
+// TestRoleServiceSqlite_DeleteGuards 验证 Delete 的管理闸门：
+// 缺操作人上下文与普通用户（非租户/平台管理员）都被拒。
+func TestRoleServiceSqlite_DeleteGuards(t *testing.T) {
+	svc := newRoleServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 缺操作人上下文
+	_, err := svc.Delete(ctx, &permissionV1.DeleteRoleRequest{
+		QueryBy: &permissionV1.DeleteRoleRequest_Id{Id: 1},
+	})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// 普通用户（既非租户管理员也非平台管理员）
+	plainCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{UserId: 4401})
+	_, err = svc.Delete(plainCtx, &permissionV1.DeleteRoleRequest{
+		QueryBy: &permissionV1.DeleteRoleRequest_Id{Id: 1},
+	})
+	require.Error(t, err, "普通用户删除角色应被管理闸拒绝")
+
+	// Create/Update 同闸门：普通用户创建/更新角色被拒
+	_, err = svc.Create(plainCtx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{Name: trans.Ptr("越权角色"), Code: trans.Ptr("ROLESVC_PLAIN")},
+	})
+	require.Error(t, err, "普通用户创建角色应被管理闸拒绝")
 }

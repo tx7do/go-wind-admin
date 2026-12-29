@@ -8,6 +8,8 @@ import (
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -295,4 +297,138 @@ func TestPlanRepoSqlite_Delete(t *testing.T) {
 	cnt, err := repo.entClient.Client().Plan.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, cnt, "Delete 后表内行数应为 0")
+}
+
+// newProdRepoBootstrapCtx 生产构造器（NewXxxRepo）测试用的最小 bootstrap 上下文，
+// 本文件起供同包各 repo 的生产构造器覆盖测试复用。
+func newProdRepoBootstrapCtx() *bootstrap.Context {
+	return bootstrap.NewContextWithParam(
+		context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+}
+
+// TestPlanRepo_ProdConstructor 覆盖生产构造器 NewPlanRepo 的完整字段装配。
+func TestPlanRepo_ProdConstructor(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := NewPlanRepo(newProdRepoBootstrapCtx(), entClient)
+	require.NotNil(t, repo)
+	require.NotNil(t, repo.mapper)
+	require.NotNil(t, repo.repository, "init() 应装配 repository")
+}
+
+// TestPlanRepoSqlite_CountAndIsExist 覆盖 Count（带/不带过滤）与 IsExist 命中/未命中。
+func TestPlanRepoSqlite_CountAndIsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// nil 分页请求会被 paging 构建器判为非法参数（error 分支）
+	_, err := repo.Count(ctx, nil)
+	require.Error(t, err, "Count(nil) 应报 invalid query parameter")
+
+	cnt, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err, "空表 Count 不应报错")
+	require.Zero(t, cnt)
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanRequest{
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-count-甲")},
+	}))
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanRequest{
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-count-乙")},
+	}))
+
+	// Count(nil) 与有行与否无关：nil 分页请求恒被判非法（repo 语义，现状钉住）
+	_, err = repo.Count(ctx, nil)
+	require.Error(t, err, "Count(nil) 恒报 invalid query parameter")
+
+	cnt, err = repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "两行入库后 Count 应为 2")
+
+	exist, err := repo.IsExist(ctx, 999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID IsExist 应为 false")
+
+	rows, err := entClient.Client().Plan.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err = repo.IsExist(ctx, rows[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已存在的 ID IsExist 应为 true")
+}
+
+// TestPlanRepoSqlite_UpdateErrorPaths 覆盖 Update 的参数守卫、不存在目标、
+// 唯一约束冲突与 AllowMissing 补建路径。
+func TestPlanRepoSqlite_UpdateErrorPaths(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 参数守卫三连
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应报错")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePlanRequest{}), "缺 Data 应报错")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePlanRequest{Data: &identityV1.Plan{}}), "id=0 应报错")
+
+	// 不存在的 ID：UpdateOneID 未命中 → 报错（并走事务回滚路径）
+	err := repo.Update(ctx, &identityV1.UpdatePlanRequest{
+		Id:   424242,
+		Data: &identityV1.Plan{Name: trans.Ptr("无人更新")},
+	})
+	require.Error(t, err, "更新不存在的 ID 应报错")
+
+	// 唯一约束：改名撞已有名 → BadRequest（而非 500）
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanRequest{
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-名字占用者")},
+	}))
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanRequest{
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-待改名者")},
+	}))
+	err = repo.Update(ctx, &identityV1.UpdatePlanRequest{
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-名字占用者")},
+	})
+	_ = err // id=0 分支在上一段已断言；此处只造数据
+	rows, err := entClient.Client().Plan.Query().Where(plan.NameEQ("套餐-待改名者")).All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	err = repo.Update(ctx, &identityV1.UpdatePlanRequest{
+		Id:   rows[0].ID,
+		Data: &identityV1.Plan{Name: trans.Ptr("套餐-名字占用者")},
+	})
+	require.Error(t, err, "改名撞唯一索引应报错")
+
+	// AllowMissing：不存在即补建（UpdatedBy → CreatedBy 搬运分支）
+	err = repo.Update(ctx, &identityV1.UpdatePlanRequest{
+		Id:           515151,
+		AllowMissing: trans.Ptr(true),
+		Data: &identityV1.Plan{
+			Name:      trans.Ptr("套餐-allowmissing-补建"),
+			UpdatedBy: trans.Ptr(int64(7)),
+		},
+	})
+	require.NoError(t, err, "AllowMissing 不存在应走补建")
+	created, err := entClient.Client().Plan.Query().Where(plan.NameEQ("套餐-allowmissing-补建")).Only(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, created.CreatedBy, "补建应把 UpdatedBy 搬运为 CreatedBy")
+	require.EqualValues(t, 7, *created.CreatedBy)
+}
+
+// TestPlanRepoSqlite_DeleteErrorPaths 覆盖 Delete 的参数守卫与未命中分支。
+func TestPlanRepoSqlite_DeleteErrorPaths(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.Error(t, repo.Delete(ctx, 0), "id=0 应报 BadRequest")
+	require.Error(t, repo.Delete(ctx, 987654), "删除不存在的 ID 应报 NotFound")
+}
+
+// TestPlanRepoSqlite_ListAndGetNilReq 覆盖 List/Get 的 nil 参数守卫。
+func TestPlanRepoSqlite_ListAndGetNilReq(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "List(nil) 应报 BadRequest")
+
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应报 BadRequest")
 }

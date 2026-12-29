@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
@@ -12,6 +14,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data"
 
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
+	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 
 	"github.com/tx7do/go-crud/viewer"
@@ -41,7 +44,11 @@ func NewMenuService(ctx *bootstrap.Context, menuRepo *data.MenuRepo) *MenuServic
 func (s *MenuService) init() {
 	ctx := viewer.WithSystemContext(context.Background())
 	if count, _ := s.menuRepo.Count(ctx, nil); count == 0 {
-		_ = s.createDefaultMenus(ctx)
+		// 播种失败必须带出原始错误（不吞错铁律）：此前 `_ =` 吞掉后 fresh 库
+		// 只播种出前缀行（32/62）且无任何日志线索。
+		if err := s.createDefaultMenus(ctx); err != nil {
+			s.log.Errorf(ctx, "create default menus failed: %v", err)
+		}
 	}
 
 	// 种子是带显式 ID 插入的，PG 的 identity 序列不会因此前进；不对齐的话
@@ -178,12 +185,54 @@ func (s *MenuService) SyncMenus(ctx context.Context, req *permissionV1.SyncMenus
 }
 
 func (s *MenuService) createDefaultMenus(ctx context.Context) error {
+	// 种子清单存在"父行定义在子行之后"的编排（如 id130 MonitorManagement 定义在
+	// 62 号位，其子菜单在 33/43/44/50 号位）——FK 约束下按清单序直插会在中途撞
+	// parent 缺失而中止，fresh 库只播种出前缀行（2026-12-29 实测 32/62，且
+	// init() 吞错无感知）。这里按拓扑序补齐：每轮插入"父已就位"的行，无进展
+	// 且有剩余即报错（悬空 ParentId 的种子是数据问题，fail-loud）。
+	pending := make([]*permissionV1.Menu, 0, len(constants.DefaultMenus))
 	for _, m := range constants.DefaultMenus {
-		m.Module = trans.Ptr(constants.ComponentToModule(m.GetComponent()))
-		if err := s.menuRepo.Create(ctx, &permissionV1.CreateMenuRequest{Data: m}); err != nil {
-			s.log.Errorf(ctx, "create default menu err: %v", err)
-			return err
+		// ComponentToModule 对 BasicLayout/未归类组件返回 UNSPECIFIED：
+		// proto 枚举零值经 converter 落成 "NUL" 撞 ent 枚举校验
+		//（SetNillable 需零值守卫），BasicLayout 目录行的 module 留 NULL。
+		if mod := constants.ComponentToModule(m.GetComponent()); mod != identityV1.Module_MODULE_UNSPECIFIED {
+			m.Module = trans.Ptr(mod)
+		} else {
+			m.Module = nil
 		}
+		pending = append(pending, m)
 	}
-	return nil
+
+	seeded := make(map[int64]bool, len(pending))
+	var failed []error
+	for len(pending) > 0 {
+		rest := pending[:0]
+		progressed := false
+		for _, m := range pending {
+			parentReady := m.GetParentId() == 0 || seeded[m.GetParentId()]
+			if !parentReady {
+				rest = append(rest, m)
+				continue
+			}
+			if err := s.menuRepo.Create(ctx, &permissionV1.CreateMenuRequest{Data: m}); err != nil {
+				// 单条失败不中止整批（一条坏种子不应饿死其余 61 行）：
+				// 带出条目身份与原始错误，最终 errors.Join 汇总上抛。
+				s.log.Errorf(ctx, "create default menu [%d %s] err: %v", m.GetId(), m.GetName(), err)
+				failed = append(failed, fmt.Errorf("menu [%d %s]: %w", m.GetId(), m.GetName(), err))
+				continue
+			}
+			seeded[m.GetId()] = true
+			progressed = true
+		}
+		if !progressed {
+			ids := make([]int64, 0, len(rest))
+			for _, m := range rest {
+				ids = append(ids, m.GetId())
+			}
+			failed = append(failed, fmt.Errorf("default menus stuck without parents: %v", ids))
+			break
+		}
+		pending = rest
+	}
+	return errors.Join(failed...)
 }

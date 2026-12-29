@@ -103,3 +103,53 @@ func TestInternalMessageCategoryService_DeletePassthrough(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(0), resp.GetTotal(), "删除后列表应为空")
 }
+
+// TestInternalMessageCategoryService_GetAndAuthGuards 补测缺口：Get 透传、
+// Create 缺操作人上下文、Delete 不存在主键。
+func TestInternalMessageCategoryService_GetAndAuthGuards(t *testing.T) {
+	svc, opCtx := newInternalMessageCategoryServiceForTest(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, svc.repo.Create(sysCtx, &internalMessageV1.CreateInternalMessageCategoryRequest{
+		Data: &internalMessageV1.InternalMessageCategory{
+			Name: trans.Ptr("待查分类"),
+			Code: trans.Ptr("svc_get_marker"),
+		},
+	}))
+
+	list, err := svc.List(sysCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, list.GetItems(), 1)
+	id := list.GetItems()[0].GetId()
+
+	// Get 透传：按主键命中 / 未命中。
+	got, err := svc.Get(sysCtx, &internalMessageV1.GetInternalMessageCategoryRequest{
+		QueryBy: &internalMessageV1.GetInternalMessageCategoryRequest_Id{Id: id},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "svc_get_marker", got.GetCode())
+
+	_, err = svc.Get(sysCtx, &internalMessageV1.GetInternalMessageCategoryRequest{
+		QueryBy: &internalMessageV1.GetInternalMessageCategoryRequest_Id{Id: 987654},
+	})
+	require.Error(t, err, "不存在主键应报错")
+
+	// Create 缺操作人上下文：auth.FromContext 失败上抛。
+	_, err = svc.Create(sysCtx, &internalMessageV1.CreateInternalMessageCategoryRequest{
+		Data: &internalMessageV1.InternalMessageCategory{Name: trans.Ptr("无主分类")},
+	})
+	require.Error(t, err, "缺操作人声明的创建应被拒绝")
+
+	// Update 缺操作人上下文。
+	_, err = svc.Update(sysCtx, &internalMessageV1.UpdateInternalMessageCategoryRequest{
+		Id:   id,
+		Data: &internalMessageV1.InternalMessageCategory{Name: trans.Ptr("x")},
+	})
+	require.Error(t, err, "缺操作人声明的更新应被拒绝")
+
+	// Delete 不存在主键：不 panic（repo 返回错误或幂等成功皆可）。
+	_, err = svc.Delete(opCtx, &internalMessageV1.DeleteInternalMessageCategoryRequest{
+		QueryBy: &internalMessageV1.DeleteInternalMessageCategoryRequest_Id{Id: 987654},
+	})
+	require.NoError(t, err, "按主键删除不存在记录应幂等成功")
+}

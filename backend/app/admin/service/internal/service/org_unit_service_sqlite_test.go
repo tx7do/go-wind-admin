@@ -22,6 +22,7 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
@@ -187,4 +188,170 @@ func TestOrgUnitServiceSqlite_CreateAndDelete(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, after.GetItems(), "删除后列表不应再包含该节点")
 	require.Equal(t, int64(0), after.GetTotal(), "删除后表内计数应归零")
+}
+
+// ---- 以下为补测缺口：Count、Update（含父归属校验与环检测）、Create/Update/Delete 守卫 ----
+
+// orgUnitGuardOpCtx 带操作人的系统上下文（org_unit 无平台闸，操作人只用于盖章）。
+func orgUnitGuardOpCtx() context.Context {
+	return auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 4243})
+}
+
+// TestOrgUnitServiceSqlite_Count 验证 Count 透传 repo 计数。
+func TestOrgUnitServiceSqlite_Count(t *testing.T) {
+	svc := newOrgUnitServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, svc.orgUnitRepo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("OrgSvc 计数单元"), Code: trans.Ptr("ORGSVC_COUNT"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+		},
+	}))
+
+	resp, err := svc.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), resp.GetCount(), "Count 应统计全部 1 条")
+}
+
+// TestOrgUnitServiceSqlite_CreateGuards 验证 Create 的入参守卫与父部门归属校验。
+func TestOrgUnitServiceSqlite_CreateGuards(t *testing.T) {
+	svc := newOrgUnitServiceForTest(t)
+	opCtx := orgUnitGuardOpCtx()
+
+	// nil 请求 / 缺 Data
+	_, err := svc.Create(opCtx, nil)
+	require.Error(t, err, "nil 请求应 BadRequest")
+	_, err = svc.Create(opCtx, &identityV1.CreateOrgUnitRequest{})
+	require.Error(t, err, "缺 Data 应 BadRequest")
+
+	// 缺操作人上下文
+	_, err = svc.Create(enttest.NewSystemContext(context.Background()), &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("无主单元")},
+	})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// 父部门不存在（或不可见）：validateOrgUnitParent 拒绝
+	_, err = svc.Create(opCtx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("挂空父单元"), Code: trans.Ptr("ORGSVC_ORPHAN"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+			ParentId: trans.Ptr(int64(987654)),
+		},
+	})
+	require.Error(t, err, "父部门不存在应被拒绝")
+	require.Contains(t, err.Error(), "parent org unit not found")
+}
+
+// TestOrgUnitServiceSqlite_UpdateWithParentValidation 验证 Update 的操作人盖章、
+// 父归属校验与层级环检测。
+func TestOrgUnitServiceSqlite_UpdateWithParentValidation(t *testing.T) {
+	svc := newOrgUnitServiceForTest(t)
+	opCtx := orgUnitGuardOpCtx()
+
+	require.NoError(t, svc.orgUnitRepo.Create(opCtx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("OrgSvc 更新单元"), Code: trans.Ptr("ORGSVC_UPD"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+		},
+	}))
+	listResp, err := svc.List(enttest.NewSystemContext(context.Background()), &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, listResp.GetItems(), 1)
+	unitID := listResp.GetItems()[0].GetId()
+
+	// 合法更新：改名 + 盖章 updated_by。
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{
+		Id:         unitID,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"name"}},
+		Data:       &identityV1.OrgUnit{Name: trans.Ptr("OrgSvc 更新单元改名")},
+	})
+	require.NoError(t, err, "改名更新应成功")
+	got, err := svc.Get(enttest.NewSystemContext(context.Background()), &identityV1.GetOrgUnitRequest{
+		QueryBy: &identityV1.GetOrgUnitRequest_Id{Id: unitID},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "OrgSvc 更新单元改名", got.GetName())
+
+	// 建一个子单元，再把父单元的父指向子单元 → 成环，必须拒绝。
+	require.NoError(t, svc.orgUnitRepo.Create(opCtx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("OrgSvc 环子单元"), Code: trans.Ptr("ORGSVC_CYC"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+			ParentId: trans.Ptr(unitID),
+		},
+	}))
+	childList, err := svc.List(enttest.NewSystemContext(context.Background()), &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, childList.GetItems(), 1)
+	childID := childList.GetItems()[0].GetChildren()[0].GetId()
+
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{
+		Id:         unitID,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"parent_id"}},
+		Data:       &identityV1.OrgUnit{ParentId: trans.Ptr(childID)},
+	})
+	require.Error(t, err, "把父单元挂到自己子单元下应检出层级环")
+	require.Contains(t, err.Error(), "circular")
+
+	// 父不存在：validateOrgUnitParent 拒绝。
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{
+		Id:         unitID,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"parent_id"}},
+		Data:       &identityV1.OrgUnit{ParentId: trans.Ptr(int64(987654))},
+	})
+	require.Error(t, err, "父部门不存在应被拒绝")
+
+	// 无掩码且显式带 ParentId：同样走归属校验。父指向自己即自环，必须拒绝。
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{
+		Id:   unitID,
+		Data: &identityV1.OrgUnit{ParentId: trans.Ptr(unitID)},
+	})
+	require.Error(t, err, "无掩码把自己挂成父应检出环")
+	require.Contains(t, err.Error(), "circular")
+
+	// 无掩码 + 指向另一个存在的根单元：归属校验通过、无环，放行。
+	require.NoError(t, svc.orgUnitRepo.Create(opCtx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("OrgSvc 兄弟单元"), Code: trans.Ptr("ORGSVC_SIB"),
+			Status: identityV1.OrgUnit_ON.Enum(), Type: identityV1.OrgUnit_DEPARTMENT.Enum(),
+		},
+	}))
+	sibList, err := svc.List(enttest.NewSystemContext(context.Background()), &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	var sibID int64
+	for _, item := range sibList.GetItems() {
+		if item.GetCode() == "ORGSVC_SIB" {
+			sibID = item.GetId()
+		}
+	}
+	require.NotZero(t, sibID)
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{
+		Id:   unitID,
+		Data: &identityV1.OrgUnit{ParentId: trans.Ptr(sibID)},
+	})
+	require.NoError(t, err, "无掩码且父存在的更新应放行")
+}
+
+// TestOrgUnitServiceSqlite_UpdateAndDeleteGuards 验证 Update / Delete 的入参守卫。
+func TestOrgUnitServiceSqlite_UpdateAndDeleteGuards(t *testing.T) {
+	svc := newOrgUnitServiceForTest(t)
+	opCtx := orgUnitGuardOpCtx()
+
+	_, err := svc.Update(opCtx, nil)
+	require.Error(t, err, "nil 请求应 BadRequest")
+	_, err = svc.Update(opCtx, &identityV1.UpdateOrgUnitRequest{Id: 1})
+	require.Error(t, err, "缺 Data 应 BadRequest")
+	_, err = svc.Update(enttest.NewSystemContext(context.Background()), &identityV1.UpdateOrgUnitRequest{
+		Id:   1,
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("x")},
+	})
+	require.Error(t, err, "缺操作人声明应报错")
+
+	// Delete：不存在的主键（SQLite 方言下 Delete 返回 repo 错误或成功，均不 panic）。
+	_, err = svc.Delete(opCtx, &identityV1.DeleteOrgUnitRequest{
+		QueryBy: &identityV1.DeleteOrgUnitRequest_Id{Id: 987654},
+	})
+	require.NoError(t, err, "按主键删除不存在记录应幂等成功")
 }
