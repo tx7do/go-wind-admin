@@ -576,13 +576,14 @@ async function handleSave() {
         @pointerdown.capture="markCanvasDirty"
         @keydown.capture="markCanvasDirty"
       >
+        <!-- 勿加 display: block：Vue 会将 style 落到根元素 .designer-container 上，覆盖其 display: flex; flex-direction: column，导致 .canvas-area 高度失控无法上下滚动 -->
         <PrintDesigner
           ref="canvasRef"
           is-edit
           :show-help="false"
           :initial-template="initialTemplate"
           :fields="fields"
-          style="display: block; height: 100%"
+          style="height: 100%"
         />
       </div>
     </div>
