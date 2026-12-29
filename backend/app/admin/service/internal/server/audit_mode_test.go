@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -95,4 +96,47 @@ func TestWriteAuditLog_AsyncMode(t *testing.T) {
 		}))
 	require.Len(t, fake.taskTypes, 1, "应入队一个任务")
 	require.Equal(t, "audit_log_write", fake.taskTypes[0], "任务类型应为 audit_log_write")
+}
+
+// failingEnqueuer NewTask 恒失败的 enqueuer（asynq 不可用/积压熔断的模拟）。
+type failingEnqueuer struct{ calls int }
+
+func (f *failingEnqueuer) NewTask(string, any, ...asynq.Option) error {
+	f.calls++
+	return errors.New("redis connection refused")
+}
+
+// fallbackLoggerFunc 函数 → fallbackLogger 适配。
+type fallbackLoggerFunc func(ctx context.Context, format string, args ...any)
+
+func (f fallbackLoggerFunc) Warnf(ctx context.Context, format string, args ...any) {
+	f(ctx, format, args...)
+}
+
+// TestWriteAuditLog_AsyncFailureFallsBackToSync 入队失败必须回退同步落库
+//（宁可慢不可丢——异步化的核心安全语义），并把告警经 fallbackLogger 带出。
+func TestWriteAuditLog_AsyncFailureFallsBackToSync(t *testing.T) {
+	fake := &failingEnqueuer{}
+	var warned int
+	fakeLog := fallbackLoggerFunc(func(context.Context, string, ...any) { warned++ })
+
+	var called int
+	err := writeAuditLog(context.Background(), fake, fakeLog, "login",
+		&auditV1.LoginAuditLog{}, time.Now(), func(wctx context.Context) error {
+			called++
+			require.True(t, audit.IsSinking(wctx), "回退落库同样要带防递归 Sink 标记")
+			return nil
+		})
+	require.NoError(t, err, "回退同步成功后整体应成功")
+	require.Equal(t, 1, fake.calls, "应尝试入队一次")
+	require.Equal(t, 1, called, "入队失败应恰好回退同步落库一次")
+	require.Equal(t, 1, warned, "回退应产生一次告警")
+}
+
+// TestRegisterTrustedProxiesBootstrapConfig_Idempotent 可信代理配置注册幂等。
+func TestRegisterTrustedProxiesBootstrapConfig_Idempotent(t *testing.T) {
+	require.NotPanics(t, func() {
+		RegisterTrustedProxiesBootstrapConfig()
+		RegisterTrustedProxiesBootstrapConfig()
+	})
 }

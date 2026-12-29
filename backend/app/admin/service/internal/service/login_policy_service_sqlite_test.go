@@ -21,6 +21,8 @@ import (
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	"go-wind-admin/pkg/middleware/auth"
 )
@@ -143,4 +145,75 @@ func TestLoginPolicyService_DeleteGuard(t *testing.T) {
 
 	_, err := svc.Delete(enttest.NewSystemContext(context.Background()), nil)
 	require.Error(t, err, "nil 删除请求应报 BadRequest")
+}
+
+// TestLoginPolicyService_PlatformAdminGate 平台管理员闸：租户用户对
+// Create/Delete 一律 Forbidden（登录策略是全平台认证安全语义）。
+func TestLoginPolicyService_PlatformAdminGate(t *testing.T) {
+	svc, _ := newLoginPolicyServiceForTest(t)
+	tenantCtx := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 42, TenantId: trans.Ptr(int64(7))})
+
+	_, err := svc.Create(tenantCtx, &authenticationV1.CreateLoginPolicyRequest{
+		Data: &authenticationV1.LoginPolicy{
+			Method: authenticationV1.LoginPolicy_IP.Enum(),
+			Value:  trans.Ptr("10.0.0.1"),
+		},
+	})
+	require.Error(t, err, "非平台管理员创建应被拒绝")
+
+	_, err = svc.Delete(tenantCtx, &authenticationV1.DeleteLoginPolicyRequest{
+		QueryBy: &authenticationV1.DeleteLoginPolicyRequest_Id{Id: 1},
+	})
+	require.Error(t, err, "非平台管理员删除应被拒绝")
+}
+
+// TestLoginPolicyService_GetAndDeleteHappyPath Get 单条与 Delete 落库链路。
+func TestLoginPolicyService_GetAndDeleteHappyPath(t *testing.T) {
+	svc, opCtx := newLoginPolicyServiceForTest(t)
+
+	_, err := svc.Create(opCtx, &authenticationV1.CreateLoginPolicyRequest{
+		Data: &authenticationV1.LoginPolicy{
+			Method: authenticationV1.LoginPolicy_IP.Enum(),
+			Value:  trans.Ptr("192.168.1.0/24"),
+		},
+	})
+	require.NoError(t, err)
+
+	got, err := svc.Get(opCtx, &authenticationV1.GetLoginPolicyRequest{
+		QueryBy: &authenticationV1.GetLoginPolicyRequest_Id{Id: 1},
+	})
+	require.NoError(t, err, "已创建的策略应可按 id 查回")
+	require.Equal(t, "192.168.1.0/24", got.GetValue())
+	require.Equal(t, int64(91), got.GetCreatedBy(), "创建应盖入操作人")
+
+	_, err = svc.Delete(opCtx, &authenticationV1.DeleteLoginPolicyRequest{
+		QueryBy: &authenticationV1.DeleteLoginPolicyRequest_Id{Id: 1},
+	})
+	require.NoError(t, err, "平台管理员删除应成功")
+
+	_, err = svc.Get(opCtx, &authenticationV1.GetLoginPolicyRequest{
+		QueryBy: &authenticationV1.GetLoginPolicyRequest_Id{Id: 1},
+	})
+	require.Error(t, err, "删除后应查不到")
+}
+
+// TestLoginPolicyService_List 分页透传：全部行返回且 Total 一致。
+func TestLoginPolicyService_List(t *testing.T) {
+	svc, opCtx := newLoginPolicyServiceForTest(t)
+
+	for _, v := range []string{"10.0.0.1", "10.0.0.2", "10.0.0.3"} {
+		_, err := svc.Create(opCtx, &authenticationV1.CreateLoginPolicyRequest{
+			Data: &authenticationV1.LoginPolicy{
+				Method: authenticationV1.LoginPolicy_IP.Enum(),
+				Value:  trans.Ptr(v),
+			},
+		})
+		require.NoError(t, err)
+	}
+
+	resp, err := svc.List(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(3), resp.GetTotal())
+	require.Len(t, resp.GetItems(), 3)
 }

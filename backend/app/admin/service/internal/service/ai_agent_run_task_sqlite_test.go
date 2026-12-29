@@ -15,6 +15,8 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/internalmessagerecipient"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 	"go-wind-admin/pkg/task"
+
+	aiV1 "go-wind-admin/api/gen/go/ai/service/v1"
 )
 
 // agentRunTaskSmokeGraph execute 契约的最小脚本图：start(必填 question) → script → end。
@@ -126,4 +128,63 @@ func TestAiAgentRunTask_Sqlite_EndToEnd(t *testing.T) {
 	disabledRowsAfter, err := entClient.Client().AiAgentRun.Query().All(ctx)
 	require.NoError(t, err)
 	require.Len(t, disabledRowsAfter, before, "停用应用应被跳过、不落台账")
+}
+
+// TestAiAgentRunTask_Sqlite_Guards 定时任务桥的入参/应用缺失守卫与
+// notifyAgentRun 的回传分支（直调白盒，不经过图执行）。
+func TestAiAgentRunTask_Sqlite_Guards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+	svc := newAgentRunTaskServiceForTest(t, entClient)
+
+	// ① nil data / 零 appId：直接报错（交 asynq 重试语义由调用方处理）
+	require.Error(t, svc.AsyncAgentRun(task.AgentRunTaskType, nil), "nil 任务数据必须报错")
+	require.Error(t, svc.AsyncAgentRun(task.AgentRunTaskType, &task.AgentRunTaskData{}), "零 appId 必须报错")
+
+	// ② 应用不存在：报错（基础设施错误语义，交 asynq 重试）
+	require.Error(t, svc.AsyncAgentRun(task.AgentRunTaskType, &task.AgentRunTaskData{
+		AppId: 424242,
+	}), "不存在的应用必须报错")
+
+	// ③ notifyAgentRun：未装配站内信缝时静默跳过（不 panic）
+	svcNoNotify := &AiAgentService{log: bLogger.NewHelper(bLogger.NopLogger())}
+	svcNoNotify.notifyAgentRun(ctx, &aiV1.AiAgentRun{Id: trans.Ptr(int64(1))}, 5, 7)
+
+	// ④ notifyAgentRun：成功/失败/长产出/空产出四形态都安全落站内信行
+	notifySvc := newAgentRunTaskServiceForTest(t, entClient)
+	long := make([]byte, 700)
+	for i := range long {
+		long[i] = 'a'
+	}
+	cases := []struct {
+		name string
+		run  *aiV1.AiAgentRun
+	}{
+		{"成功带产出", &aiV1.AiAgentRun{Id: trans.Ptr(int64(11)), AppId: trans.Ptr(int64(3)),
+			Status: aiV1.AiAgentRun_SUCCEEDED.Enum(), Output: trans.Ptr("产出文本")}},
+		{"失败带错误", &aiV1.AiAgentRun{Id: trans.Ptr(int64(12)), AppId: trans.Ptr(int64(3)),
+			Status: aiV1.AiAgentRun_FAILED.Enum(), Error: trans.Ptr("boom")}},
+		{"超长产出截断", &aiV1.AiAgentRun{Id: trans.Ptr(int64(13)), AppId: trans.Ptr(int64(3)),
+			Status: aiV1.AiAgentRun_SUCCEEDED.Enum(), Output: trans.Ptr(string(long))}},
+		{"空产出", &aiV1.AiAgentRun{Id: trans.Ptr(int64(14)), AppId: trans.Ptr(int64(3)),
+			Status: aiV1.AiAgentRun_SUCCEEDED.Enum()}},
+	}
+	for _, tc := range cases {
+		notifySvc.notifyAgentRun(ctx, tc.run, 5, 7)
+	}
+	messages, err := entClient.Client().InternalMessage.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, messages, 4, "四种形态应各落一条站内信行")
+	for _, m := range messages {
+		require.Contains(t, *m.Title, "应用 #3")
+	}
+	for i, m := range messages {
+		if i == 2 && m.Content != nil { // 超长产出截断形态
+			require.Contains(t, *m.Content, "截断", "超长产出行应带截断标注")
+			require.NotContains(t, *m.Content, string(long), "超 600 字的产出尾部不应出现")
+		}
+	}
+
+	// ⑤ 收件人查不到（userRepo 桩未登记 uid=99）：投递失败仅记日志不炸
+	notifySvc.notifyAgentRun(ctx, cases[0].run, 99, 7)
 }

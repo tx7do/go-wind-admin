@@ -15,6 +15,7 @@ import (
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
+	"go-wind-admin/app/admin/service/internal/data/ent/schema"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 )
 
@@ -289,4 +290,292 @@ func TestTenantRepoSqlite_PlanIdEdgeBackfill(t *testing.T) {
 	require.NotNil(t, byId[int64(withPlan.ID)].PlanId, "List 应为带套餐租户回填 PlanId")
 	require.Equal(t, int64(plan.ID), *byId[int64(withPlan.ID)].PlanId)
 	require.Nil(t, byId[int64(noPlan.ID)].PlanId, "无套餐租户的 PlanId 应保持 nil")
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / BeginTx / 唯一约束映射 / 回收站全链路 /
+// AssignTenantAdmin / TenantExists / ListTenantsByIds / AllowMissing。
+// ---------------------------------------------------------------------------
+
+// TestTenantRepoSqlite_CountAndIsExist 验证 Count 的全表与过滤计数、IsExist 命中/未命中。
+func TestTenantRepoSqlite_CountAndIsExist(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("计数租户ALPHA"),
+		Code: trans.Ptr("TENANT_CNT_A"),
+	})
+	require.NoError(t, err)
+	_, err = repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("计数租户BETA"),
+		Code: trans.Ptr("TENANT_CNT_B"),
+	})
+	require.NoError(t, err)
+
+	total, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, 2, total, "无过滤应统计全部 2 条")
+
+	filtered, err := repo.Count(ctx, &paginationV1.PagingRequest{
+		FilteringType: &paginationV1.PagingRequest_Query{
+			Query: `{"name__contains":"ALPHA"}`,
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, filtered, "contains 过滤应只统计命中行")
+
+	created, err := repo.entClient.Client().Tenant.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err := repo.IsExist(ctx, int64(created[0].ID))
+	require.NoError(t, err)
+	require.True(t, exist, "已存在租户 IsExist 应为 true")
+
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在租户 IsExist 应为 false")
+}
+
+// TestTenantRepoSqlite_CreateDuplicateCode 验证重名/重码撞唯一约束时映射为
+// 明确的 BadRequest 提示（可从回收站恢复或彻底删除后重试）。
+func TestTenantRepoSqlite_CreateDuplicateCode(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("唯一性租户"),
+		Code: trans.Ptr("TENANT_UNIQ_DUP"),
+	})
+	require.NoError(t, err)
+
+	// 重 code
+	_, err = repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("另一个名字"),
+		Code: trans.Ptr("TENANT_UNIQ_DUP"),
+	})
+	require.Error(t, err, "重复 code 应撞唯一约束")
+
+	// 重 name
+	_, err = repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("唯一性租户"),
+		Code: trans.Ptr("TENANT_UNIQ_OTHER"),
+	})
+	require.Error(t, err, "重复 name 应撞唯一约束")
+
+	// nil 守卫
+	_, err = repo.Create(ctx, nil)
+	require.Error(t, err, "nil 数据应返回 BadRequest")
+}
+
+// TestTenantRepoSqlite_UpdateAllowMissing 验证 AllowMissing=true 时对不存在 id
+// 走创建路径。
+func TestTenantRepoSqlite_UpdateAllowMissing(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	err := repo.Update(ctx, &identityV1.UpdateTenantRequest{
+		Id:           8888,
+		AllowMissing: trans.Ptr(true),
+		Data:         &identityV1.Tenant{Name: trans.Ptr("允许缺失租户"), Code: trans.Ptr("TENANT_ALLOW_MISSING")},
+	})
+	require.NoError(t, err, "AllowMissing 对不存在 id 应走创建路径")
+
+	// 创建路径落库：CreateWithTx 仅在 Data.Id 显式携带时才写指定主键，
+	// AllowMissing 分支不回填 req.Id，新行取自增 id（与 user/permission 仓同形态）。
+	row, err := repo.entClient.Client().Tenant.Query().Where(tenant.CodeEQ("TENANT_ALLOW_MISSING")).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "允许缺失租户", *row.Name, "创建路径应按载荷落库")
+
+	// 守卫：nil / 缺 Data / 缺 id
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdateTenantRequest{}), "缺 Data 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdateTenantRequest{Data: &identityV1.Tenant{}}),
+		"缺 id 应返回 BadRequest")
+}
+
+// TestTenantRepoSqlite_BeginTx 验证 BeginTx 的 commit/rollback 双路径：
+// finish(true) 提交后行持久；finish(false) 回滚后行消失。
+func TestTenantRepoSqlite_BeginTx(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// commit 路径
+	tx, finish, err := repo.BeginTx(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, tx)
+	require.NoError(t, tx.Tenant.Create().
+		SetName("事务提交租户").
+		SetCode("TENANT_TX_COMMIT").
+		Exec(ctx))
+	require.NoError(t, finish(true), "finish(true) 应提交成功")
+
+	cnt, err := repo.entClient.Client().Tenant.Query().Where(tenant.CodeEQ("TENANT_TX_COMMIT")).Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "提交后租户应持久")
+
+	// rollback 路径
+	tx, finish, err = repo.BeginTx(ctx)
+	require.NoError(t, err)
+	require.NoError(t, tx.Tenant.Create().
+		SetName("事务回滚租户").
+		SetCode("TENANT_TX_ROLLBACK").
+		Exec(ctx))
+	require.NoError(t, finish(false), "finish(false) 应回滚成功")
+
+	cnt, err = repo.entClient.Client().Tenant.Query().Where(tenant.CodeEQ("TENANT_TX_ROLLBACK")).Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, cnt, "回滚后租户应消失")
+}
+
+// TestTenantRepoSqlite_RecycleBin 验证回收站全链路：Delete=停车（软删+状态 OFF），
+// ListDeleted 列出停车行、Restore 拨回 ON、Purge 硬删；Purge 在营租户被拒。
+func TestTenantRepoSqlite_RecycleBin(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	parked, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("回收站租户"),
+		Code: trans.Ptr("TENANT_TRASH_A"),
+	})
+	require.NoError(t, err)
+	alive, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("在营租户"),
+		Code: trans.Ptr("TENANT_TRASH_B"),
+	})
+	require.NoError(t, err)
+
+	// 停车
+	require.NoError(t, repo.Delete(ctx, &identityV1.DeleteTenantRequest{
+		QueryBy: &identityV1.DeleteTenantRequest_Id{Id: parked.GetId()},
+	}), "删除（停车）应成功")
+
+	// 停车行从在营查询中消失（软删拦截器过滤）
+	exist, err := repo.IsExist(ctx, parked.GetId())
+	require.NoError(t, err)
+	require.False(t, exist, "停车租户应从在营查询中消失")
+
+	// 回收站列表可见
+	deleted, err := repo.ListDeleted(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), deleted.GetTotal(), "回收站应只含 1 条停车租户")
+	require.Equal(t, parked.GetId(), deleted.GetItems()[0].GetId())
+
+	// 停车行状态应为 OFF
+	parkedRow, err := repo.entClient.Client().Tenant.Query().
+		Where(tenant.IDEQ(parked.GetId())).
+		Only(schema.SkipSoftDelete(ctx))
+	require.NoError(t, err)
+	require.Equal(t, tenant.StatusOff, *parkedRow.Status, "停车租户状态应拨 OFF")
+
+	// Restore：拨回 ON、清 deleted_at
+	require.NoError(t, repo.Restore(ctx, parked.GetId()), "恢复停车租户应成功")
+	exist, err = repo.IsExist(ctx, parked.GetId())
+	require.NoError(t, err)
+	require.True(t, exist, "恢复后租户应回到在营查询")
+	restored, err := repo.entClient.Client().Tenant.Query().Where(tenant.IDEQ(parked.GetId())).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, tenant.StatusOn, *restored.Status, "恢复后状态应拨回 ON")
+	require.Nil(t, restored.DeletedAt, "恢复后 deleted_at 应被清空")
+
+	// Purge：只允许停车行；在营租户走 Purge 应报 NotFound
+	err = repo.Purge(ctx, alive.GetId())
+	require.Error(t, err, "在营租户不允许 Purge")
+	require.NoError(t, repo.Delete(ctx, &identityV1.DeleteTenantRequest{
+		QueryBy: &identityV1.DeleteTenantRequest_Id{Id: alive.GetId()},
+	}), "停车在营租户应成功")
+	require.NoError(t, repo.Purge(ctx, alive.GetId()), "Purge 停车租户应硬删")
+	cnt, err := repo.entClient.Client().Tenant.Query().Count(schema.SkipSoftDelete(ctx))
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "Purge 后应只剩恢复的那条")
+
+	// Purge 不存在的停车行 → NotFound
+	err = repo.Purge(ctx, 99999)
+	require.Error(t, err, "Purge 不存在的停车行应报 NotFound")
+
+	// Restore 不存在的行 → NotFound
+	err = repo.Restore(ctx, 99999)
+	require.Error(t, err, "Restore 不存在的行应报 NotFound")
+
+	// Delete nil 守卫
+	require.Error(t, repo.Delete(ctx, nil), "nil 请求应返回 BadRequest")
+
+	// ListDeleted nil 守卫
+	_, err = repo.ListDeleted(ctx, nil)
+	require.Error(t, err, "nil 请求应返回 BadRequest")
+}
+
+// TestTenantRepoSqlite_AssignTenantAdmin 验证事务内给租户指定管理员。
+func TestTenantRepoSqlite_AssignTenantAdmin(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("管理员指定租户"),
+		Code: trans.Ptr("TENANT_ADMIN_SET"),
+	})
+	require.NoError(t, err)
+
+	tx, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	require.NoError(t, repo.AssignTenantAdmin(ctx, tx, created.GetId(), int64(9527)), "AssignTenantAdmin 应成功")
+	require.NoError(t, tx.Commit())
+
+	row, err := repo.entClient.Client().Tenant.Query().Where(tenant.IDEQ(created.GetId())).Only(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, row.AdminUserID, "admin_user_id 应已被写入")
+	require.Equal(t, int64(9527), *row.AdminUserID)
+}
+
+// TestTenantRepoSqlite_TenantExists 验证 code / name 单字段冲突检测取 OR 语义
+// （此前 AND 漏判单字段冲突）。
+func TestTenantRepoSqlite_TenantExists(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &identityV1.Tenant{
+		Name: trans.Ptr("存在性租户甲"),
+		Code: trans.Ptr("TENANT_EXIST_A"),
+	})
+	require.NoError(t, err)
+
+	// 按 code 命中
+	resp, err := repo.TenantExists(ctx, &identityV1.TenantExistsRequest{
+		Code: "TENANT_EXIST_A",
+	})
+	require.NoError(t, err)
+	require.True(t, resp.GetExist(), "code 命中应返回存在")
+
+	// 按 name 命中（与 code 命中的是同一行，OR 语义下仍为存在）
+	resp, err = repo.TenantExists(ctx, &identityV1.TenantExistsRequest{
+		Name: "存在性租户甲",
+	})
+	require.NoError(t, err)
+	require.True(t, resp.GetExist(), "name 命中应返回存在（OR 语义）")
+
+	// 都不命中
+	resp, err = repo.TenantExists(ctx, &identityV1.TenantExistsRequest{
+		Code: "TENANT_EXIST_NONE",
+		Name: "不存在的名字",
+	})
+	require.NoError(t, err)
+	require.False(t, resp.GetExist(), "code/name 均未命中应返回不存在")
+}
+
+// TestTenantRepoSqlite_ListTenantsByIds 验证按 id 列表批量取租户与空列表短路。
+func TestTenantRepoSqlite_ListTenantsByIds(t *testing.T) {
+	repo := newTenantRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	a, err := repo.Create(ctx, &identityV1.Tenant{Name: trans.Ptr("批量租户甲"), Code: trans.Ptr("TENANT_BYIDS_A")})
+	require.NoError(t, err)
+	b, err := repo.Create(ctx, &identityV1.Tenant{Name: trans.Ptr("批量租户乙"), Code: trans.Ptr("TENANT_BYIDS_B")})
+	require.NoError(t, err)
+
+	byIds, err := repo.ListTenantsByIds(ctx, []int64{a.GetId(), b.GetId()})
+	require.NoError(t, err)
+	require.Len(t, byIds, 2, "按两个 id 应取回 2 条")
+
+	empty, err := repo.ListTenantsByIds(ctx, nil)
+	require.NoError(t, err)
+	require.Empty(t, empty, "空 id 列表应返回空结果")
 }

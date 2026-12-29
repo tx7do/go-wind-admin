@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	crudViewer "github.com/tx7do/go-crud/viewer"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
@@ -304,4 +305,204 @@ func TestMembershipRepoSqlite_TenantScopeGuard(t *testing.T) {
 	require.Error(t, repo.CleanRelationsByUserID(ctx, tx, testUserID),
 		"平台上下文 CleanRelationsByUserID 应被拒绝")
 	_ = tx.Rollback()
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：多租户上下文的命中路径（GetMembershipIDByUserID /
+// ListMembershipRelationIDs / GetMembershipID）、按复数关联键反查用户、
+// GetRoleIDsByMembership、Set* 清空路径、CleanRelationsByUserID 清理闭环、
+// 同租户多行 membership 的歧义拒绝。
+// ---------------------------------------------------------------------------
+
+// TestMembershipRepoSqlite_TenantScopedHits 验证租户上下文下各命中路径：
+// GetMembershipIDByUserID / GetMembershipID / ListMembershipRoleIDs /
+// ListMembershipOrgUnitIDs / ListMembershipPositionIDs / ListMembershipRelationIDs。
+func TestMembershipRepoSqlite_TenantScopedHits(t *testing.T) {
+	repo := newMembershipRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	const (
+		testUserID = int64(17006)
+		testTenant = int64(42)
+	)
+	tenantCtx := crudViewer.WithContext(sysCtx, crudViewer.NewUserContext(testUserID, testTenant, 0, "", nil))
+
+	require.NoError(t, repo.AssignTenantMembershipWith(sysCtx, &identityV1.Membership{
+		UserId:      trans.Ptr(testUserID),
+		TenantId:    trans.Ptr(testTenant),
+		RoleIds:     []int64{3101, 3102},
+		OrgUnitIds:  []int64{3201},
+		PositionIds: []int64{3301},
+		Status:      trans.Ptr(identityV1.Membership_ACTIVE),
+	}), "分配成员关系（带租户与三类关联）应成功")
+
+	// 命中：GetMembershipIDByUserID（租户上下文）
+	msID, err := repo.GetMembershipIDByUserID(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.NotZero(t, msID, "租户上下文应命中 membership id")
+
+	// 命中：GetMembershipID（事务内）
+	gotID, err := repo.GetMembershipID(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.Equal(t, msID, gotID)
+
+	// 命中：三类关联 ID 列表
+	roleIDs, err := repo.ListMembershipRoleIDs(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{3101, 3102}, roleIDs)
+	orgIDs, err := repo.ListMembershipOrgUnitIDs(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{3201}, orgIDs)
+	posIDs, err := repo.ListMembershipPositionIDs(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{3301}, posIDs)
+
+	// 命中：聚合三组的 ListMembershipRelationIDs
+	r, p, o, err := repo.ListMembershipRelationIDs(tenantCtx, testUserID)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{3101, 3102}, r)
+	require.ElementsMatch(t, []int64{3301}, p)
+	require.ElementsMatch(t, []int64{3201}, o)
+
+	// GetRoleIDsByMembership：按 membership id 直查
+	roleIDsByMs, err := repo.GetRoleIDsByMembership(sysCtx, msID)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{3101, 3102}, roleIDsByMs)
+}
+
+// TestMembershipRepoSqlite_ListUserIDsByPluralRelations 验证按复数组织/岗位键反查
+// 用户 ID（经 membership 子仓聚合）。
+func TestMembershipRepoSqlite_ListUserIDsByPluralRelations(t *testing.T) {
+	repo := newMembershipRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.AssignTenantMembershipWith(sysCtx, &identityV1.Membership{
+		UserId:      trans.Ptr(int64(17007)),
+		OrgUnitIds:  []int64{3401},
+		PositionIds: []int64{3501},
+		Status:      trans.Ptr(identityV1.Membership_ACTIVE),
+	}), "分配成员关系应成功")
+
+	byOrgUnits, err := repo.ListUserIDsByOrgUnitIDs(sysCtx, []int64{3401}, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{17007}, byOrgUnits, "按组织单元列表应命中该用户")
+
+	byPositions, err := repo.ListUserIDsByPositionIDs(sysCtx, []int64{3501}, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{17007}, byPositions, "按岗位列表应命中该用户")
+
+	none, err := repo.ListUserIDsByOrgUnitIDs(sysCtx, []int64{99999}, false)
+	require.NoError(t, err)
+	require.Empty(t, none, "无命中组织应返回空")
+}
+
+// TestMembershipRepoSqlite_SetUserFieldsClear 验证 SetUserOrgUnitID /
+// SetUserPositionID / SetUserStatus / SetUserEndAt 的清空路径（0/nil → Clear）。
+func TestMembershipRepoSqlite_SetUserFieldsClear(t *testing.T) {
+	repo := newMembershipRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	const testUserID = int64(17008)
+	require.NoError(t, repo.AssignTenantMembershipWith(sysCtx, &identityV1.Membership{
+		UserId:      trans.Ptr(testUserID),
+		OrgUnitIds:  []int64{3601},
+		Status:      trans.Ptr(identityV1.Membership_ACTIVE),
+	}), "写入初始成员关系应成功")
+
+	// 先写值
+	require.NoError(t, repo.SetUserOrgUnitID(sysCtx, testUserID, 3602), "写 org_unit_id 应成功")
+	require.NoError(t, repo.SetUserPositionID(sysCtx, testUserID, 3603), "写 position_id 应成功")
+
+	// 清空路径：0 / nil → Clear
+	require.NoError(t, repo.SetUserOrgUnitID(sysCtx, testUserID, 0), "清空 org_unit_id 应成功")
+	require.NoError(t, repo.SetUserPositionID(sysCtx, testUserID, 0), "清空 position_id 应成功")
+	require.NoError(t, repo.SetUserStatus(sysCtx, testUserID, nil), "清空 status 应成功")
+	require.NoError(t, repo.SetUserEndAt(sysCtx, testUserID, nil), "清空 end_at 应成功")
+
+	row, err := repo.entClient.Client().Membership.Query().Where(entMembership.UserIDEQ(testUserID)).Only(sysCtx)
+	require.NoError(t, err)
+	require.Nil(t, row.OrgUnitID, "org_unit_id 应已被清空")
+	require.Nil(t, row.PositionID, "position_id 应已被清空")
+	require.Nil(t, row.Status, "status 应已被清空")
+	require.Nil(t, row.EndAt, "end_at 应已被清空")
+
+	// SetUserEndAt 写值路径
+	endAt := time.Now().Add(48 * time.Hour)
+	require.NoError(t, repo.SetUserEndAt(sysCtx, testUserID, &endAt), "写 end_at 应成功")
+	row, err = repo.entClient.Client().Membership.Query().Where(entMembership.UserIDEQ(testUserID)).Only(sysCtx)
+	require.NoError(t, err)
+	require.NotNil(t, row.EndAt, "end_at 应已被写入")
+}
+
+// TestMembershipRepoSqlite_CleanRelationsByUserID 验证 CleanRelationsByUserID 的
+// 完整清理闭环：三张关联表 + membership 主行同清；userID=0 短路。
+func TestMembershipRepoSqlite_CleanRelationsByUserID(t *testing.T) {
+	repo := newMembershipRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	const (
+		testUserID = int64(17009)
+		testTenant = int64(43)
+	)
+	tenantCtx := crudViewer.WithContext(sysCtx, crudViewer.NewUserContext(testUserID, testTenant, 0, "", nil))
+
+	require.NoError(t, repo.AssignTenantMembershipWith(sysCtx, &identityV1.Membership{
+		UserId:      trans.Ptr(testUserID),
+		TenantId:    trans.Ptr(testTenant),
+		RoleIds:     []int64{3701},
+		OrgUnitIds:  []int64{3702},
+		PositionIds: []int64{3703},
+		Status:      trans.Ptr(identityV1.Membership_ACTIVE),
+	}), "分配成员关系应成功")
+
+	// userID=0 短路
+	tx, err := repo.entClient.Client().Tx(sysCtx)
+	require.NoError(t, err)
+	require.NoError(t, repo.CleanRelationsByUserID(sysCtx, tx, 0), "userID=0 应短路成功")
+	require.NoError(t, tx.Rollback())
+
+	// 正常清理：租户上下文（queryMembershipID 需要）
+	tx, err = repo.entClient.Client().Tx(sysCtx)
+	require.NoError(t, err)
+	require.NoError(t, repo.CleanRelationsByUserID(tenantCtx, tx, testUserID), "清理用户关联应成功")
+	require.NoError(t, tx.Commit())
+
+	msCnt, err := repo.entClient.Client().Membership.Query().Where(entMembership.UserIDEQ(testUserID)).Count(sysCtx)
+	require.NoError(t, err)
+	require.Zero(t, msCnt, "membership 主行应被删除")
+	roleCnt, err := repo.entClient.Client().MembershipRole.Query().Count(sysCtx)
+	require.NoError(t, err)
+	require.Zero(t, roleCnt, "角色关联应被清理")
+	orgCnt, err := repo.entClient.Client().MembershipOrgUnit.Query().Count(sysCtx)
+	require.NoError(t, err)
+	require.Zero(t, orgCnt, "组织关联应被清理")
+	posCnt, err := repo.entClient.Client().MembershipPosition.Query().Count(sysCtx)
+	require.NoError(t, err)
+	require.Zero(t, posCnt, "岗位关联应被清理")
+
+	// 清理不存在的用户：queryMembershipID 报错 → 返回错误
+	tx, err = repo.entClient.Client().Tx(sysCtx)
+	require.NoError(t, err)
+	require.Error(t, repo.CleanRelationsByUserID(tenantCtx, tx, 99999), "清理不存在的 membership 应报错")
+	_ = tx.Rollback()
+}
+
+// TestMembershipRepoSqlite_MembershipNotFound 验证租户上下文下查无 membership 的
+// 报错路径（queryMembershipID 的 NotFound 分支）。同租户同用户两行的脏数据歧义
+// 场景被 (tenant_id, user_id) 唯一索引在库层拦死，SQLite 下无法构造，歧义分支
+// 由该唯一约束兜底。
+func TestMembershipRepoSqlite_MembershipNotFound(t *testing.T) {
+	repo := newMembershipRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	tenantCtx := crudViewer.WithContext(sysCtx, crudViewer.NewUserContext(18001, 44, 0, "", nil))
+
+	_, err := repo.GetMembershipIDByUserID(tenantCtx, 18001)
+	require.Error(t, err, "无 membership 的用户应报错")
+
+	_, err = repo.GetMembershipID(tenantCtx, 18001)
+	require.Error(t, err, "GetMembershipID 查无行应报错")
+
+	_, _, _, err = repo.ListMembershipRelationIDs(tenantCtx, 18001)
+	require.Error(t, err, "ListMembershipRelationIDs 查无行应报错")
 }

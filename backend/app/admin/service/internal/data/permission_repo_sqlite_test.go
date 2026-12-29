@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -15,6 +16,7 @@ import (
 
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
+	"go-wind-admin/app/admin/service/internal/data/ent/api"
 	"go-wind-admin/app/admin/service/internal/data/ent/menu"
 	"go-wind-admin/app/admin/service/internal/data/ent/permission"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
@@ -554,4 +556,274 @@ func TestPermissionRepoSqlite_DeleteCascadesAllBindings(t *testing.T) {
 	pmCnt, err = client.PermissionMenu.Query().Where(permissionmenu.PermissionIDEQ(permC.ID)).Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, pmCnt, "按 code 删除同样必须级联清菜单快照绑定")
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / limitPermissionIDs / 批量创建 / 同步 MERGE 三段 / 截断 /
+// 端点与菜单快照反查 / 按 group 删除 / 守卫分支。
+// ---------------------------------------------------------------------------
+
+// TestPermissionRepoSqlite_CountAndIsExist 验证 Count 与 IsExist。
+func TestPermissionRepoSqlite_CountAndIsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{Name: trans.Ptr("计数权限"), Code: trans.Ptr("sqlite_perm_cnt")},
+	}))
+
+	resp, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), resp.GetCount(), "Count 应返回 1")
+
+	created, err := repo.entClient.Client().Permission.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err := repo.IsExist(ctx, created[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已存在权限 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在权限 IsExist 应为 false")
+}
+
+// TestPermissionRepoSqlite_ListWithLimitIDs 验证 List 的 limitPermissionIDs 限定：
+// 结果被钉在给定 id 集合内，且请求里已有的 id 条件被清掉（clearFilterExprByFieldNames）。
+func TestPermissionRepoSqlite_ListWithLimitIDs(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	for _, code := range []string{"sqlite_perm_limit_a", "sqlite_perm_limit_b", "sqlite_perm_limit_c"} {
+		require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+			Data: &permissionV1.Permission{Name: trans.Ptr("限定-" + code), Code: trans.Ptr(code)},
+		}))
+	}
+	rows, err := repo.entClient.Client().Permission.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 3)
+
+	// 只允许前两个 id，且请求自带一个指向第三行的 id 条件（应被清掉再钉限定集）
+	limited, err := repo.List(ctx, &paginationV1.PagingRequest{
+		FilteringType: &paginationV1.PagingRequest_FilterExpr{
+			FilterExpr: &paginationV1.FilterExpr{
+				Type: paginationV1.ExprType_AND,
+				Conditions: []*paginationV1.FilterCondition{{
+					Field:      "id",
+					Op:         paginationV1.Operator_EQ,
+					ValueOneof: &paginationV1.FilterCondition_Value{Value: fmt.Sprintf("%d", rows[2].ID)},
+				}},
+			},
+		},
+	}, []int64{rows[0].ID, rows[1].ID})
+	require.NoError(t, err)
+	require.Equal(t, int64(2), limited.GetTotal(), "限定集应覆盖请求自带的 id 条件")
+	gotCodes := make([]string, 0, len(limited.GetItems()))
+	for _, item := range limited.GetItems() {
+		gotCodes = append(gotCodes, item.GetCode())
+	}
+	require.ElementsMatch(t, []string{"sqlite_perm_limit_a", "sqlite_perm_limit_b"}, gotCodes)
+
+	// 无过滤、无限定：全部 3 行
+	all, err := repo.List(ctx, &paginationV1.PagingRequest{}, nil)
+	require.NoError(t, err)
+	require.Equal(t, int64(3), all.GetTotal())
+}
+
+// TestPermissionRepoSqlite_BatchCreate 验证 BatchCreate 的守卫与批量落库。
+func TestPermissionRepoSqlite_BatchCreate(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.Error(t, repo.BatchCreate(ctx, nil), "空集应返回 BadRequest")
+
+	require.NoError(t, repo.BatchCreate(ctx, []*permissionV1.Permission{
+		{Name: trans.Ptr("批量权限甲"), Code: trans.Ptr("sqlite_perm_batch_a")},
+		{Name: trans.Ptr("批量权限乙"), Code: trans.Ptr("sqlite_perm_batch_b")},
+	}), "BatchCreate 应成功")
+
+	cnt, err := repo.entClient.Client().Permission.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "批量创建应落 2 行")
+}
+
+// TestPermissionRepoSqlite_SyncMethods 验证权限同步 MERGE 的三个入口：
+// UpdateForSync（只动名称/分组、不碰 status）、AssignSyncBindings（整体替换绑定）、
+// ListBizPermissions（仅业务权限、不含 sys: 前缀）与 listSystemPermissionIDs。
+func TestPermissionRepoSqlite_SyncMethods(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+	client := repo.entClient.Client()
+
+	// 系统种子权限 + 业务权限各一
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{Name: trans.Ptr("系统权限"), Code: trans.Ptr("sys:platform:admin")},
+	}))
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{Name: trans.Ptr("业务权限"), Code: trans.Ptr("biz:order:create")},
+	}))
+	biz, err := client.Permission.Query().Where(permission.CodeEQ("biz:order:create")).Only(ctx)
+	require.NoError(t, err)
+	sysPerm, err := client.Permission.Query().Where(permission.CodeEQ("sys:platform:admin")).Only(ctx)
+	require.NoError(t, err)
+
+	// ListBizPermissions：只有业务权限行
+	bizList, err := repo.ListBizPermissions(ctx)
+	require.NoError(t, err)
+	require.Len(t, bizList, 1, "业务权限列表不应含 sys: 前缀行")
+	require.Equal(t, "biz:order:create", bizList[0].GetCode())
+
+	// listSystemPermissionIDs：只含系统行
+	sysIDs, err := repo.listSystemPermissionIDs(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []int64{sysPerm.ID}, sysIDs)
+
+	// UpdateForSync：改名称/分组，不触碰 status（手工停用不被同步重新启用）
+	require.NoError(t, repo.UpdateForSync(ctx, biz.ID, &permissionV1.Permission{
+		Name:    trans.Ptr("业务权限-同步改名"),
+		GroupId: trans.Ptr(int64(5)),
+	}), "UpdateForSync 应成功")
+	after, err := client.Permission.Query().Where(permission.IDEQ(biz.ID)).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "业务权限-同步改名", *after.Name, "同步应更新名称")
+	require.Equal(t, int64(5), *after.GroupID, "同步应更新分组")
+
+	// AssignSyncBindings：整体替换端点/菜单快照
+	require.NoError(t, client.Api.Create().SetNillablePath(trans.Ptr("/sync/a")).SetNillableMethod(trans.Ptr("GET")).Exec(ctx))
+	require.NoError(t, client.Menu.Create().SetName("SyncMenu").SetPath("/sync-menu").SetType(menu.TypeMenu).Exec(ctx))
+	apiRow, err := client.Api.Query().Where(api.PathEQ("/sync/a")).Only(ctx)
+	require.NoError(t, err)
+	menuRow, err := client.Menu.Query().Where(menu.PathEQ("/sync-menu")).Only(ctx)
+	require.NoError(t, err)
+	require.NoError(t, repo.AssignSyncBindings(ctx, biz.ID, []int64{apiRow.ID}, []int64{menuRow.ID}), "AssignSyncBindings 应成功")
+
+	endpoints, err := repo.ListApiEndpointsByPermissionIDs(ctx, []int64{biz.ID})
+	require.NoError(t, err)
+	require.Len(t, endpoints, 1, "端点快照反查应命中")
+	require.Equal(t, "/sync/a", endpoints[0].Path)
+	paths, err := repo.ListMenuFullPathsByPermissionIDs(ctx, []int64{biz.ID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"/sync-menu"}, paths, "菜单全路径反查应命中")
+
+	// 二次 AssignSyncBindings 传空集 = 清空该权限的绑定
+	require.NoError(t, repo.AssignSyncBindings(ctx, biz.ID, nil, nil), "空派生集应清空绑定")
+	endpoints, err = repo.ListApiEndpointsByPermissionIDs(ctx, []int64{biz.ID})
+	require.NoError(t, err)
+	require.Empty(t, endpoints, "空派生集应清空端点绑定")
+}
+
+// TestPermissionRepoSqlite_DeleteByGroupID 验证按 group_id 删除分支。
+func TestPermissionRepoSqlite_DeleteByGroupID(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	for _, code := range []string{"sqlite_perm_grp_a", "sqlite_perm_grp_b"} {
+		require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+			Data: &permissionV1.Permission{
+				Name:    trans.Ptr("分组权限-" + code),
+				Code:    trans.Ptr(code),
+				GroupId: trans.Ptr(int64(123)),
+			},
+		}))
+	}
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{Name: trans.Ptr("组外权限"), Code: trans.Ptr("sqlite_perm_grp_out")},
+	}))
+
+	require.NoError(t, repo.Delete(ctx, &permissionV1.DeletePermissionRequest{
+		QueryBy: &permissionV1.DeletePermissionRequest_GroupId{GroupId: 123},
+	}), "按 group 删除应成功")
+
+	cnt, err := repo.entClient.Client().Permission.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "组内 2 行应被删、组外 1 行保留")
+	left, err := repo.entClient.Client().Permission.Query().All(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "sqlite_perm_grp_out", *left[0].Code)
+}
+
+// TestPermissionRepoSqlite_TruncateAndClean 验证 Truncate 清空权限表与绑定表、
+// CleanDataPermissions 空实现不报错、DeleteByIDs 空集短路。
+func TestPermissionRepoSqlite_TruncateAndClean(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+	client := repo.entClient.Client()
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{
+			Name:   trans.Ptr("截断权限"),
+			Code:   trans.Ptr("sqlite_perm_trunc"),
+			ApiIds: []int64{},
+		},
+	}))
+	rows, err := client.Permission.Query().All(ctx)
+	require.NoError(t, err)
+	require.NoError(t, client.PermissionApi.Create().
+		SetPermissionID(rows[0].ID).SetPath("/trunc/a").SetMethod("GET").Exec(ctx))
+	require.NoError(t, client.PermissionMenu.Create().
+		SetPermissionID(rows[0].ID).SetFullPath("/trunc-menu").Exec(ctx))
+
+	require.NoError(t, repo.DeleteByIDs(ctx, nil), "DeleteByIDs 空集应短路成功")
+	require.NoError(t, repo.CleanDataPermissions(ctx), "CleanDataPermissions 空实现不应报错")
+
+	require.NoError(t, repo.Truncate(ctx), "Truncate 应成功")
+	permCnt, err := client.Permission.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, permCnt, "Truncate 后权限表应清空")
+	paCnt, err := client.PermissionApi.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, paCnt, "Truncate 后端点绑定表应清空")
+	pmCnt, err := client.PermissionMenu.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, pmCnt, "Truncate 后菜单绑定表应清空")
+}
+
+// TestPermissionRepoSqlite_GetPermissionIDsByCodesWithTx 验证事务内按 code 反查 id。
+func TestPermissionRepoSqlite_GetPermissionIDsByCodesWithTx(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreatePermissionRequest{
+		Data: &permissionV1.Permission{Name: trans.Ptr("事务反查权限"), Code: trans.Ptr("sqlite_perm_tx_lookup")},
+	}))
+
+	tx, err := entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	ids, err := repo.GetPermissionIDsByCodesWithTx(ctx, tx, []string{"sqlite_perm_tx_lookup"})
+	require.NoError(t, err)
+	require.Len(t, ids, 1, "事务内按 code 反查应命中")
+	require.NoError(t, tx.Rollback())
+
+	ids, err = repo.GetPermissionIDsByCodes(ctx, []string{"no-such-code"})
+	require.NoError(t, err)
+	require.Empty(t, ids, "不存在的 code 应返回空集")
+}
+
+// TestPermissionRepoSqlite_UpdateAllowMissing 验证 AllowMissing=true 时对不存在 id
+// 走创建路径（UpdatedBy 转 CreatedBy）。
+func TestPermissionRepoSqlite_UpdateAllowMissing(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	updatedBy := int64(66)
+	require.NoError(t, repo.Update(ctx, &permissionV1.UpdatePermissionRequest{
+		Id:           6666,
+		AllowMissing: trans.Ptr(true),
+		Data: &permissionV1.Permission{
+			Name:      trans.Ptr("允许缺失权限"),
+			Code:      trans.Ptr("sqlite_perm_allow_missing"),
+			UpdatedBy: &updatedBy,
+		},
+	}), "AllowMissing 对不存在 id 应走创建路径")
+
+	row, err := repo.entClient.Client().Permission.Query().Where(permission.CodeEQ("sqlite_perm_allow_missing")).Only(ctx)
+	require.NoError(t, err)
+	require.NotNil(t, row.CreatedBy, "AllowMissing 创建路径应把 UpdatedBy 转 CreatedBy")
+	require.Equal(t, updatedBy, *row.CreatedBy)
 }

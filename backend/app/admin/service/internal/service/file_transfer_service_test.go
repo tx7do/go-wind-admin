@@ -15,15 +15,21 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
+	"github.com/minio/minio-go/v7"
 	"github.com/stretchr/testify/require"
+	"github.com/tx7do/go-utils/crypto"
 	"github.com/tx7do/go-utils/ossutil"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
@@ -293,4 +299,93 @@ func TestFileTransfer_DownloadFileDispatcher(t *testing.T) {
 		SetFileDirectory("dir").
 		SetSaveFileName("a.png").
 		Exec(ctx), "播种文件元数据应成功")
+}
+
+// ---- 补测（coverage 缺口批次）：recordFile / urlQueryEscape /
+//      RegisterQuotaRejectionNotifier / 签名可用态下的图片代理与签名 URL ----
+
+// fileTransferInitCrypto 测试内启用全局签名密钥（生产在 main 装配；测试期
+// 只影响本进程，SignData/VerifyData 由 fail-closed 转可用态）。幂等，重复调用无害。
+func fileTransferInitCrypto(t *testing.T) {
+	t.Helper()
+	require.NoError(t, crypto.InitGlobalEncryptor("file-transfer-test-sign-key-0123456789ab", true),
+		"启用测试签名密钥应成功")
+}
+
+// TestFileTransfer_RecordFile 元数据落库：recordFile 按 minio.UploadInfo 解析
+// 目录/文件名/扩展名并写 file 行（sha256/租户/操作人齐全）。
+func TestFileTransfer_RecordFile(t *testing.T) {
+	svc, _ := newFileTransferServiceForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	content := []byte("hello file transfer")
+	require.NoError(t, svc.recordFile(ctx, 7, 42, content, "原始名.png",
+		minio.UploadInfo{Bucket: "images", Key: "uploads/2026/abc.png", Size: int64(len(content))},
+		"https://oss.example.com/images/uploads/2026/abc.png"))
+
+	files, err := svc.fileServiceClient.List(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Len(t, files.GetItems(), 1, "应落一行文件元数据")
+	row := files.GetItems()[0]
+	require.Equal(t, "abc.png", row.GetSaveFileName())
+	require.Equal(t, "uploads/2026", row.GetFileDirectory())
+	require.Equal(t, "原始名.png", row.GetFileName())
+	require.Equal(t, "png", row.GetExtension())
+	require.EqualValues(t, 7, row.GetTenantId())
+	require.EqualValues(t, 42, row.GetCreatedBy())
+	sum := sha256.Sum256(content)
+	require.Equal(t, hex.EncodeToString(sum[:]), row.GetContentHash())
+	require.Contains(t, row.GetLinkUrl(), "https://oss.example.com")
+
+	// 空对象 key：解析全空也照常落行（repo 对空文件名无约束），口径钉住不漂移
+	require.NoError(t, svc.recordFile(ctx, 7, 42, content, "空key.png",
+		minio.UploadInfo{Bucket: "images", Key: "", Size: int64(len(content))}, ""))
+}
+
+// TestFileTransfer_UrlQueryEscape 与签名 URL 拼接：路径中的保留字符被转义。
+func TestFileTransfer_UrlQueryEscape(t *testing.T) {
+	require.Equal(t, "a%2Fb.png", urlQueryEscape("a/b.png"))
+	require.Equal(t, "plain.png", urlQueryEscape("plain.png"))
+	require.Equal(t, "a+b.png", urlQueryEscape("a b.png"))
+}
+
+// TestFileTransfer_RegisterQuotaRejectionNotifier 装配缝注入。
+func TestFileTransfer_RegisterQuotaRejectionNotifier(t *testing.T) {
+	svc, _ := newFileTransferServiceForTest(t)
+	require.Nil(t, svc.quotaNotifier, "缺省无通知缝")
+	notifier := &fakeQuotaRejectionNotifier{}
+	svc.RegisterQuotaRejectionNotifier(notifier)
+	require.NotNil(t, svc.quotaNotifier)
+}
+
+// fakeQuotaRejectionNotifier 配额拒绝通知桩（仅验证注入缝，不触发调用）。
+type fakeQuotaRejectionNotifier struct{}
+
+func (f *fakeQuotaRejectionNotifier) NotifyQuotaRejectedAsync(context.Context, int64, string, int64, int64) {
+}
+
+// TestFileTransfer_SignedMediaAndImageProxy 签名可用态：buildSignedMediaURL
+// 签出可验签 URL；ServeImageHandler 对"签名合法但路径形态非法"的请求 400
+// （两段路径要求在触碰 MinIO 之前）。
+func TestFileTransfer_SignedMediaAndImageProxy(t *testing.T) {
+	fileTransferInitCrypto(t)
+	svc, _ := newFileTransferServiceForTest(t)
+
+	const stable = "/images/2026/abc.png"
+	signed := buildSignedMediaURL(stable)
+	require.NotEmpty(t, signed, "密钥已配置应能签出 URL")
+	require.Contains(t, signed, "path=%2Fimages%2F2026%2Fabc.png", "路径整体做 query 转义（含前导 /）")
+	require.Contains(t, signed, "&sig=")
+
+	// 签名合法但路径形态非法（单段 path 无对象名）：在触碰 MinIO 之前 400
+	expires := time.Now().Add(time.Hour).Unix()
+	sig, serr := crypto.SignData("singlesegment|" + itoa64(expires))
+	require.NoError(t, serr)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet,
+		"/admin/v1/file/image?path=singlesegment&expires="+itoa64(expires)+"&sig="+sig, nil)
+	require.NoError(t, svc.ServeImageHandler(rec, req))
+	require.Equal(t, http.StatusBadRequest, rec.Code, "单段 path（无对象名）应 400 invalid path")
+	require.Contains(t, rec.Body.String(), "invalid path")
+
 }

@@ -30,11 +30,14 @@ package service
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/base64"
 	"fmt"
 	"net/http"
+	"reflect"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
@@ -47,9 +50,12 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	ktransport "github.com/go-kratos/kratos/v2/transport"
+	khttp "github.com/go-kratos/kratos/v2/transport/http"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	entCrud "github.com/tx7do/go-crud/entgo"
 
 	"go-wind-admin/app/admin/service/internal/data"
+	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
@@ -156,7 +162,8 @@ type authSvcEnv struct {
 	stub          *authSvcUserRepoStub
 	mr            *miniredis.Miniredis
 	captchaClient *captcha.Captcha
-	ctx           context.Context // SystemContext（仅用于种子数据写入）
+	ctx           context.Context                 // SystemContext（仅用于种子数据写入）
+	entClient     *entCrud.EntClient[*ent.Client] // 补测用：membership 等真实仓储装配
 }
 
 // newAuthenticationServiceForTest 白盒复刻 NewAuthenticationService 的字段初始化：
@@ -225,6 +232,7 @@ func newAuthenticationServiceForTest(t *testing.T) *authSvcEnv {
 		mr:            mr,
 		captchaClient: captchaClient,
 		ctx:           enttest.NewSystemContext(context.Background()),
+		entClient:     entClient,
 	}
 }
 
@@ -1128,4 +1136,246 @@ func TestAuthSvcSqlite_CookieHelperGuards(t *testing.T) {
 		recordSessionMetaAt(base, logHelper, nil, authenticationV1.ClientType_admin, nil, 0)
 		recordSessionMetaAt(base, logHelper, nil, authenticationV1.ClientType_admin, &authenticationV1.UserTokenPayload{}, 0)
 	})
+}
+
+// ---- 补测（coverage 缺口批次）：cookie 写头段 / OneToMany 授权链 /
+//      验证码闸门分支 / resolveRegionFromIP / recordUserLastLogin 守卫 ----
+
+// kratosHTTPTransportForTest 反射注入 kratos *khttp.Transport 的私有字段
+// （request / replyHeader），使 setRefreshCookies / clearRefreshCookies /
+// resolveCookieSecure 里的具体类型断言命中、写头段可达。
+// kratos 未提供导出的字段装配入口，测试只能走反射；转换经 Convert 命中
+// 同底类型（headerCarrier 为非导出定义类型）。
+func kratosHTTPTransportForTest(t *testing.T, req *http.Request, replyHeader http.Header) *khttp.Transport {
+	tr := &khttp.Transport{}
+	rv := reflect.ValueOf(tr).Elem()
+	inject := func(name string, val any) {
+		f := rv.FieldByName(name)
+		if !f.IsValid() {
+			t.Errorf("kratos Transport 缺少字段 %s（升级后需适配）", name)
+			return
+		}
+		reflect.NewAt(f.Type(), unsafe.Pointer(f.UnsafeAddr())).Elem().
+			Set(reflect.ValueOf(val).Convert(f.Type()))
+	}
+	inject("request", req)
+	inject("replyHeader", replyHeader)
+	return tr
+}
+
+// TestAuthSvcSqlite_ResolveCookieSecure 四分支：nil 请求 / TLS 直连 /
+// 可信反代 X-Forwarded-Proto: https / 明文 HTTP。
+func TestAuthSvcSqlite_ResolveCookieSecure(t *testing.T) {
+	require.True(t, resolveCookieSecure(kratosHTTPTransportForTest(t, nil, nil)), "无请求对象按安全侧处理")
+
+	tlsTr := kratosHTTPTransportForTest(t, &http.Request{TLS: &tls.ConnectionState{}}, nil)
+	require.True(t, resolveCookieSecure(tlsTr), "TLS 直连应加 Secure")
+
+	proxyTr := kratosHTTPTransportForTest(t, &http.Request{Header: http.Header{
+		"X-Forwarded-Proto": []string{"https"},
+	}}, nil)
+	require.True(t, resolveCookieSecure(proxyTr), "可信反代带出 https 应加 Secure")
+
+	plainTr := kratosHTTPTransportForTest(t, &http.Request{Header: http.Header{
+		"X-Forwarded-Proto": []string{"http"},
+	}}, nil)
+	require.False(t, resolveCookieSecure(plainTr), "明文 HTTP 不加 Secure（浏览器会拒收）")
+}
+
+// TestAuthSvcSqlite_RefreshCookieWriteHeaders setRefreshCookies /
+// clearRefreshCookies 的写头段：Secure 自适应、Path 收窄、HttpOnly 区分、
+// 清除走 Max-Age=-1 且各自匹配原 Path。
+func TestAuthSvcSqlite_RefreshCookieWriteHeaders(t *testing.T) {
+	// 明文 HTTP：不带 Secure
+	plainHeader := http.Header{}
+	plainCtx := ktransport.NewServerContext(context.Background(),
+		kratosHTTPTransportForTest(t, &http.Request{Header: http.Header{}}, plainHeader))
+	setRefreshCookies(plainCtx, "rt-value", 3600)
+	cookies := plainHeader.Values("Set-Cookie")
+	require.Len(t, cookies, 2, "应写 refresh_token + refresh_exp 两枚 cookie")
+	rt := cookies[0]
+	require.Contains(t, rt, "refresh_token=rt-value")
+	require.Contains(t, rt, "Path=/admin/v1/refresh-token")
+	require.Contains(t, rt, "HttpOnly")
+	require.Contains(t, rt, "Max-Age=3600")
+	require.NotContains(t, rt, " Secure", "明文 HTTP 不应带 Secure")
+	exp := cookies[1]
+	require.Contains(t, exp, "refresh_exp=")
+	require.Contains(t, exp, "Path=/")
+	require.NotContains(t, exp, "HttpOnly", "过期戳 cookie 必须可被前端 JS 读取")
+
+	// X-Forwarded-Proto: https：两枚 cookie 都带 Secure
+	httpsHeader := http.Header{}
+	httpsCtx := ktransport.NewServerContext(context.Background(),
+		kratosHTTPTransportForTest(t, &http.Request{Header: http.Header{
+			"X-Forwarded-Proto": []string{"https"},
+		}}, httpsHeader))
+	setRefreshCookies(httpsCtx, "rt-2", 60)
+	for _, c := range httpsHeader.Values("Set-Cookie") {
+		require.Contains(t, c, " Secure", "https 传输下应带 Secure")
+	}
+
+	// clearRefreshCookies：Max-Age=-1 + 各自 Path
+	clearHeader := http.Header{}
+	clearCtx := ktransport.NewServerContext(context.Background(),
+		kratosHTTPTransportForTest(t, &http.Request{Header: http.Header{}}, clearHeader))
+	clearRefreshCookies(clearCtx)
+	cleared := clearHeader.Values("Set-Cookie")
+	require.Len(t, cleared, 2)
+	require.Contains(t, cleared[0], "Max-Age=0", "Go 序列化删除 cookie 用 Max-Age=0")
+	require.Contains(t, cleared[0], "Path=/admin/v1/refresh-token")
+	require.Contains(t, cleared[1], "Path=/")
+}
+
+// TestAuthSvcSqlite_OneToManyAuthorization 一对多用户-租户关系的授权与丰富
+// （生产装配为 OneToOne，该分支为常量死代码；直调方法本体补语义回归）：
+// 指定租户（有/无 membership）、无后台权限拒绝、跨租户集合（OFF 租户跳过）、
+// 全部 membership 均无效拒绝、无 membership 拒绝。
+func TestAuthSvcSqlite_OneToManyAuthorization(t *testing.T) {
+	e := newAuthenticationServiceForTest(t)
+	e.svc.membershipRepo = data.NewMembershipRepoForTest(e.entClient)
+	ctx := e.ctx
+	permID := e.seedBackendAccessPermission(t)
+
+	onTenant := e.seedTenant(t, "OneToMany 在营租户", "AUTHSVC_OTM_ON", identityV1.Tenant_ON)
+	offTenant := e.seedTenant(t, "OneToMany 停营租户", "AUTHSVC_OTM_OFF", identityV1.Tenant_OFF)
+
+	// 角色：带后台访问权限（挂租户）
+	roleID := e.seedRole(t, &onTenant, permissionV1.Role_TENANT, "AUTHSVC_OTM_ROLE", []int64{permID}, nil, nil)
+	// 无权限角色
+	noPermRoleID := e.seedRole(t, &onTenant, permissionV1.Role_TENANT, "AUTHSVC_OTM_NO_PERM", nil, nil, nil)
+
+	assign := func(userID, tenantID, rid int64) {
+		require.NoError(t, e.svc.membershipRepo.AssignTenantMembershipWith(ctx, &identityV1.Membership{
+			UserId:   trans.Ptr(userID),
+			TenantId: trans.Ptr(tenantID),
+			Status:   identityV1.Membership_ACTIVE.Enum(),
+			RoleIds:  []int64{rid},
+		}), "membership 种子应落库")
+	}
+
+	// ① 指定租户 + 有效 membership + 后台权限 → 通过，Roles 回填角色码
+	assign(8101, onTenant, roleID)
+	payload := &authenticationV1.UserTokenPayload{UserId: 8101, TenantId: trans.Ptr(onTenant)}
+	require.NoError(t, e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(
+		ctx, 8101, onTenant, payload))
+	require.Equal(t, []string{"AUTHSVC_OTM_ROLE"}, payload.GetRoles())
+
+	// ② 指定租户但无 membership → 拒绝
+	payload = &authenticationV1.UserTokenPayload{UserId: 8102, TenantId: trans.Ptr(onTenant)}
+	err := e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(ctx, 8102, onTenant, payload)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "insufficient authority")
+
+	// ③ 指定租户 + membership 但角色无后台权限 → 拒绝
+	assign(8103, onTenant, noPermRoleID)
+	payload = &authenticationV1.UserTokenPayload{UserId: 8103, TenantId: trans.Ptr(onTenant)}
+	err = e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(ctx, 8103, onTenant, payload)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "insufficient authority")
+
+	// ④ 跨租户集合路径（tenantID=0）：OFF 租户的 membership 被跳过，
+	//    ON 租户命中后台权限 → 通过
+	assign(8104, offTenant, roleID)
+	assign(8104, onTenant, roleID)
+	payload = &authenticationV1.UserTokenPayload{UserId: 8104}
+	require.NoError(t, e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(
+		ctx, 8104, 0, payload))
+	require.Equal(t, []string{"AUTHSVC_OTM_ROLE"}, payload.GetRoles())
+
+	// ⑤ 全部 membership 都在 OFF 租户 → 拒绝
+	assign(8105, offTenant, roleID)
+	payload = &authenticationV1.UserTokenPayload{UserId: 8105}
+	err = e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(ctx, 8105, 0, payload)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "insufficient authority")
+
+	// ⑥ 无任何 membership → 拒绝
+	payload = &authenticationV1.UserTokenPayload{UserId: 8106}
+	err = e.svc.authorizeAndEnrichUserTokenPayloadUserTenantRelationOneToMany(ctx, 8106, 0, payload)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "insufficient authority")
+}
+
+// TestAuthSvcSqlite_VerifyLoginCaptchaBranches 渐进式验证码闸门：
+// 阈值未达放行 / 达标缺头 CAPTCHA_REQUIRED / 错误值 CAPTCHA_INVALID /
+// 正确值放行 / Redis 故障 fail-open。
+func TestAuthSvcSqlite_VerifyLoginCaptchaBranches(t *testing.T) {
+	e := newAuthenticationServiceForTest(t)
+	ctx := context.Background()
+	const ip = "10.20.30.40"
+	const user = "captcha-gate-user"
+
+	// 阈值未达（失败计数 0）：即使 captchaClient 在也放行
+	require.NoError(t, e.svc.verifyLoginCaptcha(ctx, ip, user))
+
+	// 打到阈值（1 次失败）
+	_, _, _, err := e.svc.rateLimiter.CheckAndIncr(ctx, ip, user)
+	require.NoError(t, err)
+
+	// 无 HTTP 头上下文 → CAPTCHA_REQUIRED
+	err = e.svc.verifyLoginCaptcha(ctx, ip, user)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "captcha required")
+
+	// 头存在但 id/value 为空 → CAPTCHA_REQUIRED
+	err = e.svc.verifyLoginCaptcha(headerCtx(ctx, http.Header{}), ip, user)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "captcha required")
+
+	// 错误验证码 → CAPTCHA_INVALID
+	wrongHeader := http.Header{}
+	wrongHeader.Set("X-Captcha-Id", "captcha-id-wrong")
+	wrongHeader.Set("X-Captcha-Value", "000000")
+	err = e.svc.verifyLoginCaptcha(headerCtx(ctx, wrongHeader), ip, user)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid captcha")
+
+	// 正确验证码 → 放行
+	freshCtx := e.freshCaptchaCtx(t, ctx)
+	require.NoError(t, e.svc.verifyLoginCaptcha(freshCtx, ip, user))
+
+	// Redis 故障：FailureAttempts fail-open 返回 0 → 直接放行（不消费验证码）
+	e.mr.Close()
+	require.NoError(t, e.svc.verifyLoginCaptcha(headerCtx(ctx, wrongHeader), ip, "other-user"),
+		"Redis 不可用时计数读 0，闸门 fail-open")
+}
+
+// TestAuthSvcSqlite_CaptchaRPCErrors GenerateCaptcha / VerifyCaptcha 的
+// Redis 故障分支（生成落盘失败 / 校验异常）。
+func TestAuthSvcSqlite_CaptchaRPCErrors(t *testing.T) {
+	e := newAuthenticationServiceForTest(t)
+	ctx := context.Background()
+
+	// miniredis 存活时正常生成
+	resp, err := e.svc.GenerateCaptcha(ctx, &emptypb.Empty{})
+	require.NoError(t, err)
+	require.NotEmpty(t, resp.GetCaptchaId())
+	require.NotEmpty(t, resp.GetImageBase64())
+
+	// 校验不匹配（不存在的输入）→ valid=false、无错误
+	verify, verr := e.svc.VerifyCaptcha(ctx, &authenticationV1.VerifyCaptchaRequest{
+		CaptchaId: resp.GetCaptchaId(), UserInput: "ZZZZZZ",
+	})
+	require.NoError(t, verr)
+	require.False(t, verify.GetValid())
+
+	// Redis 关停：生成落盘失败 → 500；校验异常 → 500
+	e.mr.Close()
+	_, err = e.svc.GenerateCaptcha(ctx, &emptypb.Empty{})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "save captcha failed", "生成成功但 Redis 落盘失败")
+	_, err = e.svc.VerifyCaptcha(ctx, &authenticationV1.VerifyCaptchaRequest{
+		CaptchaId: "any", UserInput: "x",
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "verify captcha failed")
+}
+
+// TestAuthSvcSqlite_ResolveRegionFromIP 归属地解析：空 IP / 未装配 geo 客户端
+// 均返回空（REGION 维度按未判定处理）。
+func TestAuthSvcSqlite_ResolveRegionFromIP(t *testing.T) {
+	e := newAuthenticationServiceForTest(t)
+	require.Empty(t, e.svc.resolveRegionFromIP(e.ctx, ""))
+	require.Empty(t, e.svc.resolveRegionFromIP(e.ctx, "1.2.3.4"), "geoClient 未装配返回空")
 }

@@ -3,11 +3,13 @@ package data
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	crudViewer "github.com/tx7do/go-crud/viewer"
@@ -502,4 +504,207 @@ func TestInternalMessageRecipientRevokeAuthorizationSqlite(t *testing.T) {
 		require.True(t, internalMessageV1.IsNotFound(err), "跨租户应得 NotFound，实际: %v", err)
 		require.True(t, messageExists(t, repo, msgA))
 	})
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / CreateBulk 幂等 / IdsByMessageAndRecipients /
+// Update / Delete / RevokeMessage / 全局撤销（同事务删本体+收件）/
+// DeleteMessageWithRecipients。
+// ---------------------------------------------------------------------------
+
+// seedMessageWithRecipients 直建一条消息与其收件行，返回消息 id 与收件行 id。
+func seedMessageWithRecipients(t *testing.T, repo *InternalMessageRecipientRepo, ctx context.Context, messageTitle string, recipientUIDs ...int64) (int64, []int64) {
+	t.Helper()
+	msg, err := repo.entClient.Client().InternalMessage.Create().
+		SetTitle(messageTitle).
+		SetNillableContent(trans.Ptr("seed-content")).
+		SetSenderID(7).
+		SetCreatedAt(time.Now()).
+		Save(ctx)
+	require.NoError(t, err, "直建消息应成功")
+
+	rcpIDs := make([]int64, 0, len(recipientUIDs))
+	for _, uid := range recipientUIDs {
+		row, err := repo.entClient.Client().InternalMessageRecipient.Create().
+			SetMessageID(msg.ID).
+			SetRecipientUserID(uid).
+			SetNillableStatus(trans.Ptr(entInternalMessageRecipient.StatusReceived)).
+			SetCreatedAt(time.Now()).
+			Save(ctx)
+		require.NoError(t, err, "直建收件行应成功")
+		rcpIDs = append(rcpIDs, row.ID)
+	}
+	return msg.ID, rcpIDs
+}
+
+// internalV1Revoke 构造 RevokeMessageRequest 的小工具（userID<=0 表示全局撤销）。
+func internalV1Revoke(messageID int64, userID int64) *internalMessageV1.RevokeMessageRequest {
+	req := &internalMessageV1.RevokeMessageRequest{MessageId: messageID}
+	if userID > 0 {
+		req.UserId = userID
+	}
+	return req
+}
+
+// TestInternalMessageRecipientRepoSqlite_CountIsExistAndCreateBulk 验证 Count、
+// IsExist 与 CreateBulk 的唯一键幂等（ON CONFLICT DO NOTHING）。
+func TestInternalMessageRecipientRepoSqlite_CountIsExistAndCreateBulk(t *testing.T) {
+	repo := newInternalMessageRecipientRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.Create(ctx, &internalMessageV1.InternalMessageRecipient{
+		MessageId:       trans.Ptr(int64(1)),
+		RecipientUserId: trans.Ptr(int64(11)),
+		Status:          internalMessageV1.InternalMessageRecipient_RECEIVED.Enum(),
+	})
+	require.NoError(t, err, "Create 应成功")
+
+	total, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, total, "无过滤应统计 1 条")
+
+	exist, err := repo.IsExist(ctx, created.GetId())
+	require.NoError(t, err)
+	require.True(t, exist, "已存在收件行 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在收件行 IsExist 应为 false")
+
+	// CreateBulk：同 (message_id, recipient_user_id) 的冲突行被忽略（幂等）
+	require.NoError(t, repo.CreateBulk(ctx, []*internalMessageV1.InternalMessageRecipient{
+		{MessageId: trans.Ptr(int64(1)), RecipientUserId: trans.Ptr(int64(11))},
+		{MessageId: trans.Ptr(int64(1)), RecipientUserId: trans.Ptr(int64(12))},
+	}), "CreateBulk 应成功")
+	cnt, err := repo.entClient.Client().InternalMessageRecipient.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "冲突行应被忽略、新行落库，共 2 行")
+
+	// CreateBulk 空集短路
+	require.NoError(t, repo.CreateBulk(ctx, nil), "空集 CreateBulk 应短路成功")
+}
+
+// TestInternalMessageRecipientRepoSqlite_IdsByMessageAndRecipients 验证广播落库后的
+// 主键回读：命中映射 recipient_user_id → 收件行 id；空入参短路。
+func TestInternalMessageRecipientRepoSqlite_IdsByMessageAndRecipients(t *testing.T) {
+	repo := newInternalMessageRecipientRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	msgID, rcpIDs := seedMessageWithRecipients(t, repo, ctx, "回读消息", 101, 102)
+
+	ids, err := repo.IdsByMessageAndRecipients(ctx, msgID, []int64{101, 102, 999})
+	require.NoError(t, err)
+	require.Len(t, ids, 2, "只回读命中的收件行")
+	require.Equal(t, rcpIDs[0], ids[101], "映射应为 recipient_user_id → 收件行 id")
+	require.Equal(t, rcpIDs[1], ids[102])
+	require.NotContains(t, ids, int64(999), "未命中的用户不应出现在映射中")
+
+	empty, err := repo.IdsByMessageAndRecipients(ctx, msgID, nil)
+	require.NoError(t, err)
+	require.Nil(t, empty, "空用户集应短路返回 nil")
+
+	empty, err = repo.IdsByMessageAndRecipients(ctx, 0, []int64{101})
+	require.NoError(t, err)
+	require.Nil(t, empty, "messageID=0 应短路返回 nil")
+}
+
+// TestInternalMessageRecipientRepoSqlite_UpdateAndDelete 验证 Update 的守卫与
+// mask 更新、Delete 的守卫与 NotFound。
+func TestInternalMessageRecipientRepoSqlite_UpdateAndDelete(t *testing.T) {
+	repo := newInternalMessageRecipientRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.Create(ctx, &internalMessageV1.InternalMessageRecipient{
+		MessageId:       trans.Ptr(int64(1)),
+		RecipientUserId: trans.Ptr(int64(21)),
+	})
+	require.NoError(t, err)
+
+	// 守卫
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &internalMessageV1.UpdateInternalMessageRecipientRequest{}), "缺 Data 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &internalMessageV1.UpdateInternalMessageRecipientRequest{
+		Data: &internalMessageV1.InternalMessageRecipient{},
+	}), "缺 id 应返回 BadRequest")
+
+	// mask 更新：改 status
+	err = repo.Update(ctx, &internalMessageV1.UpdateInternalMessageRecipientRequest{
+		Id:         created.GetId(),
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"status"}},
+		Data: &internalMessageV1.InternalMessageRecipient{
+			Status: internalMessageV1.InternalMessageRecipient_READ.Enum(),
+		},
+	})
+	require.NoError(t, err, "mask 更新应成功")
+	after, err := repo.entClient.Client().InternalMessageRecipient.Query().
+		Where(entInternalMessageRecipient.IDEQ(created.GetId())).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, entInternalMessageRecipient.StatusRead, *after.Status, "status 应被更新")
+	require.Equal(t, int64(1), *after.MessageID, "掩码外 message_id 应保持原值")
+
+	// AllowMissing：不存在 id 走创建
+	err = repo.Update(ctx, &internalMessageV1.UpdateInternalMessageRecipientRequest{
+		Id:           7777,
+		AllowMissing: trans.Ptr(true),
+		Data: &internalMessageV1.InternalMessageRecipient{
+			MessageId:       trans.Ptr(int64(2)),
+			RecipientUserId: trans.Ptr(int64(22)),
+		},
+	})
+	require.NoError(t, err, "AllowMissing 对不存在 id 应走创建路径")
+
+	// Delete
+	require.Error(t, repo.Delete(ctx, 0), "id=0 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, 99999), "删除不存在的行应报 NotFound")
+	require.NoError(t, repo.Delete(ctx, created.GetId()), "删除已存在行应成功")
+}
+
+// TestInternalMessageRecipientRepoSqlite_RevokeAndDeleteWithMessage 验证撤销与
+// 删除的三个入口：单用户撤销只删该用户收件行、全局撤销同事务删消息本体+全部收件行、
+// DeleteMessageWithRecipients 同语义；消息不存在报 NotFound。
+func TestInternalMessageRecipientRepoSqlite_RevokeAndDeleteWithMessage(t *testing.T) {
+	repo := newInternalMessageRecipientRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	msgID, _ := seedMessageWithRecipients(t, repo, sysCtx, "撤销消息", 301, 302)
+	_, otherIDs := seedMessageWithRecipients(t, repo, sysCtx, "无关消息", 401)
+
+	// RevokeMessage（裸删，无授权检查）：删指定用户的收件行
+	require.NoError(t, repo.RevokeMessage(sysCtx, &internalMessageV1.RevokeMessageRequest{
+		MessageId: msgID,
+		UserId:    301,
+	}), "RevokeMessage 应成功")
+	cnt, err := repo.entClient.Client().InternalMessageRecipient.Query().
+		Where(entInternalMessageRecipient.MessageIDEQ(msgID)).Count(sysCtx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "单用户撤销只删该用户的收件行")
+
+	// RevokeMessageWithMessage 全局撤销（user_id=0）：先过授权（系统上下文豁免），
+	// 同事务删消息本体与全部收件行
+	require.NoError(t, repo.RevokeMessageWithMessage(sysCtx, internalV1Revoke(msgID, 0)),
+		"全局撤销应成功")
+	msgCnt, err := repo.entClient.Client().InternalMessage.Query().Count(sysCtx)
+	require.NoError(t, err)
+	require.Equal(t, 1, msgCnt, "全局撤销后消息本体应删除（只剩无关消息）")
+	rcpCnt, err := repo.entClient.Client().InternalMessageRecipient.Query().
+		Where(entInternalMessageRecipient.MessageIDEQ(msgID)).Count(sysCtx)
+	require.NoError(t, err)
+	require.Zero(t, rcpCnt, "全局撤销后该消息的收件行应全部删除")
+	otherCnt, err := repo.entClient.Client().InternalMessageRecipient.Query().
+		Where(entInternalMessageRecipient.IDEQ(otherIDs[0])).Count(sysCtx)
+	require.NoError(t, err)
+	require.Equal(t, 1, otherCnt, "无关消息的收件行不受影响")
+
+	// 守卫：nil / messageID=0 / 消息不存在
+	require.Error(t, repo.RevokeMessageWithMessage(sysCtx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.RevokeMessageWithMessage(sysCtx, internalV1Revoke(0, 0)), "messageID=0 应返回 BadRequest")
+	require.Error(t, repo.RevokeMessageWithMessage(sysCtx, internalV1Revoke(99999, 0)), "消息不存在应报 NotFound")
+
+	// DeleteMessageWithRecipients：同事务删除本体+收件行
+	secondID, _ := seedMessageWithRecipients(t, repo, sysCtx, "删除消息", 501)
+	require.Error(t, repo.DeleteMessageWithRecipients(sysCtx, 0), "messageID=0 应返回 BadRequest")
+	require.Error(t, repo.DeleteMessageWithRecipients(sysCtx, 99999), "消息不存在应报 NotFound")
+	require.NoError(t, repo.DeleteMessageWithRecipients(sysCtx, secondID), "删除消息及收件应成功")
+	msgCnt, err = repo.entClient.Client().InternalMessage.Query().Count(sysCtx)
+	require.NoError(t, err)
+	require.Equal(t, 1, msgCnt, "删除后应只剩无关消息那一条本体")
 }

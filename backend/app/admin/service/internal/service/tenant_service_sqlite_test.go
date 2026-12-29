@@ -16,17 +16,25 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	"github.com/tx7do/go-utils/authorizer"
+	"github.com/tx7do/go-utils/password"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+
+	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
 	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 
+	"go-wind-admin/pkg/constants"
 	"go-wind-admin/pkg/middleware/auth"
 )
 
@@ -220,4 +228,290 @@ func TestTenantServiceSqlite_CreateAndDelete(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(0), after.GetTotal(), "删除后列表应为空")
 	require.Empty(t, after.GetItems())
+}
+
+// ---- 补测（coverage 缺口批次）：Count / Update / GetUsage / CleanupData /
+//      回收站（ListDeleted/Restore/Purge）/ CreateTenantWithAdminUser ----
+
+// newTenantServiceFullForTest 在 newTenantServiceForTest 之上补齐
+// CreateTenantWithAdminUser 链路的真实依赖：user 仓（真库）、凭证仓（bcrypt +
+// miniredis 配置仓）、authorizer（零值实例：ResetPolicies 走"引擎未初始化"降级，
+// 与"仅告警不阻断"的服务语义一致，不 panic）。
+func newTenantServiceFullForTest(t *testing.T) *TenantService {
+	t.Helper()
+	entClient := enttest.NewEntClientForTest(t)
+
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+
+	return &TenantService{
+		log:                 bLogger.NewHelper(bLogger.NopLogger()),
+		tenantRepo:          data.NewTenantRepoForTest(entClient),
+		tenantUsageRepo:     data.NewTenantUsageRepoForTest(entClient, nil),
+		userRepo:            data.NewUserRepoForTest(entClient),
+		userCredentialsRepo: data.NewUserCredentialRepoForTest(entClient, password.NewBCryptCrypto(), data.NewConfigRepoForTest(entClient, rdb)),
+		roleRepo:            data.NewRoleRepoForTest(entClient),
+		authorizer:          &authorizer.Authorizer{},
+	}
+}
+
+// tenantSeedTemplateRole 落一行租户管理员模板角色（tenant_id=0、code 钉死平台常量），
+// CreateTenantRoleFromTemplate 从它拷贝。
+func tenantSeedTemplateRole(t *testing.T, svc *TenantService, ctx context.Context) {
+	t.Helper()
+	require.NoError(t, svc.roleRepo.Create(ctx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			Name:        trans.Ptr("租户管理员模板"),
+			Code:        trans.Ptr(constants.TemplateRoleCodePrefix + constants.TenantAdminRoleCode),
+			Status:      permissionV1.Role_ON.Enum(),
+			Type:        permissionV1.Role_SYSTEM.Enum(),
+			IsProtected: trans.Ptr(true),
+		},
+	}))
+}
+
+func tenantNameOrCode(name, code string) *identityV1.Tenant {
+	return &identityV1.Tenant{
+		Name:        trans.Ptr(name),
+		Code:        trans.Ptr(code),
+		Status:      identityV1.Tenant_ON.Enum(),
+		Type:        identityV1.Tenant_TRIAL.Enum(),
+		AuditStatus: identityV1.Tenant_APPROVED.Enum(),
+	}
+}
+
+// TestTenantServiceSqlite_Count 平台闸 + 计数。
+func TestTenantServiceSqlite_Count(t *testing.T) {
+	svc := newTenantServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+
+	_, err := svc.Count(baseCtx, nil)
+	require.Error(t, err, "未带操作人的裸 ctx 必须被平台闸拒绝")
+
+	_, err = svc.Create(tenantPlatAdminCtx(baseCtx), &identityV1.CreateTenantRequest{Data: tenantNameOrCode("计数租户", "TENANTSVC_COUNT_A")})
+	require.NoError(t, err)
+
+	resp, err := svc.Count(tenantPlatAdminCtx(baseCtx), nil)
+	require.NoError(t, err)
+	require.Equal(t, int64(1), resp.GetCount())
+}
+
+// TestTenantServiceSqlite_Update 更新链路：操作人注入 updated_by 并进掩码、
+// nil/缺数据 400、非平台管理员拒绝。
+func TestTenantServiceSqlite_Update(t *testing.T) {
+	svc := newTenantServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+	opCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 4242, IsPlatformAdmin: trans.Ptr(true)})
+
+	// 守卫：nil req / nil data
+	_, err := svc.Update(opCtx, nil)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid parameter")
+	_, err = svc.Update(opCtx, &identityV1.UpdateTenantRequest{})
+	require.Error(t, err)
+
+	created, err := svc.tenantRepo.Create(baseCtx, tenantNameOrCode("待更租户", "TENANTSVC_UPDATE_A"))
+	require.NoError(t, err)
+
+	// 非平台管理员拒绝
+	tenantUserCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 77, TenantId: trans.Ptr(created.GetId())})
+	_, err = svc.Update(tenantUserCtx, &identityV1.UpdateTenantRequest{
+		Id:   created.GetId(),
+		Data: &identityV1.Tenant{Name: trans.Ptr("越权改名")},
+	})
+	require.Error(t, err, "租户操作者不得改租户档案")
+
+	// 平台管理员更新：掩码里 updated_by 由服务补齐
+	mask, err := fieldmaskpb.New(&identityV1.Tenant{}, "name")
+	require.NoError(t, err)
+	_, err = svc.Update(opCtx, &identityV1.UpdateTenantRequest{
+		Id:         created.GetId(),
+		Data:       &identityV1.Tenant{Name: trans.Ptr("已更名租户")},
+		UpdateMask: mask,
+	})
+	require.NoError(t, err)
+
+	got, err := svc.Get(tenantPlatAdminCtx(baseCtx), &identityV1.GetTenantRequest{
+		QueryBy: &identityV1.GetTenantRequest_Id{Id: created.GetId()},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "已更名租户", got.GetName())
+	require.EqualValues(t, 4242, got.GetUpdatedBy(), "UpdatedBy 应注入操作人")
+}
+
+// TestTenantServiceSqlite_GetUsage 用量查询口径：平台管理员查任意租户、
+// 租户操作者只查自己（越权 403）、nil/零 id 400。
+func TestTenantServiceSqlite_GetUsage(t *testing.T) {
+	svc := newTenantServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+
+	_, err := svc.GetUsage(baseCtx, nil)
+	require.Error(t, err)
+	_, err = svc.GetUsage(baseCtx, &identityV1.GetTenantUsageRequest{})
+	require.Error(t, err)
+
+	created, err := svc.tenantRepo.Create(baseCtx, tenantNameOrCode("用量租户", "TENANTSVC_USAGE_A"))
+	require.NoError(t, err)
+
+	// 租户操作者查自己 → OK
+	selfCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 88, TenantId: trans.Ptr(created.GetId())})
+	usage, err := svc.GetUsage(selfCtx, &identityV1.GetTenantUsageRequest{Id: created.GetId()})
+	require.NoError(t, err)
+	require.NotNil(t, usage)
+
+	// 租户操作者查别家 → 403
+	_, err = svc.GetUsage(selfCtx, &identityV1.GetTenantUsageRequest{Id: created.GetId() + 1})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "no permission to view other tenant usage")
+
+	// 平台管理员查任意 → OK
+	usage, err = svc.GetUsage(tenantPlatAdminCtx(baseCtx), &identityV1.GetTenantUsageRequest{Id: created.GetId()})
+	require.NoError(t, err)
+	require.NotNil(t, usage)
+}
+
+// TestTenantServiceSqlite_CleanupData 清理租户数据：置 OFF + 业务行清空；
+// nil/零 id 400、非平台管理员拒绝。
+func TestTenantServiceSqlite_CleanupData(t *testing.T) {
+	svc := newTenantServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+
+	_, err := svc.CleanupData(baseCtx, nil)
+	require.Error(t, err)
+	_, err = svc.CleanupData(baseCtx, &identityV1.CleanupTenantDataRequest{})
+	require.Error(t, err)
+
+	created, err := svc.tenantRepo.Create(baseCtx, tenantNameOrCode("待清理租户", "TENANTSVC_CLEAN_A"))
+	require.NoError(t, err)
+
+	tenantUserCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 99, TenantId: trans.Ptr(created.GetId())})
+	_, err = svc.CleanupData(tenantUserCtx, &identityV1.CleanupTenantDataRequest{Id: created.GetId()})
+	require.Error(t, err, "租户操作者不得触发平台级清理")
+
+	_, err = svc.CleanupData(tenantPlatAdminCtx(baseCtx), &identityV1.CleanupTenantDataRequest{Id: created.GetId()})
+	require.NoError(t, err)
+
+	got, err := svc.tenantRepo.Get(baseCtx, &identityV1.GetTenantRequest{
+		QueryBy: &identityV1.GetTenantRequest_Id{Id: created.GetId()},
+	})
+	require.NoError(t, err)
+	require.Equal(t, identityV1.Tenant_OFF, got.GetStatus(), "清理后租户应置 OFF")
+}
+
+// TestTenantServiceSqlite_RecycleBin 回收站链路：删除=停车（状态 OFF）→
+// ListDeleted 可见 → Restore 回营态且从回收站消失 → 再停车 → Purge 彻底消失。
+func TestTenantServiceSqlite_RecycleBin(t *testing.T) {
+	svc := newTenantServiceForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+	opCtx := tenantPlatAdminCtx(baseCtx)
+
+	created, err := svc.tenantRepo.Create(baseCtx, tenantNameOrCode("回收租户", "TENANTSVC_RECYCLE_A"))
+	require.NoError(t, err)
+
+	_, err = svc.Delete(opCtx, &identityV1.DeleteTenantRequest{
+		QueryBy: &identityV1.DeleteTenantRequest_Id{Id: created.GetId()},
+	})
+	require.NoError(t, err)
+
+	deleted, err := svc.ListDeletedTenants(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), deleted.GetTotal(), "停车租户应出现在回收站")
+
+	// Restore 守卫 + 恢复
+	_, err = svc.RestoreTenant(opCtx, nil)
+	require.Error(t, err)
+	_, err = svc.RestoreTenant(opCtx, &identityV1.RestoreTenantRequest{})
+	require.Error(t, err)
+	_, err = svc.RestoreTenant(opCtx, &identityV1.RestoreTenantRequest{Id: created.GetId()})
+	require.NoError(t, err)
+
+	afterRestore, err := svc.ListDeletedTenants(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Empty(t, afterRestore.GetItems(), "恢复后回收站应为空")
+	got, err := svc.tenantRepo.Get(baseCtx, &identityV1.GetTenantRequest{
+		QueryBy: &identityV1.GetTenantRequest_Id{Id: created.GetId()},
+	})
+	require.NoError(t, err)
+	require.Equal(t, identityV1.Tenant_ON, got.GetStatus(), "恢复后应回在营态")
+
+	// Purge：先停车再彻底删除
+	_, err = svc.Delete(opCtx, &identityV1.DeleteTenantRequest{
+		QueryBy: &identityV1.DeleteTenantRequest_Id{Id: created.GetId()},
+	})
+	require.NoError(t, err)
+	_, err = svc.PurgeTenant(opCtx, nil)
+	require.Error(t, err)
+	_, err = svc.PurgeTenant(opCtx, &identityV1.PurgeTenantRequest{})
+	require.Error(t, err)
+	_, err = svc.PurgeTenant(opCtx, &identityV1.PurgeTenantRequest{Id: created.GetId()})
+	require.NoError(t, err)
+
+	afterPurge, err := svc.ListDeletedTenants(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Empty(t, afterPurge.GetItems(), "彻底删除后回收站应为空")
+	counts, err := svc.Count(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(0), counts.GetCount(), "彻底删除后主表也应为空")
+}
+
+// TestTenantServiceSqlite_CreateTenantWithAdminUser 创建租户与管理员用户全链路：
+// 模板角色拷贝 → 租户管理员用户 → 凭证（bcrypt）→ 租户 admin 指回；
+// 重复 code/name 400、缺 tenant/user 400、非平台管理员拒绝。
+func TestTenantServiceSqlite_CreateTenantWithAdminUser(t *testing.T) {
+	svc := newTenantServiceFullForTest(t)
+	baseCtx := enttest.NewSystemContext(context.Background())
+	opCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 4242, IsPlatformAdmin: trans.Ptr(true)})
+	tenantSeedTemplateRole(t, svc, baseCtx)
+
+	// 守卫：非平台管理员 / 缺 tenant / 缺 user
+	tenantUserCtx := auth.NewContext(baseCtx, &authenticationV1.UserTokenPayload{UserId: 100, TenantId: trans.Ptr(int64(7))})
+	_, err := svc.CreateTenantWithAdminUser(tenantUserCtx, &identityV1.CreateTenantWithAdminUserRequest{})
+	require.Error(t, err)
+	_, err = svc.CreateTenantWithAdminUser(opCtx, &identityV1.CreateTenantWithAdminUserRequest{})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid parameter")
+	_, err = svc.CreateTenantWithAdminUser(opCtx, &identityV1.CreateTenantWithAdminUserRequest{
+		Tenant: tenantNameOrCode("缺管理员的租户", "TENANTSVC_CWA_A"),
+	})
+	require.Error(t, err)
+
+	// 成功链路
+	_, err = svc.CreateTenantWithAdminUser(opCtx, &identityV1.CreateTenantWithAdminUserRequest{
+		Tenant: tenantNameOrCode("新租户甲", "TENANTSVC_CWA_B"),
+		User: &identityV1.User{
+			Username: trans.Ptr("tenant-admin-b"),
+			Status:   identityV1.User_NORMAL.Enum(),
+		},
+		Password: constants.DefaultUserPassword,
+	})
+	require.NoError(t, err, "创建租户与管理员应全链路成功")
+
+	// 租户落库且 admin 指回新用户
+	listResp, err := svc.List(opCtx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), listResp.GetTotal())
+	created := listResp.GetItems()[0]
+	require.Equal(t, "TENANTSVC_CWA_B", created.GetCode())
+	require.NotZero(t, created.GetAdminUserId(), "租户应指回管理员用户")
+	require.Equal(t, "tenant-admin-b", created.GetAdminUserName(), "enrichment 应回填管理员用户名")
+
+	// 管理员凭证落库（bcrypt 哈希）且登录校验可用（按租户范围查命中 user_id）
+	matchedUserID, cerr := svc.userCredentialsRepo.FindUserCredential(baseCtx,
+		created.GetId(), authenticationV1.UserCredential_USERNAME, "tenant-admin-b",
+		constants.DefaultUserPassword, false)
+	require.NoError(t, cerr, "管理员凭证应可被凭证校验命中")
+	require.EqualValues(t, created.GetAdminUserId(), matchedUserID)
+
+	// 重复 code → 400
+	_, err = svc.CreateTenantWithAdminUser(opCtx, &identityV1.CreateTenantWithAdminUserRequest{
+		Tenant: tenantNameOrCode("另一个名字", "TENANTSVC_CWA_B"),
+		User: &identityV1.User{
+			Username: trans.Ptr("tenant-admin-dup"),
+			Status:   identityV1.User_NORMAL.Enum(),
+		},
+		Password: constants.DefaultUserPassword,
+	})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "already exists")
 }

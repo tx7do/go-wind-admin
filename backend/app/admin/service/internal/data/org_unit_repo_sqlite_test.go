@@ -220,3 +220,214 @@ func TestOrgUnitRepoSqlite_Delete(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, count, "删除后 org_unit 表计数应归零")
 }
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / ListOrgUnitsByIds / 父子建树与物化路径 /
+// 换父重算子树路径 / 成环拒绝 / 子树删除与岗位守卫 / 租户内过滤与后代展开。
+// ---------------------------------------------------------------------------
+
+// TestOrgUnitRepoSqlite_CountIsExistAndListByIds 验证 Count、IsExist 与
+// ListOrgUnitsByIds 的命中/空集语义。
+func TestOrgUnitRepoSqlite_CountIsExistAndListByIds(t *testing.T) {
+	repo := newOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("计数单元"), Code: trans.Ptr("ORG_CNT_1")},
+	}))
+
+	total, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, 1, total, "无过滤应统计 1 条")
+
+	rows, err := repo.entClient.Client().OrgUnit.Query().All(ctx)
+	require.NoError(t, err)
+	createdID := int64(rows[0].ID)
+
+	exist, err := repo.IsExist(ctx, createdID)
+	require.NoError(t, err)
+	require.True(t, exist, "已存在单元 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在单元 IsExist 应为 false")
+
+	byIds, err := repo.ListOrgUnitsByIds(ctx, []int64{createdID, 99999})
+	require.NoError(t, err)
+	require.Len(t, byIds, 1, "缺失的 id 不应出现在结果中")
+
+	empty, err := repo.ListOrgUnitsByIds(ctx, nil)
+	require.NoError(t, err)
+	require.Empty(t, empty, "空 id 列表应返回空结果")
+}
+
+// TestOrgUnitRepoSqlite_CreateWithParent 验证挂父建树：子节点物化路径沿用父路径拼接。
+func TestOrgUnitRepoSqlite_CreateWithParent(t *testing.T) {
+	repo := newOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("父单元"), Code: trans.Ptr("ORG_TREE_P")},
+	}))
+	parent, err := repo.entClient.Client().OrgUnit.Query().All(ctx)
+	require.NoError(t, err)
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name:     trans.Ptr("子单元"),
+			Code:     trans.Ptr("ORG_TREE_C"),
+			ParentId: trans.Ptr(int64(parent[0].ID)),
+		},
+	}), "挂父建子应成功")
+
+	children, err := repo.entClient.Client().OrgUnit.Query().Where(orgunit.ParentIDEQ(parent[0].ID)).All(ctx)
+	require.NoError(t, err)
+	require.Len(t, children, 1, "子节点应挂在父下")
+	require.NotNil(t, children[0].Path)
+	require.Equal(t, fmt.Sprintf("/%d/%d/", parent[0].ID, children[0].ID), *children[0].Path,
+		"子节点物化路径应为 /父路径/ID/ 拼接")
+}
+
+// TestOrgUnitRepoSqlite_UpdateParentRelocate 验证换父后的子树物化路径重算
+// （relocateSubtree）与成环拒绝（ensureUnitAcyclicParent）。
+func TestOrgUnitRepoSqlite_UpdateParentRelocate(t *testing.T) {
+	repo := newOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 建树：A -> B -> C
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("树A"), Code: trans.Ptr("ORG_MV_A")},
+	}))
+	rowsA, _ := repo.entClient.Client().OrgUnit.Query().All(ctx)
+	idA := int64(rowsA[0].ID)
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("树B"), Code: trans.Ptr("ORG_MV_B"), ParentId: trans.Ptr(idA)},
+	}))
+	rowB, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_MV_B")).Only(ctx)
+	idB := int64(rowB.ID)
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("树C"), Code: trans.Ptr("ORG_MV_C"), ParentId: trans.Ptr(idB)},
+	}))
+	rowC, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_MV_C")).Only(ctx)
+	idC := int64(rowC.ID)
+
+	// 成环拒绝：把 A 挂到自己后代 C 下
+	err := repo.Update(ctx, &identityV1.UpdateOrgUnitRequest{
+		Id:         idA,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"parent_id"}},
+		Data:       &identityV1.OrgUnit{ParentId: trans.Ptr(idC)},
+	})
+	require.Error(t, err, "把单元挂到自己后代下应被拒绝（成环）")
+
+	// 挂到自身下
+	err = repo.Update(ctx, &identityV1.UpdateOrgUnitRequest{
+		Id:         idA,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"parent_id"}},
+		Data:       &identityV1.OrgUnit{ParentId: trans.Ptr(idA)},
+	})
+	require.Error(t, err, "把单元挂到自身下应被拒绝")
+
+	// 换父：把 B 移回根级（ParentId=0 → ClearParentID），B 与 C 的路径重算
+	require.NoError(t, repo.Update(ctx, &identityV1.UpdateOrgUnitRequest{
+		Id:         idB,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"parent_id"}},
+		Data:       &identityV1.OrgUnit{ParentId: trans.Ptr(int64(0))},
+	}), "移回根级应成功")
+
+	afterB, err := repo.entClient.Client().OrgUnit.Query().Where(orgunit.IDEQ(idB)).Only(ctx)
+	require.NoError(t, err)
+	require.Nil(t, afterB.ParentID, "ParentId=0 应落 NULL（自引用 FK 不接受 0）")
+	require.Equal(t, fmt.Sprintf("/%d/", idB), *afterB.Path, "根级 B 的路径应重算为 /B/")
+
+	afterC, err := repo.entClient.Client().OrgUnit.Query().Where(orgunit.IDEQ(idC)).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, fmt.Sprintf("/%d/%d/", idB, idC), *afterC.Path, "后代 C 的路径应沿新父链重算")
+}
+
+// TestOrgUnitRepoSqlite_DeleteSubtreeWithPositionGuard 验证子树删除（按 parent 链
+// 内存收集，SQLite 下整树同删）与岗位挂载守卫（子树内有岗位时拒绝删除）。
+func TestOrgUnitRepoSqlite_DeleteSubtreeWithPositionGuard(t *testing.T) {
+	repo := newOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 建树 A -> B -> C
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("删树A"), Code: trans.Ptr("ORG_DEL_A")},
+	}))
+	rowsA, _ := repo.entClient.Client().OrgUnit.Query().All(ctx)
+	idA := int64(rowsA[0].ID)
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("删树B"), Code: trans.Ptr("ORG_DEL_B"), ParentId: trans.Ptr(idA)},
+	}))
+	rowB, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_DEL_B")).Only(ctx)
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("删树C"), Code: trans.Ptr("ORG_DEL_C"), ParentId: trans.Ptr(int64(rowB.ID))},
+	}))
+
+	// 子树内有岗位：拒绝删除
+	require.NoError(t, repo.entClient.Client().Position.Create().
+		SetName("挂树岗位").SetCode("POS_ON_TREE").SetOrgUnitID(rowB.ID).Exec(ctx), "直建岗位应成功")
+	err := repo.Delete(ctx, &identityV1.DeleteOrgUnitRequest{
+		QueryBy: &identityV1.DeleteOrgUnitRequest_Id{Id: idA},
+	})
+	require.Error(t, err, "子树内有岗位时删除应被拒绝")
+
+	// 删岗位后整树删除
+	_, errDel := repo.entClient.Client().Position.Delete().Exec(ctx)
+	require.NoError(t, errDel, "清岗位应成功")
+	require.NoError(t, repo.Delete(ctx, &identityV1.DeleteOrgUnitRequest{
+		QueryBy: &identityV1.DeleteOrgUnitRequest_Id{Id: idA},
+	}), "整树删除应成功")
+
+	cnt, err := repo.entClient.Client().OrgUnit.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, cnt, "子树 A/B/C 应全部删除")
+}
+
+// TestOrgUnitRepoSqlite_TenantFilterAndDescendantExpand 验证租户内过滤剔除跨租户
+// 单元、按 path 前缀展开种子单元及其全部后代。
+func TestOrgUnitRepoSqlite_TenantFilterAndDescendantExpand(t *testing.T) {
+	repo := newOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	const tenantA = int64(1)
+	const tenantB = int64(2)
+
+	// 租户 A：根 R -> 子 S；租户 B：独立根 O
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("租户A根"), Code: trans.Ptr("ORG_TN_R"), TenantId: trans.Ptr(tenantA)},
+	}))
+	rowR, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_TN_R")).Only(ctx)
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{
+			Name: trans.Ptr("租户A子"), Code: trans.Ptr("ORG_TN_S"),
+			TenantId: trans.Ptr(tenantA), ParentId: trans.Ptr(int64(rowR.ID)),
+		},
+	}))
+	require.NoError(t, repo.Create(ctx, &identityV1.CreateOrgUnitRequest{
+		Data: &identityV1.OrgUnit{Name: trans.Ptr("租户B根"), Code: trans.Ptr("ORG_TN_O"), TenantId: trans.Ptr(tenantB)},
+	}))
+	rowO, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_TN_O")).Only(ctx)
+
+	// ListOrgUnitIDsInTenant：跨租户剔除
+	inTenant, err := repo.ListOrgUnitIDsInTenant(ctx, tenantA, []int64{int64(rowR.ID), int64(rowO.ID)})
+	require.NoError(t, err)
+	require.Equal(t, []int64{int64(rowR.ID)}, inTenant, "租户 A 过滤应剔除租户 B 的单元")
+
+	empty, err := repo.ListOrgUnitIDsInTenant(ctx, tenantA, nil)
+	require.NoError(t, err)
+	require.Empty(t, empty, "空入参应返回空集")
+
+	// ListSelfAndDescendantOrgUnitIds：种子 R 展开出 R + S，不含租户 B 的 O
+	descendants, err := repo.ListSelfAndDescendantOrgUnitIds(ctx, tenantA, []int64{int64(rowR.ID)})
+	require.NoError(t, err)
+	require.Contains(t, descendants, int64(rowR.ID), "展开结果应含种子自身")
+	sRow, _ := repo.entClient.Client().OrgUnit.Query().Where(orgunit.CodeEQ("ORG_TN_S")).Only(ctx)
+	require.Contains(t, descendants, int64(sRow.ID), "展开结果应含全部后代")
+	require.NotContains(t, descendants, int64(rowO.ID), "展开结果不应含其他租户单元")
+
+	none, err := repo.ListSelfAndDescendantOrgUnitIds(ctx, tenantA, nil)
+	require.NoError(t, err)
+	require.Empty(t, none, "空种子应返回空集")
+}

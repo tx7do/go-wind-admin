@@ -25,6 +25,7 @@ import (
 	"database/sql"
 	"fmt"
 	"testing"
+	"sync/atomic"
 	"time"
 
 	"entgo.io/ent/dialect"
@@ -39,6 +40,10 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent"
 )
 
+// enttestSeq 进程内自增序号：与墙钟叠加保证本进程内每个内存库 DSN 唯一
+//（Windows 墙钟 tick 粗，纯 UnixNano 命名会碰撞）。
+var enttestSeq atomic.Uint64
+
 // NewEntClientForTest 构造一个基于 SQLite 内存库的 entCrud.EntClient，
 // 供 repo 层集成测试使用。每个调用独占一个内存库，通过 t.Cleanup 自动关闭。
 // 参数为 testing.TB：常规测试（*testing.T）与基准（*testing.B）均可直接使用。
@@ -51,7 +56,11 @@ func NewEntClientForTest(t testing.TB) *entCrud.EntClient[*ent.Client] {
 	// 任何一处泄漏写锁（如未回滚事务）会把整个测试二进制毒化成
 	// "database is locked"。唯一命名把隔离做实，泄漏只影响单个测试。
 	// _pragma=foreign_keys(1) 开启外键（ent 要求）。
-	db, err := sql.Open("sqlite", fmt.Sprintf("file:enttest_%d?mode=memory&cache=shared&_pragma=foreign_keys(1)", time.Now().UnixNano()))
+	//
+	// 命名里除墙钟外叠加进程内原子计数：Windows 墙钟 tick 粗（实测连续多次
+	// UnixNano 同值），快速连续建两个 client 会静默共享同一内存库，表现为
+	// "table ... already exists" 假失败。计数器保证本进程内名字必然唯一。
+	db, err := sql.Open("sqlite", fmt.Sprintf("file:enttest_%d_%d?mode=memory&cache=shared&_pragma=foreign_keys(1)", time.Now().UnixNano(), enttestSeq.Add(1)))
 	require.NoError(t, err)
 	t.Cleanup(func() { db.Close() })
 

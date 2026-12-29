@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	crudViewer "github.com/tx7do/go-crud/viewer"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
@@ -233,4 +234,102 @@ func TestDictTypeRepoSqlite_Delete(t *testing.T) {
 	cnt, err = repo.entClient.Client().DictType.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, cnt, "BatchDelete 后表内行数应为 0")
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / 按租户上下文查 code / AllowMissing / 删除守卫。
+// ---------------------------------------------------------------------------
+
+// TestDictTypeRepoSqlite_CountAndIsExist 验证 Count 与 IsExist 的命中/未命中。
+func TestDictTypeRepoSqlite_CountAndIsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictTypeRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &dictV1.CreateDictTypeRequest{
+		Data: &dictV1.DictType{TypeCode: trans.Ptr("sqlite_dt_cnt"), TypeName: trans.Ptr("计数字典")},
+	}))
+
+	total, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, total, "无过滤应统计全部 1 条")
+
+	rows, err := repo.entClient.Client().DictType.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err := repo.IsExist(ctx, int64(rows[0].ID))
+	require.NoError(t, err)
+	require.True(t, exist, "已存在字典类型 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在字典类型 IsExist 应为 false")
+}
+
+// TestDictTypeRepoSqlite_GetByCodeTenantScope 验证租户上下文按 type_code 查询命中
+// （平台上下文被拒分支已由既有测试覆盖）。
+func TestDictTypeRepoSqlite_GetByCodeTenantScope(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictTypeRepoSqlite(t, entClient)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	tenantCtx := crudViewer.WithContext(sysCtx, crudViewer.NewUserContext(7, 42, 0, "", nil))
+	require.NoError(t, repo.Create(tenantCtx, &dictV1.CreateDictTypeRequest{
+		Data: &dictV1.DictType{TypeCode: trans.Ptr("sqlite_dt_tenant_code"), TypeName: trans.Ptr("租户字典")},
+	}), "租户上下文建字典类型应成功（tenant_id 由隐私层覆盖）")
+
+	hit, err := repo.Get(tenantCtx, &dictV1.GetDictTypeRequest{
+		QueryBy: &dictV1.GetDictTypeRequest_Code{Code: "sqlite_dt_tenant_code"},
+	})
+	require.NoError(t, err, "租户上下文按 type_code 查询应命中")
+	require.Equal(t, "租户字典", hit.GetTypeName())
+
+	_, err = repo.Get(tenantCtx, &dictV1.GetDictTypeRequest{
+		QueryBy: &dictV1.GetDictTypeRequest_Code{Code: "no_such_code"},
+	})
+	require.Error(t, err, "不存在的 type_code 应返回错误")
+}
+
+// TestDictTypeRepoSqlite_UpdateAllowMissingAndGuards 验证 Update 的 AllowMissing
+// 创建路径与 nil/缺 id 守卫。
+func TestDictTypeRepoSqlite_UpdateAllowMissingAndGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictTypeRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 守卫
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateDictTypeRequest{}), "缺 Data 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateDictTypeRequest{Data: &dictV1.DictType{}}),
+		"缺 id 应返回 BadRequest")
+
+	// AllowMissing：不存在 id 走创建
+	require.NoError(t, repo.Update(ctx, &dictV1.UpdateDictTypeRequest{
+		Id:           7777,
+		AllowMissing: trans.Ptr(true),
+		Data:         &dictV1.DictType{TypeCode: trans.Ptr("sqlite_dt_missing"), TypeName: trans.Ptr("允许缺失字典")},
+	}), "AllowMissing 对不存在 id 应走创建路径")
+	cnt, err := repo.entClient.Client().DictType.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "AllowMissing 应新增 1 行")
+}
+
+// TestDictTypeRepoSqlite_DeleteGuards 验证 Delete / BatchDelete 的零值与不存在守卫。
+func TestDictTypeRepoSqlite_DeleteGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictTypeRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.Error(t, repo.Delete(ctx, 0), "id=0 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, 99999), "删除不存在的行应报 NotFound")
+	require.Error(t, repo.BatchDelete(ctx, nil), "空 id 集应返回 BadRequest")
+	// BatchDelete 是批量 Delete().Where(IDIn(...))：0 行命中不算错误（与单删的
+	// DeleteOneID NotFound 语义不同）
+	require.NoError(t, repo.BatchDelete(ctx, []int64{99999}), "批量删除 0 行命中不应报错")
+
+	// Create 守卫
+	require.Error(t, repo.Create(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, &dictV1.CreateDictTypeRequest{}), "缺 Data 应返回 BadRequest")
+
+	// List nil 守卫
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "nil 请求应返回 BadRequest")
 }

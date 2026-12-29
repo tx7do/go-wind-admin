@@ -192,3 +192,102 @@ func TestLanguageRepoSqlite_Delete(t *testing.T) {
 	require.NoError(t, err)
 	require.Zero(t, count, "删除后 language 表计数应归零")
 }
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / 按 code 查询 / ListLanguageByIds /
+// AllowMissing / 守卫分支。
+// ---------------------------------------------------------------------------
+
+// TestLanguageRepoSqlite_CountIsExistAndGetByCode 验证 Count、IsExist 与
+// Get 按 language_code 查询的命中/未命中。
+func TestLanguageRepoSqlite_CountIsExistAndGetByCode(t *testing.T) {
+	repo := newLanguageRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &dictV1.CreateLanguageRequest{
+		Data: &dictV1.Language{
+			LanguageName: trans.Ptr("计数语言"),
+			LanguageCode: trans.Ptr("LANG_CNT_1"),
+			NativeName:   trans.Ptr("native-cnt"),
+		},
+	}))
+
+	total, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, total, "无过滤应统计全部 1 条")
+
+	rows, err := repo.entClient.Client().Language.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err := repo.IsExist(ctx, int64(rows[0].ID))
+	require.NoError(t, err)
+	require.True(t, exist, "已存在语言 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在语言 IsExist 应为 false")
+
+	// Get 按 code 命中
+	byCode, err := repo.Get(ctx, &dictV1.GetLanguageRequest{
+		QueryBy: &dictV1.GetLanguageRequest_Code{Code: "LANG_CNT_1"},
+	})
+	require.NoError(t, err, "按 language_code 查询应命中")
+	require.Equal(t, "计数语言", byCode.GetLanguageName())
+
+	// Get 按 code 未命中
+	_, err = repo.Get(ctx, &dictV1.GetLanguageRequest{
+		QueryBy: &dictV1.GetLanguageRequest_Code{Code: "LANG_NONE"},
+	})
+	require.Error(t, err)
+}
+
+// TestLanguageRepoSqlite_ListLanguageByIds 验证按 id 列表批量取语言与空集短路。
+func TestLanguageRepoSqlite_ListLanguageByIds(t *testing.T) {
+	repo := newLanguageRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &dictV1.CreateLanguageRequest{
+		Data: &dictV1.Language{LanguageName: trans.Ptr("批量语言甲"), LanguageCode: trans.Ptr("LANG_BYIDS_A"), NativeName: trans.Ptr("n-a")},
+	}))
+	rows, err := repo.entClient.Client().Language.Query().All(ctx)
+	require.NoError(t, err)
+
+	empty, err := repo.ListLanguageByIds(ctx, nil)
+	require.NoError(t, err)
+	require.Empty(t, empty, "空 id 列表应返回空结果")
+
+	byIds, err := repo.ListLanguageByIds(ctx, []int64{int64(rows[0].ID), 99999})
+	require.NoError(t, err)
+	require.Len(t, byIds, 1, "缺失的 id 不应出现在结果中")
+}
+
+// TestLanguageRepoSqlite_UpdateAllowMissingAndGuards 验证 Update 的 AllowMissing
+// 创建路径与 nil/缺 id 守卫、Create/List 的 nil 守卫。
+func TestLanguageRepoSqlite_UpdateAllowMissingAndGuards(t *testing.T) {
+	repo := newLanguageRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 守卫
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateLanguageRequest{}), "缺 Data 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateLanguageRequest{Data: &dictV1.Language{}}),
+		"缺 id 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, &dictV1.CreateLanguageRequest{}), "缺 Data 应返回 BadRequest")
+
+	// AllowMissing：不存在 id 走创建
+	require.NoError(t, repo.Update(ctx, &dictV1.UpdateLanguageRequest{
+		Id:           7777,
+		AllowMissing: trans.Ptr(true),
+		Data: &dictV1.Language{
+			LanguageName: trans.Ptr("允许缺失语言"),
+			LanguageCode: trans.Ptr("LANG_ALLOW_MISSING"),
+			NativeName:   trans.Ptr("n-missing"),
+		},
+	}), "AllowMissing 对不存在 id 应走创建路径")
+	cnt, err := repo.entClient.Client().Language.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "AllowMissing 应新增 1 行")
+
+	// List nil 守卫
+	_, err = repo.List(ctx, nil)
+	require.Error(t, err, "nil 请求应返回 BadRequest")
+}

@@ -17,6 +17,7 @@ import (
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/api"
+	"go-wind-admin/app/admin/service/internal/data/ent/permissionapi"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 )
 
@@ -274,4 +275,219 @@ func TestApiRepoSqlite_Delete(t *testing.T) {
 	cnt, err := repo.entClient.Client().Api.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, cnt, "Delete 后表内行数应为 0")
+}
+
+// ---------------------------------------------------------------------------
+// 以下为补测：Count / IsExist / BatchCreate / 身份键不可变守卫 / ListAllIDs /
+// ListAll / CascadeDeleteBindings / SyncMerge。
+// ---------------------------------------------------------------------------
+
+// TestApiRepoSqlite_CountAndIsExist 验证 Count 与 IsExist 的命中/未命中。
+func TestApiRepoSqlite_CountAndIsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreateApiRequest{
+		Data: &permissionV1.Api{Path: trans.Ptr("/sqlite/api/cnt"), Method: trans.Ptr("GET")},
+	}))
+
+	resp, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), resp.GetCount(), "Count 应返回 1")
+
+	rows, err := repo.entClient.Client().Api.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err := repo.IsExist(ctx, rows[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已存在接口 IsExist 应为 true")
+	exist, err = repo.IsExist(ctx, 99999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在接口 IsExist 应为 false")
+}
+
+// TestApiRepoSqlite_BatchCreateAndListAll 验证 BatchCreate、ListAllIDs 与 ListAll。
+func TestApiRepoSqlite_BatchCreateAndListAll(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.BatchCreate(ctx, nil), "空集 BatchCreate 应短路成功")
+	require.NoError(t, repo.BatchCreate(ctx, []*permissionV1.Api{
+		{Path: trans.Ptr("/sqlite/api/batch_a"), Method: trans.Ptr("GET")},
+		{Path: trans.Ptr("/sqlite/api/batch_b"), Method: trans.Ptr("POST")},
+	}), "BatchCreate 应成功")
+
+	cnt, err := repo.entClient.Client().Api.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "批量创建应落 2 行")
+
+	ids, err := repo.ListAllIDs(ctx)
+	require.NoError(t, err)
+	require.Len(t, ids, 2, "ListAllIDs 应返回全部 id")
+
+	apis, err := repo.ListAll(ctx)
+	require.NoError(t, err)
+	require.Len(t, apis, 2, "ListAll 应返回全部行")
+	for _, a := range apis {
+		// 列表读视图：status/scope 未显式指定按列默认落库并经回填如实呈现
+		require.Equal(t, permissionV1.Api_ON, a.GetStatus(), "ListAll 读视图应回填列默认 status")
+		require.Equal(t, permissionV1.Api_ADMIN, a.GetScope(), "ListAll 读视图应回填列默认 scope")
+	}
+}
+
+// TestApiRepoSqlite_UpdateIdentityGuard 验证 Update 的 (path, method) 身份键
+// 不可变守卫与不存在 id 守卫。
+func TestApiRepoSqlite_UpdateIdentityGuard(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreateApiRequest{
+		Data: &permissionV1.Api{
+			Path:   trans.Ptr("/sqlite/api/immutable"),
+			Method: trans.Ptr("GET"),
+		},
+	}))
+	rows, err := repo.entClient.Client().Api.Query().All(ctx)
+	require.NoError(t, err)
+	createdID := rows[0].ID
+
+	// 改 path 被拒
+	err = repo.Update(ctx, &permissionV1.UpdateApiRequest{
+		Id:   createdID,
+		Data: &permissionV1.Api{Path: trans.Ptr("/sqlite/api/other")},
+	})
+	require.Error(t, err, "改 path（身份键）应被拒绝")
+
+	// 改 method 被拒
+	err = repo.Update(ctx, &permissionV1.UpdateApiRequest{
+		Id:   createdID,
+		Data: &permissionV1.Api{Method: trans.Ptr("POST")},
+	})
+	require.Error(t, err, "改 method（身份键）应被拒绝")
+
+	// 不存在的 id → NotFound
+	err = repo.Update(ctx, &permissionV1.UpdateApiRequest{
+		Id:   99999,
+		Data: &permissionV1.Api{Description: trans.Ptr("任何更新")},
+	})
+	require.Error(t, err, "不存在的 id 应报 NotFound")
+
+	// 同值（不变更身份）与普通字段照常更新
+	require.NoError(t, repo.Update(ctx, &permissionV1.UpdateApiRequest{
+		Id:         createdID,
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"description"}},
+		Data: &permissionV1.Api{
+			Description: trans.Ptr("普通字段更新"),
+		},
+	}), "不改身份键的更新应成功")
+
+	// 守卫：nil / 缺 Data / 缺 id
+	require.Error(t, repo.Update(ctx, nil), "nil 请求应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &permissionV1.UpdateApiRequest{}), "缺 Data 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &permissionV1.UpdateApiRequest{Data: &permissionV1.Api{}}),
+		"缺 id 应返回 BadRequest")
+}
+
+// TestApiRepoSqlite_CascadeDeleteBindingsUnwired 验证未装配绑定仓时级联删除
+// 如实报错（而非静默跳过）。
+func TestApiRepoSqlite_CascadeDeleteBindingsUnwired(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	repo.permissionApi = nil // 模拟 NewApiRepoWithoutBindings 的装配形态
+
+	ctx := enttest.NewSystemContext(context.Background())
+	require.Error(t, repo.CascadeDeleteBindings(ctx, "/x", "GET"),
+		"未装配绑定仓时级联删除应报错")
+}
+
+// TestApiRepoSqlite_SyncMerge 验证接口同步 MERGE 三段语义：新增 / 元数据变化更新 /
+// admin 面行删除并级联清绑定；业务模块面行不被误删。
+func TestApiRepoSqlite_SyncMerge(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	// SyncMerge 需要绑定仓参与级联清理，使用完整装配的 NewApiRepoForTest
+	repo := NewApiRepoForTest(entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+	client := repo.entClient.Client()
+
+	// 库存：admin 面旧行（spec 将移除）+ 业务模块面行（不受同步影响）
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreateApiRequest{
+		Data: &permissionV1.Api{
+			Path:   trans.Ptr("/admin/v1/old"),
+			Method: trans.Ptr("GET"),
+			Module: trans.Ptr("old-module"),
+		},
+	}), "建 admin 面旧行应成功")
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreateApiRequest{
+		Data: &permissionV1.Api{
+			Path:   trans.Ptr("/biz/v1/custom"),
+			Method: trans.Ptr("POST"),
+		},
+	}), "建业务模块面行应成功")
+
+	require.NoError(t, client.PermissionApi.Create().
+		SetPermissionID(1).SetPath("/admin/v1/old").SetMethod("GET").Exec(ctx),
+		"直建旧行端点快照绑定应成功")
+
+	// spec：保留业务模块面行；更新 admin 面新键行（新增）；旧 admin 行被删
+	spec := []*permissionV1.Api{
+		{Path: trans.Ptr("/admin/v1/new"), Method: trans.Ptr("GET"), Module: trans.Ptr("new-module")},
+		{Path: trans.Ptr("/biz/v1/custom"), Method: trans.Ptr("POST")},
+	}
+
+	added, updated, removed, err := repo.SyncMerge(ctx, spec, 9)
+	require.NoError(t, err, "SyncMerge 应成功")
+	require.Equal(t, 1, added, "admin 新端点应新增 1 行")
+	require.Zero(t, updated, "无元数据变化不应有更新")
+	require.Equal(t, 1, removed, "admin 面旧行应删除 1 行")
+
+	// 旧行已删、绑定级联清掉
+	oldCnt, err := client.Api.Query().Where(api.PathEQ("/admin/v1/old")).Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, oldCnt, "admin 面旧行应被删除")
+	bindCnt, err := client.PermissionApi.Query().Where(permissionapi.PathEQ("/admin/v1/old")).Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, bindCnt, "旧行的权限绑定快照应级联清理")
+	// 业务模块面行不受影响
+	bizCnt, err := client.Api.Query().Where(api.PathEQ("/biz/v1/custom")).Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, bizCnt, "业务模块面行不应被同步删除")
+
+	// 二次同步：全部命中既有键且元数据一致 → 零增零改零删（幂等）
+	added, updated, removed, err = repo.SyncMerge(ctx, spec, 9)
+	require.NoError(t, err)
+	require.Zero(t, added)
+	require.Zero(t, updated)
+	require.Zero(t, removed)
+
+	// 元数据变化 → 更新段生效
+	spec[0].Module = trans.Ptr("renamed-module")
+	_, updated, _, err = repo.SyncMerge(ctx, spec, 9)
+	require.NoError(t, err)
+	require.Equal(t, 1, updated, "元数据变化应触发更新段")
+}
+
+// TestApiRepoSqlite_SyncMergeUnwired 验证未装配绑定仓时 SyncMerge 拒绝执行。
+func TestApiRepoSqlite_SyncMergeUnwired(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	repo.permissionApi = nil
+
+	_, _, _, err := repo.SyncMerge(context.Background(), nil, 0)
+	require.Error(t, err, "未装配绑定仓时 SyncMerge 应报错")
+}
+
+// TestApiRepoSqlite_GetGuards 验证 Get 的 nil 守卫与 List 的 nil 守卫。
+func TestApiRepoSqlite_GetGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newApiRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Get(ctx, nil)
+	require.Error(t, err, "nil 请求应返回 BadRequest")
+	_, err = repo.List(ctx, nil)
+	require.Error(t, err, "nil 请求应返回 BadRequest")
+	_, err = repo.Count(ctx, nil)
+	require.NoError(t, err, "Count nil 请求按无过滤处理")
 }

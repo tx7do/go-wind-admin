@@ -13,10 +13,14 @@ import (
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
+	internalMessageV1 "go-wind-admin/api/gen/go/internal_message/service/v1"
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
 
 	"github.com/tx7do/go-crud/viewer"
+	"google.golang.org/protobuf/types/known/emptypb"
+	"go-wind-admin/pkg/middleware/auth"
 )
 
 // ---- inQuietWindow 单元 ----
@@ -191,4 +195,129 @@ func TestBroadcastUnmutedCategoryDeliversAll(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, recipients, 2, "退订分类与消息分类不同时投递不受影响")
 	require.Equal(t, 2, len(pub.events))
+}
+
+// ---- My* RPC 契约测试（SQLite 真 repo）----
+// 纯函数（validateQuietWindow / inQuietWindow / 静音比对）在上方已有测试；
+// 这里钉三个 RPC：默认值回落、user_id 钉定、禁用分类过滤。
+
+// TestNotificationPreference_GetDefaultWhenUnset 从未保存过偏好时返回默认值
+//（未启用静音、窗口 22:00-08:00），不落库。
+func TestNotificationPreference_GetDefaultWhenUnset(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := &NotificationPreferenceService{
+		prefRepo:     data.NewNotificationPreferenceRepoForTest(entClient),
+		categoryRepo: data.NewInternalMessageCategoryRepoForTest(entClient),
+		log:          bLogger.NewHelper(bLogger.NopLogger()),
+	}
+	ctx := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 33})
+
+	pref, err := svc.GetMyNotificationPreference(ctx, &emptypb.Empty{})
+	require.NoError(t, err)
+	require.NotNil(t, pref, "未配置应返回默认偏好而非错误")
+	require.Equal(t, int64(33), pref.GetUserId())
+	require.False(t, pref.GetQuietEnabled(), "默认不启用静音")
+	require.Equal(t, int32(defaultQuietStartMinute), pref.GetQuietStartMinute())
+	require.Equal(t, int32(defaultQuietEndMinute), pref.GetQuietEndMinute())
+}
+
+// TestNotificationPreference_UpdatePinsOperator user_id 从操作人钉定：
+// 客户端把 UserId 填成谁都改变不了写入对象；保存后 Get 返回保存值。
+func TestNotificationPreference_UpdatePinsOperator(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := &NotificationPreferenceService{
+		prefRepo:     data.NewNotificationPreferenceRepoForTest(entClient),
+		categoryRepo: data.NewInternalMessageCategoryRepoForTest(entClient),
+		log:          bLogger.NewHelper(bLogger.NopLogger()),
+	}
+	ctx := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 33})
+
+	saved, err := svc.UpdateMyNotificationPreference(ctx, &notificationV1.UpdateNotificationPreferenceRequest{
+		QuietEnabled:     trans.Ptr(true),
+		QuietStartMinute: trans.Ptr(int32(22 * 60)),
+		QuietEndMinute:   trans.Ptr(int32(8 * 60)),
+	})
+	require.NoError(t, err)
+	require.Equal(t, int64(33), saved.GetUserId(), "user_id 必须钉定为操作人而非客户端传值")
+	require.True(t, saved.GetQuietEnabled())
+
+	got, err := svc.GetMyNotificationPreference(ctx, &emptypb.Empty{})
+	require.NoError(t, err)
+	require.True(t, got.GetQuietEnabled(), "保存后 Get 应回读保存值")
+	require.Equal(t, int32(22*60), got.GetQuietStartMinute())
+}
+
+// TestNotificationPreference_UpdateValidations 校验链：nil 请求、坏窗口分钟、
+// 零宽窗口、退订分类超 100 个。
+func TestNotificationPreference_UpdateValidations(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := &NotificationPreferenceService{
+		prefRepo:     data.NewNotificationPreferenceRepoForTest(entClient),
+		categoryRepo: data.NewInternalMessageCategoryRepoForTest(entClient),
+		log:          bLogger.NewHelper(bLogger.NopLogger()),
+	}
+	ctx := auth.NewContext(enttest.NewSystemContext(context.Background()),
+		&authenticationV1.UserTokenPayload{UserId: 33})
+
+	_, err := svc.UpdateMyNotificationPreference(ctx, nil)
+	require.Error(t, err, "nil 请求应 400")
+
+	_, err = svc.UpdateMyNotificationPreference(ctx, &notificationV1.UpdateNotificationPreferenceRequest{
+		QuietStartMinute: trans.Ptr(int32(-1)),
+	})
+	require.Error(t, err, "负分钟应 400")
+
+	_, err = svc.UpdateMyNotificationPreference(ctx, &notificationV1.UpdateNotificationPreferenceRequest{
+		QuietEnabled:     trans.Ptr(true),
+		QuietStartMinute: trans.Ptr(int32(600)),
+		QuietEndMinute:   trans.Ptr(int32(600)),
+	})
+	require.Error(t, err, "启用时零宽窗口应 400")
+
+	bad := &notificationV1.UpdateNotificationPreferenceRequest{}
+	for i := 0; i < 101; i++ {
+		bad.MutedCategoryIds = append(bad.MutedCategoryIds, int64(i+1))
+	}
+	_, err = svc.UpdateMyNotificationPreference(ctx, bad)
+	require.Error(t, err, "退订分类超过 100 应 400")
+}
+
+// TestNotificationPreference_ListCategoriesFiltersDisabled 启用分类过滤：
+// 禁用分类不出现在可退订清单。
+func TestNotificationPreference_ListCategoriesFiltersDisabled(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	ctx := enttest.NewSystemContext(context.Background())
+	categoryRepo := data.NewInternalMessageCategoryRepoForTest(entClient)
+
+	for _, c := range []struct {
+		code    string
+		enabled bool
+	}{
+		{"cat-on-1", true},
+		{"cat-off-1", false},
+		{"cat-on-2", true},
+	} {
+		err := categoryRepo.Create(ctx, &internalMessageV1.CreateInternalMessageCategoryRequest{
+			Data: &internalMessageV1.InternalMessageCategory{
+				Code:      trans.Ptr(c.code),
+				Name:      trans.Ptr(c.code),
+				IsEnabled: trans.Ptr(c.enabled),
+			},
+		})
+		require.NoError(t, err, "种子分类 %s 应写入成功", c.code)
+	}
+
+	svc := &NotificationPreferenceService{
+		prefRepo:     data.NewNotificationPreferenceRepoForTest(entClient),
+		categoryRepo: categoryRepo,
+		log:          bLogger.NewHelper(bLogger.NopLogger()),
+	}
+	resp, err := svc.ListMyNotificationCategories(ctx, &emptypb.Empty{})
+	require.NoError(t, err)
+	require.Len(t, resp.GetItems(), 2, "禁用分类应被过滤")
+	for _, item := range resp.GetItems() {
+		require.NotContains(t, item.GetName(), "cat-off", "禁用分类不应出现")
+	}
 }

@@ -93,3 +93,31 @@ func TestSsoStateCache_IndependentStates(t *testing.T) {
 	require.NoError(t, err, "消耗 state-1 不应影响 state-2")
 	require.True(t, ok)
 }
+
+// TestSsoStateCache_PutRedisDown 验证 Put 的 Redis 故障分支：
+// 连接不可用时 Put 报错上抛（不吞错），而非静默成功——静默成功会让回调阶段
+// 才发现 state 缺失，用户看到的是含混的"内部错误"。
+func TestSsoStateCache_PutRedisDown(t *testing.T) {
+	c, mr := newSsoStateCacheForTest(t)
+	ctx := context.Background()
+
+	mr.Close() // 模拟 Redis 不可用
+
+	err := c.Put(ctx, "state-down")
+	require.Error(t, err, "Redis 不可用时 Put 应报错")
+}
+
+// TestSsoStateCache_TakeRedisDown 验证 Take 的 Redis 故障分支：
+// 连接不可用时返回原始错误而非 ErrSsoStateNotFound——两种失败语义不同：
+// 前者是基础设施故障（应重试/告警），后者是业务性"state 无效"（对用户说人话）。
+func TestSsoStateCache_TakeRedisDown(t *testing.T) {
+	c, mr := newSsoStateCacheForTest(t)
+	ctx := context.Background()
+
+	mr.Close()
+
+	ok, err := c.Take(ctx, "state-down")
+	require.Error(t, err, "Redis 不可用时 Take 应报错")
+	require.NotErrorIs(t, err, ErrSsoStateNotFound, "基础设施故障不得伪装成 state 无效")
+	require.False(t, ok)
+}

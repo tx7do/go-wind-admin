@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -104,4 +105,99 @@ func TestValidateAgentOutboundURL(t *testing.T) {
 		assert.True(t, strings.Contains(err.Error(), "resolve") || strings.Contains(err.Error(), "blocked"),
 			"解析失败或被阻断均算 fail-closed，实际: %v", err)
 	})
+}
+
+// ---- runAgentHTTPNode 守卫分支 ----
+//
+// 说明：SSRF 防线会阻断回环/私网主机，httptest 本地假服务无法作为合法出站目标；
+// 因此请求-发出与响应-读取段无法在本测试面覆盖（需公网目标），这里补齐
+// 全部渲染/校验/请求构造守卫分支（client.Do 及其后的失败分支依赖外部网络，
+// 环境差异大，不进本测试面）。
+func TestRunAgentHTTPNodeGuards(t *testing.T) {
+	vars := map[string]map[string]string{
+		"http_1": {"status": "200"},
+	}
+	node := func(data map[string]any) *agentGraphNode {
+		return &agentGraphNode{ID: "http_1", Type: "http", Data: data}
+	}
+
+	t.Run("URL 模板非法占位符", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://{{bad}}/x",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "invalid placeholder")
+	})
+
+	t.Run("URL 模板引用未知节点", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://{{nope.x}}/x",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown node")
+	})
+
+	t.Run("渲染后无 host", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "invalid outbound url")
+	})
+
+	t.Run("非 http(s) scheme 拒绝", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "ftp://203.0.113.1/x",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "scheme")
+	})
+
+	t.Run("回环主机拒绝", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://127.0.0.1:9/x",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "blocked outbound host")
+	})
+
+	t.Run("timeoutSeconds 非法", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://203.0.113.1/x", "timeoutSeconds": "abc",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "timeoutSeconds")
+	})
+
+	t.Run("POST body 模板非法", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://203.0.113.1/x", "method": "POST", "body": "{{bad}}",
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "invalid placeholder")
+	})
+
+	t.Run("headers map 值模板非法", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url":     "http://203.0.113.1/x",
+			"headers": map[string]any{"X-K": "{{nope.x}}"},
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown node")
+	})
+
+	t.Run("headers 数组形态渲染", func(t *testing.T) {
+		_, _, _, err := runAgentHTTPNode(context.Background(), node(map[string]any{
+			"url": "http://203.0.113.1/x",
+			"headers": []any{
+				map[string]any{"key": "X-OK", "value": "{{http_1.status}}"}, // 模板合法，键值不触网
+				map[string]any{"key": "", "value": "skipped"},               // 空 key 跳过
+				"not-a-map", // 非 map 项跳过
+				map[string]any{"key": "X-Bad", "value": "{{nope.x}}"}, // 渲染失败
+			},
+		}), vars)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown node")
+	})
+
 }
