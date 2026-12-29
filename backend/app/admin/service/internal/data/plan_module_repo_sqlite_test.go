@@ -155,19 +155,21 @@ func TestPlanModuleRepoSqlite_ListModulesByPlanId(t *testing.T) {
 		Data: &identityV1.PlanModule{PlanId: &planB.ID, Module: identityV1.Module_OPM.Enum()},
 	}))
 
-	modulesA, err := repo.ListModulesByPlanId(ctx, planA.ID)
+	// 并行特性（rushwind-admin#29）把白名单读口改为有效编码集合：
+	// module_code 列优先，旧行回退内置枚举名。
+	modulesA, err := repo.ListModuleCodesByPlanId(ctx, planA.ID)
 	require.NoError(t, err)
-	require.Equal(t, map[identityV1.Module]bool{identityV1.Module_DASHBOARD: true}, modulesA, "套餐 A 的白名单应只含 DASHBOARD")
+	require.Equal(t, map[string]bool{"DASHBOARD": true}, modulesA, "套餐 A 的白名单应只含 DASHBOARD")
 
-	modulesB, err := repo.ListModulesByPlanId(ctx, planB.ID)
+	modulesB, err := repo.ListModuleCodesByPlanId(ctx, planB.ID)
 	require.NoError(t, err)
-	require.Equal(t, map[identityV1.Module]bool{identityV1.Module_OPM: true}, modulesB, "套餐 B 的白名单应只含 OPM")
+	require.Equal(t, map[string]bool{"OPM": true}, modulesB, "套餐 B 的白名单应只含 OPM")
 
-	nilModules, err := repo.ListModulesByPlanId(ctx, 0)
+	nilModules, err := repo.ListModuleCodesByPlanId(ctx, 0)
 	require.NoError(t, err)
 	require.Nil(t, nilModules, "planId=0 应返回 nil")
 
-	emptyModules, err := repo.ListModulesByPlanId(ctx, 987654)
+	emptyModules, err := repo.ListModuleCodesByPlanId(ctx, 987654)
 	require.NoError(t, err)
 	require.Empty(t, emptyModules, "无白名单的套餐应返回空集合")
 }

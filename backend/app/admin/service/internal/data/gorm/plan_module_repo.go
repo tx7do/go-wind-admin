@@ -129,8 +129,8 @@ func (r *PlanModuleRepo) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-// ListModulesByPlanId 返回指定套餐允许的模块集合。
+// ListModuleCodesByPlanId 返回指定套餐允许的模块编码集合。
 // 用于菜单树过滤和请求拦截的白名单判定。
-func (r *PlanModuleRepo) ListModulesByPlanId(ctx context.Context, planId int64) (map[identityV1.Module]bool, error) {
-	return nil, identityV1.ErrorInternalServerError("gorm scaffold: ListModulesByPlanId not implemented — ent HasPlanWith edge predicate has no go-crud/gorm primitive; see data/plan_module_repo.go")
+func (r *PlanModuleRepo) ListModuleCodesByPlanId(ctx context.Context, planId int64) (map[string]bool, error) {
+	return nil, identityV1.ErrorInternalServerError("gorm scaffold: ListModuleCodesByPlanId not implemented — ent HasPlanWith edge predicate has no go-crud/gorm primitive; see data/plan_module_repo.go")
 }

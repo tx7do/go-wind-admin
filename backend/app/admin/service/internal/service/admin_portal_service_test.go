@@ -93,9 +93,11 @@ func TestOpenAPI(t *testing.T) {
 // 全是叶子，白名单实际过滤面为 0；递归接上后叶子才真正按套餐判定。
 func TestFilterMenuTree(t *testing.T) {
 	mod := func(m identityV1.Module) *identityV1.Module { return &m }
-	allowed := map[identityV1.Module]bool{
-		identityV1.Module_OPM:  true,
-		identityV1.Module_TASK: true,
+	// 并行特性（rushwind-admin#29）：白名单按有效编码集合匹配——
+	// Menu.ModuleCode 优先，旧枚举行回落枚举名（"OPM"/"TASK"/…）。
+	allowed := map[string]bool{
+		"OPM":  true,
+		"TASK": true,
 	}
 
 	leaf := func(name string, m *identityV1.Module) *permissionV1.Menu {

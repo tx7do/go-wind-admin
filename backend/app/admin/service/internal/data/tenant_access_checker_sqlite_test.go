@@ -8,7 +8,7 @@
 //	已到期 + READONLY 策略：GET/HEAD/OPTIONS 放行、写方法拒绝；
 //	未到期或非 READONLY 策略：不做只读门控（按白名单判定）。
 //
-// 另附 mapProtoModuleToEnt / mapApiBusinessModuleToProto 纯映射函数的全量枚举测试。
+// 另附模块编码字符串规则与自定义业务模块（ERP）白名单判定用例（issue #29）。
 // 该闸门是租户隔离的 HTTP 层强制点，语义见 docs/tenant_isolation.md。
 package data
 
@@ -22,6 +22,7 @@ import (
 	"github.com/go-kratos/kratos/v2/errors"
 
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
+	"github.com/tx7do/go-utils/trans"
 
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
@@ -173,32 +174,68 @@ func TestTenantAccessCheckerDecisionMatrix(t *testing.T) {
 	})
 }
 
-// TestModuleMapping 全量枚举 proto↔ent 模块映射：九个业务模块双向一致，
-// UNSPECIFIED / 未知值 / 空串各自落到默认分支。
-func TestModuleMapping(t *testing.T) {
-	pairs := map[identityV1.Module]struct {
-		entModule planmodule.Module
-		apiModule api.BusinessModule
-	}{
-		identityV1.Module_DASHBOARD:        {planmodule.ModuleDashboard, api.BusinessModuleDashboard},
-		identityV1.Module_OPM:              {planmodule.ModuleOpm, api.BusinessModuleOpm},
-		identityV1.Module_SYSTEM:           {planmodule.ModuleSystem, api.BusinessModuleSystem},
-		identityV1.Module_DICT:             {planmodule.ModuleDict, api.BusinessModuleDict},
-		identityV1.Module_TENANT:           {planmodule.ModuleTenant, api.BusinessModuleTenant},
-		identityV1.Module_PERMISSION:       {planmodule.ModulePermission, api.BusinessModulePermission},
-		identityV1.Module_LOG:              {planmodule.ModuleLog, api.BusinessModuleLog},
-		identityV1.Module_INTERNAL_MESSAGE: {planmodule.ModuleInternalMessage, api.BusinessModuleInternalMessage},
-		identityV1.Module_FILE:             {planmodule.ModuleFile, api.BusinessModuleFile},
-		identityV1.Module_TASK:             {planmodule.ModuleTask, api.BusinessModuleTask},
+// TestModuleCodeHelpers 生效模块编码的字符串规则：内置枚举→枚举名；显式
+// module_code 明文优先；空值 = 未归类（issue #29）。
+func TestModuleCodeHelpers(t *testing.T) {
+	for name, v := range identityV1.Module_value {
+		if v == int32(identityV1.Module_MODULE_UNSPECIFIED) {
+			continue
+		}
+		enum, ok := BuiltinModuleValue(name)
+		require.True(t, ok, "内置模块名应可映射: %s", name)
+		require.Equal(t, identityV1.Module(v), enum)
 	}
+	_, ok := BuiltinModuleValue("ERP")
+	require.False(t, ok, "自定义模块码不在内置枚举内")
 
-	for protoMod, entMods := range pairs {
-		require.Equal(t, entMods.entModule, mapProtoModuleToEnt(protoMod), "proto→ent(planmodule) 映射漂移: %v", protoMod)
-		require.Equal(t, protoMod, mapApiBusinessModuleToProto(entMods.apiModule), "ent(api)→proto 映射漂移: %v", entMods.apiModule)
-	}
+	require.Equal(t, "ERP", RequestModuleCode(trans.Ptr("ERP"), nil), "module_code 明文优先")
+	require.Equal(t, "DASHBOARD", RequestModuleCode(nil, identityV1.Module_DASHBOARD.Enum()), "枚举兜底映射为枚举名")
+	require.Equal(t, "ERP", RequestModuleCode(trans.Ptr(" ERP "), identityV1.Module_DASHBOARD.Enum()), "明文优先且去空白")
+	require.Equal(t, "", RequestModuleCode(nil, nil))
 
-	// 默认分支：UNSPECIFIED/未知 proto 值 → 空串；空 ent 串 → UNSPECIFIED。
-	require.Empty(t, mapProtoModuleToEnt(identityV1.Module_MODULE_UNSPECIFIED))
-	require.Empty(t, mapProtoModuleToEnt(identityV1.Module(9999)))
-	require.Equal(t, identityV1.Module_MODULE_UNSPECIFIED, mapApiBusinessModuleToProto(""))
+	require.Equal(t, "ERP", EffectiveModuleCode(trans.Ptr("ERP"), "DASHBOARD"), "列优先于旧枚举")
+	require.Equal(t, "DASHBOARD", EffectiveModuleCode(nil, "DASHBOARD"), "旧行回退枚举列")
+	require.Equal(t, "", EffectiveModuleCode(trans.Ptr("  "), ""))
+}
+
+// TestTenantAccessCheckerCustomModule 自定义业务模块 code 经套餐白名单配置
+// 后放行（issue #29 的端到端语义钉扎）。
+func TestTenantAccessCheckerCustomModule(t *testing.T) {
+	checker, client, sysCtx := newCheckerSqlite(t)
+	p := client.Plan.Create().SetExpiryPolicy(plan.ExpiryPolicyReadonly).SaveX(sysCtx)
+	tid := client.Tenant.Create().SetName("t-erp").SetStatus(tenant.StatusOn).SetPlanID(p.ID).SaveX(sysCtx).ID
+	_ = client.Api.Create().SetPath("/erp/v1/orders").SetMethod("GET").SetBusinessModuleCode("ERP").SaveX(sysCtx)
+	_ = client.PlanModule.Create().SetPlanID(p.ID).SetModuleCode("ERP").SaveX(sysCtx)
+
+	require.NoError(t, checker.CheckTenantAccess(context.Background(), tid, "/erp/v1/orders", "GET"),
+		"自定义模块 ERP 经白名单配置后应放行")
+}
+
+// TestTenantAccessCheckerCustomModuleNotWhitelisted 自定义模块不在白名单内
+// → 403 module not allowed；同名 ERP 白名单不能放行其他自定义模块。
+func TestTenantAccessCheckerCustomModuleNotWhitelisted(t *testing.T) {
+	checker, client, sysCtx := newCheckerSqlite(t)
+	p := client.Plan.Create().SetExpiryPolicy(plan.ExpiryPolicyReadonly).SaveX(sysCtx)
+	tid := client.Tenant.Create().SetName("t-erp2").SetStatus(tenant.StatusOn).SetPlanID(p.ID).SaveX(sysCtx).ID
+	_ = client.Api.Create().SetPath("/erp/v1/invoices").SetMethod("GET").SetBusinessModuleCode("ERP").SaveX(sysCtx)
+	_ = client.PlanModule.Create().SetPlanID(p.ID).SetModuleCode("FOTS").SaveX(sysCtx)
+
+	err := checker.CheckTenantAccess(context.Background(), tid, "/erp/v1/invoices", "GET")
+	require.Contains(t, forbiddenMessage(t, err), "module not allowed", "自定义模块不在白名单内应拒绝")
+}
+
+// TestTenantAccessCheckerLegacyEnumRowStillPasses 旧行兼容：api 只带内置枚举列
+// （business_module=DICT）且白名单只带枚举列（module=Dict）仍放行；新旧混配
+// （api 枚举列 + 白名单 module_code='DICT'）也按同码放行。
+func TestTenantAccessCheckerLegacyEnumRowStillPasses(t *testing.T) {
+	checker, client, sysCtx := newCheckerSqlite(t)
+	p := client.Plan.Create().SetExpiryPolicy(plan.ExpiryPolicyReadonly).SaveX(sysCtx)
+	tid := client.Tenant.Create().SetName("t-legacy").SetStatus(tenant.StatusOn).SetPlanID(p.ID).SaveX(sysCtx).ID
+	_ = client.Api.Create().SetPath("/t/legacy-enum").SetMethod("GET").SetBusinessModule(api.BusinessModuleDict).SaveX(sysCtx)
+	_ = client.PlanModule.Create().SetPlanID(p.ID).SetModule(planmodule.ModuleDict).SaveX(sysCtx)
+	require.NoError(t, checker.CheckTenantAccess(context.Background(), tid, "/t/legacy-enum", "GET"))
+
+	_ = client.Api.Create().SetPath("/t/legacy-mixed").SetMethod("GET").SetBusinessModule(api.BusinessModuleDict).SaveX(sysCtx)
+	_ = client.PlanModule.Create().SetPlanID(p.ID).SetModuleCode("DICT").SaveX(sysCtx)
+	require.NoError(t, checker.CheckTenantAccess(context.Background(), tid, "/t/legacy-mixed", "GET"))
 }
