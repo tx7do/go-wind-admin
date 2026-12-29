@@ -434,6 +434,16 @@ html.dark .monaco-editor .overview-ruler {
   background-color: transparent !important;
 }
 
+/* 暗黑模式 shadcn 浮层（DropdownMenu / Popover / HoverCard / Select 等）：
+   基座包 --popover 默认 #1C2128（215deg 17.65% 13.33%，偏炭灰），与冷海蓝 #111827 顶栏割裂；
+   调为与微浮起输入框同色的 #161F30，比顶栏略浮起半档且保持冷蓝调统一。
+   选择器带 [data-theme] 以压过基座包 .dark[data-theme='default'] 的权重。 */
+html.dark,
+html.dark[data-theme='default'],
+html.dark[data-theme='custom'] {
+  --popover: 219.23deg 37.14% 13.73%;
+}
+
 /* 暗黑模式 Popover：统一冷海蓝表面 + 细边框 + 同色箭头（消除暖灰发闷） */
 html.dark .ant-popover .ant-popover-inner {
   background-color: #111827 !important;

@@ -433,11 +433,11 @@ importers:
         specifier: ^4.1.0
         version: 4.2.1
       '@go-wind/admin-core':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.1.1
+        version: 0.1.1
       '@go-wind/admin-vben':
-        specifier: 0.1.6
-        version: 0.1.6(@iconify/vue@4.2.0(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-query@5.100.14(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-store@0.6.0(vue@3.5.13(typescript@5.6.3)))(ant-design-vue@4.2.6(vue@3.5.13(typescript@5.6.3)))(async-validator@4.2.5)(axios@1.16.1)(pinia-plugin-persistedstate@4.7.1(@nuxt/kit@3.14.1592(magicast@0.5.4)(rollup@4.63.1))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)))(qrcode@1.5.4)(vue-i18n@10.0.8(vue@3.5.13(typescript@5.6.3)))(vue-router@4.6.4(vue@3.5.13(typescript@5.6.3)))(vue@3.5.13(typescript@5.6.3))
+        specifier: 0.1.8
+        version: 0.1.8(@iconify/vue@4.2.0(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-query@5.100.14(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-store@0.6.0(vue@3.5.13(typescript@5.6.3)))(ant-design-vue@4.2.6(vue@3.5.13(typescript@5.6.3)))(async-validator@4.2.5)(axios@1.16.1)(pinia-plugin-persistedstate@4.7.1(@nuxt/kit@3.14.1592(magicast@0.5.4)(rollup@4.63.1))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)))(qrcode@1.5.4)(vue-i18n@10.0.8(vue@3.5.13(typescript@5.6.3)))(vue-router@4.6.4(vue@3.5.13(typescript@5.6.3)))(vue@3.5.13(typescript@5.6.3))
       '@go-wind/bi-core':
         specifier: 0.2.3
         version: 0.2.3
@@ -2894,11 +2894,11 @@ packages:
     resolution: {integrity: sha512-YTVITFGN0/24PxzXrwqCgnyd7njDuzp5ZvaCx5nq/jg55kUYd94Nj8UTchBdBofi/L0nwRfjGOg0E41d2u9T1w==}
     engines: {node: '>=6'}
 
-  '@go-wind/admin-core@0.1.0':
-    resolution: {integrity: sha512-cnKFjoLC9pea5UqZPi4FN9ablHuecb8Aapdw3LYP/6Nwox4/yBlJtl5FURuVEZs7xtTOI1jqcD1qQalgHSZMUw==}
+  '@go-wind/admin-core@0.1.1':
+    resolution: {integrity: sha512-n4Gd0hzB+fLey4j5/v8cDzgJwYkOwmm7yE0GJ2gX7k1U9tZMJdNxxLEbCtM+xcO1LAw2xrT6VgT+K/aC+/43pw==}
 
-  '@go-wind/admin-vben@0.1.6':
-    resolution: {integrity: sha512-+pDlpVN2JqYjHZcoCgtXjC2Gg/T7ZSyLISwF7a+hoCHJfRIl6Bky6q/3sGkSYGC76KWdkzbSTbE4tkQxtUtjHw==}
+  '@go-wind/admin-vben@0.1.8':
+    resolution: {integrity: sha512-2NbocNwC4vOIky8qKMtdK6PBxedxn8PW7HBHRj4TKoURskYZZs9LvGwSqF9vWoT/RCv9LWUwIhJYAURDc38/DA==}
     peerDependencies:
       '@iconify/vue': '>=4.0.0'
       '@tanstack/vue-query': '>=5.0.0'
@@ -12629,7 +12629,7 @@ snapshots:
     dependencies:
       '@fortawesome/fontawesome-common-types': 7.2.0
 
-  '@go-wind/admin-core@0.1.0':
+  '@go-wind/admin-core@0.1.1':
     dependencies:
       '@microsoft/fetch-event-source': 2.0.1
       axios: 1.16.1
@@ -12644,7 +12644,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@go-wind/admin-vben@0.1.6(@iconify/vue@4.2.0(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-query@5.100.14(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-store@0.6.0(vue@3.5.13(typescript@5.6.3)))(ant-design-vue@4.2.6(vue@3.5.13(typescript@5.6.3)))(async-validator@4.2.5)(axios@1.16.1)(pinia-plugin-persistedstate@4.7.1(@nuxt/kit@3.14.1592(magicast@0.5.4)(rollup@4.63.1))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)))(qrcode@1.5.4)(vue-i18n@10.0.8(vue@3.5.13(typescript@5.6.3)))(vue-router@4.6.4(vue@3.5.13(typescript@5.6.3)))(vue@3.5.13(typescript@5.6.3))':
+  '@go-wind/admin-vben@0.1.8(@iconify/vue@4.2.0(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-query@5.100.14(vue@3.5.13(typescript@5.6.3)))(@tanstack/vue-store@0.6.0(vue@3.5.13(typescript@5.6.3)))(ant-design-vue@4.2.6(vue@3.5.13(typescript@5.6.3)))(async-validator@4.2.5)(axios@1.16.1)(pinia-plugin-persistedstate@4.7.1(@nuxt/kit@3.14.1592(magicast@0.5.4)(rollup@4.63.1))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))))(pinia@2.2.2(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)))(qrcode@1.5.4)(vue-i18n@10.0.8(vue@3.5.13(typescript@5.6.3)))(vue-router@4.6.4(vue@3.5.13(typescript@5.6.3)))(vue@3.5.13(typescript@5.6.3))':
     dependencies:
       '@ctrl/tinycolor': 4.2.1
       '@iconify/vue': 4.2.0(vue@3.5.13(typescript@5.6.3))
@@ -12670,7 +12670,7 @@ snapshots:
       sortablejs: 1.15.7
       tailwind-merge: 2.6.1
       theme-colors: 0.1.0
-      vee-validate: 4.14.7(vue@3.5.13(typescript@5.6.3))
+      vee-validate: 4.15.1(vue@3.5.13(typescript@5.6.3))
       vue: 3.5.13(typescript@5.6.3)
       vue-i18n: 10.0.8(vue@3.5.13(typescript@5.6.3))
       vue-json-viewer: 3.0.4(vue@3.5.13(typescript@5.6.3))

@@ -22,8 +22,8 @@ importers:
         specifier: 0.1.1
         version: 0.1.1
       '@go-wind/admin-element':
-        specifier: 0.1.2
-        version: 0.1.2(@tanstack/vue-query@5.105.0(vue@3.5.13(typescript@5.9.3)))(element-plus@2.14.7(vue@3.5.13(typescript@5.9.3)))(pinia-plugin-persistedstate@4.7.1(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3))))(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(vue-i18n@11.4.16(vue@3.5.13(typescript@5.9.3)))(vue-router@5.4.0(@vue/compiler-sfc@3.5.44)(esbuild@0.28.2)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(rolldown@1.2.15)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.107.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(vue@3.5.13(typescript@5.9.3))(vxe-table@4.23.12)
+        specifier: 0.1.3
+        version: 0.1.3(@tanstack/vue-query@5.105.0(vue@3.5.13(typescript@5.9.3)))(element-plus@2.14.7(vue@3.5.13(typescript@5.9.3)))(pinia-plugin-persistedstate@4.7.1(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3))))(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(vue-i18n@11.4.16(vue@3.5.13(typescript@5.9.3)))(vue-router@5.4.0(@vue/compiler-sfc@3.5.44)(esbuild@0.28.2)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(rolldown@1.2.15)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.107.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(vue@3.5.13(typescript@5.9.3))(vxe-table@4.23.12)
       '@go-wind/bi-core':
         specifier: 0.2.3
         version: 0.2.3
@@ -994,8 +994,11 @@ packages:
   '@go-wind/admin-core@0.1.1':
     resolution: {integrity: sha512-n4Gd0hzB+fLey4j5/v8cDzgJwYkOwmm7yE0GJ2gX7k1U9tZMJdNxxLEbCtM+xcO1LAw2xrT6VgT+K/aC+/43pw==}
 
-  '@go-wind/admin-element@0.1.2':
-    resolution: {integrity: sha512-XoY2hm8yfc8Pu4sxv57GWKpBGcNrYbLyLbq9LTfVmzkLvlsSo4nxRXCJTruoHO+yYuoiuFzvzUocYW5fAb+qDg==}
+  '@go-wind/admin-core@0.2.0':
+    resolution: {integrity: sha512-U9E7++wBncZUZJ3zAgQOGgdjmWrFOPLr5/CBFoCTI4z+x/9oEw7vIza/5UEu2j69fShbOWba9tTqTpeqrrzRzg==}
+
+  '@go-wind/admin-element@0.1.3':
+    resolution: {integrity: sha512-Y460g3QgEIYorTNa5uhbuKYp7aS16yBlMeQ4PB6NUeU8l8h8B7JWSpMlNAhoOaOddsQPjbGtuRO9ObMBdWeCgQ==}
     peerDependencies:
       '@tanstack/vue-query': '>=5.0.0'
       element-plus: '>=2.8.0'
@@ -6404,10 +6407,25 @@ snapshots:
       - debug
       - supports-color
 
-  '@go-wind/admin-element@0.1.2(@tanstack/vue-query@5.105.0(vue@3.5.13(typescript@5.9.3)))(element-plus@2.14.7(vue@3.5.13(typescript@5.9.3)))(pinia-plugin-persistedstate@4.7.1(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3))))(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(vue-i18n@11.4.16(vue@3.5.13(typescript@5.9.3)))(vue-router@5.4.0(@vue/compiler-sfc@3.5.44)(esbuild@0.28.2)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(rolldown@1.2.15)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.107.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(vue@3.5.13(typescript@5.9.3))(vxe-table@4.23.12)':
+  '@go-wind/admin-core@0.2.0':
+    dependencies:
+      '@microsoft/fetch-event-source': 2.0.1
+      axios: 1.21.0
+      clsx: 2.1.1
+      crypto-js: 4.2.0
+      dayjs: 1.11.23
+      defu: 6.1.7
+      lodash.clonedeep: 4.5.0
+      nprogress: 0.2.0
+      tailwind-merge: 3.7.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  '@go-wind/admin-element@0.1.3(@tanstack/vue-query@5.105.0(vue@3.5.13(typescript@5.9.3)))(element-plus@2.14.7(vue@3.5.13(typescript@5.9.3)))(pinia-plugin-persistedstate@4.7.1(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3))))(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(vue-i18n@11.4.16(vue@3.5.13(typescript@5.9.3)))(vue-router@5.4.0(@vue/compiler-sfc@3.5.44)(esbuild@0.28.2)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.13(typescript@5.9.3)))(rolldown@1.2.15)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.107.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(vue@3.5.13(typescript@5.9.3))(vxe-table@4.23.12)':
     dependencies:
       '@element-plus/icons-vue': 2.3.2(vue@3.5.13(typescript@5.9.3))
-      '@go-wind/admin-core': 0.1.1
+      '@go-wind/admin-core': 0.2.0
       '@tanstack/vue-query': 5.105.0(vue@3.5.13(typescript@5.9.3))
       '@vueuse/core': 11.3.0(vue@3.5.13(typescript@5.9.3))
       element-plus: 2.14.7(vue@3.5.13(typescript@5.9.3))

@@ -167,8 +167,8 @@
   },
   "dependencies": {
     "@ctrl/tinycolor": "catalog:",
-    "@go-wind/admin-core": "0.1.0",
-    "@go-wind/admin-vben": "0.1.6",
+    "@go-wind/admin-core": "0.1.1",
+    "@go-wind/admin-vben": "0.1.8",
     "@go-wind/bi-core": "0.2.3",
     "@go-wind/bi-vue": "0.3.0",
     "@go-wind/flow-designer-core": "0.2.5",

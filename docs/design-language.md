@@ -122,8 +122,8 @@ Tag 文字态、link/text/plain 按钮、页签激活态、查询区折叠按钮
 | L0 大底 | `bgLayout` | `#0B0F19` | 页面画布、Layout 大背景（最暗） |
 | L1 表面 | `bgSurface` | `#111827` | 卡片、抽屉、表格容器、侧栏、顶栏 |
 | 输入控件（微浮起） | `bgInput` | `#161F30` | 输入框/下拉框/日期/数字框（含弹窗内）；配冷蓝灰实色边 `#263349`、hover `#3B4C66`（2026-12-26 晚定稿） |
-| 浮层 | `bgElevated` | `#1C2128` | 下拉、弹窗、Popover |
-| 浮层域内件（弹窗内） | `bgElevated` | `#1C2128` | 弹窗内默认按钮/内嵌表格与弹窗面同层，仅靠边框区分（输入控件除外，取 `#161F30`） |
+| 浮层 | `bgElevated` | `#161F30` | 下拉、弹窗、Popover（2026-12-29 由偏炭灰 `#1C2128` 调为冷海蓝微浮起，与顶栏 `#111827` 保持同色系） |
+| 浮层域内件（弹窗内） | `bgElevated` | `#161F30` | 弹窗内默认按钮/内嵌表格与弹窗面同层，仅靠边框区分 |
 | 表头 | — | `#1F2937` | 表格表头独立次级色（react 通过 `colorBgContainer`/`colorFillAlter` 派生，非直接 token） |
 
 配套规则（定稿结论，勿改）：
@@ -246,7 +246,7 @@ Tag 文字态、link/text/plain 按钮、页签激活态、查询区折叠按钮
 | 本规范 | 落点文件 | 现值 / 状态 |
 |---|---|---|
 | 主色 / 语义色 / 圆角默认值 | `@go-wind/admin-element`（原 `src/core/preferences/` 已抽包）+ `_element-plus.scss:13` | `hsl(212 100% 45%)` / `#006BE6` / `radius: 0.5`（8px） |
-| 暗色分层 + 微浮起输入框 | `src/styles/_dark-mode.scss:33-56` | 大底 `#0B0F19`、表面 `#111827`、输入 `#161F30` / `#263349` / `#3B4C66`、表头 `#1F2937`、浮层 `#1C2128` |
+| 暗色分层 + 微浮起输入框 | `src/styles/_dark-mode.scss:33-56,74` | 大底 `#0B0F19`、表面 `#111827`、输入 `#161F30` / `#263349` / `#3B4C66`、表头 `#1F2937`、浮层 `#161F30` |
 | 浅色 canvas + 表格线 | `src/styles/vendors/_element-plus.scss:568,576`（`html:not(.dark)`） | `#F7F9FC` / `--el-table-border-color: #E5EAF2`（均带 `!important`） |
 | 语义色文字档 + 卡片静止档 | `src/styles/vendors/_element-plus.scss:515-590` | OKLCH `--gowind-*-text`、`--gowind-card-shadow`、`--gowind-card-border: #E5EAF2` |
 | 字重 | `src/styles/index.scss:46` | 浅色 `--el-font-weight-primary: 400`；暗色 `_dark-mode.scss:18` 为 `500` |
@@ -337,6 +337,7 @@ Tag 文字态、link/text/plain 按钮、页签激活态、查询区折叠按钮
 
 | 日期 | 摘要 |
 |---|---|
+| 2026-12-29 | **暗色下拉浮层去炭灰**：三端浮层底色由偏炭灰 `#1C2128` 对齐冷海蓝微浮起 `#161F30`（`vue-vben` `src/app.vue` 覆写 `--popover`、`vue-element` `_dark-mode.scss` 改 `--el-bg-color-overlay`、`react` `pro-components-dark.css` 覆写下拉菜单/选择器/日期面板）。 |
 | 2026-12-29 | 文档格式重构瘦身 + 同步更新：清理抽包前失效文件路径、修正 §4 暗色输入控件旧值（`#0B0F19` → `#161F30`）、修正 §2.6 `ele` `ProPage` `gap` 已为 `16px`、补齐行号与 §7 已知差异表，压缩历史调试流水账；确认 `vue-element` 浅色表格（表头 `#F8FAFC` / 字 `#64748B` / 斑马纹 `#FFFFFF` / 边 `#F1F5F9`）以代码为准并移出待决。 |
 | 2026-12-26 | **暗色输入控件微浮起定稿**：三端暗色输入框统一由 L0 凹槽 `#0B0F19` / `#1E293B` 调整为微浮起冷灰蓝 `#161F30` / `#263349`（hover `#3B4C66`）。 |
 | 2026-12-08 | **全站配色「去灰提亮」专项 + 布局对齐**：浅色画布 `#F1F3F6`→`#F7F9FC`、轻描边 `#E4E4E7`→`#E5EAF2`、表头 `#F4F7FB`、斑马纹 `#FAFCFF`；语义文字档改 OKLCH 高纯度混色；表格行 hover 改不透明主色微光；导航外壳分割线降档至 `border-secondary`；Logo 区对齐 50px；顶栏图标钮统一 32×32px；卡片 hover 仅限 `.ant-card-hoverable`；登录页品牌区去黑罩；补齐 react CJK 字体栈；仪表盘首屏骨架屏与图表 token 联动。 |

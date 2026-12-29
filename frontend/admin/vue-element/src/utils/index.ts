@@ -11,22 +11,7 @@ export { newRequestId } from "./request-id";
 // 文件下载
 export { downloadFile } from "@go-wind/admin-core";
 
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
 export * from "@go-wind/admin-element";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
-export * from "@go-wind/admin-core";
 
 export { default as cloneDeep } from "lodash.clonedeep";
 

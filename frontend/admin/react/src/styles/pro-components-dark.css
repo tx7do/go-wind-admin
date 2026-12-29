@@ -398,11 +398,13 @@ html[data-theme='dark'] .ant-form .ant-input:not(.ant-input-affix-wrapper .ant-i
   opacity: 1 !important;
 }
 
-/* 下拉面板：浮层色 #1C2128（bgElevated，与定稿色板一致）+ 细边框 */
+/* 下拉面板：浮层色 #161F30（冷海蓝微浮起，与顶栏 #111827 拉开半档且告别炭灰 #1C2128）+ 细边框 */
+[data-theme='dark'] .ant-dropdown .ant-dropdown-menu,
+[data-theme='dark'] .ant-dropdown-menu-submenu-popup .ant-dropdown-menu,
 [data-theme='dark'] .ant-select-dropdown,
 [data-theme='dark'] .ant-picker-dropdown .ant-picker-panel-container {
-  background-color: #1c2128 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background-color: #161f30 !important;
+  border: 1px solid #263349 !important;
 }
 [data-theme='dark'] .ant-select-dropdown .ant-select-item {
   color: #f8fafc !important;
