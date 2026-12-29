@@ -3,6 +3,8 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"time"
 
 	"github.com/stretchr/testify/require"
@@ -185,4 +187,67 @@ func TestMembershipRoleRepoSqlite_ExcludeExpired(t *testing.T) {
 	rowCount, err := repo.entClient.Client().MembershipRole.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, rowCount, "清理后 sys_membership_roles 计数应归零")
+}
+
+// TestMembershipRoleRepoSqlite_GuardsAndCleanByRoleID 验证零值/空集早退守卫
+// 与此前未覆盖的单角色清理路径（CleanRelationsByRoleID，非零 ID 真实删除）。
+func TestMembershipRoleRepoSqlite_GuardsAndCleanByRoleID(t *testing.T) {
+	repo := newMembershipRoleRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 零值/空集早退：不触库、不报错（tx 传 nil 以证早退发生在使用 tx 之前）
+	require.NoError(t, repo.CleanRelationsByMembershipID(ctx, nil, 0), "membershipID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByMembershipIDs(ctx, nil, nil), "空 membership 集合应直接返回")
+	require.NoError(t, repo.CleanRelationsByRoleID(ctx, nil, 0), "roleID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByRoleIDs(ctx, nil, []int64{}), "空角色集合应直接返回")
+	require.NoError(t, repo.RemoveRolesFromMembership(ctx, 0, []int64{9601}), "membershipID=0 应直接返回")
+	require.NoError(t, repo.RemoveRolesFromMembership(ctx, 8601, nil), "空 ids 应直接返回")
+	require.NoError(t, repo.AssignMembershipRoles(ctx, nil, 0, []*permissionV1.MembershipRole{
+		{MembershipId: trans.Ptr(int64(8601)), RoleId: trans.Ptr(int64(9601))},
+	}), "membershipID=0 的分配应直接返回")
+
+	roleIDs, err := repo.ListRoleIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, roleIDs, "membershipID=0 应返回空集")
+
+	membershipIDs, err := repo.ListMembershipIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, membershipIDs, "roleID=0 应返回空集")
+
+	byRoles, err := repo.ListMembershipIDsByRoleIDs(ctx, nil, false)
+	require.NoError(t, err)
+	require.Nil(t, byRoles, "空角色集合应返回 nil")
+
+	// 单角色清理：两个角色各挂一条关联，按角色甲清理后仅剩角色乙
+	const (
+		testMembershipID = int64(8602)
+		testRoleA        = int64(9603)
+		testRoleB        = int64(9604)
+	)
+	tx, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	require.NoError(t, repo.AssignMembershipRoles(ctx, tx, testMembershipID, []*permissionV1.MembershipRole{
+		{MembershipId: trans.Ptr(testMembershipID), RoleId: trans.Ptr(testRoleA), Status: trans.Ptr(permissionV1.MembershipRole_ACTIVE)},
+		{MembershipId: trans.Ptr(testMembershipID), RoleId: trans.Ptr(testRoleB), Status: trans.Ptr(permissionV1.MembershipRole_ACTIVE)},
+	}))
+	require.NoError(t, repo.CleanRelationsByRoleID(ctx, tx, testRoleA), "按单角色清理应成功")
+	require.NoError(t, tx.Commit())
+
+	roleIDs, err = repo.ListRoleIDs(ctx, testMembershipID, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{testRoleB}, roleIDs, "单角色清理后应仅剩另一角色的关联")
+}
+
+// TestNewMembershipRoleRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewMembershipRoleRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewMembershipRoleRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	ids, err := repo.ListRoleIDs(ctx, 0, false)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Empty(t, ids, "零 ID 查询应返回空集")
 }

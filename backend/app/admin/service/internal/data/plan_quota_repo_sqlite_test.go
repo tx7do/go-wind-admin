@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
@@ -313,4 +316,149 @@ func TestPlanQuotaRepoSqlite_Delete(t *testing.T) {
 	cnt, err := entClient.Client().PlanQuota.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, cnt, "Delete 后表内行数应为 0")
+}
+
+// TestPlanQuotaRepoSqlite_NilGuards 验证各入口对 nil / 空缺参数的 BadRequest 守卫。
+func TestPlanQuotaRepoSqlite_NilGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanQuotaRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "List(nil) 应返回 BadRequest")
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, nil), "Create(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, &identityV1.CreatePlanQuotaRequest{}), "Create(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, nil), "Update(nil) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePlanQuotaRequest{}), "Update(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePlanQuotaRequest{
+		Data: &identityV1.PlanQuota{QuotaValue: trans.Ptr(uint64(1))},
+	}), "Update(id=0) 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, 0), "Delete(id=0) 应返回 BadRequest")
+}
+
+// TestPlanQuotaRepoSqlite_IsExistAndCountWhere 验证 IsExist 与 Count 的
+// where 条件分支（Modify 路径）。
+func TestPlanQuotaRepoSqlite_IsExistAndCountWhere(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanQuotaRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID 应返回 false")
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanQuotaRequest{
+		Data: &identityV1.PlanQuota{
+			QuotaType:  identityV1.PlanQuota_USER_LIMIT.Enum(),
+			QuotaValue: trans.Ptr(uint64(11)),
+		},
+	}), "创建配额应成功")
+
+	rows, err := entClient.Client().PlanQuota.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+
+	exist, err = repo.IsExist(ctx, rows[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已创建的 ID 应返回 true")
+
+	// Count 带 where 条件（Modify 分支）：只统计命中行
+	cnt, err := repo.Count(ctx, []func(*sql.Selector){
+		func(s *sql.Selector) { s.Where(sql.EQ(planquota.FieldQuotaValue, 11)) },
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "带 where 的 Count 应只统计命中行")
+
+	cnt, err = repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "无过滤 Count 应为 1")
+}
+
+// TestPlanQuotaRepoSqlite_CreateWithPlanID 验证带 PlanId 的创建真实落外键
+// （回归：原条件写反导致带 planId 也落 NULL），及重复 ID 创建的失败分支。
+func TestPlanQuotaRepoSqlite_CreateWithPlanID(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanQuotaRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	planRow, err := entClient.Client().Plan.Create().
+		SetName("配额挂靠套餐").
+		Save(ctx)
+	require.NoError(t, err, "直建父套餐应成功")
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePlanQuotaRequest{
+		Data: &identityV1.PlanQuota{
+			PlanId:     trans.Ptr(planRow.ID),
+			QuotaType:  identityV1.PlanQuota_STORAGE.Enum(),
+			QuotaValue: trans.Ptr(uint64(5)),
+		},
+	}), "带 PlanId 的创建应成功")
+
+	// plan 外键直查：带 PlanId 的行应挂在父套餐上（而非 NULL）
+	withPlan, err := entClient.Client().PlanQuota.Query().
+		Where(planquota.HasPlanWith(plan.IDEQ(planRow.ID))).
+		Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, withPlan, "PlanId 应落库为外键而非 NULL")
+
+	// 重复 PlanId 幂等场景不存在唯一约束；改用显式已占用的主键 ID 验证失败分支：
+	// 建第一条时未显式给 ID（自增），先查再以该 ID 重建 → 主键冲突回滚。
+	existing, err := entClient.Client().PlanQuota.Query().Only(ctx)
+	require.NoError(t, err)
+	require.Error(t, repo.Create(ctx, &identityV1.CreatePlanQuotaRequest{
+		Data: &identityV1.PlanQuota{
+			Id:        trans.Ptr(existing.ID),
+			QuotaType: identityV1.PlanQuota_USER_LIMIT.Enum(),
+		},
+	}), "重复 ID 的创建应失败")
+}
+
+// TestPlanQuotaRepoSqlite_UpdateAllowMissingCreates 验证 allowMissing 的 upsert 语义
+// （与服务层契约一致：svc.Update 先把 Data.Id 置为 req Id）。
+func TestPlanQuotaRepoSqlite_UpdateAllowMissingCreates(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanQuotaRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	const missingID = int64(950001)
+	require.NoError(t, repo.Update(ctx, &identityV1.UpdatePlanQuotaRequest{
+		Id:           missingID,
+		AllowMissing: trans.Ptr(true),
+		Data: &identityV1.PlanQuota{
+			Id:         trans.Ptr(missingID),
+			QuotaType:  identityV1.PlanQuota_USER_LIMIT.Enum(),
+			QuotaValue: trans.Ptr(uint64(99)),
+		},
+	}), "allowMissing 且目标不存在时应转为创建")
+
+	row, err := entClient.Client().PlanQuota.Get(ctx, missingID)
+	require.NoError(t, err)
+	require.NotNil(t, row.QuotaValue)
+	require.Equal(t, uint64(99), *row.QuotaValue, "upsert 行应按请求数据落库")
+}
+
+// TestPlanQuotaRepoSqlite_DeleteNotFound 验证删除不存在配额的 NotFound 分支。
+func TestPlanQuotaRepoSqlite_DeleteNotFound(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPlanQuotaRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	err := repo.Delete(ctx, 9999999)
+	require.Error(t, err, "删除不存在的配额应返回 NotFound")
+	require.Contains(t, err.Error(), "not found", "应返回 not found 语义")
+}
+
+// TestNewPlanQuotaRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewPlanQuotaRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewPlanQuotaRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Zero(t, cnt, "空库 Count 应为 0")
 }

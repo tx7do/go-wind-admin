@@ -3,6 +3,8 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"time"
 
 	"github.com/stretchr/testify/require"
@@ -185,4 +187,67 @@ func TestMembershipPositionRepoSqlite_ExcludeExpired(t *testing.T) {
 	rowCount, err := repo.entClient.Client().MembershipPosition.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, rowCount, "清理后 sys_membership_positions 计数应归零")
+}
+
+// TestMembershipPositionRepoSqlite_GuardsAndCleanByPositionID 验证零值/空集早退守卫
+// 与此前未覆盖的单岗位清理路径（CleanRelationsByPositionID，非零 ID 真实删除）。
+func TestMembershipPositionRepoSqlite_GuardsAndCleanByPositionID(t *testing.T) {
+	repo := newMembershipPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 零值/空集早退：不触库、不报错（tx 传 nil 以证早退发生在使用 tx 之前）
+	require.NoError(t, repo.CleanRelationsByMembershipID(ctx, nil, 0), "membershipID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByMembershipIDs(ctx, nil, nil), "空 membership 集合应直接返回")
+	require.NoError(t, repo.CleanRelationsByPositionID(ctx, nil, 0), "positionID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByPositionIDs(ctx, nil, []int64{}), "空岗位集合应直接返回")
+	require.NoError(t, repo.RemovePositionsFromMembership(ctx, 0, []int64{9301}), "membershipID=0 应直接返回")
+	require.NoError(t, repo.RemovePositionsFromMembership(ctx, 8301, nil), "空 ids 应直接返回")
+	require.NoError(t, repo.AssignMembershipPositions(ctx, nil, 0, []*identityV1.MembershipPosition{
+		{MembershipId: trans.Ptr(int64(8301)), PositionId: trans.Ptr(int64(9301))},
+	}), "membershipID=0 的分配应直接返回")
+
+	positionIDs, err := repo.ListPositionIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, positionIDs, "membershipID=0 应返回空集")
+
+	membershipIDs, err := repo.ListMembershipIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, membershipIDs, "positionID=0 应返回空集")
+
+	byPositions, err := repo.ListMembershipIDsByPositionIDs(ctx, nil, false)
+	require.NoError(t, err)
+	require.Nil(t, byPositions, "空岗位集合应返回 nil")
+
+	// 单岗位清理：两个岗位各挂一条关联，按岗位甲清理后仅剩岗位乙
+	const (
+		testMembershipID = int64(8501)
+		testPosA         = int64(9501)
+		testPosB         = int64(9502)
+	)
+	tx, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	require.NoError(t, repo.AssignMembershipPositions(ctx, tx, testMembershipID, []*identityV1.MembershipPosition{
+		{MembershipId: trans.Ptr(testMembershipID), PositionId: trans.Ptr(testPosA), Status: trans.Ptr(identityV1.MembershipPosition_ACTIVE)},
+		{MembershipId: trans.Ptr(testMembershipID), PositionId: trans.Ptr(testPosB), Status: trans.Ptr(identityV1.MembershipPosition_ACTIVE)},
+	}))
+	require.NoError(t, repo.CleanRelationsByPositionID(ctx, tx, testPosA), "按单岗位清理应成功")
+	require.NoError(t, tx.Commit())
+
+	positionIDs, err = repo.ListPositionIDs(ctx, testMembershipID, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{testPosB}, positionIDs, "单岗位清理后应仅剩另一岗位的关联")
+}
+
+// TestNewMembershipPositionRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewMembershipPositionRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewMembershipPositionRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	ids, err := repo.ListPositionIDs(ctx, 0, false)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Empty(t, ids, "零 ID 查询应返回空集")
 }

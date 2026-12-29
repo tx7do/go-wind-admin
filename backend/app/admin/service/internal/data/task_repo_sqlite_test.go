@@ -3,7 +3,10 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
@@ -310,4 +313,209 @@ func TestTaskRepoSqlite_Delete(t *testing.T) {
 	cnt, err := repo.entClient.Client().Task.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, cnt, "Delete 后表内行数应为 0")
+}
+
+// TestTaskRepoSqlite_CountIsExist 验证 Count（无/有 where 条件）与 IsExist。
+func TestTaskRepoSqlite_CountIsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Zero(t, cnt, "空表 Count 应为 0")
+
+	_, err = repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{TypeName: trans.Ptr("sqlite_task_count_a")},
+	})
+	require.NoError(t, err)
+	_, err = repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{TypeName: trans.Ptr("sqlite_task_count_b")},
+	})
+	require.NoError(t, err)
+
+	cnt, err = repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "无过滤 Count 应为 2")
+
+	// 带 where 条件：只统计命中行
+	cnt, err = repo.Count(ctx, []func(*sql.Selector){
+		func(s *sql.Selector) { s.Where(sql.EQ(task.FieldTypeName, "sqlite_task_count_a")) },
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "带 where 的 Count 应只统计命中行")
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID 应返回 false")
+
+	rows, err := repo.entClient.Client().Task.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err = repo.IsExist(ctx, rows[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已创建的 ID 应返回 true")
+}
+
+// TestTaskRepoSqlite_GetByTypeNameInTenantScope 验证具名租户上下文按 type_name
+// 查询的命中分支（平台上下文拒绝分支已有专测）。
+func TestTaskRepoSqlite_GetByTypeNameInTenantScope(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{
+			TenantId: trans.Ptr(int64(31)),
+			TypeName: trans.Ptr("sqlite_task_tenant_scope"),
+		},
+	})
+	require.NoError(t, err)
+
+	tenantCtx := newTenantViewerContext(7, 31)
+	hit, err := repo.Get(tenantCtx, &taskV1.GetTaskRequest{
+		QueryBy: &taskV1.GetTaskRequest_TypeName{TypeName: "sqlite_task_tenant_scope"},
+	})
+	require.NoError(t, err, "具名租户上下文按 type_name 查询应命中")
+	require.Equal(t, "sqlite_task_tenant_scope", hit.GetTypeName())
+
+	// 租户上下文查不存在的 type_name
+	_, err = repo.Get(tenantCtx, &taskV1.GetTaskRequest{
+		QueryBy: &taskV1.GetTaskRequest_TypeName{TypeName: "no_such_task_type_name"},
+	})
+	require.Error(t, err, "不存在的 type_name 应返回错误")
+}
+
+// TestTaskRepoSqlite_NilGuards 验证各入口的 nil / 空缺参数守卫。
+func TestTaskRepoSqlite_NilGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "List(nil) 应返回 BadRequest")
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应返回 BadRequest")
+	_, err = repo.Create(ctx, nil)
+	require.Error(t, err, "Create(nil) 应返回 BadRequest")
+	_, err = repo.Create(ctx, &taskV1.CreateTaskRequest{})
+	require.Error(t, err, "Create(无 Data) 应返回 BadRequest")
+	_, err = repo.Update(ctx, nil)
+	require.Error(t, err, "Update(nil) 应返回 BadRequest")
+	_, err = repo.Update(ctx, &taskV1.UpdateTaskRequest{})
+	require.Error(t, err, "Update(无 Data) 应返回 BadRequest")
+	_, err = repo.Update(ctx, &taskV1.UpdateTaskRequest{Data: &taskV1.Task{TypeName: trans.Ptr("缺ID")}})
+	require.Error(t, err, "Update(id=0) 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, nil), "Delete(nil) 应返回 BadRequest")
+}
+
+// TestTaskRepoSqlite_CreateDuplicateTypeNameIsBadRequest 验证 (tenant_id, type_name)
+// 唯一约束冲突按用户可纠正的输入错误返回 BadRequest（而非 500）。
+func TestTaskRepoSqlite_CreateDuplicateTypeNameIsBadRequest(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{
+			TenantId: trans.Ptr(int64(32)),
+			TypeName: trans.Ptr("sqlite_task_dup_type_name"),
+		},
+	})
+	require.NoError(t, err)
+
+	_, err = repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{
+			TenantId: trans.Ptr(int64(32)),
+			TypeName: trans.Ptr("sqlite_task_dup_type_name"),
+		},
+	})
+	require.Error(t, err, "同租户重复 type_name 的创建应失败")
+	require.Contains(t, err.Error(), "already exists", "约束冲突应返回可读的重复提示（400 语义）")
+}
+
+// TestTaskRepoSqlite_CreateWithTaskOptionsAndExplicitID 验证 TaskOptions 透传与
+// 显式 ID 创建。
+func TestTaskRepoSqlite_CreateWithTaskOptionsAndExplicitID(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.Create(ctx, &taskV1.CreateTaskRequest{
+		Data: &taskV1.Task{
+			Id:          trans.Ptr(int64(930001)),
+			TypeName:    trans.Ptr("sqlite_task_explicit_id"),
+			TaskOptions: &taskV1.TaskOption{MaxRetry: trans.Ptr(uint32(3))},
+		},
+	})
+	require.NoError(t, err, "显式 ID 创建应成功")
+	require.Equal(t, int64(930001), created.GetId(), "Create 回显应携带显式 ID")
+
+	row, err := entClient.Client().Task.Get(ctx, 930001)
+	require.NoError(t, err)
+	require.Equal(t, "sqlite_task_explicit_id", *row.TypeName)
+	require.NotNil(t, row.TaskOptions, "TaskOptions 应落库")
+}
+
+// TestTaskRepoSqlite_UpdateAllowMissingCreates 验证 allowMissing 的 upsert 语义
+// （与服务层契约一致：svc.Update 先把 Data.Id 置为 req Id）。
+func TestTaskRepoSqlite_UpdateAllowMissingCreates(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.Update(ctx, &taskV1.UpdateTaskRequest{
+		Id:           int64(930002),
+		AllowMissing: trans.Ptr(true),
+		Data: &taskV1.Task{
+			Id:       trans.Ptr(int64(930002)),
+			TypeName: trans.Ptr("sqlite_task_upsert"),
+			Remark:   trans.Ptr("upsert 备注"),
+		},
+	})
+	require.NoError(t, err, "allowMissing 且目标不存在时应转为创建")
+	require.Equal(t, int64(930002), created.GetId())
+
+	row, err := entClient.Client().Task.Get(ctx, 930002)
+	require.NoError(t, err)
+	require.Equal(t, "sqlite_task_upsert", *row.TypeName)
+}
+
+// TestTaskRepoSqlite_DeleteNotFound 验证删除不存在任务的 NotFound 分支。
+func TestTaskRepoSqlite_DeleteNotFound(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newTaskRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	err := repo.Delete(ctx, &taskV1.DeleteTaskRequest{
+		QueryBy: &taskV1.DeleteTaskRequest_Id{Id: 9999999},
+	})
+	require.Error(t, err, "删除不存在的任务应返回 NotFound")
+	require.Contains(t, err.Error(), "not found", "应返回 not found 语义")
+}
+
+// TestDefaultTaskName 钉死任务名回退规则：name 空缺/空白时回退 type_name，
+// 两者皆缺时保持原 name。
+func TestDefaultTaskName(t *testing.T) {
+	name := trans.Ptr("显式任务名")
+	typeName := trans.Ptr("type_name_回退")
+
+	require.Same(t, name, defaultTaskName(name, typeName), "name 非空时优先 name")
+	require.Same(t, typeName, defaultTaskName(nil, typeName), "name 缺失时回退 type_name")
+	require.Same(t, typeName, defaultTaskName(trans.Ptr("   "), typeName), "name 纯空白视同缺失回退 type_name")
+	require.Nil(t, defaultTaskName(nil, nil), "两者皆缺时返回原 name（nil）")
+	blank := trans.Ptr("  ")
+	require.Same(t, blank, defaultTaskName(blank, nil), "两者皆空白时返回原 name 指针")
+}
+
+// TestNewTaskRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配（log 换
+// NopLogger），并以一次零依赖读操作验证装配可用。
+func TestNewTaskRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewTaskRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Zero(t, cnt, "空库 Count 应为 0")
 }

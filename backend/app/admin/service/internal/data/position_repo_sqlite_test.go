@@ -4,9 +4,12 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	"github.com/stretchr/testify/require"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -289,4 +292,224 @@ func TestPositionRepoSqlite_Delete(t *testing.T) {
 	count, err = repo.entClient.Client().Position.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, count, "表内计数应保持为 0")
+}
+
+// TestPositionRepoSqlite_NilGuards 验证各入口对 nil / 空缺参数的 BadRequest 守卫。
+func TestPositionRepoSqlite_NilGuards(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "List(nil) 应返回 BadRequest")
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, nil), "Create(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, &identityV1.CreatePositionRequest{}), "Create(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, nil), "Update(nil) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePositionRequest{}), "Update(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &identityV1.UpdatePositionRequest{
+		Data: &identityV1.Position{Name: trans.Ptr("缺ID")},
+	}), "Update(id=0) 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, nil), "Delete(nil) 应返回 BadRequest")
+
+	// 空表 Count 是合法零值
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Zero(t, cnt, "空表 Count 应为 0")
+}
+
+// TestPositionRepoSqlite_CountIsExist 验证 Count（无/有过滤条件）与 IsExist。
+func TestPositionRepoSqlite_CountIsExist(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{Name: trans.Ptr("COUNT标记职位-甲"), Code: trans.Ptr("POS_SQLITE_CNT_1"), Status: identityV1.Position_ON.Enum()},
+	}))
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{Name: trans.Ptr("COUNT无关职位-乙"), Code: trans.Ptr("POS_SQLITE_CNT_2"), Status: identityV1.Position_ON.Enum()},
+	}))
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 2, cnt, "无过滤 Count 应为 2")
+
+	// 带过滤条件（contains 语义）：只统计命中行
+	cnt, err = repo.Count(ctx, &paginationV1.PagingRequest{
+		FilteringType: &paginationV1.PagingRequest_Query{
+			Query: `{"name__contains":"COUNT标记"}`,
+		},
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "带过滤的 Count 应只统计命中行")
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID 应返回 false")
+
+	rows, err := repo.entClient.Client().Position.Query().All(ctx)
+	require.NoError(t, err)
+	exist, err = repo.IsExist(ctx, int64(rows[0].ID))
+	require.NoError(t, err)
+	require.True(t, exist, "已创建的 ID 应返回 true")
+}
+
+// TestPositionRepoSqlite_ListPositionByIds 验证按 ID 集合查询：命中返回对应行
+// （type 经 backfill 回填），空集合返回空切片。
+func TestPositionRepoSqlite_ListPositionByIds(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	empty, err := repo.ListPositionByIds(ctx, nil)
+	require.NoError(t, err)
+	require.NotNil(t, empty, "空 ID 集合应返回非 nil 空切片")
+	require.Empty(t, empty)
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			Name:   trans.Ptr("按ID查职位"),
+			Code:   trans.Ptr("POS_SQLITE_BYIDS_1"),
+			Status: identityV1.Position_ON.Enum(),
+			Type:   identityV1.Position_LEADER.Enum(),
+		},
+	}))
+	rows, err := repo.entClient.Client().Position.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	createdID := int64(rows[0].ID)
+
+	items, err := repo.ListPositionByIds(ctx, []int64{createdID, 987654})
+	require.NoError(t, err)
+	require.Len(t, items, 1, "含不存在 ID 的集合应只返回存在的行")
+	require.Equal(t, createdID, items[0].GetId())
+	require.Equal(t, identityV1.Position_LEADER, items[0].GetType(), "读视图应回填 type 枚举")
+
+	// 命中行读视图顺带核验 queryEnumsAndBackfill 的回填依赖 ent 行数据
+	require.Equal(t, identityV1.Position_ON, items[0].GetStatus())
+}
+
+// TestPositionRepoSqlite_GetByNameCodeInTenantScope 验证具名租户上下文（tid>0）
+// 按 name / code 查询的命中分支（平台上下文拒绝分支已有专测）。
+func TestPositionRepoSqlite_GetByNameCodeInTenantScope(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			TenantId: trans.Ptr(int64(41)),
+			Name:     trans.Ptr("租户职位-按名查"),
+			Code:     trans.Ptr("POS_SQLITE_TENANT_41"),
+			Status:   identityV1.Position_ON.Enum(),
+		},
+	}))
+
+	// 数据范围闸门要求租户用户上下文携带显式数据范围（ALL=全量放行），
+	// 无范围的裸用户上下文会被 PermissionRule 以 no data scope defined 拒绝。
+	tenantCtx := viewer.WithContext(context.Background(), viewer.NewUserContext(7, 41, 0, "", []viewer.DataScope{{ScopeType: viewer.ScopeTypeAll}}))
+
+	byName, err := repo.Get(tenantCtx, &identityV1.GetPositionRequest{
+		QueryBy: &identityV1.GetPositionRequest_Name{Name: "租户职位-按名查"},
+	})
+	require.NoError(t, err, "具名租户上下文按 name 查询应命中")
+	require.Equal(t, "租户职位-按名查", byName.GetName())
+
+	byCode, err := repo.Get(tenantCtx, &identityV1.GetPositionRequest{
+		QueryBy: &identityV1.GetPositionRequest_Code{Code: "POS_SQLITE_TENANT_41"},
+	})
+	require.NoError(t, err, "具名租户上下文按 code 查询应命中")
+	require.Equal(t, "POS_SQLITE_TENANT_41", byCode.GetCode())
+}
+
+// TestPositionRepoSqlite_UpdateAllowMissingCreates 验证 allowMissing 的 upsert 语义
+// （与服务层契约一致：svc.Update 先把 Data.Id 置为 req Id）。
+func TestPositionRepoSqlite_UpdateAllowMissingCreates(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	const missingID = int64(940001)
+	require.NoError(t, repo.Update(ctx, &identityV1.UpdatePositionRequest{
+		Id:           missingID,
+		AllowMissing: trans.Ptr(true),
+		Data: &identityV1.Position{
+			Id:     trans.Ptr(missingID),
+			Name:   trans.Ptr("upsert出来的职位"),
+			Code:   trans.Ptr("POS_SQLITE_UPSERT_1"),
+			Status: identityV1.Position_ON.Enum(),
+		},
+	}), "allowMissing 且目标不存在时应转为创建")
+
+	row, err := repo.entClient.Client().Position.Get(ctx, missingID)
+	require.NoError(t, err)
+	require.Equal(t, "upsert出来的职位", *row.Name, "upsert 行应按请求数据落库")
+}
+
+// TestPositionRepoSqlite_CreateDuplicateCodeError 验证 (tenant_id, code) 唯一约束
+// 冲突走插入失败分支（500 语义），不落重复行。
+func TestPositionRepoSqlite_CreateDuplicateCodeError(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			TenantId: trans.Ptr(int64(42)),
+			Name:     trans.Ptr("重码职位-先到"),
+			Code:     trans.Ptr("POS_SQLITE_DUP_CODE"),
+			Status:   identityV1.Position_ON.Enum(),
+		},
+	}), "首次创建应成功")
+
+	err := repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			TenantId: trans.Ptr(int64(42)),
+			Name:     trans.Ptr("重码职位-后到"),
+			Code:     trans.Ptr("POS_SQLITE_DUP_CODE"),
+			Status:   identityV1.Position_ON.Enum(),
+		},
+	})
+	require.Error(t, err, "同租户重复 code 的创建应失败")
+
+	cnt, err := repo.entClient.Client().Position.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "失败的创建不应落行")
+}
+
+// TestPositionRepoSqlite_QueryEnumsBackfillNoop 验证 queryEnumsAndBackfill 对空
+// 输入直接返回（早退分支）。
+func TestPositionRepoSqlite_QueryEnumsBackfillNoop(t *testing.T) {
+	repo := newPositionRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	require.NotPanics(t, func() {
+		repo.queryEnumsAndBackfill(ctx, nil)
+	}, "空 items 应直接返回不查询")
+
+	// 有 items 时正常回填路径
+	require.NoError(t, repo.Create(ctx, &identityV1.CreatePositionRequest{
+		Data: &identityV1.Position{
+			Name:   trans.Ptr("回填职位"),
+			Code:   trans.Ptr("POS_SQLITE_BACKFILL_1"),
+			Status: identityV1.Position_ON.Enum(),
+			Type:   identityV1.Position_MANAGER.Enum(),
+		},
+	}))
+	items := []*identityV1.Position{{Id: trans.Ptr(int64(1)), Name: trans.Ptr("占位-等待回填")}}
+	rows, err := repo.entClient.Client().Position.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	items[0].Id = trans.Ptr(int64(rows[0].ID))
+	repo.queryEnumsAndBackfill(ctx, items)
+	require.Equal(t, identityV1.Position_MANAGER, items[0].GetType(), "回填后 type 应为落库值")
+}
+
+// TestNewPositionRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewPositionRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewPositionRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Zero(t, cnt, "空库 Count 应为 0")
 }

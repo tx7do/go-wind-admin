@@ -3,6 +3,8 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"time"
 
 	"github.com/stretchr/testify/require"
@@ -305,4 +307,127 @@ func TestUserRoleRepoSqlite_BindingOwnershipValidation(t *testing.T) {
 	defer func() { _ = tx2.Rollback() }()
 	require.NoError(t, repo.validateRoleBindingOwnership(sysCtx, tx2, []int64{platformRole.ID, ghostRoleID}),
 		"系统上下文应跳过归属校验")
+}
+
+// TestUserRoleRepoSqlite_GuardsAndCleanByRole 验证零值/空集早退守卫、
+// 此前未覆盖的按角色清理路径（CleanRelationsByRoleID / CleanRelationsByRoleIDs），
+// 以及 AssignUserRole 的空数据早退、成功与归属校验拒绝分支。
+func TestUserRoleRepoSqlite_GuardsAndCleanByRole(t *testing.T) {
+	repo := newUserRoleRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 零值/空集早退：不触库、不报错（tx 传 nil 以证早退发生在使用 tx 之前）
+	require.NoError(t, repo.CleanRelationsByUserID(ctx, nil, 0), "userID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByUserIDs(ctx, nil, nil), "空用户集合应直接返回")
+	require.NoError(t, repo.CleanRelationsByRoleID(ctx, nil, 0), "roleID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByRoleIDs(ctx, nil, nil), "空角色集合应直接返回")
+	require.NoError(t, repo.RemoveRolesFromUser(ctx, 0, []int64{2201}), "userID=0 应直接返回")
+	require.NoError(t, repo.RemoveRolesFromUser(ctx, 1101, nil), "空角色集合应直接返回")
+	require.NoError(t, repo.AssignUserRole(ctx, nil, nil), "nil 数据应直接返回")
+	require.NoError(t, repo.AssignUserRoles(ctx, nil, 0, nil), "userID=0 应直接返回")
+	require.NoError(t, repo.AssignUserRoles(ctx, nil, 1101, nil), "空数据应直接返回")
+
+	roleIDs, err := repo.ListRoleIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, roleIDs, "userID=0 应返回空集")
+
+	userIDs, err := repo.ListUserIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, userIDs, "roleID=0 应返回空集")
+
+	byRoles, err := repo.ListUserIDsByRoleIDs(ctx, nil, false)
+	require.NoError(t, err)
+	require.Nil(t, byRoles, "空角色集合应返回 nil")
+
+	// 空角色集合的归属校验早退
+	tx, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	require.NoError(t, repo.validateRoleBindingOwnership(ctx, tx, nil), "空角色集合应直接通过")
+
+	// 按角色清理：用户挂两个角色，先按角色甲单独清理，再按角色乙批量清理
+	const (
+		testUserID = int64(1201)
+		testRoleA  = int64(2301)
+		testRoleB  = int64(2302)
+	)
+	require.NoError(t, repo.AssignUserRoles(ctx, tx, testUserID, []*permissionV1.UserRole{
+		{UserId: trans.Ptr(testUserID), RoleId: trans.Ptr(testRoleA), Status: trans.Ptr(permissionV1.UserRole_ACTIVE)},
+		{UserId: trans.Ptr(testUserID), RoleId: trans.Ptr(testRoleB), Status: trans.Ptr(permissionV1.UserRole_ACTIVE)},
+	}), "批量分配两条用户-角色关联应成功")
+	require.NoError(t, repo.CleanRelationsByRoleID(ctx, tx, testRoleA), "按单角色清理应成功")
+	require.NoError(t, tx.Commit())
+
+	roleIDs, err = repo.ListRoleIDs(ctx, testUserID, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{testRoleB}, roleIDs, "按角色甲清理后应仅剩角色乙的关联")
+
+	tx2, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx2.Rollback() }()
+	require.NoError(t, repo.CleanRelationsByRoleIDs(ctx, tx2, []int64{testRoleB}), "按角色集合清理应成功")
+	require.NoError(t, tx2.Commit())
+
+	roleIDs, err = repo.ListRoleIDs(ctx, testUserID, false)
+	require.NoError(t, err)
+	require.Empty(t, roleIDs, "按角色集合清理后应无剩余关联")
+}
+
+// TestUserRoleRepoSqlite_AssignUserRolePaths 验证 AssignUserRole 的成功路径与
+// 归属校验拒绝路径（租户上下文绑不可见角色 → BadRequest 向上传播）。
+func TestUserRoleRepoSqlite_AssignUserRolePaths(t *testing.T) {
+	repo := newUserRoleRepoSqlite(t)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	const (
+		testUserID = int64(1202)
+		tenantID   = int64(43)
+	)
+
+	// 系统上下文：跳过归属校验，直接落行
+	tx, err := repo.entClient.Client().Tx(sysCtx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	require.NoError(t, repo.AssignUserRole(sysCtx, tx, &permissionV1.UserRole{
+		UserId: trans.Ptr(testUserID),
+		RoleId: trans.Ptr(int64(2303)),
+		Status: trans.Ptr(permissionV1.UserRole_ACTIVE),
+	}), "系统上下文的单条分配应成功")
+	require.NoError(t, tx.Commit())
+
+	roleIDs, err := repo.ListRoleIDs(sysCtx, testUserID, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{2303}, roleIDs, "单条分配应落库")
+
+	// 租户上下文绑不可见角色：validate 失败 → AssignUserRole 原样返回 BadRequest
+	_, err = repo.entClient.Client().Role.Create().
+		SetName("平台角色-单条").
+		SetCode("PLATFORM_ROLE_SINGLE").
+		SetTenantID(0).
+		Save(sysCtx)
+	require.NoError(t, err)
+
+	tenantCtx := crudViewer.WithContext(sysCtx, crudViewer.NewUserContext(999, tenantID, 0, "", nil))
+	tx3, err := repo.entClient.Client().Tx(tenantCtx)
+	require.NoError(t, err)
+	defer func() { _ = tx3.Rollback() }()
+	err = repo.AssignUserRole(tenantCtx, tx3, &permissionV1.UserRole{
+		UserId: trans.Ptr(testUserID),
+		RoleId: trans.Ptr(int64(1)), // platform:admin 种子角色恒为 id=1，租户 viewer 不可见
+	})
+	require.Error(t, err, "租户上下文绑不可见角色应被归属校验拒绝")
+	require.True(t, permissionV1.IsBadRequest(err), "应返回 BadRequest 语义")
+}
+
+// TestNewUserRoleRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewUserRoleRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewUserRoleRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	ids, err := repo.ListRoleIDs(ctx, 0, false)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Empty(t, ids, "零 ID 查询应返回空集")
 }

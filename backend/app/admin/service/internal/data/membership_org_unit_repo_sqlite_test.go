@@ -3,6 +3,8 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"time"
 
 	"github.com/stretchr/testify/require"
@@ -190,4 +192,67 @@ func TestMembershipOrgUnitRepoSqlite_ExcludeExpired(t *testing.T) {
 	rowCount, err := repo.entClient.Client().MembershipOrgUnit.Query().Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, rowCount, "清理后 sys_membership_org_units 计数应归零")
+}
+
+// TestMembershipOrgUnitRepoSqlite_GuardsAndCleanByOrgUnitID 验证零值/空集早退守卫
+// 与此前未覆盖的单单元清理路径（CleanRelationsByOrgUnitID，非零 ID 真实删除）。
+func TestMembershipOrgUnitRepoSqlite_GuardsAndCleanByOrgUnitID(t *testing.T) {
+	repo := newMembershipOrgUnitRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 零值/空集早退：不触库、不报错（tx 传 nil 以证早退发生在使用 tx 之前）
+	require.NoError(t, repo.CleanRelationsByMembershipID(ctx, nil, 0), "membershipID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByMembershipIDs(ctx, nil, nil), "空 membership 集合应直接返回")
+	require.NoError(t, repo.CleanRelationsByOrgUnitID(ctx, nil, 0), "orgUnitID=0 应直接返回")
+	require.NoError(t, repo.CleanRelationsByOrgUnitIDs(ctx, nil, []int64{}), "空单元集合应直接返回")
+	require.NoError(t, repo.RemoveOrgUnitsFromMembership(ctx, 0, []int64{9201}), "membershipID=0 应直接返回")
+	require.NoError(t, repo.RemoveOrgUnitsFromMembership(ctx, 8201, nil), "空 ids 应直接返回")
+	require.NoError(t, repo.AssignMembershipOrgUnits(ctx, nil, 0, []*identityV1.MembershipOrgUnit{
+		{MembershipId: trans.Ptr(int64(8201)), OrgUnitId: trans.Ptr(int64(9201))},
+	}), "membershipID=0 的分配应直接返回")
+
+	unitIDs, err := repo.ListOrgUnitIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, unitIDs, "membershipID=0 应返回空集")
+
+	membershipIDs, err := repo.ListMembershipIDs(ctx, 0, false)
+	require.NoError(t, err)
+	require.Empty(t, membershipIDs, "orgUnitID=0 应返回空集")
+
+	byUnits, err := repo.ListMembershipIDsByOrgUnitIDs(ctx, nil, false)
+	require.NoError(t, err)
+	require.Nil(t, byUnits, "空单元集合应返回 nil")
+
+	// 单单元清理：两个单元各挂一条关联，按 unitA 清理后仅剩 unitB
+	const (
+		testMembershipID = int64(8401)
+		testUnitA        = int64(9401)
+		testUnitB        = int64(9402)
+	)
+	tx, err := repo.entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	require.NoError(t, repo.AssignMembershipOrgUnits(ctx, tx, testMembershipID, []*identityV1.MembershipOrgUnit{
+		{MembershipId: trans.Ptr(testMembershipID), OrgUnitId: trans.Ptr(testUnitA), IsPrimary: trans.Ptr(false), Status: trans.Ptr(identityV1.MembershipOrgUnit_ACTIVE)},
+		{MembershipId: trans.Ptr(testMembershipID), OrgUnitId: trans.Ptr(testUnitB), IsPrimary: trans.Ptr(true), Status: trans.Ptr(identityV1.MembershipOrgUnit_ACTIVE)},
+	}))
+	require.NoError(t, repo.CleanRelationsByOrgUnitID(ctx, tx, testUnitA), "按单单元清理应成功")
+	require.NoError(t, tx.Commit())
+
+	unitIDs, err = repo.ListOrgUnitIDs(ctx, testMembershipID, false)
+	require.NoError(t, err)
+	require.Equal(t, []int64{testUnitB}, unitIDs, "单单元清理后应仅剩另一单元的关联")
+}
+
+// TestNewMembershipOrgUnitRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewMembershipOrgUnitRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewMembershipOrgUnitRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	ids, err := repo.ListOrgUnitIDs(ctx, 0, false)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Empty(t, ids, "零 ID 查询应返回空集")
 }

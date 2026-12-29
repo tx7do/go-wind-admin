@@ -4,6 +4,8 @@ import (
 	"context"
 	"strconv"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
@@ -14,10 +16,13 @@ import (
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
 
+	authenticationV1 "go-wind-admin/api/gen/go/authentication/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/permissiongroup"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
+	"go-wind-admin/pkg/constants"
+	"go-wind-admin/pkg/middleware/auth"
 )
 
 // newPermissionGroupRepoSqlite 在给定 enttest client 上白盒构造 PermissionGroupRepo，
@@ -376,4 +381,335 @@ func TestPermissionGroupRepoSqlite_UpdateExplicitZeroParentMovesToRoot(t *testin
 	require.NotNil(t, childRow.Path)
 	require.Equal(t, "/"+strconv.FormatInt(child.GetId(), 10)+"/", *childRow.Path,
 		"移根后物化路径应重算为根路径 /<自身ID>/")
+}
+
+// TestPermissionGroupRepoSqlite_NilGuards 验证各入口对 nil / 空缺参数的 BadRequest 守卫。
+func TestPermissionGroupRepoSqlite_NilGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil, false)
+	require.Error(t, err, "List(nil) 应返回 BadRequest")
+
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应返回 BadRequest")
+
+	_, err = repo.Create(ctx, nil)
+	require.Error(t, err, "Create(nil) 应返回 BadRequest")
+	_, err = repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{})
+	require.Error(t, err, "Create(无 Data) 应返回 BadRequest")
+
+	require.Error(t, repo.Update(ctx, nil), "Update(nil) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &permissionV1.UpdatePermissionGroupRequest{}), "Update(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &permissionV1.UpdatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("缺ID")},
+	}), "Update(id=0) 应返回 BadRequest")
+
+	require.Error(t, repo.Delete(ctx, nil), "Delete(nil) 应返回 BadRequest")
+
+	// Truncate 对空表是合法零操作
+	require.NoError(t, repo.Truncate(ctx), "空表 Truncate 应成功")
+}
+
+// TestPermissionGroupRepoSqlite_IsExist 验证 IsExist 的命中与未命中。
+func TestPermissionGroupRepoSqlite_IsExist(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID 应返回 false")
+
+	dto, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("存在性分组")},
+	})
+	require.NoError(t, err)
+
+	exist, err = repo.IsExist(ctx, dto.GetId())
+	require.NoError(t, err)
+	require.True(t, exist, "已创建的 ID 应返回 true")
+}
+
+// TestPermissionGroupRepoSqlite_BatchCreate 验证批量创建：批内父子链的物化路径
+// 在批量插入后按 parent 链 BFS 重算（批内子节点由其批内父的 relocate 覆盖）。
+func TestPermissionGroupRepoSqlite_BatchCreate(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.BatchCreate(ctx, nil)
+	require.Error(t, err, "BatchCreate(空列表) 应返回 BadRequest")
+
+	const (
+		batchRootID  = int64(910001)
+		batchChildID = int64(910002)
+		batchGrandID = int64(910003)
+	)
+	dtos, err := repo.BatchCreate(ctx, []*permissionV1.PermissionGroup{
+		{Id: trans.Ptr(batchRootID), Name: trans.Ptr("批量根分组"), Module: trans.Ptr("batch-module")},
+		{Id: trans.Ptr(batchChildID), Name: trans.Ptr("批量子分组"), ParentId: trans.Ptr(batchRootID)},
+		{Id: trans.Ptr(batchGrandID), Name: trans.Ptr("批量孙分组"), ParentId: trans.Ptr(batchChildID)},
+	})
+	require.NoError(t, err, "批量创建批内父子链应成功")
+	require.Len(t, dtos, 3, "批量创建应返回全部 DTO")
+
+	rootRow, err := entClient.Client().PermissionGroup.Get(ctx, batchRootID)
+	require.NoError(t, err)
+	require.NotNil(t, rootRow.Path)
+	require.Equal(t, "/910001/", *rootRow.Path, "批内根节点路径应为 /<自身ID>/")
+	childRow, err := entClient.Client().PermissionGroup.Get(ctx, batchChildID)
+	require.NoError(t, err)
+	require.NotNil(t, childRow.Path)
+	require.Equal(t, "/910001/910002/", *childRow.Path, "批内子节点路径应为父路径拼接自身 ID")
+	grandRow, err := entClient.Client().PermissionGroup.Get(ctx, batchGrandID)
+	require.NoError(t, err)
+	require.NotNil(t, grandRow.Path)
+	require.Equal(t, "/910001/910002/910003/", *grandRow.Path, "批内孙节点路径应沿批内链重算")
+
+	// 顺带覆盖 Count 无过滤路径
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 3, cnt, "批量创建后 Count 应为 3")
+}
+
+// TestPermissionGroupRepoSqlite_UpdateParentIDs 验证批量改父：重算受影响节点及
+// 子树的物化路径；空 map 直接返回；把父挂到自己子节点下触发环检测并整体回滚。
+func TestPermissionGroupRepoSqlite_UpdateParentIDs(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// 空 map：零操作
+	require.NoError(t, repo.UpdateParentIDs(ctx, nil), "空 map 应直接返回 nil")
+	require.NoError(t, repo.UpdateParentIDs(ctx, map[int64]int64{}), "空 map 应直接返回 nil")
+
+	parent1, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("改父-原父")},
+	})
+	require.NoError(t, err)
+	parent2, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("改父-新父")},
+	})
+	require.NoError(t, err)
+	child, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("改父-子"), ParentId: trans.Ptr(parent1.GetId())},
+	})
+	require.NoError(t, err)
+
+	// 子节点挪到 parent2 下
+	require.NoError(t, repo.UpdateParentIDs(ctx, map[int64]int64{
+		child.GetId(): parent2.GetId(),
+	}), "改父应成功")
+
+	childRow, err := entClient.Client().PermissionGroup.Get(ctx, child.GetId())
+	require.NoError(t, err)
+	require.NotNil(t, childRow.ParentID)
+	require.Equal(t, parent2.GetId(), *childRow.ParentID, "子节点 parent_id 应指向新父")
+	require.NotNil(t, childRow.Path)
+	require.Equal(t, "/"+strconv.FormatInt(parent2.GetId(), 10)+"/"+strconv.FormatInt(child.GetId(), 10)+"/",
+		*childRow.Path, "改父后物化路径应按新父链重算")
+
+	// 环守卫：另起一对父子，把父挂到它自己的子节点下 → relocate 检测到环报错并整体回滚。
+	cycParent, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("改父-环父")},
+	})
+	require.NoError(t, err)
+	cycChild, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("改父-环子"), ParentId: trans.Ptr(cycParent.GetId())},
+	})
+	require.NoError(t, err)
+	err = repo.UpdateParentIDs(ctx, map[int64]int64{
+		cycParent.GetId(): cycChild.GetId(),
+	})
+	require.Error(t, err, "把父挂到自己子节点下应被环检测拒绝")
+
+	// 回滚后数据原样
+	p1Row, err := entClient.Client().PermissionGroup.Get(ctx, parent1.GetId())
+	require.NoError(t, err)
+	require.Nil(t, p1Row.ParentID, "被拒绝的改父应整体回滚，parent1 仍是根")
+	cRow, err := entClient.Client().PermissionGroup.Get(ctx, child.GetId())
+	require.NoError(t, err)
+	require.NotNil(t, cRow.ParentID)
+	require.Equal(t, parent2.GetId(), *cRow.ParentID, "回滚后子节点挂载关系不变")
+	cpRow, err := entClient.Client().PermissionGroup.Get(ctx, cycParent.GetId())
+	require.NoError(t, err)
+	require.Nil(t, cpRow.ParentID, "环检测拒绝的改父应回滚，环父仍是根")
+	ccRow, err := entClient.Client().PermissionGroup.Get(ctx, cycChild.GetId())
+	require.NoError(t, err)
+	require.NotNil(t, ccRow.ParentID)
+	require.Equal(t, cycParent.GetId(), *ccRow.ParentID, "环子仍挂在环父下")
+}
+
+// TestPermissionGroupRepoSqlite_TruncateBizGroup 验证清空业务数据时保留系统内置
+// 分组（module=sys），以及全表 Truncate。
+func TestPermissionGroupRepoSqlite_TruncateBizGroup(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("系统分组"), Module: trans.Ptr(constants.SystemPermissionModule)},
+	})
+	require.NoError(t, err)
+	_, err = repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("业务分组"), Module: trans.Ptr("biz-module")},
+	})
+	require.NoError(t, err)
+
+	require.NoError(t, repo.TruncateBizGroup(ctx), "清空业务分组应成功")
+
+	rows, err := entClient.Client().PermissionGroup.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1, "清空业务分组后应只剩系统内置分组")
+	require.Equal(t, constants.SystemPermissionModule, *rows[0].Module, "保留的应是 module=sys 的系统分组")
+
+	// 全表清空
+	require.NoError(t, repo.Truncate(ctx), "Truncate 应成功")
+	cnt, err := entClient.Client().PermissionGroup.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, cnt, "Truncate 后表应为空")
+}
+
+// TestPermissionGroupRepoSqlite_UpdateAcyclicGuard 验证换父的环检测前置校验：
+// 挂到自身、挂到自身后代都被拒绝且不落库。
+func TestPermissionGroupRepoSqlite_UpdateAcyclicGuard(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	parent, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("环守卫-父")},
+	})
+	require.NoError(t, err)
+	child, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("环守卫-子"), ParentId: trans.Ptr(parent.GetId())},
+	})
+	require.NoError(t, err)
+
+	// 挂到自身
+	err = repo.Update(ctx, &permissionV1.UpdatePermissionGroupRequest{
+		Id:   parent.GetId(),
+		Data: &permissionV1.PermissionGroup{ParentId: trans.Ptr(parent.GetId())},
+	})
+	require.Error(t, err, "把分组挂到自身应被拒绝")
+
+	// 把父挂到自己的子节点（自身后代）下
+	err = repo.Update(ctx, &permissionV1.UpdatePermissionGroupRequest{
+		Id:   parent.GetId(),
+		Data: &permissionV1.PermissionGroup{ParentId: trans.Ptr(child.GetId())},
+	})
+	require.Error(t, err, "把分组挂到自身后代应被拒绝")
+
+	// 两次被拒的更新都不落库
+	pRow, err := entClient.Client().PermissionGroup.Get(ctx, parent.GetId())
+	require.NoError(t, err)
+	require.Nil(t, pRow.ParentID, "被拒更新不应改动 parent_id")
+
+	// 健康路径：把 child 挂到一个无关新父下 → 环检测放行
+	other, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("环守卫-无关父")},
+	})
+	require.NoError(t, err)
+	require.NoError(t, repo.ensureGroupAcyclicParent(ctx, child.GetId(), other.GetId()),
+		"挂到无关父级不应触发环检测")
+}
+
+// TestPermissionGroupRepoSqlite_UpdateAllowMissingCreates 验证 allowMissing 语义：
+// 目标 ID 不存在时按 upsert 落一条新行（UpdatedBy 转记 CreatedBy）。
+func TestPermissionGroupRepoSqlite_UpdateAllowMissingCreates(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	// 操作人上下文：平台管理员（UserId=7）——repo 层经请求体快照记录操作人。
+	ctx := auth.NewContext(enttest.NewSystemContext(context.Background()), &authenticationV1.UserTokenPayload{
+		UserId:          7,
+		IsPlatformAdmin: trans.Ptr(true),
+	})
+
+	const missingID = int64(910777)
+	// 与服务层契约一致：svc.Update 会先 req.Data.Id = req.GetId() 再调 repo，
+	// upsert 的创建路径依赖 Data.Id 携带目标 ID。
+	require.NoError(t, repo.Update(ctx, &permissionV1.UpdatePermissionGroupRequest{
+		Id:           missingID,
+		AllowMissing: trans.Ptr(true),
+		Data: &permissionV1.PermissionGroup{
+			Id:        trans.Ptr(missingID),
+			Name:      trans.Ptr("upsert出来的分组"),
+			UpdatedBy: trans.Ptr(int64(7)),
+		},
+	}), "allowMissing 且目标不存在时应转为创建")
+
+	row, err := entClient.Client().PermissionGroup.Query().
+		Where(permissiongroup.IDEQ(missingID)).
+		Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "upsert出来的分组", *row.Name, "upsert 行应按请求数据落库")
+	require.NotNil(t, row.CreatedBy)
+	require.Equal(t, int64(7), *row.CreatedBy, "upsert 时 UpdatedBy 应转记为 CreatedBy")
+	require.Nil(t, row.UpdatedBy, "upsert 时不记 UpdatedBy")
+}
+
+// TestPermissionGroupRepoSqlite_ListTreeTravel 验证 List 的树化开关：
+// treeTravel=true 时子节点收进父节点的 Children，顶层只剩根。
+func TestPermissionGroupRepoSqlite_ListTreeTravel(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	parent, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("树化-父")},
+	})
+	require.NoError(t, err)
+	child, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("树化-子"), ParentId: trans.Ptr(parent.GetId())},
+	})
+	require.NoError(t, err)
+
+	flat, err := repo.List(ctx, &paginationV1.PagingRequest{}, false)
+	require.NoError(t, err)
+	require.Len(t, flat.Items, 2, "不树化时应返回全部 2 行")
+
+	tree, err := repo.List(ctx, &paginationV1.PagingRequest{}, true)
+	require.NoError(t, err)
+	require.Equal(t, int64(2), tree.Total, "树化不影响 Total")
+	require.Len(t, tree.Items, 1, "树化后顶层只剩根节点")
+	require.Len(t, tree.Items[0].GetChildren(), 1, "根节点的 Children 应收进子节点")
+	require.Equal(t, child.GetId(), tree.Items[0].GetChildren()[0].GetId(), "Children 应为刚创建的子节点")
+}
+
+// TestPermissionGroupRepoSqlite_CreateDuplicateIDError 验证创建携带已存在 ID 时
+// 走插入失败分支（约束冲突 → 500 语义），事务回滚不落任何行。
+func TestPermissionGroupRepoSqlite_CreateDuplicateIDError(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newPermissionGroupRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	first, err := repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("重ID-先到"), Id: trans.Ptr(int64(910888))},
+	})
+	require.NoError(t, err)
+	require.Equal(t, int64(910888), first.GetId())
+
+	_, err = repo.Create(ctx, &permissionV1.CreatePermissionGroupRequest{
+		Data: &permissionV1.PermissionGroup{Name: trans.Ptr("重ID-后到"), Id: trans.Ptr(int64(910888))},
+	})
+	require.Error(t, err, "重复 ID 的创建应失败")
+
+	cnt, err := entClient.Client().PermissionGroup.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "失败的创建不应落行")
+}
+
+// TestNewPermissionGroupRepo 覆盖生产构造器：经 bootstrap 测试上下文真实装配，
+// 并以一次零依赖读操作验证装配可用。
+func TestNewPermissionGroupRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewPermissionGroupRepo(bctx, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.Zero(t, cnt, "空库 Count 应为 0")
 }

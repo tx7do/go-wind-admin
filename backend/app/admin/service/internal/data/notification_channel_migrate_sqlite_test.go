@@ -96,3 +96,27 @@ func TestDropLegacyNotificationChannelNameIndex(t *testing.T) {
 	// nil db：直接返回 nil 不 panic
 	require.NoError(t, DropLegacyNotificationChannelNameIndex(ctx, nil, "sqlite3"))
 }
+
+// TestDropLegacyNotificationChannelNameIndex_OtherDialects 覆盖剩余方言分支：
+//   - postgres 分支的 DROP INDEX IF EXISTS 与 SQLite 方言同构，可在内存库上真执行；
+//   - mysql 分支的 ALTER TABLE ... DROP INDEX 在 SQLite 上必然失败——用于钉住
+//     “方言 SQL 执行失败必须原样返回错误”的传播行为（best-effort 由调用方
+//     ent_client.go 的 WARN 兜底，函数本身不得吞错）。
+//
+// 注：postgres/mysql 的真实方言行为属 PG/MySQL 专属环境，此处仅在 SQLite 上
+// 验证分支可达与错误传播，不模拟方言语义。
+func TestDropLegacyNotificationChannelNameIndex_OtherDialects(t *testing.T) {
+	ctx := context.Background()
+
+	// postgres 分支：SQL 同构，摘除应真实发生
+	db := newChannelMigrationSQLiteDB(t, "pg")
+	require.True(t, channelNameIndexExists(t, db), "建表后旧索引应存在")
+	require.NoError(t, DropLegacyNotificationChannelNameIndex(ctx, db, "postgres"), "postgres 分支应成功")
+	require.False(t, channelNameIndexExists(t, db), "postgres 分支应摘除旧索引")
+
+	// mysql 分支：方言 SQL 在 SQLite 上执行失败，错误必须原样上抛
+	db2 := newChannelMigrationSQLiteDB(t, "mysql")
+	err := DropLegacyNotificationChannelNameIndex(ctx, db2, "mysql")
+	require.Error(t, err, "mysql 方言 SQL 在 SQLite 上应执行失败并返回错误")
+	require.True(t, channelNameIndexExists(t, db2), "失败的迁移不得改动表结构")
+}

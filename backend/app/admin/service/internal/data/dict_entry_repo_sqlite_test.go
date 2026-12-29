@@ -3,7 +3,10 @@ package data
 import (
 	"context"
 	"testing"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
@@ -411,4 +414,146 @@ func TestDictEntryRepoSqlite_ListByTypeCode(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Empty(t, resNone.Items, "不存在的类型编码应返回空列表")
+}
+
+// TestDictEntryRepoSqlite_NilGuards 验证各入口对 nil / 空缺参数的 BadRequest 守卫。
+func TestDictEntryRepoSqlite_NilGuards(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictEntryRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err, "List(nil) 应返回 BadRequest")
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err, "Get(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, nil), "Create(nil) 应返回 BadRequest")
+	require.Error(t, repo.Create(ctx, &dictV1.CreateDictEntryRequest{}), "Create(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, nil), "Update(nil) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateDictEntryRequest{}), "Update(无 Data) 应返回 BadRequest")
+	require.Error(t, repo.Update(ctx, &dictV1.UpdateDictEntryRequest{
+		Data: &dictV1.DictEntry{EntryValue: trans.Ptr("缺ID")},
+	}), "Update(id=0) 应返回 BadRequest")
+	require.Error(t, repo.Delete(ctx, 0), "Delete(id=0) 应返回 BadRequest")
+	require.Error(t, repo.BatchDelete(ctx, nil), "BatchDelete(空集合) 应返回 BadRequest")
+}
+
+// TestDictEntryRepoSqlite_IsExistAndCountWhere 验证 IsExist 与 Count 的
+// where 条件分支（Modify 路径）。
+func TestDictEntryRepoSqlite_IsExistAndCountWhere(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictEntryRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err)
+	require.False(t, exist, "不存在的 ID 应返回 false")
+
+	require.NoError(t, repo.Create(ctx, &dictV1.CreateDictEntryRequest{
+		Data: &dictV1.DictEntry{EntryValue: trans.Ptr("存在性条目")},
+	}), "创建应成功")
+
+	rows, err := entClient.Client().DictEntry.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+
+	exist, err = repo.IsExist(ctx, rows[0].ID)
+	require.NoError(t, err)
+	require.True(t, exist, "已创建的 ID 应返回 true")
+
+	// Count 带 where 条件（Modify 分支）：只统计命中行
+	cnt, err := repo.Count(ctx, []func(*sql.Selector){
+		func(s *sql.Selector) { s.Where(sql.EQ(dictentry.FieldEntryValue, "存在性条目")) },
+	})
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "带 where 的 Count 应只统计命中行")
+
+	cnt, err = repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt, "无过滤 Count 应为 1")
+}
+
+// TestDictEntryRepoSqlite_UpdateAllowMissingCreates 验证 allowMissing 的 upsert 语义
+// （与服务层契约一致：svc.Update 先把 Data.Id 置为 req Id）。
+func TestDictEntryRepoSqlite_UpdateAllowMissingCreates(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictEntryRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	const missingID = int64(960001)
+	require.NoError(t, repo.Update(ctx, &dictV1.UpdateDictEntryRequest{
+		Id:           missingID,
+		AllowMissing: trans.Ptr(true),
+		Data: &dictV1.DictEntry{
+			Id:         trans.Ptr(missingID),
+			EntryValue: trans.Ptr("upsert条目"),
+			IsEnabled:  trans.Ptr(true),
+		},
+	}), "allowMissing 且目标不存在时应转为创建")
+
+	row, err := entClient.Client().DictEntry.Get(ctx, missingID)
+	require.NoError(t, err)
+	require.Equal(t, "upsert条目", *row.EntryValue, "upsert 行应按请求数据落库")
+}
+
+// TestDictEntryRepoSqlite_DeleteNotFound 验证删除不存在条目的 NotFound 分支
+// （单删与批量删）。
+func TestDictEntryRepoSqlite_DeleteNotFound(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictEntryRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	err := repo.Delete(ctx, 9999999)
+	require.Error(t, err, "删除不存在的条目应返回 NotFound")
+	require.Contains(t, err.Error(), "not found", "单删应返回 not found 语义")
+
+	// 批量删除按谓词走：全部不存在时命中 0 行不报错（与 ent 批删语义一致）
+	require.NoError(t, repo.BatchDelete(ctx, []int64{8880001, 8880002}), "批量删除未命中任何行不应报错")
+}
+
+// TestDictEntryRepoSqlite_ListByTypeCodeWithLocal 验证带 Local 的类型条目列表走
+// GetByEntryIDAndLangCode 单语言回填分支（无 i18n 行时为空回填、不报错）。
+func TestDictEntryRepoSqlite_ListByTypeCodeWithLocal(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newDictEntryRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	parent, err := entClient.Client().DictType.Create().
+		SetNillableTypeCode(trans.Ptr("sqlite_de_ltc_local")).
+		SetNillableTypeName(trans.Ptr("本地化类型")).
+		Save(ctx)
+	require.NoError(t, err)
+
+	// GetByEntryIDAndLangCode 按语言精确取行：无行时报 not found，故先带 i18n 创建
+	require.NoError(t, repo.Create(ctx, &dictV1.CreateDictEntryRequest{
+		Data: &dictV1.DictEntry{
+			TypeId:     &parent.ID,
+			EntryValue: trans.Ptr("本地化条目"),
+			IsEnabled:  trans.Ptr(true),
+			I18N: map[string]*dictV1.DictEntryI18N{
+				"en-US": {EntryLabel: "localized-entry-label"},
+			},
+		},
+	}), "创建应成功")
+
+	res, err := repo.ListByTypeCode(ctx, &dictV1.ListDictEntryByTypeCodeRequest{
+		TypeCode: "sqlite_de_ltc_local",
+		Local:    trans.Ptr("en-US"),
+	})
+	require.NoError(t, err, "带 Local 的列表应成功")
+	require.Len(t, res.Items, 1)
+	require.Contains(t, res.Items[0].GetI18N(), "en-US", "I18N 应按请求语言键回填")
+	require.Equal(t, "localized-entry-label", res.Items[0].GetI18N()["en-US"].GetEntryLabel(), "回填的翻译内容应与落库一致")
+}
+
+// TestNewDictEntryRepo 覆盖生产构造器（含 i18n 子仓装配）：经 bootstrap 测试
+// 上下文真实装配，并以一次零依赖读操作验证装配可用。
+func TestNewDictEntryRepo(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, bLogger.NopLogger())
+	repo := NewDictEntryRepo(bctx, entClient, NewDictEntryI18nRepo(bctx, entClient))
+	ctx := enttest.NewSystemContext(context.Background())
+
+	exist, err := repo.IsExist(ctx, 9999999)
+	require.NoError(t, err, "生产构造器装配的 repo 应可读库")
+	require.False(t, exist, "空库 IsExist 应为 false")
 }
