@@ -34,6 +34,7 @@ func RegisterMigrateModels() {
 		&models.ApiAuditLog{},
 		&models.BiDashboard{},
 		&models.BiDashboardRevision{},
+		&models.BusinessModule{},
 		&models.SysConfig{},
 		&models.DataAccessAuditLog{},
 		&models.DictEntry{},

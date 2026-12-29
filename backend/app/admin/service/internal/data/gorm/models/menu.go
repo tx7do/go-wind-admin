@@ -18,6 +18,7 @@ type Menu struct {
 	Component *string        `gorm:"column:component;type:varchar(255);comment:前端页面组件"`
 	Meta      datatypes.JSON `gorm:"column:meta;type:json;comment:前端页面组件元数据"`
 	Module    *string        `gorm:"column:module;type:varchar(128);comment:所属业务功能模块（用于套餐白名单过滤）"`
+	ModuleCode *string       `gorm:"column:module_code;type:varchar(128);comment:所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）"`
 
 	mixin.TimeAt
 	mixin.OperatorID64

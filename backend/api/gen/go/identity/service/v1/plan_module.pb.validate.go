@@ -69,6 +69,10 @@ func (m *PlanModule) validate(all bool) error {
 		// no validation rules for Module
 	}
 
+	if m.ModuleCode != nil {
+		// no validation rules for ModuleCode
+	}
+
 	if m.CreatedBy != nil {
 		// no validation rules for CreatedBy
 	}
@@ -1066,3 +1070,256 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = CountPlanModuleResponseValidationError{}
+
+// Validate checks the field values on BusinessModule with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *BusinessModule) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on BusinessModule with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in BusinessModuleMultiError,
+// or nil if none found.
+func (m *BusinessModule) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *BusinessModule) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.Code != nil {
+		// no validation rules for Code
+	}
+
+	if m.Name != nil {
+		// no validation rules for Name
+	}
+
+	if m.Status != nil {
+		// no validation rules for Status
+	}
+
+	if m.Sort != nil {
+		// no validation rules for Sort
+	}
+
+	if len(errors) > 0 {
+		return BusinessModuleMultiError(errors)
+	}
+
+	return nil
+}
+
+// BusinessModuleMultiError is an error wrapping multiple validation errors
+// returned by BusinessModule.ValidateAll() if the designated constraints
+// aren't met.
+type BusinessModuleMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m BusinessModuleMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m BusinessModuleMultiError) AllErrors() []error { return m }
+
+// BusinessModuleValidationError is the validation error returned by
+// BusinessModule.Validate if the designated constraints aren't met.
+type BusinessModuleValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e BusinessModuleValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e BusinessModuleValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e BusinessModuleValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e BusinessModuleValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e BusinessModuleValidationError) ErrorName() string { return "BusinessModuleValidationError" }
+
+// Error satisfies the builtin error interface
+func (e BusinessModuleValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sBusinessModule.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = BusinessModuleValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = BusinessModuleValidationError{}
+
+// Validate checks the field values on ListBusinessModulesResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ListBusinessModulesResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ListBusinessModulesResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ListBusinessModulesResponseMultiError, or nil if none found.
+func (m *ListBusinessModulesResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ListBusinessModulesResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetItems() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ListBusinessModulesResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ListBusinessModulesResponseValidationError{
+						field:  fmt.Sprintf("Items[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ListBusinessModulesResponseValidationError{
+					field:  fmt.Sprintf("Items[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return ListBusinessModulesResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ListBusinessModulesResponseMultiError is an error wrapping multiple
+// validation errors returned by ListBusinessModulesResponse.ValidateAll() if
+// the designated constraints aren't met.
+type ListBusinessModulesResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ListBusinessModulesResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ListBusinessModulesResponseMultiError) AllErrors() []error { return m }
+
+// ListBusinessModulesResponseValidationError is the validation error returned
+// by ListBusinessModulesResponse.Validate if the designated constraints
+// aren't met.
+type ListBusinessModulesResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ListBusinessModulesResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ListBusinessModulesResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ListBusinessModulesResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ListBusinessModulesResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ListBusinessModulesResponseValidationError) ErrorName() string {
+	return "ListBusinessModulesResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ListBusinessModulesResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sListBusinessModulesResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ListBusinessModulesResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ListBusinessModulesResponseValidationError{}

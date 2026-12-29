@@ -78,6 +78,11 @@ func (Menu) Fields() []ent.Field {
 				entsql.Annotation{ /* 选填 */ },
 			),
 
+		field.String("module_code").
+			Comment("所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）").
+			Optional().
+			Nillable(),
+
 		field.Enum("module").
 			Comment("所属业务功能模块（用于套餐白名单过滤）").
 			NamedValues(

@@ -85,6 +85,11 @@ func DeletedBy(v int64) predicate.PlanModule {
 	return predicate.PlanModule(sql.FieldEQ(FieldDeletedBy, v))
 }
 
+// ModuleCode applies equality check predicate on the "module_code" field. It's identical to ModuleCodeEQ.
+func ModuleCode(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldEQ(FieldModuleCode, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.PlanModule {
 	return predicate.PlanModule(sql.FieldEQ(FieldCreatedAt, v))
@@ -383,6 +388,81 @@ func DeletedByIsNil() predicate.PlanModule {
 // DeletedByNotNil applies the NotNil predicate on the "deleted_by" field.
 func DeletedByNotNil() predicate.PlanModule {
 	return predicate.PlanModule(sql.FieldNotNull(FieldDeletedBy))
+}
+
+// ModuleCodeEQ applies the EQ predicate on the "module_code" field.
+func ModuleCodeEQ(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldEQ(FieldModuleCode, v))
+}
+
+// ModuleCodeNEQ applies the NEQ predicate on the "module_code" field.
+func ModuleCodeNEQ(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldNEQ(FieldModuleCode, v))
+}
+
+// ModuleCodeIn applies the In predicate on the "module_code" field.
+func ModuleCodeIn(vs ...string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldIn(FieldModuleCode, vs...))
+}
+
+// ModuleCodeNotIn applies the NotIn predicate on the "module_code" field.
+func ModuleCodeNotIn(vs ...string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldNotIn(FieldModuleCode, vs...))
+}
+
+// ModuleCodeGT applies the GT predicate on the "module_code" field.
+func ModuleCodeGT(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldGT(FieldModuleCode, v))
+}
+
+// ModuleCodeGTE applies the GTE predicate on the "module_code" field.
+func ModuleCodeGTE(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldGTE(FieldModuleCode, v))
+}
+
+// ModuleCodeLT applies the LT predicate on the "module_code" field.
+func ModuleCodeLT(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldLT(FieldModuleCode, v))
+}
+
+// ModuleCodeLTE applies the LTE predicate on the "module_code" field.
+func ModuleCodeLTE(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldLTE(FieldModuleCode, v))
+}
+
+// ModuleCodeContains applies the Contains predicate on the "module_code" field.
+func ModuleCodeContains(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldContains(FieldModuleCode, v))
+}
+
+// ModuleCodeHasPrefix applies the HasPrefix predicate on the "module_code" field.
+func ModuleCodeHasPrefix(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldHasPrefix(FieldModuleCode, v))
+}
+
+// ModuleCodeHasSuffix applies the HasSuffix predicate on the "module_code" field.
+func ModuleCodeHasSuffix(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldHasSuffix(FieldModuleCode, v))
+}
+
+// ModuleCodeIsNil applies the IsNil predicate on the "module_code" field.
+func ModuleCodeIsNil() predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldIsNull(FieldModuleCode))
+}
+
+// ModuleCodeNotNil applies the NotNil predicate on the "module_code" field.
+func ModuleCodeNotNil() predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldNotNull(FieldModuleCode))
+}
+
+// ModuleCodeEqualFold applies the EqualFold predicate on the "module_code" field.
+func ModuleCodeEqualFold(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldEqualFold(FieldModuleCode, v))
+}
+
+// ModuleCodeContainsFold applies the ContainsFold predicate on the "module_code" field.
+func ModuleCodeContainsFold(v string) predicate.PlanModule {
+	return predicate.PlanModule(sql.FieldContainsFold(FieldModuleCode, v))
 }
 
 // ModuleEQ applies the EQ predicate on the "module" field.

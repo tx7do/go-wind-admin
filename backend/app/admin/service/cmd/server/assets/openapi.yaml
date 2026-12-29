@@ -1880,6 +1880,19 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /admin/v1/business-modules:
+        get:
+            tags:
+                - PlanModuleService
+            description: 查询业务模块注册表（套餐模块白名单下拉数据源）
+            operationId: PlanModuleService_ListBusinessModules
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBusinessModulesResponse'
     /admin/v1/captcha:
         get:
             tags:
@@ -9564,6 +9577,9 @@ components:
                     type: string
                     description: 所属业务功能模块（用于套餐白名单过滤）
                     format: enum
+                businessModuleCode:
+                    type: string
+                    description: 所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）
                 description:
                     type: string
                     description: 描述
@@ -9944,6 +9960,23 @@ components:
                 code:
                     type: string
                     description: 验证码
+        BusinessModule:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: 模块编码（内置枚举名或自定义业务模块 code）
+                name:
+                    type: string
+                    description: 模块展示名
+                status:
+                    type: string
+                    description: 启用状态（ON/OFF）
+                sort:
+                    type: integer
+                    description: 排序（升序）
+                    format: int32
+            description: 业务模块注册表项（sys_business_modules）
         ChangePasswordRequest:
             type: object
             properties:
@@ -11951,6 +11984,14 @@ components:
                     description: 总数
                     format: uint32
             description: 版本历史 - 回应（新快照在前）
+        ListBusinessModulesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BusinessModule'
+            description: 业务模块列表 - 答复
         ListChannelSchemasResponse:
             type: object
             properties:
@@ -12757,6 +12798,9 @@ components:
                     type: string
                     description: 所属业务功能模块
                     format: enum
+                moduleCode:
+                    type: string
+                    description: 所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）
                 parentId:
                     type: string
                     description: 父节点ID
@@ -14018,6 +14062,9 @@ components:
                     type: string
                     description: 功能模块
                     format: enum
+                moduleCode:
+                    type: string
+                    description: 功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段，内置模块可留空由枚举推导）
                 createdBy:
                     type: string
                     description: 创建者用户ID

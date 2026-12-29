@@ -31,6 +31,11 @@ func (PlanModule) Annotations() []schema.Annotation {
 // Fields of the PlanModule.
 func (PlanModule) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("module_code").
+			Comment("功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）").
+			Optional().
+			Nillable(),
+
 		field.Enum("module").
 			Comment("功能模块").
 			NamedValues(

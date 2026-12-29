@@ -122,6 +122,12 @@ message Menu {
     (gnostic.openapi.v3.property) = {description: "所属业务功能模块"}
   ]; // 所属业务功能模块
 
+  optional string module_code = 17 [
+    json_name = "moduleCode",
+    (google.api.field_behavior) = OPTIONAL,
+    (gnostic.openapi.v3.property) = {description: "所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）"}
+  ]; // 所属业务功能模块编码
+
   optional int64 parent_id = 50 [json_name = "parentId", (gnostic.openapi.v3.property) = {description: "父节点ID"}];  // 父节点ID
   repeated Menu children = 51 [json_name = "children", (gnostic.openapi.v3.property) = {description: "子节点树"}];  // 子节点树
 

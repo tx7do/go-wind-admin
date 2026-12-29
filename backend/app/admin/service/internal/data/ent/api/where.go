@@ -99,6 +99,11 @@ func ModuleDescription(v string) predicate.Api {
 	return predicate.Api(sql.FieldEQ(FieldModuleDescription, v))
 }
 
+// BusinessModuleCode applies equality check predicate on the "business_module_code" field. It's identical to BusinessModuleCodeEQ.
+func BusinessModuleCode(v string) predicate.Api {
+	return predicate.Api(sql.FieldEQ(FieldBusinessModuleCode, v))
+}
+
 // Operation applies equality check predicate on the "operation" field. It's identical to OperationEQ.
 func Operation(v string) predicate.Api {
 	return predicate.Api(sql.FieldEQ(FieldOperation, v))
@@ -657,6 +662,81 @@ func ModuleDescriptionEqualFold(v string) predicate.Api {
 // ModuleDescriptionContainsFold applies the ContainsFold predicate on the "module_description" field.
 func ModuleDescriptionContainsFold(v string) predicate.Api {
 	return predicate.Api(sql.FieldContainsFold(FieldModuleDescription, v))
+}
+
+// BusinessModuleCodeEQ applies the EQ predicate on the "business_module_code" field.
+func BusinessModuleCodeEQ(v string) predicate.Api {
+	return predicate.Api(sql.FieldEQ(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeNEQ applies the NEQ predicate on the "business_module_code" field.
+func BusinessModuleCodeNEQ(v string) predicate.Api {
+	return predicate.Api(sql.FieldNEQ(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeIn applies the In predicate on the "business_module_code" field.
+func BusinessModuleCodeIn(vs ...string) predicate.Api {
+	return predicate.Api(sql.FieldIn(FieldBusinessModuleCode, vs...))
+}
+
+// BusinessModuleCodeNotIn applies the NotIn predicate on the "business_module_code" field.
+func BusinessModuleCodeNotIn(vs ...string) predicate.Api {
+	return predicate.Api(sql.FieldNotIn(FieldBusinessModuleCode, vs...))
+}
+
+// BusinessModuleCodeGT applies the GT predicate on the "business_module_code" field.
+func BusinessModuleCodeGT(v string) predicate.Api {
+	return predicate.Api(sql.FieldGT(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeGTE applies the GTE predicate on the "business_module_code" field.
+func BusinessModuleCodeGTE(v string) predicate.Api {
+	return predicate.Api(sql.FieldGTE(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeLT applies the LT predicate on the "business_module_code" field.
+func BusinessModuleCodeLT(v string) predicate.Api {
+	return predicate.Api(sql.FieldLT(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeLTE applies the LTE predicate on the "business_module_code" field.
+func BusinessModuleCodeLTE(v string) predicate.Api {
+	return predicate.Api(sql.FieldLTE(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeContains applies the Contains predicate on the "business_module_code" field.
+func BusinessModuleCodeContains(v string) predicate.Api {
+	return predicate.Api(sql.FieldContains(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeHasPrefix applies the HasPrefix predicate on the "business_module_code" field.
+func BusinessModuleCodeHasPrefix(v string) predicate.Api {
+	return predicate.Api(sql.FieldHasPrefix(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeHasSuffix applies the HasSuffix predicate on the "business_module_code" field.
+func BusinessModuleCodeHasSuffix(v string) predicate.Api {
+	return predicate.Api(sql.FieldHasSuffix(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeIsNil applies the IsNil predicate on the "business_module_code" field.
+func BusinessModuleCodeIsNil() predicate.Api {
+	return predicate.Api(sql.FieldIsNull(FieldBusinessModuleCode))
+}
+
+// BusinessModuleCodeNotNil applies the NotNil predicate on the "business_module_code" field.
+func BusinessModuleCodeNotNil() predicate.Api {
+	return predicate.Api(sql.FieldNotNull(FieldBusinessModuleCode))
+}
+
+// BusinessModuleCodeEqualFold applies the EqualFold predicate on the "business_module_code" field.
+func BusinessModuleCodeEqualFold(v string) predicate.Api {
+	return predicate.Api(sql.FieldEqualFold(FieldBusinessModuleCode, v))
+}
+
+// BusinessModuleCodeContainsFold applies the ContainsFold predicate on the "business_module_code" field.
+func BusinessModuleCodeContainsFold(v string) predicate.Api {
+	return predicate.Api(sql.FieldContainsFold(FieldBusinessModuleCode, v))
 }
 
 // BusinessModuleEQ applies the EQ predicate on the "business_module" field.

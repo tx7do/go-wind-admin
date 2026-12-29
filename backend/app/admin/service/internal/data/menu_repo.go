@@ -129,6 +129,7 @@ func (r *MenuRepo) List(ctx context.Context, req *paginationV1.PagingRequest, tr
 	dtos := make([]*permissionV1.Menu, 0, len(entities))
 	for _, entity := range entities {
 		dto := r.mapper.ToDTO(entity)
+		fillMenuModuleCode(dto, entity)
 		dtos = append(dtos, dto)
 	}
 
@@ -177,13 +178,46 @@ func (r *MenuRepo) Get(ctx context.Context, req *permissionV1.GetMenuRequest) (*
 	case *permissionV1.GetMenuRequest_Id:
 		whereCond = append(whereCond, menu.IDEQ(req.GetId()))
 	}
+	if len(whereCond) != 0 {
+		builder.Modify(whereCond...)
+	}
+	if viewMask := req.GetViewMask(); viewMask != nil && len(viewMask.GetPaths()) > 0 {
+		builder.Select(viewMask.GetPaths()...)
+	}
 
-	dto, err := r.repository.Get(ctx, builder, req.GetViewMask(), whereCond...)
+	entity, err := builder.Only(ctx)
 	if err != nil {
 		return nil, err
 	}
+	dto := r.mapper.ToDTO(entity)
+	fillMenuModuleCode(dto, entity)
+	return dto, nil
+}
 
-	return dto, err
+// fillMenuModuleCode rewrites the module fields on a menu DTO from its entity
+// row: the effective code (module_code column or the legacy built-in enum)
+// goes to module_code, and the legacy enum is set only when the code names a
+// built-in module (issue #29).
+func fillMenuModuleCode(dto *permissionV1.Menu, entity *ent.Menu) {
+	if dto == nil || entity == nil {
+		return
+	}
+	legacy := ""
+	if entity.Module != nil {
+		legacy = string(*entity.Module)
+	}
+	code := EffectiveModuleCode(entity.ModuleCode, legacy)
+	if code == "" {
+		dto.ModuleCode = nil
+		dto.Module = nil
+		return
+	}
+	dto.ModuleCode = trans.Ptr(code)
+	if enum, ok := BuiltinModuleValue(code); ok {
+		dto.Module = trans.Ptr(enum)
+	} else {
+		dto.Module = nil
+	}
 }
 
 func (r *MenuRepo) Create(ctx context.Context, req *permissionV1.CreateMenuRequest) error {
@@ -208,10 +242,14 @@ func (r *MenuRepo) Create(ctx context.Context, req *permissionV1.CreateMenuReque
 		builder.SetParentID(*req.Data.ParentId)
 	}
 
-	// module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-	// SetNillableModule 会触发 ModuleValidator 失败。未指定即留空，等价不写。
-	if req.Data.Module != nil && *req.Data.Module != identityV1.Module_MODULE_UNSPECIFIED {
-		builder.SetNillableModule(r.moduleConverter.ToEntity(req.Data.Module))
+	// module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举映射为
+	// 枚举名。legacy module 枚举列仅在 code 命中内置模块时写入（ent 枚举
+	// 校验器拒绝未知值，自定义 code 只落 module_code 列）。
+	if code := RequestModuleCode(req.Data.ModuleCode, req.Data.Module); code != "" {
+		builder.SetNillableModuleCode(trans.Ptr(code))
+		if enum, ok := BuiltinModuleValue(code); ok {
+			builder.SetNillableModule(r.moduleConverter.ToEntity(&enum))
+		}
 	}
 
 	if req.Data.Meta != nil {
@@ -259,10 +297,13 @@ func (r *MenuRepo) newMenuCreate(client *ent.Client, data *permissionV1.Menu) *e
 		builder.SetParentID(*data.ParentId)
 	}
 
-	// module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-	// SetNillableModule 会触发 ModuleValidator 失败。未指定即留空，等价不写。
-	if data.Module != nil && *data.Module != identityV1.Module_MODULE_UNSPECIFIED {
-		builder.SetNillableModule(r.moduleConverter.ToEntity(data.Module))
+	// module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举映射为
+	// 枚举名。legacy module 枚举列仅在 code 命中内置模块时写入。
+	if code := RequestModuleCode(data.ModuleCode, data.Module); code != "" {
+		builder.SetNillableModuleCode(trans.Ptr(code))
+		if enum, ok := BuiltinModuleValue(code); ok {
+			builder.SetNillableModule(r.moduleConverter.ToEntity(&enum))
+		}
 	}
 
 	if data.Meta != nil {
@@ -377,10 +418,16 @@ func (r *MenuRepo) Update(ctx context.Context, req *permissionV1.UpdateMenuReque
 				}
 			}
 
-			// module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-			// SetNillableModule 会触发 ModuleValidator 失败。未指定即不更新该字段。
-			if req.Data.Module != nil && *req.Data.Module != identityV1.Module_MODULE_UNSPECIFIED {
-				builder.SetNillableModule(r.moduleConverter.ToEntity(req.Data.Module))
+			// module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举
+			// 映射为枚举名。code 命中内置模块时同步写 legacy 枚举列，否则清空
+			// legacy 列（旧值不可残留）。空值 = 不更新。
+			if code := RequestModuleCode(req.Data.ModuleCode, req.Data.Module); code != "" {
+				builder.SetNillableModuleCode(trans.Ptr(code))
+				if enum, ok := BuiltinModuleValue(code); ok {
+					builder.SetNillableModule(r.moduleConverter.ToEntity(&enum))
+				} else {
+					builder.ClearModule()
+				}
 			}
 
 			if req.Data.Meta != nil {
@@ -591,6 +638,14 @@ func (r *MenuRepo) syncInsertTree(ctx context.Context, client *ent.Client, items
 			dto.ParentId = nil
 		}
 		dto.Module = moduleForComponent(m.GetComponent())
+		if mc := RequestModuleCode(m.ModuleCode, dto.Module); mc != "" {
+			dto.ModuleCode = trans.Ptr(mc)
+			if enum, ok := BuiltinModuleValue(mc); ok {
+				dto.Module = trans.Ptr(enum)
+			} else {
+				dto.Module = nil
+			}
+		}
 		dto.CreatedBy = trans.Ptr(operatorId)
 		dto.UpdatedBy = nil
 
@@ -648,10 +703,16 @@ func (r *MenuRepo) syncMergeTree(
 			} else {
 				builder.ClearParentID()
 			}
-			if module := moduleForComponent(m.GetComponent()); module != nil {
-				builder.SetNillableModule(r.moduleConverter.ToEntity(module))
+			if mc := RequestModuleCode(m.ModuleCode, moduleForComponent(m.GetComponent())); mc != "" {
+				builder.SetNillableModuleCode(trans.Ptr(mc))
+				if enum, ok := BuiltinModuleValue(mc); ok {
+					builder.SetNillableModule(r.moduleConverter.ToEntity(&enum))
+				} else {
+					builder.ClearModule()
+				}
 			} else {
 				builder.ClearModule()
+				builder.ClearModuleCode()
 			}
 			if m.Meta != nil {
 				builder.SetMeta(m.Meta)
@@ -671,6 +732,14 @@ func (r *MenuRepo) syncMergeTree(
 				dto.ParentId = nil
 			}
 			dto.Module = moduleForComponent(m.GetComponent())
+			if mc := RequestModuleCode(m.ModuleCode, dto.Module); mc != "" {
+				dto.ModuleCode = trans.Ptr(mc)
+				if enum, ok := BuiltinModuleValue(mc); ok {
+					dto.Module = trans.Ptr(enum)
+				} else {
+					dto.Module = nil
+				}
+			}
 			dto.CreatedBy = trans.Ptr(operatorId)
 			dto.UpdatedBy = nil
 

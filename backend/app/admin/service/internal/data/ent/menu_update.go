@@ -337,6 +337,26 @@ func (_u *MenuUpdate) ClearMeta() *MenuUpdate {
 	return _u
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_u *MenuUpdate) SetModuleCode(v string) *MenuUpdate {
+	_u.mutation.SetModuleCode(v)
+	return _u
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_u *MenuUpdate) SetNillableModuleCode(v *string) *MenuUpdate {
+	if v != nil {
+		_u.SetModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (_u *MenuUpdate) ClearModuleCode() *MenuUpdate {
+	_u.mutation.ClearModuleCode()
+	return _u
+}
+
 // SetModule sets the "module" field.
 func (_u *MenuUpdate) SetModule(v menu.Module) *MenuUpdate {
 	_u.mutation.SetModule(v)
@@ -571,6 +591,12 @@ func (_u *MenuUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.MetaCleared() {
 		_spec.ClearField(menu.FieldMeta, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ModuleCode(); ok {
+		_spec.SetField(menu.FieldModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.ModuleCodeCleared() {
+		_spec.ClearField(menu.FieldModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.Module(); ok {
 		_spec.SetField(menu.FieldModule, field.TypeEnum, value)
@@ -981,6 +1007,26 @@ func (_u *MenuUpdateOne) ClearMeta() *MenuUpdateOne {
 	return _u
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_u *MenuUpdateOne) SetModuleCode(v string) *MenuUpdateOne {
+	_u.mutation.SetModuleCode(v)
+	return _u
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_u *MenuUpdateOne) SetNillableModuleCode(v *string) *MenuUpdateOne {
+	if v != nil {
+		_u.SetModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (_u *MenuUpdateOne) ClearModuleCode() *MenuUpdateOne {
+	_u.mutation.ClearModuleCode()
+	return _u
+}
+
 // SetModule sets the "module" field.
 func (_u *MenuUpdateOne) SetModule(v menu.Module) *MenuUpdateOne {
 	_u.mutation.SetModule(v)
@@ -1245,6 +1291,12 @@ func (_u *MenuUpdateOne) sqlSave(ctx context.Context) (_node *Menu, err error) {
 	}
 	if _u.mutation.MetaCleared() {
 		_spec.ClearField(menu.FieldMeta, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ModuleCode(); ok {
+		_spec.SetField(menu.FieldModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.ModuleCodeCleared() {
+		_spec.ClearField(menu.FieldModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.Module(); ok {
 		_spec.SetField(menu.FieldModule, field.TypeEnum, value)

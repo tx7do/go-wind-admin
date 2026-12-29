@@ -151,6 +151,26 @@ func (_u *PlanModuleUpdate) ClearDeletedBy() *PlanModuleUpdate {
 	return _u
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_u *PlanModuleUpdate) SetModuleCode(v string) *PlanModuleUpdate {
+	_u.mutation.SetModuleCode(v)
+	return _u
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_u *PlanModuleUpdate) SetNillableModuleCode(v *string) *PlanModuleUpdate {
+	if v != nil {
+		_u.SetModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (_u *PlanModuleUpdate) ClearModuleCode() *PlanModuleUpdate {
+	_u.mutation.ClearModuleCode()
+	return _u
+}
+
 // SetModule sets the "module" field.
 func (_u *PlanModuleUpdate) SetModule(v planmodule.Module) *PlanModuleUpdate {
 	_u.mutation.SetModule(v)
@@ -297,6 +317,12 @@ func (_u *PlanModuleUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.DeletedByCleared() {
 		_spec.ClearField(planmodule.FieldDeletedBy, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.ModuleCode(); ok {
+		_spec.SetField(planmodule.FieldModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.ModuleCodeCleared() {
+		_spec.ClearField(planmodule.FieldModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.Module(); ok {
 		_spec.SetField(planmodule.FieldModule, field.TypeEnum, value)
@@ -476,6 +502,26 @@ func (_u *PlanModuleUpdateOne) ClearDeletedBy() *PlanModuleUpdateOne {
 	return _u
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_u *PlanModuleUpdateOne) SetModuleCode(v string) *PlanModuleUpdateOne {
+	_u.mutation.SetModuleCode(v)
+	return _u
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_u *PlanModuleUpdateOne) SetNillableModuleCode(v *string) *PlanModuleUpdateOne {
+	if v != nil {
+		_u.SetModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (_u *PlanModuleUpdateOne) ClearModuleCode() *PlanModuleUpdateOne {
+	_u.mutation.ClearModuleCode()
+	return _u
+}
+
 // SetModule sets the "module" field.
 func (_u *PlanModuleUpdateOne) SetModule(v planmodule.Module) *PlanModuleUpdateOne {
 	_u.mutation.SetModule(v)
@@ -652,6 +698,12 @@ func (_u *PlanModuleUpdateOne) sqlSave(ctx context.Context) (_node *PlanModule, 
 	}
 	if _u.mutation.DeletedByCleared() {
 		_spec.ClearField(planmodule.FieldDeletedBy, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.ModuleCode(); ok {
+		_spec.SetField(planmodule.FieldModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.ModuleCodeCleared() {
+		_spec.ClearField(planmodule.FieldModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.Module(); ok {
 		_spec.SetField(planmodule.FieldModule, field.TypeEnum, value)

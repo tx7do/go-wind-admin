@@ -162,6 +162,20 @@ func (_c *APICreate) SetNillableModuleDescription(v *string) *APICreate {
 	return _c
 }
 
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (_c *APICreate) SetBusinessModuleCode(v string) *APICreate {
+	_c.mutation.SetBusinessModuleCode(v)
+	return _c
+}
+
+// SetNillableBusinessModuleCode sets the "business_module_code" field if the given value is not nil.
+func (_c *APICreate) SetNillableBusinessModuleCode(v *string) *APICreate {
+	if v != nil {
+		_c.SetBusinessModuleCode(*v)
+	}
+	return _c
+}
+
 // SetBusinessModule sets the "business_module" field.
 func (_c *APICreate) SetBusinessModule(v api.BusinessModule) *APICreate {
 	_c.mutation.SetBusinessModule(v)
@@ -380,6 +394,10 @@ func (_c *APICreate) createSpec() (*Api, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ModuleDescription(); ok {
 		_spec.SetField(api.FieldModuleDescription, field.TypeString, value)
 		_node.ModuleDescription = &value
+	}
+	if value, ok := _c.mutation.BusinessModuleCode(); ok {
+		_spec.SetField(api.FieldBusinessModuleCode, field.TypeString, value)
+		_node.BusinessModuleCode = &value
 	}
 	if value, ok := _c.mutation.BusinessModule(); ok {
 		_spec.SetField(api.FieldBusinessModule, field.TypeEnum, value)
@@ -624,6 +642,24 @@ func (u *ApiUpsert) UpdateModuleDescription() *ApiUpsert {
 // ClearModuleDescription clears the value of the "module_description" field.
 func (u *ApiUpsert) ClearModuleDescription() *ApiUpsert {
 	u.SetNull(api.FieldModuleDescription)
+	return u
+}
+
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (u *ApiUpsert) SetBusinessModuleCode(v string) *ApiUpsert {
+	u.Set(api.FieldBusinessModuleCode, v)
+	return u
+}
+
+// UpdateBusinessModuleCode sets the "business_module_code" field to the value that was provided on create.
+func (u *ApiUpsert) UpdateBusinessModuleCode() *ApiUpsert {
+	u.SetExcluded(api.FieldBusinessModuleCode)
+	return u
+}
+
+// ClearBusinessModuleCode clears the value of the "business_module_code" field.
+func (u *ApiUpsert) ClearBusinessModuleCode() *ApiUpsert {
+	u.SetNull(api.FieldBusinessModuleCode)
 	return u
 }
 
@@ -968,6 +1004,27 @@ func (u *ApiUpsertOne) UpdateModuleDescription() *ApiUpsertOne {
 func (u *ApiUpsertOne) ClearModuleDescription() *ApiUpsertOne {
 	return u.Update(func(s *ApiUpsert) {
 		s.ClearModuleDescription()
+	})
+}
+
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (u *ApiUpsertOne) SetBusinessModuleCode(v string) *ApiUpsertOne {
+	return u.Update(func(s *ApiUpsert) {
+		s.SetBusinessModuleCode(v)
+	})
+}
+
+// UpdateBusinessModuleCode sets the "business_module_code" field to the value that was provided on create.
+func (u *ApiUpsertOne) UpdateBusinessModuleCode() *ApiUpsertOne {
+	return u.Update(func(s *ApiUpsert) {
+		s.UpdateBusinessModuleCode()
+	})
+}
+
+// ClearBusinessModuleCode clears the value of the "business_module_code" field.
+func (u *ApiUpsertOne) ClearBusinessModuleCode() *ApiUpsertOne {
+	return u.Update(func(s *ApiUpsert) {
+		s.ClearBusinessModuleCode()
 	})
 }
 
@@ -1493,6 +1550,27 @@ func (u *ApiUpsertBulk) UpdateModuleDescription() *ApiUpsertBulk {
 func (u *ApiUpsertBulk) ClearModuleDescription() *ApiUpsertBulk {
 	return u.Update(func(s *ApiUpsert) {
 		s.ClearModuleDescription()
+	})
+}
+
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (u *ApiUpsertBulk) SetBusinessModuleCode(v string) *ApiUpsertBulk {
+	return u.Update(func(s *ApiUpsert) {
+		s.SetBusinessModuleCode(v)
+	})
+}
+
+// UpdateBusinessModuleCode sets the "business_module_code" field to the value that was provided on create.
+func (u *ApiUpsertBulk) UpdateBusinessModuleCode() *ApiUpsertBulk {
+	return u.Update(func(s *ApiUpsert) {
+		s.UpdateBusinessModuleCode()
+	})
+}
+
+// ClearBusinessModuleCode clears the value of the "business_module_code" field.
+func (u *ApiUpsertBulk) ClearBusinessModuleCode() *ApiUpsertBulk {
+	return u.Update(func(s *ApiUpsert) {
+		s.ClearBusinessModuleCode()
 	})
 }
 

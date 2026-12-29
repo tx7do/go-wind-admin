@@ -107,6 +107,20 @@ func (_c *PlanModuleCreate) SetNillableDeletedBy(v *int64) *PlanModuleCreate {
 	return _c
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_c *PlanModuleCreate) SetModuleCode(v string) *PlanModuleCreate {
+	_c.mutation.SetModuleCode(v)
+	return _c
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_c *PlanModuleCreate) SetNillableModuleCode(v *string) *PlanModuleCreate {
+	if v != nil {
+		_c.SetModuleCode(*v)
+	}
+	return _c
+}
+
 // SetModule sets the "module" field.
 func (_c *PlanModuleCreate) SetModule(v planmodule.Module) *PlanModuleCreate {
 	_c.mutation.SetModule(v)
@@ -246,6 +260,10 @@ func (_c *PlanModuleCreate) createSpec() (*PlanModule, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DeletedBy(); ok {
 		_spec.SetField(planmodule.FieldDeletedBy, field.TypeInt64, value)
 		_node.DeletedBy = &value
+	}
+	if value, ok := _c.mutation.ModuleCode(); ok {
+		_spec.SetField(planmodule.FieldModuleCode, field.TypeString, value)
+		_node.ModuleCode = &value
 	}
 	if value, ok := _c.mutation.Module(); ok {
 		_spec.SetField(planmodule.FieldModule, field.TypeEnum, value)
@@ -425,6 +443,24 @@ func (u *PlanModuleUpsert) AddDeletedBy(v int64) *PlanModuleUpsert {
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (u *PlanModuleUpsert) ClearDeletedBy() *PlanModuleUpsert {
 	u.SetNull(planmodule.FieldDeletedBy)
+	return u
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *PlanModuleUpsert) SetModuleCode(v string) *PlanModuleUpsert {
+	u.Set(planmodule.FieldModuleCode, v)
+	return u
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *PlanModuleUpsert) UpdateModuleCode() *PlanModuleUpsert {
+	u.SetExcluded(planmodule.FieldModuleCode)
+	return u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *PlanModuleUpsert) ClearModuleCode() *PlanModuleUpsert {
+	u.SetNull(planmodule.FieldModuleCode)
 	return u
 }
 
@@ -620,6 +656,27 @@ func (u *PlanModuleUpsertOne) UpdateDeletedBy() *PlanModuleUpsertOne {
 func (u *PlanModuleUpsertOne) ClearDeletedBy() *PlanModuleUpsertOne {
 	return u.Update(func(s *PlanModuleUpsert) {
 		s.ClearDeletedBy()
+	})
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *PlanModuleUpsertOne) SetModuleCode(v string) *PlanModuleUpsertOne {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.SetModuleCode(v)
+	})
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *PlanModuleUpsertOne) UpdateModuleCode() *PlanModuleUpsertOne {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.UpdateModuleCode()
+	})
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *PlanModuleUpsertOne) ClearModuleCode() *PlanModuleUpsertOne {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.ClearModuleCode()
 	})
 }
 
@@ -983,6 +1040,27 @@ func (u *PlanModuleUpsertBulk) UpdateDeletedBy() *PlanModuleUpsertBulk {
 func (u *PlanModuleUpsertBulk) ClearDeletedBy() *PlanModuleUpsertBulk {
 	return u.Update(func(s *PlanModuleUpsert) {
 		s.ClearDeletedBy()
+	})
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *PlanModuleUpsertBulk) SetModuleCode(v string) *PlanModuleUpsertBulk {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.SetModuleCode(v)
+	})
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *PlanModuleUpsertBulk) UpdateModuleCode() *PlanModuleUpsertBulk {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.UpdateModuleCode()
+	})
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *PlanModuleUpsertBulk) ClearModuleCode() *PlanModuleUpsertBulk {
+	return u.Update(func(s *PlanModuleUpsert) {
+		s.ClearModuleCode()
 	})
 }
 

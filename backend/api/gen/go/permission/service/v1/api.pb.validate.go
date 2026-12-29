@@ -88,6 +88,10 @@ func (m *Api) validate(all bool) error {
 		// no validation rules for BusinessModule
 	}
 
+	if m.BusinessModuleCode != nil {
+		// no validation rules for BusinessModuleCode
+	}
+
 	if m.Description != nil {
 		// no validation rules for Description
 	}

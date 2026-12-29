@@ -403,6 +403,7 @@ var (
 		{Name: "description", Type: field.TypeString, Nullable: true, Comment: "描述"},
 		{Name: "module", Type: field.TypeString, Nullable: true, Comment: "所属业务模块"},
 		{Name: "module_description", Type: field.TypeString, Nullable: true, Comment: "业务模块描述"},
+		{Name: "business_module_code", Type: field.TypeString, Nullable: true, Comment: "所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）"},
 		{Name: "business_module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI", "PRINT", "WORKFLOW"}},
 		{Name: "operation", Type: field.TypeString, Nullable: true, Comment: "接口操作名"},
 		{Name: "path", Type: field.TypeString, Nullable: true, Comment: "接口路径"},
@@ -419,7 +420,7 @@ var (
 			{
 				Name:    "uix_sys_api_res_path_method",
 				Unique:  true,
-				Columns: []*schema.Column{SysApisColumns[13], SysApisColumns[14]},
+				Columns: []*schema.Column{SysApisColumns[14], SysApisColumns[15]},
 			},
 			{
 				Name:    "idx_sys_api_res_module",
@@ -429,12 +430,12 @@ var (
 			{
 				Name:    "idx_sys_api_res_scope",
 				Unique:  false,
-				Columns: []*schema.Column{SysApisColumns[15]},
+				Columns: []*schema.Column{SysApisColumns[16]},
 			},
 			{
 				Name:    "idx_sys_api_res_business_module",
 				Unique:  false,
-				Columns: []*schema.Column{SysApisColumns[11]},
+				Columns: []*schema.Column{SysApisColumns[12]},
 			},
 			{
 				Name:    "idx_sys_api_res_created_by_created_at",
@@ -631,6 +632,40 @@ var (
 				Name:    "idx_bi_revisions_dash_created",
 				Unique:  false,
 				Columns: []*schema.Column{SysBiDashboardRevisionsColumns[12], SysBiDashboardRevisionsColumns[1]},
+			},
+		},
+	}
+	// SysBusinessModulesColumns holds the columns for the "sys_business_modules" table.
+	SysBusinessModulesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "id"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, Comment: "删除时间"},
+		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
+		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
+		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "status", Type: field.TypeEnum, Comment: "状态", Enums: []string{"OFF", "ON"}, Default: "ON"},
+		{Name: "sort_order", Type: field.TypeUint32, Nullable: true, Comment: "排序值（越小越靠前）", Default: 0},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "code", Type: field.TypeString, Nullable: true, Comment: "模块编码（内置模块枚举名或自定义业务模块 code）"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "模块展示名"},
+	}
+	// SysBusinessModulesTable holds the schema information for the "sys_business_modules" table.
+	SysBusinessModulesTable = &schema.Table{
+		Name:       "sys_business_modules",
+		Comment:    "业务模块注册表",
+		Columns:    SysBusinessModulesColumns,
+		PrimaryKey: []*schema.Column{SysBusinessModulesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uix_sys_business_modules_code",
+				Unique:  true,
+				Columns: []*schema.Column{SysBusinessModulesColumns[10]},
+			},
+			{
+				Name:    "idx_sys_business_modules_sort_order",
+				Unique:  false,
+				Columns: []*schema.Column{SysBusinessModulesColumns[8]},
 			},
 		},
 	}
@@ -1778,6 +1813,7 @@ var (
 		{Name: "name", Type: field.TypeString, Nullable: true, Comment: "路由命名，然后我们可以使用 name 而不是 path 来传递 to 属性给 <router-link>。"},
 		{Name: "component", Type: field.TypeString, Nullable: true, Comment: "前端页面组件", Default: ""},
 		{Name: "meta", Type: field.TypeJSON, Nullable: true, Comment: "路由元信息"},
+		{Name: "module_code", Type: field.TypeString, Nullable: true, Comment: "所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）"},
 		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "所属业务功能模块（用于套餐白名单过滤）", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI", "PRINT"}},
 		{Name: "parent_id", Type: field.TypeInt64, Nullable: true, Comment: "父节点ID"},
 	}
@@ -1790,7 +1826,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sys_menus_sys_menus_children",
-				Columns:    []*schema.Column{SysMenusColumns[17]},
+				Columns:    []*schema.Column{SysMenusColumns[18]},
 				RefColumns: []*schema.Column{SysMenusColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1799,12 +1835,12 @@ var (
 			{
 				Name:    "idx_sys_menu_parent_name",
 				Unique:  true,
-				Columns: []*schema.Column{SysMenusColumns[17], SysMenusColumns[13]},
+				Columns: []*schema.Column{SysMenusColumns[18], SysMenusColumns[13]},
 			},
 			{
 				Name:    "idx_sys_menu_parent_path",
 				Unique:  true,
-				Columns: []*schema.Column{SysMenusColumns[17], SysMenusColumns[10]},
+				Columns: []*schema.Column{SysMenusColumns[18], SysMenusColumns[10]},
 			},
 			{
 				Name:    "idx_sys_menu_path",
@@ -1829,7 +1865,7 @@ var (
 			{
 				Name:    "idx_sys_menu_module",
 				Unique:  false,
-				Columns: []*schema.Column{SysMenusColumns[16]},
+				Columns: []*schema.Column{SysMenusColumns[17]},
 			},
 			{
 				Name:    "idx_sys_menu_status",
@@ -1839,7 +1875,7 @@ var (
 			{
 				Name:    "idx_sys_menu_parent",
 				Unique:  false,
-				Columns: []*schema.Column{SysMenusColumns[17]},
+				Columns: []*schema.Column{SysMenusColumns[18]},
 			},
 			{
 				Name:    "idx_sys_menu_created_by_created_at",
@@ -2650,6 +2686,7 @@ var (
 		{Name: "created_by", Type: field.TypeInt64, Nullable: true, Comment: "创建者ID"},
 		{Name: "updated_by", Type: field.TypeInt64, Nullable: true, Comment: "更新者ID"},
 		{Name: "deleted_by", Type: field.TypeInt64, Nullable: true, Comment: "删除者ID"},
+		{Name: "module_code", Type: field.TypeString, Nullable: true, Comment: "功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）"},
 		{Name: "module", Type: field.TypeEnum, Nullable: true, Comment: "功能模块", Enums: []string{"DASHBOARD", "OPM", "SYSTEM", "DICT", "TENANT", "PERMISSION", "LOG", "INTERNAL_MESSAGE", "FILE", "TASK", "AI", "PRINT", "WORKFLOW"}},
 		{Name: "plan_id", Type: field.TypeInt64, Nullable: true},
 	}
@@ -2662,7 +2699,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sys_plan_modules_sys_plans_modules",
-				Columns:    []*schema.Column{SysPlanModulesColumns[8]},
+				Columns:    []*schema.Column{SysPlanModulesColumns[9]},
 				RefColumns: []*schema.Column{SysPlansColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -4233,6 +4270,7 @@ var (
 		SysAPIAuditLogsTable,
 		BiDashboardsTable,
 		SysBiDashboardRevisionsTable,
+		SysBusinessModulesTable,
 		SysDataAccessAuditLogsTable,
 		SysDictEntriesTable,
 		SysDictEntryI18nTable,
@@ -4373,6 +4411,11 @@ func init() {
 	SysBiDashboardRevisionsTable.ForeignKeys[0].RefTable = BiDashboardsTable
 	SysBiDashboardRevisionsTable.Annotation = &entsql.Annotation{
 		Table:     "sys_bi_dashboard_revisions",
+		Charset:   "utf8mb4",
+		Collation: "utf8mb4_bin",
+	}
+	SysBusinessModulesTable.Annotation = &entsql.Annotation{
+		Table:     "sys_business_modules",
 		Charset:   "utf8mb4",
 		Collation: "utf8mb4_bin",
 	}

@@ -1511,3 +1511,22 @@ var DefaultBiDashboards = []*biV1.BiDashboard{
 		SortOrder: trans.Ptr(uint32(1)),
 	},
 }
+
+// DefaultBusinessModules 内置业务模块注册表种子（与 identity.service.v1.Module
+// 枚举一一对应）。业务模块 seed 可在 sys_business_modules 同表追加登记自定义
+// code 的行（code/name/sort），套餐白名单下拉由注册表读取驱动。
+var DefaultBusinessModules = []*identityV1.BusinessModule{
+	{Code: trans.Ptr("DASHBOARD"), Name: trans.Ptr("仪表盘"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(1))},
+	{Code: trans.Ptr("OPM"), Name: trans.Ptr("组织人员"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(2))},
+	{Code: trans.Ptr("SYSTEM"), Name: trans.Ptr("系统管理"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(3))},
+	{Code: trans.Ptr("DICT"), Name: trans.Ptr("数据字典"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(4))},
+	{Code: trans.Ptr("TENANT"), Name: trans.Ptr("租户管理"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(5))},
+	{Code: trans.Ptr("PERMISSION"), Name: trans.Ptr("权限管理"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(6))},
+	{Code: trans.Ptr("LOG"), Name: trans.Ptr("日志审计"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(7))},
+	{Code: trans.Ptr("INTERNAL_MESSAGE"), Name: trans.Ptr("站内消息"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(8))},
+	{Code: trans.Ptr("FILE"), Name: trans.Ptr("文件管理"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(9))},
+	{Code: trans.Ptr("TASK"), Name: trans.Ptr("任务管理"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(10))},
+	{Code: trans.Ptr("AI"), Name: trans.Ptr("AI 助手"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(11))},
+	{Code: trans.Ptr("PRINT"), Name: trans.Ptr("打印模板"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(12))},
+	{Code: trans.Ptr("WORKFLOW"), Name: trans.Ptr("工作流"), Status: trans.Ptr("ON"), Sort: trans.Ptr(int32(13))},
+}

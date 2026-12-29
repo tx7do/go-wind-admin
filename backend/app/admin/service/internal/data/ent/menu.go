@@ -52,6 +52,8 @@ type Menu struct {
 	Component *string `json:"component,omitempty"`
 	// 路由元信息
 	Meta *permissionpb.MenuMeta `json:"meta,omitempty"`
+	// 所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）
+	ModuleCode *string `json:"module_code,omitempty"`
 	// 所属业务功能模块（用于套餐白名单过滤）
 	Module *menu.Module `json:"module,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -100,7 +102,7 @@ func (*Menu) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case menu.FieldID, menu.FieldCreatedBy, menu.FieldUpdatedBy, menu.FieldDeletedBy, menu.FieldParentID:
 			values[i] = new(sql.NullInt64)
-		case menu.FieldRemark, menu.FieldStatus, menu.FieldType, menu.FieldPath, menu.FieldRedirect, menu.FieldAlias, menu.FieldName, menu.FieldComponent, menu.FieldModule:
+		case menu.FieldRemark, menu.FieldStatus, menu.FieldType, menu.FieldPath, menu.FieldRedirect, menu.FieldAlias, menu.FieldName, menu.FieldComponent, menu.FieldModuleCode, menu.FieldModule:
 			values[i] = new(sql.NullString)
 		case menu.FieldCreatedAt, menu.FieldUpdatedAt, menu.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -238,6 +240,13 @@ func (_m *Menu) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field meta: %w", err)
 				}
 			}
+		case menu.FieldModuleCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field module_code", values[i])
+			} else if value.Valid {
+				_m.ModuleCode = new(string)
+				*_m.ModuleCode = value.String
+			}
 		case menu.FieldModule:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field module", values[i])
@@ -368,6 +377,11 @@ func (_m *Menu) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("meta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Meta))
+	builder.WriteString(", ")
+	if v := _m.ModuleCode; v != nil {
+		builder.WriteString("module_code=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	if v := _m.Module; v != nil {
 		builder.WriteString("module=")

@@ -33,6 +33,8 @@ const (
 	FieldModule = "module"
 	// FieldModuleDescription holds the string denoting the module_description field in the database.
 	FieldModuleDescription = "module_description"
+	// FieldBusinessModuleCode holds the string denoting the business_module_code field in the database.
+	FieldBusinessModuleCode = "business_module_code"
 	// FieldBusinessModule holds the string denoting the business_module field in the database.
 	FieldBusinessModule = "business_module"
 	// FieldOperation holds the string denoting the operation field in the database.
@@ -60,6 +62,7 @@ var Columns = []string{
 	FieldDescription,
 	FieldModule,
 	FieldModuleDescription,
+	FieldBusinessModuleCode,
 	FieldBusinessModule,
 	FieldOperation,
 	FieldPath,
@@ -224,6 +227,11 @@ func ByModule(opts ...sql.OrderTermOption) OrderOption {
 // ByModuleDescription orders the results by the module_description field.
 func ByModuleDescription(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldModuleDescription, opts...).ToFunc()
+}
+
+// ByBusinessModuleCode orders the results by the business_module_code field.
+func ByBusinessModuleCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBusinessModuleCode, opts...).ToFunc()
 }
 
 // ByBusinessModule orders the results by the business_module field.

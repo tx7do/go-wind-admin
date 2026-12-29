@@ -44,6 +44,11 @@ func (Api) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
+		field.String("business_module_code").
+			Comment("所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）").
+			Optional().
+			Nillable(),
+
 		field.Enum("business_module").
 			Comment("所属业务功能模块（用于套餐白名单过滤）").
 			NamedValues(

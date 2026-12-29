@@ -26,6 +26,7 @@ const OperationPlanModuleServiceCreate = "/admin.service.v1.PlanModuleService/Cr
 const OperationPlanModuleServiceDelete = "/admin.service.v1.PlanModuleService/Delete"
 const OperationPlanModuleServiceGet = "/admin.service.v1.PlanModuleService/Get"
 const OperationPlanModuleServiceList = "/admin.service.v1.PlanModuleService/List"
+const OperationPlanModuleServiceListBusinessModules = "/admin.service.v1.PlanModuleService/ListBusinessModules"
 const OperationPlanModuleServiceUpdate = "/admin.service.v1.PlanModuleService/Update"
 
 type PlanModuleServiceHTTPServer interface {
@@ -37,6 +38,8 @@ type PlanModuleServiceHTTPServer interface {
 	Get(context.Context, *v11.GetPlanModuleRequest) (*v11.PlanModule, error)
 	// List 分页查询套餐模块列表
 	List(context.Context, *v1.PagingRequest) (*v11.ListPlanModuleResponse, error)
+	// ListBusinessModules 查询业务模块注册表（套餐模块白名单下拉数据源）
+	ListBusinessModules(context.Context, *emptypb.Empty) (*v11.ListBusinessModulesResponse, error)
 	// Update 更新套餐模块
 	Update(context.Context, *v11.UpdatePlanModuleRequest) (*emptypb.Empty, error)
 }
@@ -48,6 +51,7 @@ func RegisterPlanModuleServiceHTTPServer(s *http.Server, srv PlanModuleServiceHT
 	r.POST("/admin/v1/plan-modules", _PlanModuleService_Create18_HTTP_Handler(srv))
 	r.PUT("/admin/v1/plan-modules/{id}", _PlanModuleService_Update19_HTTP_Handler(srv))
 	r.DELETE("/admin/v1/plan-modules", _PlanModuleService_Delete20_HTTP_Handler(srv))
+	r.GET("/admin/v1/business-modules", _PlanModuleService_ListBusinessModules0_HTTP_Handler(srv))
 }
 
 func _PlanModuleService_List26_HTTP_Handler(srv PlanModuleServiceHTTPServer) func(ctx http.Context) error {
@@ -157,6 +161,25 @@ func _PlanModuleService_Delete20_HTTP_Handler(srv PlanModuleServiceHTTPServer) f
 	}
 }
 
+func _PlanModuleService_ListBusinessModules0_HTTP_Handler(srv PlanModuleServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPlanModuleServiceListBusinessModules)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListBusinessModules(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*v11.ListBusinessModulesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PlanModuleServiceHTTPClient interface {
 	// Create 创建套餐模块
 	Create(ctx context.Context, req *v11.CreatePlanModuleRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
@@ -166,6 +189,8 @@ type PlanModuleServiceHTTPClient interface {
 	Get(ctx context.Context, req *v11.GetPlanModuleRequest, opts ...http.CallOption) (rsp *v11.PlanModule, err error)
 	// List 分页查询套餐模块列表
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListPlanModuleResponse, err error)
+	// ListBusinessModules 查询业务模块注册表（套餐模块白名单下拉数据源）
+	ListBusinessModules(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v11.ListBusinessModulesResponse, err error)
 	// Update 更新套餐模块
 	Update(ctx context.Context, req *v11.UpdatePlanModuleRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 }
@@ -226,6 +251,20 @@ func (c *PlanModuleServiceHTTPClientImpl) List(ctx context.Context, in *v1.Pagin
 	pattern := "/admin/v1/plan-modules"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationPlanModuleServiceList))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListBusinessModules 查询业务模块注册表（套餐模块白名单下拉数据源）
+func (c *PlanModuleServiceHTTPClientImpl) ListBusinessModules(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*v11.ListBusinessModulesResponse, error) {
+	var out v11.ListBusinessModulesResponse
+	pattern := "/admin/v1/business-modules"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPlanModuleServiceListBusinessModules))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

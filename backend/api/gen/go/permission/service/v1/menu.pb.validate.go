@@ -163,6 +163,10 @@ func (m *Menu) validate(all bool) error {
 		// no validation rules for Module
 	}
 
+	if m.ModuleCode != nil {
+		// no validation rules for ModuleCode
+	}
+
 	if m.ParentId != nil {
 		// no validation rules for ParentId
 	}

@@ -16,8 +16,6 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/planmodule"
 	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
 
-	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
-
 	"github.com/tx7do/go-crud/viewer"
 	adminV1 "go-wind-admin/api/gen/go/admin/service/v1"
 )
@@ -89,22 +87,25 @@ func (c *TenantAccessCheckerImpl) CheckTenantAccess(ctx context.Context, tenantI
 		}
 	}
 
-	// 3. 套餐模块白名单
-	bizModule := identityV1.Module_MODULE_UNSPECIFIED
+	// 3. 套餐模块白名单：以模块编码字符串（business_module_code 列优先，
+	// 旧行回退内置枚举列）与套餐白名单比较——同时覆盖内置模块与自定义业务
+	// 模块 code（issue #29）。
 	a, aerr := c.entClient.Api.Query().
 		Where(api.PathEQ(path), api.MethodEQ(method)).
 		Only(sysCtx)
-	if aerr == nil && a != nil {
-		if a.BusinessModule != nil {
-			bizModule = mapApiBusinessModuleToProto(*a.BusinessModule)
-		}
-	} else {
+	if aerr != nil || a == nil {
 		// 找不到对应 API 记录，无法判定模块。fail-closed 拒绝。
 		c.log.Errorf(ctx, "tenant access check: api not found for %s %s", method, path)
 		return adminV1.ErrorForbidden("access denied")
 	}
 
-	if bizModule == identityV1.Module_MODULE_UNSPECIFIED {
+	legacyModule := ""
+	if a.BusinessModule != nil {
+		legacyModule = string(*a.BusinessModule)
+	}
+	bizModule := EffectiveModuleCode(a.BusinessModuleCode, legacyModule)
+
+	if bizModule == "" || bizModule == "MODULE_UNSPECIFIED" {
 		// 未归类模块：不在任何白名单内，拒绝。
 		return adminV1.ErrorForbidden("module not allowed")
 	}
@@ -166,90 +167,23 @@ func (c *TenantAccessCheckerImpl) CheckTenantAccess(ctx context.Context, tenantI
 	return nil
 }
 
-// isModuleAllowed 查询套餐白名单是否包含指定模块。
-func (c *TenantAccessCheckerImpl) isModuleAllowed(ctx context.Context, planId int64, module identityV1.Module) (bool, error) {
-	entModule := mapProtoModuleToEnt(module)
-	if entModule == "" {
-		return false, nil
-	}
-	cnt, err := c.entClient.PlanModule.Query().
-		Where(
-			planmodule.HasPlanWith(plan.IDEQ(planId)),
-			planmodule.ModuleEQ(entModule),
-		).
-		Count(ctx)
+// isModuleAllowed 查询套餐白名单是否包含指定模块编码（module_code 列优先，
+// 旧行回退枚举列；字符串比较同时覆盖内置模块与自定义业务模块 code）。
+func (c *TenantAccessCheckerImpl) isModuleAllowed(ctx context.Context, planId int64, moduleCode string) (bool, error) {
+	rows, err := c.entClient.PlanModule.Query().
+		Where(planmodule.HasPlanWith(plan.IDEQ(planId))).
+		All(ctx)
 	if err != nil {
 		return false, err
 	}
-	return cnt > 0, nil
-}
-
-// mapProtoModuleToEnt 将 proto Module 值映射到 ent planmodule.Module 字符串。
-// 返回空串表示 UNSPECIFIED。
-func mapProtoModuleToEnt(m identityV1.Module) planmodule.Module {
-	switch m {
-	case identityV1.Module_DASHBOARD:
-		return planmodule.ModuleDashboard
-	case identityV1.Module_OPM:
-		return planmodule.ModuleOpm
-	case identityV1.Module_SYSTEM:
-		return planmodule.ModuleSystem
-	case identityV1.Module_DICT:
-		return planmodule.ModuleDict
-	case identityV1.Module_TENANT:
-		return planmodule.ModuleTenant
-	case identityV1.Module_PERMISSION:
-		return planmodule.ModulePermission
-	case identityV1.Module_LOG:
-		return planmodule.ModuleLog
-	case identityV1.Module_INTERNAL_MESSAGE:
-		return planmodule.ModuleInternalMessage
-	case identityV1.Module_FILE:
-		return planmodule.ModuleFile
-	case identityV1.Module_TASK:
-		return planmodule.ModuleTask
-	case identityV1.Module_AI:
-		return planmodule.ModuleAi
-	case identityV1.Module_PRINT:
-		return planmodule.ModulePrint
-	case identityV1.Module_WORKFLOW:
-		return planmodule.ModuleWorkflow
-	default:
-		return ""
+	for _, row := range rows {
+		legacy := ""
+		if row.Module != nil {
+			legacy = string(*row.Module)
+		}
+		if EffectiveModuleCode(row.ModuleCode, legacy) == moduleCode {
+			return true, nil
+		}
 	}
-}
-
-// mapApiBusinessModuleToProto 将 ent api.BusinessModule 字符串枚举映射到 proto identityV1.Module。
-// 返回 MODULE_UNSPECIFIED 表示未归类。
-func mapApiBusinessModuleToProto(m api.BusinessModule) identityV1.Module {
-	switch m {
-	case api.BusinessModuleDashboard:
-		return identityV1.Module_DASHBOARD
-	case api.BusinessModuleOpm:
-		return identityV1.Module_OPM
-	case api.BusinessModuleSystem:
-		return identityV1.Module_SYSTEM
-	case api.BusinessModuleDict:
-		return identityV1.Module_DICT
-	case api.BusinessModuleTenant:
-		return identityV1.Module_TENANT
-	case api.BusinessModulePermission:
-		return identityV1.Module_PERMISSION
-	case api.BusinessModuleLog:
-		return identityV1.Module_LOG
-	case api.BusinessModuleInternalMessage:
-		return identityV1.Module_INTERNAL_MESSAGE
-	case api.BusinessModuleFile:
-		return identityV1.Module_FILE
-	case api.BusinessModuleTask:
-		return identityV1.Module_TASK
-	case api.BusinessModuleAi:
-		return identityV1.Module_AI
-	case api.BusinessModulePrint:
-		return identityV1.Module_PRINT
-	case api.BusinessModuleWorkflow:
-		return identityV1.Module_WORKFLOW
-	default:
-		return identityV1.Module_MODULE_UNSPECIFIED
-	}
+	return false, nil
 }

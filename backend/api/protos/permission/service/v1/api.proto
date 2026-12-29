@@ -90,6 +90,11 @@ message Api {
     (gnostic.openapi.v3.property) = { description: "所属业务功能模块（用于套餐白名单过滤）" }
   ]; // 所属业务功能模块（用于套餐白名单过滤）
 
+  optional string business_module_code = 11 [
+    json_name = "businessModuleCode",
+    (gnostic.openapi.v3.property) = { description: "所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）" }
+  ]; // 所属业务功能模块编码
+
   optional string description = 7 [
     json_name = "description",
     (gnostic.openapi.v3.property) = { description: "描述" }

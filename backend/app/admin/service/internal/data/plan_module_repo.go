@@ -13,6 +13,7 @@ import (
 
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
+	"github.com/tx7do/go-utils/trans"
 
 	"go-wind-admin/app/admin/service/internal/data/ent"
 	"go-wind-admin/app/admin/service/internal/data/ent/plan"
@@ -113,6 +114,7 @@ func (r *PlanModuleRepo) List(ctx context.Context, req *paginationV1.PagingReque
 		if entity.Edges.Plan != nil {
 			dto.PlanId = &entity.Edges.Plan.ID
 		}
+		fillPlanModuleCode(dto, entity)
 		dtos = append(dtos, dto)
 	}
 
@@ -151,13 +153,46 @@ func (r *PlanModuleRepo) Get(ctx context.Context, req *identityV1.GetPlanModuleR
 	case *identityV1.GetPlanModuleRequest_Id:
 		whereCond = append(whereCond, planmodule.IDEQ(req.GetId()))
 	}
+	if len(whereCond) != 0 {
+		builder.Modify(whereCond...)
+	}
+	if viewMask := req.GetViewMask(); viewMask != nil && len(viewMask.GetPaths()) > 0 {
+		builder.Select(viewMask.GetPaths()...)
+	}
 
-	dto, err := r.repository.Get(ctx, builder, req.GetViewMask(), whereCond...)
+	entity, err := builder.Only(ctx)
 	if err != nil {
 		return nil, err
 	}
+	dto := r.mapper.ToDTO(entity)
+	fillPlanModuleCode(dto, entity)
+	return dto, nil
+}
 
-	return dto, err
+// fillPlanModuleCode rewrites the module fields on a DTO from its entity row:
+// the effective code (module_code column or the legacy built-in enum) goes to
+// module_code, and the legacy enum is set only when the code names a built-in
+// module. Custom business codes stay readable end to end (issue #29).
+func fillPlanModuleCode(dto *identityV1.PlanModule, entity *ent.PlanModule) {
+	if dto == nil || entity == nil {
+		return
+	}
+	legacy := ""
+	if entity.Module != nil {
+		legacy = string(*entity.Module)
+	}
+	code := EffectiveModuleCode(entity.ModuleCode, legacy)
+	if code == "" {
+		dto.ModuleCode = nil
+		dto.Module = nil
+		return
+	}
+	dto.ModuleCode = trans.Ptr(code)
+	if enum, ok := BuiltinModuleValue(code); ok {
+		dto.Module = trans.Ptr(enum)
+	} else {
+		dto.Module = nil
+	}
 }
 
 func (r *PlanModuleRepo) Create(ctx context.Context, req *identityV1.CreatePlanModuleRequest) (err error) {
@@ -188,10 +223,14 @@ func (r *PlanModuleRepo) Create(ctx context.Context, req *identityV1.CreatePlanM
 		SetNillableCreatedBy(req.Data.CreatedBy).
 		SetCreatedAt(time.Now())
 
-	// module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-	// SetNillableModule 会触发 ModuleValidator 失败。未指定即留空。
-	if req.Data.Module != nil && *req.Data.Module != identityV1.Module_MODULE_UNSPECIFIED {
-		builder.SetNillableModule(r.moduleConv.ToEntity(req.Data.Module))
+	// module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举映射为
+	// 枚举名。legacy module 枚举列仅在 code 命中内置模块时写入（ent 枚举
+	// 校验器拒绝未知值，自定义 code 只落 module_code 列）。
+	if code := RequestModuleCode(req.Data.ModuleCode, req.Data.Module); code != "" {
+		builder.SetNillableModuleCode(trans.Ptr(code))
+		if enum, ok := BuiltinModuleValue(code); ok {
+			builder.SetNillableModule(r.moduleConv.ToEntity(&enum))
+		}
 	}
 
 	// 此前守卫倒置（PlanId == nil 才设置），导致 plan_id 永远写空、
@@ -261,10 +300,16 @@ func (r *PlanModuleRepo) Update(ctx context.Context, req *identityV1.UpdatePlanM
 				SetNillableUpdatedBy(req.Data.UpdatedBy).
 				SetUpdatedAt(time.Now())
 
-			// module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-			// SetNillableModule 会触发 ModuleValidator 失败。未指定即不更新该字段。
-			if req.Data.Module != nil && *req.Data.Module != identityV1.Module_MODULE_UNSPECIFIED {
-				builder.SetNillableModule(r.moduleConv.ToEntity(req.Data.Module))
+			// module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举
+			// 映射为枚举名。code 命中内置模块时同步写 legacy 枚举列，否则清空
+			// legacy 列（旧值不可残留——「改回自定义/清空」语义）。空值 = 不更新。
+			if code := RequestModuleCode(req.Data.ModuleCode, req.Data.Module); code != "" {
+				builder.SetNillableModuleCode(trans.Ptr(code))
+				if enum, ok := BuiltinModuleValue(code); ok {
+					builder.SetNillableModule(r.moduleConv.ToEntity(&enum))
+				} else {
+					builder.ClearModule()
+				}
 			}
 		},
 		func(s *sql.Selector) {
@@ -297,9 +342,10 @@ func (r *PlanModuleRepo) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-// ListModulesByPlanId 返回指定套餐允许的模块集合。
-// 用于菜单树过滤和请求拦截的白名单判定。
-func (r *PlanModuleRepo) ListModulesByPlanId(ctx context.Context, planId int64) (map[identityV1.Module]bool, error) {
+// ListModuleCodesByPlanId 返回指定套餐允许的模块编码集合（有效 code：module_code
+// 列优先，旧行回退内置枚举列）。用于菜单树过滤和请求拦截的白名单判定；
+// 字符串集合同时覆盖内置模块与自定义业务模块（issue #29）。
+func (r *PlanModuleRepo) ListModuleCodesByPlanId(ctx context.Context, planId int64) (map[string]bool, error) {
 	if planId == 0 {
 		return nil, nil
 	}
@@ -310,39 +356,15 @@ func (r *PlanModuleRepo) ListModulesByPlanId(ctx context.Context, planId int64) 
 		r.log.Errorf(ctx, "query plan modules by plan id failed: %s", err.Error())
 		return nil, identityV1.ErrorInternalServerError("query plan modules failed")
 	}
-	result := make(map[identityV1.Module]bool, len(entities))
+	result := make(map[string]bool, len(entities))
 	for _, e := range entities {
+		legacy := ""
 		if e.Module != nil {
-			result[mapEntModuleToProto(*e.Module)] = true
+			legacy = string(*e.Module)
+		}
+		if code := EffectiveModuleCode(e.ModuleCode, legacy); code != "" {
+			result[code] = true
 		}
 	}
 	return result, nil
-}
-
-// mapEntModuleToProto 将 ent planmodule.Module 字符串枚举映射到 proto identityV1.Module。
-func mapEntModuleToProto(m planmodule.Module) identityV1.Module {
-	switch m {
-	case planmodule.ModuleDashboard:
-		return identityV1.Module_DASHBOARD
-	case planmodule.ModuleOpm:
-		return identityV1.Module_OPM
-	case planmodule.ModuleSystem:
-		return identityV1.Module_SYSTEM
-	case planmodule.ModuleDict:
-		return identityV1.Module_DICT
-	case planmodule.ModuleTenant:
-		return identityV1.Module_TENANT
-	case planmodule.ModulePermission:
-		return identityV1.Module_PERMISSION
-	case planmodule.ModuleLog:
-		return identityV1.Module_LOG
-	case planmodule.ModuleInternalMessage:
-		return identityV1.Module_INTERNAL_MESSAGE
-	case planmodule.ModuleFile:
-		return identityV1.Module_FILE
-	case planmodule.ModuleTask:
-		return identityV1.Module_TASK
-	default:
-		return identityV1.Module_MODULE_UNSPECIFIED
-	}
 }

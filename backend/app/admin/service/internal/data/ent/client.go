@@ -26,6 +26,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/bidashboard"
 	"go-wind-admin/app/admin/service/internal/data/ent/bidashboardrevision"
+	"go-wind-admin/app/admin/service/internal/data/ent/businessmodule"
 	"go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
 	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
@@ -127,6 +128,8 @@ type Client struct {
 	BiDashboard *BiDashboardClient
 	// BiDashboardRevision is the client for interacting with the BiDashboardRevision builders.
 	BiDashboardRevision *BiDashboardRevisionClient
+	// BusinessModule is the client for interacting with the BusinessModule builders.
+	BusinessModule *BusinessModuleClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
 	DataAccessAuditLog *DataAccessAuditLogClient
 	// DictEntry is the client for interacting with the DictEntry builders.
@@ -271,6 +274,7 @@ func (c *Client) init() {
 	c.ApiAuditLog = NewApiAuditLogClient(c.config)
 	c.BiDashboard = NewBiDashboardClient(c.config)
 	c.BiDashboardRevision = NewBiDashboardRevisionClient(c.config)
+	c.BusinessModule = NewBusinessModuleClient(c.config)
 	c.DataAccessAuditLog = NewDataAccessAuditLogClient(c.config)
 	c.DictEntry = NewDictEntryClient(c.config)
 	c.DictEntryI18n = NewDictEntryI18nClient(c.config)
@@ -437,6 +441,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		BiDashboard:              NewBiDashboardClient(cfg),
 		BiDashboardRevision:      NewBiDashboardRevisionClient(cfg),
+		BusinessModule:           NewBusinessModuleClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
 		DictEntryI18n:            NewDictEntryI18nClient(cfg),
@@ -530,6 +535,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ApiAuditLog:              NewApiAuditLogClient(cfg),
 		BiDashboard:              NewBiDashboardClient(cfg),
 		BiDashboardRevision:      NewBiDashboardRevisionClient(cfg),
+		BusinessModule:           NewBusinessModuleClient(cfg),
 		DataAccessAuditLog:       NewDataAccessAuditLogClient(cfg),
 		DictEntry:                NewDictEntryClient(cfg),
 		DictEntryI18n:            NewDictEntryI18nClient(cfg),
@@ -621,20 +627,20 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AccessKey, c.AiAgentApp, c.AiAgentRevision, c.AiAgentRun, c.AiChunk,
 		c.AiConversation, c.AiDoc, c.AiKnowledgeBase, c.AiMessage, c.AiProvider,
 		c.AiUsageLog, c.Api, c.ApiAuditLog, c.BiDashboard, c.BiDashboardRevision,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType, c.File,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LeaveRequest, c.LoginAuditLog, c.LoginPolicy, c.Membership,
-		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu,
-		c.MonitorAlertRule, c.NotificationChannel, c.NotificationDelivery,
-		c.NotificationPreference, c.NotificationRule, c.NotificationTemplate,
-		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.BusinessModule, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.File, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.Language, c.LeaveRequest, c.LoginAuditLog,
+		c.LoginPolicy, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
+		c.MembershipRole, c.Menu, c.MonitorAlertRule, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationPreference, c.NotificationRule,
+		c.NotificationTemplate, c.OperationAuditLog, c.OrgUnit, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task,
+		c.Tenant, c.User, c.UserCredential, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Use(hooks...)
 	}
@@ -647,20 +653,20 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AccessKey, c.AiAgentApp, c.AiAgentRevision, c.AiAgentRun, c.AiChunk,
 		c.AiConversation, c.AiDoc, c.AiKnowledgeBase, c.AiMessage, c.AiProvider,
 		c.AiUsageLog, c.Api, c.ApiAuditLog, c.BiDashboard, c.BiDashboardRevision,
-		c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n, c.DictType, c.File,
-		c.InternalMessage, c.InternalMessageCategory, c.InternalMessageRecipient,
-		c.Language, c.LeaveRequest, c.LoginAuditLog, c.LoginPolicy, c.Membership,
-		c.MembershipOrgUnit, c.MembershipPosition, c.MembershipRole, c.Menu,
-		c.MonitorAlertRule, c.NotificationChannel, c.NotificationDelivery,
-		c.NotificationPreference, c.NotificationRule, c.NotificationTemplate,
-		c.OperationAuditLog, c.OrgUnit, c.Permission, c.PermissionApi,
-		c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu, c.PermissionPolicy,
-		c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog, c.Position,
-		c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata, c.RoleOrgUnit,
-		c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task, c.Tenant, c.User,
-		c.UserCredential, c.UserMfaFactor, c.UserOrgUnit, c.UserPosition, c.UserRole,
-		c.WorkflowDefinition, c.WorkflowDelegation, c.WorkflowInstance, c.WorkflowLog,
-		c.WorkflowTask, c.WorkflowToken,
+		c.BusinessModule, c.DataAccessAuditLog, c.DictEntry, c.DictEntryI18n,
+		c.DictType, c.File, c.InternalMessage, c.InternalMessageCategory,
+		c.InternalMessageRecipient, c.Language, c.LeaveRequest, c.LoginAuditLog,
+		c.LoginPolicy, c.Membership, c.MembershipOrgUnit, c.MembershipPosition,
+		c.MembershipRole, c.Menu, c.MonitorAlertRule, c.NotificationChannel,
+		c.NotificationDelivery, c.NotificationPreference, c.NotificationRule,
+		c.NotificationTemplate, c.OperationAuditLog, c.OrgUnit, c.Permission,
+		c.PermissionApi, c.PermissionAuditLog, c.PermissionGroup, c.PermissionMenu,
+		c.PermissionPolicy, c.Plan, c.PlanModule, c.PlanQuota, c.PolicyEvaluationLog,
+		c.Position, c.PrintTemplate, c.Role, c.RoleFieldPermission, c.RoleMetadata,
+		c.RoleOrgUnit, c.RolePermission, c.Script, c.ScriptLog, c.SysConfig, c.Task,
+		c.Tenant, c.User, c.UserCredential, c.UserMfaFactor, c.UserOrgUnit,
+		c.UserPosition, c.UserRole, c.WorkflowDefinition, c.WorkflowDelegation,
+		c.WorkflowInstance, c.WorkflowLog, c.WorkflowTask, c.WorkflowToken,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -699,6 +705,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BiDashboard.mutate(ctx, m)
 	case *BiDashboardRevisionMutation:
 		return c.BiDashboardRevision.mutate(ctx, m)
+	case *BusinessModuleMutation:
+		return c.BusinessModule.mutate(ctx, m)
 	case *DataAccessAuditLogMutation:
 		return c.DataAccessAuditLog.mutate(ctx, m)
 	case *DictEntryMutation:
@@ -2987,6 +2995,139 @@ func (c *BiDashboardRevisionClient) mutate(ctx context.Context, m *BiDashboardRe
 		return (&BiDashboardRevisionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BiDashboardRevision mutation op: %q", m.Op())
+	}
+}
+
+// BusinessModuleClient is a client for the BusinessModule schema.
+type BusinessModuleClient struct {
+	config
+}
+
+// NewBusinessModuleClient returns a client for the BusinessModule from the given config.
+func NewBusinessModuleClient(c config) *BusinessModuleClient {
+	return &BusinessModuleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `businessmodule.Hooks(f(g(h())))`.
+func (c *BusinessModuleClient) Use(hooks ...Hook) {
+	c.hooks.BusinessModule = append(c.hooks.BusinessModule, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `businessmodule.Intercept(f(g(h())))`.
+func (c *BusinessModuleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BusinessModule = append(c.inters.BusinessModule, interceptors...)
+}
+
+// Create returns a builder for creating a BusinessModule entity.
+func (c *BusinessModuleClient) Create() *BusinessModuleCreate {
+	mutation := newBusinessModuleMutation(c.config, OpCreate)
+	return &BusinessModuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BusinessModule entities.
+func (c *BusinessModuleClient) CreateBulk(builders ...*BusinessModuleCreate) *BusinessModuleCreateBulk {
+	return &BusinessModuleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BusinessModuleClient) MapCreateBulk(slice any, setFunc func(*BusinessModuleCreate, int)) *BusinessModuleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BusinessModuleCreateBulk{err: fmt.Errorf("calling to BusinessModuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BusinessModuleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BusinessModuleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BusinessModule.
+func (c *BusinessModuleClient) Update() *BusinessModuleUpdate {
+	mutation := newBusinessModuleMutation(c.config, OpUpdate)
+	return &BusinessModuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BusinessModuleClient) UpdateOne(_m *BusinessModule) *BusinessModuleUpdateOne {
+	mutation := newBusinessModuleMutation(c.config, OpUpdateOne, withBusinessModule(_m))
+	return &BusinessModuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BusinessModuleClient) UpdateOneID(id int64) *BusinessModuleUpdateOne {
+	mutation := newBusinessModuleMutation(c.config, OpUpdateOne, withBusinessModuleID(id))
+	return &BusinessModuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BusinessModule.
+func (c *BusinessModuleClient) Delete() *BusinessModuleDelete {
+	mutation := newBusinessModuleMutation(c.config, OpDelete)
+	return &BusinessModuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BusinessModuleClient) DeleteOne(_m *BusinessModule) *BusinessModuleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BusinessModuleClient) DeleteOneID(id int64) *BusinessModuleDeleteOne {
+	builder := c.Delete().Where(businessmodule.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BusinessModuleDeleteOne{builder}
+}
+
+// Query returns a query builder for BusinessModule.
+func (c *BusinessModuleClient) Query() *BusinessModuleQuery {
+	return &BusinessModuleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBusinessModule},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BusinessModule entity by its id.
+func (c *BusinessModuleClient) Get(ctx context.Context, id int64) (*BusinessModule, error) {
+	return c.Query().Where(businessmodule.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BusinessModuleClient) GetX(ctx context.Context, id int64) *BusinessModule {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BusinessModuleClient) Hooks() []Hook {
+	return c.hooks.BusinessModule
+}
+
+// Interceptors returns the client interceptors.
+func (c *BusinessModuleClient) Interceptors() []Interceptor {
+	return c.inters.BusinessModule
+}
+
+func (c *BusinessModuleClient) mutate(ctx context.Context, m *BusinessModuleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BusinessModuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BusinessModuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BusinessModuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BusinessModuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BusinessModule mutation op: %q", m.Op())
 	}
 }
 
@@ -11265,35 +11406,35 @@ type (
 	hooks struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
 		AiDoc, AiKnowledgeBase, AiMessage, AiProvider, AiUsageLog, Api, ApiAuditLog,
-		BiDashboard, BiDashboardRevision, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, File, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LeaveRequest, LoginAuditLog, LoginPolicy,
-		Membership, MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		MonitorAlertRule, NotificationChannel, NotificationDelivery,
-		NotificationPreference, NotificationRule, NotificationTemplate,
-		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
+		BiDashboard, BiDashboardRevision, BusinessModule, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, File, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LeaveRequest,
+		LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorAlertRule, NotificationChannel,
+		NotificationDelivery, NotificationPreference, NotificationRule,
+		NotificationTemplate, OperationAuditLog, OrgUnit, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, PrintTemplate, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, Script,
+		ScriptLog, SysConfig, Task, Tenant, User, UserCredential, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Hook
 	}
 	inters struct {
 		AccessKey, AiAgentApp, AiAgentRevision, AiAgentRun, AiChunk, AiConversation,
 		AiDoc, AiKnowledgeBase, AiMessage, AiProvider, AiUsageLog, Api, ApiAuditLog,
-		BiDashboard, BiDashboardRevision, DataAccessAuditLog, DictEntry, DictEntryI18n,
-		DictType, File, InternalMessage, InternalMessageCategory,
-		InternalMessageRecipient, Language, LeaveRequest, LoginAuditLog, LoginPolicy,
-		Membership, MembershipOrgUnit, MembershipPosition, MembershipRole, Menu,
-		MonitorAlertRule, NotificationChannel, NotificationDelivery,
-		NotificationPreference, NotificationRule, NotificationTemplate,
-		OperationAuditLog, OrgUnit, Permission, PermissionApi, PermissionAuditLog,
-		PermissionGroup, PermissionMenu, PermissionPolicy, Plan, PlanModule, PlanQuota,
-		PolicyEvaluationLog, Position, PrintTemplate, Role, RoleFieldPermission,
-		RoleMetadata, RoleOrgUnit, RolePermission, Script, ScriptLog, SysConfig, Task,
-		Tenant, User, UserCredential, UserMfaFactor, UserOrgUnit, UserPosition,
-		UserRole, WorkflowDefinition, WorkflowDelegation, WorkflowInstance,
-		WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
+		BiDashboard, BiDashboardRevision, BusinessModule, DataAccessAuditLog,
+		DictEntry, DictEntryI18n, DictType, File, InternalMessage,
+		InternalMessageCategory, InternalMessageRecipient, Language, LeaveRequest,
+		LoginAuditLog, LoginPolicy, Membership, MembershipOrgUnit, MembershipPosition,
+		MembershipRole, Menu, MonitorAlertRule, NotificationChannel,
+		NotificationDelivery, NotificationPreference, NotificationRule,
+		NotificationTemplate, OperationAuditLog, OrgUnit, Permission, PermissionApi,
+		PermissionAuditLog, PermissionGroup, PermissionMenu, PermissionPolicy, Plan,
+		PlanModule, PlanQuota, PolicyEvaluationLog, Position, PrintTemplate, Role,
+		RoleFieldPermission, RoleMetadata, RoleOrgUnit, RolePermission, Script,
+		ScriptLog, SysConfig, Task, Tenant, User, UserCredential, UserMfaFactor,
+		UserOrgUnit, UserPosition, UserRole, WorkflowDefinition, WorkflowDelegation,
+		WorkflowInstance, WorkflowLog, WorkflowTask, WorkflowToken []ent.Interceptor
 	}
 )

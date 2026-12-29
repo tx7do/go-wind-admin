@@ -239,6 +239,20 @@ func (_c *MenuCreate) SetMeta(v *permissionpb.MenuMeta) *MenuCreate {
 	return _c
 }
 
+// SetModuleCode sets the "module_code" field.
+func (_c *MenuCreate) SetModuleCode(v string) *MenuCreate {
+	_c.mutation.SetModuleCode(v)
+	return _c
+}
+
+// SetNillableModuleCode sets the "module_code" field if the given value is not nil.
+func (_c *MenuCreate) SetNillableModuleCode(v *string) *MenuCreate {
+	if v != nil {
+		_c.SetModuleCode(*v)
+	}
+	return _c
+}
+
 // SetModule sets the "module" field.
 func (_c *MenuCreate) SetModule(v menu.Module) *MenuCreate {
 	_c.mutation.SetModule(v)
@@ -454,6 +468,10 @@ func (_c *MenuCreate) createSpec() (*Menu, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Meta(); ok {
 		_spec.SetField(menu.FieldMeta, field.TypeJSON, value)
 		_node.Meta = value
+	}
+	if value, ok := _c.mutation.ModuleCode(); ok {
+		_spec.SetField(menu.FieldModuleCode, field.TypeString, value)
+		_node.ModuleCode = &value
 	}
 	if value, ok := _c.mutation.Module(); ok {
 		_spec.SetField(menu.FieldModule, field.TypeEnum, value)
@@ -823,6 +841,24 @@ func (u *MenuUpsert) UpdateMeta() *MenuUpsert {
 // ClearMeta clears the value of the "meta" field.
 func (u *MenuUpsert) ClearMeta() *MenuUpsert {
 	u.SetNull(menu.FieldMeta)
+	return u
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *MenuUpsert) SetModuleCode(v string) *MenuUpsert {
+	u.Set(menu.FieldModuleCode, v)
+	return u
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *MenuUpsert) UpdateModuleCode() *MenuUpsert {
+	u.SetExcluded(menu.FieldModuleCode)
+	return u
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *MenuUpsert) ClearModuleCode() *MenuUpsert {
+	u.SetNull(menu.FieldModuleCode)
 	return u
 }
 
@@ -1221,6 +1257,27 @@ func (u *MenuUpsertOne) UpdateMeta() *MenuUpsertOne {
 func (u *MenuUpsertOne) ClearMeta() *MenuUpsertOne {
 	return u.Update(func(s *MenuUpsert) {
 		s.ClearMeta()
+	})
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *MenuUpsertOne) SetModuleCode(v string) *MenuUpsertOne {
+	return u.Update(func(s *MenuUpsert) {
+		s.SetModuleCode(v)
+	})
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *MenuUpsertOne) UpdateModuleCode() *MenuUpsertOne {
+	return u.Update(func(s *MenuUpsert) {
+		s.UpdateModuleCode()
+	})
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *MenuUpsertOne) ClearModuleCode() *MenuUpsertOne {
+	return u.Update(func(s *MenuUpsert) {
+		s.ClearModuleCode()
 	})
 }
 
@@ -1788,6 +1845,27 @@ func (u *MenuUpsertBulk) UpdateMeta() *MenuUpsertBulk {
 func (u *MenuUpsertBulk) ClearMeta() *MenuUpsertBulk {
 	return u.Update(func(s *MenuUpsert) {
 		s.ClearMeta()
+	})
+}
+
+// SetModuleCode sets the "module_code" field.
+func (u *MenuUpsertBulk) SetModuleCode(v string) *MenuUpsertBulk {
+	return u.Update(func(s *MenuUpsert) {
+		s.SetModuleCode(v)
+	})
+}
+
+// UpdateModuleCode sets the "module_code" field to the value that was provided on create.
+func (u *MenuUpsertBulk) UpdateModuleCode() *MenuUpsertBulk {
+	return u.Update(func(s *MenuUpsert) {
+		s.UpdateModuleCode()
+	})
+}
+
+// ClearModuleCode clears the value of the "module_code" field.
+func (u *MenuUpsertBulk) ClearModuleCode() *MenuUpsertBulk {
+	return u.Update(func(s *MenuUpsert) {
+		s.ClearModuleCode()
 	})
 }
 

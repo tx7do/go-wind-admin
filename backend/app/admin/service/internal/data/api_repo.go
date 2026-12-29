@@ -18,6 +18,7 @@ import (
 
 	"github.com/tx7do/go-utils/copierutil"
 	"github.com/tx7do/go-utils/mapper"
+	"github.com/tx7do/go-utils/trans"
 
 	identityV1 "go-wind-admin/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-admin/api/gen/go/permission/service/v1"
@@ -128,18 +129,64 @@ func (r *ApiRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*p
 
 	builder := r.entClient.Client().Api.Query()
 
-	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
+	whereSelectors, _, err := r.repository.BuildListSelectorWithPaging(builder, req)
 	if err != nil {
-		return nil, err
+		r.log.Errorf(ctx, "parse list param error [%s]", err.Error())
+		return nil, permissionV1.ErrorBadRequest("invalid query parameter")
 	}
-	if ret == nil {
-		return &permissionV1.ListApiResponse{Total: 0, Items: nil}, nil
+	entities, err := builder.All(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "query api list failed: %s", err.Error())
+		return nil, permissionV1.ErrorInternalServerError("query api list failed")
+	}
+
+	items := make([]*permissionV1.Api, 0, len(entities))
+	for _, entity := range entities {
+		dto := r.mapper.ToDTO(entity)
+		fillApiModuleCode(dto, entity)
+		items = append(items, dto)
+	}
+
+	countBuilder := r.entClient.Client().Api.Query()
+	if len(whereSelectors) != 0 {
+		countBuilder.Modify(whereSelectors...)
+	}
+	total, err := countBuilder.Count(ctx)
+	if err != nil {
+		r.log.Errorf(ctx, "query api count failed: %s", err.Error())
+		return nil, permissionV1.ErrorInternalServerError("query api count failed")
 	}
 
 	return &permissionV1.ListApiResponse{
-		Total: ret.Total,
-		Items: ret.Items,
+		Total: int64(total),
+		Items: items,
 	}, nil
+}
+
+// fillApiModuleCode rewrites the business-module fields on an API DTO from
+// its entity row: the effective code (business_module_code column or the
+// legacy built-in enum) goes to business_module_code, and the legacy enum is
+// set only when the code names a built-in module (issue #29).
+func fillApiModuleCode(dto *permissionV1.Api, entity *ent.Api) {
+	if dto == nil || entity == nil {
+		return
+	}
+	legacy := ""
+	if entity.BusinessModule != nil {
+		legacy = string(*entity.BusinessModule)
+	}
+	code := EffectiveModuleCode(entity.BusinessModuleCode, legacy)
+	if code == "" {
+		dto.BusinessModuleCode = nil
+		dto.BusinessModule = nil
+		return
+	}
+	dto.BusinessModuleCode = trans.Ptr(code)
+	if enum, ok := BuiltinModuleValue(code); ok {
+		dto.BusinessModule = trans.Ptr(enum)
+	} else {
+		dto.BusinessModule = nil
+	}
 }
 
 func (r *ApiRepo) IsExist(ctx context.Context, id int64) (bool, error) {
@@ -166,13 +213,20 @@ func (r *ApiRepo) Get(ctx context.Context, req *permissionV1.GetApiRequest) (*pe
 	case *permissionV1.GetApiRequest_Id:
 		whereCond = append(whereCond, api.IDEQ(req.GetId()))
 	}
+	if len(whereCond) != 0 {
+		builder.Modify(whereCond...)
+	}
+	if viewMask := req.GetViewMask(); viewMask != nil && len(viewMask.GetPaths()) > 0 {
+		builder.Select(viewMask.GetPaths()...)
+	}
 
-	dto, err := r.repository.Get(ctx, builder, req.GetViewMask(), whereCond...)
+	entity, err := builder.Only(ctx)
 	if err != nil {
 		return nil, err
 	}
-
-	return dto, err
+	dto := r.mapper.ToDTO(entity)
+	fillApiModuleCode(dto, entity)
+	return dto, nil
 }
 
 // GetApiByEndpoint 根据路径和方法获取API资源
@@ -197,7 +251,9 @@ func (r *ApiRepo) GetApiByEndpoint(ctx context.Context, path, method string) (*p
 		return nil, permissionV1.ErrorInternalServerError("query data failed")
 	}
 
-	return r.mapper.ToDTO(entity), nil
+	dto := r.mapper.ToDTO(entity)
+	fillApiModuleCode(dto, entity)
+	return dto, nil
 }
 
 // GetApiByIDs 根据ID列表获取API资源
@@ -224,6 +280,7 @@ func (r *ApiRepo) GetApiByIDs(ctx context.Context, ids []int64) ([]*permissionV1
 	dtos := make([]*permissionV1.Api, 0, len(entities))
 	for _, entity := range entities {
 		dto := r.mapper.ToDTO(entity)
+		fillApiModuleCode(dto, entity)
 		dtos = append(dtos, dto)
 	}
 
@@ -257,10 +314,13 @@ func (r *ApiRepo) newApiCreate(api *permissionV1.Api) *ent.APICreate {
 		SetNillableCreatedBy(api.CreatedBy).
 		SetCreatedAt(time.Now())
 
-	// business_module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-	// SetNillableBusinessModule 会触发 BusinessModuleValidator 失败。未指定即留空。
-	if api.BusinessModule != nil && *api.BusinessModule != identityV1.Module_MODULE_UNSPECIFIED {
-		builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(api.BusinessModule))
+	// business_module_code 明文优先（自定义业务模块码原样透传）；否则内置枚举
+	// 映射为枚举名。legacy business_module 枚举列仅在 code 命中内置模块时写入。
+	if code := RequestModuleCode(api.BusinessModuleCode, api.BusinessModule); code != "" {
+		builder.SetNillableBusinessModuleCode(trans.Ptr(code))
+		if enum, ok := BuiltinModuleValue(code); ok {
+			builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(&enum))
+		}
 	}
 
 	if api.Id != nil {
@@ -347,10 +407,15 @@ func (r *ApiRepo) Update(ctx context.Context, req *permissionV1.UpdateApiRequest
 				SetNillableUpdatedBy(req.Data.UpdatedBy).
 				SetUpdatedAt(time.Now())
 
-			// business_module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema 未声明该值，
-			// SetNillableBusinessModule 会触发 BusinessModuleValidator 失败。未指定即不更新该字段。
-			if req.Data.BusinessModule != nil && *req.Data.BusinessModule != identityV1.Module_MODULE_UNSPECIFIED {
-				builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(req.Data.BusinessModule))
+			// business_module_code 明文优先（自定义业务模块码原样透传）；否则内置
+			// 枚举映射为枚举名。code 命中内置模块时同步写 legacy 枚举列，否则清空。
+			if code := RequestModuleCode(req.Data.BusinessModuleCode, req.Data.BusinessModule); code != "" {
+				builder.SetNillableBusinessModuleCode(trans.Ptr(code))
+				if enum, ok := BuiltinModuleValue(code); ok {
+					builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(&enum))
+				} else {
+					builder.ClearBusinessModule()
+				}
 			}
 		},
 		func(s *sql.Selector) {
@@ -406,7 +471,9 @@ func (r *ApiRepo) ListAll(ctx context.Context) ([]*permissionV1.Api, error) {
 	}
 	dtos := make([]*permissionV1.Api, 0, len(entities))
 	for _, e := range entities {
-		dtos = append(dtos, r.mapper.ToDTO(e))
+		dto := r.mapper.ToDTO(e)
+		fillApiModuleCode(dto, e)
+		dtos = append(dtos, dto)
 	}
 	return dtos, nil
 }
@@ -495,10 +562,14 @@ func (r *ApiRepo) SyncMerge(ctx context.Context, apis []*permissionV1.Api, opera
 				SetNillableOperation(dto.Operation).
 				SetNillableUpdatedBy(nillableOperator(operatorID)).
 				SetUpdatedAt(now)
-			// business_module 为 proto 零值（MODULE_UNSPECIFIED）时跳过：ent schema
-			// 未声明该值，SetNillableBusinessModule 会触发 BusinessModuleValidator 失败
-			if dto.BusinessModule != nil && *dto.BusinessModule != identityV1.Module_MODULE_UNSPECIFIED {
-				builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(dto.BusinessModule))
+			// business_module_code 明文优先；否则内置枚举映射为枚举名。
+			if code := RequestModuleCode(dto.BusinessModuleCode, dto.BusinessModule); code != "" {
+				builder.SetNillableBusinessModuleCode(trans.Ptr(code))
+				if enum, ok := BuiltinModuleValue(code); ok {
+					builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(&enum))
+				} else {
+					builder.ClearBusinessModule()
+				}
 			}
 			if err = builder.Exec(ctx); err != nil {
 				r.log.Errorf(ctx, "sync merge update api [%s %s] failed: %s", dto.GetMethod(), dto.GetPath(), err.Error())
@@ -517,8 +588,11 @@ func (r *ApiRepo) SyncMerge(ctx context.Context, apis []*permissionV1.Api, opera
 			SetNillableOperation(dto.Operation).
 			SetNillableCreatedBy(nillableOperator(operatorID)).
 			SetCreatedAt(now)
-		if dto.BusinessModule != nil && *dto.BusinessModule != identityV1.Module_MODULE_UNSPECIFIED {
-			builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(dto.BusinessModule))
+		if code := RequestModuleCode(dto.BusinessModuleCode, dto.BusinessModule); code != "" {
+			builder.SetNillableBusinessModuleCode(trans.Ptr(code))
+			if enum, ok := BuiltinModuleValue(code); ok {
+				builder.SetNillableBusinessModule(r.businessModuleConverter.ToEntity(&enum))
+			}
 		}
 		if err = builder.Exec(ctx); err != nil {
 			r.log.Errorf(ctx, "sync merge create api [%s %s] failed: %s", dto.GetMethod(), dto.GetPath(), err.Error())
@@ -585,6 +659,15 @@ func (r *ApiRepo) apiMetadataEqual(entity *ent.Api, dto *permissionV1.Api) bool 
 		if got := r.businessModuleConverter.ToDTO(entity.BusinessModule); got == nil || *got != wantBM {
 			return false
 		}
+	}
+	// 生效编码（business_module_code 列优先，回退 legacy 枚举列）与请求的
+	// 生效编码比较——自定义业务模块码随同步对齐写入（issue #29）。
+	legacyBM := ""
+	if entity.BusinessModule != nil {
+		legacyBM = string(*entity.BusinessModule)
+	}
+	if EffectiveModuleCode(entity.BusinessModuleCode, legacyBM) != RequestModuleCode(dto.BusinessModuleCode, dto.BusinessModule) {
+		return false
 	}
 
 	return strEq(entity.Module, dto.Module) &&

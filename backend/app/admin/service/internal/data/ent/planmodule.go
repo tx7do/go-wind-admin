@@ -31,6 +31,8 @@ type PlanModule struct {
 	UpdatedBy *int64 `json:"updated_by,omitempty"`
 	// 删除者ID
 	DeletedBy *int64 `json:"deleted_by,omitempty"`
+	// 功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）
+	ModuleCode *string `json:"module_code,omitempty"`
 	// 功能模块
 	Module *planmodule.Module `json:"module,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -67,7 +69,7 @@ func (*PlanModule) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case planmodule.FieldID, planmodule.FieldCreatedBy, planmodule.FieldUpdatedBy, planmodule.FieldDeletedBy:
 			values[i] = new(sql.NullInt64)
-		case planmodule.FieldModule:
+		case planmodule.FieldModuleCode, planmodule.FieldModule:
 			values[i] = new(sql.NullString)
 		case planmodule.FieldCreatedAt, planmodule.FieldUpdatedAt, planmodule.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -135,6 +137,13 @@ func (_m *PlanModule) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeletedBy = new(int64)
 				*_m.DeletedBy = value.Int64
+			}
+		case planmodule.FieldModuleCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field module_code", values[i])
+			} else if value.Valid {
+				_m.ModuleCode = new(string)
+				*_m.ModuleCode = value.String
 			}
 		case planmodule.FieldModule:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -219,6 +228,11 @@ func (_m *PlanModule) String() string {
 	if v := _m.DeletedBy; v != nil {
 		builder.WriteString("deleted_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ModuleCode; v != nil {
+		builder.WriteString("module_code=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.Module; v != nil {

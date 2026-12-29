@@ -2510,6 +2510,7 @@ export type permissionservicev1_ListApiResponse = {
 // API资源
 export type permissionservicev1_Api = {
   businessModule?: identityservicev1_Module;
+  businessModuleCode?: string;
   createdAt?: wellKnownTimestamp;
   createdBy?: string;
   deletedAt?: wellKnownTimestamp;
@@ -6449,6 +6450,9 @@ export type permissionservicev1_Menu = {
   module?: identityservicev1_Module;
   //
   // Behaviors: OPTIONAL
+  moduleCode?: string;
+  //
+  // Behaviors: OPTIONAL
   name?: string;
   parentId?: string;
   //
@@ -9564,6 +9568,10 @@ export interface PlanModuleService {
   Delete(
     request: identityservicev1_DeletePlanModuleRequest,
   ): Promise<wellKnownEmpty>;
+  // 查询业务模块注册表（套餐模块白名单下拉数据源）
+  ListBusinessModules(
+    request: wellKnownEmpty,
+  ): Promise<identityservicev1_ListBusinessModulesResponse>;
 }
 
 export function createPlanModuleServiceClient(
@@ -9698,6 +9706,14 @@ export function createPlanModuleServiceClient(
         method: 'Delete',
       }) as Promise<wellKnownEmpty>;
     },
+    ListBusinessModules(_request) {
+      const path = `/admin/v1/business-modules`;
+      const body = null;
+      return transport.unary(path, 'GET', body, {
+        service: 'PlanModuleService',
+        method: 'ListBusinessModules',
+      }) as Promise<identityservicev1_ListBusinessModulesResponse>;
+    },
   };
 }
 // 套餐模块列表 - 答复
@@ -9714,6 +9730,7 @@ export type identityservicev1_PlanModule = {
   deletedBy?: string;
   id?: string;
   module?: identityservicev1_Module;
+  moduleCode?: string;
   planId?: string;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: string;
@@ -9741,6 +9758,19 @@ export type identityservicev1_UpdatePlanModuleRequest = {
 // 删除套餐模块 - 请求
 export type identityservicev1_DeletePlanModuleRequest = {
   id?: string;
+};
+
+// 业务模块列表 - 答复
+export type identityservicev1_ListBusinessModulesResponse = {
+  items: identityservicev1_BusinessModule[] | undefined;
+};
+
+// 业务模块注册表项（sys_business_modules）
+export type identityservicev1_BusinessModule = {
+  code?: string;
+  name?: string;
+  sort?: number;
+  status?: string;
 };
 
 // 套餐配额管理服务
@@ -12937,42 +12967,55 @@ export type identityservicev1_EmailVerification = {
 // 工作流中心（后台 BFF：流程定义/申请提交/审批任务/委托）。
 // 部署注意：新端点须重启后在管理页「接口同步」登记，否则租户闸门 fail-closed 403。
 export interface WorkflowService {
+  // 创建流程定义
   CreateWorkflowDefinition(
     request: workflowservicev1_CreateWorkflowDefinitionRequest,
   ): Promise<workflowservicev1_WorkflowDefinition>;
+  // 查询流程定义列表
   ListWorkflowDefinition(
     request: pagination_PagingRequest,
   ): Promise<workflowservicev1_ListWorkflowDefinitionResponse>;
+  // 更新流程定义（仅允许切换 definition_status）
   UpdateWorkflowDefinition(
     request: workflowservicev1_UpdateWorkflowDefinitionRequest,
   ): Promise<wellKnownEmpty>;
+  // 查询流程定义详情
   GetWorkflowDefinition(
     request: workflowservicev1_GetWorkflowDefinitionRequest,
   ): Promise<workflowservicev1_WorkflowDefinition>;
+  // 提交申请
   SubmitApply(
     request: workflowservicev1_SubmitApplyRequest,
   ): Promise<workflowservicev1_SubmitApplyResponse>;
+  // 审批任务（通过/驳回）
   AuditTask(
     request: workflowservicev1_AuditTaskRequest,
   ): Promise<wellKnownEmpty>;
+  // 撤回申请（仅申请人本人，仅进行中的实例）
   WithdrawApply(
     request: workflowservicev1_WithdrawApplyRequest,
   ): Promise<wellKnownEmpty>;
+  // 获取申请表单定义（按流程 code+version，仅 ENABLED 定义；返回 form_schema JSON）
   GetApplyForm(
     request: workflowservicev1_GetApplyFormRequest,
   ): Promise<workflowservicev1_GetApplyFormResponse>;
+  // 查询我的任务（待办/已办/我的申请）
   GetMyTasks(
     request: workflowservicev1_GetMyTasksRequest,
   ): Promise<workflowservicev1_GetMyTasksResponse>;
+  // 查询任务详情
   GetTask(
     request: workflowservicev1_GetTaskRequest,
   ): Promise<workflowservicev1_GetTaskResponse>;
+  // 设置审批委托（审批人指定代理人，待办自动转发）
   SetWorkflowDelegation(
     request: workflowservicev1_SetWorkflowDelegationRequest,
   ): Promise<workflowservicev1_WorkflowDelegation>;
+  // 查询审批委托列表
   ListWorkflowDelegation(
     request: pagination_PagingRequest,
   ): Promise<workflowservicev1_ListWorkflowDelegationResponse>;
+  // 删除审批委托
   DeleteWorkflowDelegation(
     request: workflowservicev1_DeleteWorkflowDelegationRequest,
   ): Promise<wellKnownEmpty>;

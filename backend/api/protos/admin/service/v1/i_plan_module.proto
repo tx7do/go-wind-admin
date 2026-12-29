@@ -46,4 +46,11 @@ service PlanModuleService {
       delete: "/admin/v1/plan-modules"
     };
   }
+
+  // 查询业务模块注册表（套餐模块白名单下拉数据源）
+  rpc ListBusinessModules (google.protobuf.Empty) returns (identity.service.v1.ListBusinessModulesResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/business-modules"
+    };
+  }
 }

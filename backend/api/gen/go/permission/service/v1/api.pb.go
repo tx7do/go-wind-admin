@@ -126,25 +126,26 @@ func (Api_Status) EnumDescriptor() ([]byte, []int) {
 
 // API资源
 type Api struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	Id                *int64                 `protobuf:"varint,1,opt,name=id,proto3,oneof" json:"id,omitempty"`                                                                               // 资源ID
-	Operation         *string                `protobuf:"bytes,2,opt,name=operation,proto3,oneof" json:"operation,omitempty"`                                                                  // 接口操作名
-	Path              *string                `protobuf:"bytes,3,opt,name=path,proto3,oneof" json:"path,omitempty"`                                                                            // 接口路径
-	Method            *string                `protobuf:"bytes,4,opt,name=method,proto3,oneof" json:"method,omitempty"`                                                                        // 请求方法
-	Module            *string                `protobuf:"bytes,5,opt,name=module,proto3,oneof" json:"module,omitempty"`                                                                        // 所属业务模块
-	ModuleDescription *string                `protobuf:"bytes,6,opt,name=module_description,json=moduleDescription,proto3,oneof" json:"module_description,omitempty"`                         // 模块描述
-	BusinessModule    *v1.Module             `protobuf:"varint,9,opt,name=business_module,json=businessModule,proto3,enum=identity.service.v1.Module,oneof" json:"business_module,omitempty"` // 所属业务功能模块（用于套餐白名单过滤）
-	Description       *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`                                                              // 描述
-	Scope             *Api_Scope             `protobuf:"varint,8,opt,name=scope,proto3,enum=permission.service.v1.Api_Scope,oneof" json:"scope,omitempty"`                                    // 作用域
-	Status            *Api_Status            `protobuf:"varint,10,opt,name=status,proto3,enum=permission.service.v1.Api_Status,oneof" json:"status,omitempty"`                                // 状态
-	CreatedBy         *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`                                              // 创建者ID
-	UpdatedBy         *int64                 `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`                                              // 更新者ID
-	DeletedBy         *int64                 `protobuf:"varint,102,opt,name=deleted_by,json=deletedBy,proto3,oneof" json:"deleted_by,omitempty"`                                              // 删除者用户ID
-	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`                                               // 创建时间
-	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`                                               // 更新时间
-	DeletedAt         *timestamppb.Timestamp `protobuf:"bytes,202,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`                                               // 删除时间
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 *int64                 `protobuf:"varint,1,opt,name=id,proto3,oneof" json:"id,omitempty"`                                                                               // 资源ID
+	Operation          *string                `protobuf:"bytes,2,opt,name=operation,proto3,oneof" json:"operation,omitempty"`                                                                  // 接口操作名
+	Path               *string                `protobuf:"bytes,3,opt,name=path,proto3,oneof" json:"path,omitempty"`                                                                            // 接口路径
+	Method             *string                `protobuf:"bytes,4,opt,name=method,proto3,oneof" json:"method,omitempty"`                                                                        // 请求方法
+	Module             *string                `protobuf:"bytes,5,opt,name=module,proto3,oneof" json:"module,omitempty"`                                                                        // 所属业务模块
+	ModuleDescription  *string                `protobuf:"bytes,6,opt,name=module_description,json=moduleDescription,proto3,oneof" json:"module_description,omitempty"`                         // 模块描述
+	BusinessModule     *v1.Module             `protobuf:"varint,9,opt,name=business_module,json=businessModule,proto3,enum=identity.service.v1.Module,oneof" json:"business_module,omitempty"` // 所属业务功能模块（用于套餐白名单过滤）
+	BusinessModuleCode *string                `protobuf:"bytes,11,opt,name=business_module_code,json=businessModuleCode,proto3,oneof" json:"business_module_code,omitempty"`                   // 所属业务功能模块编码
+	Description        *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`                                                              // 描述
+	Scope              *Api_Scope             `protobuf:"varint,8,opt,name=scope,proto3,enum=permission.service.v1.Api_Scope,oneof" json:"scope,omitempty"`                                    // 作用域
+	Status             *Api_Status            `protobuf:"varint,10,opt,name=status,proto3,enum=permission.service.v1.Api_Status,oneof" json:"status,omitempty"`                                // 状态
+	CreatedBy          *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`                                              // 创建者ID
+	UpdatedBy          *int64                 `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`                                              // 更新者ID
+	DeletedBy          *int64                 `protobuf:"varint,102,opt,name=deleted_by,json=deletedBy,proto3,oneof" json:"deleted_by,omitempty"`                                              // 删除者用户ID
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`                                               // 创建时间
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,201,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`                                               // 更新时间
+	DeletedAt          *timestamppb.Timestamp `protobuf:"bytes,202,opt,name=deleted_at,json=deletedAt,proto3,oneof" json:"deleted_at,omitempty"`                                               // 删除时间
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Api) Reset() {
@@ -224,6 +225,13 @@ func (x *Api) GetBusinessModule() v1.Module {
 		return *x.BusinessModule
 	}
 	return v1.Module(0)
+}
+
+func (x *Api) GetBusinessModuleCode() string {
+	if x != nil && x.BusinessModuleCode != nil {
+		return *x.BusinessModuleCode
+	}
+	return ""
 }
 
 func (x *Api) GetDescription() string {
@@ -646,7 +654,7 @@ var File_permission_service_v1_api_proto protoreflect.FileDescriptor
 
 const file_permission_service_v1_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1fpermission/service/v1/api.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\xbd\v\n" +
+	"\x1fpermission/service/v1/api.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\x91\r\n" +
 	"\x03Api\x12#\n" +
 	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b资源IDH\x00R\x02id\x88\x01\x01\x128\n" +
 	"\toperation\x18\x02 \x01(\tB\x15\xbaG\x12\x92\x02\x0f接口操作名H\x01R\toperation\x88\x01\x01\x12+\n" +
@@ -654,24 +662,25 @@ const file_permission_service_v1_api_proto_rawDesc = "" +
 	"\x06method\x18\x04 \x01(\tB+\xbaG(\x92\x02%请求方法（GET/POST/PUT/DELETE）H\x03R\x06method\x88\x01\x01\x12c\n" +
 	"\x06module\x18\x05 \x01(\tBF\xbaGC\x92\x02@所属业务模块（如 “用户管理”“支付系统”）H\x04R\x06module\x88\x01\x01\x12F\n" +
 	"\x12module_description\x18\x06 \x01(\tB\x12\xbaG\x0f\x92\x02\f模块描述H\x05R\x11moduleDescription\x88\x01\x01\x12\x8a\x01\n" +
-	"\x0fbusiness_module\x18\t \x01(\x0e2\x1b.identity.service.v1.ModuleB?\xbaG<\x92\x029所属业务功能模块（用于套餐白名单过滤）H\x06R\x0ebusinessModule\x88\x01\x01\x123\n" +
-	"\vdescription\x18\a \x01(\tB\f\xbaG\t\x92\x02\x06描述H\aR\vdescription\x88\x01\x01\x12L\n" +
-	"\x05scope\x18\b \x01(\x0e2 .permission.service.v1.Api.ScopeB\x0f\xbaG\f\x92\x02\t作用域H\bR\x05scope\x88\x01\x01\x12L\n" +
+	"\x0fbusiness_module\x18\t \x01(\x0e2\x1b.identity.service.v1.ModuleB?\xbaG<\x92\x029所属业务功能模块（用于套餐白名单过滤）H\x06R\x0ebusinessModule\x88\x01\x01\x12\xb8\x01\n" +
+	"\x14business_module_code\x18\v \x01(\tB\x80\x01\xbaG}\x92\x02z所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）H\aR\x12businessModuleCode\x88\x01\x01\x123\n" +
+	"\vdescription\x18\a \x01(\tB\f\xbaG\t\x92\x02\x06描述H\bR\vdescription\x88\x01\x01\x12L\n" +
+	"\x05scope\x18\b \x01(\x0e2 .permission.service.v1.Api.ScopeB\x0f\xbaG\f\x92\x02\t作用域H\tR\x05scope\x88\x01\x01\x12L\n" +
 	"\x06status\x18\n" +
-	" \x01(\x0e2!.permission.service.v1.Api.StatusB\f\xbaG\t\x92\x02\x06状态H\tR\x06status\x88\x01\x01\x125\n" +
+	" \x01(\x0e2!.permission.service.v1.Api.StatusB\f\xbaG\t\x92\x02\x06状态H\n" +
+	"R\x06status\x88\x01\x01\x125\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03B\x11\xbaG\x0e\x92\x02\v创建者IDH\n" +
-	"R\tcreatedBy\x88\x01\x01\x125\n" +
+	"created_by\x18d \x01(\x03B\x11\xbaG\x0e\x92\x02\v创建者IDH\vR\tcreatedBy\x88\x01\x01\x125\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03B\x11\xbaG\x0e\x92\x02\v更新者IDH\vR\tupdatedBy\x88\x01\x01\x12;\n" +
+	"updated_by\x18e \x01(\x03B\x11\xbaG\x0e\x92\x02\v更新者IDH\fR\tupdatedBy\x88\x01\x01\x12;\n" +
 	"\n" +
-	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\fR\tdeletedBy\x88\x01\x01\x12S\n" +
+	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\rR\tdeletedBy\x88\x01\x01\x12S\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\rR\tcreatedAt\x88\x01\x01\x12S\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x0eR\tcreatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x0eR\tupdatedAt\x88\x01\x01\x12S\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x0fR\tupdatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x0fR\tdeletedAt\x88\x01\x01\"2\n" +
+	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x10R\tdeletedAt\x88\x01\x01\"2\n" +
 	"\x05Scope\x12\x15\n" +
 	"\x11API_SCOPE_INVALID\x10\x00\x12\t\n" +
 	"\x05ADMIN\x10\x01\x12\a\n" +
@@ -686,7 +695,8 @@ const file_permission_service_v1_api_proto_rawDesc = "" +
 	"\a_methodB\t\n" +
 	"\a_moduleB\x15\n" +
 	"\x13_module_descriptionB\x12\n" +
-	"\x10_business_moduleB\x0e\n" +
+	"\x10_business_moduleB\x17\n" +
+	"\x15_business_module_codeB\x0e\n" +
 	"\f_descriptionB\b\n" +
 	"\x06_scopeB\t\n" +
 	"\a_statusB\r\n" +

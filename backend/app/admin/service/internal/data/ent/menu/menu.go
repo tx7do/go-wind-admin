@@ -46,6 +46,8 @@ const (
 	FieldComponent = "component"
 	// FieldMeta holds the string denoting the meta field in the database.
 	FieldMeta = "meta"
+	// FieldModuleCode holds the string denoting the module_code field in the database.
+	FieldModuleCode = "module_code"
 	// FieldModule holds the string denoting the module field in the database.
 	FieldModule = "module"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
@@ -83,6 +85,7 @@ var Columns = []string{
 	FieldName,
 	FieldComponent,
 	FieldMeta,
+	FieldModuleCode,
 	FieldModule,
 }
 
@@ -274,6 +277,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByComponent orders the results by the component field.
 func ByComponent(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldComponent, opts...).ToFunc()
+}
+
+// ByModuleCode orders the results by the module_code field.
+func ByModuleCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldModuleCode, opts...).ToFunc()
 }
 
 // ByModule orders the results by the module field.

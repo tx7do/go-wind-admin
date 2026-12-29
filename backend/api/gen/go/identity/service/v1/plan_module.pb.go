@@ -32,6 +32,7 @@ type PlanModule struct {
 	Id            *int64                 `protobuf:"varint,1,opt,name=id,proto3,oneof" json:"id,omitempty"`                                         // 白名单项ID
 	PlanId        *int64                 `protobuf:"varint,2,opt,name=plan_id,json=planId,proto3,oneof" json:"plan_id,omitempty"`                   // 所属套餐ID
 	Module        *Module                `protobuf:"varint,3,opt,name=module,proto3,enum=identity.service.v1.Module,oneof" json:"module,omitempty"` // 功能模块
+	ModuleCode    *string                `protobuf:"bytes,4,opt,name=module_code,json=moduleCode,proto3,oneof" json:"module_code,omitempty"`        // 功能模块编码
 	CreatedBy     *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`        // 创建者用户ID
 	UpdatedBy     *int64                 `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`        // 更新者用户ID
 	DeletedBy     *int64                 `protobuf:"varint,102,opt,name=deleted_by,json=deletedBy,proto3,oneof" json:"deleted_by,omitempty"`        // 删除者用户ID
@@ -91,6 +92,13 @@ func (x *PlanModule) GetModule() Module {
 		return *x.Module
 	}
 	return Module_MODULE_UNSPECIFIED
+}
+
+func (x *PlanModule) GetModuleCode() string {
+	if x != nil && x.ModuleCode != nil {
+		return *x.ModuleCode
+	}
+	return ""
 }
 
 func (x *PlanModule) GetCreatedBy() int64 {
@@ -488,32 +496,149 @@ func (x *CountPlanModuleResponse) GetCount() int64 {
 	return 0
 }
 
+// 业务模块注册表项（sys_business_modules）
+type BusinessModule struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          *string                `protobuf:"bytes,1,opt,name=code,proto3,oneof" json:"code,omitempty"`     // 模块编码
+	Name          *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`     // 模块展示名
+	Status        *string                `protobuf:"bytes,3,opt,name=status,proto3,oneof" json:"status,omitempty"` // 启用状态
+	Sort          *int32                 `protobuf:"varint,4,opt,name=sort,proto3,oneof" json:"sort,omitempty"`    // 排序
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BusinessModule) Reset() {
+	*x = BusinessModule{}
+	mi := &file_identity_service_v1_plan_module_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BusinessModule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BusinessModule) ProtoMessage() {}
+
+func (x *BusinessModule) ProtoReflect() protoreflect.Message {
+	mi := &file_identity_service_v1_plan_module_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BusinessModule.ProtoReflect.Descriptor instead.
+func (*BusinessModule) Descriptor() ([]byte, []int) {
+	return file_identity_service_v1_plan_module_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *BusinessModule) GetCode() string {
+	if x != nil && x.Code != nil {
+		return *x.Code
+	}
+	return ""
+}
+
+func (x *BusinessModule) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *BusinessModule) GetStatus() string {
+	if x != nil && x.Status != nil {
+		return *x.Status
+	}
+	return ""
+}
+
+func (x *BusinessModule) GetSort() int32 {
+	if x != nil && x.Sort != nil {
+		return *x.Sort
+	}
+	return 0
+}
+
+// 业务模块列表 - 答复
+type ListBusinessModulesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*BusinessModule      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBusinessModulesResponse) Reset() {
+	*x = ListBusinessModulesResponse{}
+	mi := &file_identity_service_v1_plan_module_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBusinessModulesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBusinessModulesResponse) ProtoMessage() {}
+
+func (x *ListBusinessModulesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_identity_service_v1_plan_module_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBusinessModulesResponse.ProtoReflect.Descriptor instead.
+func (*ListBusinessModulesResponse) Descriptor() ([]byte, []int) {
+	return file_identity_service_v1_plan_module_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ListBusinessModulesResponse) GetItems() []*BusinessModule {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
 var File_identity_service_v1_plan_module_proto protoreflect.FileDescriptor
 
 const file_identity_service_v1_plan_module_proto_rawDesc = "" +
 	"\n" +
-	"%identity/service/v1/plan_module.proto\x12\x13identity.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\xe7\x05\n" +
+	"%identity/service/v1/plan_module.proto\x12\x13identity.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\xb5\a\n" +
 	"\n" +
 	"PlanModule\x12)\n" +
 	"\x02id\x18\x01 \x01(\x03B\x14\xbaG\x11\x92\x02\x0e白名单项IDH\x00R\x02id\x88\x01\x01\x122\n" +
 	"\aplan_id\x18\x02 \x01(\x03B\x14\xbaG\x11\x92\x02\x0e所属套餐IDH\x01R\x06planId\x88\x01\x01\x12L\n" +
-	"\x06module\x18\x03 \x01(\x0e2\x1b.identity.service.v1.ModuleB\x12\xbaG\x0f\x92\x02\f功能模块H\x02R\x06module\x88\x01\x01\x12;\n" +
+	"\x06module\x18\x03 \x01(\x0e2\x1b.identity.service.v1.ModuleB\x12\xbaG\x0f\x92\x02\f功能模块H\x02R\x06module\x88\x01\x01\x12\xbb\x01\n" +
+	"\vmodule_code\x18\x04 \x01(\tB\x94\x01\xbaG\x90\x01\x92\x02\x8c\x01功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段，内置模块可留空由枚举推导）H\x03R\n" +
+	"moduleCode\x88\x01\x01\x12;\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03B\x17\xbaG\x14\x92\x02\x11创建者用户IDH\x03R\tcreatedBy\x88\x01\x01\x12;\n" +
+	"created_by\x18d \x01(\x03B\x17\xbaG\x14\x92\x02\x11创建者用户IDH\x04R\tcreatedBy\x88\x01\x01\x12;\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03B\x17\xbaG\x14\x92\x02\x11更新者用户IDH\x04R\tupdatedBy\x88\x01\x01\x12;\n" +
+	"updated_by\x18e \x01(\x03B\x17\xbaG\x14\x92\x02\x11更新者用户IDH\x05R\tupdatedBy\x88\x01\x01\x12;\n" +
 	"\n" +
-	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\x05R\tdeletedBy\x88\x01\x01\x12S\n" +
+	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\x06R\tdeletedBy\x88\x01\x01\x12S\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x06R\tcreatedAt\x88\x01\x01\x12S\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\aR\tcreatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\aR\tupdatedAt\x88\x01\x01\x12S\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\bR\tupdatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\bR\tdeletedAt\x88\x01\x01B\x05\n" +
+	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\tR\tdeletedAt\x88\x01\x01B\x05\n" +
 	"\x03_idB\n" +
 	"\n" +
 	"\b_plan_idB\t\n" +
-	"\a_moduleB\r\n" +
+	"\a_moduleB\x0e\n" +
+	"\f_module_codeB\r\n" +
 	"\v_created_byB\r\n" +
 	"\v_updated_byB\r\n" +
 	"\v_deleted_byB\r\n" +
@@ -546,7 +671,18 @@ const file_identity_service_v1_plan_module_proto_rawDesc = "" +
 	"\n" +
 	"\bquery_by\"/\n" +
 	"\x17CountPlanModuleResponse\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x03R\x05count2\x84\x04\n" +
+	"\x05count\x18\x01 \x01(\x03R\x05count\"\xb5\x02\n" +
+	"\x0eBusinessModule\x12]\n" +
+	"\x04code\x18\x01 \x01(\tBD\xbaGA\x92\x02>模块编码（内置枚举名或自定义业务模块 code）H\x00R\x04code\x88\x01\x01\x12.\n" +
+	"\x04name\x18\x02 \x01(\tB\x15\xbaG\x12\x92\x02\x0f模块展示名H\x01R\x04name\x88\x01\x01\x12;\n" +
+	"\x06status\x18\x03 \x01(\tB\x1e\xbaG\x1b\x92\x02\x18启用状态（ON/OFF）H\x02R\x06status\x88\x01\x01\x121\n" +
+	"\x04sort\x18\x04 \x01(\x05B\x18\xbaG\x15\x92\x02\x12排序（升序）H\x03R\x04sort\x88\x01\x01B\a\n" +
+	"\x05_codeB\a\n" +
+	"\x05_nameB\t\n" +
+	"\a_statusB\a\n" +
+	"\x05_sort\"X\n" +
+	"\x1bListBusinessModulesResponse\x129\n" +
+	"\x05items\x18\x01 \x03(\v2#.identity.service.v1.BusinessModuleR\x05items2\x84\x04\n" +
 	"\x11PlanModuleService\x12P\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a+.identity.service.v1.ListPlanModuleResponse\"\x00\x12R\n" +
 	"\x05Count\x12\x19.pagination.PagingRequest\x1a,.identity.service.v1.CountPlanModuleResponse\"\x00\x12S\n" +
@@ -568,48 +704,51 @@ func file_identity_service_v1_plan_module_proto_rawDescGZIP() []byte {
 	return file_identity_service_v1_plan_module_proto_rawDescData
 }
 
-var file_identity_service_v1_plan_module_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_identity_service_v1_plan_module_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_identity_service_v1_plan_module_proto_goTypes = []any{
-	(*PlanModule)(nil),              // 0: identity.service.v1.PlanModule
-	(*ListPlanModuleResponse)(nil),  // 1: identity.service.v1.ListPlanModuleResponse
-	(*GetPlanModuleRequest)(nil),    // 2: identity.service.v1.GetPlanModuleRequest
-	(*CreatePlanModuleRequest)(nil), // 3: identity.service.v1.CreatePlanModuleRequest
-	(*UpdatePlanModuleRequest)(nil), // 4: identity.service.v1.UpdatePlanModuleRequest
-	(*DeletePlanModuleRequest)(nil), // 5: identity.service.v1.DeletePlanModuleRequest
-	(*CountPlanModuleResponse)(nil), // 6: identity.service.v1.CountPlanModuleResponse
-	(Module)(0),                     // 7: identity.service.v1.Module
-	(*timestamppb.Timestamp)(nil),   // 8: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),   // 9: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),        // 10: pagination.PagingRequest
-	(*emptypb.Empty)(nil),           // 11: google.protobuf.Empty
+	(*PlanModule)(nil),                  // 0: identity.service.v1.PlanModule
+	(*ListPlanModuleResponse)(nil),      // 1: identity.service.v1.ListPlanModuleResponse
+	(*GetPlanModuleRequest)(nil),        // 2: identity.service.v1.GetPlanModuleRequest
+	(*CreatePlanModuleRequest)(nil),     // 3: identity.service.v1.CreatePlanModuleRequest
+	(*UpdatePlanModuleRequest)(nil),     // 4: identity.service.v1.UpdatePlanModuleRequest
+	(*DeletePlanModuleRequest)(nil),     // 5: identity.service.v1.DeletePlanModuleRequest
+	(*CountPlanModuleResponse)(nil),     // 6: identity.service.v1.CountPlanModuleResponse
+	(*BusinessModule)(nil),              // 7: identity.service.v1.BusinessModule
+	(*ListBusinessModulesResponse)(nil), // 8: identity.service.v1.ListBusinessModulesResponse
+	(Module)(0),                         // 9: identity.service.v1.Module
+	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),       // 11: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),            // 12: pagination.PagingRequest
+	(*emptypb.Empty)(nil),               // 13: google.protobuf.Empty
 }
 var file_identity_service_v1_plan_module_proto_depIdxs = []int32{
-	7,  // 0: identity.service.v1.PlanModule.module:type_name -> identity.service.v1.Module
-	8,  // 1: identity.service.v1.PlanModule.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: identity.service.v1.PlanModule.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 3: identity.service.v1.PlanModule.deleted_at:type_name -> google.protobuf.Timestamp
+	9,  // 0: identity.service.v1.PlanModule.module:type_name -> identity.service.v1.Module
+	10, // 1: identity.service.v1.PlanModule.created_at:type_name -> google.protobuf.Timestamp
+	10, // 2: identity.service.v1.PlanModule.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 3: identity.service.v1.PlanModule.deleted_at:type_name -> google.protobuf.Timestamp
 	0,  // 4: identity.service.v1.ListPlanModuleResponse.items:type_name -> identity.service.v1.PlanModule
-	9,  // 5: identity.service.v1.GetPlanModuleRequest.view_mask:type_name -> google.protobuf.FieldMask
+	11, // 5: identity.service.v1.GetPlanModuleRequest.view_mask:type_name -> google.protobuf.FieldMask
 	0,  // 6: identity.service.v1.CreatePlanModuleRequest.data:type_name -> identity.service.v1.PlanModule
 	0,  // 7: identity.service.v1.UpdatePlanModuleRequest.data:type_name -> identity.service.v1.PlanModule
-	9,  // 8: identity.service.v1.UpdatePlanModuleRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10, // 9: identity.service.v1.PlanModuleService.List:input_type -> pagination.PagingRequest
-	10, // 10: identity.service.v1.PlanModuleService.Count:input_type -> pagination.PagingRequest
-	2,  // 11: identity.service.v1.PlanModuleService.Get:input_type -> identity.service.v1.GetPlanModuleRequest
-	3,  // 12: identity.service.v1.PlanModuleService.Create:input_type -> identity.service.v1.CreatePlanModuleRequest
-	4,  // 13: identity.service.v1.PlanModuleService.Update:input_type -> identity.service.v1.UpdatePlanModuleRequest
-	5,  // 14: identity.service.v1.PlanModuleService.Delete:input_type -> identity.service.v1.DeletePlanModuleRequest
-	1,  // 15: identity.service.v1.PlanModuleService.List:output_type -> identity.service.v1.ListPlanModuleResponse
-	6,  // 16: identity.service.v1.PlanModuleService.Count:output_type -> identity.service.v1.CountPlanModuleResponse
-	0,  // 17: identity.service.v1.PlanModuleService.Get:output_type -> identity.service.v1.PlanModule
-	11, // 18: identity.service.v1.PlanModuleService.Create:output_type -> google.protobuf.Empty
-	11, // 19: identity.service.v1.PlanModuleService.Update:output_type -> google.protobuf.Empty
-	11, // 20: identity.service.v1.PlanModuleService.Delete:output_type -> google.protobuf.Empty
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	11, // 8: identity.service.v1.UpdatePlanModuleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	7,  // 9: identity.service.v1.ListBusinessModulesResponse.items:type_name -> identity.service.v1.BusinessModule
+	12, // 10: identity.service.v1.PlanModuleService.List:input_type -> pagination.PagingRequest
+	12, // 11: identity.service.v1.PlanModuleService.Count:input_type -> pagination.PagingRequest
+	2,  // 12: identity.service.v1.PlanModuleService.Get:input_type -> identity.service.v1.GetPlanModuleRequest
+	3,  // 13: identity.service.v1.PlanModuleService.Create:input_type -> identity.service.v1.CreatePlanModuleRequest
+	4,  // 14: identity.service.v1.PlanModuleService.Update:input_type -> identity.service.v1.UpdatePlanModuleRequest
+	5,  // 15: identity.service.v1.PlanModuleService.Delete:input_type -> identity.service.v1.DeletePlanModuleRequest
+	1,  // 16: identity.service.v1.PlanModuleService.List:output_type -> identity.service.v1.ListPlanModuleResponse
+	6,  // 17: identity.service.v1.PlanModuleService.Count:output_type -> identity.service.v1.CountPlanModuleResponse
+	0,  // 18: identity.service.v1.PlanModuleService.Get:output_type -> identity.service.v1.PlanModule
+	13, // 19: identity.service.v1.PlanModuleService.Create:output_type -> google.protobuf.Empty
+	13, // 20: identity.service.v1.PlanModuleService.Update:output_type -> google.protobuf.Empty
+	13, // 21: identity.service.v1.PlanModuleService.Delete:output_type -> google.protobuf.Empty
+	16, // [16:22] is the sub-list for method output_type
+	10, // [10:16] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_identity_service_v1_plan_module_proto_init() }
@@ -626,13 +765,14 @@ func file_identity_service_v1_plan_module_proto_init() {
 	file_identity_service_v1_plan_module_proto_msgTypes[5].OneofWrappers = []any{
 		(*DeletePlanModuleRequest_Id)(nil),
 	}
+	file_identity_service_v1_plan_module_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_identity_service_v1_plan_module_proto_rawDesc), len(file_identity_service_v1_plan_module_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

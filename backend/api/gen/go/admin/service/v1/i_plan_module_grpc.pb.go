@@ -22,11 +22,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PlanModuleService_List_FullMethodName   = "/admin.service.v1.PlanModuleService/List"
-	PlanModuleService_Get_FullMethodName    = "/admin.service.v1.PlanModuleService/Get"
-	PlanModuleService_Create_FullMethodName = "/admin.service.v1.PlanModuleService/Create"
-	PlanModuleService_Update_FullMethodName = "/admin.service.v1.PlanModuleService/Update"
-	PlanModuleService_Delete_FullMethodName = "/admin.service.v1.PlanModuleService/Delete"
+	PlanModuleService_List_FullMethodName                = "/admin.service.v1.PlanModuleService/List"
+	PlanModuleService_Get_FullMethodName                 = "/admin.service.v1.PlanModuleService/Get"
+	PlanModuleService_Create_FullMethodName              = "/admin.service.v1.PlanModuleService/Create"
+	PlanModuleService_Update_FullMethodName              = "/admin.service.v1.PlanModuleService/Update"
+	PlanModuleService_Delete_FullMethodName              = "/admin.service.v1.PlanModuleService/Delete"
+	PlanModuleService_ListBusinessModules_FullMethodName = "/admin.service.v1.PlanModuleService/ListBusinessModules"
 )
 
 // PlanModuleServiceClient is the client API for PlanModuleService service.
@@ -45,6 +46,8 @@ type PlanModuleServiceClient interface {
 	Update(ctx context.Context, in *v11.UpdatePlanModuleRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// 删除套餐模块
 	Delete(ctx context.Context, in *v11.DeletePlanModuleRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 查询业务模块注册表（套餐模块白名单下拉数据源）
+	ListBusinessModules(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListBusinessModulesResponse, error)
 }
 
 type planModuleServiceClient struct {
@@ -105,6 +108,16 @@ func (c *planModuleServiceClient) Delete(ctx context.Context, in *v11.DeletePlan
 	return out, nil
 }
 
+func (c *planModuleServiceClient) ListBusinessModules(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListBusinessModulesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v11.ListBusinessModulesResponse)
+	err := c.cc.Invoke(ctx, PlanModuleService_ListBusinessModules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PlanModuleServiceServer is the server API for PlanModuleService service.
 // All implementations must embed UnimplementedPlanModuleServiceServer
 // for forward compatibility.
@@ -121,6 +134,8 @@ type PlanModuleServiceServer interface {
 	Update(context.Context, *v11.UpdatePlanModuleRequest) (*emptypb.Empty, error)
 	// 删除套餐模块
 	Delete(context.Context, *v11.DeletePlanModuleRequest) (*emptypb.Empty, error)
+	// 查询业务模块注册表（套餐模块白名单下拉数据源）
+	ListBusinessModules(context.Context, *emptypb.Empty) (*v11.ListBusinessModulesResponse, error)
 	mustEmbedUnimplementedPlanModuleServiceServer()
 }
 
@@ -145,6 +160,9 @@ func (UnimplementedPlanModuleServiceServer) Update(context.Context, *v11.UpdateP
 }
 func (UnimplementedPlanModuleServiceServer) Delete(context.Context, *v11.DeletePlanModuleRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedPlanModuleServiceServer) ListBusinessModules(context.Context, *emptypb.Empty) (*v11.ListBusinessModulesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListBusinessModules not implemented")
 }
 func (UnimplementedPlanModuleServiceServer) mustEmbedUnimplementedPlanModuleServiceServer() {}
 func (UnimplementedPlanModuleServiceServer) testEmbeddedByValue()                           {}
@@ -257,6 +275,24 @@ func _PlanModuleService_Delete_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PlanModuleService_ListBusinessModules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlanModuleServiceServer).ListBusinessModules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlanModuleService_ListBusinessModules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlanModuleServiceServer).ListBusinessModules(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PlanModuleService_ServiceDesc is the grpc.ServiceDesc for PlanModuleService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -283,6 +319,10 @@ var PlanModuleService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _PlanModuleService_Delete_Handler,
+		},
+		{
+			MethodName: "ListBusinessModules",
+			Handler:    _PlanModuleService_ListBusinessModules_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

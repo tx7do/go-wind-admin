@@ -42,6 +42,8 @@ type Tx struct {
 	BiDashboard *BiDashboardClient
 	// BiDashboardRevision is the client for interacting with the BiDashboardRevision builders.
 	BiDashboardRevision *BiDashboardRevisionClient
+	// BusinessModule is the client for interacting with the BusinessModule builders.
+	BusinessModule *BusinessModuleClient
 	// DataAccessAuditLog is the client for interacting with the DataAccessAuditLog builders.
 	DataAccessAuditLog *DataAccessAuditLogClient
 	// DictEntry is the client for interacting with the DictEntry builders.
@@ -306,6 +308,7 @@ func (tx *Tx) init() {
 	tx.ApiAuditLog = NewApiAuditLogClient(tx.config)
 	tx.BiDashboard = NewBiDashboardClient(tx.config)
 	tx.BiDashboardRevision = NewBiDashboardRevisionClient(tx.config)
+	tx.BusinessModule = NewBusinessModuleClient(tx.config)
 	tx.DataAccessAuditLog = NewDataAccessAuditLogClient(tx.config)
 	tx.DictEntry = NewDictEntryClient(tx.config)
 	tx.DictEntryI18n = NewDictEntryI18nClient(tx.config)

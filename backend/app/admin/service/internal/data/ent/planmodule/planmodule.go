@@ -26,6 +26,8 @@ const (
 	FieldUpdatedBy = "updated_by"
 	// FieldDeletedBy holds the string denoting the deleted_by field in the database.
 	FieldDeletedBy = "deleted_by"
+	// FieldModuleCode holds the string denoting the module_code field in the database.
+	FieldModuleCode = "module_code"
 	// FieldModule holds the string denoting the module field in the database.
 	FieldModule = "module"
 	// EdgePlan holds the string denoting the plan edge name in mutations.
@@ -50,6 +52,7 @@ var Columns = []string{
 	FieldCreatedBy,
 	FieldUpdatedBy,
 	FieldDeletedBy,
+	FieldModuleCode,
 	FieldModule,
 }
 
@@ -149,6 +152,11 @@ func ByUpdatedBy(opts ...sql.OrderTermOption) OrderOption {
 // ByDeletedBy orders the results by the deleted_by field.
 func ByDeletedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeletedBy, opts...).ToFunc()
+}
+
+// ByModuleCode orders the results by the module_code field.
+func ByModuleCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldModuleCode, opts...).ToFunc()
 }
 
 // ByModule orders the results by the module field.

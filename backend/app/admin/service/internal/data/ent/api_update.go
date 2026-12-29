@@ -224,6 +224,26 @@ func (_u *APIUpdate) ClearModuleDescription() *APIUpdate {
 	return _u
 }
 
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (_u *APIUpdate) SetBusinessModuleCode(v string) *APIUpdate {
+	_u.mutation.SetBusinessModuleCode(v)
+	return _u
+}
+
+// SetNillableBusinessModuleCode sets the "business_module_code" field if the given value is not nil.
+func (_u *APIUpdate) SetNillableBusinessModuleCode(v *string) *APIUpdate {
+	if v != nil {
+		_u.SetBusinessModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearBusinessModuleCode clears the value of the "business_module_code" field.
+func (_u *APIUpdate) ClearBusinessModuleCode() *APIUpdate {
+	_u.mutation.ClearBusinessModuleCode()
+	return _u
+}
+
 // SetBusinessModule sets the "business_module" field.
 func (_u *APIUpdate) SetBusinessModule(v api.BusinessModule) *APIUpdate {
 	_u.mutation.SetBusinessModule(v)
@@ -456,6 +476,12 @@ func (_u *APIUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ModuleDescriptionCleared() {
 		_spec.ClearField(api.FieldModuleDescription, field.TypeString)
+	}
+	if value, ok := _u.mutation.BusinessModuleCode(); ok {
+		_spec.SetField(api.FieldBusinessModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.BusinessModuleCodeCleared() {
+		_spec.ClearField(api.FieldBusinessModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.BusinessModule(); ok {
 		_spec.SetField(api.FieldBusinessModule, field.TypeEnum, value)
@@ -701,6 +727,26 @@ func (_u *APIUpdateOne) SetNillableModuleDescription(v *string) *APIUpdateOne {
 // ClearModuleDescription clears the value of the "module_description" field.
 func (_u *APIUpdateOne) ClearModuleDescription() *APIUpdateOne {
 	_u.mutation.ClearModuleDescription()
+	return _u
+}
+
+// SetBusinessModuleCode sets the "business_module_code" field.
+func (_u *APIUpdateOne) SetBusinessModuleCode(v string) *APIUpdateOne {
+	_u.mutation.SetBusinessModuleCode(v)
+	return _u
+}
+
+// SetNillableBusinessModuleCode sets the "business_module_code" field if the given value is not nil.
+func (_u *APIUpdateOne) SetNillableBusinessModuleCode(v *string) *APIUpdateOne {
+	if v != nil {
+		_u.SetBusinessModuleCode(*v)
+	}
+	return _u
+}
+
+// ClearBusinessModuleCode clears the value of the "business_module_code" field.
+func (_u *APIUpdateOne) ClearBusinessModuleCode() *APIUpdateOne {
+	_u.mutation.ClearBusinessModuleCode()
 	return _u
 }
 
@@ -966,6 +1012,12 @@ func (_u *APIUpdateOne) sqlSave(ctx context.Context) (_node *Api, err error) {
 	}
 	if _u.mutation.ModuleDescriptionCleared() {
 		_spec.ClearField(api.FieldModuleDescription, field.TypeString)
+	}
+	if value, ok := _u.mutation.BusinessModuleCode(); ok {
+		_spec.SetField(api.FieldBusinessModuleCode, field.TypeString, value)
+	}
+	if _u.mutation.BusinessModuleCodeCleared() {
+		_spec.ClearField(api.FieldBusinessModuleCode, field.TypeString)
 	}
 	if value, ok := _u.mutation.BusinessModule(); ok {
 		_spec.SetField(api.FieldBusinessModule, field.TypeEnum, value)

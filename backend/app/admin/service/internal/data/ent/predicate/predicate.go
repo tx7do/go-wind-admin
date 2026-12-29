@@ -51,6 +51,9 @@ type BiDashboard func(*sql.Selector)
 // BiDashboardRevision is the predicate function for bidashboardrevision builders.
 type BiDashboardRevision func(*sql.Selector)
 
+// BusinessModule is the predicate function for businessmodule builders.
+type BusinessModule func(*sql.Selector)
+
 // DataAccessAuditLog is the predicate function for dataaccessauditlog builders.
 type DataAccessAuditLog func(*sql.Selector)
 

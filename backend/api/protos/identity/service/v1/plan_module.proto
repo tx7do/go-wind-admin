@@ -53,6 +53,11 @@ message PlanModule {
     (gnostic.openapi.v3.property) = {description: "功能模块"}
   ]; // 功能模块
 
+  optional string module_code = 4 [
+    json_name = "moduleCode",
+    (gnostic.openapi.v3.property) = {description: "功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段，内置模块可留空由枚举推导）"}
+  ]; // 功能模块编码
+
   optional int64 created_by = 100 [json_name = "createdBy", (gnostic.openapi.v3.property) = {description: "创建者用户ID"}]; // 创建者用户ID
   optional int64 updated_by = 101 [json_name = "updatedBy", (gnostic.openapi.v3.property) = {description: "更新者用户ID"}]; // 更新者用户ID
   optional int64 deleted_by = 102 [json_name = "deletedBy", (gnostic.openapi.v3.property) = {description: "删除者用户ID"}]; // 删除者用户ID
@@ -122,4 +127,32 @@ message DeletePlanModuleRequest {
 
 message CountPlanModuleResponse {
   int64 count = 1;
+}
+
+// 业务模块注册表项（sys_business_modules）
+message BusinessModule {
+  optional string code = 1 [
+    json_name = "code",
+    (gnostic.openapi.v3.property) = {description: "模块编码（内置枚举名或自定义业务模块 code）"}
+  ]; // 模块编码
+
+  optional string name = 2 [
+    json_name = "name",
+    (gnostic.openapi.v3.property) = {description: "模块展示名"}
+  ]; // 模块展示名
+
+  optional string status = 3 [
+    json_name = "status",
+    (gnostic.openapi.v3.property) = {description: "启用状态（ON/OFF）"}
+  ]; // 启用状态
+
+  optional int32 sort = 4 [
+    json_name = "sort",
+    (gnostic.openapi.v3.property) = {description: "排序（升序）"}
+  ]; // 排序
+}
+
+// 业务模块列表 - 答复
+message ListBusinessModulesResponse {
+  repeated BusinessModule items = 1;
 }

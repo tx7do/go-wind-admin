@@ -28,24 +28,26 @@ var File_admin_service_v1_i_plan_module_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_plan_module_proto_rawDesc = "" +
 	"\n" +
-	"$admin/service/v1/i_plan_module.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a%identity/service/v1/plan_module.proto2\xd6\x04\n" +
+	"$admin/service/v1/i_plan_module.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a%identity/service/v1/plan_module.proto2\xdc\x05\n" +
 	"\x11PlanModuleService\x12n\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a+.identity.service.v1.ListPlanModuleResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/admin/v1/plan-modules\x12v\n" +
 	"\x03Get\x12).identity.service.v1.GetPlanModuleRequest\x1a\x1f.identity.service.v1.PlanModule\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/admin/v1/plan-modules/{id}\x12q\n" +
 	"\x06Create\x12,.identity.service.v1.CreatePlanModuleRequest\x1a\x16.google.protobuf.Empty\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/admin/v1/plan-modules\x12v\n" +
 	"\x06Update\x12,.identity.service.v1.UpdatePlanModuleRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/admin/v1/plan-modules/{id}\x12n\n" +
-	"\x06Delete\x12,.identity.service.v1.DeletePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/admin/v1/plan-modulesB\xbd\x01\n" +
+	"\x06Delete\x12,.identity.service.v1.DeletePlanModuleRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/admin/v1/plan-modules\x12\x83\x01\n" +
+	"\x13ListBusinessModules\x12\x16.google.protobuf.Empty\x1a0.identity.service.v1.ListBusinessModulesResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/admin/v1/business-modulesB\xbd\x01\n" +
 	"\x14com.admin.service.v1B\x10IPlanModuleProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_plan_module_proto_goTypes = []any{
-	(*v1.PagingRequest)(nil),            // 0: pagination.PagingRequest
-	(*v11.GetPlanModuleRequest)(nil),    // 1: identity.service.v1.GetPlanModuleRequest
-	(*v11.CreatePlanModuleRequest)(nil), // 2: identity.service.v1.CreatePlanModuleRequest
-	(*v11.UpdatePlanModuleRequest)(nil), // 3: identity.service.v1.UpdatePlanModuleRequest
-	(*v11.DeletePlanModuleRequest)(nil), // 4: identity.service.v1.DeletePlanModuleRequest
-	(*v11.ListPlanModuleResponse)(nil),  // 5: identity.service.v1.ListPlanModuleResponse
-	(*v11.PlanModule)(nil),              // 6: identity.service.v1.PlanModule
-	(*emptypb.Empty)(nil),               // 7: google.protobuf.Empty
+	(*v1.PagingRequest)(nil),                // 0: pagination.PagingRequest
+	(*v11.GetPlanModuleRequest)(nil),        // 1: identity.service.v1.GetPlanModuleRequest
+	(*v11.CreatePlanModuleRequest)(nil),     // 2: identity.service.v1.CreatePlanModuleRequest
+	(*v11.UpdatePlanModuleRequest)(nil),     // 3: identity.service.v1.UpdatePlanModuleRequest
+	(*v11.DeletePlanModuleRequest)(nil),     // 4: identity.service.v1.DeletePlanModuleRequest
+	(*emptypb.Empty)(nil),                   // 5: google.protobuf.Empty
+	(*v11.ListPlanModuleResponse)(nil),      // 6: identity.service.v1.ListPlanModuleResponse
+	(*v11.PlanModule)(nil),                  // 7: identity.service.v1.PlanModule
+	(*v11.ListBusinessModulesResponse)(nil), // 8: identity.service.v1.ListBusinessModulesResponse
 }
 var file_admin_service_v1_i_plan_module_proto_depIdxs = []int32{
 	0, // 0: admin.service.v1.PlanModuleService.List:input_type -> pagination.PagingRequest
@@ -53,13 +55,15 @@ var file_admin_service_v1_i_plan_module_proto_depIdxs = []int32{
 	2, // 2: admin.service.v1.PlanModuleService.Create:input_type -> identity.service.v1.CreatePlanModuleRequest
 	3, // 3: admin.service.v1.PlanModuleService.Update:input_type -> identity.service.v1.UpdatePlanModuleRequest
 	4, // 4: admin.service.v1.PlanModuleService.Delete:input_type -> identity.service.v1.DeletePlanModuleRequest
-	5, // 5: admin.service.v1.PlanModuleService.List:output_type -> identity.service.v1.ListPlanModuleResponse
-	6, // 6: admin.service.v1.PlanModuleService.Get:output_type -> identity.service.v1.PlanModule
-	7, // 7: admin.service.v1.PlanModuleService.Create:output_type -> google.protobuf.Empty
-	7, // 8: admin.service.v1.PlanModuleService.Update:output_type -> google.protobuf.Empty
-	7, // 9: admin.service.v1.PlanModuleService.Delete:output_type -> google.protobuf.Empty
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	5, // 5: admin.service.v1.PlanModuleService.ListBusinessModules:input_type -> google.protobuf.Empty
+	6, // 6: admin.service.v1.PlanModuleService.List:output_type -> identity.service.v1.ListPlanModuleResponse
+	7, // 7: admin.service.v1.PlanModuleService.Get:output_type -> identity.service.v1.PlanModule
+	5, // 8: admin.service.v1.PlanModuleService.Create:output_type -> google.protobuf.Empty
+	5, // 9: admin.service.v1.PlanModuleService.Update:output_type -> google.protobuf.Empty
+	5, // 10: admin.service.v1.PlanModuleService.Delete:output_type -> google.protobuf.Empty
+	8, // 11: admin.service.v1.PlanModuleService.ListBusinessModules:output_type -> identity.service.v1.ListBusinessModulesResponse
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

@@ -38,6 +38,8 @@ type Api struct {
 	Module *string `json:"module,omitempty"`
 	// 业务模块描述
 	ModuleDescription *string `json:"module_description,omitempty"`
+	// 所属业务功能模块编码（字符串；与内置枚举 business_module 并存，自定义业务模块用此字段）
+	BusinessModuleCode *string `json:"business_module_code,omitempty"`
 	// 所属业务功能模块（用于套餐白名单过滤）
 	BusinessModule *api.BusinessModule `json:"business_module,omitempty"`
 	// 接口操作名
@@ -58,7 +60,7 @@ func (*Api) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case api.FieldID, api.FieldCreatedBy, api.FieldUpdatedBy, api.FieldDeletedBy:
 			values[i] = new(sql.NullInt64)
-		case api.FieldStatus, api.FieldDescription, api.FieldModule, api.FieldModuleDescription, api.FieldBusinessModule, api.FieldOperation, api.FieldPath, api.FieldMethod, api.FieldScope:
+		case api.FieldStatus, api.FieldDescription, api.FieldModule, api.FieldModuleDescription, api.FieldBusinessModuleCode, api.FieldBusinessModule, api.FieldOperation, api.FieldPath, api.FieldMethod, api.FieldScope:
 			values[i] = new(sql.NullString)
 		case api.FieldCreatedAt, api.FieldUpdatedAt, api.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -152,6 +154,13 @@ func (_m *Api) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ModuleDescription = new(string)
 				*_m.ModuleDescription = value.String
+			}
+		case api.FieldBusinessModuleCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field business_module_code", values[i])
+			} else if value.Valid {
+				_m.BusinessModuleCode = new(string)
+				*_m.BusinessModuleCode = value.String
 			}
 		case api.FieldBusinessModule:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -271,6 +280,11 @@ func (_m *Api) String() string {
 	builder.WriteString(", ")
 	if v := _m.ModuleDescription; v != nil {
 		builder.WriteString("module_description=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.BusinessModuleCode; v != nil {
+		builder.WriteString("business_module_code=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

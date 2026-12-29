@@ -295,8 +295,9 @@ func (s *AdminPortalService) filterMenusByPlanWhitelist(ctx context.Context, ite
 	}
 	planId := *t.PlanId
 
-	// 查该套餐的白名单模块集合
-	allowed, err := s.planModuleRepo.ListModulesByPlanId(ctx, planId)
+	// 查该套餐的白名单模块编码集合（module_code 列优先，旧行回退枚举列；
+	// 字符串集合同时覆盖内置模块与自定义业务模块 code，issue #29）
+	allowed, err := s.planModuleRepo.ListModuleCodesByPlanId(ctx, planId)
 	if err != nil || len(allowed) == 0 {
 		return nil
 	}
@@ -310,19 +311,39 @@ func (s *AdminPortalService) filterMenusByPlanWhitelist(ctx context.Context, ite
 	return filtered
 }
 
+// effectiveMenuModuleCode returns a menu's effective module code: the
+// explicit module_code string wins; otherwise the built-in enum maps to its
+// name. Empty means unclassified (passes the whitelist filter).
+func effectiveMenuModuleCode(m *permissionV1.Menu) string {
+	if m == nil {
+		return ""
+	}
+	if m.ModuleCode != nil {
+		if trimmed := strings.TrimSpace(*m.ModuleCode); trimmed != "" {
+			return trimmed
+		}
+	}
+	if m.Module != nil && *m.Module != identityV1.Module_MODULE_UNSPECIFIED {
+		if name, ok := identityV1.Module_name[int32(*m.Module)]; ok {
+			return name
+		}
+	}
+	return ""
+}
+
 // filterMenuTree 递归按白名单过滤菜单树，返回 nil 表示整枝剔除。
-// module 非空且不在白名单内 → 剔除；未归类（nil）→ 放行（与种子口径一致：
-// 通知等平台页刻意不登记 module，不参与套餐过滤）。
+// 菜单生效模块编码非空且不在白名单内 → 剔除；未归类（空）→ 放行（与种子
+// 口径一致：通知等平台页刻意不登记 module，不参与套餐过滤）。
 // 容器（无 module）在子项全被剔除时一并丢弃——侧边栏不留空目录。
 //
 // 历史缺陷（notification_domain_design.md §4 欠账 2 后半）：这里曾只遍历
 // 顶层平铺 for，而 sys_menus 的根节点一条都不带 module、带 module 的全是
 // 叶子，白名单实际过滤面为 0；接上递归后叶子才真正按套餐判定。
-func filterMenuTree(m *permissionV1.Menu, allowed map[identityV1.Module]bool) *permissionV1.Menu {
+func filterMenuTree(m *permissionV1.Menu, allowed map[string]bool) *permissionV1.Menu {
 	if m == nil {
 		return nil
 	}
-	if m.Module != nil && !allowed[*m.Module] {
+	if code := effectiveMenuModuleCode(m); code != "" && !allowed[code] {
 		return nil
 	}
 	if len(m.Children) == 0 {

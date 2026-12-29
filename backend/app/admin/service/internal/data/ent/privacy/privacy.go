@@ -471,6 +471,30 @@ func (f BiDashboardRevisionMutationRuleFunc) EvalMutation(ctx context.Context, m
 	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.BiDashboardRevisionMutation", m)
 }
 
+// The BusinessModuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type BusinessModuleQueryRuleFunc func(context.Context, *ent.BusinessModuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f BusinessModuleQueryRuleFunc) EvalQuery(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.BusinessModuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("ent/privacy: unexpected query type %T, expect *ent.BusinessModuleQuery", q)
+}
+
+// The BusinessModuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type BusinessModuleMutationRuleFunc func(context.Context, *ent.BusinessModuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f BusinessModuleMutationRuleFunc) EvalMutation(ctx context.Context, m ent.Mutation) error {
+	if m, ok := m.(*ent.BusinessModuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("ent/privacy: unexpected mutation type %T, expect *ent.BusinessModuleMutation", m)
+}
+
 // The DataAccessAuditLogQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type DataAccessAuditLogQueryRuleFunc func(context.Context, *ent.DataAccessAuditLogQuery) error
@@ -1952,6 +1976,8 @@ func queryFilter(q ent.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *ent.BiDashboardRevisionQuery:
 		return q.Filter(), nil
+	case *ent.BusinessModuleQuery:
+		return q.Filter(), nil
 	case *ent.DataAccessAuditLogQuery:
 		return q.Filter(), nil
 	case *ent.DictEntryQuery:
@@ -2106,6 +2132,8 @@ func mutationFilter(m ent.Mutation) (Filter, error) {
 	case *ent.BiDashboardMutation:
 		return m.Filter(), nil
 	case *ent.BiDashboardRevisionMutation:
+		return m.Filter(), nil
+	case *ent.BusinessModuleMutation:
 		return m.Filter(), nil
 	case *ent.DataAccessAuditLogMutation:
 		return m.Filter(), nil

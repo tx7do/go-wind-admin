@@ -191,6 +191,7 @@ type Menu struct {
 	Component     *string                `protobuf:"bytes,14,opt,name=component,proto3,oneof" json:"component,omitempty"`                                  // 指向的组件
 	Meta          *MenuMeta              `protobuf:"bytes,15,opt,name=meta,proto3,oneof" json:"meta,omitempty"`                                            // 路由元信息
 	Module        *v1.Module             `protobuf:"varint,16,opt,name=module,proto3,enum=identity.service.v1.Module,oneof" json:"module,omitempty"`       // 所属业务功能模块
+	ModuleCode    *string                `protobuf:"bytes,17,opt,name=module_code,json=moduleCode,proto3,oneof" json:"module_code,omitempty"`              // 所属业务功能模块编码
 	ParentId      *int64                 `protobuf:"varint,50,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`                   // 父节点ID
 	Children      []*Menu                `protobuf:"bytes,51,rep,name=children,proto3" json:"children,omitempty"`                                          // 子节点树
 	CreatedBy     *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`               // 创建者ID
@@ -301,6 +302,13 @@ func (x *Menu) GetModule() v1.Module {
 		return *x.Module
 	}
 	return v1.Module(0)
+}
+
+func (x *Menu) GetModuleCode() string {
+	if x != nil && x.ModuleCode != nil {
+		return *x.ModuleCode
+	}
+	return ""
 }
 
 func (x *Menu) GetParentId() int64 {
@@ -1090,7 +1098,7 @@ var File_permission_service_v1_menu_proto protoreflect.FileDescriptor
 
 const file_permission_service_v1_menu_proto_rawDesc = "" +
 	"\n" +
-	" permission/service/v1/menu.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\xbd\f\n" +
+	" permission/service/v1/menu.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1epagination/v1/pagination.proto\x1a identity/service/v1/module.proto\"\xf0\r\n" +
 	"\x04Menu\x12&\n" +
 	"\x02id\x18\x01 \x01(\x03B\x11\xe0A\x01\xbaG\v\x92\x02\b菜单IDH\x00R\x02id\x88\x01\x01\x12S\n" +
 	"\x06status\x18\x02 \x01(\x0e2\".permission.service.v1.Menu.StatusB\x12\xbaG\x0f\x92\x02\f菜单状态H\x01R\x06status\x88\x01\x01\x12M\n" +
@@ -1102,22 +1110,24 @@ const file_permission_service_v1_menu_proto_rawDesc = "" +
 	"\x04name\x18\r \x01(\tBl\xe0A\x01\xbaGf\x92\x02c路由命名，然后我们可以使用 name 而不是 path 来传递 to 属性给 <router-link>。H\x06R\x04name\x88\x01\x01\x12;\n" +
 	"\tcomponent\x18\x0e \x01(\tB\x18\xe0A\x01\xbaG\x12\x92\x02\x0f指向的组件H\aR\tcomponent\x88\x01\x01\x12R\n" +
 	"\x04meta\x18\x0f \x01(\v2\x1f.permission.service.v1.MenuMetaB\x18\xe0A\x01\xbaG\x12\x92\x02\x0f路由元信息H\bR\x04meta\x88\x01\x01\x12[\n" +
-	"\x06module\x18\x10 \x01(\x0e2\x1b.identity.service.v1.ModuleB!\xe0A\x01\xbaG\x1b\x92\x02\x18所属业务功能模块H\tR\x06module\x88\x01\x01\x123\n" +
-	"\tparent_id\x182 \x01(\x03B\x11\xbaG\x0e\x92\x02\v父节点IDH\n" +
-	"R\bparentId\x88\x01\x01\x12K\n" +
+	"\x06module\x18\x10 \x01(\x0e2\x1b.identity.service.v1.ModuleB!\xe0A\x01\xbaG\x1b\x92\x02\x18所属业务功能模块H\tR\x06module\x88\x01\x01\x12\xa0\x01\n" +
+	"\vmodule_code\x18\x11 \x01(\tBz\xe0A\x01\xbaGt\x92\x02q所属业务功能模块编码（字符串；与内置枚举 module 并存，自定义业务模块用此字段）H\n" +
+	"R\n" +
+	"moduleCode\x88\x01\x01\x123\n" +
+	"\tparent_id\x182 \x01(\x03B\x11\xbaG\x0e\x92\x02\v父节点IDH\vR\bparentId\x88\x01\x01\x12K\n" +
 	"\bchildren\x183 \x03(\v2\x1b.permission.service.v1.MenuB\x12\xbaG\x0f\x92\x02\f子节点树R\bchildren\x125\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03B\x11\xbaG\x0e\x92\x02\v创建者IDH\vR\tcreatedBy\x88\x01\x01\x125\n" +
+	"created_by\x18d \x01(\x03B\x11\xbaG\x0e\x92\x02\v创建者IDH\fR\tcreatedBy\x88\x01\x01\x125\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03B\x11\xbaG\x0e\x92\x02\v更新者IDH\fR\tupdatedBy\x88\x01\x01\x12;\n" +
+	"updated_by\x18e \x01(\x03B\x11\xbaG\x0e\x92\x02\v更新者IDH\rR\tupdatedBy\x88\x01\x01\x12;\n" +
 	"\n" +
-	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\rR\tdeletedBy\x88\x01\x01\x12S\n" +
+	"deleted_by\x18f \x01(\x03B\x17\xbaG\x14\x92\x02\x11删除者用户IDH\x0eR\tdeletedBy\x88\x01\x01\x12S\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x0eR\tcreatedAt\x88\x01\x01\x12S\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f创建时间H\x0fR\tcreatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x0fR\tupdatedAt\x88\x01\x01\x12S\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f更新时间H\x10R\tupdatedAt\x88\x01\x01\x12S\n" +
 	"\n" +
-	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x10R\tdeletedAt\x88\x01\x01\"A\n" +
+	"deleted_at\x18\xca\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x12\xbaG\x0f\x92\x02\f删除时间H\x11R\tdeletedAt\x88\x01\x01\"A\n" +
 	"\x04Type\x12\v\n" +
 	"\aCATALOG\x10\x00\x12\b\n" +
 	"\x04MENU\x10\x01\x12\n" +
@@ -1138,7 +1148,8 @@ const file_permission_service_v1_menu_proto_rawDesc = "" +
 	"\n" +
 	"_componentB\a\n" +
 	"\x05_metaB\t\n" +
-	"\a_moduleB\f\n" +
+	"\a_moduleB\x0e\n" +
+	"\f_module_codeB\f\n" +
 	"\n" +
 	"_parent_idB\r\n" +
 	"\v_created_byB\r\n" +

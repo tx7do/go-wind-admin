@@ -120,6 +120,11 @@ func Component(v string) predicate.Menu {
 	return predicate.Menu(sql.FieldEQ(FieldComponent, v))
 }
 
+// ModuleCode applies equality check predicate on the "module_code" field. It's identical to ModuleCodeEQ.
+func ModuleCode(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldEQ(FieldModuleCode, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Menu {
 	return predicate.Menu(sql.FieldEQ(FieldCreatedAt, v))
@@ -958,6 +963,81 @@ func MetaIsNil() predicate.Menu {
 // MetaNotNil applies the NotNil predicate on the "meta" field.
 func MetaNotNil() predicate.Menu {
 	return predicate.Menu(sql.FieldNotNull(FieldMeta))
+}
+
+// ModuleCodeEQ applies the EQ predicate on the "module_code" field.
+func ModuleCodeEQ(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldEQ(FieldModuleCode, v))
+}
+
+// ModuleCodeNEQ applies the NEQ predicate on the "module_code" field.
+func ModuleCodeNEQ(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldNEQ(FieldModuleCode, v))
+}
+
+// ModuleCodeIn applies the In predicate on the "module_code" field.
+func ModuleCodeIn(vs ...string) predicate.Menu {
+	return predicate.Menu(sql.FieldIn(FieldModuleCode, vs...))
+}
+
+// ModuleCodeNotIn applies the NotIn predicate on the "module_code" field.
+func ModuleCodeNotIn(vs ...string) predicate.Menu {
+	return predicate.Menu(sql.FieldNotIn(FieldModuleCode, vs...))
+}
+
+// ModuleCodeGT applies the GT predicate on the "module_code" field.
+func ModuleCodeGT(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldGT(FieldModuleCode, v))
+}
+
+// ModuleCodeGTE applies the GTE predicate on the "module_code" field.
+func ModuleCodeGTE(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldGTE(FieldModuleCode, v))
+}
+
+// ModuleCodeLT applies the LT predicate on the "module_code" field.
+func ModuleCodeLT(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldLT(FieldModuleCode, v))
+}
+
+// ModuleCodeLTE applies the LTE predicate on the "module_code" field.
+func ModuleCodeLTE(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldLTE(FieldModuleCode, v))
+}
+
+// ModuleCodeContains applies the Contains predicate on the "module_code" field.
+func ModuleCodeContains(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldContains(FieldModuleCode, v))
+}
+
+// ModuleCodeHasPrefix applies the HasPrefix predicate on the "module_code" field.
+func ModuleCodeHasPrefix(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldHasPrefix(FieldModuleCode, v))
+}
+
+// ModuleCodeHasSuffix applies the HasSuffix predicate on the "module_code" field.
+func ModuleCodeHasSuffix(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldHasSuffix(FieldModuleCode, v))
+}
+
+// ModuleCodeIsNil applies the IsNil predicate on the "module_code" field.
+func ModuleCodeIsNil() predicate.Menu {
+	return predicate.Menu(sql.FieldIsNull(FieldModuleCode))
+}
+
+// ModuleCodeNotNil applies the NotNil predicate on the "module_code" field.
+func ModuleCodeNotNil() predicate.Menu {
+	return predicate.Menu(sql.FieldNotNull(FieldModuleCode))
+}
+
+// ModuleCodeEqualFold applies the EqualFold predicate on the "module_code" field.
+func ModuleCodeEqualFold(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldEqualFold(FieldModuleCode, v))
+}
+
+// ModuleCodeContainsFold applies the ContainsFold predicate on the "module_code" field.
+func ModuleCodeContainsFold(v string) predicate.Menu {
+	return predicate.Menu(sql.FieldContainsFold(FieldModuleCode, v))
 }
 
 // ModuleEQ applies the EQ predicate on the "module" field.

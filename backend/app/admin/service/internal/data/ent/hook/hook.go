@@ -188,6 +188,18 @@ func (f BiDashboardRevisionFunc) Mutate(ctx context.Context, m ent.Mutation) (en
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BiDashboardRevisionMutation", m)
 }
 
+// The BusinessModuleFunc type is an adapter to allow the use of ordinary
+// function as BusinessModule mutator.
+type BusinessModuleFunc func(context.Context, *ent.BusinessModuleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BusinessModuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BusinessModuleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BusinessModuleMutation", m)
+}
+
 // The DataAccessAuditLogFunc type is an adapter to allow the use of ordinary
 // function as DataAccessAuditLog mutator.
 type DataAccessAuditLogFunc func(context.Context, *ent.DataAccessAuditLogMutation) (ent.Value, error)

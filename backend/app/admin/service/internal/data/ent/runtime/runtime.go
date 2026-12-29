@@ -20,6 +20,7 @@ import (
 	"go-wind-admin/app/admin/service/internal/data/ent/apiauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/bidashboard"
 	"go-wind-admin/app/admin/service/internal/data/ent/bidashboardrevision"
+	"go-wind-admin/app/admin/service/internal/data/ent/businessmodule"
 	"go-wind-admin/app/admin/service/internal/data/ent/dataaccessauditlog"
 	"go-wind-admin/app/admin/service/internal/data/ent/dictentry"
 	"go-wind-admin/app/admin/service/internal/data/ent/dictentryi18n"
@@ -489,6 +490,27 @@ func init() {
 	bidashboardrevisionDescID := bidashboardrevisionMixinFields0[0].Descriptor()
 	// bidashboardrevision.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	bidashboardrevision.IDValidator = bidashboardrevisionDescID.Validators[0].(func(int64) error)
+	businessmoduleMixin := schema.BusinessModule{}.Mixin()
+	businessmoduleMixinFields0 := businessmoduleMixin[0].Fields()
+	_ = businessmoduleMixinFields0
+	businessmoduleMixinFields3 := businessmoduleMixin[3].Fields()
+	_ = businessmoduleMixinFields3
+	businessmoduleMixinFields4 := businessmoduleMixin[4].Fields()
+	_ = businessmoduleMixinFields4
+	businessmoduleFields := schema.BusinessModule{}.Fields()
+	_ = businessmoduleFields
+	// businessmoduleDescSortOrder is the schema descriptor for sort_order field.
+	businessmoduleDescSortOrder := businessmoduleMixinFields4[0].Descriptor()
+	// businessmodule.DefaultSortOrder holds the default value on creation for the sort_order field.
+	businessmodule.DefaultSortOrder = businessmoduleDescSortOrder.Default.(uint32)
+	// businessmoduleDescCode is the schema descriptor for code field.
+	businessmoduleDescCode := businessmoduleFields[0].Descriptor()
+	// businessmodule.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	businessmodule.CodeValidator = businessmoduleDescCode.Validators[0].(func(string) error)
+	// businessmoduleDescID is the schema descriptor for id field.
+	businessmoduleDescID := businessmoduleMixinFields0[0].Descriptor()
+	// businessmodule.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	businessmodule.IDValidator = businessmoduleDescID.Validators[0].(func(int64) error)
 	dataaccessauditlogMixin := schema.DataAccessAuditLog{}.Mixin()
 	dataaccessauditlog.Policy = privacy.NewPolicies(dataaccessauditlogMixin[2], schema.DataAccessAuditLog{})
 	dataaccessauditlog.Hooks[0] = func(next ent.Mutator) ent.Mutator {
