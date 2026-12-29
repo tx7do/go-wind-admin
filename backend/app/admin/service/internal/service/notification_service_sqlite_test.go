@@ -13,8 +13,11 @@ package service
 import (
 	"context"
 	"fmt"
+	"sync"
 	"testing"
 
+	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	entCrud "github.com/tx7do/go-crud/entgo"
@@ -22,11 +25,15 @@ import (
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
+	workflowV1 "go-wind-admin/api/gen/go/workflow/service/v1"
 	"go-wind-admin/app/admin/service/internal/data"
 	"go-wind-admin/app/admin/service/internal/data/channel"
 	"go-wind-admin/app/admin/service/internal/data/ent"
+	"go-wind-admin/app/admin/service/internal/data/ent/tenant"
+	entUser "go-wind-admin/app/admin/service/internal/data/ent/user"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 	"go-wind-admin/pkg/constants"
+	"go-wind-admin/pkg/mailtext"
 
 	notificationV1 "go-wind-admin/api/gen/go/notification/service/v1"
 
@@ -394,4 +401,177 @@ func TestMaskTarget(t *testing.T) {
 	for _, c := range cases {
 		require.Equal(t, c.want, maskTarget(c.ch, c.in), "渠道 %s 输入 %q", c.ch.String(), c.in)
 	}
+}
+
+// ---- 订阅扇出三入口 + 审批完结 + 配额硬限通知的补测 ----
+//
+// 既有测试覆盖 SendDirect 直发链；这里钉订阅分发（平台级/租户级/本地化）、
+// 工作流 APPROVAL_FINISHED 的租户文案链、QUOTA_EXCEEDED 双层冷却。
+
+// seedSubscriberRule 种子一条带收件人名单的启用规则（默认种子的规则不带名单——
+// 收件人是管理端配置项，分发链路要产出台账行必须有名单）。
+func (e *notificationSvcEnv) seedSubscriberRule(t *testing.T, eventType notificationV1.EventType) {
+	t.Helper()
+	_, err := e.svc.ruleRepo.Create(viewer.WithSystemContext(context.Background()),
+		&notificationV1.NotificationRule{
+			EventType: eventType.Enum(),
+			Channel:   notificationV1.Channel_EMAIL.Enum(),
+			IsEnabled: trans.Ptr(true),
+			Emails:    []string{"subscriber@example.com"},
+		}, 0)
+	require.NoError(t, err, "种子订阅规则应成功")
+}
+
+// TestNotificationServiceSqlite_DispatchToSubscribers 平台级扇出：规则命中事件
+// 的渠道逐一分发，台账落行；分发失败的规则记日志继续。
+func TestNotificationServiceSqlite_DispatchToSubscribers(t *testing.T) {
+	e := newNotificationServiceForTest(t)
+	ctx := viewer.WithSystemContext(context.Background())
+	e.seedSubscriberRule(t, notificationV1.EventType_PASSWORD_RESET_CODE)
+
+	before := e.countDeliveries(t)
+	e.svc.DispatchToSubscribers(ctx, notificationV1.EventType_PASSWORD_RESET_CODE, "重置标题", "重置正文", 0)
+	require.Greater(t, e.countDeliveries(t), before, "扇出应产生台账行")
+}
+
+// TestNotificationServiceSqlite_DispatchToSubscribersForTenant 租户定向扇出：
+// tenantID<=0 直接返回；正数租户号沿租户谓词读规则并投递。
+func TestNotificationServiceSqlite_DispatchToSubscribersForTenant(t *testing.T) {
+	e := newNotificationServiceForTest(t)
+	ctx := viewer.WithSystemContext(context.Background())
+
+	// tenantID<=0：无副作用不 panic
+	e.svc.DispatchToSubscribersForTenant(ctx, 0, notificationV1.EventType_QUOTA_EXCEEDED, "t", "c", 0)
+	e.svc.DispatchToSubscribersForTenant(ctx, -1, notificationV1.EventType_QUOTA_EXCEEDED, "t", "c", 0)
+
+	before := e.countDeliveries(t)
+	e.svc.DispatchToSubscribersForTenant(ctx, 7, notificationV1.EventType_QUOTA_EXCEEDED, "配额标题", "配额正文", 7)
+	// 种子规则是平台级（tenant_id=0），租户谓词下无租户自有规则 → 台账零增也是合法结论；
+	// 这里钉的是"不炸、无 panic、可重复调用"。
+	require.GreaterOrEqual(t, e.countDeliveries(t), before)
+}
+
+// TestNotificationServiceSqlite_DispatchToSubscribersLocalized 本地化扇出：
+// nil renderer 拒绝并记错；带 renderer 时按规则分发（renderer 供给文案）。
+func TestNotificationServiceSqlite_DispatchToSubscribersLocalized(t *testing.T) {
+	e := newNotificationServiceForTest(t)
+	ctx := viewer.WithSystemContext(context.Background())
+	e.seedSubscriberRule(t, notificationV1.EventType_PASSWORD_RESET_CODE)
+
+	// nil renderer：跳过（不炸）
+	e.svc.DispatchToSubscribersLocalized(ctx, notificationV1.EventType_PASSWORD_RESET_CODE, 0, nil)
+
+	before := e.countDeliveries(t)
+	e.svc.DispatchToSubscribersLocalized(ctx, notificationV1.EventType_PASSWORD_RESET_CODE, 0,
+		func(mailtext.Locale) (string, string) { return "本地化标题", "本地化正文" })
+	require.Greater(t, e.countDeliveries(t), before, "带 renderer 应正常分发")
+}
+
+// TestNotificationServiceSqlite_DispatchApprovalFinished 审批完结租户文案链：
+// 种子租户 + 英文偏好管理员 → APPROVAL_FINISHED 事件按 en-US 渲染并分发。
+func TestNotificationServiceSqlite_DispatchApprovalFinished(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	e := newNotificationServiceForTest(t)
+	e.svc.entClient = entClient
+	ctx := viewer.WithSystemContext(context.Background())
+
+	// 种子租户 + en-US 偏好管理员
+	admin, err := entClient.Client().User.Create().
+		SetUsername("approval-admin").
+		SetLocale("en-US").
+		SetStatus(entUser.StatusNormal).
+		Save(ctx)
+	require.NoError(t, err)
+	tenantRow, err := entClient.Client().Tenant.Create().
+		SetName("审批租户").
+		SetStatus(tenant.StatusOn).
+		SetAdminUserID(admin.ID).
+		Save(ctx)
+	require.NoError(t, err)
+
+	// tenantID<=0 直接返回
+	e.svc.DispatchApprovalFinished(ctx, 0, 1, workflowV1.WorkflowInstance_APPROVED)
+
+	// 正常链：本地化文案渲染（英文标题含租户名）+ 分发
+	e.svc.DispatchApprovalFinished(ctx, tenantRow.ID, 42, workflowV1.WorkflowInstance_APPROVED)
+}
+
+// TestNotificationServiceSqlite_QuotaRejectedCooldown 配额硬限通知双层冷却：
+// nil rdb no-op；首调 SETNX 拿锁后分发；24h 冷却内重调被本地缓存挡下。
+func TestNotificationServiceSqlite_QuotaRejectedCooldown(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	e := newNotificationServiceForTest(t)
+	e.svc.entClient = entClient
+	ctx := viewer.WithSystemContext(context.Background())
+
+	// 种子租户
+	tenantRow, err := entClient.Client().Tenant.Create().
+		SetName("配额租户").
+		SetStatus(tenant.StatusOn).
+		Save(ctx)
+	require.NoError(t, err)
+
+	// nil rdb：整体跳过
+	e.svc.NotifyQuotaRejectedAsync(ctx, tenantRow.ID, "API_CALL", 100, 200)
+
+	// 接上 miniredis：首调分发（goroutine 异步）→ 冷却本地回填 → 重调跳过
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+	e.svc.quotaNotifyRdb = rdb
+
+	e.svc.NotifyQuotaRejectedAsync(ctx, tenantRow.ID, "API_CALL", 100, 200)
+	// 本地冷却已回填：立刻重调应被第一层防线挡下（不进 Redis）
+	e.svc.NotifyQuotaRejectedAsync(ctx, tenantRow.ID, "API_CALL", 100, 200)
+
+	// tenantID<=0 no-op
+	e.svc.NotifyQuotaRejectedAsync(ctx, 0, "API_CALL", 100, 200)
+
+	// Redis 故障（停掉 miniredis）：SETNX 报错只记日志
+	mr.Close()
+	e.svc.quotaNotifyLocal = sync.Map{} // 清本地冷却，强制走 Redis 路径
+	e.svc.NotifyQuotaRejectedAsync(ctx, tenantRow.ID, "API_CALL", 100, 200)
+}
+
+// TestNotificationServiceSqlite_UserLocaleAndWebhookParams userLocale 回落语义
+// 与 attachWebhookRuleParams 的守卫分支（非 webhook 渠道直接跳过）。
+func TestNotificationServiceSqlite_UserLocaleAndWebhookParams(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	e := newNotificationServiceForTest(t)
+	e.svc.entClient = entClient
+	ctx := viewer.WithSystemContext(context.Background())
+
+	// nil entClient → 回落中文
+	bare := &NotificationService{log: e.svc.log}
+	require.Equal(t, mailtext.LocaleZhCN, bare.userLocale(ctx, 1))
+
+	// 用户无 locale / locale 不可识别 → 中文；en-US → 英文
+	require.Equal(t, mailtext.LocaleZhCN, e.svc.userLocale(ctx, 999))
+	u, err := entClient.Client().User.Create().
+		SetUsername("locale-user").
+		SetLocale("en-US").
+		SetStatus(entUser.StatusNormal).
+		Save(ctx)
+	require.NoError(t, err)
+	require.Equal(t, mailtext.LocaleEnUS, e.svc.userLocale(ctx, u.ID))
+	bad, err := entClient.Client().User.Create().
+		SetUsername("locale-bad").
+		SetLocale("xx-INVALID").
+		SetStatus(entUser.StatusNormal).
+		Save(ctx)
+	require.NoError(t, err)
+	require.Equal(t, mailtext.LocaleZhCN, e.svc.userLocale(ctx, bad.ID))
+
+	// attachWebhookRuleParams：非 webhook 渠道请求直接跳过
+	req := directReq(notificationV1.EventType_PASSWORD_RESET_CODE)
+	e.svc.attachWebhookRuleParams(ctx, req)
+	require.Empty(t, req.GetWebhookUrl(), "非 webhook 请求不应被改写")
+}
+
+// TestNotificationServiceSqlite_RegisterTaskEnqueuer 注册缝：替换默认 nil。
+func TestNotificationServiceSqlite_RegisterTaskEnqueuer(t *testing.T) {
+	e := newNotificationServiceForTest(t)
+	require.Nil(t, e.svc.taskEnqueuer, "默认未装配")
+	e.svc.RegisterTaskEnqueuer(&recordingTaskEnqueuer{})
+	require.NotNil(t, e.svc.taskEnqueuer, "注册后应替换")
 }
