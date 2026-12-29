@@ -69,7 +69,8 @@
     "FILE": "文件管理",
     "TASK": "任务调度",
     "WORKFLOW": "工作流",
-    "AI": "AI 助手"
+    "AI": "AI 助手",
+    "PRINT": "打印"
   },
   "sectionBasic": "基础配置",
   "sectionModules": "模块白名单",

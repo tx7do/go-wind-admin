@@ -238,6 +238,7 @@ export const planModuleList = computed(() => [
   { value: 'TASK', label: t('enum.module.TASK') },
   { value: 'WORKFLOW', label: t('enum.module.WORKFLOW') },
   { value: 'AI', label: t('enum.module.AI') },
+  { value: 'PRINT', label: t('enum.module.PRINT') },
 ]);
 
 export const planVersionList = computed(() => [

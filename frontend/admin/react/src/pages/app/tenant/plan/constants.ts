@@ -125,6 +125,7 @@ export const MODULE_LABEL_KEYS: string[] = [
   'TASK',
   'WORKFLOW',
   'AI',
+  'PRINT',
 ];
 
 export function getModuleOptions(t: TFn) {

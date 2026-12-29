@@ -363,6 +363,7 @@
     "FILE": "File Management",
     "TASK": "Task Scheduler",
     "WORKFLOW": "Workflow",
-    "AI": "AI Assistant"
+    "AI": "AI Assistant",
+    "PRINT": "Print"
   }
 }
