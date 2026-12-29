@@ -15,6 +15,7 @@ import {
   useCreatePlan,
   useCreatePlanModule,
   useDeletePlanModule,
+  useListBusinessModules,
   useListPlanModules,
   useUpdatePlan,
 } from '@/api/hooks/plan';
@@ -32,7 +33,7 @@ function extractModuleNames(items: any[] | undefined): string[] {
   const names: string[] = [];
   if (items) {
     for (const item of items) {
-      const mod = (item as any)?.module;
+      const mod = (item as any)?.moduleCode ?? (item as any)?.module;
       if (typeof mod === 'string' && mod.length > 0) {
         names.push(mod);
       }
@@ -69,7 +70,11 @@ const PlanDrawer: React.FC<PlanDrawerProps> = ({
 
   const [confirmLoading, setConfirmLoading] = useState(false);
 
-  const moduleOptions = useMemo(() => getModuleOptions(t), [t]);
+  const { data: businessModulesData } = useListBusinessModules({ enabled: open });
+  const moduleOptions = useMemo(
+    () => getModuleOptions(t, businessModulesData?.items),
+    [t, businessModulesData],
+  );
   const allModuleValues = useMemo(() => moduleOptions.map((m) => m.value), [moduleOptions]);
 
   // 编辑模式下加载套餐的模块白名单
@@ -166,11 +171,13 @@ const PlanDrawer: React.FC<PlanDrawerProps> = ({
 
         for (const mod of toAdd) {
           await createModuleMutation.mutateAsync({
-            data: { planId: data.id, module: mod as any },
+            data: { planId: data.id, moduleCode: mod },
           } as any);
         }
         for (const mod of toRemove) {
-          const item = planModuleData?.items?.find((it: any) => it?.module === mod);
+          const item = planModuleData?.items?.find(
+            (it: any) => (it?.moduleCode ?? it?.module) === mod,
+          );
           if (item?.id) {
             await deleteModuleMutation.mutateAsync({ id: item.id } as any);
           }

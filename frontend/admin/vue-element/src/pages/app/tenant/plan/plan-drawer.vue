@@ -154,6 +154,7 @@ import {
   useCreatePlanModule,
   useDeletePlanModule,
   fetchListPlanModules,
+  fetchBusinessModules,
 } from "@/api/composables";
 import type { identityservicev1_Plan as Plan } from "@/api/generated/admin/service/v1";
 import { PaginationQuery } from "@go-wind/admin-core";
@@ -225,6 +226,8 @@ const guard = useDrawerCloseGuard(() => ({ ...formData.value }));
 // 监听弹窗打开/关闭
 watch(visible, async (val) => {
   if (val) {
+    // 业务模块注册表（套餐白名单下拉数据源，issue #29）
+    void fetchBusinessModules();
     if (!isCreate.value && data.value.row) {
       // 编辑模式
       const row = data.value.row;
@@ -249,7 +252,7 @@ watch(visible, async (val) => {
         const names: string[] = [];
         if (resp?.items) {
           for (const item of resp.items) {
-            const mod = (item as any)?.module;
+            const mod = (item as any)?.moduleCode ?? (item as any)?.module;
             if (typeof mod === "string" && mod.length > 0) {
               names.push(mod);
             }
@@ -360,10 +363,12 @@ const handleSubmit = async () => {
       }
 
       for (const mod of toAdd) {
-        await createModuleMut({ planId, module: mod as any } as any);
+        await createModuleMut({ planId, moduleCode: mod } as any);
       }
       for (const mod of toRemove) {
-        const item = existingItems.find((it: any) => it?.module === mod);
+        const item = existingItems.find(
+          (it: any) => (it?.moduleCode ?? it?.module) === mod
+        );
         if (item?.id) {
           await deleteModuleMut({ id: item.id } as any);
         }

@@ -112,6 +112,7 @@ export const SELECT_FILTER_PROPS = {
 // 用于套餐 drawer 中的模块白名单多选框，选项标签来自 i18n module.* 枚举。
 // 值对齐 identityservicev1_Module 枚举（数字），由调用方与后端 PlanModule.entity 交互。
 
+// 内置模块回退列表：业务模块注册表 RPC 尚未返回（或失败）时使用
 export const MODULE_LABEL_KEYS: string[] = [
   'DASHBOARD',
   'OPM',
@@ -128,7 +129,27 @@ export const MODULE_LABEL_KEYS: string[] = [
   'PRINT',
 ];
 
-export function getModuleOptions(t: TFn) {
+// 业务模块注册表条目（ListBusinessModules 响应项的子集）
+export interface BusinessModuleOption {
+  code?: string;
+  name?: string;
+  status?: string;
+}
+
+/**
+ * 套餐白名单下拉选项（issue #29）：由 ListBusinessModules 注册表驱动；
+ * 过滤停用模块，缺展示名时回退显示 code；注册表未加载时回退内置 i18n 列表。
+ */
+export function getModuleOptions(t: TFn, items?: BusinessModuleOption[] | null) {
+  const registry = (items ?? []).filter(
+    (m) => !!m.code && (m.status ?? 'ON') !== 'OFF',
+  );
+  if (registry.length > 0) {
+    return registry.map((m) => ({
+      label: m.name || (m.code as string),
+      value: m.code as string,
+    }));
+  }
   return MODULE_LABEL_KEYS.map((k) => ({
     label: t(`module.${k}`),
     value: k,

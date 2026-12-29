@@ -1,4 +1,5 @@
 import type {
+  identityservicev1_BusinessModule,
   identityservicev1_DeletePlanQuotaRequest,
   identityservicev1_DeletePlanRequest,
   identityservicev1_DeletePlanModuleRequest,
@@ -11,7 +12,7 @@ import type {
   identityservicev1_PlanQuota,
 } from '#/api/generated/admin/service/v1';
 
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { i18n } from '@vben/locales';
 
@@ -224,22 +225,57 @@ export function useDeletePlanModule(
 // 套餐枚举与工具函数
 // ==============================
 
-// 模块白名单多选选项列表（对齐 identityservicev1_Module 枚举字符串值）
-export const planModuleList = computed(() => [
-  { value: 'DASHBOARD', label: t('enum.module.DASHBOARD') },
-  { value: 'OPM', label: t('enum.module.OPM') },
-  { value: 'SYSTEM', label: t('enum.module.SYSTEM') },
-  { value: 'DICT', label: t('enum.module.DICT') },
-  { value: 'TENANT', label: t('enum.module.TENANT') },
-  { value: 'PERMISSION', label: t('enum.module.PERMISSION') },
-  { value: 'LOG', label: t('enum.module.LOG') },
-  { value: 'INTERNAL_MESSAGE', label: t('enum.module.INTERNAL_MESSAGE') },
-  { value: 'FILE', label: t('enum.module.FILE') },
-  { value: 'TASK', label: t('enum.module.TASK') },
-  { value: 'WORKFLOW', label: t('enum.module.WORKFLOW') },
-  { value: 'AI', label: t('enum.module.AI') },
-  { value: 'PRINT', label: t('enum.module.PRINT') },
-]);
+// 内置模块回退列表：业务模块注册表 RPC 尚未返回（或失败）时使用
+const BUILTIN_MODULE_CODES = [
+  'DASHBOARD',
+  'OPM',
+  'SYSTEM',
+  'DICT',
+  'TENANT',
+  'PERMISSION',
+  'LOG',
+  'INTERNAL_MESSAGE',
+  'FILE',
+  'TASK',
+  'WORKFLOW',
+  'AI',
+  'PRINT',
+];
+
+// 业务模块注册表缓存（issue #29）：套餐白名单下拉由 ListBusinessModules 驱动，
+// 缺展示名时回退显示 code。
+const businessModuleRegistry = ref<identityservicev1_BusinessModule[]>([]);
+let businessModulesRequest: Promise<void> | null = null;
+
+export async function fetchBusinessModules() {
+  if (!businessModulesRequest) {
+    businessModulesRequest = apiClient.planModuleService
+      .ListBusinessModules({} as any)
+      .then((resp) => {
+        businessModuleRegistry.value = resp?.items ?? [];
+      })
+      .catch(() => {
+        businessModulesRequest = null; // 失败不缓存，下次打开重试
+      });
+  }
+  return businessModulesRequest;
+}
+
+export const planModuleList = computed(() => {
+  const items = businessModuleRegistry.value.filter(
+    (m) => !!m.code && (m.status ?? 'ON') !== 'OFF',
+  );
+  if (items.length > 0) {
+    return items.map((m) => ({
+      value: m.code as string,
+      label: m.name || (m.code as string),
+    }));
+  }
+  return BUILTIN_MODULE_CODES.map((code) => ({
+    value: code,
+    label: t(`enum.module.${code}`),
+  }));
+});
 
 export const planVersionList = computed(() => [
   { value: 'FREE', label: t('enum.plan.version.FREE') },

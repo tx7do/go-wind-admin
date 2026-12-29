@@ -14,6 +14,7 @@ import {
   type identityservicev1_CreatePlanQuotaRequest,
   type identityservicev1_DeletePlanQuotaRequest,
   type identityservicev1_ListPlanModuleResponse,
+  type identityservicev1_ListBusinessModulesResponse,
   type identityservicev1_CreatePlanModuleRequest,
   type identityservicev1_DeletePlanModuleRequest,
 } from '@/api/generated/admin/service/v1';
@@ -166,6 +167,22 @@ export async function fetchListPlanModules(params: PaginationQuery) {
     queryKey: ['listPlanModules', params],
     queryFn: () => apiClient.planModuleService.List(params.toRawParams()),
     retry: 0,
+  });
+}
+
+// 业务模块注册表（套餐白名单下拉数据源，issue #29）
+export function useListBusinessModules(
+  options?: Omit<
+    UseQueryOptions<identityservicev1_ListBusinessModulesResponse, Error>,
+    'queryKey' | 'queryFn'
+  >,
+) {
+  return useQuery({
+    queryKey: ['listBusinessModules'],
+    queryFn: () => apiClient.planModuleService.ListBusinessModules({} as any),
+    staleTime: 60_000,
+    retry: 0,
+    ...options,
   });
 }
 

@@ -17,6 +17,7 @@ import {
   useCreatePlanModule,
   useDeletePlanModule,
   fetchListPlanModules,
+  fetchBusinessModules,
 } from '#/api';
 import { PaginationQuery } from '@go-wind/admin-core';
 
@@ -206,11 +207,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
         }
 
         for (const mod of toAdd) {
-          await createModuleMut({ planId: planId, module: mod as any } as any);
+          await createModuleMut({ planId: planId, moduleCode: mod } as any);
         }
         for (const mod of toRemove) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const item = existingItems.find((it: any) => it?.module === mod);
+          const item = existingItems.find(
+            (it: any) => (it?.moduleCode ?? it?.module) === mod,
+          );
           if (item?.id) {
             await deleteModuleMut({ id: item.id } as any);
           }
@@ -232,6 +235,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
   async onOpenChange(isOpen: boolean) {
     if (isOpen) {
+      // 业务模块注册表（套餐白名单下拉数据源，issue #29）
+      void fetchBusinessModules();
       // 获取传入的数据
       data.value = drawerApi.getData<Record<string, any>>();
 
@@ -251,7 +256,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             if (resp?.items) {
               for (const item of resp.items) {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const mod = (item as any)?.module;
+                const mod = (item as any)?.moduleCode ?? (item as any)?.module;
                 if (typeof mod === 'string' && mod.length > 0) {
                   names.push(mod);
                 }
