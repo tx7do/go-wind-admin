@@ -4,4 +4,5 @@ trusted_proxies:
   # 示例（nginx 与后端同机）：
   # cidrs:
   #   - 127.0.0.1
-  cidrs: []
+  cidrs:
+    - "127.0.0.1"
