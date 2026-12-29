@@ -10,6 +10,54 @@
 
 （暂无）
 
+## [1.13.0] - 2026-12-29
+
+### 新增
+
+- **业务模块开放为字符串 code**（issue [tx7do/rushwind-admin#29](https://github.com/tx7do/rushwind-admin/issues/29)）：
+  新增自定义业务模块（如 ERP / MALL）不再需要修改平台模块枚举或套餐白名单硬编码。
+  `Menu` / `Api` / `PlanModule` 新增 `module_code` / `business_module_code` 字符串字段与旧枚举列并存
+  （生效规则：显式 code 优先、空值回退枚举列；内置模块写面双写两列，自定义 code 只落字符串列）；
+  新增业务模块注册表 `sys_business_modules` 与发现接口 `GET /admin/v1/business-modules`
+  （`ListBusinessModules`，按 sort_order/id 返回 code/name/status/sort），启动种子登记 13 个内置模块；
+  三端套餐白名单下拉改由注册表驱动（停用项过滤、缺展示名回退显示 code、RPC 失败回退内置列表）；
+  租户模块闸门与导航过滤按生效 code 集合判定，旧仅枚举行零回填兼容（新旧混配同名放行）。
+  升级自动补列并建表，无需手工迁移。
+
+### 修复
+
+- **导航自动补全祖先目录**（[tx7do/rushwind-admin#30](https://github.com/tx7do/rushwind-admin/issues/30)）：
+  角色仅授权叶子页面时，导航自动补全其父级目录链，孤儿菜单不再不可达。
+- **错误提示回显业务详情**（[tx7do/rushwind-admin#31](https://github.com/tx7do/rushwind-admin/issues/31)）：
+  三端错误提取器对 4xx 拼接服务端 message 详情（凭据/验证码/令牌族豁免，5xx 不外泄）。
+- **单测战役揪出五处生产缺陷**（`911d496f5`）：语言项缺 `native_name` 的创建/更新 500；
+  `WORKFLOW_INSTANCE` 配额映射缺失导致审批实例配额从未真正限流；审批超时巡检的
+  催办/升级站内信 100% 失败且 `reminded_at` 落列后永不重试；AI 异步查询空载荷 panic worker；
+  请假单缺日期守卫永不命中、申请单以 1970 年日期落库并发起审批。
+- **脚本引擎上报跟进两连修**（`8c1d793ec`）：Resync 任务/工具代际分账（正式工具不再被代际
+  号误剪）；脚本 oss 模块补租户前缀隔离。
+
+### 变更
+
+- **审计落库默认同步直写**，asynq 异步降级为 `GOWIND_AUDIT_ASYNC` 可选项；落库开关从环境
+  变量迁到 `server.yaml`（`server.audit.async_write`）。
+- **运维配置集中化**：业务调优参数收拢 `configs/ops.yaml`；可信代理网段开关迁
+  `configs/trusted_proxies.yaml`（默认含本地回环）。
+- **request id 全链路贯通**：链首兜底注入（缺头生成、空白头视同缺头）+ 三端裸 fetch 导出补头。
+- **IP 地理位置双库降级**：geolite 查不到落 ip2region 兜底。
+- API 日志页与用户详情 API 日志页 HTTP 方法列改彩色 Tag。
+
+### 文档
+
+- 回填 GHSA-qw8r-2qvh-r8x4 安全 advisory（已发布，CVE 申请中）。
+- 套餐计费与租户隔离文档补充业务模块注册表、生效 code 判定与新模块上线 checklist。
+
+### 测试
+
+- 后端单测覆盖率 54.4% → 67.9%：三轮大补 + 水位扫描全链路、订阅扇出三入口、审批完结、
+  配额硬限冷却、三批 repo 补测（permission_group/task/position/membership/user_role/
+  plan_quota/dict_entry/channel_migrate）。
+
 ## [1.12.0] - 2026-12-28
 
 ### 安全
