@@ -705,3 +705,38 @@ func TestTaskService_GzipBytesRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, empty, "空输入的 gzip 空流也是合法产物")
 }
+
+func TestTaskService_StartAllGetAndListTypes(t *testing.T) {
+	// nil scheduler -> empty type list
+	nilSchedSvc, _ := newTaskServiceForTest(t, nil, false)
+	typesResp, err := nilSchedSvc.ListTaskTypeName(context.Background(), &emptypb.Empty{})
+	require.NoError(t, err)
+	require.Empty(t, typesResp.GetTypeNames())
+
+	stub := newTaskSchedulerStub("tasksvc_startall_type")
+	svc, entClient := newTaskServiceForTest(t, stub, false)
+	sysCtx := enttest.NewSystemContext(context.Background())
+
+	typesResp, err = svc.ListTaskTypeName(sysCtx, &emptypb.Empty{})
+	require.NoError(t, err)
+	require.Contains(t, typesResp.GetTypeNames(), "tasksvc_startall_type")
+
+	// StartAllTask rejects non-platform-admin
+	_, err = svc.StartAllTask(sysCtx, &emptypb.Empty{})
+	require.Error(t, err)
+
+	// Seed a task and fetch via Get
+	seedTaskRow(t, svc, sysCtx, 0, "tasksvc_startall_type", taskV1.Task_PERIODIC, "0 */5 * * * *", true)
+	rows, err := entClient.Task.Query().All(sysCtx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+
+	got, err := svc.Get(sysCtx, &taskV1.GetTaskRequest{QueryBy: &taskV1.GetTaskRequest_Id{Id: rows[0].ID}})
+	require.NoError(t, err)
+	require.Equal(t, "tasksvc_startall_type", got.GetTypeName())
+
+	// StartAllTask succeeds for platform admin
+	_, err = svc.StartAllTask(taskPlatformOpCtx(sysCtx), &emptypb.Empty{})
+	require.NoError(t, err)
+	require.NotEmpty(t, stub.newPeriodicTask)
+}

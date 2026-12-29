@@ -188,3 +188,86 @@ func TestRolePermissionRepoSqlite_DeleteByPermissionIDs_CrossTenant(t *testing.T
 			"租户 %d 的该权限授权也应被级联清理", tid)
 	}
 }
+
+func TestRolePermissionRepoSqlite_UpsertReplaceListRemove(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	repo := newRolePermissionRepoSqlite(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	const (
+		tenantID   int64 = 1
+		operatorID int64 = 99
+		roleA      int64 = 5001
+		roleB      int64 = 5002
+	)
+
+	tx, err := entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+
+	// Empty BatchCreate / AssignPermissions are no-ops
+	require.NoError(t, repo.BatchCreate(ctx, tx, nil))
+	require.NoError(t, repo.AssignPermissions(ctx, tx, tenantID, operatorID, roleA, nil))
+
+	// Upsert without operatorID fails
+	err = repo.Upsert(ctx, tx, &permissionV1.RolePermission{
+		TenantId:     trans.Ptr(tenantID),
+		RoleId:       trans.Ptr(roleA),
+		PermissionId: trans.Ptr(int64(101)),
+	})
+	require.Error(t, err)
+
+	// Upsert insert then conflict update
+	err = repo.Upsert(ctx, tx, &permissionV1.RolePermission{
+		TenantId:     trans.Ptr(tenantID),
+		RoleId:       trans.Ptr(roleA),
+		PermissionId: trans.Ptr(int64(101)),
+		Status:       permissionV1.RolePermission_ON.Enum(),
+		Effect:       permissionV1.RolePermission_ALLOW.Enum(),
+		Priority:     trans.Ptr(int32(1)),
+		CreatedBy:    trans.Ptr(operatorID),
+	})
+	require.NoError(t, err)
+
+	err = repo.Upsert(ctx, tx, &permissionV1.RolePermission{
+		TenantId:     trans.Ptr(tenantID),
+		RoleId:       trans.Ptr(roleA),
+		PermissionId: trans.Ptr(int64(101)),
+		Status:       permissionV1.RolePermission_OFF.Enum(),
+		Effect:       permissionV1.RolePermission_DENY.Enum(),
+		Priority:     trans.Ptr(int32(5)),
+		UpdatedBy:    trans.Ptr(operatorID + 1),
+	})
+	require.NoError(t, err)
+
+	// ReplacePermissions on roleA: swaps [101] -> [201, 202]
+	require.NoError(t, repo.ReplacePermissions(ctx, tx, tenantID, operatorID, roleA, []int64{201, 202}))
+	// AssignPermissions on roleB
+	require.NoError(t, repo.AssignPermissions(ctx, tx, tenantID, operatorID, roleB, []int64{301}))
+	require.NoError(t, tx.Commit())
+
+	idsA, err := repo.ListPermissionIDs(ctx, roleA)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{201, 202}, idsA)
+
+	idsAB, err := repo.ListPermissionIDsByRoleIDs(ctx, []int64{roleA, roleB})
+	require.NoError(t, err)
+	require.ElementsMatch(t, []int64{201, 202, 301}, idsAB)
+
+	// RemovePermissions removes only 201 from roleA
+	require.NoError(t, repo.RemovePermissions(ctx, tenantID, roleA, []int64{201}))
+	idsA, err = repo.ListPermissionIDs(ctx, roleA)
+	require.NoError(t, err)
+	require.Equal(t, []int64{202}, idsA)
+
+	// ReplacePermissions with empty slice clears roleA
+	tx2, err := entClient.Client().Tx(ctx)
+	require.NoError(t, err)
+	defer func() { _ = tx2.Rollback() }()
+	require.NoError(t, repo.ReplacePermissions(ctx, tx2, tenantID, operatorID, roleA, nil))
+	require.NoError(t, tx2.Commit())
+
+	idsA, err = repo.ListPermissionIDs(ctx, roleA)
+	require.NoError(t, err)
+	require.Empty(t, idsA)
+}

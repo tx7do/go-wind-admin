@@ -113,3 +113,33 @@ func TestMenuRepoSqlite_EnumReadViewBackfill(t *testing.T) {
 		}
 	}
 }
+
+func TestMenuRepoSqlite_CreateReturnIsExistListAllIDsTruncate(t *testing.T) {
+	repo := newMenuRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	created, err := repo.CreateReturn(ctx, &permissionV1.CreateMenuRequest{
+		Data: &permissionV1.Menu{
+			Path: trans.Ptr("/sqlite/menu/cr"),
+			Name: trans.Ptr("CRMenu"),
+		},
+	})
+	require.NoError(t, err)
+	require.Greater(t, created.GetId(), int64(0))
+
+	exist, err := repo.IsExist(ctx, created.GetId())
+	require.NoError(t, err)
+	require.True(t, exist)
+	exist, err = repo.IsExist(ctx, 999999)
+	require.NoError(t, err)
+	require.False(t, exist)
+
+	ids, err := repo.ListAllIDs(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []int64{created.GetId()}, ids)
+
+	require.NoError(t, repo.Truncate(ctx))
+	ids, err = repo.ListAllIDs(ctx)
+	require.NoError(t, err)
+	require.Empty(t, ids)
+}

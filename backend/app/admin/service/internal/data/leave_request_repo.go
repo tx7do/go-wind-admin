@@ -209,7 +209,6 @@ func (r *LeaveRequestRepo) List(ctx context.Context, tenantID int64, req *pagina
 					user.NicknameContains(name),
 				),
 			).
-			Select(user.FieldID).
 			IDs(ctx)
 		if err != nil {
 			r.log.Errorf(ctx, "resolve applicant ids by name [%s] failed: %s", name, err.Error())

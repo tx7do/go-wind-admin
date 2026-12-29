@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
@@ -342,4 +343,67 @@ func TestOperationAuditLogRepoSqlite_CountAndIsExist(t *testing.T) {
 	exist, err = repo.IsExist(ctx, 99999)
 	require.NoError(t, err)
 	require.False(t, exist, "不存在的主键 IsExist 应为 false")
+}
+
+func TestOperationAuditLogRepoSqlite_DigestStatsAndNilGuards(t *testing.T) {
+	repo := newOperationAuditLogRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// Nil request guards
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err)
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err)
+	require.Error(t, repo.Create(ctx, nil))
+	require.Error(t, repo.Create(ctx, &auditV1.CreateOperationAuditLogRequest{}))
+
+	// Empty window returns zero stats cleanly
+	stats, err := repo.DigestStats(ctx, repoNowMinus(48), repoNowMinus(24))
+	require.NoError(t, err)
+	require.Equal(t, int64(0), stats.Total)
+	require.Equal(t, int64(0), stats.Failed)
+	require.Equal(t, int64(0), stats.Users)
+	require.Empty(t, stats.TopActions)
+
+	// Seed rows inside [from, to)
+	require.NoError(t, repo.Create(ctx, &auditV1.CreateOperationAuditLogRequest{
+		Data: &auditV1.OperationAuditLog{
+			UserId:  trans.Ptr(int64(1)),
+			Action:  auditV1.OperationAuditLog_CREATE.Enum(),
+			Success: trans.Ptr(true),
+		},
+	}))
+	require.NoError(t, repo.Create(ctx, &auditV1.CreateOperationAuditLogRequest{
+		Data: &auditV1.OperationAuditLog{
+			UserId:  trans.Ptr(int64(1)),
+			Action:  auditV1.OperationAuditLog_CREATE.Enum(),
+			Success: trans.Ptr(false),
+		},
+	}))
+	require.NoError(t, repo.Create(ctx, &auditV1.CreateOperationAuditLogRequest{
+		Data: &auditV1.OperationAuditLog{
+			UserId:  trans.Ptr(int64(2)),
+			Action:  auditV1.OperationAuditLog_DELETE.Enum(),
+			Success: trans.Ptr(true),
+		},
+	}))
+
+	stats, err = repo.DigestStats(ctx, repoNowMinus(1), repoNowPlus(1))
+	require.NoError(t, err)
+	require.Equal(t, int64(3), stats.Total)
+	require.Equal(t, int64(1), stats.Failed)
+	require.Equal(t, int64(2), stats.Users)
+	require.Len(t, stats.TopActions, 2)
+	require.Equal(t, "CREATE", stats.TopActions[0].Action)
+	require.Equal(t, int64(2), stats.TopActions[0].Count)
+	require.Equal(t, "DELETE", stats.TopActions[1].Action)
+	require.Equal(t, int64(1), stats.TopActions[1].Count)
+}
+
+func repoNowMinus(hours int) (t time.Time) {
+	return time.Now().Add(-time.Duration(hours) * time.Hour)
+}
+
+func repoNowPlus(hours int) (t time.Time) {
+	return time.Now().Add(time.Duration(hours) * time.Hour)
 }

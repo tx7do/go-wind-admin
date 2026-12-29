@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/mapper"
 	"github.com/tx7do/go-utils/trans"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -747,4 +748,84 @@ func TestRoleRepoSqlite_UpdatePermissionsAssociation(t *testing.T) {
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"permissions"}},
 	}), "掩码清空权限应成功")
 	require.Empty(t, listPerms(), "显式空数组应清空关联")
+}
+
+func TestRoleRepoSqlite_CountIsExistAndCodeLookups(t *testing.T) {
+	repo := newRoleRepoSqlite(t)
+	ctx := enttest.NewSystemContext(context.Background())
+
+	// Empty Count
+	cnt, err := repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 0, cnt)
+
+	// Seed a permission + tenant-scoped role (ListRolesByRoleCodes requires tid > 0)
+	const tid int64 = 42
+	perm, err := repo.entClient.Client().Permission.Create().
+		SetName("role_lookup_perm").
+		SetCode("role:lookup:read").
+		Save(ctx)
+	require.NoError(t, err)
+
+	require.NoError(t, repo.Create(ctx, &permissionV1.CreateRoleRequest{
+		Data: &permissionV1.Role{
+			TenantId:    trans.Ptr(tid),
+			Name:        trans.Ptr("Lookup Role"),
+			Code:        trans.Ptr("lookup_role"),
+			Permissions: []int64{perm.ID},
+		},
+	}))
+
+	roles, err := repo.entClient.Client().Role.Query().All(ctx)
+	require.NoError(t, err)
+	require.Len(t, roles, 1)
+	roleID := roles[0].ID
+
+	// Count + IsExist
+	cnt, err = repo.Count(ctx, nil)
+	require.NoError(t, err)
+	require.Equal(t, 1, cnt)
+
+	exist, err := repo.IsExist(ctx, roleID)
+	require.NoError(t, err)
+	require.True(t, exist)
+	exist, err = repo.IsExist(ctx, 999999)
+	require.NoError(t, err)
+	require.False(t, exist)
+
+	// Fail-closed under system context (no tenant scope)
+	_, err = repo.ListRolesByRoleCodes(ctx, []string{"lookup_role"})
+	require.Error(t, err)
+
+	// Tenant-scoped viewer (tid > 0) succeeds
+	tenantCtx := viewer.WithContext(ctx, viewer.NewUserContext(1, tid, 0, "", nil))
+	byCode, err := repo.ListRolesByRoleCodes(tenantCtx, []string{"lookup_role"})
+	require.NoError(t, err)
+	require.Len(t, byCode, 1)
+	require.Equal(t, roleID, byCode[0].GetId())
+
+	emptyByCode, err := repo.ListRolesByRoleCodes(tenantCtx, nil)
+	require.NoError(t, err)
+	require.Empty(t, emptyByCode)
+
+	roleIDs, err := repo.ListRoleIDsByRoleCodes(tenantCtx, []string{"lookup_role"})
+	require.NoError(t, err)
+	require.Equal(t, []int64{roleID}, roleIDs)
+
+	permIDs, err := repo.ListPermissionIDsByRoleCodes(tenantCtx, []string{"lookup_role"})
+	require.NoError(t, err)
+	require.Equal(t, []int64{perm.ID}, permIDs)
+
+	// GetRolesPermissionMenuFullPaths / GetRolePermissionMenuFullPaths / GetRolePermissionApiEndpoints
+	paths, err := repo.GetRolesPermissionMenuFullPaths(ctx, []int64{roleID})
+	require.NoError(t, err)
+	require.Empty(t, paths)
+
+	singlePaths, err := repo.GetRolePermissionMenuFullPaths(ctx, roleID)
+	require.NoError(t, err)
+	require.Empty(t, singlePaths)
+
+	endpoints, err := repo.GetRolePermissionApiEndpoints(ctx, roleID)
+	require.NoError(t, err)
+	require.Empty(t, endpoints)
 }

@@ -260,3 +260,64 @@ func TestConfigRepoSqlite_DuplicateKeyRejected(t *testing.T) {
 	require.Error(t, err, "重复键创建应被拒绝")
 	require.True(t, strings.Contains(err.Error(), "already exists"), "错误应说明键已存在")
 }
+
+func TestConfigRepoSqlite_SeedDefaultsCountAllowMissingAndFallbacks(t *testing.T) {
+	repo := newConfigRepoSqlite(t)
+	ctx := newConfigRepoCtx()
+
+	// Nil / zero-id guards
+	_, err := repo.List(ctx, nil)
+	require.Error(t, err)
+	_, err = repo.Get(ctx, nil)
+	require.Error(t, err)
+	require.Error(t, repo.Create(ctx, nil))
+	require.Error(t, repo.Create(ctx, &configV1.CreateConfigRequest{}))
+	require.Error(t, repo.Update(ctx, nil))
+	require.Error(t, repo.Update(ctx, &configV1.UpdateConfigRequest{Data: &configV1.Config{}}))
+	require.Error(t, repo.Delete(ctx, nil))
+
+	// SeedDefaults skips nil/empty keys, inserts missing, preserves existing
+	defaults := []*configV1.Config{
+		nil,
+		{Key: trans.Ptr("")},
+		{Key: trans.Ptr("sys.seed.badBool"), Value: trans.Ptr("not-a-bool"), ValueType: configV1.Config_BOOL.Enum()},
+		{Key: trans.Ptr("sys.seed.badInt"), Value: trans.Ptr("not-an-int"), ValueType: configV1.Config_INT.Enum()},
+		{Key: trans.Ptr("sys.seed.str"), Value: trans.Ptr("v1"), ValueType: configV1.Config_STRING.Enum()},
+	}
+	require.NoError(t, repo.SeedDefaults(ctx, defaults))
+
+	// Second seed must not overwrite modified value
+	require.NoError(t, repo.Update(ctx, &configV1.UpdateConfigRequest{
+		Id:         3,
+		Data:       &configV1.Config{Value: trans.Ptr("v2")},
+		UpdateMask: &field_mask.FieldMask{Paths: []string{"value"}},
+	}))
+	require.NoError(t, repo.SeedDefaults(ctx, defaults))
+	require.Equal(t, "v2", repo.GetConfigString(ctx, "sys.seed.str", ""))
+
+	// Count
+	cnt, err := repo.Count(ctx, &paginationV1.PagingRequest{})
+	require.NoError(t, err)
+	require.Equal(t, int64(3), cnt.GetCount())
+
+	// AllowMissing creates when absent
+	require.NoError(t, repo.Update(ctx, &configV1.UpdateConfigRequest{
+		Id:           999,
+		AllowMissing: trans.Ptr(true),
+		Data: &configV1.Config{
+			Key:       trans.Ptr("sys.allowMissing.key"),
+			Value:     trans.Ptr("created"),
+			ValueType: configV1.Config_STRING.Enum(),
+			UpdatedBy: trans.Ptr(int64(42)),
+		},
+	}))
+	require.Equal(t, "created", repo.GetConfigString(ctx, "sys.allowMissing.key", ""))
+
+	// Type mismatch & unparseable fallbacks + empty key
+	require.Equal(t, "", repo.GetConfigString(ctx, "", ""))
+	require.Equal(t, true, repo.GetConfigBool(ctx, "sys.seed.badBool", true))
+	require.Equal(t, 99, repo.GetConfigInt(ctx, "sys.seed.badInt", 99))
+	require.Equal(t, true, repo.GetConfigBool(ctx, "sys.seed.str", true))
+	require.Equal(t, "fallback", repo.GetConfigString(ctx, "sys.seed.badInt", "fallback"))
+	repo.invalidateCacheKey(ctx, "")
+}

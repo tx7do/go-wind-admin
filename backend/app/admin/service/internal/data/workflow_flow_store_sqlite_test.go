@@ -2,9 +2,13 @@ package data
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
+	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
+	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
 
 	"github.com/tx7do/go-crud/viewer"
@@ -12,6 +16,9 @@ import (
 	"github.com/tx7do/go-wind-flow/flow"
 	"github.com/tx7do/go-wind-flow/format/windjson"
 
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowlog"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtask"
+	"go-wind-admin/app/admin/service/internal/data/ent/workflowtoken"
 	"go-wind-admin/app/admin/service/internal/data/enttest"
 )
 
@@ -128,4 +135,136 @@ func TestWorkflowEngineSqliteSmoke(t *testing.T) {
 	require.Equal(t, flow.EventProcessStarted, events[0].Type)
 	require.Equal(t, flow.EventTaskCompleted, events[1].Type)
 	require.Equal(t, flow.OutcomeApprove, events[1].Payload["outcome"])
+}
+
+func TestFlowStoreSqlite_QueriesTxAuditAndHelpers(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{Project: "test", AppId: "admin"}, &conf.Bootstrap{}, bLogger.NopLogger())
+	store := NewFlowStore(bctx, entClient)
+	eng := newWorkflowTestEngine(t, store)
+	ctx := viewer.WithSystemContext(context.Background())
+
+	// Helper edge cases
+	require.Equal(t, "", FlowIDPtrOf(nil))
+	v42 := int64(42)
+	require.Equal(t, "42", FlowIDPtrOf(&v42))
+	_, err := FromFlowID("")
+	require.Error(t, err)
+	_, err = FromFlowID("not-a-number")
+	require.Error(t, err)
+	require.Nil(t, unmarshalStrings(""))
+	require.Nil(t, unmarshalStrings("not-json"))
+	require.Equal(t, []string{"a", "b"}, unmarshalStrings(`["a","b"]`))
+	require.Equal(t, "", marshalStrings(nil))
+	sVal := marshalStrings([]string{"g1", "g2"})
+	require.NotEmpty(t, sVal)
+	require.Equal(t, []string{"g1", "g2"}, unmarshalStrings(sVal))
+
+	// WithTx: normal + nested + rollback
+	require.NoError(t, store.WithTx(ctx, func(txCtx context.Context) error {
+		return store.WithTx(txCtx, func(nestedCtx context.Context) error {
+			return nil
+		})
+	}))
+	sentinel := errors.New("rollback me")
+	require.ErrorIs(t, store.WithTx(ctx, func(txCtx context.Context) error {
+		return sentinel
+	}), sentinel)
+
+	// Deploy + Start instance
+	const tenantID = int64(7)
+	_, err = eng.Deploy(ctx, flow.DeployRequest{
+		TenantID: FlowIDOf(tenantID),
+		Key:      "leave-extra",
+		Data:     []byte(simpleDefJSON),
+	})
+	require.NoError(t, err)
+
+	defs, err := store.Definitions().List(ctx, FlowIDOf(tenantID), "leave-extra")
+	require.NoError(t, err)
+	require.NotEmpty(t, defs)
+
+	started, _, err := eng.Start(ctx, flow.StartRequest{
+		TenantID:     FlowIDOf(tenantID),
+		Key:          "leave-extra",
+		BusinessKey:  FlowIDOf(888),
+		BusinessType: "LEAVE_EXTRA",
+		StarterID:    FlowIDOf(501),
+	})
+	require.NoError(t, err)
+	instanceID := FromFlowIDOrZero(started.ID)
+
+	// Instances List & ListByStatus
+	allInsts, err := store.Instances().List(ctx, FlowIDOf(tenantID))
+	require.NoError(t, err)
+	require.Len(t, allInsts, 1)
+
+	runningInsts, err := store.Instances().ListByStatus(ctx, flow.InstanceRunning)
+	require.NoError(t, err)
+	require.Len(t, runningInsts, 1)
+
+	approvedInsts, err := store.Instances().ListByStatus(ctx, flow.InstanceApproved)
+	require.NoError(t, err)
+	require.Empty(t, approvedInsts)
+
+	// AppendAuditLog
+	require.NoError(t, store.AppendAuditLog(ctx, tenantID, 501, instanceID, "approve", workflowlog.LogActionForward, "handoff"))
+	logs, err := entClient.Client().WorkflowLog.Query().All(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, logs)
+
+	// SuspendedInstanceIDs: empty input, then with child_instance_id token
+	emptyMap, err := store.SuspendedInstanceIDs(ctx, nil)
+	require.NoError(t, err)
+	require.Empty(t, emptyMap)
+
+	childTok, err := entClient.Client().WorkflowToken.Create().
+		SetInstanceID(instanceID).
+		SetNodeID("sub").
+		SetTokenStatus(workflowtoken.TokenStatusWaiting).
+		SetChildInstanceID(99999).
+		SetDueAt(time.Now().Add(-time.Minute)).
+		Save(ctx)
+	require.NoError(t, err)
+
+	susp, err := store.SuspendedInstanceIDs(ctx, []int64{instanceID})
+	require.NoError(t, err)
+	require.True(t, susp[instanceID])
+
+	// Tokens().ListDueTimers + Delete
+	dueTimers, err := store.Tokens().ListDueTimers(ctx, time.Now())
+	require.NoError(t, err)
+	require.Len(t, dueTimers, 1)
+	require.NoError(t, store.Tokens().Delete(ctx, FlowIDOf(childTok.ID)))
+
+	dueTimers, err = store.Tokens().ListDueTimers(ctx, time.Now())
+	require.NoError(t, err)
+	require.Empty(t, dueTimers)
+
+	// Tasks().ListUnclaimedByGroups + ListDue
+	_, err = entClient.Client().WorkflowTask.Create().
+		SetTenantID(tenantID).
+		SetInstanceID(instanceID).
+		SetNodeID("grp").
+		SetTaskStatus(workflowtask.TaskStatusPending).
+		SetCandidateGroups(`["hr","finance"]`).
+		SetDueAt(time.Now().Add(-time.Minute)).
+		Save(ctx)
+	require.NoError(t, err)
+
+	unclaimed, err := store.Tasks().ListUnclaimedByGroups(ctx, FlowIDOf(tenantID), []string{"finance"})
+	require.NoError(t, err)
+	require.Len(t, unclaimed, 1)
+
+	dueTasks, err := store.Tasks().ListDue(ctx, time.Now())
+	require.NoError(t, err)
+	require.Len(t, dueTasks, 1)
+
+	// Get missing IDs return ErrNotFound
+	_, err = store.Instances().Get(ctx, "999999")
+	require.ErrorIs(t, err, flow.ErrNotFound)
+	_, err = store.Tokens().Get(ctx, "999999")
+	require.ErrorIs(t, err, flow.ErrNotFound)
+	_, err = store.Tasks().Get(ctx, "999999")
+	require.ErrorIs(t, err, flow.ErrNotFound)
 }
