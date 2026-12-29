@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -361,13 +362,20 @@ func (r *ScriptRuntime) RunScriptTaskHandler(ctx context.Context, name string, p
 // 任一脚本失败不中断整体同步（记日志继续），保证一个坏脚本不拖垮其他脚本。
 func (r *ScriptRuntime) Resync(ctx context.Context) error {
 	r.mu.Lock()
-	for _, eng := range r.engines {
-		eng.ResetScriptRegistrations()
-	}
-	r.mu.Unlock()
+	func() {
+		defer r.mu.Unlock() // panic 安全：中途异常不得让编排锁悬挂
+		for _, eng := range r.engines {
+			eng.ResetScriptRegistrations()
+		}
+	}()
 
-	// 任务处理器代际：本轮重同步内未被重新注册的处理器视为已禁用/删除，随后清理
-	generation := api.NextTaskGeneration()
+	// 任务处理器代际：本轮重同步内未被重新注册的处理器视为已禁用/删除，随后清理。
+	// 任务与工具是两条独立计数链，必须各取各的：拿任务代际比对工具代际，会在
+	// "任务注册频繁而工具少"时把新注册的工具误判为 stale 剪掉、丢归属
+	// （外部上报 issue-5 follow-up：registered tool dropped when tasks
+	// registered more often than tools）。
+	taskGeneration := api.NextTaskGeneration()
+	toolGeneration := api.NextToolGeneration()
 
 	rows, err := r.repo.ListEnabledScripts(ctx)
 	if err != nil {
@@ -413,38 +421,42 @@ func (r *ScriptRuntime) Resync(ctx context.Context) error {
 
 		// 归属本轮新注册的任务处理器与脚本工具到对应引擎（加锁避免与并发执行产生 map data race）
 		r.mu.Lock()
-		for name, h := range api.GetRegisteredHandlers() {
-			if h.Generation >= generation {
-				r.taskHandlerOwner[name] = gsEngine.Type(lang)
+		func() {
+			defer r.mu.Unlock() // panic 安全：中途异常不得让编排锁悬挂
+			for name, h := range api.GetRegisteredHandlers() {
+				if h.Generation >= taskGeneration {
+					r.taskHandlerOwner[name] = gsEngine.Type(lang)
+				}
 			}
-		}
-		for name, h := range api.GetRegisteredTools() {
-			if h.Generation >= generation {
-				r.toolHandlerOwner[name] = gsEngine.Type(lang)
+			for name, h := range api.GetRegisteredTools() {
+				if h.Generation >= toolGeneration {
+					r.toolHandlerOwner[name] = gsEngine.Type(lang)
+				}
 			}
-		}
-		r.mu.Unlock()
+		}()
 		loaded++
 	}
 
-	pruned := api.PruneStaleTaskHandlers(generation)
-	prunedTools := api.PruneStaleToolHandlers(generation)
+	pruned := api.PruneStaleTaskHandlers(taskGeneration)
+	prunedTools := api.PruneStaleToolHandlers(toolGeneration)
 
 	// 同步清理已剪枝处理器/工具的 owner 映射
 	liveHandlers := api.GetRegisteredHandlers()
 	liveTools := api.GetRegisteredTools()
 	r.mu.Lock()
-	for name := range r.taskHandlerOwner {
-		if _, ok := liveHandlers[name]; !ok {
-			delete(r.taskHandlerOwner, name)
+	func() {
+		defer r.mu.Unlock() // panic 安全：中途异常不得让编排锁悬挂
+		for name := range r.taskHandlerOwner {
+			if _, ok := liveHandlers[name]; !ok {
+				delete(r.taskHandlerOwner, name)
+			}
 		}
-	}
-	for name := range r.toolHandlerOwner {
-		if _, ok := liveTools[name]; !ok {
-			delete(r.toolHandlerOwner, name)
+		for name := range r.toolHandlerOwner {
+			if _, ok := liveTools[name]; !ok {
+				delete(r.toolHandlerOwner, name)
+			}
 		}
-	}
-	r.mu.Unlock()
+	}()
 
 	r.log.Infof(ctx, "script resync done: %d loaded, %d failed, %d total enabled, %d task handlers pruned, %d script tools pruned",
 		loaded, failed, len(rows), pruned, prunedTools)
@@ -466,6 +478,10 @@ func (r *ScriptRuntime) TestRun(ctx context.Context, language, name, source stri
 	cfg.EngineType = eng.ScriptEngine().GetType()
 	cfg.ScriptDir = ""
 	cfg.Sandbox = true
+	// 租户沙箱的 oss 对象前缀：AI 智能体 script 节点等租户上下文执行时，脚本的对象
+	// 视图压进 tenant-{id}/ 前缀，跨租户对象不可见（外部上报 issue-2 follow-up；
+	// 平台上下文不加前缀——试运行已收归平台管理员）。
+	cfg.OSSScopePrefix = ossScopePrefixForContext(ctx)
 	sandbox := scripting.NewEngine(&cfg, r.logger)
 	sandbox.SetRedis(r.redisClient)
 	sandbox.SetOSS(r.ossClient)
@@ -581,4 +597,19 @@ func (r *ScriptRuntime) ChatForScript(ctx context.Context, providerId int64, sys
 	}
 
 	return reply, nil
+}
+
+// ossScopePrefixForContext 租户沙箱的 oss 对象前缀：租户上下文（AI 智能体 script
+// 节点、租户侧试运行）把脚本的对象视图压进 tenant-{id}/ 前缀，跨租户对象不可见；
+// 平台上下文返回空串不隔离——脚本管理已收归平台管理员，常驻引擎的平台钩子脚本
+// 本就跨租户，试运行也仅平台管理员可达。
+func ossScopePrefixForContext(ctx context.Context) string {
+	vc, ok := viewer.FromContext(ctx)
+	if !ok {
+		return ""
+	}
+	if tid := vc.TenantID(); tid != 0 {
+		return fmt.Sprintf("tenant-%d", tid)
+	}
+	return ""
 }

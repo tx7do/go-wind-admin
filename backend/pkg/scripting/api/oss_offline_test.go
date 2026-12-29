@@ -64,7 +64,7 @@ func TestCheckScriptBucket(t *testing.T) {
 func TestLoaderOSS_NilClient(t *testing.T) {
 	L := lua.NewState()
 	t.Cleanup(L.Close)
-	L.PreloadModule("kratos_oss", LoaderOSS(nil, nil))
+	L.PreloadModule("kratos_oss", LoaderOSS(nil, nil, ""))
 	require.NoError(t, L.DoString(`
 		local oss = require "kratos_oss"
 		assert(type(oss) == "table", "module should be a table")
@@ -76,7 +76,7 @@ func TestLoaderOSS_NilClient(t *testing.T) {
 func TestOSSAPI_LuaUploadUrlValidation(t *testing.T) {
 	L := lua.NewState()
 	t.Cleanup(L.Close)
-	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), bLogger.NewHelper(bLogger.NopLogger())))
+	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), bLogger.NewHelper(bLogger.NopLogger()), ""))
 
 	// 现状钉住：缺 content_type 不报错——RawGetString 对缺省键返回 LNil，
 	// 其 String() 是字面 "nil"（非空），于是按未知类型降级落 files 桶继续预签名。
@@ -93,7 +93,7 @@ func TestOSSAPI_LuaUploadUrlValidation(t *testing.T) {
 func TestOSSAPI_LuaUploadUrlPresign(t *testing.T) {
 	L := lua.NewState()
 	t.Cleanup(L.Close)
-	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), bLogger.NewHelper(bLogger.NopLogger())))
+	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), bLogger.NewHelper(bLogger.NopLogger()), ""))
 
 	require.NoError(t, L.DoString(`
 		local oss = require "kratos_oss"
@@ -111,7 +111,7 @@ func TestOSSAPI_LuaUploadUrlPresign(t *testing.T) {
 func TestOSSAPI_LuaGetBucketForType(t *testing.T) {
 	L := lua.NewState()
 	t.Cleanup(L.Close)
-	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), nil))
+	L.PreloadModule("kratos_oss", LoaderOSS(newOfflineOSSClient(t), nil, ""))
 
 	require.NoError(t, L.DoString(`
 		local oss = require "kratos_oss"
@@ -125,13 +125,13 @@ func TestOSSAPI_LuaGetBucketForType(t *testing.T) {
 // --- JS 桥接版离线路径 ---
 
 func TestModuleOSS_NilClient(t *testing.T) {
-	mod := ModuleOSS(nil, nil)
+	mod := ModuleOSS(nil, nil, "")
 	require.Equal(t, "oss", mod.Name)
 	require.Empty(t, mod.Funcs, "nil client must produce an empty (fail-closed) module")
 }
 
 func TestModuleOSS_UploadUrlValidation(t *testing.T) {
-	funcs := ModuleOSS(newOfflineOSSClient(t), nil).Funcs
+	funcs := ModuleOSS(newOfflineOSSClient(t), nil, "").Funcs
 	uploadUrl := funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))
 
 	_, err := uploadUrl(map[string]any{})
@@ -142,7 +142,7 @@ func TestModuleOSS_UploadUrlValidation(t *testing.T) {
 }
 
 func TestModuleOSS_UploadUrlPresign(t *testing.T) {
-	funcs := ModuleOSS(newOfflineOSSClient(t), nil).Funcs
+	funcs := ModuleOSS(newOfflineOSSClient(t), nil, "").Funcs
 	uploadUrl := funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))
 
 	res, err := uploadUrl(map[string]any{"content_type": "image/jpeg", "file_name": "photo.jpg"})
@@ -156,7 +156,7 @@ func TestModuleOSS_UploadUrlPresign(t *testing.T) {
 // TestModuleOSS_BucketWhitelist 每个接受桶名的函数都必须拒绝平台系统桶。
 func TestModuleOSS_BucketWhitelist(t *testing.T) {
 	const denied = `bucket "backups" is not allowed for scripts`
-	funcs := ModuleOSS(newOfflineOSSClient(t), nil).Funcs
+	funcs := ModuleOSS(newOfflineOSSClient(t), nil, "").Funcs
 
 	calls := map[string]func() error{
 		"uploadUrl": func() error {
@@ -190,7 +190,7 @@ func TestModuleOSS_BucketWhitelist(t *testing.T) {
 }
 
 func TestModuleOSS_GetBucketForType(t *testing.T) {
-	funcs := ModuleOSS(newOfflineOSSClient(t), nil).Funcs
+	funcs := ModuleOSS(newOfflineOSSClient(t), nil, "").Funcs
 	getBucketForType := funcs["getBucketForType"].(func(string) string)
 
 	require.Equal(t, "images", getBucketForType("image/jpeg"))
@@ -223,7 +223,7 @@ func BenchmarkModuleOSS_UploadUrlPresign(b *testing.B) {
 			Minio: &conf.OSS_MinIO{Endpoint: endpoint, AccessKey: "test", SecretKey: "test"},
 		},
 	}, bLogger.NopLogger())
-	uploadUrl := ModuleOSS(client, nil).Funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))
+	uploadUrl := ModuleOSS(client, nil, "").Funcs["uploadUrl"].(func(map[string]any) (map[string]any, error))
 	opts := map[string]any{"content_type": "image/jpeg", "file_name": "bench.jpg"}
 	// 预热一次，让桶 location 查询结果进入 minio-go 的进程内缓存。
 	if _, err := uploadUrl(opts); err != nil {
@@ -244,4 +244,28 @@ func BenchmarkCheckScriptBucket(b *testing.B) {
 		_ = checkScriptBucket("images")
 		_ = checkScriptBucket("backups")
 	}
+}
+
+// TestModuleOSS_TenantScope 租户沙箱前缀：uploadUrl 生成的对象键/下载地址必须
+// 落在 {prefix}/ 下，其他租户的对象对脚本不可见（外部上报 issue-2 follow-up）。
+func TestModuleOSS_TenantScope(t *testing.T) {
+	scoped := ModuleOSS(newOfflineOSSClient(t), nil, "tenant-5").Funcs
+	uploadUrl := scoped["uploadUrl"].(func(map[string]any) (map[string]any, error))
+
+	res, err := uploadUrl(map[string]any{"content_type": "image/jpeg", "file_name": "a.jpg"})
+	require.NoError(t, err)
+	require.Contains(t, res["object_name"], "tenant-5/", "object key must land under the tenant prefix")
+	require.Contains(t, res["download_url"], "/images/tenant-5/")
+	require.Contains(t, res["upload_url"], "tenant-5/a.jpg", "presigned PUT must target the scoped key")
+
+	// 显式指定白名单桶同样落前缀
+	res, err = uploadUrl(map[string]any{"content_type": "application/pdf", "bucket_name": "docs", "file_name": "b.pdf"})
+	require.NoError(t, err)
+	require.Contains(t, res["object_name"], "tenant-5/")
+
+	// 无前缀构造维持原行为（常驻引擎/平台路径）
+	plain := ModuleOSS(newOfflineOSSClient(t), nil, "").Funcs
+	res2, err := plain["uploadUrl"].(func(map[string]any) (map[string]any, error))(map[string]any{"content_type": "image/jpeg", "file_name": "c.jpg"})
+	require.NoError(t, err)
+	require.NotContains(t, res2["object_name"], "tenant-5/")
 }

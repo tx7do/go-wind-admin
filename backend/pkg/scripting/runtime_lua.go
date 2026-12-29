@@ -106,7 +106,7 @@ func (b *LuaBinder) Bind(eng gsEngine.Engine, deps *RuntimeDeps) error {
 		registrations = append(registrations, struct {
 			name    string
 			builder lua.LGFunction
-		}{"kratos_oss", api.LoaderOSS(deps.OSSClient, deps.Logger)})
+		}{"kratos_oss", api.LoaderOSS(deps.OSSClient, deps.Logger, deps.OSSScopePrefix)})
 	}
 	if deps.AI != nil {
 		registrations = append(registrations, struct {

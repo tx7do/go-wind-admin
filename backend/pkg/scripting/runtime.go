@@ -45,6 +45,7 @@ type RuntimeDeps struct {
 	Rdb             *redis.Client     // 可为 nil，nil 时跳过 cache 模块
 	EventBusManager *eventbus.Manager // 可为 nil，nil 时跳过 eventbus 模块
 	OSSClient       *oss.MinIOClient  // 可为 nil，nil 时跳过 oss 模块
+	OSSScopePrefix  string            // oss 对象键前缀隔离（租户沙箱视图），空 = 不隔离
 	AI              api.AICompleter   // 可为 nil，nil 时跳过 ai 模块
 	Orchestrator    *Engine           // 用于 hook.register 反向回调注册
 

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -16,9 +17,32 @@ import (
 // errInvalid 构造脚本侧参数错误（goja 桥接后转 JS 异常）。
 func errInvalid(msg string) error { return errors.New(msg) }
 
+// scopeObjectName 租户沙箱视图：非空前缀把脚本的对象键一律压进 {prefix}/ 下，
+// 其他租户的对象对脚本不可见（prefix 由调用方从 viewer 租户号构造，平台为空串=不隔离）。
+func scopeObjectName(scopePrefix, objectName string) string {
+	objectName = strings.TrimLeft(objectName, "/")
+	if scopePrefix == "" {
+		return objectName
+	}
+	return scopePrefix + "/" + objectName
+}
+
+// scopeFolder 租户沙箱视图的列目录前缀：folder 为空时列整个前缀目录。
+func scopeFolder(scopePrefix, folder string) string {
+	folder = strings.TrimLeft(folder, "/")
+	if scopePrefix == "" {
+		return folder
+	}
+	if folder == "" {
+		return scopePrefix
+	}
+	return scopePrefix + "/" + folder
+}
+
 // ModuleOSS 构建语言无关的 oss 模块（JS 等基于 map[string]any 桥接的语言使用）。
 // 与 Lua 版 LoaderOSS 功能对齐（含 checkScriptBucket 桶白名单）；client 为 nil 时返回不含函数的空模块。
-func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.ModuleDef {
+// scopePrefix 非空时对象键一律压进 {scopePrefix}/ 下（租户沙箱视图）。
+func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper, scopePrefix string) hostmodule.ModuleDef {
 	if ossClient == nil {
 		return hostmodule.ModuleDef{Name: "oss", Funcs: map[string]any{}}
 	}
@@ -63,6 +87,7 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 					filePathPtr = &filePath
 				}
 				objectName, _ := ossutil.JoinObjectName(contentType, filePathPtr, fileNamePtr)
+				objectName = scopeObjectName(scopePrefix, objectName)
 
 				presignedURL, err := ossClient.GetClient().PresignedPutObject(bg, finalBucketName, objectName, time.Hour)
 				if err != nil {
@@ -92,7 +117,7 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 				recursive, _ := options["recursive"].(bool)
 
 				objectCh := ossClient.GetClient().ListObjects(bg, bucketName, minio.ListObjectsOptions{
-					Prefix:    folder,
+					Prefix:    scopeFolder(scopePrefix, folder),
 					Recursive: recursive,
 				})
 
@@ -117,7 +142,7 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 					logError("delete_file", err)
 					return false, err
 				}
-				if err := ossClient.GetClient().RemoveObject(bg, bucketName, objectName, minio.RemoveObjectOptions{}); err != nil {
+				if err := ossClient.GetClient().RemoveObject(bg, bucketName, scopeObjectName(scopePrefix, objectName), minio.RemoveObjectOptions{}); err != nil {
 					logError("delete_file", err)
 					return false, err
 				}
@@ -129,7 +154,7 @@ func ModuleOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) hostmodule.Mo
 					logError("upload_file", err)
 					return "", err
 				}
-				_, _, downloadURL, err := ossClient.UploadFile(bg, bucketName, objectName, "", []byte(content))
+				_, _, downloadURL, err := ossClient.UploadFile(bg, bucketName, scopeObjectName(scopePrefix, objectName), "", []byte(content))
 				if err != nil {
 					logError("upload_file", err)
 					return "", err

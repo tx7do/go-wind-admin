@@ -17,7 +17,7 @@ import (
 // RegisterOSS registers the OSS (Object Storage Service) API for Lua as a requireable module
 func RegisterOSS(L *lua.LState, ossClient *oss.MinIOClient, logger *bLogger.Helper) {
 	// Register in package.preload so it can be required
-	L.PreloadModule("kratos_oss", LoaderOSS(ossClient, logger))
+	L.PreloadModule("kratos_oss", LoaderOSS(ossClient, logger, ""))
 }
 
 // scriptAllowedBuckets 脚本 oss 模块允许操作的桶白名单（MIME 映射的业务桶集合）。
@@ -41,8 +41,9 @@ func checkScriptBucket(bucketName string) error {
 }
 
 // LoaderOSS 返回 oss 模块（kratos_oss）的 loader，供 go-scripts 引擎 RegisterModule 使用。
-// ossClient 为 nil 时返回空模块。
-func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) lua.LGFunction {
+// ossClient 为 nil 时返回空模块。scopePrefix 非空时对象键一律压进 {scopePrefix}/ 下（租户沙箱视图），
+// 与 JS 版 ModuleOSS 对齐。
+func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper, scopePrefix string) lua.LGFunction {
 	return func(L *lua.LState) int {
 		if ossClient == nil {
 			L.Push(L.NewTable())
@@ -103,6 +104,7 @@ func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) lua.LGFunctio
 
 			// Generate object name
 			objectName, _ := ossutil.JoinObjectName(contentType, filePath, fileName)
+			objectName = scopeObjectName(scopePrefix, objectName)
 
 			// Get presigned URL using the underlying MinIO client
 			ctx := context.Background()
@@ -163,7 +165,7 @@ func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) lua.LGFunctio
 
 			// Use MinIO's ListObjects with proper options
 			objectCh := ossClient.GetClient().ListObjects(ctx, bucketName, minio.ListObjectsOptions{
-				Prefix:    folder,
+				Prefix:    scopeFolder(scopePrefix, folder),
 				Recursive: recursive,
 			})
 
@@ -199,7 +201,7 @@ func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) lua.LGFunctio
 			}
 
 			ctx := context.Background()
-			err := ossClient.GetClient().RemoveObject(ctx, bucketName, objectName, minio.RemoveObjectOptions{})
+			err := ossClient.GetClient().RemoveObject(ctx, bucketName, scopeObjectName(scopePrefix, objectName), minio.RemoveObjectOptions{})
 			if err != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(err.Error()))
@@ -223,7 +225,7 @@ func LoaderOSS(ossClient *oss.MinIOClient, logger *bLogger.Helper) lua.LGFunctio
 			}
 
 			ctx := context.Background()
-			_, _, downloadURL, err := ossClient.UploadFile(ctx, bucketName, objectName, "", []byte(content))
+			_, _, downloadURL, err := ossClient.UploadFile(ctx, bucketName, scopeObjectName(scopePrefix, objectName), "", []byte(content))
 			if err != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(err.Error()))

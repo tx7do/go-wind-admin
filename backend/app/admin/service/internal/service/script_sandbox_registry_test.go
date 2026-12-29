@@ -52,3 +52,31 @@ task.register_handler("sandbox_task", "new", function(params) return true end)
 	require.Len(t, r.ScriptTools(), tools, "a test run added a tool")
 	require.Len(t, r.ScriptTaskHandlers(), tasks, "a test run added a task handler")
 }
+
+// TestScriptRuntime_Resync_KeepsToolsWhenTaskCounterLeads 任务/工具代际分账回归：
+// 任务侧计数领先（此前轮次注册过任务处理器）时，本轮新注册的工具不得被误剪、
+// 不得丢归属（外部上报 issue-5 follow-up：registered tool dropped when tasks
+// registered more often than tools——旧实现拿任务代际比对工具代际）。
+func TestScriptRuntime_Resync_KeepsToolsWhenTaskCounterLeads(t *testing.T) {
+	r := newScriptRuntimeForTest(t, enttest.NewEntClientForTest(t), false)
+	r.toolHandlerOwner = make(map[string]gsEngine.Type)
+	// 模拟任务计数领先若干轮：旧实现下工具代际小于任务代际，Resync 一跑就把它剪掉
+	for i := 0; i < 3; i++ {
+		api.NextTaskGeneration()
+	}
+	ctx := enttest.NewSystemContext(context.Background())
+	t.Cleanup(func() {
+		api.PruneStaleToolHandlers(api.NextToolGeneration() + 1)
+		api.PruneStaleTaskHandlers(api.NextTaskGeneration() + 1)
+	})
+
+	createScriptRow(t, r, ctx, "resync_gen_tool_script", "", `
+local tool = require "tool"
+tool.register("resync_gen_tool", "lookup", function(args) return "ok:" .. args.q end)
+`, true)
+	require.NoError(t, r.Resync(ctx))
+
+	got, err := r.ExecuteScriptTool(ctx, "resync_gen_tool", map[string]any{"q": "x"})
+	require.NoError(t, err, "a freshly registered tool must survive Resync when task generation leads")
+	require.Equal(t, "ok:x", got)
+}

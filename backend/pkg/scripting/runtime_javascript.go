@@ -96,7 +96,7 @@ func (b *JSBinder) Bind(eng gsEngine.Engine, deps *RuntimeDeps) error {
 		}
 	}
 	if deps.OSSClient != nil {
-		if err := eng.RegisterModule(jsModuleOSS, api.ModuleOSS(deps.OSSClient, deps.Logger).Funcs); err != nil {
+		if err := eng.RegisterModule(jsModuleOSS, api.ModuleOSS(deps.OSSClient, deps.Logger, deps.OSSScopePrefix).Funcs); err != nil {
 			return fmt.Errorf("js bind module %s: %w", jsModuleOSS, err)
 		}
 	}
