@@ -1,9 +1,9 @@
 {
-  "moduleName": "Personal Center",
-  "profile": "Personal Information",
-  "settings": "Profile Center",
-  "security": "Security Settings",
-  "customize": "Interface Customization",
+  "moduleName": "Profile",
+  "profile": "Personal Info",
+  "settings": "Settings",
+  "security": "Security",
+  "customize": "Appearance",
   "notification": "Notifications",
   "internalMessage": "Inbox"
 }

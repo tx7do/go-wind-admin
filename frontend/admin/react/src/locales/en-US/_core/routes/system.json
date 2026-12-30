@@ -1,16 +1,16 @@
 {
-  "accessKeys": "OpenAPI Credentials",
-  "backupArchives": "Backup Archives",
-  "configs": "Config Management",
-  "dict": "Dictionary Management",
-  "files": "File Management",
-  "languages": "Language Management",
+  "accessKeys": "API Credentials",
+  "backupArchives": "Backups",
+  "configs": "Configs",
+  "dict": "Dictionaries",
+  "files": "Files",
+  "languages": "Languages",
   "login-policies": "Login Policy",
   "monitor-alerts": "Monitor Alerts",
   "online-sessions": "Online Users",
   "print-templates": "Print Templates",
   "scripts": "Scripts",
   "server-monitor": "Server Monitor",
-  "system": "System Management",
-  "tasks": "Task Management"
+  "system": "System",
+  "tasks": "Tasks"
 }

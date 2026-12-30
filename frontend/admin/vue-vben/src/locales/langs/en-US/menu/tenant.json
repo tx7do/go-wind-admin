@@ -1,5 +1,5 @@
 {
-  "moduleName": "Tenant Management",
+  "moduleName": "Tenants",
   "member": "Tenant List",
-  "plan": "Subscription Plans"
+  "plan": "Plans"
 }

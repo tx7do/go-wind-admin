@@ -1,8 +1,8 @@
 {
   "inbox": "Inbox",
-  "internal-message": "Internal Messages",
-  "internal-message-categories": "Message Categories",
-  "internal-message-list": "Message Management",
+  "internal-message": "Messages",
+  "internal-message-categories": "Categories",
+  "internal-message-list": "Messages",
   "internal-message-create": "New Message",
   "internal-message-edit": "Edit Message"
 }

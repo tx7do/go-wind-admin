@@ -1,7 +1,7 @@
 {
-  "moduleName": "Internal Messages",
-  "internalMessage": "Message Management",
+  "moduleName": "Messages",
+  "internalMessage": "Messages",
   "internalMessageCreate": "New Message",
   "internalMessageEdit": "Edit Message",
-  "internalMessageCategory": "Message Categories"
+  "internalMessageCategory": "Categories"
 }

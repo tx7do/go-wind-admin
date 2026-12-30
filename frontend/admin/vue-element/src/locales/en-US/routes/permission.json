@@ -1,7 +1,7 @@
 {
-  "moduleName": "Permission Management",
+  "moduleName": "Permissions",
   "code": "Permission Codes",
-  "role": "Role Management",
-  "menu": "Menu Management",
-  "api": "API Management"
+  "role": "Roles",
+  "menu": "Menus",
+  "api": "APIs"
 }

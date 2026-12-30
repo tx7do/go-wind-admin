@@ -3,8 +3,8 @@
   "loginAuditLog": "Login Logs",
   "apiAuditLog": "API Logs",
   "operationAuditLog": "Operation Logs",
-  "dataAccessAuditLog": "Data Logs",
+  "dataAccessAuditLog": "Data Access Logs",
   "permissionAuditLog": "Permission Logs",
-  "policyEvaluationLog": "Policy Evaluation Logs",
-  "redisCacheMonitor": "Redis Cache Monitor"
+  "policyEvaluationLog": "Policy Eval Logs",
+  "redisCacheMonitor": "Redis Monitor"
 }

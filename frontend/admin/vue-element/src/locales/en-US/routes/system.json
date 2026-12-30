@@ -1,15 +1,15 @@
 {
-  "moduleName": "System Management",
-  "dict": "Dictionary Management",
-  "file": "File Management",
-  "task": "Task Management",
+  "moduleName": "System",
+  "dict": "Dictionaries",
+  "file": "Files",
+  "task": "Tasks",
   "loginPolicy": "Login Policy",
-  "language": "Language Management",
+  "language": "Languages",
   "onlineSessions": "Online Users",
   "serverMonitor": "Server Monitor",
   "scripts": "Scripts",
-  "config": "Config Management",
+  "config": "Configs",
   "printTemplates": "Print Templates",
-  "accessKeys": "OpenAPI Credentials",
+  "accessKeys": "API Credentials",
   "monitorAlerts": "Monitor Alerts"
 }

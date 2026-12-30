@@ -1,7 +1,7 @@
 {
-  "apis": "API Management",
-  "menus": "Menu Management",
-  "permission": "Permission Management",
+  "apis": "APIs",
+  "menus": "Menus",
+  "permission": "Permissions",
   "permission-codes": "Permission Codes",
-  "roles": "Role Management"
+  "roles": "Roles"
 }

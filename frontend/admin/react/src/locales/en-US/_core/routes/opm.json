@@ -1,9 +1,9 @@
 {
-  "opm": "Organization & Personnel",
-  "org-units": "Organization Structure",
-  "positions": "Position Management",
+  "opm": "Organization",
+  "org-units": "Org Units",
+  "positions": "Positions",
   "user-detail": "User Details",
-  "user-profile": "Profile Center",
-  "users": "User Management",
+  "user-profile": "Profile",
+  "users": "Users",
   "settings": "Profile Settings"
 }

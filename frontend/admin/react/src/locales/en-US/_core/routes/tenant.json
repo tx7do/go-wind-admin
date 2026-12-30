@@ -1,5 +1,5 @@
 {
-  "tenant": "Tenant Management",
+  "tenant": "Tenants",
   "tenant-members": "Tenant List",
-  "tenant-plans": "Subscription Plans"
+  "tenant-plans": "Plans"
 }
