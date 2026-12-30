@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package task.service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go-wind-admin/api/gen/go/task/service/v1;taskv1";
+
+// 备份档案条目（OSS backups 桶对象元数据）
+message BackupArchiveItem {
+  // 对象完整键（如 2026/12/30/backup-20261230-010000-010000.json.gz）
+  string key = 1;
+  // 展示用文件名（键的最后一段）
+  string file_name = 2;
+  // 压缩包字节大小
+  int64 size = 3;
+  // 内容类型（如 application/gzip）
+  string content_type = 4;
+  // 上传/最后修改时间
+  google.protobuf.Timestamp last_modified = 5;
+  // 对象存储 ETag（完整性参考值）
+  string etag = 6;
+  // 是否为当前最新一份备份（删除保护基准）
+  bool is_latest = 7;
+}
+
+// 备份档案汇总统计
+message BackupArchiveSummary {
+  // 档案总数
+  int32 total_count = 1;
+  // 总占用字节数
+  int64 total_size = 2;
+  // 最近一次备份时间
+  google.protobuf.Timestamp latest_backup_at = 3;
+  // 自动清理保留天数（ops.backup.retention_days；<=0 表示关闭自动清理）
+  int32 retention_days = 4;
+  // 是否启用了自动清理
+  bool retention_enabled = 5;
+  // 对象存储桶名
+  string bucket = 6;
+  // 逻辑备份覆盖的核心表清单
+  repeated string covered_tables = 7;
+  // 备份依赖（DB/OSS）是否已配置就绪
+  bool storage_configured = 8;
+}
+
+// 单表统计（只返回行数，不向前端返回原始行数据）
+message BackupArchiveTableStat {
+  string name = 1;
+  int64 row_count = 2;
+}
+
+// 列出备份档案（按最后修改时间倒序）
+message ListBackupArchivesRequest {
+  // 文件名/键关键词（包含匹配，不区分大小写）
+  optional string keyword = 1;
+}
+
+message ListBackupArchivesResponse {
+  repeated BackupArchiveItem items = 1;
+  BackupArchiveSummary summary = 2;
+}
+
+// 校验备份档案完整性（服务端解压+解析+SHA-256，不向前端暴露原始业务数据）
+message VerifyBackupArchiveRequest {
+  string key = 1;
+}
+
+message VerifyBackupArchiveResponse {
+  string key = 1;
+  bool valid = 2;
+  string sha256 = 3;
+  int64 raw_size = 4;
+  int64 compressed_size = 5;
+  string exported_at = 6;
+  string backup_name = 7;
+  repeated BackupArchiveTableStat tables = 8;
+  repeated string missing_tables = 9;
+  string error_message = 10;
+}
+
+// 手动立即触发一次逻辑备份（平台超管限定，进程内互斥防重复并发）
+message TriggerBackupArchiveRequest {
+  // 可选自定义名称前缀（仅允许字母/数字/短横线/下划线，最长 48 字符）
+  optional string name = 1;
+}
+
+message TriggerBackupArchiveResponse {
+  string object_key = 1;
+  string backup_name = 2;
+  int64 raw_size = 3;
+  int64 compressed_size = 4;
+  string exported_at = 5;
+  repeated string tables = 6;
+}
+
+// 删除指定备份档案（禁止删除当前最新一份备份以防误清空）
+message DeleteBackupArchiveRequest {
+  string key = 1;
+}

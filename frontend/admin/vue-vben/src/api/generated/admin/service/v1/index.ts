@@ -3043,6 +3043,178 @@ export type authenticationservicev1_GetTenantBrandingResponse = {
   name: string | undefined;
 };
 
+// 平台逻辑备份档案管理服务（仅平台超级管理员；固定操作 backups 桶，防租户越权与任意桶访问）。
+// 注：二进制下载走手动注册路由 GET /admin/v1/backup-archives:download?key=...（带流式下载与审计日志）。
+export interface BackupArchiveService {
+  // 列出备份档案与汇总统计
+  ListBackupArchives(
+    request: taskservicev1_ListBackupArchivesRequest,
+  ): Promise<taskservicev1_ListBackupArchivesResponse>;
+  // 校验备份档案完整性（gzip/JSON/核心表行数/SHA-256，不返回原始行数据）
+  VerifyBackupArchive(
+    request: taskservicev1_VerifyBackupArchiveRequest,
+  ): Promise<taskservicev1_VerifyBackupArchiveResponse>;
+  // 手动立即触发一次核心表逻辑备份
+  TriggerBackupArchive(
+    request: taskservicev1_TriggerBackupArchiveRequest,
+  ): Promise<taskservicev1_TriggerBackupArchiveResponse>;
+  // 删除指定备份档案（保护最新一份备份不可删除）
+  DeleteBackupArchive(
+    request: taskservicev1_DeleteBackupArchiveRequest,
+  ): Promise<wellKnownEmpty>;
+}
+
+export function createBackupArchiveServiceClient(
+  transport: ClientTransport,
+): BackupArchiveService {
+  return {
+    ListBackupArchives(request) {
+      const path = `/admin/v1/backup-archives`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.keyword) {
+        queryParams.push(
+          `keyword=${encodeURIComponent(request.keyword.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'GET', body, {
+        service: 'BackupArchiveService',
+        method: 'ListBackupArchives',
+      }) as Promise<taskservicev1_ListBackupArchivesResponse>;
+    },
+    VerifyBackupArchive(request) {
+      const path = `/admin/v1/backup-archives:verify`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'BackupArchiveService',
+        method: 'VerifyBackupArchive',
+      }) as Promise<taskservicev1_VerifyBackupArchiveResponse>;
+    },
+    TriggerBackupArchive(request) {
+      const path = `/admin/v1/backup-archives:trigger`;
+      const body = JSON.stringify(request);
+      return transport.unary(path, 'POST', body, {
+        service: 'BackupArchiveService',
+        method: 'TriggerBackupArchive',
+      }) as Promise<taskservicev1_TriggerBackupArchiveResponse>;
+    },
+    DeleteBackupArchive(request) {
+      const path = `/admin/v1/backup-archives`;
+      const body = null;
+      const queryParams: string[] = [];
+      if (request.key) {
+        queryParams.push(
+          `key=${encodeURIComponent(request.key.toString())}`,
+        );
+      }
+      let uri = path;
+      if (queryParams.length > 0) {
+        uri += `?${queryParams.join('&')}`;
+      }
+      return transport.unary(uri, 'DELETE', body, {
+        service: 'BackupArchiveService',
+        method: 'DeleteBackupArchive',
+      }) as Promise<wellKnownEmpty>;
+    },
+  };
+}
+// 列出备份档案（按最后修改时间倒序）
+export type taskservicev1_ListBackupArchivesRequest = {
+  // 文件名/键关键词（包含匹配，不区分大小写）
+  keyword?: string;
+};
+
+export type taskservicev1_ListBackupArchivesResponse = {
+  items: taskservicev1_BackupArchiveItem[] | undefined;
+  summary: taskservicev1_BackupArchiveSummary | undefined;
+};
+
+// 备份档案条目（OSS backups 桶对象元数据）
+export type taskservicev1_BackupArchiveItem = {
+  // 内容类型（如 application/gzip）
+  contentType: string | undefined;
+  // 对象存储 ETag（完整性参考值）
+  etag: string | undefined;
+  // 展示用文件名（键的最后一段）
+  fileName: string | undefined;
+  // 是否为当前最新一份备份（删除保护基准）
+  isLatest: boolean | undefined;
+  // 对象完整键（如 2026/12/30/backup-20261230-010000-010000.json.gz）
+  key: string | undefined;
+  // 上传/最后修改时间
+  lastModified: undefined | wellKnownTimestamp;
+  // 压缩包字节大小
+  size: string | undefined;
+};
+
+// 备份档案汇总统计
+export type taskservicev1_BackupArchiveSummary = {
+  // 对象存储桶名
+  bucket: string | undefined;
+  // 逻辑备份覆盖的核心表清单
+  coveredTables: string[] | undefined;
+  // 最近一次备份时间
+  latestBackupAt: undefined | wellKnownTimestamp;
+  // 自动清理保留天数（ops.backup.retention_days；<=0 表示关闭自动清理）
+  retentionDays: number | undefined;
+  // 是否启用了自动清理
+  retentionEnabled: boolean | undefined;
+  // 备份依赖（DB/OSS）是否已配置就绪
+  storageConfigured: boolean | undefined;
+  // 档案总数
+  totalCount: number | undefined;
+  // 总占用字节数
+  totalSize: string | undefined;
+};
+
+// 校验备份档案完整性（服务端解压+解析+SHA-256，不向前端暴露原始业务数据）
+export type taskservicev1_VerifyBackupArchiveRequest = {
+  key: string | undefined;
+};
+
+export type taskservicev1_VerifyBackupArchiveResponse = {
+  backupName: string | undefined;
+  compressedSize: string | undefined;
+  errorMessage: string | undefined;
+  exportedAt: string | undefined;
+  key: string | undefined;
+  missingTables: string[] | undefined;
+  rawSize: string | undefined;
+  sha256: string | undefined;
+  tables: taskservicev1_BackupArchiveTableStat[] | undefined;
+  valid: boolean | undefined;
+};
+
+// 单表统计（只返回行数，不向前端返回原始行数据）
+export type taskservicev1_BackupArchiveTableStat = {
+  name: string | undefined;
+  rowCount: string | undefined;
+};
+
+// 手动立即触发一次逻辑备份（平台超管限定，进程内互斥防重复并发）
+export type taskservicev1_TriggerBackupArchiveRequest = {
+  // 可选自定义名称前缀（仅允许字母/数字/短横线/下划线，最长 48 字符）
+  name?: string;
+};
+
+export type taskservicev1_TriggerBackupArchiveResponse = {
+  backupName: string | undefined;
+  compressedSize: string | undefined;
+  exportedAt: string | undefined;
+  objectKey: string | undefined;
+  rawSize: string | undefined;
+  tables: string[] | undefined;
+};
+
+// 删除指定备份档案（禁止删除当前最新一份备份以防误清空）
+export type taskservicev1_DeleteBackupArchiveRequest = {
+  key: string | undefined;
+};
+
 // BI 仪表盘管理服务
 export interface BiDashboardService {
   // 查询 BI 仪表盘列表
@@ -13550,6 +13722,7 @@ export class ApiClient {
   private _apiAuditLogService?: ApiAuditLogService;
   private _apiService?: ApiService;
   private _authenticationService?: AuthenticationService;
+  private _backupArchiveService?: BackupArchiveService;
   private _biDashboardService?: BiDashboardService;
   private _configService?: ConfigService;
   private _dashboardService?: DashboardService;
@@ -13657,6 +13830,10 @@ export class ApiClient {
 
   get authenticationService(): AuthenticationService {
     return this._authenticationService ??= createAuthenticationServiceClient(this._transport);
+  }
+
+  get backupArchiveService(): BackupArchiveService {
+    return this._backupArchiveService ??= createBackupArchiveServiceClient(this._transport);
   }
 
   get biDashboardService(): BiDashboardService {

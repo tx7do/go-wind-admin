@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package admin.service.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "task/service/v1/backup_archive.proto";
+
+// 平台逻辑备份档案管理服务（仅平台超级管理员；固定操作 backups 桶，防租户越权与任意桶访问）。
+// 注：二进制下载走手动注册路由 GET /admin/v1/backup-archives:download?key=...（带流式下载与审计日志）。
+service BackupArchiveService {
+  // 列出备份档案与汇总统计
+  rpc ListBackupArchives(task.service.v1.ListBackupArchivesRequest) returns (task.service.v1.ListBackupArchivesResponse) {
+    option (google.api.http) = {
+      get: "/admin/v1/backup-archives"
+    };
+  }
+
+  // 校验备份档案完整性（gzip/JSON/核心表行数/SHA-256，不返回原始行数据）
+  rpc VerifyBackupArchive(task.service.v1.VerifyBackupArchiveRequest) returns (task.service.v1.VerifyBackupArchiveResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/backup-archives:verify"
+      body: "*"
+    };
+  }
+
+  // 手动立即触发一次核心表逻辑备份
+  rpc TriggerBackupArchive(task.service.v1.TriggerBackupArchiveRequest) returns (task.service.v1.TriggerBackupArchiveResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/backup-archives:trigger"
+      body: "*"
+    };
+  }
+
+  // 删除指定备份档案（保护最新一份备份不可删除）
+  rpc DeleteBackupArchive(task.service.v1.DeleteBackupArchiveRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/admin/v1/backup-archives"
+    };
+  }
+}

@@ -262,6 +262,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// API_CALL 闸门在 data 层（构造于通知域之前），Register 模式补挂即时通知缝
 	tenantAccessChecker.RegisterQuotaGateNotifier(notificationService)
 	taskService := service.NewTaskService(ctx, taskRepo, userRepo, backupRepo, tenantUsageRepo, auditLogArchiveRepo, minioClient)
+	backupArchiveService := service.NewBackupArchiveService(ctx, backupRepo, minioClient, accessTokenChecker)
 
 	// 审计日志
 	loginAuditLogService := service.NewLoginAuditLogService(ctx, loginAuditLogRepo)
@@ -397,6 +398,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 		auditExportService,
 		dataExportService,
 		taskMonitorService,
+		backupArchiveService,
 		accessKeyService,
 		configService,
 		aiProviderService,

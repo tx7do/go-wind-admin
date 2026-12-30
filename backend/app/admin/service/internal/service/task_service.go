@@ -48,6 +48,10 @@ type TaskScheduler interface {
 // backupBucket 备份文件存放的 OSS 桶名。
 const backupBucket = "backups"
 
+// backupObjectPrefix 项目域隔离前缀：多项目共用同一 OSS 集群/backups 桶时，
+// admin 仅读写/列举/清理 backups/admin/ 下的对象，避免混入或误删 CMS 等其他项目的备份。
+const backupObjectPrefix = "admin/"
+
 // TaskService 任务服务
 type TaskService struct {
 	adminV1.TaskServiceHTTPServer
@@ -808,8 +812,9 @@ func (s *TaskService) AsyncBackup(taskType string, taskData *task.BackupTaskData
 		return fmt.Errorf("gzip backup failed: %w", err)
 	}
 
-	// 4. 上传到 OSS
-	objectName := fmt.Sprintf("%s/%s-%s.json.gz",
+	// 4. 上传到 OSS（限定在 admin/ 项目域前缀下，避免与同桶其他项目冲突）
+	objectName := fmt.Sprintf("%s%s/%s-%s.json.gz",
+		backupObjectPrefix,
 		time.Now().UTC().Format("2006/01/02"),
 		backupName,
 		time.Now().UTC().Format("150405"),

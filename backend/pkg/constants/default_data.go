@@ -124,6 +124,7 @@ var TenantManagerDeniedApiPrefixes = []string{
 	"/admin/v1/monitor-alert-rules",         // 监控告警规则（含 :evaluate）
 	"/admin/v1/redis-cache-monitor",         // Redis 缓存监控
 	"/admin/v1/system-tasks",                // 系统级常驻任务巡检
+	"/admin/v1/backup-archives",             // 平台逻辑备份档案（防租户枚举/下载全平台灾备包）
 	"/admin/v1/ai/providers",                // AI 模型提供商
 	"/admin/v1/ai/query",                    // 智能问数（SQL 直触全平台原生表）
 }
@@ -1320,6 +1321,22 @@ var DefaultMenus = []*permissionV1.Menu{
 			Icon:      trans.Ptr("lucide:printer"),
 			Order:     trans.Ptr(int32(5)),
 			Authority: []string{"sys:platform_admin", "sys:tenant_manager"},
+		},
+	},
+	{
+		// 备份档案：平台核心表逻辑备份列表/校验/手动触发/下载/安全删除（仅平台超管）
+		Id:        trans.Ptr(int64(88)),
+		ParentId:  trans.Ptr(int64(130)),
+		Type:      permissionV1.Menu_MENU.Enum(),
+		Name:      trans.Ptr("BackupArchiveManagement"),
+		Path:      trans.Ptr("backup-archives"),
+		Component: trans.Ptr("app/system/backup_archive/index.vue"),
+		CreatedAt: timeutil.TimeToTimestamppb(trans.Ptr(time.Now())),
+		Meta: &permissionV1.MenuMeta{
+			Title:     trans.Ptr("menu.monitor.backupArchives"),
+			Icon:      trans.Ptr("lucide:database-backup"),
+			Order:     trans.Ptr(int32(5)),
+			Authority: []string{"sys:platform_admin"},
 		},
 	},
 	{

@@ -50,6 +50,7 @@ var RouteAuthority = map[string][]string{
 	"/log/permission-audit-logs":          {"sys:platform_admin"},
 	"/log/policy-evaluation-logs":         {"sys:platform_admin"},
 	"/monitor":                            {"sys:platform_admin"},
+	"/monitor/backup-archives":            {"sys:platform_admin"},
 	"/monitor/monitor-alerts":             {"sys:platform_admin"},
 	"/monitor/online-sessions":            {"sys:platform_admin"},
 	"/monitor/redis-cache-monitor":        {"sys:platform_admin"},

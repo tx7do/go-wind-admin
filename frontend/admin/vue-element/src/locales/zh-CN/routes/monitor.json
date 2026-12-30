@@ -1,3 +1,4 @@
 {
-  "moduleName": "运维监控"
+  "moduleName": "运维监控",
+  "backupArchives": "备份档案"
 }

@@ -61,6 +61,17 @@ export const monitorRoutes: AppRouteObject[] = [
           authority: ['sys:platform_admin'],
         },
       },
+      {
+        name: 'backup-archives',
+        path: 'backup-archives', // /monitor/backup-archives
+        element: createLazyRoute(() => import('@/pages/app/system/backup-archive')),
+        meta: {
+          title: 'routes:backupArchives',
+          icon: 'lucide:database-backup',
+          order: 5,
+          authority: ['sys:platform_admin'],
+        },
+      },
     ],
   },
 ];

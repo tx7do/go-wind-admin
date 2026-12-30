@@ -372,6 +372,7 @@ func NewRestServer(
 	auditExportService *service.AuditExportService,
 	dataExportService *service.DataExportService,
 	taskMonitorService *service.TaskMonitorService,
+	backupArchiveService *service.BackupArchiveService,
 	accessKeyService *service.AccessKeyService,
 	configService *service.ConfigService,
 	aiProviderService *service.AiProviderService,
@@ -474,6 +475,11 @@ func NewRestServer(
 		return dataExportService.ServeNotificationDeliveryExport(ctx.Response(), ctx.Request())
 	})
 
+	// 平台逻辑备份档案流式下载（手动注册；平台超管专属，带 key 白名单与审计留痕）。
+	srv.Route("/").GET("admin/v1/backup-archives:download", func(ctx http.Context) error {
+		return backupArchiveService.ServeDownload(ctx.Response(), ctx.Request())
+	})
+
 	adminV1.RegisterInternalMessageServiceHTTPServer(srv, internalMessageService)
 	adminV1.RegisterInternalMessageCategoryServiceHTTPServer(srv, internalMessageCategoryService)
 	adminV1.RegisterInternalMessageRecipientServiceHTTPServer(srv, internalMessageRecipientService)
@@ -492,6 +498,7 @@ func NewRestServer(
 	adminV1.RegisterMonitorAlertServiceHTTPServer(srv, monitorAlertService)
 	adminV1.RegisterMyTenantUsageServiceHTTPServer(srv, myTenantUsageService)
 	adminV1.RegisterTaskMonitorServiceHTTPServer(srv, taskMonitorService)
+	adminV1.RegisterBackupArchiveServiceHTTPServer(srv, backupArchiveService)
 	adminV1.RegisterAccessKeyServiceHTTPServer(srv, accessKeyService)
 	adminV1.RegisterConfigServiceHTTPServer(srv, configService)
 	adminV1.RegisterAiProviderServiceHTTPServer(srv, aiProviderService)

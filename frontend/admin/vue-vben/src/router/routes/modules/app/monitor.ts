@@ -64,6 +64,18 @@ const monitor: RouteRecordRaw[] = [
         },
         component: () => import('#/views/app/log/redis_cache_monitor/index.vue'),
       },
+
+      {
+        path: 'backup-archives',
+        name: 'BackupArchiveManagement',
+        meta: {
+          order: 5,
+          icon: 'lucide:database-backup',
+          title: $t('menu.monitor.backupArchives'),
+          authority: ['sys:platform_admin'],
+        },
+        component: () => import('#/views/app/system/backup_archive/index.vue'),
+      },
     ],
   },
 ];

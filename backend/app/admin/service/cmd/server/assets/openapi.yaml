@@ -1658,6 +1658,77 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /admin/v1/backup-archives:
+        get:
+            tags:
+                - BackupArchiveService
+            description: 列出备份档案与汇总统计
+            operationId: BackupArchiveService_ListBackupArchives
+            parameters:
+                - name: keyword
+                  in: query
+                  description: 文件名/键关键词（包含匹配，不区分大小写）
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListBackupArchivesResponse'
+        delete:
+            tags:
+                - BackupArchiveService
+            description: 删除指定备份档案（保护最新一份备份不可删除）
+            operationId: BackupArchiveService_DeleteBackupArchive
+            parameters:
+                - name: key
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /admin/v1/backup-archives:trigger:
+        post:
+            tags:
+                - BackupArchiveService
+            description: 手动立即触发一次核心表逻辑备份
+            operationId: BackupArchiveService_TriggerBackupArchive
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TriggerBackupArchiveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TriggerBackupArchiveResponse'
+    /admin/v1/backup-archives:verify:
+        post:
+            tags:
+                - BackupArchiveService
+            description: 校验备份档案完整性（gzip/JSON/核心表行数/SHA-256，不返回原始行数据）
+            operationId: BackupArchiveService_VerifyBackupArchive
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/VerifyBackupArchiveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/VerifyBackupArchiveResponse'
     /admin/v1/bi-dashboards:
         get:
             tags:
@@ -9822,6 +9893,73 @@ components:
                     description: 加签目标用户ID
                     format: uint32
             description: 审批任务 - 请求
+        BackupArchiveItem:
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: 对象完整键（如 2026/12/30/backup-20261230-010000-010000.json.gz）
+                fileName:
+                    type: string
+                    description: 展示用文件名（键的最后一段）
+                size:
+                    type: string
+                    description: 压缩包字节大小
+                contentType:
+                    type: string
+                    description: 内容类型（如 application/gzip）
+                lastModified:
+                    type: string
+                    description: 上传/最后修改时间
+                    format: date-time
+                etag:
+                    type: string
+                    description: 对象存储 ETag（完整性参考值）
+                isLatest:
+                    type: boolean
+                    description: 是否为当前最新一份备份（删除保护基准）
+            description: 备份档案条目（OSS backups 桶对象元数据）
+        BackupArchiveSummary:
+            type: object
+            properties:
+                totalCount:
+                    type: integer
+                    description: 档案总数
+                    format: int32
+                totalSize:
+                    type: string
+                    description: 总占用字节数
+                latestBackupAt:
+                    type: string
+                    description: 最近一次备份时间
+                    format: date-time
+                retentionDays:
+                    type: integer
+                    description: 自动清理保留天数（ops.backup.retention_days；<=0 表示关闭自动清理）
+                    format: int32
+                retentionEnabled:
+                    type: boolean
+                    description: 是否启用了自动清理
+                bucket:
+                    type: string
+                    description: 对象存储桶名
+                coveredTables:
+                    type: array
+                    items:
+                        type: string
+                    description: 逻辑备份覆盖的核心表清单
+                storageConfigured:
+                    type: boolean
+                    description: 备份依赖（DB/OSS）是否已配置就绪
+            description: 备份档案汇总统计
+        BackupArchiveTableStat:
+            type: object
+            properties:
+                name:
+                    type: string
+                rowCount:
+                    type: string
+            description: 单表统计（只返回行数，不向前端返回原始行数据）
         BatchCreateLanguagesRequest:
             type: object
             properties:
@@ -11952,6 +12090,15 @@ components:
                 total:
                     type: string
             description: 查询列表 - 回应
+        ListBackupArchivesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BackupArchiveItem'
+                summary:
+                    $ref: '#/components/schemas/BackupArchiveSummary'
         ListBiDashboardResponse:
             type: object
             properties:
@@ -15497,6 +15644,30 @@ components:
                     type: integer
                     format: uint32
             description: 趋势数据点
+        TriggerBackupArchiveRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: 可选自定义名称前缀（仅允许字母/数字/短横线/下划线，最长 48 字符）
+            description: 手动立即触发一次逻辑备份（平台超管限定，进程内互斥防重复并发）
+        TriggerBackupArchiveResponse:
+            type: object
+            properties:
+                objectKey:
+                    type: string
+                backupName:
+                    type: string
+                rawSize:
+                    type: string
+                compressedSize:
+                    type: string
+                exportedAt:
+                    type: string
+                tables:
+                    type: array
+                    items:
+                        type: string
         UpdateAccessKeyRequest:
             type: object
             properties:
@@ -16291,6 +16462,39 @@ components:
                 exist:
                     type: boolean
             description: 用户是否存在 - 答复
+        VerifyBackupArchiveRequest:
+            type: object
+            properties:
+                key:
+                    type: string
+            description: 校验备份档案完整性（服务端解压+解析+SHA-256，不向前端暴露原始业务数据）
+        VerifyBackupArchiveResponse:
+            type: object
+            properties:
+                key:
+                    type: string
+                valid:
+                    type: boolean
+                sha256:
+                    type: string
+                rawSize:
+                    type: string
+                compressedSize:
+                    type: string
+                exportedAt:
+                    type: string
+                backupName:
+                    type: string
+                tables:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/BackupArchiveTableStat'
+                missingTables:
+                    type: array
+                    items:
+                        type: string
+                errorMessage:
+                    type: string
         VerifyCaptchaRequest:
             type: object
             properties:
@@ -16585,6 +16789,10 @@ tags:
       description: API资源管理服务
     - name: AuthenticationService
       description: 用户后台登录认证服务
+    - name: BackupArchiveService
+      description: |-
+        平台逻辑备份档案管理服务（仅平台超级管理员；固定操作 backups 桶，防租户越权与任意桶访问）。
+         注：二进制下载走手动注册路由 GET /admin/v1/backup-archives:download?key=...（带流式下载与审计日志）。
     - name: BiDashboardService
       description: BI 仪表盘管理服务
     - name: ConfigService

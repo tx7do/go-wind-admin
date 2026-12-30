@@ -95,7 +95,7 @@ func (s *TaskService) cleanupOldBackups(ctx context.Context, cleaner backupClean
 		return
 	}
 
-	metas, err := cleaner.listObjects(ctx, backupBucket, "")
+	metas, err := cleaner.listObjects(ctx, backupBucket, backupObjectPrefix)
 	if err != nil {
 		s.log.Errorf(ctx, "backup cleanup: list objects failed: %s", err.Error())
 		return
