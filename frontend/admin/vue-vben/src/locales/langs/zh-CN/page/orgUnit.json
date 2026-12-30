@@ -22,5 +22,8 @@
     "create": "创建组织"
   },
   "currentSelection": "当前选择",
-  "allUnits": "全部机构"
+  "allUnits": "全部机构",
+  "sectionBasicInfo": "基础信息",
+  "sectionBusinessInfo": "工商信息",
+  "sectionDescriptionRemark": "描述与备注"
 }

@@ -20,5 +20,9 @@
   "daysUnit": "天",
   "button": {
     "create": "新增"
-  }
+  },
+  "quotaUnitBytes": "单位：Bytes（支持下方快捷容量）",
+  "quotaUnitUsers": "单位：人 / 个用户",
+  "quotaUnitCalls": "单位：次",
+  "quotaUnitTokens": "单位：Tokens"
 }

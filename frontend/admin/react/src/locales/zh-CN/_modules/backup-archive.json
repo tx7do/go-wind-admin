@@ -1,0 +1,78 @@
+{
+  "title": "备份档案",
+  "alert": {
+    "titlePrefix": "平台核心表逻辑备份（仅平台超级管理员 · 已按项目域",
+    "titleSuffix": "隔离）",
+    "coveredTables": "覆盖核心表：",
+    "description": "下载与操作均经后端鉴权并记录审计日志；校验仅返回 SHA-256 与各表行数，不暴露原始业务数据。物理库全量备份请使用",
+    "noRestore": "；页面不提供在线恢复入口（仅允许空库 CLI 恢复）。"
+  },
+  "storageNotReady": {
+    "title": "对象存储未就绪",
+    "description": "当前服务未配置 MinIO/OSS 客户端，无法列举或生成备份档案。"
+  },
+  "stats": {
+    "totalCount": "档案总数",
+    "totalSize": "总占用空间",
+    "latestBackupAt": "最近备份时间",
+    "noBackup": "暂无备份",
+    "retentionPolicy": "自动清理保留策略",
+    "retentionDays": "{{days}} 天",
+    "disabled": "已关闭"
+  },
+  "search": {
+    "placeholder": "搜索文件名或路径",
+    "refresh": "刷新",
+    "triggerNow": "立即备份"
+  },
+  "table": {
+    "fileName": "文件名",
+    "latestProtected": "最新 · 受保护",
+    "size": "大小",
+    "lastModified": "上传时间",
+    "format": "格式",
+    "etag": "ETag",
+    "actions": "操作",
+    "verify": "校验",
+    "download": "下载",
+    "delete": "删除",
+    "protectedTip": "等保防误清空策略：最新一份备份受保护，不可删除",
+    "deleteConfirmTitle": "确认删除该备份档案？",
+    "deleteConfirmOk": "确认删除",
+    "cancel": "取消",
+    "emptyText": "当前项目域 backups/admin/ 下暂无备份档案，可点击右上角「立即备份」生成首份快照",
+    "total": "共 {{total}} 份备份"
+  },
+  "messages": {
+    "downloadStarted": "备份档案下载已开始",
+    "downloadFailed": "下载失败，请确认权限或稍后重试",
+    "verifyFailed": "校验失败，请检查对象存储状态",
+    "deleteSuccess": "备份档案已删除",
+    "deleteFailed": "删除失败（最新一份备份受保护不可删除）",
+    "triggerSuccess": "备份已完成：{{objectKey}}",
+    "triggerFailed": "手动备份失败，请确认数据库与对象存储已就绪"
+  },
+  "triggerModal": {
+    "title": "手动立即备份",
+    "okText": "开始备份",
+    "cancelText": "取消",
+    "nameLabel": "自定义名称前缀（可选）",
+    "nameExtra": "留空默认 manual-YYYYMMDD-HHMMSS；仅允许字母、数字、短横线、下划线，最长 48 字符。",
+    "namePatternError": "仅允许字母、数字、短横线、下划线（1-48 字符）",
+    "namePlaceholder": "例如：before-upgrade"
+  },
+  "verifyModal": {
+    "title": "备份完整性校验结果",
+    "close": "关闭",
+    "validMessage": "校验通过：压缩包结构与核心表齐全",
+    "invalidMessage": "校验未通过",
+    "objectKey": "对象键",
+    "backupName": "备份名称",
+    "exportedAt": "导出时间",
+    "compressedSize": "压缩大小",
+    "rawSize": "解压后大小",
+    "sha256": "SHA-256",
+    "tableName": "核心表名",
+    "rowCount": "记录行数"
+  }
+}

@@ -129,7 +129,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       drawerApi.close();
     } catch (error) {
       console.error('save ai knowledge base failed:', error);
-      message.error(error instanceof Error ? error.message : 'save failed');
+      message.error(error instanceof Error ? error.message : $t('page.aiKnowledge.saveFailed'));
     } finally {
       drawerApi.setState({ loading: false });
     }

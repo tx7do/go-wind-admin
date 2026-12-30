@@ -21,5 +21,6 @@
   "hostname": "Hostname",
   "os": "OS / Arch",
   "numCpu": "Logical CPUs",
-  "disclaimer": "Read-only monitoring view, auto-refreshing every 10s."
+  "disclaimer": "Read-only monitoring view, auto-refreshing every 10s.",
+  "startTime": "Start Time"
 }

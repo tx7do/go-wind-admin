@@ -341,7 +341,7 @@ void exportFetcher;
             color="error"
             class="!m-0 text-[11px] leading-4"
           >
-            已过期
+            {{ $t('page.accessKey.expired') }}
           </Tag>
         </span>
         <span v-else class="text-slate-400">-</span>
@@ -382,7 +382,7 @@ void exportFetcher;
             <template #icon>
               <LucideCopy class="h-3.5 w-3.5" />
             </template>
-            复制
+            {{ $t('page.accessKey.copy') }}
           </Button>
         </div>
         <div

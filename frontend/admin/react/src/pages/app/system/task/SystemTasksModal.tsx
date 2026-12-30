@@ -37,7 +37,7 @@ const SystemTasksModal = ({
       width: 190,
       render: (value: string) => {
         if (!value) return '-';
-        const desc = describeCronSpec(value);
+        const desc = describeCronSpec(value, t);
         return (
           <div className="flex flex-col items-start gap-0.5 leading-tight">
             <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">

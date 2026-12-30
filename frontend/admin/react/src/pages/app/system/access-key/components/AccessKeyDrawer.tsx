@@ -175,13 +175,13 @@ export default function AccessKeyDrawer({
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(createdSecret ?? '');
-                  message.success(t('common:notification.copy_success', { defaultValue: '已复制' }));
+                  message.success(t('copied'));
                 } catch (error) {
                   console.error('copy secret failed', error);
                 }
               }}
             >
-              复制
+              {t('copy')}
             </Button>
           </div>
         </div>

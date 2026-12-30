@@ -538,7 +538,7 @@ async function handleSave() {
     if (isExtType(form.type) && editMode.value === 'create') {
       for (const field of extSchemaOf(form.type)?.fields ?? []) {
         if (field.required && !form.settings[field.name!]) {
-          message.error(`${field.label ?? field.name} is required`);
+          message.error($t('page.notificationChannel.fieldRequired', { field: field.label ?? field.name }));
           return;
         }
       }

@@ -14,5 +14,7 @@
   "lang": "en-US",
   "viewChart": "Chart",
   "viewTable": "Table",
-  "rowCount": "{count} rows"
+  "rowCount": "{count} rows",
+  "clear": "Clear",
+  "queryFailed": "Query failed"
 }

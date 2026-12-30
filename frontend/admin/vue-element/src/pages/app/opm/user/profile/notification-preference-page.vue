@@ -55,7 +55,7 @@
           style="width: 120px"
         />
         <span class="text-[11px] text-slate-400 dark:text-slate-500">
-          支持跨零点时段（如 22:00 → 08:00）
+          {{ $t("pages.profile.dndCrossMidnightTip") }}
         </span>
       </div>
     </div>
@@ -84,7 +84,7 @@
             class="!h-auto !px-1.5 !py-0 !text-xs"
             @click="mutedCategoryIds = [...allCategoryIds]"
           >
-            全选
+            {{ $t("pages.profile.selectAll") }}
           </ElButton>
           <ElButton
             link
@@ -93,7 +93,7 @@
             class="!h-auto !px-1.5 !py-0 !text-xs"
             @click="mutedCategoryIds = []"
           >
-            清空
+            {{ $t("pages.profile.clearAll") }}
           </ElButton>
         </div>
       </div>

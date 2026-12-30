@@ -8,5 +8,7 @@
   "createdAt": "创建时间",
   "button": {
     "create": "新建分类"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionRemark": "备注说明"
 }

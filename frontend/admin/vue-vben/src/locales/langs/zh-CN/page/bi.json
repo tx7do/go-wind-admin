@@ -72,5 +72,21 @@
   "revisionLatest": "最新",
   "revisionRestoreConfirm": "确定恢复到 v{version}？当前版本将自动留底。",
   "revisionCharts": "{count} 个图表",
-  "revisionEmpty": "暂无历史快照"
+  "revisionEmpty": "暂无历史快照",
+  "demoDatasetMonth": "月度汇总",
+  "demoMonthLabel": "{month}月",
+  "demoDatasetOrders": "订单明细",
+  "demoCityBeijing": "北京",
+  "demoCityShanghai": "上海",
+  "demoCityGuangzhou": "广州",
+  "demoCityShenzhen": "深圳",
+  "demoCityHangzhou": "杭州",
+  "demoCityChengdu": "成都",
+  "demoCatHardware": "硬件",
+  "demoCatSoftware": "软件",
+  "demoCatService": "服务",
+  "demoChartCityTop6": "城市订单 Top6",
+  "demoChartSalesVsTarget": "销售 vs 目标",
+  "demoChartCategoryShare": "品类占比",
+  "demoChartSalesTrend": "销售趋势"
 }

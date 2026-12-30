@@ -104,7 +104,7 @@ function handleFormatPayload() {
     form.taskPayload = JSON.stringify(JSON.parse(raw), null, 2);
   } catch (error) {
     console.warn('Failed to format invalid task payload JSON:', error);
-    message.warning('当前载荷不是合法的 JSON');
+    message.warning($t('page.task.invalidJsonPayload'));
   }
 }
 
@@ -384,7 +384,7 @@ function setLoading(loading: boolean) {
                   class="!h-auto !p-0 text-xs"
                   @click="handleFormatPayload"
                 >
-                  格式化 JSON
+                  {{ $t('page.task.formatJson') }}
                 </a-button>
               </span>
             </template>
@@ -401,7 +401,7 @@ function setLoading(loading: boolean) {
             v-if="hasPayload"
             class="-mt-2 mb-4 rounded-md border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
           >
-            <div class="mb-1 text-[11px] text-slate-400">预览</div>
+            <div class="mb-1 text-[11px] text-slate-400">{{ $t('page.task.preview') }}</div>
             <JsonHighlight
               :value="form.taskPayload"
               class-name="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"

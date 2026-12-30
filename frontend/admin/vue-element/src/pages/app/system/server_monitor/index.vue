@@ -213,7 +213,7 @@
                 <span class="kv-value">{{ fmtUptime(go.uptimeSeconds) }}</span>
               </div>
               <div v-if="go.startedAt" class="kv-row">
-                <span class="kv-label">启动时间</span>
+                <span class="kv-label">{{ $t("pages.server_monitor.startTime") }}</span>
                 <span class="kv-value">{{ formatDateTime(go.startedAt as any) }}</span>
               </div>
             </div>

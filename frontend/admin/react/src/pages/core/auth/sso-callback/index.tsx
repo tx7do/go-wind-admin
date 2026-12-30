@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Result, Spin, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { completeSsoLogin } from '@/api/hooks/sso';
 
@@ -11,6 +12,7 @@ const { Text } = Typography;
  * 本页把 code+state 提交后端换本系统 JWT，成功后进首页；失败展示原因并给返回入口。
  */
 const SsoCallback: React.FC = () => {
+  const { t } = useTranslation('login');
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const ranRef = useRef(false);
@@ -44,13 +46,13 @@ const SsoCallback: React.FC = () => {
       <ContentContainer heightMode="auto" padding="24px">
         <Result
           status="error"
-          title="SSO 登录失败"
+          title={t('ssoFailed')}
           subTitle={
             <Text type="secondary">{error}</Text>
           }
           extra={
             <a onClick={() => navigate('/auth/login', { replace: true })}>
-              返回登录页
+              {t('ssoBackToLogin')}
             </a>
           }
         />
@@ -62,7 +64,7 @@ const SsoCallback: React.FC = () => {
     <ContentContainer heightMode="auto" padding="24px">
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 80, gap: 16 }}>
         <Spin size="large" />
-        <Text type="secondary">SSO 登录中，即将跳转…</Text>
+        <Text type="secondary">{t('ssoRedirecting')}</Text>
       </div>
     </ContentContainer>
   );

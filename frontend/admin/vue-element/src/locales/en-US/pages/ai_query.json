@@ -13,5 +13,6 @@
   "sample3": "Count users per role",
   "viewChart": "Chart",
   "viewTable": "Table",
-  "rowCount": "{count} rows"
+  "rowCount": "{count} rows",
+  "clear": "Clear"
 }

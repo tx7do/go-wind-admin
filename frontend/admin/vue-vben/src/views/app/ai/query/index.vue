@@ -137,7 +137,7 @@ async function handleAsk(text?: string) {
     scrollToBottom();
   } catch (error) {
     console.error('ai query failed:', error);
-    message.error(error instanceof Error ? error.message : 'query failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiQuery.queryFailed'));
     const last = rounds.value[rounds.value.length - 1];
     if (last) last.loading = false;
   } finally {
@@ -297,7 +297,7 @@ function sampleText(key: string): string {
             v-if="rounds.length > 0"
             size="large"
             :disabled="loading"
-            :title="$t('page.aiQuery.lang') === 'zh-CN' ? '清空' : 'Clear'"
+            :title="$t('page.aiQuery.clear')"
             @click="rounds = []"
           >
             <template #icon>

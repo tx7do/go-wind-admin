@@ -306,7 +306,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            账号信息
+            {{ $t('page.user.sectionAccountInfo') }}
           </div>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <FormItem name="username" :label="$t('page.user.table.username')">
@@ -380,7 +380,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            归属与权限
+            {{ $t('page.user.sectionAffiliationPerm') }}
           </div>
           <FormItem name="roleIds" :label="$t('page.user.form.role')">
             <TreeSelect
@@ -438,7 +438,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            其他信息
+            {{ $t('page.user.sectionOtherInfo') }}
           </div>
           <div class="mb-4 space-y-4">
             <FormItem

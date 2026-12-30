@@ -39,14 +39,14 @@
           class="rounded-md border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
         >
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>已用内存</span>
+            <span>{{ $t("pages.redis_cache_monitor.usedMemory") }}</span>
             <ElIcon class="text-emerald-500"><Cpu /></ElIcon>
           </div>
           <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {{ usedMemory }}
           </div>
           <div class="mt-1 text-xs text-slate-400">
-            {{ uptimeDays != null ? `运行 ${uptimeDays} 天` : "Memory" }}
+            {{ uptimeDays != null ? $t("pages.redis_cache_monitor.uptimeDays", { days: uptimeDays }) : "Memory" }}
           </div>
         </div>
 
@@ -54,13 +54,13 @@
           class="rounded-md border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
         >
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>活跃连接</span>
+            <span>{{ $t("pages.redis_cache_monitor.activeClients") }}</span>
             <ElIcon class="text-sky-500"><Connection /></ElIcon>
           </div>
           <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {{ connectedClients }}
           </div>
-          <div class="mt-1 text-xs text-slate-400">Clients</div>
+          <div class="mt-1 text-xs text-slate-400">{{ $t("pages.redis_cache_monitor.clientsSubtitle") }}</div>
         </div>
 
         <div
@@ -83,7 +83,7 @@
             {{ slowlog.length }}
           </div>
           <div class="mt-1 text-xs text-slate-400">
-            {{ slowlog.length > 0 ? "建议关注慢查询" : "运行正常" }}
+            {{ slowlog.length > 0 ? $t("pages.redis_cache_monitor.slowlogAttention") : $t("pages.redis_cache_monitor.slowlogNormal") }}
           </div>
         </div>
       </div>
@@ -100,7 +100,7 @@
             size="small"
             clearable
             :prefix-icon="Search"
-            placeholder="搜索分组或指标（如 memory / version / uptime）..."
+            :placeholder="$t('pages.redis_cache_monitor.searchPlaceholder')"
             class="min-w-[220px] max-w-[380px] flex-1"
           />
           <div class="ml-auto flex items-center gap-1.5">
@@ -111,7 +111,7 @@
               {{ $t("pages.redis_cache_monitor.collapse") }}
             </ElButton>
             <ElButton size="small" :icon="Refresh" :loading="isFetching" @click="() => refetch()">
-              刷新
+              {{ $t("pages.redis_cache_monitor.refresh") }}
             </ElButton>
           </div>
         </div>

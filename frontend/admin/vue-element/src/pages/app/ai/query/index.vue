@@ -81,7 +81,7 @@
           size="large"
           :icon="Delete"
           :disabled="loading"
-          :title="t('pages.ai_query.clear', '清空')"
+          :title="t('pages.ai_query.clear')"
           @click="rounds = []"
         />
         <ElInput

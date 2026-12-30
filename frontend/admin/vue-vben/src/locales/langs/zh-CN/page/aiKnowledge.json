@@ -25,5 +25,9 @@
   },
   "button": {
     "create": "创建知识库"
-  }
+  },
+  "fetchFailed": "获取失败",
+  "uploadFailed": "上传失败",
+  "deleteFailed": "删除失败",
+  "saveFailed": "保存失败"
 }

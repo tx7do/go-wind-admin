@@ -62,5 +62,7 @@
   "aiGenerating": "Generating, may take ~10s...",
   "aiGenerateSuccess": "Generated. Loaded into designer, review before saving",
   "aiGenerateFailed": "AI generation failed",
-  "aiDescriptionRequired": "Please enter the document description"
+  "aiDescriptionRequired": "Please enter the document description",
+  "collapseSettings": "Hide Settings",
+  "templateSettings": "Template Settings"
 }

@@ -260,7 +260,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            基础信息
+            {{ $t('page.orgUnit.sectionBasicInfo') }}
           </div>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <FormItem name="name" :label="$t('page.orgUnit.name')">
@@ -344,7 +344,7 @@ function setLoading(loading: boolean) {
             <span
               class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
             >
-              工商信息
+              {{ $t('page.orgUnit.sectionBusinessInfo') }}
             </span>
             <div class="flex items-center gap-2">
               <span class="text-xs text-slate-500 dark:text-slate-400">
@@ -396,7 +396,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            描述与备注
+            {{ $t('page.orgUnit.sectionDescriptionRemark') }}
           </div>
           <FormItem name="description" :label="$t('page.orgUnit.description')">
             <Textarea

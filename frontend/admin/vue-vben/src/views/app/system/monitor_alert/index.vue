@@ -416,11 +416,11 @@ const evaluateSaving = ref(false);
 const evaluateOutcomes = ref<any[]>([]);
 
 const REASON_MAP: Record<string, string> = {
-  'cooldown elapsed, re-alerted': '冷却已到，已重发告警',
-  'first firing': '首次触发告警',
-  'in cooldown': '冷却期内，暂不重发',
-  'no state change': '状态无变化',
-  recovered: '已恢复正常',
+  'cooldown elapsed, re-alerted': $t('page.monitorAlert.reasonCooldownElapsed'),
+  'first firing': $t('page.monitorAlert.reasonFirstFiring'),
+  'in cooldown': $t('page.monitorAlert.reasonInCooldown'),
+  'no state change': $t('page.monitorAlert.reasonNoStateChange'),
+  recovered: $t('page.monitorAlert.reasonRecovered'),
 };
 
 function translateReason(reason?: string) {
@@ -732,7 +732,7 @@ function buildRowActions(): TableAction[] {
             <span
               class="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300"
             >
-              共 {{ sortedEvaluateOutcomes.length }} 条
+              {{ $t('page.monitorAlert.totalOutcomes', { count: sortedEvaluateOutcomes.length }) }}
             </span>
             <span
               class="rounded px-2 py-0.5"

@@ -17,5 +17,7 @@
   "createdAt": "Created At",
   "legalEntity": "Legal Entity Information",
   "currentSelection": "Current selection",
-  "allUnits": "All units"
+  "allUnits": "All units",
+  "sectionBusinessInfo": "Business Info",
+  "sectionDescriptionRemark": "Description & Notes"
 }

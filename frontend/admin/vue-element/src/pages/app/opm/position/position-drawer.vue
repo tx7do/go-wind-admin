@@ -120,14 +120,14 @@
           </div>
         </div>
 
-        <!-- 卡片 2：描述与备注 -->
+        <!-- 卡片 2：{{ $t("pages.position.sectionDescriptionRemark") }} -->
         <div
           class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            描述与备注
+            {{ $t("pages.position.sectionDescriptionRemark") }}
           </div>
           <ElFormItem :label="$t('pages.position.description')" prop="description">
             <ElInput

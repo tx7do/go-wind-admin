@@ -33,5 +33,11 @@
   "parentIdPlaceholder": "选择父角色（可选）",
   "permCapHint": "可选权限已收窄为父角色的授权范围",
   "permTrimConfirmTitle": "权限收敛确认",
-  "permTrimConfirmContent": "该角色有 {count} 个权限点超出父角色的授权范围，保存后将被移除。是否继续？"
+  "permTrimConfirmContent": "该角色有 {count} 个权限点超出父角色的授权范围，保存后将被移除。是否继续？",
+  "searchPermPlaceholder": "搜索权限分组或名称...",
+  "onlySelected": "只看已选 ({count})",
+  "expandAll": "展开全部",
+  "collapseAll": "折叠全部",
+  "selectAll": "全选",
+  "clearAll": "清空"
 }

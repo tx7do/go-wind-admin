@@ -23,7 +23,7 @@
                 {{ item.title }}
               </span>
               <ElTag :type="item.bound ? 'success' : 'info'" size="small" class="!m-0">
-                {{ item.bound ? "已绑定" : "未绑定" }}
+                {{ item.bound ? $t("pages.profile.bound") : $t("pages.profile.unbound") }}
               </ElTag>
             </div>
             <div class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">

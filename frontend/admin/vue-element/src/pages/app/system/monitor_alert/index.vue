@@ -104,7 +104,7 @@
       <div v-else>
         <div class="mb-3 flex items-center gap-2 text-xs">
           <span class="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300">
-            共 {{ sortedEvaluateOutcomes.length }} 条
+            {{ t("pages.monitor_alert.totalOutcomes", { count: sortedEvaluateOutcomes.length }) }}
           </span>
           <span
             class="rounded px-2 py-0.5"
@@ -214,11 +214,11 @@ const evaluateNormalCount = computed(
 function translateReason(reason?: string): string {
   if (!reason) return "";
   const map: Record<string, string> = {
-    "no state change": "状态无变化",
-    "cooldown elapsed, re-alerted": "冷却已到，已重发告警",
-    "in cooldown": "冷却期内，暂不重发",
-    "first firing": "首次触发告警",
-    recovered: "已恢复正常",
+    "no state change": t("pages.monitor_alert.reasonNoStateChange"),
+    "cooldown elapsed, re-alerted": t("pages.monitor_alert.reasonCooldownElapsed"),
+    "in cooldown": t("pages.monitor_alert.reasonInCooldown"),
+    "first firing": t("pages.monitor_alert.reasonFirstFiring"),
+    recovered: t("pages.monitor_alert.reasonRecovered"),
   };
   return map[reason.trim().toLowerCase()] || reason;
 }

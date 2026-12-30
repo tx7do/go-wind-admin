@@ -37,5 +37,8 @@
   "sectionStatus": "Status & Notes",
   "button": {
     "create": "Create provider"
-  }
+  },
+  "copyFailed": "Copy failed",
+  "deleteFailed": "Delete failed",
+  "saveFailed": "Save failed"
 }

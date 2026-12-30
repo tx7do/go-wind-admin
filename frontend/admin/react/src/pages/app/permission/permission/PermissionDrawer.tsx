@@ -327,7 +327,7 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
         ghost={opts.onlySelected}
         onClick={opts.onToggleOnlySelected}
       >
-        只看已选 ({opts.selectedCount})
+        {t('onlySelected', { count: opts.selectedCount })}
       </Button>
       <div className="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]">
         <Tooltip title={t('treeExpandAll')}>
@@ -568,7 +568,7 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
                   {renderPanelHeader({
                     search: menuSearch,
                     onSearchChange: setMenuSearch,
-                    searchPlaceholder: '搜索菜单名称...',
+                    searchPlaceholder: t('searchMenuPlaceholder'),
                     onlySelected: menuOnlySelected,
                     onToggleOnlySelected: () => setMenuOnlySelected((v) => !v),
                     selectedCount: menuSelectedCount,
@@ -630,7 +630,7 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
                   {renderPanelHeader({
                     search: apiSearch,
                     onSearchChange: setApiSearch,
-                    searchPlaceholder: '搜索方法、路径或描述...',
+                    searchPlaceholder: t('searchApiPlaceholder'),
                     onlySelected: apiOnlySelected,
                     onToggleOnlySelected: () => setApiOnlySelected((v) => !v),
                     selectedCount: apiSelectedCount,

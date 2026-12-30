@@ -37,5 +37,7 @@
   "statusMap": {
     "true": "Active",
     "false": "Inactive"
-  }
+  },
+  "unfilled": "Unfilled",
+  "filledProgress": "{{filled}}/{{total}} filled"
 }

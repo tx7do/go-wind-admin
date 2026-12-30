@@ -11,5 +11,7 @@
   "headcount": "Headcount",
   "button": {
     "create": "Create Position"
-  }
+  },
+  "sectionBasicInfo": "Basic Info",
+  "sectionDescriptionRemark": "Description & Notes"
 }

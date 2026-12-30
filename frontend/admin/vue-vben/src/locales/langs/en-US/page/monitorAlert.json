@@ -56,5 +56,11 @@
   "channelMap": {
     "EMAIL": "Email",
     "WEBHOOK": "Webhook"
-  }
+  },
+  "reasonNoStateChange": "No state change",
+  "reasonCooldownElapsed": "Cooldown elapsed, re-alerted",
+  "reasonInCooldown": "In cooldown, suppressed",
+  "reasonFirstFiring": "First firing alert",
+  "reasonRecovered": "Recovered",
+  "totalOutcomes": "{count} total"
 }

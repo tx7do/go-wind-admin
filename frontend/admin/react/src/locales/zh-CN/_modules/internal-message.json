@@ -58,5 +58,13 @@
   "sendAllWarning": "当前将向全员发送该消息，提交后立即生效。",
   "unsavedTitle": "有未保存的修改",
   "unsavedDesc": "离开当前页面将丢失未保存的内容，确定要离开吗？",
-  "leaveConfirm": "确定离开"
+  "leaveConfirm": "确定离开",
+  "sendSummaryTitle": "发送摘要",
+  "statusDraft": "草稿",
+  "statusPublishNow": "立即发布",
+  "targetScopeLabel": "目标范围：",
+  "scopeAll": "全员可见",
+  "scopeSelected": "指定用户",
+  "draftHint": "保存后仅保存在草稿箱，不会立即向用户推送通知。",
+  "publishHint": "提交后将按所选范围立即发送站内信并触发实时推送。"
 }

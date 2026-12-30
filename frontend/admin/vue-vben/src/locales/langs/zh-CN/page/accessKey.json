@@ -19,5 +19,7 @@
   "resetSecretFor": "重置对象",
   "resetConfirm": "生成新密钥？旧密钥立即失效，已签发的令牌在过期前仍有效。",
   "resetSuccess": "密钥已重置",
-  "resetFailed": "重置失败"
+  "resetFailed": "重置失败",
+  "expired": "已过期",
+  "copy": "复制"
 }

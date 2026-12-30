@@ -6,10 +6,11 @@ import type {
   taskservicev1_VerifyBackupArchiveResponse,
 } from '#/api/generated/admin/service/v1';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page, type VbenFormProps } from '@vben/common-ui';
 import { LucidePlus } from '@vben/icons';
+import { $t } from '@vben/locales';
 
 import {
   Alert,
@@ -82,9 +83,9 @@ const formOptions: VbenFormProps = {
     {
       component: 'Input',
       fieldName: 'keyword',
-      label: '关键词',
+      label: $t('page.backupArchive.search.keyword'),
       componentProps: {
-        placeholder: '搜索文件名或路径',
+        placeholder: $t('page.backupArchive.search.placeholder'),
         allowClear: true,
       },
     },
@@ -124,38 +125,38 @@ const gridOptions: VxeGridProps<taskservicev1_BackupArchiveItem> = {
   },
   columns: [
     {
-      title: '文件名',
+      title: $t('page.backupArchive.table.fileName'),
       field: 'fileName',
       minWidth: 260,
       slots: { default: 'fileName' },
     },
     {
-      title: '大小',
+      title: $t('page.backupArchive.table.size'),
       field: 'size',
       width: 110,
       align: 'right',
       slots: { default: 'size' },
     },
     {
-      title: '上传时间',
+      title: $t('page.backupArchive.table.lastModified'),
       field: 'lastModified',
       width: 175,
       formatter: 'formatDateTime',
     },
     {
-      title: '格式',
+      title: $t('page.backupArchive.table.format'),
       field: 'contentType',
       width: 145,
       slots: { default: 'contentType' },
     },
     {
-      title: 'ETag',
+      title: $t('page.backupArchive.table.etag'),
       field: 'etag',
       width: 140,
       slots: { default: 'etag' },
     },
     {
-      title: '操作',
+      title: $t('page.backupArchive.table.actions'),
       field: 'action',
       width: 220,
       fixed: 'right',
@@ -164,10 +165,15 @@ const gridOptions: VxeGridProps<taskservicev1_BackupArchiveItem> = {
   ],
 };
 
-const verifyTableColumns = [
-  { title: '核心表名', dataIndex: 'name', key: 'name' },
-  { title: '记录行数', dataIndex: 'rowCount', key: 'rowCount', align: 'right' as const },
-];
+const verifyTableColumns = computed(() => [
+  { title: $t('page.backupArchive.verifyModal.tableName'), dataIndex: 'name', key: 'name' },
+  {
+    title: $t('page.backupArchive.verifyModal.rowCount'),
+    dataIndex: 'rowCount',
+    key: 'rowCount',
+    align: 'right' as const,
+  },
+]);
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
@@ -179,7 +185,7 @@ async function handleVerify(key: string) {
     verifyVisible.value = true;
   } catch (err) {
     console.error('verify backup archive failed:', err);
-    message.error('校验失败，请检查对象存储状态');
+    message.error($t('page.backupArchive.messages.verifyFailed'));
   } finally {
     verifyingKey.value = null;
   }
@@ -189,10 +195,10 @@ async function handleDownload(key: string) {
   downloadingKey.value = key;
   try {
     await downloadBackupArchive(key);
-    message.success('备份档案下载已开始');
+    message.success($t('page.backupArchive.messages.downloadStarted'));
   } catch (err) {
     console.error('download backup archive failed:', err);
-    message.error('下载失败，请确认权限或稍后重试');
+    message.error($t('page.backupArchive.messages.downloadFailed'));
   } finally {
     downloadingKey.value = null;
   }
@@ -200,10 +206,10 @@ async function handleDownload(key: string) {
 
 function handleDeleteConfirm(key: string) {
   Modal.confirm({
-    title: '确认删除该备份档案？',
+    title: $t('page.backupArchive.table.deleteConfirmTitle'),
     content: key,
-    okText: '确认删除',
-    cancelText: '取消',
+    okText: $t('page.backupArchive.table.deleteConfirmOk'),
+    cancelText: $t('page.backupArchive.table.cancel'),
     okButtonProps: { danger: true },
     onOk: () => handleDelete(key),
   });
@@ -213,11 +219,11 @@ async function handleDelete(key: string) {
   deletingKey.value = key;
   try {
     await deleteMutation.mutateAsync(key);
-    message.success('备份档案已删除');
+    message.success($t('page.backupArchive.messages.deleteSuccess'));
     await gridApi.query();
   } catch (err) {
     console.error('delete backup archive failed:', err);
-    message.error('删除失败（最新一份备份受保护不可删除）');
+    message.error($t('page.backupArchive.messages.deleteFailed'));
   } finally {
     deletingKey.value = null;
   }
@@ -226,18 +232,18 @@ async function handleDelete(key: string) {
 async function handleTrigger() {
   const name = triggerForm.value.name.trim();
   if (name && !/^[A-Za-z0-9_-]{1,48}$/.test(name)) {
-    message.warning('仅允许字母、数字、短横线、下划线（1-48 字符）');
+    message.warning($t('page.backupArchive.triggerModal.namePatternError'));
     return;
   }
   try {
     const res = await triggerMutation.mutateAsync(name);
-    message.success(`备份已完成：${res.objectKey}`);
+    message.success($t('page.backupArchive.messages.triggerSuccess', { objectKey: res.objectKey }));
     triggerVisible.value = false;
     triggerForm.value.name = '';
     await gridApi.query();
   } catch (err) {
     console.error('trigger backup archive failed:', err);
-    message.error('手动备份失败，请确认数据库与对象存储已就绪');
+    message.error($t('page.backupArchive.messages.triggerFailed'));
   }
 }
 </script>
@@ -248,20 +254,18 @@ async function handleTrigger() {
       <Alert type="info" show-icon>
         <template #message>
           <span class="text-xs font-medium">
-            平台核心表逻辑备份（仅平台超级管理员 · 已按项目域
+            {{ $t('page.backupArchive.alert.titlePrefix') }}
             <code class="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[11px]">
               {{ summary?.bucket || 'backups/admin/' }}
             </code>
-            隔离）
+            {{ $t('page.backupArchive.alert.titleSuffix') }}
           </span>
         </template>
         <template #description>
           <div class="mt-1 text-xs leading-relaxed opacity-80">
-            覆盖核心表：{{ (summary?.coveredTables ?? []).join('、') || '-' }}。
-            下载与操作均经后端鉴权并记录审计日志；校验仅返回 SHA-256 与各表行数，不暴露原始业务数据。
-            物理库全量备份请使用
-            <code class="rounded bg-slate-500/15 px-1 py-0.5 font-mono text-[11px]">pg_backup.sh</code>；
-            页面不提供在线恢复入口（仅允许空库 CLI 恢复）。
+            {{ $t('page.backupArchive.alert.coveredTables') }}{{ (summary?.coveredTables ?? []).join('、') || '-' }}.
+            {{ $t('page.backupArchive.alert.description') }}
+            <code class="rounded bg-slate-500/15 px-1 py-0.5 font-mono text-[11px]">pg_backup.sh</code>{{ $t('page.backupArchive.alert.noRestore') }}
           </div>
         </template>
       </Alert>
@@ -270,14 +274,14 @@ async function handleTrigger() {
         v-if="summary && !summary.storageConfigured"
         type="warning"
         show-icon
-        message="对象存储未就绪"
-        description="当前服务未配置 MinIO/OSS 客户端，无法列举或生成备份档案。"
+        :message="$t('page.backupArchive.storageNotReady.title')"
+        :description="$t('page.backupArchive.storageNotReady.description')"
       />
 
       <Row :gutter="[12, 12]">
         <Col :xs="24" :sm="12" :lg="6">
           <Card size="small" class="h-full">
-            <div class="text-xs opacity-70">档案总数</div>
+            <div class="text-xs opacity-70">{{ $t('page.backupArchive.stats.totalCount') }}</div>
             <div class="mt-1 text-[22px] font-semibold leading-7 tabular-nums">
               {{ summary?.totalCount ?? 0 }}
             </div>
@@ -285,7 +289,7 @@ async function handleTrigger() {
         </Col>
         <Col :xs="24" :sm="12" :lg="6">
           <Card size="small" class="h-full">
-            <div class="text-xs opacity-70">总占用空间</div>
+            <div class="text-xs opacity-70">{{ $t('page.backupArchive.stats.totalSize') }}</div>
             <div class="mt-1 text-[22px] font-semibold leading-7 tabular-nums">
               {{ formatBytes(summary?.totalSize) }}
             </div>
@@ -293,30 +297,30 @@ async function handleTrigger() {
         </Col>
         <Col :xs="24" :sm="12" :lg="6">
           <Card size="small" class="h-full">
-            <div class="text-xs opacity-70">最近备份时间</div>
+            <div class="text-xs opacity-70">{{ $t('page.backupArchive.stats.latestBackupAt') }}</div>
             <div class="mt-1 text-[18px] font-semibold leading-7 tabular-nums">
-              {{ summary?.latestBackupAt ? formatDateTime(summary.latestBackupAt) : '暂无备份' }}
+              {{ summary?.latestBackupAt ? formatDateTime(summary.latestBackupAt) : $t('page.backupArchive.stats.noBackup') }}
             </div>
           </Card>
         </Col>
         <Col :xs="24" :sm="12" :lg="6">
           <Card size="small" class="h-full">
-            <div class="text-xs opacity-70">自动清理保留策略</div>
+            <div class="text-xs opacity-70">{{ $t('page.backupArchive.stats.retentionPolicy') }}</div>
             <div class="mt-1 text-[22px] font-semibold leading-7 tabular-nums">
-              {{ summary?.retentionEnabled ? `${summary.retentionDays} 天` : '已关闭' }}
+              {{ summary?.retentionEnabled ? $t('page.backupArchive.stats.retentionDays', { days: summary.retentionDays }) : $t('page.backupArchive.stats.disabled') }}
             </div>
           </Card>
         </Col>
       </Row>
 
       <div class="min-h-0 flex-1">
-        <Grid table-title="备份档案">
+        <Grid :table-title="$t('page.backupArchive.title')">
           <template #toolbar-tools>
             <Button type="primary" @click="triggerVisible = true">
               <template #icon>
                 <LucidePlus class="size-4" />
               </template>
-              立即备份
+              {{ $t('page.backupArchive.search.triggerNow') }}
             </Button>
           </template>
 
@@ -326,7 +330,7 @@ async function handleTrigger() {
                 <span class="font-mono text-[13px]">{{ row.fileName }}</span>
               </Tooltip>
               <Tag v-if="row.isLatest" color="success" class="!m-0 text-[11px]">
-                最新 · 受保护
+                {{ $t('page.backupArchive.table.latestProtected') }}
               </Tag>
             </Space>
           </template>
@@ -356,7 +360,7 @@ async function handleTrigger() {
                 :loading="verifyingKey === row.key"
                 @click="handleVerify(row.key)"
               >
-                校验
+                {{ $t('page.backupArchive.table.verify') }}
               </Button>
               <Button
                 type="text"
@@ -364,13 +368,13 @@ async function handleTrigger() {
                 :loading="downloadingKey === row.key"
                 @click="handleDownload(row.key)"
               >
-                下载
+                {{ $t('page.backupArchive.table.download') }}
               </Button>
               <Tooltip
                 v-if="row.isLatest"
-                title="等保防误清空策略：最新一份备份受保护，不可删除"
+                :title="$t('page.backupArchive.table.protectedTip')"
               >
-                <Button type="text" size="small" danger disabled>删除</Button>
+                <Button type="text" size="small" danger disabled>{{ $t('page.backupArchive.table.delete') }}</Button>
               </Tooltip>
               <Button
                 v-else
@@ -380,7 +384,7 @@ async function handleTrigger() {
                 :loading="deletingKey === row.key"
                 @click="handleDeleteConfirm(row.key)"
               >
-                删除
+                {{ $t('page.backupArchive.table.delete') }}
               </Button>
             </Space>
           </template>
@@ -390,21 +394,21 @@ async function handleTrigger() {
 
     <Modal
       v-model:open="triggerVisible"
-      title="手动立即备份"
-      ok-text="开始备份"
-      cancel-text="取消"
+      :title="$t('page.backupArchive.triggerModal.title')"
+      :ok-text="$t('page.backupArchive.triggerModal.okText')"
+      :cancel-text="$t('page.backupArchive.triggerModal.cancelText')"
       :confirm-loading="triggerMutation.isPending.value"
       @ok="handleTrigger"
     >
       <Form :model="triggerForm" layout="vertical">
         <FormItem
-          label="自定义名称前缀（可选）"
+          :label="$t('page.backupArchive.triggerModal.nameLabel')"
           name="name"
-          extra="留空默认 manual-YYYYMMDD-HHMMSS；仅允许字母、数字、短横线、下划线，最长 48 字符。"
+          :extra="$t('page.backupArchive.triggerModal.nameExtra')"
         >
           <Input
             v-model:value="triggerForm.name"
-            placeholder="例如：before-upgrade"
+            :placeholder="$t('page.backupArchive.triggerModal.namePlaceholder')"
             :maxlength="48"
             allow-clear
           />
@@ -412,32 +416,32 @@ async function handleTrigger() {
       </Form>
     </Modal>
 
-    <Modal v-model:open="verifyVisible" title="备份完整性校验结果" :width="680">
+    <Modal v-model:open="verifyVisible" :title="$t('page.backupArchive.verifyModal.title')" :width="680">
       <div v-if="verifyResult" class="flex flex-col gap-4">
         <Alert
           :type="verifyResult.valid ? 'success' : 'error'"
           show-icon
-          :message="verifyResult.valid ? '校验通过：压缩包结构与核心表齐全' : '校验未通过'"
+          :message="verifyResult.valid ? $t('page.backupArchive.verifyModal.validMessage') : $t('page.backupArchive.verifyModal.invalidMessage')"
           :description="verifyResult.errorMessage || undefined"
         />
 
         <Descriptions bordered size="small" :column="2">
-          <DescriptionsItem label="对象键" :span="2">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.objectKey')" :span="2">
             <code class="font-mono text-xs">{{ verifyResult.key }}</code>
           </DescriptionsItem>
-          <DescriptionsItem label="备份名称">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.backupName')">
             {{ verifyResult.backupName || '-' }}
           </DescriptionsItem>
-          <DescriptionsItem label="导出时间">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.exportedAt')">
             {{ formatDateTime(verifyResult.exportedAt) }}
           </DescriptionsItem>
-          <DescriptionsItem label="压缩大小">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.compressedSize')">
             {{ formatBytes(verifyResult.compressedSize) }}
           </DescriptionsItem>
-          <DescriptionsItem label="解压后大小">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.rawSize')">
             {{ formatBytes(verifyResult.rawSize) }}
           </DescriptionsItem>
-          <DescriptionsItem label="SHA-256" :span="2">
+          <DescriptionsItem :label="$t('page.backupArchive.verifyModal.sha256')" :span="2">
             <span class="break-all font-mono text-xs">{{ verifyResult.sha256 || '-' }}</span>
           </DescriptionsItem>
         </Descriptions>
@@ -452,7 +456,7 @@ async function handleTrigger() {
         />
       </div>
       <template #footer>
-        <Button type="primary" @click="verifyVisible = false">关闭</Button>
+        <Button type="primary" @click="verifyVisible = false">{{ $t('page.backupArchive.verifyModal.close') }}</Button>
       </template>
     </Modal>
   </Page>

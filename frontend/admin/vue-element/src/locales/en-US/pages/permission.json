@@ -6,5 +6,8 @@
   "groupName": "Group Name",
   "menuIds": "Linked Menus",
   "apiIds": "Linked APIs",
-  "syncPermissions": "Sync Permissions"
+  "syncPermissions": "Sync Permissions",
+  "onlySelected": "Selected only ({count})",
+  "searchMenuPlaceholder": "Search menu name...",
+  "searchApiPlaceholder": "Search method, path, or description..."
 }

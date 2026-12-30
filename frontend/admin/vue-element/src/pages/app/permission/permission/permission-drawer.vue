@@ -90,7 +90,7 @@
                 size="small"
                 clearable
                 :prefix-icon="Search"
-                placeholder="搜索菜单名称..."
+                :placeholder="$t('pages.permission.searchMenuPlaceholder')"
                 class="min-w-[180px] flex-1"
               />
               <ElButton
@@ -99,7 +99,7 @@
                 :plain="menuOnlySelected"
                 @click="toggleMenuOnlySelected"
               >
-                只看已选 ({{ menuSelectedCount }})
+                {{ $t("pages.permission.onlySelected", { count: menuSelectedCount }) }}
               </ElButton>
               <div
                 class="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]"
@@ -171,7 +171,7 @@
                 size="small"
                 clearable
                 :prefix-icon="Search"
-                placeholder="搜索方法、路径或描述..."
+                :placeholder="$t('pages.permission.searchApiPlaceholder')"
                 class="min-w-[180px] flex-1"
               />
               <ElButton
@@ -180,7 +180,7 @@
                 :plain="apiOnlySelected"
                 @click="toggleApiOnlySelected"
               >
-                只看已选 ({{ apiSelectedCount }})
+                {{ $t("pages.permission.onlySelected", { count: apiSelectedCount }) }}
               </ElButton>
               <div
                 class="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]"

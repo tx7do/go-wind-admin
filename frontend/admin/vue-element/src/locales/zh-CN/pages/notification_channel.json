@@ -102,5 +102,13 @@
     "AUTO": "效率自动化",
     "OPS": "运维告警",
     "EXT": "其他扩展渠道"
-  }
+  },
+  "catIm": "IM / 群聊",
+  "catPersonal": "个人推送",
+  "catMobile": "移动推送",
+  "catSms": "短信 / 消息",
+  "catEmailApi": "邮件 API",
+  "catAutomation": "效率自动化",
+  "catOps": "运维告警",
+  "catGeneric": "通用"
 }

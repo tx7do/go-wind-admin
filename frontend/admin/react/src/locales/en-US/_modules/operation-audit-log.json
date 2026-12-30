@@ -49,5 +49,6 @@
   "failureReason": "Failure Reason",
   "traceId": "Trace ID",
   "logHash": "Log Hash",
-  "signature": "Signature"
+  "signature": "Signature",
+  "exportFailed": "Export failed"
 }

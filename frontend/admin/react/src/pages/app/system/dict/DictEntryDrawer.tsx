@@ -295,7 +295,7 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
         return record.entryLabel ? (
           <span className="text-slate-800 dark:text-slate-100">{record.entryLabel}</span>
         ) : (
-          <span className="text-xs italic text-slate-400">未填写</span>
+          <span className="text-xs italic text-slate-400">{t('unfilled')}</span>
         );
       },
     },
@@ -316,7 +316,7 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
         return record.description ? (
           <span className="text-slate-600 dark:text-slate-300">{record.description}</span>
         ) : (
-          <span className="text-xs italic text-slate-400">未填写</span>
+          <span className="text-xs italic text-slate-400">{t('unfilled')}</span>
         );
       },
     },
@@ -435,7 +435,7 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
                 : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
             }`}
           >
-            已填 {filledI18nCount}/{i18nData.length}
+            {t('filledProgress', { filled: filledI18nCount, total: i18nData.length })}
           </span>
         </div>
         <Spin spinning={i18nLoading}>

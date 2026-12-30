@@ -19,5 +19,6 @@
   "nightOpsDetail": "Late-night activity deviates from normal patterns. If this was not a planned change window, check with the account owner.",
   "failedOpsTitle": "Clustered failures: account {username} had {count} failed operations ({total} total) in 24h",
   "failedOpsDetail": "Repeated failures may indicate missing permissions or probing. Review the failed resources and reasons in the operation log.",
-  "sensitiveOpsTitle": "{count} sensitive operations detected (delete/export/authorization changes)"
+  "sensitiveOpsTitle": "{count} sensitive operations detected (delete/export/authorization changes)",
+  "scanFailed": "Scan failed"
 }

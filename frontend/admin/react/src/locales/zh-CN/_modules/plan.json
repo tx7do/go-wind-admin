@@ -79,5 +79,9 @@
   "clearAll": "清空",
   "selectedCount": "已选 {{selected}} / {{total}}",
   "daysUnit": "天",
-  "quotaEdit": "更新配额"
+  "quotaEdit": "更新配额",
+  "quotaUnitBytes": "单位：Bytes（支持下方快捷容量）",
+  "quotaUnitUsers": "单位：人 / 个用户",
+  "quotaUnitCalls": "单位：次",
+  "quotaUnitTokens": "单位：Tokens"
 }

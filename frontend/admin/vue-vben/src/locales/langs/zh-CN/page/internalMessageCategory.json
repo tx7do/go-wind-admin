@@ -5,5 +5,7 @@
   "parentId": "父节点",
   "button": {
     "create": "创建分类"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionRemark": "备注说明"
 }

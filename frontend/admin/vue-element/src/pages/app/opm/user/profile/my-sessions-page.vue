@@ -16,7 +16,7 @@
 
       <ElPopconfirm
         v-if="otherSessions.length > 0"
-        :title="`确定下线其他 ${otherSessions.length} 个会话吗？`"
+        :title="$t('pages.profile.revokeOthersConfirm', { count: otherSessions.length })"
         :confirm-button-text="$t('pages.online_session.revoke')"
         :cancel-button-text="$t('common.button.cancel')"
         @confirm="handleRevokeAllOthers"
@@ -24,7 +24,7 @@
         <template #reference>
           <ElButton type="danger" plain size="small" :loading="revokingAll">
             <IconifyIcon icon="ri:logout-box-r-line" class="mr-1 text-sm" />
-            下线其他全部
+            {{ $t("pages.profile.revokeOthersBtn") }}
           </ElButton>
         </template>
       </ElPopconfirm>
@@ -172,7 +172,7 @@ async function handleRevokeAllOthers() {
         revoke({ clientType: s.clientType, jti: s.jti! }),
       ),
     );
-    ElMessage.success("已下线其他全部会话");
+    ElMessage.success($t("pages.profile.revokeOthersSuccess"));
   } catch (error: any) {
     console.error("Failed to revoke other sessions:", error);
     ElMessage.error(error?.message || $t("pages.online_session.revokeFailed"));

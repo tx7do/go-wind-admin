@@ -63,5 +63,25 @@
   "quota_USER_LIMIT": "用户数",
   "quota_STORAGE": "存储空间 (MB)",
   "quota_API_CALL": "API 调用次数",
-  "quota_AI_TOKENS": "AI Token 用量"
+  "quota_AI_TOKENS": "AI Token 用量",
+  "cronDesc": {
+    "weekday0": "周日",
+    "weekday1": "周一",
+    "weekday2": "周二",
+    "weekday3": "周三",
+    "weekday4": "周四",
+    "weekday5": "周五",
+    "weekday6": "周六",
+    "everyMinute": "每分钟",
+    "everyNMinutes": "每 {n} 分钟",
+    "hourlyAt": "每小时 {min} 分",
+    "everyNHoursOnHour": "每 {n} 小时整点",
+    "everyNHoursAt": "每 {n} 小时第 {min} 分",
+    "dailyAt": "每天 {hour}:{min}",
+    "weeklyAt": "每{weekday} {hour}:{min}",
+    "monthlyAt": "每月 {day} 日 {hour}:{min}"
+  },
+  "invalidJsonPayload": "当前载荷不是合法的 JSON",
+  "formatJson": "格式化 JSON",
+  "preview": "预览"
 }

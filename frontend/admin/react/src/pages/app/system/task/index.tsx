@@ -208,7 +208,7 @@ const [sysTasksOpen, setSysTasksOpen] = useState(false);
       width: 160,
       render: (_, record) => {
         if (!record.cronSpec) return '-';
-        const desc = describeCronSpec(record.cronSpec);
+        const desc = describeCronSpec(record.cronSpec, t);
         return (
           <div className="flex flex-col items-start gap-0.5 leading-tight">
             <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">

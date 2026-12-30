@@ -157,7 +157,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            接口定义
+            {{ $t('page.api.sectionApiDef') }}
           </div>
 
           <FormItem :label="$t('page.api.method')" name="method">
@@ -201,7 +201,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            所属模块
+            {{ $t('page.api.sectionModule') }}
           </div>
 
           <FormItem :label="$t('page.api.module')" name="module">

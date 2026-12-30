@@ -127,7 +127,7 @@
           </div>
         </div>
 
-        <!-- 卡片 2：工商信息 -->
+        <!-- 卡片 2：{{ $t("pages.org_unit.sectionBusinessInfo") }} -->
         <div
           class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
@@ -137,7 +137,7 @@
             <span
               class="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
             >
-              工商信息
+              {{ $t("pages.org_unit.sectionBusinessInfo") }}
             </span>
             <div class="flex items-center gap-2">
               <span class="text-xs text-slate-500 dark:text-slate-400">
@@ -178,14 +178,14 @@
           </ElFormItem>
         </div>
 
-        <!-- 卡片 3：描述与备注 -->
+        <!-- 卡片 3：{{ $t("pages.org_unit.sectionDescriptionRemark") }} -->
         <div
           class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            描述与备注
+            {{ $t("pages.org_unit.sectionDescriptionRemark") }}
           </div>
           <ElFormItem :label="$t('pages.org_unit.description')" prop="description">
             <ElInput

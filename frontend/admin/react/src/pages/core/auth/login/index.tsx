@@ -34,7 +34,7 @@ const CaptchaField: React.FC<{
 );
 
 const Login: React.FC = () => {
-  const { t, i18n } = useTranslation(['auth', 'login']);
+  const { t } = useTranslation(['auth', 'login']);
   const { login, loginLoading } = useAuthStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -422,7 +422,7 @@ const Login: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0' }}>
               <div style={{ flex: 1, height: 1, background: 'var(--ant-color-split)' }} />
               <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
-                {t('or', { defaultValue: i18n.language?.startsWith('zh') ? '或' : 'OR' })}
+                {t('orDivider')}
               </span>
               <div style={{ flex: 1, height: 1, background: 'var(--ant-color-split)' }} />
             </div>

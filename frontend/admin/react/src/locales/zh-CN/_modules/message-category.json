@@ -25,5 +25,9 @@
   "updateFailed": "更新失败",
   "deleteFailed": "删除失败",
   "yes": "启用",
-  "no": "禁用"
+  "no": "禁用",
+  "sectionBasicInfo": "基础信息",
+  "sectionRemark": "备注说明",
+  "statusEnabled": "启用",
+  "statusDisabled": "禁用"
 }

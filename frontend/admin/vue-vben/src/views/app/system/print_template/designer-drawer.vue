@@ -551,7 +551,7 @@ async function handleSave() {
           <template #icon>
             <Settings class="size-3.5" />
           </template>
-          <span>{{ metaExpanded ? '收起设置' : '模板设置' }}</span>
+          <span>{{ metaExpanded ? $t('page.printTemplate.collapseSettings') : $t('page.printTemplate.templateSettings') }}</span>
           <ChevronUp v-if="metaExpanded" class="ml-0.5 size-3" />
           <ChevronDown v-else class="ml-0.5 size-3" />
         </Button>

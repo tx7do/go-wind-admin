@@ -16,5 +16,13 @@
   "clientAddr": "Client Address",
   "clientName": "Client Name",
   "args": "Command Arguments",
-  "disclaimer": "This is a read-only monitoring view. All data comes from Redis INFO/DBSIZE/SLOWLOG. No write operations are performed."
+  "disclaimer": "This is a read-only monitoring view. All data comes from Redis INFO/DBSIZE/SLOWLOG. No write operations are performed.",
+  "usedMemory": "Used Memory",
+  "uptimeDays": "Up {days} days",
+  "activeClients": "Active Clients",
+  "clientsSubtitle": "Clients",
+  "slowlogAttention": "Review slow queries",
+  "slowlogNormal": "Healthy",
+  "searchPlaceholder": "Search section or metric (e.g. memory / version / uptime)...",
+  "refresh": "Refresh"
 }

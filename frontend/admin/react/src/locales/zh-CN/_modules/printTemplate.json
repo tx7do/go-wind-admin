@@ -62,5 +62,7 @@
   "aiGenerating": "生成中，约需十几秒…",
   "aiGenerateSuccess": "生成完成，已载入设计器，请确认后保存",
   "aiGenerateFailed": "AI 生成失败",
-  "aiDescriptionRequired": "请填写单据要素描述"
+  "aiDescriptionRequired": "请填写单据要素描述",
+  "collapseSettings": "收起设置",
+  "templateSettings": "模板设置"
 }

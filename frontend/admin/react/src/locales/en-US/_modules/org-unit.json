@@ -59,5 +59,8 @@
     "SUBSIDIARY": "Subsidiary",
     "BRANCH": "Branch",
     "OTHER": "Other"
-  }
+  },
+  "sectionBasicInfo": "Basic Info",
+  "sectionBusinessInfo": "Business Info",
+  "sectionDescriptionRemark": "Description & Notes"
 }

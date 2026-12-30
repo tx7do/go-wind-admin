@@ -102,5 +102,13 @@
     "AUTO": "Automation",
     "OPS": "Ops Alerting",
     "EXT": "Other Channels"
-  }
+  },
+  "catIm": "IM / Group Chat",
+  "catPersonal": "Personal Push",
+  "catMobile": "Mobile Push",
+  "catSms": "SMS / Messaging",
+  "catEmailApi": "Email API",
+  "catAutomation": "Automation",
+  "catOps": "Ops Alerts",
+  "catGeneric": "General"
 }

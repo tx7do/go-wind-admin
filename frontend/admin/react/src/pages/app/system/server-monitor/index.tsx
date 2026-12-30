@@ -195,7 +195,7 @@ const ServerMonitor = () => {
             icon={<ReloadOutlined spin={isFetching} />}
             onClick={() => refetch()}
           >
-            刷新
+            {t('refresh')}
           </Button>
         </div>
 
@@ -292,7 +292,7 @@ const ServerMonitor = () => {
                   />
                   {go.startedAt ? (
                     <KvRow
-                      label={t('startedAt', { defaultValue: '启动时间' })}
+                      label={t('startTime')}
                       value={formatDateTime(go.startedAt as any)}
                     />
                   ) : null}

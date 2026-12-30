@@ -78,5 +78,21 @@
   "revisionLatest": "Latest",
   "revisionRestoreConfirm": "Restore to v{{version}}? Current version will be backed up.",
   "revisionCharts": "{{count}} charts",
-  "revisionEmpty": "No revision history yet"
+  "revisionEmpty": "No revision history yet",
+  "demoDatasetMonth": "Monthly Summary",
+  "demoMonthLabel": "M{{month}}",
+  "demoDatasetOrders": "Order Details",
+  "demoCityBeijing": "Beijing",
+  "demoCityShanghai": "Shanghai",
+  "demoCityGuangzhou": "Guangzhou",
+  "demoCityShenzhen": "Shenzhen",
+  "demoCityHangzhou": "Hangzhou",
+  "demoCityChengdu": "Chengdu",
+  "demoCatHardware": "Hardware",
+  "demoCatSoftware": "Software",
+  "demoCatService": "Services",
+  "demoChartCityTop6": "Top 6 Cities by Orders",
+  "demoChartSalesVsTarget": "Sales vs Target",
+  "demoChartCategoryShare": "Category Share",
+  "demoChartSalesTrend": "Sales Trend"
 }

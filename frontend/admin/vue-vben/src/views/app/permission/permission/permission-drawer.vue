@@ -342,7 +342,7 @@ function setLoading(loading: boolean) {
           v-model="menuIds"
           :empty-text="$t('page.permission.menuIdsPlaceholder')"
           :loading="menuTreeLoading"
-          search-placeholder="搜索菜单名称..."
+          :search-placeholder="$t('page.permission.searchMenuPlaceholder')"
           :tree-data="menuTreeData"
         />
       </TabPane>
@@ -361,7 +361,7 @@ function setLoading(loading: boolean) {
           v-model="apiIds"
           :empty-text="$t('page.permission.apiIdsPlaceholder')"
           :loading="apiTreeLoading"
-          search-placeholder="搜索方法、路径或描述..."
+          :search-placeholder="$t('page.permission.searchApiPlaceholder')"
           :tree-data="apiTreeData"
         />
       </TabPane>

@@ -19,5 +19,7 @@
   "resetSecretFor": "Target",
   "resetConfirm": "Generate a new secret? The old secret stops working immediately; issued tokens stay valid until expiry.",
   "resetSuccess": "Secret reset",
-  "resetFailed": "Reset failed"
+  "resetFailed": "Reset failed",
+  "expired": "Expired",
+  "copy": "Copy"
 }

@@ -11,5 +11,7 @@
   "headcount": "编制人数",
   "button": {
     "create": "创建职位"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionDescriptionRemark": "描述与备注"
 }

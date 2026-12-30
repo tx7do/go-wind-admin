@@ -215,7 +215,7 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
         {/* 卡片 1：账号信息 */}
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-            账号信息
+            {t('sectionAccountInfo')}
           </div>
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <ProFormText
@@ -278,7 +278,7 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
         {/* 卡片 2：归属与权限 */}
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-            归属与权限
+            {t('sectionAffiliationPerm')}
           </div>
           <Form.Item
             name="roleIds"
@@ -325,7 +325,7 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
         {/* 卡片 3：其他信息 */}
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-            其他信息
+            {t('sectionOtherInfo')}
           </div>
           <div className="mb-4 flex flex-col gap-4">
             <Form.Item name="gender" label={t('gender')} className="!mb-0">

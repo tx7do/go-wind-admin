@@ -48,5 +48,6 @@
   "signature": "Signature",
   "osName": "OS",
   "browserName": "Browser",
-  "userAgent": "User-Agent"
+  "userAgent": "User-Agent",
+  "exportFailed": "Export failed"
 }

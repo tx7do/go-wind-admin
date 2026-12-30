@@ -6,5 +6,8 @@
   "groupName": "分组名称",
   "menuIds": "关联菜单",
   "apiIds": "关联API",
-  "syncPermissions": "同步权限"
+  "syncPermissions": "同步权限",
+  "onlySelected": "只看已选 ({count})",
+  "searchMenuPlaceholder": "搜索菜单名称...",
+  "searchApiPlaceholder": "搜索方法、路径或描述..."
 }

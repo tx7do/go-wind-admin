@@ -176,5 +176,26 @@
     "vcodeRequired": "Code is required",
     "bindSuccess": "Email bound successfully",
     "bindFailed": "Failed to bind"
-  }
+  },
+  "editPasswordTitle": "Change Password",
+  "passwordStrength": "Password Strength",
+  "ruleLen8": "At least 8 characters",
+  "ruleLetter": "Contains letters",
+  "ruleDigit": "Contains digits",
+  "ruleSpecial": "Contains special characters",
+  "strengthWeak": "Weak",
+  "strengthFair": "Fair",
+  "strengthStrong": "Strong",
+  "strengthVeryStrong": "Very Strong",
+  "reloginAfterChange": "You will need to sign in again after changing your password",
+  "revokeOthersSuccess": "All other sessions have been signed out",
+  "revokeOthersConfirm": "Sign out the other {{count}} sessions?",
+  "revokeOthersBtn": "Sign Out Others",
+  "dndCrossMidnightTip": "Supports overnight ranges (e.g. 22:00 → 08:00)",
+  "selectAll": "Select All",
+  "clearAll": "Clear",
+  "bound": "Bound",
+  "unbound": "Unbound",
+  "personalInfoSection": "Personal Profile",
+  "mfaSection": "Multi-Factor Authentication"
 }

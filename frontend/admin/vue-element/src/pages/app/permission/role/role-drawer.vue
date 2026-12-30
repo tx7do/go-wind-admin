@@ -160,7 +160,7 @@
                 size="small"
                 clearable
                 :prefix-icon="Search"
-                placeholder="搜索权限分组或名称..."
+                :placeholder="$t('pages.role.searchPermPlaceholder')"
                 class="min-w-[180px] flex-1"
               />
               <ElButton
@@ -169,27 +169,27 @@
                 :plain="permOnlySelected"
                 @click="togglePermOnlySelected"
               >
-                只看已选 ({{ permSelectedCount }})
+                {{ $t("pages.role.onlySelected", { count: permSelectedCount }) }}
               </ElButton>
               <div
                 class="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]"
               >
-                <ElTooltip content="展开全部" placement="top">
+                <ElTooltip :content="$t('pages.role.expandAll')" placement="top">
                   <ElButton text size="small" @click="permExpandAll">
                     <ElIcon :size="14"><Expand /></ElIcon>
                   </ElButton>
                 </ElTooltip>
-                <ElTooltip content="折叠全部" placement="top">
+                <ElTooltip :content="$t('pages.role.collapseAll')" placement="top">
                   <ElButton text size="small" @click="permCollapseAll">
                     <ElIcon :size="14"><Fold /></ElIcon>
                   </ElButton>
                 </ElTooltip>
-                <ElTooltip content="全选" placement="top">
+                <ElTooltip :content="$t('pages.role.selectAll')" placement="top">
                   <ElButton text size="small" @click="permSelectAll">
                     <ElIcon :size="14"><Check /></ElIcon>
                   </ElButton>
                 </ElTooltip>
-                <ElTooltip content="清空" placement="top">
+                <ElTooltip :content="$t('pages.role.clearAll')" placement="top">
                   <ElButton text size="small" @click="permUnselectAll">
                     <ElIcon :size="14"><CircleClose /></ElIcon>
                   </ElButton>

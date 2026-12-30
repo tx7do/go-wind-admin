@@ -13,14 +13,14 @@
       class="drawer-form"
     >
       <div class="space-y-4">
-        <!-- 卡片 1：基础信息 -->
+        <!-- 卡片 1：{{ $t("pages.internal_message_category.sectionBasicInfo") }} -->
         <div
           class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            基础信息
+            {{ $t("pages.internal_message_category.sectionBasicInfo") }}
           </div>
 
           <ElFormItem :label="$t('pages.internal_message_category.name')" prop="name">
@@ -76,14 +76,14 @@
           </div>
         </div>
 
-        <!-- 卡片 2：备注说明 -->
+        <!-- 卡片 2：{{ $t("pages.internal_message_category.sectionRemark") }} -->
         <div
           class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55"
         >
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            备注说明
+            {{ $t("pages.internal_message_category.sectionRemark") }}
           </div>
 
           <ElFormItem :label="$t('common.table.remark')" prop="remark" class="!mb-0">

@@ -233,7 +233,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            基础信息
+            {{ $t('page.position.sectionBasicInfo') }}
           </div>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <FormItem name="name" :label="$t('page.position.name')">
@@ -312,7 +312,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            描述与备注
+            {{ $t('page.position.sectionDescriptionRemark') }}
           </div>
           <FormItem name="description" :label="$t('page.position.description')">
             <Textarea

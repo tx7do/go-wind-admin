@@ -59,5 +59,8 @@
     "SUBSIDIARY": "子公司",
     "BRANCH": "分公司",
     "OTHER": "其他"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionBusinessInfo": "工商信息",
+  "sectionDescriptionRemark": "描述与备注"
 }

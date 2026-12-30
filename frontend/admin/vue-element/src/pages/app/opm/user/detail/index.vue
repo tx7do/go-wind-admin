@@ -8,7 +8,7 @@
             <ArrowLeft />
           </template>
         </ElButton>
-        <span class="page-title">用户详情</span>
+        <span class="page-title">{{ $t("pages.user.detailTitle") }}</span>
       </div>
       <div class="header-right">
         <ElButton
@@ -16,7 +16,7 @@
           :loading="statusUpdating"
           @click="handleToggleAccountStatus"
         >
-          {{ isDisabled ? "启用账户" : $t("pages.user.button.banAccount") }}
+          {{ isDisabled ? $t("pages.user.enableAccount") : $t("pages.user.button.banAccount") }}
         </ElButton>
         <ElButton type="primary" @click="handleEditPassword">
           {{ $t("pages.user.button.editPassword") }}
@@ -40,7 +40,7 @@
             <template #label>
               <span class="inline-flex items-center gap-1.5">
                 <ElIcon><Key /></ElIcon>
-                <span>登录日志</span>
+                <span>{{ $t("pages.user.tabLoginLogs") }}</span>
               </span>
             </template>
           </ElTabPane>
@@ -170,8 +170,8 @@ async function handleToggleAccountStatus() {
         ? $t("common.text.do_you_want_disable", {
             moduleName: $t("pages.user.moduleName"),
           })
-        : "启用后该用户可恢复正常登录。",
-      disabling ? $t("common.dialog.confirm") : "确定启用该账户吗？",
+        : $t("pages.user.enableConfirmDesc"),
+      disabling ? $t("common.dialog.confirm") : $t("pages.user.enableConfirmTitle"),
       {
         confirmButtonText: $t("common.button.ok"),
         cancelButtonText: $t("common.button.cancel"),

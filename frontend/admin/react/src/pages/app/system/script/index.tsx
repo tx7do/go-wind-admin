@@ -142,7 +142,7 @@ const ScriptManagement = () => {
       fieldProps: {
         options: [
           { label: t('critical'), value: true },
-          { label: '普通', value: false },
+          { label: t('priorityNormal'), value: false },
         ],
       },
       render: (_, record) =>

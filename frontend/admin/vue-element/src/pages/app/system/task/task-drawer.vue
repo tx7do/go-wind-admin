@@ -162,7 +162,7 @@
                 class="!h-auto !p-0 text-xs"
                 @click="handleFormatPayload"
               >
-                格式化 JSON
+                {{ $t("pages.task.formatJson") }}
               </ElButton>
             </span>
           </template>
@@ -179,7 +179,7 @@
           v-if="hasPayloadPreview"
           class="mb-4 rounded-md border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]"
         >
-          <div class="mb-1 text-[11px] text-slate-400">预览</div>
+          <div class="mb-1 text-[11px] text-slate-400">{{ $t("pages.task.preview") }}</div>
           <pre
             class="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
           ><span
@@ -294,7 +294,7 @@ function handleFormatPayload() {
   } catch (error) {
     // 用户输入尚未构成合法 JSON 时提示即可
     console.warn("任务载荷 JSON 格式化失败", error);
-    ElMessage.warning("当前载荷不是合法的 JSON");
+    ElMessage.warning($t("pages.task.invalidJsonPayload"));
   }
 }
 

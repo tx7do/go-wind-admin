@@ -72,7 +72,7 @@ const MySessions = () => {
           revokeMutation.mutateAsync({ clientType: s.clientType, jti: s.jti! }),
         ),
       );
-      message.success('已下线其他全部会话');
+      message.success(t('revokeOthersSuccess'));
     } catch (error: any) {
       console.error('Failed to revoke other sessions:', error);
       message.error(error?.message || t('revokeFailed'));
@@ -165,11 +165,11 @@ const MySessions = () => {
 
         {otherSessions.length > 0 && (
           <Popconfirm
-            title={`确定下线其他 ${otherSessions.length} 个会话吗？`}
+            title={t('revokeOthersConfirm', { count: otherSessions.length })}
             onConfirm={handleRevokeAllOthers}
           >
             <Button danger size="small" icon={<LogoutOutlined />} loading={revokingAll}>
-              下线其他全部
+              {t('revokeOthersBtn')}
             </Button>
           </Popconfirm>
         )}

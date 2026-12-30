@@ -317,7 +317,7 @@ const TemplateDesignerDrawer: React.FC<TemplateDesignerDrawerProps> = ({
             icon={<SettingOutlined />}
             onClick={() => setMetaExpanded((prev) => !prev)}
           >
-            <span>{metaExpanded ? '收起设置' : '模板设置'}</span>
+            <span>{metaExpanded ? t('collapseSettings') : t('templateSettings')}</span>
             {metaExpanded ? (
               <UpOutlined className="ml-1 text-[10px]" />
             ) : (

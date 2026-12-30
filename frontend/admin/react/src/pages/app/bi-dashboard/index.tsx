@@ -23,57 +23,72 @@ const DRAFT_SENTINEL = "draft";
 /** 选择器选项数量上限：单租户仪表盘数量级小，一页拉全 */
 const PICKER_PAGE_SIZE = 200;
 
-const SCHEMA: Partial<BiDashboardSchema> = {
-  name: "default",
-  linkage: { enabled: true },
-  // 不钉主题预设：跟随宿主亮暗（大屏需要钉死时在设计器主题下拉里选预设）
-  datasets: [
-    {
-      id: "ds_month",
-      name: "月度汇总",
-      type: "static",
-      rows: Array.from({ length: 12 }, (_, i) => ({
-        month: `${i + 1}月`,
-        sales: Math.round(80 + Math.sin(i / 2) * 60 + i * 8),
-        target: 160,
-      })),
-    },
-    {
-      id: "ds_orders",
-      name: "订单明细",
-      type: "static",
-      rows: Array.from({ length: 48 }, (_, i) => ({
-        city: ["北京", "上海", "广州", "深圳", "杭州", "成都"][i % 6],
-        category: ["硬件", "软件", "服务"][i % 3],
-        amount: Math.round(50 + Math.random() * 450),
-      })),
-    },
-  ],
-  charts: [
-    {
-      id: "c_bar", title: "城市订单 Top6", datasetId: "ds_orders", type: "bar",
-      x: 0, y: 0, w: 6, h: 4,
-      encoding: { dimension: "city", measure: "amount" },
-      aggregation: "sum", sort: { by: "measure", order: "desc", topN: 6 },
-    },
-    {
-      id: "c_wide", title: "销售 vs 目标", datasetId: "ds_month", type: "bar",
-      x: 6, y: 0, w: 6, h: 4,
-      encoding: { dimension: "month", measures: ["sales", "target"] },
-      style: { showLegend: true },
-    },
-    {
-      id: "c_pie", title: "品类占比", datasetId: "ds_orders", type: "donut",
-      x: 0, y: 4, w: 6, h: 4,
-      encoding: { dimension: "category", measure: "amount" }, aggregation: "sum",
-    },
-    {
-      id: "c_area", title: "销售趋势", datasetId: "ds_month", type: "area",
-      x: 6, y: 4, w: 6, h: 4,
-      encoding: { dimension: "month", measure: "sales" },
-    },
-  ] as BiDashboardSchema["charts"],
-};
+function buildDemoSchema(t: (key: string, opts?: Record<string, any>) => string): Partial<BiDashboardSchema> {
+  const cities = [
+    t('demoCityBeijing'),
+    t('demoCityShanghai'),
+    t('demoCityGuangzhou'),
+    t('demoCityShenzhen'),
+    t('demoCityHangzhou'),
+    t('demoCityChengdu'),
+  ];
+  const categories = [
+    t('demoCatHardware'),
+    t('demoCatSoftware'),
+    t('demoCatService'),
+  ];
+  return {
+    name: "default",
+    linkage: { enabled: true },
+    // 不钉主题预设：跟随宿主亮暗（大屏需要钉死时在设计器主题下拉里选预设）
+    datasets: [
+      {
+        id: "ds_month",
+        name: t('demoDatasetMonth'),
+        type: "static",
+        rows: Array.from({ length: 12 }, (_, i) => ({
+          month: t('demoMonthLabel', { month: i + 1 }),
+          sales: Math.round(80 + Math.sin(i / 2) * 60 + i * 8),
+          target: 160,
+        })),
+      },
+      {
+        id: "ds_orders",
+        name: t('demoDatasetOrders'),
+        type: "static",
+        rows: Array.from({ length: 48 }, (_, i) => ({
+          city: cities[i % 6],
+          category: categories[i % 3],
+          amount: Math.round(50 + Math.random() * 450),
+        })),
+      },
+    ],
+    charts: [
+      {
+        id: "c_bar", title: t('demoChartCityTop6'), datasetId: "ds_orders", type: "bar",
+        x: 0, y: 0, w: 6, h: 4,
+        encoding: { dimension: "city", measure: "amount" },
+        aggregation: "sum", sort: { by: "measure", order: "desc", topN: 6 },
+      },
+      {
+        id: "c_wide", title: t('demoChartSalesVsTarget'), datasetId: "ds_month", type: "bar",
+        x: 6, y: 0, w: 6, h: 4,
+        encoding: { dimension: "month", measures: ["sales", "target"] },
+        style: { showLegend: true },
+      },
+      {
+        id: "c_pie", title: t('demoChartCategoryShare'), datasetId: "ds_orders", type: "donut",
+        x: 0, y: 4, w: 6, h: 4,
+        encoding: { dimension: "category", measure: "amount" }, aggregation: "sum",
+      },
+      {
+        id: "c_area", title: t('demoChartSalesTrend'), datasetId: "ds_month", type: "area",
+        x: 6, y: 4, w: 6, h: 4,
+        encoding: { dimension: "month", measure: "sales" },
+      },
+    ] as BiDashboardSchema["charts"],
+  };
+}
 
 /** 内容高度（设计单位）：直接复用渲染器的布局函数，避免公式重复走样 */
 function contentHeightOf(value: Partial<BiDashboardSchema>): number {
@@ -93,7 +108,7 @@ export default function BiDashboardPage() {
   const isDraftView = dashboardId === DRAFT_SENTINEL;
   const realDashboardId = isDraftView ? undefined : dashboardId;
 
-  const [schema, setSchema] = useState<Partial<BiDashboardSchema>>(SCHEMA);
+  const [schema, setSchema] = useState<Partial<BiDashboardSchema>>(() => buildDemoSchema(t));
   /** 选择器候选：启用中的仪表盘/大屏（kind≠TEMPLATE），按 sortOrder 升序 */
   const [dashboardOptions, setDashboardOptions] = useState<BiDashboardRow[]>([]);
 
@@ -278,7 +293,7 @@ export default function BiDashboardPage() {
       {/* overflow:hidden 断掉"出滚动条→容器变窄→重算"的反馈环：设计宽已按可视区精确反推 */}
       <div ref={bodyRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {/* resolvers：api 型数据集宿主取数（params.path 约定见 utils/bi-resolvers.ts） */}
-        <BiProvider env={{ emptyText: '暂无数据', resolvers: biResolvers }}>
+        <BiProvider env={{ emptyText: t('emptyText', { defaultValue: 'No data' }), resolvers: biResolvers }}>
           <BiDashboard schema={schema} view={{ designWidth, fit: 'width' }} />
         </BiProvider>
       </div>

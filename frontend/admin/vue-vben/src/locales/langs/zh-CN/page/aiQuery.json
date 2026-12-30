@@ -14,5 +14,7 @@
   "lang": "zh-CN",
   "viewChart": "图表",
   "viewTable": "表格",
-  "rowCount": "{count} 行"
+  "rowCount": "{count} 行",
+  "clear": "清空",
+  "queryFailed": "查询失败"
 }

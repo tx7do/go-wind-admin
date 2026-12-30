@@ -138,7 +138,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       drawerApi.close();
     } catch (error) {
       console.error('save ai provider failed:', error);
-      message.error(error instanceof Error ? error.message : 'save failed');
+      message.error(error instanceof Error ? error.message : $t('page.aiProvider.saveFailed'));
     } finally {
       drawerApi.setState({ loading: false });
     }

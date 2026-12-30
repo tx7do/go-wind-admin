@@ -38,7 +38,7 @@
           size="small"
           class="!m-0 text-[11px] leading-4"
         >
-          已过期
+          {{ $t("pages.access_key.expired") }}
         </ElTag>
       </span>
     </template>
@@ -111,7 +111,7 @@
         >
           {{ createdSecret }}
         </code>
-        <ElButton size="small" :icon="CopyDocument" @click="copySecret">复制</ElButton>
+        <ElButton size="small" :icon="CopyDocument" @click="copySecret">{{ $t("pages.access_key.copy") }}</ElButton>
       </div>
       <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span>{{ t("pages.access_key.resetSecretFor") }}:</span>

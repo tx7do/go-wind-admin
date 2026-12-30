@@ -47,5 +47,7 @@
     "INTERN": "实习",
     "CONTRACT": "合同工",
     "OTHER": "其他"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionDescriptionRemark": "描述与备注"
 }

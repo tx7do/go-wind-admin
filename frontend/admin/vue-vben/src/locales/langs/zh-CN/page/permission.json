@@ -17,5 +17,9 @@
   "button": {
     "create": "创建权限",
     "syncPermissions": "同步权限"
-  }
+  },
+  "searchPlaceholder": "搜索关键词...",
+  "onlySelected": "只看已选 ({count})",
+  "searchMenuPlaceholder": "搜索菜单名称...",
+  "searchApiPlaceholder": "搜索方法、路径或描述..."
 }

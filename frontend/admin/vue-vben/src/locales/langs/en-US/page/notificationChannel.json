@@ -96,5 +96,13 @@
   "sectionBasic": "Basic Info",
   "sectionConfig": "Connection & Credentials",
   "sectionStatus": "Status & Notes",
-  "shortEdit": "Edit"
+  "shortEdit": "Edit",
+  "catIm": "IM / Group Chat",
+  "catPersonal": "Personal Push",
+  "catMobile": "Mobile Push",
+  "catSms": "SMS / Messaging",
+  "catEmailApi": "Email API",
+  "catAutomation": "Automation",
+  "catOps": "Ops Alerts",
+  "fieldRequired": "{field} is required"
 }

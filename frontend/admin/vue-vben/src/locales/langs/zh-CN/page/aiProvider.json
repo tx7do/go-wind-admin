@@ -37,5 +37,8 @@
   "sectionStatus": "状态与备注",
   "button": {
     "create": "创建提供商"
-  }
+  },
+  "copyFailed": "复制失败",
+  "deleteFailed": "删除失败",
+  "saveFailed": "保存失败"
 }

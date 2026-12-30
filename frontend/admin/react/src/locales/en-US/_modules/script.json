@@ -73,5 +73,8 @@
   "logPurgeConfirmTitle": "Confirm Purge",
   "logPurgeConfirmDesc": "This deletes all execution logs older than 90 days. Continue?",
   "logPurgeSuccess": "Purged {{count}} log entries",
-  "viewTitle": "View Script Log"
+  "viewTitle": "View Script Log",
+  "formatted": "Formatted",
+  "format": "Format",
+  "priorityNormal": "Normal"
 }

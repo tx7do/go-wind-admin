@@ -30,6 +30,7 @@ import {
   SafetyCertificateOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '@go-wind/admin-react';
 
 import type {
@@ -60,6 +61,7 @@ function formatBytes(bytes?: number | string): string {
 }
 
 export default function BackupArchivePage() {
+  const { t } = useTranslation('backup-archive');
   const { message } = App.useApp();
   const [keyword, setKeyword] = useState('');
   const [searchInput, setSearchInput] = useState('');
@@ -81,10 +83,10 @@ export default function BackupArchivePage() {
     setDownloadingKey(key);
     try {
       await downloadBackupArchive(key);
-      message.success('备份档案下载已开始');
+      message.success(t('messages.downloadStarted'));
     } catch (err) {
       console.error('download backup archive failed:', err);
-      message.error('下载失败，请确认权限或稍后重试');
+      message.error(t('messages.downloadFailed'));
     } finally {
       setDownloadingKey(null);
     }
@@ -96,17 +98,17 @@ export default function BackupArchivePage() {
       setVerifyResult(res);
     } catch (err) {
       console.error('verify backup archive failed:', err);
-      message.error('校验失败，请检查对象存储状态');
+      message.error(t('messages.verifyFailed'));
     }
   };
 
   const handleDelete = async (key: string) => {
     try {
       await deleteMutation.mutateAsync(key);
-      message.success('备份档案已删除');
+      message.success(t('messages.deleteSuccess'));
     } catch (err) {
       console.error('delete backup archive failed:', err);
-      message.error('删除失败（最新一份备份受保护不可删除）');
+      message.error(t('messages.deleteFailed'));
     }
   };
 
@@ -114,7 +116,7 @@ export default function BackupArchivePage() {
     try {
       const values = await triggerForm.validateFields();
       const res = await triggerMutation.mutateAsync(values.name);
-      message.success(`备份已完成：${res.objectKey}`);
+      message.success(t('messages.triggerSuccess', { objectKey: res.objectKey }));
       setTriggerOpen(false);
       triggerForm.resetFields();
     } catch (err) {
@@ -122,13 +124,13 @@ export default function BackupArchivePage() {
         return;
       }
       console.error('trigger backup archive failed:', err);
-      message.error('手动备份失败，请确认数据库与对象存储已就绪');
+      message.error(t('messages.triggerFailed'));
     }
   };
 
   const columns: TableColumnsType<taskservicev1_BackupArchiveItem> = [
     {
-      title: '文件名',
+      title: t('table.fileName'),
       dataIndex: 'fileName',
       ellipsis: true,
       render: (value: string, record) => (
@@ -141,14 +143,14 @@ export default function BackupArchivePage() {
               color="success"
               className="!m-0 !border-emerald-500/30 !bg-emerald-500/15 text-[11px] !text-emerald-400"
             >
-              最新 · 受保护
+              {t('table.latestProtected')}
             </Tag>
           ) : null}
         </Space>
       ),
     },
     {
-      title: '大小',
+      title: t('table.size'),
       dataIndex: 'size',
       width: 110,
       align: 'right',
@@ -157,7 +159,7 @@ export default function BackupArchivePage() {
       ),
     },
     {
-      title: '上传时间',
+      title: t('table.lastModified'),
       dataIndex: 'lastModified',
       width: 175,
       render: (value?: string) =>
@@ -168,7 +170,7 @@ export default function BackupArchivePage() {
         ),
     },
     {
-      title: '格式',
+      title: t('table.format'),
       dataIndex: 'contentType',
       width: 145,
       render: (value?: string) => (
@@ -178,7 +180,7 @@ export default function BackupArchivePage() {
       ),
     },
     {
-      title: 'ETag',
+      title: t('table.etag'),
       dataIndex: 'etag',
       width: 140,
       render: (value?: string) =>
@@ -193,7 +195,7 @@ export default function BackupArchivePage() {
         ),
     },
     {
-      title: '操作',
+      title: t('table.actions'),
       key: 'actions',
       width: 230,
       fixed: 'right',
@@ -209,7 +211,7 @@ export default function BackupArchivePage() {
               loading={verifyMutation.isPending && verifyMutation.variables === key}
               onClick={() => void handleVerify(key)}
             >
-              校验
+              {t('table.verify')}
             </Button>
             <Button
               type="text"
@@ -218,20 +220,20 @@ export default function BackupArchivePage() {
               loading={downloadingKey === key}
               onClick={() => void handleDownload(key)}
             >
-              下载
+              {t('table.download')}
             </Button>
             {isProtected ? (
-              <Tooltip title="等保防误清空策略：最新一份备份受保护，不可删除">
+              <Tooltip title={t('table.protectedTip')}>
                 <Button type="text" size="small" danger disabled icon={<DeleteOutlined />}>
-                  删除
+                  {t('table.delete')}
                 </Button>
               </Tooltip>
             ) : (
               <Popconfirm
-                title="确认删除该备份档案？"
+                title={t('table.deleteConfirmTitle')}
                 description={key}
-                okText="确认删除"
-                cancelText="取消"
+                okText={t('table.deleteConfirmOk')}
+                cancelText={t('table.cancel')}
                 okButtonProps={{ danger: true }}
                 onConfirm={() => void handleDelete(key)}
               >
@@ -242,7 +244,7 @@ export default function BackupArchivePage() {
                   icon={<DeleteOutlined />}
                   loading={deleteMutation.isPending && deleteMutation.variables === key}
                 >
-                  删除
+                  {t('table.delete')}
                 </Button>
               </Popconfirm>
             )}
@@ -260,22 +262,21 @@ export default function BackupArchivePage() {
         className="!py-2.5"
         message={
           <span className="text-xs font-medium">
-            平台核心表逻辑备份（仅平台超级管理员 · 已按项目域{' '}
+            {t('alert.titlePrefix')}{' '}
             <code className="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[11px]">
               {summary?.bucket || 'backups/admin/'}
             </code>{' '}
-            隔离）
+            {t('alert.titleSuffix')}
           </span>
         }
         description={
           <div className="mt-1 text-xs leading-relaxed opacity-80">
-            覆盖核心表：{(summary?.coveredTables ?? []).join('、') || '-'}。
-            下载与操作均经后端鉴权并记录审计日志；校验仅返回 SHA-256 与各表行数，不暴露原始业务数据。
-            物理库全量备份请使用{' '}
+            {t('alert.coveredTables')}
+            {(summary?.coveredTables ?? []).join('、') || '-'}. {t('alert.description')}{' '}
             <code className="rounded bg-slate-500/15 px-1 py-0.5 font-mono text-[11px]">
               pg_backup.sh
             </code>
-            ；页面不提供在线恢复入口（仅允许空库 CLI 恢复）。
+            {t('alert.noRestore')}
           </div>
         }
       />
@@ -284,8 +285,8 @@ export default function BackupArchivePage() {
         <Alert
           type="warning"
           showIcon
-          message="对象存储未就绪"
-          description="当前服务未配置 MinIO/OSS 客户端，无法列举或生成备份档案。"
+          message={t('storageNotReady.title')}
+          description={t('storageNotReady.description')}
         />
       ) : null}
 
@@ -293,7 +294,7 @@ export default function BackupArchivePage() {
         <Col xs={24} sm={12} lg={6}>
           <Card size="small" className="h-full" styles={{ body: { padding: '14px 16px' } }}>
             <Statistic
-              title={<span className="text-xs opacity-70">档案总数</span>}
+              title={<span className="text-xs opacity-70">{t('stats.totalCount')}</span>}
               value={summary?.totalCount ?? 0}
               prefix={<DatabaseOutlined className="text-base opacity-70" />}
               valueStyle={{ fontSize: 22, lineHeight: '28px' }}
@@ -303,7 +304,7 @@ export default function BackupArchivePage() {
         <Col xs={24} sm={12} lg={6}>
           <Card size="small" className="h-full" styles={{ body: { padding: '14px 16px' } }}>
             <Statistic
-              title={<span className="text-xs opacity-70">总占用空间</span>}
+              title={<span className="text-xs opacity-70">{t('stats.totalSize')}</span>}
               value={formatBytes(summary?.totalSize)}
               valueStyle={{ fontSize: 22, lineHeight: '28px' }}
             />
@@ -312,9 +313,11 @@ export default function BackupArchivePage() {
         <Col xs={24} sm={12} lg={6}>
           <Card size="small" className="h-full" styles={{ body: { padding: '14px 16px' } }}>
             <Statistic
-              title={<span className="text-xs opacity-70">最近备份时间</span>}
+              title={<span className="text-xs opacity-70">{t('stats.latestBackupAt')}</span>}
               value={
-                summary?.latestBackupAt ? formatDateTime(summary.latestBackupAt) : '暂无备份'
+                summary?.latestBackupAt
+                  ? formatDateTime(summary.latestBackupAt)
+                  : t('stats.noBackup')
               }
               valueStyle={{ fontSize: 18, lineHeight: '28px', fontVariantNumeric: 'tabular-nums' }}
             />
@@ -323,11 +326,11 @@ export default function BackupArchivePage() {
         <Col xs={24} sm={12} lg={6}>
           <Card size="small" className="h-full" styles={{ body: { padding: '14px 16px' } }}>
             <Statistic
-              title={<span className="text-xs opacity-70">自动清理保留策略</span>}
+              title={<span className="text-xs opacity-70">{t('stats.retentionPolicy')}</span>}
               value={
                 summary?.retentionEnabled
-                  ? `${summary.retentionDays} 天`
-                  : '已关闭'
+                  ? t('stats.retentionDays', { days: summary.retentionDays })
+                  : t('stats.disabled')
               }
               valueStyle={{ fontSize: 22, lineHeight: '28px' }}
             />
@@ -336,12 +339,12 @@ export default function BackupArchivePage() {
       </Row>
 
       <Card
-        title="备份档案"
+        title={t('title')}
         extra={
           <Space wrap size={8}>
             <Input
               allowClear
-              placeholder="搜索文件名或路径"
+              placeholder={t('search.placeholder')}
               prefix={<SearchOutlined className="opacity-50" />}
               style={{ width: 260 }}
               value={searchInput}
@@ -356,14 +359,14 @@ export default function BackupArchivePage() {
               loading={listQuery.isFetching}
               onClick={() => void listQuery.refetch()}
             >
-              刷新
+              {t('search.refresh')}
             </Button>
             <Button
               type="primary"
               icon={<PlusOutlined />}
               onClick={() => setTriggerOpen(true)}
             >
-              立即备份
+              {t('search.triggerNow')}
             </Button>
           </Space>
         }
@@ -376,49 +379,49 @@ export default function BackupArchivePage() {
           dataSource={items}
           scroll={{ x: 900 }}
           locale={{
-            emptyText: '当前项目域 backups/admin/ 下暂无备份档案，可点击右上角「立即备份」生成首份快照',
+            emptyText: t('table.emptyText'),
           }}
           pagination={{
             pageSize: 15,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 份备份`,
+            showTotal: (total) => t('table.total', { total }),
           }}
         />
       </Card>
 
       <Modal
-        title="手动立即备份"
+        title={t('triggerModal.title')}
         open={triggerOpen}
         onCancel={() => setTriggerOpen(false)}
         onOk={() => void handleTrigger()}
         confirmLoading={triggerMutation.isPending}
-        okText="开始备份"
-        cancelText="取消"
+        okText={t('triggerModal.okText')}
+        cancelText={t('triggerModal.cancelText')}
       >
         <Form form={triggerForm} layout="vertical">
           <Form.Item
             name="name"
-            label="自定义名称前缀（可选）"
-            extra="留空默认 manual-YYYYMMDD-HHMMSS；仅允许字母、数字、短横线、下划线，最长 48 字符。"
+            label={t('triggerModal.nameLabel')}
+            extra={t('triggerModal.nameExtra')}
             rules={[
               {
                 pattern: /^[A-Za-z0-9_-]{1,48}$/,
-                message: '仅允许字母、数字、短横线、下划线（1-48 字符）',
+                message: t('triggerModal.namePatternError'),
               },
             ]}
           >
-            <Input placeholder="例如：before-upgrade" maxLength={48} />
+            <Input placeholder={t('triggerModal.namePlaceholder')} maxLength={48} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="备份完整性校验结果"
+        title={t('verifyModal.title')}
         open={Boolean(verifyResult)}
         onCancel={() => setVerifyResult(null)}
         footer={
           <Button type="primary" onClick={() => setVerifyResult(null)}>
-            关闭
+            {t('verifyModal.close')}
           </Button>
         }
         width={680}
@@ -429,29 +432,33 @@ export default function BackupArchivePage() {
               type={verifyResult.valid ? 'success' : 'error'}
               showIcon
               icon={verifyResult.valid ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
-              message={verifyResult.valid ? '校验通过：压缩包结构与核心表齐全' : '校验未通过'}
+              message={
+                verifyResult.valid
+                  ? t('verifyModal.validMessage')
+                  : t('verifyModal.invalidMessage')
+              }
               description={verifyResult.errorMessage || undefined}
             />
 
             <Descriptions bordered size="small" column={2}>
-              <Descriptions.Item label="对象键" span={2}>
+              <Descriptions.Item label={t('verifyModal.objectKey')} span={2}>
                 <Text code className="text-xs">
                   {verifyResult.key}
                 </Text>
               </Descriptions.Item>
-              <Descriptions.Item label="备份名称">
+              <Descriptions.Item label={t('verifyModal.backupName')}>
                 {verifyResult.backupName || '-'}
               </Descriptions.Item>
-              <Descriptions.Item label="导出时间">
+              <Descriptions.Item label={t('verifyModal.exportedAt')}>
                 {verifyResult.exportedAt ? formatDateTime(verifyResult.exportedAt) : '-'}
               </Descriptions.Item>
-              <Descriptions.Item label="压缩大小">
+              <Descriptions.Item label={t('verifyModal.compressedSize')}>
                 {formatBytes(verifyResult.compressedSize)}
               </Descriptions.Item>
-              <Descriptions.Item label="解压后大小">
+              <Descriptions.Item label={t('verifyModal.rawSize')}>
                 {formatBytes(verifyResult.rawSize)}
               </Descriptions.Item>
-              <Descriptions.Item label="SHA-256" span={2}>
+              <Descriptions.Item label={t('verifyModal.sha256')} span={2}>
                 <Text copyable className="font-mono text-xs break-all">
                   {verifyResult.sha256 || '-'}
                 </Text>
@@ -466,12 +473,12 @@ export default function BackupArchivePage() {
                 dataSource={verifyResult.tables}
                 columns={[
                   {
-                    title: '核心表名',
+                    title: t('verifyModal.tableName'),
                     dataIndex: 'name',
                     render: (v: string) => <span className="font-mono text-xs">{v}</span>,
                   },
                   {
-                    title: '记录行数',
+                    title: t('verifyModal.rowCount'),
                     dataIndex: 'rowCount',
                     align: 'right',
                     render: (v: number) => (

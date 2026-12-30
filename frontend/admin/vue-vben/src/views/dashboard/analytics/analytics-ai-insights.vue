@@ -73,7 +73,7 @@ async function handleScan() {
     });
   } catch (error) {
     console.error('dashboard ai insights failed:', error);
-    message.error(error instanceof Error ? error.message : 'scan failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiInsights.scanFailed'));
   } finally {
     insightsLoading.value = false;
   }

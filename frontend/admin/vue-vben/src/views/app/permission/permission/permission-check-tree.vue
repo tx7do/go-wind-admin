@@ -201,7 +201,7 @@ defineExpose({ resetFilters, selectedCount, totalCount });
           v-model:value="searchQuery"
           allow-clear
           class="min-w-[180px] flex-1"
-          :placeholder="searchPlaceholder || '搜索关键词...'"
+          :placeholder="searchPlaceholder || $t('page.permission.searchPlaceholder')"
           size="small"
         >
           <template #prefix>
@@ -214,7 +214,7 @@ defineExpose({ resetFilters, selectedCount, totalCount });
           :type="onlySelected ? 'primary' : 'default'"
           @click="onlySelected = !onlySelected"
         >
-          只看已选 ({{ selectedCount }})
+          {{ $t('page.permission.onlySelected', { count: selectedCount }) }}
         </Button>
         <div class="flex items-center gap-0.5 border-l border-border pl-2">
           <Tooltip :title="$t('page.permission.treeExpandAll')">

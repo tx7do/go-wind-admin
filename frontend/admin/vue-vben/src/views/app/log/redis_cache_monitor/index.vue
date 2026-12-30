@@ -142,23 +142,23 @@ function getDurationColor(usec?: number | string): string {
         <div
           class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
         >
-          <div class="text-xs text-slate-500 dark:text-slate-400">已用内存</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.redisCacheMonitor.usedMemory') }}</div>
           <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {{ usedMemory }}
           </div>
           <div class="mt-1 text-xs text-slate-400">
-            {{ uptimeDays != null ? `运行 ${uptimeDays} 天` : 'Memory' }}
+            {{ uptimeDays != null ? $t('page.redisCacheMonitor.uptimeDays', { days: uptimeDays }) : 'Memory' }}
           </div>
         </div>
 
         <div
           class="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]"
         >
-          <div class="text-xs text-slate-500 dark:text-slate-400">活跃连接</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.redisCacheMonitor.activeClients') }}</div>
           <div class="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {{ connectedClients }}
           </div>
-          <div class="mt-1 text-xs text-slate-400">Clients</div>
+          <div class="mt-1 text-xs text-slate-400">{{ $t('page.redisCacheMonitor.clientsSubtitle') }}</div>
         </div>
 
         <div
@@ -178,7 +178,7 @@ function getDurationColor(usec?: number | string): string {
             {{ slowlog.length }}
           </div>
           <div class="mt-1 text-xs text-slate-400">
-            {{ slowlog.length > 0 ? '建议关注慢查询' : '运行正常' }}
+            {{ slowlog.length > 0 ? $t('page.redisCacheMonitor.slowlogAttention') : $t('page.redisCacheMonitor.slowlogNormal') }}
           </div>
         </div>
       </div>
@@ -194,7 +194,7 @@ function getDurationColor(usec?: number | string): string {
             v-model:value="search"
             allow-clear
             class="min-w-[220px] max-w-[380px] flex-1"
-            placeholder="搜索分组或指标（如 memory / version / uptime）..."
+            :placeholder="$t('page.redisCacheMonitor.searchPlaceholder')"
             size="small"
           />
           <div class="ml-auto flex items-center gap-1.5">
@@ -205,7 +205,7 @@ function getDurationColor(usec?: number | string): string {
               {{ $t('page.redisCacheMonitor.collapse') }}
             </Button>
             <Button :loading="isFetching" size="small" @click="() => refetch()">
-              刷新
+              {{ $t('page.redisCacheMonitor.refresh') }}
             </Button>
           </div>
         </div>

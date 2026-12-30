@@ -174,5 +174,20 @@
   "resetMfaConfirmTitle": "Reset MFA for this user?",
   "resetMfaConfirmDesc": "This will remove their TOTP binding. Next login will skip MFA until re-enrolled.",
   "resetMfaSuccess": "MFA reset successfully",
-  "resetMfaFailed": "Failed to reset MFA"
+  "resetMfaFailed": "Failed to reset MFA",
+  "detailTitle": "User Details",
+  "sectionAccountContact": "Account & Contact",
+  "sectionOrgPermission": "Organization & Permissions",
+  "sectionLoginTime": "Login & Timestamps",
+  "sectionRemark": "Notes",
+  "noRemark": "No notes",
+  "copied": "Copied",
+  "copyFailed": "Copy failed",
+  "enableConfirmTitle": "Enable this account?",
+  "enableConfirmDesc": "The user will be able to sign in again.",
+  "enableAccount": "Enable Account",
+  "tabLoginLogs": "Login Logs",
+  "sectionAccountInfo": "Account Info",
+  "sectionAffiliationPerm": "Affiliation & Permissions",
+  "sectionOtherInfo": "Other Info"
 }

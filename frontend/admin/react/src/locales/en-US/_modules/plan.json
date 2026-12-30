@@ -79,5 +79,9 @@
   "clearAll": "Clear",
   "selectedCount": "{{selected}} / {{total}} selected",
   "daysUnit": "days",
-  "quotaEdit": "Update Quota"
+  "quotaEdit": "Update Quota",
+  "quotaUnitBytes": "Unit: Bytes (quick presets below)",
+  "quotaUnitUsers": "Unit: users",
+  "quotaUnitCalls": "Unit: requests",
+  "quotaUnitTokens": "Unit: Tokens"
 }

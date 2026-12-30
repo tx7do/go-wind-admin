@@ -165,7 +165,7 @@ async function handleSave() {
           class="w-[120px] font-mono tabular-nums"
         />
         <span class="text-[11px] text-slate-400 dark:text-slate-500">
-          支持跨零点时段（如 22:00 → 08:00）
+          {{ $t('page.user.dndCrossMidnightTip') }}
         </span>
       </div>
     </div>
@@ -194,7 +194,7 @@ async function handleSave() {
             class="!h-auto !px-1.5 !py-0 !text-xs"
             @click="mutedCategoryIds = [...allCategoryIds]"
           >
-            全选
+            {{ $t('page.user.selectAll') }}
           </Button>
           <Button
             type="link"
@@ -202,7 +202,7 @@ async function handleSave() {
             class="!h-auto !px-1.5 !py-0 !text-xs"
             @click="mutedCategoryIds = []"
           >
-            清空
+            {{ $t('page.user.clearAll') }}
           </Button>
         </div>
       </div>

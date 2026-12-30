@@ -200,7 +200,7 @@ export default function AiQueryPage() {
               icon={<ClearOutlined />}
               disabled={askMutation.isPending}
               onClick={() => setRounds([])}
-              title={t('clear', { defaultValue: '清空' })}
+              title={t('clear')}
             />
           )}
           <Input

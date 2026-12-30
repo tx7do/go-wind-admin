@@ -107,14 +107,14 @@
         <template #dropdown>
           <ElDropdownMenu>
             <ElDropdownItem command="reload" :icon="RefreshRight">
-              {{ t("preferences.tabbar.contextMenu.reload") || "重新加载" }}
+              {{ t("preferences.tabbar.contextMenu.reload") }}
             </ElDropdownItem>
             <ElDropdownItem
               command="close"
               :icon="Close"
               :disabled="!activeTag || !!activeTag.affix"
             >
-              {{ t("preferences.tabbar.contextMenu.close") || "关闭" }}
+              {{ t("preferences.tabbar.contextMenu.close") }}
             </ElDropdownItem>
             <ElDropdownItem command="pin">
               <ElIcon>
@@ -124,19 +124,19 @@
               </ElIcon>
               {{
                 activeTag?.affix
-                  ? t("preferences.tabbar.contextMenu.unpin") || "取消固定"
-                  : t("preferences.tabbar.contextMenu.pin") || "固定"
+                  ? t("preferences.tabbar.contextMenu.unpin")
+                  : t("preferences.tabbar.contextMenu.pin")
               }}
             </ElDropdownItem>
             <ElDropdownItem command="maximize" :icon="FullScreen">
               {{
                 isMaximized
-                  ? t("preferences.tabbar.contextMenu.restoreMaximize") || "退出最大化"
-                  : t("preferences.tabbar.contextMenu.maximize") || "最大化"
+                  ? t("preferences.tabbar.contextMenu.restoreMaximize")
+                  : t("preferences.tabbar.contextMenu.maximize")
               }}
             </ElDropdownItem>
             <ElDropdownItem command="openInNewWindow" :icon="Promotion">
-              {{ t("preferences.tabbar.contextMenu.openInNewWindow") || "在新窗口打开" }}
+              {{ t("preferences.tabbar.contextMenu.openInNewWindow") }}
             </ElDropdownItem>
             <ElDropdownItem
               command="closeLeft"
@@ -144,14 +144,14 @@
               :icon="DArrowLeft"
               :disabled="isFirstViewOf(activeTag)"
             >
-              {{ t("preferences.tabbar.contextMenu.closeLeft") || "关闭左侧标签页" }}
+              {{ t("preferences.tabbar.contextMenu.closeLeft") }}
             </ElDropdownItem>
             <ElDropdownItem
               command="closeRight"
               :icon="DArrowRight"
               :disabled="isLastViewOf(activeTag)"
             >
-              {{ t("preferences.tabbar.contextMenu.closeRight") || "关闭右侧标签页" }}
+              {{ t("preferences.tabbar.contextMenu.closeRight") }}
             </ElDropdownItem>
             <ElDropdownItem
               command="closeOther"
@@ -159,10 +159,10 @@
               :icon="SemiSelect"
               :disabled="closableCount <= 0"
             >
-              {{ t("preferences.tabbar.contextMenu.closeOther") || "关闭其他标签页" }}
+              {{ t("preferences.tabbar.contextMenu.closeOther") }}
             </ElDropdownItem>
             <ElDropdownItem command="closeAll" :icon="CircleClose" :disabled="closableCount <= 0">
-              {{ t("preferences.tabbar.contextMenu.closeAll") || "关闭全部标签页" }}
+              {{ t("preferences.tabbar.contextMenu.closeAll") }}
             </ElDropdownItem>
           </ElDropdownMenu>
         </template>
@@ -178,14 +178,14 @@
       >
         <li @click="refreshSelectedTag(contextMenuTag)">
           <ElIcon :size="14"><RefreshRight /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.reload") || "重新加载" }}
+          {{ t("preferences.tabbar.contextMenu.reload") }}
         </li>
         <li
           :class="{ 'is-disabled': !contextMenuTag || !!contextMenuTag?.affix }"
           @click="closeSelectedTag(contextMenuTag)"
         >
           <ElIcon :size="14"><Close /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.close") || "关闭" }}
+          {{ t("preferences.tabbar.contextMenu.close") }}
         </li>
         <li @click="togglePin(contextMenuTag)">
           <ElIcon :size="14">
@@ -195,8 +195,8 @@
           </ElIcon>
           {{
             contextMenuTag?.affix
-              ? t("preferences.tabbar.contextMenu.unpin") || "取消固定"
-              : t("preferences.tabbar.contextMenu.pin") || "固定"
+              ? t("preferences.tabbar.contextMenu.unpin")
+              : t("preferences.tabbar.contextMenu.pin")
           }}
         </li>
         <li @click="toggleMaximize">
@@ -206,13 +206,13 @@
           </ElIcon>
           {{
             isMaximized
-              ? t("preferences.tabbar.contextMenu.restoreMaximize") || "退出最大化"
-              : t("preferences.tabbar.contextMenu.maximize") || "最大化"
+              ? t("preferences.tabbar.contextMenu.restoreMaximize")
+              : t("preferences.tabbar.contextMenu.maximize")
           }}
         </li>
         <li @click="openInNewWindow(contextMenuTag)">
           <ElIcon :size="14"><Promotion /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.openInNewWindow") || "在新窗口打开" }}
+          {{ t("preferences.tabbar.contextMenu.openInNewWindow") }}
         </li>
         <li class="tabs-bar__contextmenu-divider" />
         <li
@@ -220,23 +220,23 @@
           @click="closeLeftTags(contextMenuTag)"
         >
           <ElIcon :size="14"><DArrowLeft /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.closeLeft") || "关闭左侧标签页" }}
+          {{ t("preferences.tabbar.contextMenu.closeLeft") }}
         </li>
         <li
           :class="{ 'is-disabled': isLastViewOf(contextMenuTag) }"
           @click="closeRightTags(contextMenuTag)"
         >
           <ElIcon :size="14"><DArrowRight /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.closeRight") || "关闭右侧标签页" }}
+          {{ t("preferences.tabbar.contextMenu.closeRight") }}
         </li>
         <li class="tabs-bar__contextmenu-divider" />
         <li :class="{ 'is-disabled': closableCount <= 0 }" @click="closeOtherTags(contextMenuTag)">
           <ElIcon :size="14"><SemiSelect /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.closeOther") || "关闭其他标签页" }}
+          {{ t("preferences.tabbar.contextMenu.closeOther") }}
         </li>
         <li :class="{ 'is-disabled': closableCount <= 0 }" @click="closeAllTags(contextMenuTag)">
           <ElIcon :size="14"><CircleClose /></ElIcon>
-          {{ t("preferences.tabbar.contextMenu.closeAll") || "关闭全部标签页" }}
+          {{ t("preferences.tabbar.contextMenu.closeAll") }}
         </li>
       </ul>
     </Teleport>

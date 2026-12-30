@@ -17,5 +17,9 @@
   "button": {
     "create": "Create Permission",
     "syncPermissions": "Sync Permissions"
-  }
+  },
+  "searchPlaceholder": "Search keywords...",
+  "onlySelected": "Selected only ({count})",
+  "searchMenuPlaceholder": "Search menu name...",
+  "searchApiPlaceholder": "Search method, path, or description..."
 }

@@ -425,10 +425,10 @@ const ScriptDrawer: React.FC<ScriptDrawerProps> = ({ open, mode, data, onClose, 
                 onClick={() => {
                   const formatted = formatScriptSource(source, language);
                   setSource(formatted);
-                  message.success('已格式化');
+                  message.success(t('formatted'));
                 }}
               >
-                格式化
+                {t('format')}
               </Button>
               <Tag color={language === 'LUA' ? 'blue' : 'purple'} className="!m-0 font-mono text-xs">
                 {language === 'LUA' ? 'Lua' : 'JavaScript'}

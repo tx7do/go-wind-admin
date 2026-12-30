@@ -21,5 +21,7 @@
   "os": "OS / Arch",
   "numCpu": "Logical CPUs",
   "noData": "No data",
-  "disclaimer": "Read-only monitoring view, auto-refreshing every 10s. All data comes from the service runtime and database connection pool statistics."
+  "disclaimer": "Read-only monitoring view, auto-refreshing every 10s. All data comes from the service runtime and database connection pool statistics.",
+  "refresh": "Refresh",
+  "startTime": "Start Time"
 }

@@ -6,7 +6,7 @@
       class="mb-4 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
     >
       <IconifyIcon icon="ri:lock-password-line" class="text-sm" />
-      <span>修改登录密码</span>
+      <span>{{ $t("pages.profile.editPasswordTitle") }}</span>
     </div>
 
     <ElForm ref="formRef" :model="formData" :rules="formRules" label-position="top">
@@ -42,7 +42,7 @@
         class="mb-4 rounded-md border border-slate-200 bg-white/80 p-3 dark:border-[#243247] dark:bg-[#131c2e]"
       >
         <div class="mb-2 flex items-center justify-between text-xs">
-          <span class="text-slate-500 dark:text-slate-400">密码强度</span>
+          <span class="text-slate-500 dark:text-slate-400">{{ $t("pages.profile.passwordStrength") }}</span>
           <span class="font-medium" :class="strength.meta.textColor">
             {{ strength.meta.text }}
           </span>
@@ -96,7 +96,7 @@
         class="flex items-center justify-between border-t border-slate-200 pt-4 dark:border-[#243247]"
       >
         <span class="text-xs text-slate-500 dark:text-slate-400">
-          修改成功后需重新登录
+          {{ $t("pages.profile.reloginAfterChange") }}
         </span>
         <ElButton type="primary" :loading="submitLoading" @click="handleSubmit">
           {{ $t("pages.user.button.updatePassword") }}
@@ -135,20 +135,20 @@ const confirmPwdVisible = ref(false);
 const strength = computed(() => {
   const pwd = formData.newPassword;
   const rules = [
-    { key: "len", label: "至少 8 位", ok: pwd.length >= 8 },
-    { key: "letter", label: "包含字母", ok: /[A-Za-z]/.test(pwd) },
-    { key: "digit", label: "包含数字", ok: /\d/.test(pwd) },
-    { key: "special", label: "包含特殊字符", ok: /[^A-Za-z0-9]/.test(pwd) },
+    { key: "len", label: $t("pages.profile.ruleLen8"), ok: pwd.length >= 8 },
+    { key: "letter", label: $t("pages.profile.ruleLetter"), ok: /[A-Za-z]/.test(pwd) },
+    { key: "digit", label: $t("pages.profile.ruleDigit"), ok: /\d/.test(pwd) },
+    { key: "special", label: $t("pages.profile.ruleSpecial"), ok: /[^A-Za-z0-9]/.test(pwd) },
   ];
   const score = rules.filter((r) => r.ok).length;
   const meta =
     score <= 1
-      ? { text: "弱", color: "bg-rose-500", textColor: "text-rose-500" }
+      ? { text: $t("pages.profile.strengthWeak"), color: "bg-rose-500", textColor: "text-rose-500" }
       : score === 2
-        ? { text: "一般", color: "bg-amber-500", textColor: "text-amber-500" }
+        ? { text: $t("pages.profile.strengthFair"), color: "bg-amber-500", textColor: "text-amber-500" }
         : score === 3
-          ? { text: "强", color: "bg-blue-500", textColor: "text-blue-500" }
-          : { text: "极强", color: "bg-emerald-500", textColor: "text-emerald-500" };
+          ? { text: $t("pages.profile.strengthStrong"), color: "bg-blue-500", textColor: "text-blue-500" }
+          : { text: $t("pages.profile.strengthVeryStrong"), color: "bg-emerald-500", textColor: "text-emerald-500" };
   return { rules, score, meta };
 });
 

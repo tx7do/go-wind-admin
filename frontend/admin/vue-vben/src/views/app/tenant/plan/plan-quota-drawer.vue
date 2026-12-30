@@ -55,11 +55,11 @@ const valueHint = computed(() => {
     const val = currentQuotaValue.value;
     return val !== undefined && Number.isFinite(val) && val >= 0
       ? `= ${formatBytes(val)}（${val.toLocaleString()} Bytes）`
-      : '单位：Bytes（支持下方快捷容量）';
+      : $t('page.plan.quotaUnitBytes');
   }
-  if (qt === 'USER_LIMIT') return '单位：人 / 个用户';
-  if (qt === 'API_CALL') return '单位：次';
-  if (qt === 'AI_TOKENS') return '单位：Tokens';
+  if (qt === 'USER_LIMIT') return $t('page.plan.quotaUnitUsers');
+  if (qt === 'API_CALL') return $t('page.plan.quotaUnitCalls');
+  if (qt === 'AI_TOKENS') return $t('page.plan.quotaUnitTokens');
   return null;
 });
 

@@ -63,5 +63,25 @@
   "quota_USER_LIMIT": "Users",
   "quota_STORAGE": "Storage (MB)",
   "quota_API_CALL": "API calls",
-  "quota_AI_TOKENS": "AI tokens"
+  "quota_AI_TOKENS": "AI tokens",
+  "cronDesc": {
+    "weekday0": "Sun",
+    "weekday1": "Mon",
+    "weekday2": "Tue",
+    "weekday3": "Wed",
+    "weekday4": "Thu",
+    "weekday5": "Fri",
+    "weekday6": "Sat",
+    "everyMinute": "Every minute",
+    "everyNMinutes": "Every {n} minutes",
+    "hourlyAt": "Hourly at :{min}",
+    "everyNHoursOnHour": "Every {n} hours on the hour",
+    "everyNHoursAt": "Every {n} hours at :{min}",
+    "dailyAt": "Daily at {hour}:{min}",
+    "weeklyAt": "Every {weekday} at {hour}:{min}",
+    "monthlyAt": "Monthly on day {day} at {hour}:{min}"
+  },
+  "invalidJsonPayload": "Payload is not valid JSON",
+  "formatJson": "Format JSON",
+  "preview": "Preview"
 }

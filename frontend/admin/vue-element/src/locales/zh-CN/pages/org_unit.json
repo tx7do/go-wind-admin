@@ -17,5 +17,7 @@
   "createdAt": "创建时间",
   "legalEntity": "法人实体信息",
   "currentSelection": "当前选择",
-  "allUnits": "全部机构"
+  "allUnits": "全部机构",
+  "sectionBusinessInfo": "工商信息",
+  "sectionDescriptionRemark": "描述与备注"
 }

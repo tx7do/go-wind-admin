@@ -19,5 +19,6 @@
   "nightOpsDetail": "深夜时段的操作偏离常规作息，若非计划内变更/运维窗口，建议与该账号持有人核实。",
   "failedOpsTitle": "操作失败集中：账号 {username} 24h 内失败操作 {count} 次（共 {total} 次）",
   "failedOpsDetail": "连续失败可能意味着权限不足或越权尝试，建议在操作日志中核对失败资源与原因。",
-  "sensitiveOpsTitle": "存在 {count} 条敏感操作（删除/导出/授权变更）"
+  "sensitiveOpsTitle": "存在 {count} 条敏感操作（删除/导出/授权变更）",
+  "scanFailed": "扫描失败"
 }

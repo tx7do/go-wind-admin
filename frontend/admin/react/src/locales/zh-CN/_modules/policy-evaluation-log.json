@@ -33,5 +33,6 @@
   "sectionEval": "评估详情",
   "sectionOther": "其他信息",
   "logHash": "日志哈希",
-  "signature": "签名"
+  "signature": "签名",
+  "exportFailed": "导出失败"
 }

@@ -20,5 +20,9 @@
   "daysUnit": "days",
   "button": {
     "create": "Create"
-  }
+  },
+  "quotaUnitBytes": "Unit: Bytes (quick presets below)",
+  "quotaUnitUsers": "Unit: users",
+  "quotaUnitCalls": "Unit: requests",
+  "quotaUnitTokens": "Unit: Tokens"
 }

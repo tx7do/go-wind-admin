@@ -63,7 +63,7 @@ async function handleRevokeAllOthers() {
     await Promise.all(
       otherSessions.value.map((s) => revoke({ clientType: s.clientType, jti: s.jti! })),
     );
-    message.success('已下线其他全部会话');
+    message.success($t('page.user.revokeOthersSuccess'));
   } catch (error: any) {
     console.error('Failed to revoke other sessions:', error);
     message.error(error?.message || $t('page.onlineSession.revokeFailed'));
@@ -92,14 +92,14 @@ async function handleRevokeAllOthers() {
         v-if="otherSessions.length > 0"
         :cancel-text="$t('ui.button.cancel')"
         :ok-text="$t('ui.button.ok')"
-        :title="`确定下线其他 ${otherSessions.length} 个会话吗？`"
+        :title="$t('page.user.revokeOthersConfirm', { count: otherSessions.length })"
         @confirm="handleRevokeAllOthers"
       >
         <Button danger size="small" :loading="revokingAll">
           <template #icon>
             <LogOut class="inline-block h-3.5 w-3.5 align-[-2px]" />
           </template>
-          下线其他全部
+          {{ $t('page.user.revokeOthersBtn') }}
         </Button>
       </Popconfirm>
     </div>

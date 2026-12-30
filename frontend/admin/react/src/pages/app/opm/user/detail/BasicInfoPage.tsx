@@ -104,7 +104,7 @@ const BasicInfoPage: React.FC<BasicInfoPageProps> = ({ userId }) => {
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
             <MailOutlined />
-            <span>账号与联系方式</span>
+            <span>{t('sectionAccountContact')}</span>
           </div>
           <div className="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
             <InfoRow label={t('desc.nickname')}>
@@ -156,7 +156,7 @@ const BasicInfoPage: React.FC<BasicInfoPageProps> = ({ userId }) => {
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
             <TeamOutlined />
-            <span>组织与权限</span>
+            <span>{t('sectionOrgPermission')}</span>
           </div>
           <div className="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
             <InfoRow label={t('desc.tenantName')}>
@@ -208,7 +208,7 @@ const BasicInfoPage: React.FC<BasicInfoPageProps> = ({ userId }) => {
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
             <ClockCircleOutlined />
-            <span>登录与时间</span>
+            <span>{t('sectionLoginTime')}</span>
           </div>
           <div className="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
             <InfoRow label={t('desc.createdAt')}>
@@ -244,10 +244,10 @@ const BasicInfoPage: React.FC<BasicInfoPageProps> = ({ userId }) => {
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
             <FileTextOutlined />
-            <span>备注说明</span>
+            <span>{t('sectionRemark')}</span>
           </div>
           <div className="py-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {user.remark ? user.remark : <span className="text-slate-400">暂无备注</span>}
+            {user.remark ? user.remark : <span className="text-slate-400">{t('noRemark')}</span>}
           </div>
         </div>
       </div>

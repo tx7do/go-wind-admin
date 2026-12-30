@@ -637,7 +637,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                       size="small"
                       allowClear
                       prefix={<SearchOutlined className="text-slate-400" />}
-                      placeholder="搜索权限分组或名称..."
+                      placeholder={t('searchPermPlaceholder')}
                       value={permSearch}
                       onChange={(e) => setPermSearch(e.target.value)}
                       className="min-w-[180px] flex-1"
@@ -648,10 +648,10 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                       ghost={permOnlySelected}
                       onClick={() => setPermOnlySelected((v) => !v)}
                     >
-                      只看已选 ({selectedPermCount})
+                      {t('onlySelected', { count: selectedPermCount })}
                     </Button>
                     <div className="flex items-center gap-0.5 border-l border-slate-200 pl-2 dark:border-[#263349]">
-                      <Tooltip title="展开全部">
+                      <Tooltip title={t('expandAll')}>
                         <Button
                           type="text"
                           size="small"
@@ -659,7 +659,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                           onClick={() => setExpandedKeys(collectAllKeys(filteredPermTree))}
                         />
                       </Tooltip>
-                      <Tooltip title="折叠全部">
+                      <Tooltip title={t('collapseAll')}>
                         <Button
                           type="text"
                           size="small"
@@ -667,7 +667,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                           onClick={() => setExpandedKeys([])}
                         />
                       </Tooltip>
-                      <Tooltip title="全选">
+                      <Tooltip title={t('selectAll')}>
                         <Button
                           type="text"
                           size="small"
@@ -675,7 +675,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                           onClick={() => setCheckedKeys(leafKeys)}
                         />
                       </Tooltip>
-                      <Tooltip title="清空">
+                      <Tooltip title={t('clearAll')}>
                         <Button
                           type="text"
                           size="small"
@@ -711,7 +711,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
                     ) : (
                       <Empty
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        description={treeLoading ? '' : '暂无匹配权限'}
+                        description={treeLoading ? '' : t('noMatchingPermissions', { defaultValue: 'No matching permissions' })}
                         className="my-10"
                       />
                     )}

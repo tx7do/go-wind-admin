@@ -105,7 +105,7 @@
                 :disabled="!source.trim()"
                 @click="handleFormatSource"
               >
-                格式化
+                {{ $t("pages.script.format") }}
               </ElButton>
               <ElTag
                 size="small"
@@ -393,7 +393,7 @@ const title = computed(() =>
 function handleFormatSource() {
   const lang = formData.language === "LUA" ? "LUA" : "JAVASCRIPT";
   source.value = formatScriptSource(source.value, lang);
-  ElMessage.success("已格式化");
+  ElMessage.success($t("pages.script.formatted"));
 }
 
 // 钩子点自动补全建议

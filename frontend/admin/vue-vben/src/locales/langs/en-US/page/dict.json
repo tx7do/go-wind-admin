@@ -15,5 +15,6 @@
   "languageName": "Language Name",
   "button": {
     "create": "Create"
-  }
+  },
+  "filledProgress": "{filled}/{total} filled"
 }

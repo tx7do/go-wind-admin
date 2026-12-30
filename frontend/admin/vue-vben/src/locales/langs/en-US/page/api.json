@@ -8,5 +8,7 @@
   "button": {
     "create": "Create API",
     "sync": "Sync API"
-  }
+  },
+  "sectionApiDef": "API Definition",
+  "sectionModule": "Module"
 }

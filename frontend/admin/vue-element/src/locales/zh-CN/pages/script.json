@@ -53,5 +53,8 @@
   "logPurge": "清理90天前",
   "logPurgeConfirmDesc": "将删除 90 天前的全部执行日志，确定继续吗？",
   "logPurgeSuccess": "已清理 {count} 条日志",
-  "viewLogTitle": "查看脚本日志"
+  "viewLogTitle": "查看脚本日志",
+  "formatted": "已格式化",
+  "format": "格式化",
+  "priorityNormal": "普通"
 }

@@ -5,5 +5,7 @@
   "parentId": "Parent",
   "button": {
     "create": "Create Category"
-  }
+  },
+  "sectionBasicInfo": "Basic Info",
+  "sectionRemark": "Notes"
 }

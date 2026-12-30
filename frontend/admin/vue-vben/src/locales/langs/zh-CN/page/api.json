@@ -8,5 +8,7 @@
   "button": {
     "create": "创建API",
     "sync": "同步API"
-  }
+  },
+  "sectionApiDef": "接口定义",
+  "sectionModule": "所属模块"
 }

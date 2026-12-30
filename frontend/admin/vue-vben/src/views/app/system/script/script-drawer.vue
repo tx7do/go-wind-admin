@@ -197,7 +197,7 @@ function formatScriptSource(src: string, lang: 'JAVASCRIPT' | 'LUA'): string {
 function handleFormatSource() {
   if (!source.value.trim()) return;
   source.value = formatScriptSource(source.value, language.value);
-  notification.success({ message: '已格式化' });
+  notification.success({ message: $t('page.script.formatted') });
 }
 
 const hookPointOptions = ref<Array<{ label: string; value: string }>>([]);
@@ -466,7 +466,7 @@ function setLoading(loading: boolean) {
               <template #icon>
                 <FormatIcon class="size-3.5" />
               </template>
-              格式化
+              {{ $t('page.script.format') }}
             </a-button>
             <a-tag
               :color="language === 'LUA' ? 'blue' : 'purple'"

@@ -84,7 +84,7 @@
         >
           {{ createdSecret }}
         </code>
-        <ElButton size="small" :icon="CopyDocument" @click="copySecret">复制</ElButton>
+        <ElButton size="small" :icon="CopyDocument" @click="copySecret">{{ $t("pages.access_key.copy") }}</ElButton>
       </div>
     </div>
     <template #footer>

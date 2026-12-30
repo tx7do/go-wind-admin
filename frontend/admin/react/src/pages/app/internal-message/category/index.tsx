@@ -81,8 +81,8 @@ const InternalMessageCategoryManagement = () => {
       fieldProps: {
         allowClear: true,
         options: [
-          { label: enableBoolMap.true?.text || '启用', value: true },
-          { label: enableBoolMap.false?.text || '禁用', value: false },
+          { label: enableBoolMap.true?.text || t('statusEnabled'), value: true },
+          { label: enableBoolMap.false?.text || t('statusDisabled'), value: false },
         ],
       },
       render: (_, record) => {

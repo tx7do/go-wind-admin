@@ -37,5 +37,7 @@
   "statusMap": {
     "true": "启用",
     "false": "禁用"
-  }
+  },
+  "unfilled": "未填写",
+  "filledProgress": "已填 {{filled}}/{{total}}"
 }

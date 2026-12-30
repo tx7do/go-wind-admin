@@ -33,5 +33,6 @@
   "sectionEval": "Evaluation Details",
   "sectionOther": "Other Information",
   "logHash": "Log Hash",
-  "signature": "Signature"
+  "signature": "Signature",
+  "exportFailed": "Export failed"
 }

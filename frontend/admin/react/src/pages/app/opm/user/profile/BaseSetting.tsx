@@ -120,7 +120,7 @@ const BaseSetting = () => {
       {/* 左侧表单区 */}
       <div className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50/70 p-5 dark:border-[#243247] dark:bg-[#0f172a]/55">
         <div className="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-          个人资料
+          {t('personalInfoSection')}
         </div>
 
         <Form

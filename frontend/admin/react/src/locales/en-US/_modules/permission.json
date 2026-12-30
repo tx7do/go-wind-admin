@@ -44,5 +44,8 @@
   "statusMap": {
     "ON": "Active",
     "OFF": "Inactive"
-  }
+  },
+  "onlySelected": "Selected only ({{count}})",
+  "searchMenuPlaceholder": "Search menu name...",
+  "searchApiPlaceholder": "Search method, path, or description..."
 }

@@ -133,11 +133,11 @@ const MonitorAlertPage = () => {
       const translateReason = (reason?: string) => {
         if (!reason) return '';
         const map: Record<string, string> = {
-          'no state change': '状态无变化',
-          'cooldown elapsed, re-alerted': '冷却已到，已重发告警',
-          'in cooldown': '冷却期内，暂不重发',
-          'first firing': '首次触发告警',
-          'recovered': '已恢复正常',
+          'no state change': t('reasonNoStateChange'),
+          'cooldown elapsed, re-alerted': t('reasonCooldownElapsed'),
+          'in cooldown': t('reasonInCooldown'),
+          'first firing': t('reasonFirstFiring'),
+          'recovered': t('reasonRecovered'),
         };
         return map[reason.trim().toLowerCase()] || reason;
       };
@@ -155,7 +155,7 @@ const MonitorAlertPage = () => {
             <div className="mt-2">
               <div className="mb-3 flex items-center gap-2 text-xs">
                 <span className="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300">
-                  共 {outcomes.length} 条
+                  {t('totalOutcomes', { count: outcomes.length })}
                 </span>
                 <span
                   className={`rounded px-2 py-0.5 ${

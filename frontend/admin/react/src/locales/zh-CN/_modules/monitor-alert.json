@@ -61,5 +61,11 @@
     "WEBHOOK": "Webhook"
   },
   "delete": "删除",
-  "moduleName": "规则"
+  "moduleName": "规则",
+  "reasonNoStateChange": "状态无变化",
+  "reasonCooldownElapsed": "冷却已到，已重发告警",
+  "reasonInCooldown": "冷却期内，暂不重发",
+  "reasonFirstFiring": "首次触发告警",
+  "reasonRecovered": "已恢复正常",
+  "totalOutcomes": "共 {{count}} 条"
 }

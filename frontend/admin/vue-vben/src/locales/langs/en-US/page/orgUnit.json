@@ -22,5 +22,8 @@
     "create": "Create Organization"
   },
   "currentSelection": "Current selection",
-  "allUnits": "All units"
+  "allUnits": "All units",
+  "sectionBasicInfo": "Basic Info",
+  "sectionBusinessInfo": "Business Info",
+  "sectionDescriptionRemark": "Description & Notes"
 }

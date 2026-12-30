@@ -144,7 +144,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
       formRef.current?.setFieldValue('taskPayload', formatted);
     } catch {
       // 用户输入尚未构成合法 JSON 时提示即可
-      message.warning('当前载荷不是合法的 JSON');
+      message.warning(t('invalidJsonPayload'));
     }
   };
 
@@ -227,7 +227,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
             <ProFormDependency name={['type', 'cronSpec']}>
               {({ type, cronSpec }) => {
                 if (type !== 'PERIODIC') return null;
-                const desc = describeCronSpec(cronSpec);
+                const desc = describeCronSpec(cronSpec, t);
                 return (
                   <ProFormText
                     name="cronSpec"
@@ -297,7 +297,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
                   className="!h-auto !p-0 text-xs"
                   onClick={handleFormatPayload}
                 >
-                  格式化 JSON
+                  {t('formatJson')}
                 </Button>
               </span>
             }
@@ -308,7 +308,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
             {({ taskPayload }) =>
               taskPayload && String(taskPayload).trim() ? (
                 <div className="-mt-2 mb-4 rounded-md border border-slate-200/80 bg-white/80 px-3 py-2 dark:border-[#263349] dark:bg-[#161f30]">
-                  <div className="mb-1 text-[11px] text-slate-400">预览</div>
+                  <div className="mb-1 text-[11px] text-slate-400">{t('preview')}</div>
                   <JsonHighlight
                     value={String(taskPayload)}
                     className="m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"

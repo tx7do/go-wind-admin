@@ -39,7 +39,7 @@ async function copyEndpoint(row: AiProvider) {
     }, 1500);
   } catch (error) {
     console.error('copy endpoint failed:', error);
-    message.error(error instanceof Error ? error.message : 'copy failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiProvider.copyFailed'));
   }
 }
 
@@ -200,7 +200,7 @@ async function handleDelete(row: AiProvider) {
     await gridApi.reload();
   } catch (error) {
     console.error('delete ai provider failed:', error);
-    message.error(error instanceof Error ? error.message : 'delete failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiProvider.deleteFailed'));
   }
 }
 

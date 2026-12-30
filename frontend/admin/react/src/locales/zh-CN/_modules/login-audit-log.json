@@ -67,5 +67,6 @@
   "exportXlsx": "Excel 工作簿",
   "exportServerXlsx": "服务端全量 (XLSX)",
   "exportServerSuccess": "已开始下载",
-  "exportServerFailed": "服务端导出失败"
+  "exportServerFailed": "服务端导出失败",
+  "exportFailed": "导出失败"
 }

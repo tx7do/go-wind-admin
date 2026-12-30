@@ -124,7 +124,7 @@ function handleEditPassword() {
               <LucideArrowLeft class="size-4" />
             </template>
           </Button>
-          <span class="text-base font-semibold">用户详情</span>
+          <span class="text-base font-semibold">{{ $t('page.user.detailTitle') }}</span>
         </div>
         <div class="flex items-center gap-2">
           <Popconfirm
@@ -132,7 +132,7 @@ function handleEditPassword() {
             :ok-text="$t('ui.button.ok')"
             :title="
               isDisabled
-                ? '确定启用该账户吗？'
+                ? $t('page.user.enableConfirmTitle')
                 : $t('ui.text.do_you_want_disable', {
                     moduleName: $t('page.user.moduleName'),
                   })
@@ -140,7 +140,7 @@ function handleEditPassword() {
             @confirm="handleToggleAccountStatus"
           >
             <Button :danger="!isDisabled" :loading="statusLoading">
-              {{ isDisabled ? '启用账户' : '禁用账户' }}
+              {{ isDisabled ? $t('page.user.enableAccount') : $t('page.user.disableAccount') }}
             </Button>
           </Popconfirm>
           <Button type="primary" @click="handleEditPassword">
@@ -167,7 +167,7 @@ function handleEditPassword() {
           <template #tab>
             <span class="inline-flex items-center gap-1.5">
               <LogIn class="size-4" />
-              登录日志
+              {{ $t('page.user.tabLoginLogs') }}
             </span>
           </template>
         </TabPane>

@@ -70,5 +70,17 @@
   "resetMfaSuccess": "MFA reset successfully",
   "resetMfaFailed": "Failed to reset MFA",
   "currentSelection": "Current selection",
-  "allUnits": "All units"
+  "allUnits": "All units",
+  "sectionAccountContact": "Account & Contact",
+  "sectionOrgPermission": "Organization & Permissions",
+  "sectionLoginTime": "Login & Timestamps",
+  "sectionRemark": "Notes",
+  "noRemark": "No notes",
+  "enableConfirmTitle": "Enable this account?",
+  "enableConfirmDesc": "The user will be able to sign in again.",
+  "enableAccount": "Enable Account",
+  "tabLoginLogs": "Login Logs",
+  "sectionAccountInfo": "Account Info",
+  "sectionAffiliationPerm": "Affiliation & Permissions",
+  "sectionOtherInfo": "Other Info"
 }

@@ -97,7 +97,7 @@
               : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
           "
         >
-          已填 {{ filledI18nCount }}/{{ i18nTableData.length }}
+          {{ $t("pages.dict.filledProgress", { filled: filledI18nCount, total: i18nTableData.length }) }}
         </span>
       </div>
       <ElTable :data="i18nTableData" size="small">
@@ -123,7 +123,7 @@
             <span v-else-if="row.entryLabel" class="text-slate-800 dark:text-slate-100">
               {{ row.entryLabel }}
             </span>
-            <span v-else class="text-xs italic text-slate-400">未填写</span>
+            <span v-else class="text-xs italic text-slate-400">{{ $t("pages.dict.unfilled") }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn :label="$t('common.table.description')">
@@ -138,7 +138,7 @@
             <span v-else-if="row.description" class="text-slate-600 dark:text-slate-300">
               {{ row.description }}
             </span>
-            <span v-else class="text-xs italic text-slate-400">未填写</span>
+            <span v-else class="text-xs italic text-slate-400">{{ $t("pages.dict.unfilled") }}</span>
           </template>
         </ElTableColumn>
         <ElTableColumn :label="$t('common.table.action')" width="120" fixed="right">

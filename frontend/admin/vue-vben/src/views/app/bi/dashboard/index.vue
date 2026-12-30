@@ -277,45 +277,45 @@ const schema = ref<Partial<BiDashboardSchema>>({
   datasets: [
     {
       id: 'ds_month',
-      name: '月度汇总',
+      name: $t('page.bi.demoDatasetMonth'),
       type: 'static',
       rows: Array.from({ length: 12 }, (_, i) => ({
-        month: `${i + 1}月`,
+        month: $t('page.bi.demoMonthLabel', { month: i + 1 }),
         sales: Math.round(80 + Math.sin(i / 2) * 60 + i * 8),
         target: 160,
       })),
     },
     {
       id: 'ds_orders',
-      name: '订单明细',
+      name: $t('page.bi.demoDatasetOrders'),
       type: 'static',
       rows: Array.from({ length: 48 }, (_, i) => ({
-        city: ['北京', '上海', '广州', '深圳', '杭州', '成都'][i % 6],
-        category: ['硬件', '软件', '服务'][i % 3],
+        city: [$t('page.bi.demoCityBeijing'), $t('page.bi.demoCityShanghai'), $t('page.bi.demoCityGuangzhou'), $t('page.bi.demoCityShenzhen'), $t('page.bi.demoCityHangzhou'), $t('page.bi.demoCityChengdu')][i % 6],
+        category: [$t('page.bi.demoCatHardware'), $t('page.bi.demoCatSoftware'), $t('page.bi.demoCatService')][i % 3],
         amount: Math.round(50 + Math.random() * 450),
       })),
     },
   ],
   charts: [
     {
-      id: 'c_bar', title: '城市订单 Top6', datasetId: 'ds_orders', type: 'bar',
+      id: 'c_bar', title: $t('page.bi.demoChartCityTop6'), datasetId: 'ds_orders', type: 'bar',
       x: 0, y: 0, w: 6, h: 4,
       encoding: { dimension: 'city', measure: 'amount' },
       aggregation: 'sum', sort: { by: 'measure', order: 'desc', topN: 6 },
     },
     {
-      id: 'c_wide', title: '销售 vs 目标', datasetId: 'ds_month', type: 'bar',
+      id: 'c_wide', title: $t('page.bi.demoChartSalesVsTarget'), datasetId: 'ds_month', type: 'bar',
       x: 6, y: 0, w: 6, h: 4,
       encoding: { dimension: 'month', measures: ['sales', 'target'] },
       style: { showLegend: true },
     },
     {
-      id: 'c_pie', title: '品类占比', datasetId: 'ds_orders', type: 'donut',
+      id: 'c_pie', title: $t('page.bi.demoChartCategoryShare'), datasetId: 'ds_orders', type: 'donut',
       x: 0, y: 4, w: 6, h: 4,
       encoding: { dimension: 'category', measure: 'amount' }, aggregation: 'sum',
     },
     {
-      id: 'c_area', title: '销售趋势', datasetId: 'ds_month', type: 'area',
+      id: 'c_area', title: $t('page.bi.demoChartSalesTrend'), datasetId: 'ds_month', type: 'area',
       x: 6, y: 4, w: 6, h: 4,
       encoding: { dimension: 'month', measure: 'sales' },
     },

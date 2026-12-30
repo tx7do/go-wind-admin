@@ -13,5 +13,6 @@
   "sample3": "统计每个角色的用户数量",
   "viewChart": "图表",
   "viewTable": "表格",
-  "rowCount": "{count} 行"
+  "rowCount": "{count} 行",
+  "clear": "清空"
 }

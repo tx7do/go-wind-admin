@@ -10,5 +10,6 @@
   "status": "状态",
   "description": "职位描述",
   "remark": "备注",
-  "createdAt": "创建时间"
+  "createdAt": "创建时间",
+  "sectionDescriptionRemark": "描述与备注"
 }

@@ -124,7 +124,7 @@ async function handleDelete(row: AiKnowledgeBase) {
     await gridApi.reload();
   } catch (error) {
     console.error('delete ai knowledge base failed:', error);
-    message.error(error instanceof Error ? error.message : 'delete failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiKnowledge.deleteFailed'));
   }
 }
 

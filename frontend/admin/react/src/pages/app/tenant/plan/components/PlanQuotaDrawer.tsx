@@ -187,11 +187,11 @@ const PlanQuotaDrawer: React.FC<PlanQuotaDrawerProps> = ({
     if (quotaType === 'STORAGE') {
       return quotaValue !== null && Number.isFinite(quotaValue) && quotaValue >= 0
         ? `= ${formatBytes(quotaValue)}（${quotaValue.toLocaleString()} Bytes）`
-        : '单位：Bytes（支持下方快捷容量）';
+        : t('quotaUnitBytes');
     }
-    if (quotaType === 'USER_LIMIT') return '单位：人 / 个用户';
-    if (quotaType === 'API_CALL') return '单位：次';
-    if (quotaType === 'AI_TOKENS') return '单位：Tokens';
+    if (quotaType === 'USER_LIMIT') return t('quotaUnitUsers');
+    if (quotaType === 'API_CALL') return t('quotaUnitCalls');
+    if (quotaType === 'AI_TOKENS') return t('quotaUnitTokens');
     return null;
   }, [quotaType, quotaValue]);
 

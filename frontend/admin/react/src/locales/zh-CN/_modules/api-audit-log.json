@@ -48,5 +48,6 @@
   "signature": "签名",
   "osName": "操作系统",
   "browserName": "浏览器",
-  "userAgent": "User-Agent"
+  "userAgent": "User-Agent",
+  "exportFailed": "导出失败"
 }

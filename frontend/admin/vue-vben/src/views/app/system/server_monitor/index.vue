@@ -296,7 +296,7 @@ async function handleCopyHost(text: string) {
                 <span class="font-mono text-xs tabular-nums">{{ fmtUptime(go.uptimeSeconds) }}</span>
               </div>
               <div v-if="go.startedAt" class="flex items-center justify-between gap-4 py-2.5">
-                <span class="text-xs text-slate-500 dark:text-slate-400">启动时间</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">{{ $t('page.serverMonitor.startTime') }}</span>
                 <span class="font-mono text-xs tabular-nums">{{ formatDateTime(go.startedAt) }}</span>
               </div>
             </div>

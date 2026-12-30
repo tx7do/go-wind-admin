@@ -67,5 +67,11 @@
       "lastLoginIp": "最后登录 IP",
       "permissions": "权限集（角色绑定的权限列表）"
     }
-  }
+  },
+  "searchPermPlaceholder": "搜索权限分组或名称...",
+  "onlySelected": "只看已选 ({{count}})",
+  "expandAll": "展开全部",
+  "collapseAll": "折叠全部",
+  "selectAll": "全选",
+  "clearAll": "清空"
 }

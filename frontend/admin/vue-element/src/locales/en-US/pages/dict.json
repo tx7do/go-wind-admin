@@ -12,5 +12,7 @@
   "numericValue": "Numeric Value",
   "i18nConfig": "I18n Configuration",
   "languageCode": "Language Code",
-  "languageName": "Language Name"
+  "languageName": "Language Name",
+  "unfilled": "Unfilled",
+  "filledProgress": "{filled}/{total} filled"
 }

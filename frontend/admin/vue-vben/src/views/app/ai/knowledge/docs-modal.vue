@@ -30,7 +30,7 @@ function loadDocs() {
     })
     .catch((error) => {
       console.error('fetch ai docs failed:', error);
-      message.error(error instanceof Error ? error.message : 'fetch failed');
+      message.error(error instanceof Error ? error.message : $t('page.aiKnowledge.fetchFailed'));
     })
     .finally(() => {
       loading.value = false;
@@ -89,7 +89,7 @@ async function handleUpload() {
     loadDocs();
   } catch (error) {
     console.error('upload ai doc failed:', error);
-    message.error(error instanceof Error ? error.message : 'upload failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiKnowledge.uploadFailed'));
   } finally {
     uploading.value = false;
   }
@@ -103,7 +103,7 @@ async function handleDelete(row: AiDoc) {
     loadDocs();
   } catch (error) {
     console.error('delete ai doc failed:', error);
-    message.error(error instanceof Error ? error.message : 'delete failed');
+    message.error(error instanceof Error ? error.message : $t('page.aiKnowledge.deleteFailed'));
   }
 }
 </script>

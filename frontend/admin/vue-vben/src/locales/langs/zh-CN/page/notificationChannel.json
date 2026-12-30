@@ -96,5 +96,13 @@
   "sectionBasic": "基础信息",
   "sectionConfig": "连接与凭证配置",
   "sectionStatus": "状态与备注",
-  "shortEdit": "编辑"
+  "shortEdit": "编辑",
+  "catIm": "IM / 群聊",
+  "catPersonal": "个人推送",
+  "catMobile": "移动推送",
+  "catSms": "短信 / 消息",
+  "catEmailApi": "邮件 API",
+  "catAutomation": "效率自动化",
+  "catOps": "运维告警",
+  "fieldRequired": "{field} 为必填项"
 }

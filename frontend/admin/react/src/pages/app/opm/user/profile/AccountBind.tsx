@@ -133,7 +133,7 @@ const AccountBind = ({ onSwitchTab }: AccountBindProps) => {
                     {item.title}
                   </span>
                   <Tag color={item.bound ? 'success' : 'default'} className="!m-0">
-                    {item.bound ? '已绑定' : '未绑定'}
+                    {item.bound ? t('bound') : t('unbound')}
                   </Tag>
                 </div>
                 <div className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">

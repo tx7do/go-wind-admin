@@ -25,7 +25,7 @@
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            账号信息
+            {{ $t("pages.user.sectionAccountInfo") }}
           </div>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <ElFormItem :label="$t('pages.user.table.username')" prop="username">
@@ -105,7 +105,7 @@
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            归属与权限
+            {{ $t("pages.user.sectionAffiliationPerm") }}
           </div>
           <ElFormItem :label="$t('pages.user.form.role')" prop="roleIds">
             <ElTreeSelect
@@ -167,7 +167,7 @@
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
           >
-            其他信息
+            {{ $t("pages.user.sectionOtherInfo") }}
           </div>
           <div class="mb-4 flex flex-col gap-4">
             <ElFormItem :label="$t('pages.user.table.gender')" prop="gender" class="!mb-0">

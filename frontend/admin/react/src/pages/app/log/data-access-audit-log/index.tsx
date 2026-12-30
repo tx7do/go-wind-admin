@@ -243,7 +243,7 @@ const DataAccessAuditLogPage = () => {
         params: latestParamsRef.current,
       }, format);
     } catch (error: any) {
-      message.error(error?.message || 'Export failed');
+      message.error(error?.message || t('exportFailed'));
     }
   };
 

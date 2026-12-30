@@ -121,7 +121,7 @@ watch(
           class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
         >
           <Mail class="size-3.5" />
-          <span>账号与联系方式</span>
+          <span>{{ $t('page.user.sectionAccountContact') }}</span>
         </div>
         <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
           <div class="flex items-start justify-between gap-4 py-2 text-sm">
@@ -209,7 +209,7 @@ watch(
           class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
         >
           <Users class="size-3.5" />
-          <span>组织与权限</span>
+          <span>{{ $t('page.user.sectionOrgPermission') }}</span>
         </div>
         <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
           <div class="flex items-start justify-between gap-4 py-2 text-sm">
@@ -297,7 +297,7 @@ watch(
           class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
         >
           <Clock class="size-3.5" />
-          <span>登录与时间</span>
+          <span>{{ $t('page.user.sectionLoginTime') }}</span>
         </div>
         <div class="divide-y divide-slate-200/70 dark:divide-[#1e293b]">
           <div class="flex items-start justify-between gap-4 py-2 text-sm">
@@ -354,11 +354,11 @@ watch(
           class="mb-2 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
         >
           <FileText class="size-3.5" />
-          <span>备注说明</span>
+          <span>{{ $t('page.user.sectionRemark') }}</span>
         </div>
         <div class="py-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <span v-if="data.remark">{{ data.remark }}</span>
-          <span v-else class="text-slate-400">暂无备注</span>
+          <span v-else class="text-slate-400">{{ $t('page.user.noRemark') }}</span>
         </div>
       </div>
     </div>

@@ -8,5 +8,7 @@
   "createdAt": "Created At",
   "button": {
     "create": "New Category"
-  }
+  },
+  "sectionBasicInfo": "Basic Info",
+  "sectionRemark": "Notes"
 }

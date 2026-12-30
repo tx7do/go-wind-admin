@@ -25,5 +25,9 @@
   "updateFailed": "Update failed",
   "deleteFailed": "Delete failed",
   "yes": "Active",
-  "no": "Inactive"
+  "no": "Inactive",
+  "sectionBasicInfo": "Basic Info",
+  "sectionRemark": "Notes",
+  "statusEnabled": "Enabled",
+  "statusDisabled": "Disabled"
 }

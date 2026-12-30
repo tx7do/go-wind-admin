@@ -99,7 +99,7 @@ const formOptions: VbenFormProps = {
       componentProps: {
         options: [
           { label: $t('page.script.critical'), value: true },
-          { label: '普通', value: false },
+          { label: $t('page.script.priorityNormal'), value: false },
         ],
         placeholder: $t('ui.placeholder.select'),
         allowClear: true,

@@ -147,7 +147,7 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
         {/* 卡片 1：基础信息 */}
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-            基础信息
+            {t('sectionBasicInfo')}
           </div>
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <ProFormText
@@ -234,7 +234,7 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
         {/* 卡片 2：描述与备注 */}
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
           <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
-            描述与备注
+            {t('sectionDescriptionRemark')}
           </div>
 
           <ProFormTextArea

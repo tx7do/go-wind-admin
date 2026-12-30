@@ -386,7 +386,7 @@ const cancelRowEvent = (_row: DictEntryI18n) => {
               : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700/70 dark:text-slate-300'
           "
         >
-          已填 {{ i18nFilledCount }}/{{ i18nTotalCount }}
+          {{ $t('page.dict.filledProgress', { filled: i18nFilledCount, total: i18nTotalCount }) }}
         </span>
       </div>
       <Grid>

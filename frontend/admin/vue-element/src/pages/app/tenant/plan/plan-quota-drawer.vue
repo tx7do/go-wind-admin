@@ -196,11 +196,11 @@ const valueHint = computed(() => {
     const val = formData.value.quotaValue;
     return val !== undefined && Number.isFinite(val) && val >= 0
       ? `= ${formatBytes(val)}（${val.toLocaleString()} Bytes）`
-      : "单位：Bytes（支持下方快捷容量）";
+      : $t("pages.plan.quotaUnitBytes");
   }
-  if (qt === "USER_LIMIT") return "单位：人 / 个用户";
-  if (qt === "API_CALL") return "单位：次";
-  if (qt === "AI_TOKENS") return "单位：Tokens";
+  if (qt === "USER_LIMIT") return $t("pages.plan.quotaUnitUsers");
+  if (qt === "API_CALL") return $t("pages.plan.quotaUnitCalls");
+  if (qt === "AI_TOKENS") return $t("pages.plan.quotaUnitTokens");
   return null;
 });
 

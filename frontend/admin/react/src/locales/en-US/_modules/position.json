@@ -47,5 +47,7 @@
     "INTERN": "Intern",
     "CONTRACT": "Contract",
     "OTHER": "Other"
-  }
+  },
+  "sectionBasicInfo": "Basic Info",
+  "sectionDescriptionRemark": "Description & Notes"
 }

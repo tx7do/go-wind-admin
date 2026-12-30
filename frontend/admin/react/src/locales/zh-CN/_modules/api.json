@@ -30,5 +30,7 @@
   "syncFailed": "同步失败",
   "maxChars": "最多 {{max}} 个字符",
   "requiredPath": "请输入 API 路径",
-  "requiredMethod": "请选择请求方法"
+  "requiredMethod": "请选择请求方法",
+  "sectionApiDef": "接口定义",
+  "sectionModule": "所属模块"
 }

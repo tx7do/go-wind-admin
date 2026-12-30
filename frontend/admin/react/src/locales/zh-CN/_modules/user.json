@@ -70,5 +70,17 @@
   "resetMfaSuccess": "MFA 已重置",
   "resetMfaFailed": "MFA 重置失败",
   "currentSelection": "当前选择",
-  "allUnits": "全部机构"
+  "allUnits": "全部机构",
+  "sectionAccountContact": "账号与联系方式",
+  "sectionOrgPermission": "组织与权限",
+  "sectionLoginTime": "登录与时间",
+  "sectionRemark": "备注说明",
+  "noRemark": "暂无备注",
+  "enableConfirmTitle": "确定启用该账户吗？",
+  "enableConfirmDesc": "启用后该用户可恢复正常登录。",
+  "enableAccount": "启用账户",
+  "tabLoginLogs": "登录日志",
+  "sectionAccountInfo": "账号信息",
+  "sectionAffiliationPerm": "归属与权限",
+  "sectionOtherInfo": "其他信息"
 }

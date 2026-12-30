@@ -34,7 +34,7 @@
         class="mb-3 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
       >
         <IconifyIcon icon="ri:shield-check-line" class="text-sm" />
-        <span>多因素认证</span>
+        <span>{{ $t("pages.profile.mfaSection") }}</span>
       </div>
       <MfaManagement />
     </div>

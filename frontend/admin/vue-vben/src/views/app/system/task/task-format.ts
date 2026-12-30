@@ -1,3 +1,4 @@
+import { $t } from '@vben/locales';
 /**
  * 任务模块 JSON 语法高亮与 Cron 轻量解析工具
  */
@@ -65,33 +66,33 @@ export function formatMaybeJson(raw?: null | string): string {
   }
 }
 
-const WEEKDAY_LABELS: Record<string, string> = {
-  '0': '周日',
-  '1': '周一',
-  '2': '周二',
-  '3': '周三',
-  '4': '周四',
-  '5': '周五',
-  '6': '周六',
-  '7': '周日',
-};
-
-/** 轻量解析常见 5 段式 Cron 表达式为可读中文说明 */
-export function describeCronSpec(spec?: null | string): null | string {
+/** 轻量解析常见 5 段式 Cron 表达式为可读说明 */
+export function describeCronSpec(spec?: string | null): string | null {
   if (!spec) return null;
   const parts = spec.trim().split(/\s+/);
   if (parts.length !== 5) return null;
   const [min, hour, dom, mon, dow] = parts;
-
   if (!min || !hour || !dom || !mon || !dow) return null;
+
   if (mon !== '*') return null;
 
-  // 每分钟 / 每 N 分钟 / 每小时 M 分
+  const weekdayLabels: Record<string, string> = {
+    '0': $t('page.task.cronDesc.weekday0'),
+    '1': $t('page.task.cronDesc.weekday1'),
+    '2': $t('page.task.cronDesc.weekday2'),
+    '3': $t('page.task.cronDesc.weekday3'),
+    '4': $t('page.task.cronDesc.weekday4'),
+    '5': $t('page.task.cronDesc.weekday5'),
+    '6': $t('page.task.cronDesc.weekday6'),
+    '7': $t('page.task.cronDesc.weekday0'),
+  };
+
+  // 每分钟 / 每 N 分钟
   if (hour === '*' && dom === '*' && dow === '*') {
-    if (min === '*') return '每分钟';
+    if (min === '*') return $t('page.task.cronDesc.everyMinute');
     const stepMin = min.match(/^\*\/(\d+)$/);
-    if (stepMin) return `每 ${stepMin[1]} 分钟`;
-    if (/^\d+$/.test(min)) return `每小时 ${min.padStart(2, '0')} 分`;
+    if (stepMin) return $t('page.task.cronDesc.everyNMinutes', { n: stepMin[1] });
+    if (/^\d+$/.test(min)) return $t('page.task.cronDesc.hourlyAt', { min: min.padStart(2, '0') });
     return null;
   }
 
@@ -100,22 +101,30 @@ export function describeCronSpec(spec?: null | string): null | string {
     const stepHour = hour.match(/^\*\/(\d+)$/);
     if (stepHour) {
       return min === '0'
-        ? `每 ${stepHour[1]} 小时整点`
-        : `每 ${stepHour[1]} 小时第 ${min.padStart(2, '0')} 分`;
+        ? $t('page.task.cronDesc.everyNHoursOnHour', { n: stepHour[1] })
+        : $t('page.task.cronDesc.everyNHoursAt', { n: stepHour[1], min: min.padStart(2, '0') });
     }
     if (/^\d+$/.test(hour)) {
-      return `每天 ${hour.padStart(2, '0')}:${min.padStart(2, '0')}`;
+      return $t('page.task.cronDesc.dailyAt', { hour: hour.padStart(2, '0'), min: min.padStart(2, '0') });
     }
   }
 
   // 每周某天 HH:mm
-  if (dom === '*' && /^\d+$/.test(min) && /^\d+$/.test(hour) && WEEKDAY_LABELS[dow]) {
-    return `每${WEEKDAY_LABELS[dow]} ${hour.padStart(2, '0')}:${min.padStart(2, '0')}`;
+  if (dom === '*' && /^\d+$/.test(min) && /^\d+$/.test(hour) && weekdayLabels[dow]) {
+    return $t('page.task.cronDesc.weeklyAt', {
+      weekday: weekdayLabels[dow],
+      hour: hour.padStart(2, '0'),
+      min: min.padStart(2, '0'),
+    });
   }
 
   // 每月某日 HH:mm
   if (dow === '*' && /^\d+$/.test(min) && /^\d+$/.test(hour) && /^\d+$/.test(dom)) {
-    return `每月 ${dom} 日 ${hour.padStart(2, '0')}:${min.padStart(2, '0')}`;
+    return $t('page.task.cronDesc.monthlyAt', {
+      day: dom,
+      hour: hour.padStart(2, '0'),
+      min: min.padStart(2, '0'),
+    });
   }
 
   return null;

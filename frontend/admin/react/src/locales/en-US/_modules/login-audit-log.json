@@ -67,5 +67,6 @@
   "exportXlsx": "Excel Workbook",
   "exportServerXlsx": "Server-side full (XLSX)",
   "exportServerSuccess": "Download started",
-  "exportServerFailed": "Server-side export failed"
+  "exportServerFailed": "Server-side export failed",
+  "exportFailed": "Export failed"
 }

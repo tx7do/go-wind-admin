@@ -1,3 +1,4 @@
+import { $t } from '@vben/locales';
 import { apiClient } from '#/api/client';
 
 /**
@@ -51,11 +52,11 @@ export function parseSettingsSafe(raw?: string): Record<string, any> {
 
 /** schema 分组中文名（类型下拉的分组标题）。 */
 export const EXT_GROUP_LABELS: Record<string, string> = {
-  IM: 'IM / 群聊',
-  PUSH: '个人推送',
-  MOBILE: '移动推送',
-  SMS: '短信 / 消息',
-  MAIL: '邮件 API',
-  AUTO: '效率自动化',
-  OPS: '运维告警',
+  IM: $t('page.notificationChannel.catIm'),
+  PUSH: $t('page.notificationChannel.catPersonal'),
+  MOBILE: $t('page.notificationChannel.catMobile'),
+  SMS: $t('page.notificationChannel.catSms'),
+  MAIL: $t('page.notificationChannel.catEmailApi'),
+  AUTO: $t('page.notificationChannel.catAutomation'),
+  OPS: $t('page.notificationChannel.catOps'),
 };

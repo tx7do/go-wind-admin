@@ -132,7 +132,7 @@ const NotificationPreference = () => {
               className="w-[120px] font-mono tabular-nums"
             />
             <span className="text-[11px] text-slate-400 dark:text-slate-500">
-              支持跨零点时段（如 22:00 → 08:00）
+              {t('dndCrossMidnightTip')}
             </span>
           </div>
         )}
@@ -158,7 +158,7 @@ const NotificationPreference = () => {
                 className="!h-auto !px-1.5 !py-0 !text-xs"
                 onClick={() => setMutedCategoryIds(allCategoryIds)}
               >
-                全选
+                {t('selectAll')}
               </Button>
               <Button
                 type="link"
@@ -166,7 +166,7 @@ const NotificationPreference = () => {
                 className="!h-auto !px-1.5 !py-0 !text-xs"
                 onClick={() => setMutedCategoryIds([])}
               >
-                清空
+                {t('clearAll')}
               </Button>
             </div>
           )}

@@ -198,7 +198,7 @@ reload();
       <div
         class="mb-4 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
       >
-        个人资料
+        {{ $t('page.user.personalInfoSection') }}
       </div>
 
       <Form layout="vertical" :model="formState">

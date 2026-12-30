@@ -637,7 +637,7 @@ function setLoading(loading: boolean) {
           v-model="permIds"
           :empty-text="$t('common.noData')"
           :loading="permTreeLoading"
-          search-placeholder="搜索权限分组或名称..."
+          :search-placeholder="$t('page.role.searchPermPlaceholder')"
           :tree-data="permTreeData"
         />
       </TabPane>

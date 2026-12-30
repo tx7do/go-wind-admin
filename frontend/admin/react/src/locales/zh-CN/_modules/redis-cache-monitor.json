@@ -15,5 +15,13 @@
   "durationUsec": "耗时(μs)",
   "clientAddr": "客户端地址",
   "clientName": "客户端名称",
-  "args": "命令参数"
+  "args": "命令参数",
+  "usedMemory": "已用内存",
+  "uptimeDays": "运行 {{days}} 天",
+  "activeClients": "活跃连接",
+  "clientsSubtitle": "客户端",
+  "slowlogAttention": "建议关注慢查询",
+  "slowlogNormal": "运行正常",
+  "searchPlaceholder": "搜索分组或指标（如 memory / version / uptime）...",
+  "refresh": "刷新"
 }

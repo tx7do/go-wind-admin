@@ -44,5 +44,8 @@
   "statusMap": {
     "ON": "启用",
     "OFF": "禁用"
-  }
+  },
+  "onlySelected": "只看已选 ({{count}})",
+  "searchMenuPlaceholder": "搜索菜单名称...",
+  "searchApiPlaceholder": "搜索方法、路径或描述..."
 }

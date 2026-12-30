@@ -108,7 +108,7 @@ export default function AccessKeyPage() {
             </span>
             {expired ? (
               <Tag color="error" className="!m-0 text-[11px] leading-4">
-                已过期
+                {t('expired')}
               </Tag>
             ) : null}
           </span>
@@ -261,13 +261,13 @@ export default function AccessKeyPage() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(resetSecretValue ?? '');
-                  message.success(t('common:notification.copy_success', { defaultValue: '已复制' }));
+                  message.success(t('copied'));
                 } catch (error) {
                   console.error('copy secret failed', error);
                 }
               }}
             >
-              复制
+              {t('copy')}
             </Button>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">

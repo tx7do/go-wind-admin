@@ -25,5 +25,9 @@
   },
   "button": {
     "create": "Create knowledge base"
-  }
+  },
+  "fetchFailed": "Fetch failed",
+  "uploadFailed": "Upload failed",
+  "deleteFailed": "Delete failed",
+  "saveFailed": "Save failed"
 }

@@ -185,7 +185,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            基础信息
+            {{ $t('page.internalMessageCategory.sectionBasicInfo') }}
           </div>
 
           <FormItem name="name" :label="$t('page.internalMessageCategory.name')">
@@ -232,7 +232,7 @@ function setLoading(loading: boolean) {
           <div
             class="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-[#243247] dark:text-slate-400"
           >
-            备注说明
+            {{ $t('page.internalMessageCategory.sectionRemark') }}
           </div>
 
           <FormItem name="remark" :label="$t('ui.table.remark')" class="!mb-0">

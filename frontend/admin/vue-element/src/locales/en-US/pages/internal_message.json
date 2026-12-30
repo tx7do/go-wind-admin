@@ -32,5 +32,13 @@
   "sendAllWarning": "This message will be sent to all users immediately upon submission.",
   "unsavedTitle": "Unsaved Changes",
   "unsavedDesc": "Leaving this page will discard your unsaved changes. Continue?",
-  "leaveConfirm": "Leave"
+  "leaveConfirm": "Leave",
+  "sendSummaryTitle": "Send Summary",
+  "statusDraft": "Draft",
+  "statusPublishNow": "Publish Now",
+  "targetScopeLabel": "Target Scope: ",
+  "scopeAll": "All Users",
+  "scopeSelected": "Selected Users",
+  "draftHint": "Saved to drafts only; no notifications will be sent yet.",
+  "publishHint": "Sends the message immediately to the selected scope with real-time push."
 }

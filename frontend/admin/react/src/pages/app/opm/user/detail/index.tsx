@@ -98,14 +98,14 @@ const UserDetail = () => {
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <Popconfirm
-                title={isDisabled ? '确定启用该账户吗？' : t('banConfirmTitle')}
-                description={isDisabled ? '启用后该用户可恢复正常登录。' : t('banConfirmDesc')}
+                title={isDisabled ? t('enableConfirmTitle') : t('banConfirmTitle')}
+                description={isDisabled ? t('enableConfirmDesc') : t('banConfirmDesc')}
                 onConfirm={handleToggleAccountStatus}
                 okText={t('common:button.ok')}
                 cancelText={t('common:button.cancel')}
               >
                 <Button danger={!isDisabled} loading={statusMutation.isPending}>
-                  {isDisabled ? '启用账户' : t('button.banAccount')}
+                  {isDisabled ? t('enableAccount') : t('button.banAccount')}
                 </Button>
               </Popconfirm>
               <Button type="primary" onClick={() => setPasswordModalOpen(true)}>
@@ -136,7 +136,7 @@ const UserDetail = () => {
                   label: (
                     <span className="inline-flex items-center gap-1.5">
                       <LoginOutlined />
-                      登录日志
+                      {t('tabLoginLogs')}
                     </span>
                   ),
                 },

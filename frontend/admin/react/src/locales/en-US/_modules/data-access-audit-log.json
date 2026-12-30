@@ -71,5 +71,6 @@
   "tenantName": "Tenant",
   "requestId": "Request ID",
   "logHash": "Log Hash",
-  "signature": "Signature"
+  "signature": "Signature",
+  "exportFailed": "Export failed"
 }

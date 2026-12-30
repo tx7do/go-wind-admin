@@ -30,5 +30,7 @@
   "syncFailed": "Sync failed",
   "maxChars": "Maximum {{max}} characters",
   "requiredPath": "Please enter API path",
-  "requiredMethod": "Please select request method"
+  "requiredMethod": "Please select request method",
+  "sectionApiDef": "API Definition",
+  "sectionModule": "Module"
 }

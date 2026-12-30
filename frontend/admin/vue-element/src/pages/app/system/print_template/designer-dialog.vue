@@ -39,7 +39,7 @@
         </div>
         <ElButton size="small" @click="metaExpanded = !metaExpanded">
           <ElIcon class="mr-1"><Setting /></ElIcon>
-          <span>{{ metaExpanded ? '收起设置' : '模板设置' }}</span>
+          <span>{{ metaExpanded ? $t('pages.print_template.collapseSettings') : $t('pages.print_template.templateSettings') }}</span>
           <ElIcon class="ml-1 text-[10px]">
             <ArrowUp v-if="metaExpanded" />
             <ArrowDown v-else />

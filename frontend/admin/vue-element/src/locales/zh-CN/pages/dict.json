@@ -12,5 +12,7 @@
   "numericValue": "数值",
   "i18nConfig": "多语言配置",
   "languageCode": "语言代码",
-  "languageName": "语言名称"
+  "languageName": "语言名称",
+  "unfilled": "未填写",
+  "filledProgress": "已填 {filled}/{total}"
 }

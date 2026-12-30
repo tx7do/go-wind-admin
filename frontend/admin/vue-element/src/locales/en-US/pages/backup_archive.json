@@ -1,0 +1,77 @@
+{
+  "title": "Backup Archives",
+  "alert": {
+    "titlePrefix": "Logical backup of platform core tables (super-admin only · isolated under",
+    "titleSuffix": ")",
+    "coveredTables": "Covered tables: ",
+    "description": "Downloads and operations are authenticated and audited. Verification only returns SHA-256 and row counts without exposing business data. For full physical backups use",
+    "noRestore": "; online restore is not provided (CLI restore into an empty DB only)."
+  },
+  "storageNotReady": {
+    "title": "Object Storage Not Ready",
+    "description": "MinIO/OSS client is not configured; backup archives cannot be listed or generated."
+  },
+  "stats": {
+    "totalCount": "Total Archives",
+    "totalSize": "Total Size",
+    "latestBackupAt": "Latest Backup",
+    "noBackup": "No backup yet",
+    "retentionPolicy": "Retention Policy",
+    "retentionDays": "{days} days",
+    "disabled": "Disabled"
+  },
+  "search": {
+    "keyword": "Keyword",
+    "placeholder": "Search file name or path",
+    "triggerNow": "Backup Now"
+  },
+  "table": {
+    "fileName": "File Name",
+    "latestProtected": "Latest · Protected",
+    "size": "Size",
+    "lastModified": "Uploaded At",
+    "format": "Format",
+    "etag": "ETag",
+    "actions": "Actions",
+    "verify": "Verify",
+    "download": "Download",
+    "delete": "Delete",
+    "protectedTip": "Protection policy: the latest backup is protected and cannot be deleted",
+    "deleteConfirmTitle": "Delete this backup archive?",
+    "deleteConfirmOk": "Delete",
+    "cancel": "Cancel",
+    "emptyText": "No backup archives under backups/admin/. Click \"Backup Now\" to create the first snapshot."
+  },
+  "messages": {
+    "downloadStarted": "Backup archive download started",
+    "downloadFailed": "Download failed, please check permissions or try again later",
+    "verifyFailed": "Verification failed, please check object storage status",
+    "deleteSuccess": "Backup archive deleted",
+    "deleteFailed": "Delete failed (the latest backup is protected)",
+    "triggerSuccess": "Backup completed: {objectKey}",
+    "triggerFailed": "Manual backup failed, please check database and object storage status"
+  },
+  "triggerModal": {
+    "title": "Trigger Manual Backup",
+    "okText": "Start Backup",
+    "cancelText": "Cancel",
+    "nameLabel": "Custom Name Prefix (optional)",
+    "nameExtra": "Defaults to manual-YYYYMMDD-HHMMSS. Only letters, digits, hyphens, and underscores allowed (max 48 chars).",
+    "namePatternError": "Only letters, digits, hyphens, and underscores allowed (1-48 chars)",
+    "namePlaceholder": "e.g. before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Backup Integrity Verification",
+    "close": "Close",
+    "validMessage": "Verification passed: archive structure and core tables are intact",
+    "invalidMessage": "Verification failed",
+    "objectKey": "Object Key",
+    "backupName": "Backup Name",
+    "exportedAt": "Exported At",
+    "compressedSize": "Compressed Size",
+    "rawSize": "Raw Size",
+    "sha256": "SHA-256",
+    "tableName": "Core Table",
+    "rowCount": "Row Count"
+  }
+}

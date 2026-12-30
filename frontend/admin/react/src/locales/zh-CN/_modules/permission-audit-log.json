@@ -46,5 +46,6 @@
   "tenantId": "租户ID",
   "requestId": "请求ID",
   "logHash": "日志哈希",
-  "signature": "签名"
+  "signature": "签名",
+  "exportFailed": "导出失败"
 }

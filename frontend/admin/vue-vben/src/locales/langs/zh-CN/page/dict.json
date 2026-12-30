@@ -15,5 +15,6 @@
   "languageName": "语言名称",
   "button": {
     "create": "新增"
-  }
+  },
+  "filledProgress": "已填 {filled}/{total}"
 }

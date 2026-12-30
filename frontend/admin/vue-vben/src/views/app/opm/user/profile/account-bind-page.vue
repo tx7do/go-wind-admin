@@ -144,7 +144,7 @@ async function handleVerify() {
               {{ item.title }}
             </span>
             <Tag :color="item.bound ? 'success' : 'default'" class="!m-0">
-              {{ item.bound ? '已绑定' : '未绑定' }}
+              {{ item.bound ? $t('page.user.bound') : $t('page.user.unbound') }}
             </Tag>
           </div>
           <div class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">

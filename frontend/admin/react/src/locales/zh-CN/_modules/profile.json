@@ -176,5 +176,26 @@
     "vcodeRequired": "请输入验证码",
     "bindSuccess": "邮箱绑定成功",
     "bindFailed": "绑定失败"
-  }
+  },
+  "editPasswordTitle": "修改登录密码",
+  "passwordStrength": "密码强度",
+  "ruleLen8": "至少 8 位",
+  "ruleLetter": "包含字母",
+  "ruleDigit": "包含数字",
+  "ruleSpecial": "包含特殊字符",
+  "strengthWeak": "弱",
+  "strengthFair": "一般",
+  "strengthStrong": "强",
+  "strengthVeryStrong": "极强",
+  "reloginAfterChange": "修改成功后需重新登录",
+  "revokeOthersSuccess": "已下线其他全部会话",
+  "revokeOthersConfirm": "确定下线其他 {{count}} 个会话吗？",
+  "revokeOthersBtn": "下线其他全部",
+  "dndCrossMidnightTip": "支持跨零点时段（如 22:00 → 08:00）",
+  "selectAll": "全选",
+  "clearAll": "清空",
+  "bound": "已绑定",
+  "unbound": "未绑定",
+  "personalInfoSection": "个人资料",
+  "mfaSection": "多因素认证"
 }

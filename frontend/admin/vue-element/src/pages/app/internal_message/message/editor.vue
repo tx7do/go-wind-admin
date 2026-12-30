@@ -155,19 +155,19 @@
                 class="mt-2 rounded-md border border-slate-200 bg-slate-50/60 p-3 text-xs leading-5 text-slate-600 dark:border-[#263349] dark:bg-[#161f30]/60 dark:text-slate-300"
               >
                 <div class="mb-1 flex items-center justify-between">
-                  <span class="font-medium text-slate-700 dark:text-slate-200">发送摘要</span>
+                  <span class="font-medium text-slate-700 dark:text-slate-200">{{ $t("pages.internal_message.sendSummaryTitle") }}</span>
                   <span
                     class="rounded bg-blue-500/15 px-1.5 py-0.5 text-[11px] leading-4 text-blue-600 dark:text-blue-400"
                   >
-                    {{ formData.status === "DRAFT" ? "草稿" : "立即发布" }}
+                    {{ formData.status === "DRAFT" ? $t("pages.internal_message.statusDraft") : $t("pages.internal_message.statusPublishNow") }}
                   </span>
                 </div>
-                <div>目标范围：{{ formData.sendScope === "ALL" ? "全员可见" : "指定用户" }}</div>
+                <div>{{ $t("pages.internal_message.targetScopeLabel") }}{{ formData.sendScope === "ALL" ? $t("pages.internal_message.scopeAll") : $t("pages.internal_message.scopeSelected") }}</div>
                 <div class="text-slate-400">
                   {{
                     formData.status === "DRAFT"
-                      ? "保存后仅保存在草稿箱，不会立即向用户推送通知。"
-                      : "提交后将按所选范围立即发送站内信并触发实时推送。"
+                      ? $t("pages.internal_message.draftHint")
+                      : $t("pages.internal_message.publishHint")
                   }}
                 </div>
               </div>

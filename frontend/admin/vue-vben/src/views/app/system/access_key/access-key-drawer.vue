@@ -279,7 +279,7 @@ function setLoading(loading: boolean) {
           <template #icon>
             <LucideCopy class="h-3.5 w-3.5" />
           </template>
-          复制
+          {{ $t('page.accessKey.copy') }}
         </Button>
       </div>
     </div>

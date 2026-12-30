@@ -230,7 +230,7 @@ const pageConfig = computed<ProPageConfig>(() => ({
         },
         options: [
           { label: $t("pages.script.critical"), value: true },
-          { label: "普通", value: false },
+          { label: $t("pages.script.priorityNormal"), value: false },
         ],
       },
     ],

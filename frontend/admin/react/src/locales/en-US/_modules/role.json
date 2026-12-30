@@ -67,5 +67,11 @@
       "lastLoginIp": "Last Login IP",
       "permissions": "Permission set"
     }
-  }
+  },
+  "searchPermPlaceholder": "Search permission group or name...",
+  "onlySelected": "Selected only ({{count}})",
+  "expandAll": "Expand All",
+  "collapseAll": "Collapse All",
+  "selectAll": "Select All",
+  "clearAll": "Clear"
 }

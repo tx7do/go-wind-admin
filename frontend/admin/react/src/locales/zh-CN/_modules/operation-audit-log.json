@@ -49,5 +49,6 @@
   "failureReason": "失败原因",
   "traceId": "链路ID",
   "logHash": "日志哈希",
-  "signature": "签名"
+  "signature": "签名",
+  "exportFailed": "导出失败"
 }

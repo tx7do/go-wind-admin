@@ -48,7 +48,7 @@ const emit = defineEmits<{ switchTab: [key: string] }>();
         class="mb-3 flex items-center gap-2 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400"
       >
         <ShieldCheck class="h-3.5 w-3.5" />
-        <span>多因素认证</span>
+        <span>{{ $t('page.user.mfaSection') }}</span>
       </div>
       <MfaManagement />
     </div>
