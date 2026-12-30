@@ -460,12 +460,8 @@ func (s *BackupArchiveService) TriggerBackupArchive(ctx context.Context, req *ta
 		return nil, adminV1.ErrorInternalServerError("compress backup failed")
 	}
 
-	objectName := fmt.Sprintf("%s%s/%s-%s.json.gz",
-		backupObjectPrefix,
-		now.Format("2006/01/02"),
-		backupName,
-		now.Format("150405"),
-	)
+	// 键含 crypto/rand 随机后缀（buildBackupObjectKey），防可预测枚举；now 已是 UTC
+	objectName := buildBackupObjectKey(backupName, now)
 
 	if _, _, _, err = s.mc.UploadFile(ctx, backupBucket, objectName, "application/gzip", compressed); err != nil {
 		s.log.Errorf(ctx, "manual backup upload %s failed: %s", objectName, err.Error())

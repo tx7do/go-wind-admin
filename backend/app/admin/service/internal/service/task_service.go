@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -51,6 +53,22 @@ const backupBucket = "backups"
 // backupObjectPrefix 项目域隔离前缀：多项目共用同一 OSS 集群/backups 桶时，
 // admin 仅读写/列举/清理 backups/admin/ 下的对象，避免混入或误删 CMS 等其他项目的备份。
 const backupObjectPrefix = "admin/"
+
+// buildBackupObjectKey 生成备份对象键：{prefix}{YYYY/MM/DD}/{name}-{HHMMSS}-{16hex}.json.gz。
+// 末段为 crypto/rand 16 hex 随机后缀：备份含全平台敏感数据，纯时间戳键可被预测——
+// 随机化键名防枚举，使"可预测性"不再构成任何未来读取面的前提（当前下载面已有
+// 平台超管闸 + validateBackupObjectKey 键白名单兜底）。now 统一取 UTC。
+func buildBackupObjectKey(backupName string, now time.Time) string {
+	buf := make([]byte, 8)
+	_, _ = rand.Read(buf) // Go 1.24 起 crypto/rand.Read 保证永不失败、恒填满，无需处理返回值
+	return fmt.Sprintf("%s%s/%s-%s-%s.json.gz",
+		backupObjectPrefix,
+		now.UTC().Format("2006/01/02"),
+		backupName,
+		now.UTC().Format("150405"),
+		hex.EncodeToString(buf),
+	)
+}
 
 // TaskService 任务服务
 type TaskService struct {
@@ -813,12 +831,7 @@ func (s *TaskService) AsyncBackup(taskType string, taskData *task.BackupTaskData
 	}
 
 	// 4. 上传到 OSS（限定在 admin/ 项目域前缀下，避免与同桶其他项目冲突）
-	objectName := fmt.Sprintf("%s%s/%s-%s.json.gz",
-		backupObjectPrefix,
-		time.Now().UTC().Format("2006/01/02"),
-		backupName,
-		time.Now().UTC().Format("150405"),
-	)
+	objectName := buildBackupObjectKey(backupName, time.Now())
 
 	s.log.Infof(context.Background(), "backup: uploading %s (%d bytes raw, %d bytes compressed) to bucket %q",
 		objectName, len(jsonBytes), len(compressed), backupBucket)
