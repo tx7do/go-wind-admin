@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { TableColumnsType } from 'ant-design-vue';
-
 import type { online_sessionservicev1_OnlineSession as OnlineSession } from '#/api/generated/admin/service/v1';
 
 import { computed, ref } from 'vue';
@@ -8,8 +6,9 @@ import { computed, ref } from 'vue';
 import { $t } from '@vben/locales';
 import { formatDateTime } from '@vben/utils';
 
-import { Button, message, Popconfirm, Table, Tag, Tooltip } from 'ant-design-vue';
+import { Button, message, Popconfirm, Tag, Tooltip } from 'ant-design-vue';
 import { LogOut, Monitor } from 'lucide-vue-next';
+import { VxeColumn, VxeTable } from 'vxe-table';
 
 import { useListMyOnlineSessions, useRevokeMyOnlineSession } from '#/api';
 
@@ -45,35 +44,6 @@ const revokingAll = ref(false);
 
 const items = computed(() => (data.value?.items ?? []) as OnlineSession[]);
 const otherSessions = computed(() => items.value.filter((s) => !s.current && s.jti));
-
-const columns = computed<TableColumnsType>(() => [
-  {
-    title: $t('page.onlineSession.clientType'),
-    dataIndex: 'clientType',
-    width: 110,
-  },
-  {
-    title: $t('page.onlineSession.ipAddress'),
-    dataIndex: 'ipAddress',
-    width: 140,
-  },
-  {
-    title: $t('page.onlineSession.userAgent'),
-    dataIndex: 'userAgent',
-    ellipsis: true,
-  },
-  {
-    title: $t('page.onlineSession.loginAt'),
-    dataIndex: 'loginAt',
-    width: 168,
-  },
-  {
-    title: $t('page.onlineSession.status'),
-    key: 'status',
-    width: 120,
-    fixed: 'right',
-  },
-]);
 
 async function handleRevoke(row: OnlineSession) {
   if (!row.jti) return;
@@ -134,46 +104,56 @@ async function handleRevokeAllOthers() {
       </Popconfirm>
     </div>
 
-    <Table
-      :columns="columns"
-      :data-source="items"
+    <VxeTable
+      :data="items"
+      :empty-text="$t('page.onlineSession.noSessions')"
       :loading="isLoading"
-      :pagination="false"
-      :row-key="(record: OnlineSession) => `${record.clientType}-${record.jti}`"
-      size="middle"
-      bordered
+      :row-config="{ isHover: true, keyField: 'jti' }"
+      :scroll-y="{ enabled: true, gt: 50 }"
+      border
+      max-height="420"
+      size="small"
+      stripe
     >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'clientType'">
-          <Tag :color="record.clientType === 'app' ? 'purple' : 'blue'" class="!m-0">
+      <VxeColumn :title="$t('page.onlineSession.clientType')" width="110">
+        <template #default="{ row }">
+          <Tag :color="row.clientType === 'app' ? 'purple' : 'blue'" class="!m-0">
             {{
-              record.clientType === 'app'
+              row.clientType === 'app'
                 ? $t('page.onlineSession.clientApp')
                 : $t('page.onlineSession.clientAdmin')
             }}
           </Tag>
         </template>
-        <template v-else-if="column.dataIndex === 'ipAddress'">
-          <span v-if="record.ipAddress" class="font-mono text-xs tabular-nums">
-            {{ record.ipAddress }}
+      </VxeColumn>
+      <VxeColumn :title="$t('page.onlineSession.ipAddress')" width="140">
+        <template #default="{ row }">
+          <span v-if="row.ipAddress" class="font-mono text-xs tabular-nums">
+            {{ row.ipAddress }}
           </span>
           <span v-else class="text-slate-400">-</span>
         </template>
-        <template v-else-if="column.dataIndex === 'userAgent'">
-          <Tooltip v-if="record.userAgent" :title="record.userAgent">
+      </VxeColumn>
+      <VxeColumn :title="$t('page.onlineSession.userAgent')" min-width="220">
+        <template #default="{ row }">
+          <Tooltip v-if="row.userAgent" :title="row.userAgent">
             <span class="cursor-help font-mono text-xs text-slate-700 dark:text-slate-300">
-              {{ formatUserAgent(record.userAgent) }}
+              {{ formatUserAgent(row.userAgent) }}
             </span>
           </Tooltip>
           <span v-else class="text-slate-400">-</span>
         </template>
-        <template v-else-if="column.dataIndex === 'loginAt'">
+      </VxeColumn>
+      <VxeColumn :title="$t('page.onlineSession.loginAt')" width="168">
+        <template #default="{ row }">
           <span class="font-mono text-xs tabular-nums">
-            {{ formatDateTime(record.loginAt ?? '') || '-' }}
+            {{ formatDateTime(row.loginAt ?? '') || '-' }}
           </span>
         </template>
-        <template v-else-if="column.key === 'status'">
-          <Tag v-if="record.current" color="success" class="!m-0">
+      </VxeColumn>
+      <VxeColumn :title="$t('page.onlineSession.status')" fixed="right" width="120">
+        <template #default="{ row }">
+          <Tag v-if="row.current" color="success" class="!m-0">
             {{ $t('page.onlineSession.currentSession') }}
           </Tag>
           <Popconfirm
@@ -182,7 +162,7 @@ async function handleRevokeAllOthers() {
             :ok-text="$t('ui.button.ok')"
             :ok-button-props="{ loading: isRevoking }"
             :title="$t('page.onlineSession.revokeConfirm')"
-            @confirm="handleRevoke(record)"
+            @confirm="handleRevoke(row)"
           >
             <Button danger size="small">
               <template #icon>
@@ -192,10 +172,7 @@ async function handleRevokeAllOthers() {
             </Button>
           </Popconfirm>
         </template>
-      </template>
-      <template #emptyText>
-        {{ $t('page.onlineSession.noSessions') }}
-      </template>
-    </Table>
+      </VxeColumn>
+    </VxeTable>
   </div>
 </template>

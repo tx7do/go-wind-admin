@@ -30,14 +30,17 @@
       </ElPopconfirm>
     </div>
 
-    <ElTable
-      v-loading="isLoading"
+    <vxe-table
+      :loading="isLoading"
       :data="items"
       border
-      row-key="jti"
+      stripe
+      max-height="420"
+      :row-config="{ isHover: true, keyField: 'jti' }"
+      :scroll-y="{ enabled: true, gt: 50 }"
       :empty-text="$t('pages.online_session.noSessions')"
     >
-      <ElTableColumn :label="$t('pages.online_session.clientType')" width="110">
+      <vxe-column :title="$t('pages.online_session.clientType')" width="110">
         <template #default="{ row }">
           <ElTag :type="row.clientType === 'app' ? 'warning' : 'primary'" size="small" class="!m-0">
             {{
@@ -47,18 +50,18 @@
             }}
           </ElTag>
         </template>
-      </ElTableColumn>
+      </vxe-column>
 
-      <ElTableColumn :label="$t('pages.online_session.ipAddress')" width="140">
+      <vxe-column :title="$t('pages.online_session.ipAddress')" width="140">
         <template #default="{ row }">
           <span v-if="row.ipAddress" class="font-mono text-xs tabular-nums">
             {{ row.ipAddress }}
           </span>
           <span v-else class="text-slate-400">-</span>
         </template>
-      </ElTableColumn>
+      </vxe-column>
 
-      <ElTableColumn :label="$t('pages.online_session.userAgent')" min-width="220">
+      <vxe-column :title="$t('pages.online_session.userAgent')" min-width="220">
         <template #default="{ row }">
           <ElTooltip v-if="row.userAgent" :content="row.userAgent" placement="top">
             <span class="cursor-help truncate font-mono text-xs text-slate-700 dark:text-slate-300">
@@ -67,17 +70,17 @@
           </ElTooltip>
           <span v-else class="text-slate-400">-</span>
         </template>
-      </ElTableColumn>
+      </vxe-column>
 
-      <ElTableColumn :label="$t('pages.online_session.loginAt')" width="168">
+      <vxe-column :title="$t('pages.online_session.loginAt')" width="168">
         <template #default="{ row }">
           <span class="font-mono text-xs tabular-nums">
             {{ formatDateTime(row.loginAt ?? "") || "-" }}
           </span>
         </template>
-      </ElTableColumn>
+      </vxe-column>
 
-      <ElTableColumn :label="$t('pages.online_session.status')" width="120" fixed="right">
+      <vxe-column :title="$t('pages.online_session.status')" width="120" fixed="right">
         <template #default="{ row }">
           <ElTag v-if="row.current" type="success" size="small" class="!m-0">
             {{ $t("pages.online_session.currentSession") }}
@@ -97,8 +100,8 @@
             </template>
           </ElPopconfirm>
         </template>
-      </ElTableColumn>
-    </ElTable>
+      </vxe-column>
+    </vxe-table>
   </div>
 </template>
 

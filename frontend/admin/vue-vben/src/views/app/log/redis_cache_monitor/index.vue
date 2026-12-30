@@ -4,12 +4,13 @@ import type {
   redis_cacheservicev1_SlowLogEntry,
 } from '#/api/generated/admin/service/v1';
 
-import { computed, h, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
-import { Button, Empty, Input, Skeleton, Table, Tag, Typography } from 'ant-design-vue';
+import { Button, Empty, Input, Skeleton, Tag, Typography } from 'ant-design-vue';
+import { VxeColumn, VxeTable } from 'vxe-table';
 
 import { useRedisCacheMonitorInfo } from '#/api';
 import { $t } from '#/locales';
@@ -88,63 +89,18 @@ function collapseAll() {
   expandedKeys.value = [];
 }
 
-const slowLogColumns = [
-  {
-    title: $t('page.redisCacheMonitor.slowlogId'),
-    dataIndex: 'id',
-    width: 80,
-    customRender: ({ text }: { text: unknown }) =>
-      h('span', { class: 'font-mono text-xs' }, String(text ?? '')),
-  },
-  {
-    title: $t('page.redisCacheMonitor.createdAt'),
-    dataIndex: 'createdAt',
-    width: 180,
-    customRender: ({ text }: { text: unknown }) =>
-      h('span', { class: 'font-mono text-xs' }, formatDateTime(text as any) || '-'),
-  },
-  {
-    title: $t('page.redisCacheMonitor.durationUsec'),
-    dataIndex: 'durationUsec',
-    width: 130,
-    customRender: ({ text }: { text: unknown }) => {
-      const usec = Number(text ?? 0);
-      const color = usec >= 10000 ? 'error' : usec >= 1000 ? 'warning' : 'default';
-      const label = usec >= 1000 ? `${(usec / 1000).toFixed(2)} ms` : `${usec} µs`;
-      return h(Tag, { bordered: false, color, class: '!m-0 !font-mono !text-xs' }, () => label);
-    },
-  },
-  {
-    title: $t('page.redisCacheMonitor.clientAddr'),
-    dataIndex: 'clientAddr',
-    width: 180,
-    customRender: ({ text }: { text: unknown }) =>
-      h('span', { class: 'font-mono text-xs' }, String(text || '-')),
-  },
-  {
-    title: $t('page.redisCacheMonitor.clientName'),
-    dataIndex: 'clientName',
-    width: 120,
-    customRender: ({ text }: { text: unknown }) => String(text || '-'),
-  },
-  {
-    title: $t('page.redisCacheMonitor.args'),
-    dataIndex: 'args',
-    customRender: ({ text }: { text: unknown }) => {
-      const cmd = Array.isArray(text) ? text.join(' ') : '';
-      return cmd
-        ? h(
-            'code',
-            {
-              class:
-                'break-all rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-[#1a2436] dark:text-slate-200',
-            },
-            cmd,
-          )
-        : '-';
-    },
-  },
-];
+function formatDuration(usec?: number | string): string {
+  const n = Number(usec ?? 0);
+  if (n >= 1000) return `${(n / 1000).toFixed(2)} ms`;
+  return `${n} µs`;
+}
+
+function getDurationColor(usec?: number | string): string {
+  const n = Number(usec ?? 0);
+  if (n >= 10000) return 'error';
+  if (n >= 1000) return 'warning';
+  return 'default';
+}
 </script>
 
 <template>
@@ -329,18 +285,66 @@ const slowLogColumns = [
             {{ slowlog.length }}
           </Tag>
         </div>
-        <Table
-          :columns="slowLogColumns"
-          :data-source="slowlog"
-          :pagination="false"
-          :row-key="(record: any) => String(record?.id ?? '')"
-          :scroll="{ x: 'max-content' }"
+        <VxeTable
+          :data="slowlog"
+          :row-config="{ isHover: true, keyField: 'id' }"
+          :scroll-y="{ enabled: true, gt: 50 }"
+          border
+          max-height="460"
+          show-overflow="tooltip"
           size="small"
+          stripe
+          :empty-text="$t('page.redisCacheMonitor.noSlowlog')"
         >
-          <template #emptyText>
-            <Empty :description="$t('page.redisCacheMonitor.noSlowlog')" />
-          </template>
-        </Table>
+          <VxeColumn field="id" :title="$t('page.redisCacheMonitor.slowlogId')" width="80">
+            <template #default="{ row }">
+              <span class="font-mono text-xs">{{ row.id }}</span>
+            </template>
+          </VxeColumn>
+          <VxeColumn :title="$t('page.redisCacheMonitor.createdAt')" width="180">
+            <template #default="{ row }">
+              <span class="font-mono text-xs">{{ formatDateTime(row.createdAt ?? '') || '-' }}</span>
+            </template>
+          </VxeColumn>
+          <VxeColumn :title="$t('page.redisCacheMonitor.durationUsec')" width="130">
+            <template #default="{ row }">
+              <Tag
+                :bordered="false"
+                :color="getDurationColor(row.durationUsec)"
+                class="!m-0 !font-mono !text-xs"
+              >
+                {{ formatDuration(row.durationUsec) }}
+              </Tag>
+            </template>
+          </VxeColumn>
+          <VxeColumn
+            field="clientAddr"
+            :title="$t('page.redisCacheMonitor.clientAddr')"
+            width="180"
+          >
+            <template #default="{ row }">
+              <span class="font-mono text-xs">{{ row.clientAddr || '-' }}</span>
+            </template>
+          </VxeColumn>
+          <VxeColumn
+            field="clientName"
+            :title="$t('page.redisCacheMonitor.clientName')"
+            width="120"
+          >
+            <template #default="{ row }">{{ row.clientName || '-' }}</template>
+          </VxeColumn>
+          <VxeColumn :title="$t('page.redisCacheMonitor.args')" min-width="260">
+            <template #default="{ row }">
+              <code
+                v-if="(row.args ?? []).length > 0"
+                class="break-all rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-[#1a2436] dark:text-slate-200"
+              >
+                {{ (row.args ?? []).join(' ') }}
+              </code>
+              <span v-else>-</span>
+            </template>
+          </VxeColumn>
+        </VxeTable>
       </div>
 
       <div class="text-xs text-slate-400 dark:text-slate-500">

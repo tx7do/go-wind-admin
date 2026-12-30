@@ -201,22 +201,28 @@
             {{ slowlog.length }}
           </ElTag>
         </div>
-        <ElTable
+        <vxe-table
           :data="slowlog"
           size="small"
+          border
+          stripe
+          show-overflow="tooltip"
+          max-height="460"
+          :row-config="{ isHover: true, keyField: 'id' }"
+          :scroll-y="{ enabled: true, gt: 50 }"
           :empty-text="$t('pages.redis_cache_monitor.noSlowlog')"
         >
-          <ElTableColumn prop="id" :label="$t('pages.redis_cache_monitor.slowlogId')" width="80">
+          <vxe-column field="id" :title="$t('pages.redis_cache_monitor.slowlogId')" width="80">
             <template #default="{ row }">
               <span class="font-mono text-xs">{{ row.id }}</span>
             </template>
-          </ElTableColumn>
-          <ElTableColumn :label="$t('pages.redis_cache_monitor.createdAt')" width="180">
+          </vxe-column>
+          <vxe-column :title="$t('pages.redis_cache_monitor.createdAt')" width="180">
             <template #default="{ row }">
               <span class="font-mono text-xs">{{ formatDateTime(row.createdAt ?? "") || "-" }}</span>
             </template>
-          </ElTableColumn>
-          <ElTableColumn :label="$t('pages.redis_cache_monitor.durationUsec')" width="130">
+          </vxe-column>
+          <vxe-column :title="$t('pages.redis_cache_monitor.durationUsec')" width="130">
             <template #default="{ row }">
               <ElTag
                 size="small"
@@ -227,24 +233,24 @@
                 {{ formatDuration(row.durationUsec) }}
               </ElTag>
             </template>
-          </ElTableColumn>
-          <ElTableColumn
-            prop="clientAddr"
-            :label="$t('pages.redis_cache_monitor.clientAddr')"
+          </vxe-column>
+          <vxe-column
+            field="clientAddr"
+            :title="$t('pages.redis_cache_monitor.clientAddr')"
             width="180"
           >
             <template #default="{ row }">
               <span class="font-mono text-xs">{{ row.clientAddr || "-" }}</span>
             </template>
-          </ElTableColumn>
-          <ElTableColumn
-            prop="clientName"
-            :label="$t('pages.redis_cache_monitor.clientName')"
+          </vxe-column>
+          <vxe-column
+            field="clientName"
+            :title="$t('pages.redis_cache_monitor.clientName')"
             width="120"
           >
             <template #default="{ row }">{{ row.clientName || "-" }}</template>
-          </ElTableColumn>
-          <ElTableColumn :label="$t('pages.redis_cache_monitor.args')">
+          </vxe-column>
+          <vxe-column :title="$t('pages.redis_cache_monitor.args')" min-width="260">
             <template #default="{ row }">
               <code
                 v-if="(row.args ?? []).length > 0"
@@ -254,8 +260,8 @@
               </code>
               <span v-else>-</span>
             </template>
-          </ElTableColumn>
-        </ElTable>
+          </vxe-column>
+        </vxe-table>
       </div>
 
       <div class="text-xs text-slate-400 dark:text-slate-500">
@@ -267,7 +273,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { ElButton, ElEmpty, ElIcon, ElInput, ElMessage, ElSkeleton, ElTable, ElTableColumn, ElTag } from "element-plus";
+import { ElButton, ElEmpty, ElIcon, ElInput, ElMessage, ElSkeleton, ElTag } from "element-plus";
 import {
   ArrowDown,
   ArrowRight,
