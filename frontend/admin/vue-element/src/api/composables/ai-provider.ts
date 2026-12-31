@@ -35,3 +35,8 @@ export async function updateAiProvider(id: string, values: Record<string, any>) 
 export async function deleteAiProvider(id: string) {
   return apiClient.aiProviderService.Delete({ id });
 }
+
+/** 测试已保存的 AI 提供商连通性 */
+export async function testAiProviderConnection(id: string) {
+  return apiClient.aiProviderService.TestConnection({ id });
+}

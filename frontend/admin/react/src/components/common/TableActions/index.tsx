@@ -41,6 +41,8 @@ export interface TableAction {
   onClick: (record: any) => void;
   danger?: boolean;
   success?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
   confirm?: TableActionConfirm;
   /** 行内按钮的 Tooltip 提示（仅行内；溢出进「更多」菜单后不渲染 Tooltip） */
   tooltip?: ReactNode;
@@ -81,6 +83,8 @@ export default function TableActions({ record, actions, maxInline = 3 }: TableAc
       type="link"
       size="small"
       danger={item.danger}
+      loading={item.loading}
+      disabled={item.disabled}
       icon={item.icon}
       style={item.success ? { color: 'var(--gowind-success-text)' } : undefined}
       onClick={onClick}

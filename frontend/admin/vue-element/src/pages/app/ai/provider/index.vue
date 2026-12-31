@@ -61,6 +61,42 @@
         </ElTag>
         <ElTag v-else size="small">{{ t("pages.ai_provider.enabledOff") }}</ElTag>
       </template>
+
+      <!-- 操作列（自定义插槽以支持单行测试连接 loading 与禁用状态） -->
+      <template #action="scope: any">
+        <div class="flex items-center justify-center gap-1">
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            :icon="Connection"
+            :loading="testingId === scope.row.id"
+            :disabled="testingId !== undefined && testingId !== scope.row.id"
+            @click.stop="handleTestConnection(scope.row)"
+          >
+            {{ t("pages.ai_provider.testConnection") }}
+          </ElButton>
+          <ElButton
+            link
+            type="primary"
+            size="small"
+            :icon="EditPen"
+            @click.stop="handleEdit(scope.row)"
+          >
+            {{ t("common.button.edit") }}
+          </ElButton>
+          <ElPopconfirm
+            :title="t('pages.ai_provider.deleteConfirmTitle')"
+            @confirm="handleDelete(scope.row)"
+          >
+            <template #reference>
+              <ElButton link type="danger" size="small" :icon="Delete" @click.stop>
+                {{ t("common.button.delete") }}
+              </ElButton>
+            </template>
+          </ElPopconfirm>
+        </div>
+      </template>
     </ProPage>
 
     <AiProviderDrawer ref="drawerRef" @success="handleSuccess" />
@@ -69,20 +105,25 @@
 
 <script lang="ts" setup>
 import { computed, markRaw, ref } from "vue";
-import { CopyDocument, Plus } from "@element-plus/icons-vue";
-import { ElButton, ElMessage, ElTag, ElTooltip } from "element-plus";
+import { Connection, CopyDocument, Delete, EditPen, Plus } from "@element-plus/icons-vue";
+import { ElButton, ElMessage, ElPopconfirm, ElTag, ElTooltip } from "element-plus";
 import { useI18n } from "@go-wind/admin-element";
 import ProPage from "@/components/Pro/ProPage/index.vue";
 import type { ProPageConfig } from "@/components/Pro/ProPage/types";
 import AiProviderDrawer from "./ai-provider-drawer.vue";
 import { PaginationQuery } from "@go-wind/admin-core";
 import type { aiservicev1_AiProvider as AiProvider } from "@/api/generated/admin/service/v1";
-import { deleteAiProvider, fetchListAiProviders } from "@/api/composables";
+import {
+  deleteAiProvider,
+  fetchListAiProviders,
+  testAiProviderConnection,
+} from "@/api/composables";
 
 const { t } = useI18n();
 
 const pageRef = ref();
 const drawerRef = ref();
+const testingId = ref<string | undefined>(undefined);
 
 const pageConfig = computed<ProPageConfig>(() => ({
   skeleton: true,
@@ -165,12 +206,8 @@ const pageConfig = computed<ProPageConfig>(() => ({
         prop: "action",
         label: t("common.table.action"),
         fixed: "right",
-        width: 150,
-        cellType: "tool",
-        buttons: [
-          { name: "edit", label: t("common.button.edit"), icon: "lucide:pen-line" },
-          { name: "delete", label: t("common.button.delete"), icon: "lucide:trash-2", attrs: { type: "danger" } },
-        ],
+        width: 230,
+        slotName: "action",
       },
     ],
   },
@@ -197,6 +234,49 @@ function handleAdd() {
 
 function handleEdit(row: AiProvider) {
   drawerRef.value?.open({ create: false, row });
+}
+
+async function handleDelete(row: AiProvider) {
+  if (!row.id) return;
+  try {
+    await deleteAiProvider(row.id);
+    ElMessage.success(t("common.message.deleteSuccess"));
+    pageRef.value?.refresh();
+  } catch (error) {
+    console.error("delete ai provider failed:", error);
+    ElMessage.error(error instanceof Error ? error.message : t("common.message.deleteFailed"));
+  }
+}
+
+async function handleTestConnection(row: AiProvider) {
+  if (!row.id || testingId.value !== undefined) return;
+  testingId.value = row.id;
+  try {
+    const res = await testAiProviderConnection(row.id);
+    if (res.ok) {
+      ElMessage.success(
+        t("pages.ai_provider.testConnectionSuccess", {
+          model: res.model || "-",
+          latencyMs: res.latencyMs ?? 0,
+        }),
+      );
+    } else {
+      ElMessage.error(
+        t("pages.ai_provider.testConnectionFailed", {
+          error: res.errorMessage || "-",
+        }),
+      );
+    }
+  } catch (error) {
+    console.error("test ai provider connection failed:", error);
+    ElMessage.error(
+      error instanceof Error
+        ? error.message
+        : t("pages.ai_provider.testConnectionError"),
+    );
+  } finally {
+    testingId.value = undefined;
+  }
 }
 
 function handleSuccess() {

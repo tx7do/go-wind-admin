@@ -1950,6 +1950,10 @@ export interface AiProviderService {
   Delete(
     request: aiservicev1_DeleteAiProviderRequest,
   ): Promise<wellKnownEmpty>;
+  // 测试 AI 提供商连接
+  TestConnection(
+    request: aiservicev1_TestAiProviderRequest,
+  ): Promise<aiservicev1_TestAiProviderResponse>;
 }
 
 export function createAiProviderServiceClient(
@@ -2077,6 +2081,19 @@ export function createAiProviderServiceClient(
         method: 'Delete',
       }) as Promise<wellKnownEmpty>;
     },
+    TestConnection(request) {
+      if (request.id === undefined || request.id === null) {
+        throw new Error('missing required field request.id');
+      }
+      const path = `/admin/v1/ai/providers/${request.id}/test`;
+      const bodyMap = { ...request } as Record<string, unknown>;
+      delete bodyMap["id"];
+      const body = JSON.stringify(bodyMap);
+      return transport.unary(path, 'POST', body, {
+        service: 'AiProviderService',
+        method: 'TestConnection',
+      }) as Promise<aiservicev1_TestAiProviderResponse>;
+    },
   };
 }
 // 查询 AI 提供商列表 - 回应
@@ -2137,6 +2154,19 @@ export type aiservicev1_UpdateAiProviderRequest = {
 // 删除 AI 提供商 - 请求
 export type aiservicev1_DeleteAiProviderRequest = {
   id?: string;
+};
+
+// 测试 AI 提供商连接 - 请求
+export type aiservicev1_TestAiProviderRequest = {
+  id: string | undefined;
+};
+
+// 测试 AI 提供商连接 - 回应
+export type aiservicev1_TestAiProviderResponse = {
+  errorMessage: string | undefined;
+  latencyMs: number | undefined;
+  model: string | undefined;
+  ok: boolean | undefined;
 };
 
 // 智能问数服务（NL → 只读 SQL → 结构化结果）

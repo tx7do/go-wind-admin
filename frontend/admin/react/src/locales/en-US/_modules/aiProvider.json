@@ -45,5 +45,9 @@
   "endpoint": "Endpoint",
   "sectionBasic": "Basic Info",
   "sectionAuth": "Auth & Advanced",
-  "sectionStatus": "Status & Notes"
+  "sectionStatus": "Status & Notes",
+  "testConnection": "Test",
+  "testConnectionSuccess": "Connected ({{model}}, {{latencyMs}} ms)",
+  "testConnectionFailed": "Connection failed: {{error}}",
+  "testConnectionError": "Test connection request failed"
 }

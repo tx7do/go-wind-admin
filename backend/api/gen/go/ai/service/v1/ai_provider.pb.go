@@ -634,6 +634,120 @@ func (x *CountAiProviderResponse) GetCount() int64 {
 	return 0
 }
 
+// 测试 AI 提供商连接 - 请求
+type TestAiProviderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 提供商ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestAiProviderRequest) Reset() {
+	*x = TestAiProviderRequest{}
+	mi := &file_ai_service_v1_ai_provider_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestAiProviderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestAiProviderRequest) ProtoMessage() {}
+
+func (x *TestAiProviderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ai_service_v1_ai_provider_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestAiProviderRequest.ProtoReflect.Descriptor instead.
+func (*TestAiProviderRequest) Descriptor() ([]byte, []int) {
+	return file_ai_service_v1_ai_provider_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TestAiProviderRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+// 测试 AI 提供商连接 - 回应
+type TestAiProviderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ok            bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`                                        // 是否连接成功
+	Model         string                 `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`                                   // 实际测试的模型名称
+	LatencyMs     uint32                 `protobuf:"varint,3,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`         // 响应耗时（毫秒）
+	ErrorMessage  string                 `protobuf:"bytes,4,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"` // 失败时的错误信息
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestAiProviderResponse) Reset() {
+	*x = TestAiProviderResponse{}
+	mi := &file_ai_service_v1_ai_provider_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestAiProviderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestAiProviderResponse) ProtoMessage() {}
+
+func (x *TestAiProviderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ai_service_v1_ai_provider_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestAiProviderResponse.ProtoReflect.Descriptor instead.
+func (*TestAiProviderResponse) Descriptor() ([]byte, []int) {
+	return file_ai_service_v1_ai_provider_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *TestAiProviderResponse) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *TestAiProviderResponse) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *TestAiProviderResponse) GetLatencyMs() uint32 {
+	if x != nil {
+		return x.LatencyMs
+	}
+	return 0
+}
+
+func (x *TestAiProviderResponse) GetErrorMessage() string {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return ""
+}
+
 var File_ai_service_v1_ai_provider_proto protoreflect.FileDescriptor
 
 const file_ai_service_v1_ai_provider_proto_rawDesc = "" +
@@ -727,14 +841,23 @@ const file_ai_service_v1_ai_provider_proto_rawDesc = "" +
 	"\n" +
 	"\bquery_by\"/\n" +
 	"\x17CountAiProviderResponse\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x03R\x05count2\xda\x03\n" +
+	"\x05count\x18\x01 \x01(\x03R\x05count\":\n" +
+	"\x15TestAiProviderRequest\x12!\n" +
+	"\x02id\x18\x01 \x01(\x03B\x11\xbaG\x0e\x92\x02\v提供商IDR\x02id\"\xff\x01\n" +
+	"\x16TestAiProviderResponse\x12(\n" +
+	"\x02ok\x18\x01 \x01(\bB\x18\xbaG\x15\x92\x02\x12是否连接成功R\x02ok\x127\n" +
+	"\x05model\x18\x02 \x01(\tB!\xbaG\x1e\x92\x02\x1b实际测试的模型名称R\x05model\x12=\n" +
+	"\n" +
+	"latency_ms\x18\x03 \x01(\rB\x1e\xbaG\x1b\x92\x02\x18响应耗时（毫秒）R\tlatencyMs\x12C\n" +
+	"\rerror_message\x18\x04 \x01(\tB\x1e\xbaG\x1b\x92\x02\x18失败时的错误信息R\ferrorMessage2\xbb\x04\n" +
 	"\x11AiProviderService\x12J\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a%.ai.service.v1.ListAiProviderResponse\"\x00\x12L\n" +
 	"\x05Count\x12\x19.pagination.PagingRequest\x1a&.ai.service.v1.CountAiProviderResponse\"\x00\x12G\n" +
 	"\x03Get\x12#.ai.service.v1.GetAiProviderRequest\x1a\x19.ai.service.v1.AiProvider\"\x00\x12J\n" +
 	"\x06Create\x12&.ai.service.v1.CreateAiProviderRequest\x1a\x16.google.protobuf.Empty\"\x00\x12J\n" +
 	"\x06Update\x12&.ai.service.v1.UpdateAiProviderRequest\x1a\x16.google.protobuf.Empty\"\x00\x12J\n" +
-	"\x06Delete\x12&.ai.service.v1.DeleteAiProviderRequest\x1a\x16.google.protobuf.Empty\"\x00B\xa7\x01\n" +
+	"\x06Delete\x12&.ai.service.v1.DeleteAiProviderRequest\x1a\x16.google.protobuf.Empty\"\x00\x12_\n" +
+	"\x0eTestConnection\x12$.ai.service.v1.TestAiProviderRequest\x1a%.ai.service.v1.TestAiProviderResponse\"\x00B\xa7\x01\n" +
 	"\x11com.ai.service.v1B\x0fAiProviderProtoP\x01Z+go-wind-admin/api/gen/go/ai/service/v1;aipb\xa2\x02\x03ASX\xaa\x02\rAi.Service.V1\xca\x02\rAi\\Service\\V1\xe2\x02\x19Ai\\Service\\V1\\GPBMetadata\xea\x02\x0fAi::Service::V1b\x06proto3"
 
 var (
@@ -750,7 +873,7 @@ func file_ai_service_v1_ai_provider_proto_rawDescGZIP() []byte {
 }
 
 var file_ai_service_v1_ai_provider_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_ai_service_v1_ai_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_ai_service_v1_ai_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_ai_service_v1_ai_provider_proto_goTypes = []any{
 	(AiProvider_ModelType)(0),       // 0: ai.service.v1.AiProvider.ModelType
 	(*AiProvider)(nil),              // 1: ai.service.v1.AiProvider
@@ -760,35 +883,39 @@ var file_ai_service_v1_ai_provider_proto_goTypes = []any{
 	(*UpdateAiProviderRequest)(nil), // 5: ai.service.v1.UpdateAiProviderRequest
 	(*DeleteAiProviderRequest)(nil), // 6: ai.service.v1.DeleteAiProviderRequest
 	(*CountAiProviderResponse)(nil), // 7: ai.service.v1.CountAiProviderResponse
-	(*timestamppb.Timestamp)(nil),   // 8: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),   // 9: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),        // 10: pagination.PagingRequest
-	(*emptypb.Empty)(nil),           // 11: google.protobuf.Empty
+	(*TestAiProviderRequest)(nil),   // 8: ai.service.v1.TestAiProviderRequest
+	(*TestAiProviderResponse)(nil),  // 9: ai.service.v1.TestAiProviderResponse
+	(*timestamppb.Timestamp)(nil),   // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),   // 11: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),        // 12: pagination.PagingRequest
+	(*emptypb.Empty)(nil),           // 13: google.protobuf.Empty
 }
 var file_ai_service_v1_ai_provider_proto_depIdxs = []int32{
 	0,  // 0: ai.service.v1.AiProvider.model_type:type_name -> ai.service.v1.AiProvider.ModelType
-	8,  // 1: ai.service.v1.AiProvider.created_at:type_name -> google.protobuf.Timestamp
-	8,  // 2: ai.service.v1.AiProvider.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 3: ai.service.v1.AiProvider.deleted_at:type_name -> google.protobuf.Timestamp
+	10, // 1: ai.service.v1.AiProvider.created_at:type_name -> google.protobuf.Timestamp
+	10, // 2: ai.service.v1.AiProvider.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 3: ai.service.v1.AiProvider.deleted_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: ai.service.v1.ListAiProviderResponse.items:type_name -> ai.service.v1.AiProvider
-	9,  // 5: ai.service.v1.GetAiProviderRequest.view_mask:type_name -> google.protobuf.FieldMask
+	11, // 5: ai.service.v1.GetAiProviderRequest.view_mask:type_name -> google.protobuf.FieldMask
 	1,  // 6: ai.service.v1.CreateAiProviderRequest.data:type_name -> ai.service.v1.AiProvider
 	1,  // 7: ai.service.v1.UpdateAiProviderRequest.data:type_name -> ai.service.v1.AiProvider
-	9,  // 8: ai.service.v1.UpdateAiProviderRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10, // 9: ai.service.v1.AiProviderService.List:input_type -> pagination.PagingRequest
-	10, // 10: ai.service.v1.AiProviderService.Count:input_type -> pagination.PagingRequest
+	11, // 8: ai.service.v1.UpdateAiProviderRequest.update_mask:type_name -> google.protobuf.FieldMask
+	12, // 9: ai.service.v1.AiProviderService.List:input_type -> pagination.PagingRequest
+	12, // 10: ai.service.v1.AiProviderService.Count:input_type -> pagination.PagingRequest
 	3,  // 11: ai.service.v1.AiProviderService.Get:input_type -> ai.service.v1.GetAiProviderRequest
 	4,  // 12: ai.service.v1.AiProviderService.Create:input_type -> ai.service.v1.CreateAiProviderRequest
 	5,  // 13: ai.service.v1.AiProviderService.Update:input_type -> ai.service.v1.UpdateAiProviderRequest
 	6,  // 14: ai.service.v1.AiProviderService.Delete:input_type -> ai.service.v1.DeleteAiProviderRequest
-	2,  // 15: ai.service.v1.AiProviderService.List:output_type -> ai.service.v1.ListAiProviderResponse
-	7,  // 16: ai.service.v1.AiProviderService.Count:output_type -> ai.service.v1.CountAiProviderResponse
-	1,  // 17: ai.service.v1.AiProviderService.Get:output_type -> ai.service.v1.AiProvider
-	11, // 18: ai.service.v1.AiProviderService.Create:output_type -> google.protobuf.Empty
-	11, // 19: ai.service.v1.AiProviderService.Update:output_type -> google.protobuf.Empty
-	11, // 20: ai.service.v1.AiProviderService.Delete:output_type -> google.protobuf.Empty
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
+	8,  // 15: ai.service.v1.AiProviderService.TestConnection:input_type -> ai.service.v1.TestAiProviderRequest
+	2,  // 16: ai.service.v1.AiProviderService.List:output_type -> ai.service.v1.ListAiProviderResponse
+	7,  // 17: ai.service.v1.AiProviderService.Count:output_type -> ai.service.v1.CountAiProviderResponse
+	1,  // 18: ai.service.v1.AiProviderService.Get:output_type -> ai.service.v1.AiProvider
+	13, // 19: ai.service.v1.AiProviderService.Create:output_type -> google.protobuf.Empty
+	13, // 20: ai.service.v1.AiProviderService.Update:output_type -> google.protobuf.Empty
+	13, // 21: ai.service.v1.AiProviderService.Delete:output_type -> google.protobuf.Empty
+	9,  // 22: ai.service.v1.AiProviderService.TestConnection:output_type -> ai.service.v1.TestAiProviderResponse
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -813,7 +940,7 @@ func file_ai_service_v1_ai_provider_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ai_service_v1_ai_provider_proto_rawDesc), len(file_ai_service_v1_ai_provider_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

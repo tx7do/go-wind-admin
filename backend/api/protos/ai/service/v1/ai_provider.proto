@@ -29,6 +29,9 @@ service AiProviderService {
 
   // 删除 AI 提供商
   rpc Delete (DeleteAiProviderRequest) returns (google.protobuf.Empty) {}
+
+  // 测试 AI 提供商连接
+  rpc TestConnection (TestAiProviderRequest) returns (TestAiProviderResponse) {}
 }
 
 // AI 模型提供商（一行 = 一个可调用的模型端点配置）
@@ -179,4 +182,35 @@ message DeleteAiProviderRequest {
 
 message CountAiProviderResponse {
   int64 count = 1; // 提供商数量
+}
+
+// 测试 AI 提供商连接 - 请求
+message TestAiProviderRequest {
+  int64 id = 1 [
+    json_name = "id",
+    (gnostic.openapi.v3.property) = {description: "提供商ID"}
+  ]; // 提供商ID
+}
+
+// 测试 AI 提供商连接 - 回应
+message TestAiProviderResponse {
+  bool ok = 1 [
+    json_name = "ok",
+    (gnostic.openapi.v3.property) = {description: "是否连接成功"}
+  ]; // 是否连接成功
+
+  string model = 2 [
+    json_name = "model",
+    (gnostic.openapi.v3.property) = {description: "实际测试的模型名称"}
+  ]; // 实际测试的模型名称
+
+  uint32 latency_ms = 3 [
+    json_name = "latencyMs",
+    (gnostic.openapi.v3.property) = {description: "响应耗时（毫秒）"}
+  ]; // 响应耗时（毫秒）
+
+  string error_message = 4 [
+    json_name = "errorMessage",
+    (gnostic.openapi.v3.property) = {description: "失败时的错误信息"}
+  ]; // 失败时的错误信息
 }

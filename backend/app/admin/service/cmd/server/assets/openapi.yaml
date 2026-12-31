@@ -1266,6 +1266,31 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /admin/v1/ai/providers/{id}/test:
+        post:
+            tags:
+                - AiProviderService
+            description: 测试 AI 提供商连接
+            operationId: AiProviderService_TestConnection
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TestAiProviderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TestAiProviderResponse'
     /admin/v1/ai/query/ask:
         post:
             tags:
@@ -15545,6 +15570,30 @@ components:
                         $ref: '#/components/schemas/QuotaUsage'
                     description: 配额上限列表
             description: 租户用量与配额
+        TestAiProviderRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 提供商ID
+            description: 测试 AI 提供商连接 - 请求
+        TestAiProviderResponse:
+            type: object
+            properties:
+                ok:
+                    type: boolean
+                    description: 是否连接成功
+                model:
+                    type: string
+                    description: 实际测试的模型名称
+                latencyMs:
+                    type: integer
+                    description: 响应耗时（毫秒）
+                    format: uint32
+                errorMessage:
+                    type: string
+                    description: 失败时的错误信息
+            description: 测试 AI 提供商连接 - 回应
         TestDispatchNotificationRequest:
             type: object
             properties:

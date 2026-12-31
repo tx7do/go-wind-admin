@@ -46,4 +46,12 @@ service AiProviderService {
       delete: "/admin/v1/ai/providers/{id}"
     };
   }
+
+  // 测试 AI 提供商连接
+  rpc TestConnection (ai.service.v1.TestAiProviderRequest) returns (ai.service.v1.TestAiProviderResponse) {
+    option (google.api.http) = {
+      post: "/admin/v1/ai/providers/{id}/test"
+      body: "*"
+    };
+  }
 }

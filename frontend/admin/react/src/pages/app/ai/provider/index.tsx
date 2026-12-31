@@ -4,12 +4,16 @@ import { ListTable } from '@go-wind/admin-react';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { Button, Tag, Tooltip, Typography, App } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined, CloudOutlined, LaptopOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, PlusOutlined, CloudOutlined, LaptopOutlined, ApiOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiProvider as AiProvider } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@go-wind/admin-react';
-import { fetchListAiProviders, useDeleteAiProvider } from '@/api/hooks/ai-provider';
+import {
+  fetchListAiProviders,
+  useDeleteAiProvider,
+  useTestAiProviderConnection,
+} from '@/api/hooks/ai-provider';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@go-wind/admin-react';
 import AiProviderDrawer from './components/AiProviderDrawer';
@@ -23,6 +27,27 @@ export default function AiProviderPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<AiProvider | undefined>(undefined);
+  const [testingId, setTestingId] = useState<string | undefined>(undefined);
+
+  const testMutation = useTestAiProviderConnection({
+    onSuccess: (res) => {
+      if (res.ok) {
+        message.success(
+          t('testConnectionSuccess', {
+            model: res.model || '-',
+            latencyMs: res.latencyMs ?? 0,
+          }),
+        );
+      } else {
+        message.error(t('testConnectionFailed', { error: res.errorMessage || '-' }));
+      }
+    },
+    onError: (error: Error) => {
+      console.error('test ai provider connection failed', error);
+      message.error(error.message || t('testConnectionError'));
+    },
+    onSettled: () => setTestingId(undefined),
+  });
 
   const deleteMutation = useDeleteAiProvider({
     onSuccess: () => {
@@ -143,12 +168,24 @@ export default function AiProviderPage() {
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      width: 230,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
           actions={[
+            {
+              key: 'test',
+              label: t('testConnection'),
+              icon: <ApiOutlined />,
+              loading: testingId === record.id,
+              disabled: testingId !== undefined && testingId !== record.id,
+              onClick: () => {
+                if (!record.id) return;
+                setTestingId(record.id);
+                testMutation.mutate({ id: record.id });
+              },
+            },
             {
               key: 'edit',
               label: t('common:button.edit'),

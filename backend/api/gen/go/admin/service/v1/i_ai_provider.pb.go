@@ -28,13 +28,14 @@ var File_admin_service_v1_i_ai_provider_proto protoreflect.FileDescriptor
 
 const file_admin_service_v1_i_ai_provider_proto_rawDesc = "" +
 	"\n" +
-	"$admin/service/v1/i_ai_provider.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x1fai/service/v1/ai_provider.proto2\xb7\x04\n" +
+	"$admin/service/v1/i_ai_provider.proto\x12\x10admin.service.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1epagination/v1/pagination.proto\x1a\x1fai/service/v1/ai_provider.proto2\xc4\x05\n" +
 	"\x11AiProviderService\x12h\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a%.ai.service.v1.ListAiProviderResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/admin/v1/ai/providers\x12j\n" +
 	"\x03Get\x12#.ai.service.v1.GetAiProviderRequest\x1a\x19.ai.service.v1.AiProvider\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/admin/v1/ai/providers/{id}\x12k\n" +
 	"\x06Create\x12&.ai.service.v1.CreateAiProviderRequest\x1a\x16.google.protobuf.Empty\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/admin/v1/ai/providers\x12p\n" +
 	"\x06Update\x12&.ai.service.v1.UpdateAiProviderRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/admin/v1/ai/providers/{id}\x12m\n" +
-	"\x06Delete\x12&.ai.service.v1.DeleteAiProviderRequest\x1a\x16.google.protobuf.Empty\"#\x82\xd3\xe4\x93\x02\x1d*\x1b/admin/v1/ai/providers/{id}B\xbd\x01\n" +
+	"\x06Delete\x12&.ai.service.v1.DeleteAiProviderRequest\x1a\x16.google.protobuf.Empty\"#\x82\xd3\xe4\x93\x02\x1d*\x1b/admin/v1/ai/providers/{id}\x12\x8a\x01\n" +
+	"\x0eTestConnection\x12$.ai.service.v1.TestAiProviderRequest\x1a%.ai.service.v1.TestAiProviderResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /admin/v1/ai/providers/{id}/testB\xbd\x01\n" +
 	"\x14com.admin.service.v1B\x10IAiProviderProtoP\x01Z1go-wind-admin/api/gen/go/admin/service/v1;adminpb\xa2\x02\x03ASX\xaa\x02\x10Admin.Service.V1\xca\x02\x10Admin\\Service\\V1\xe2\x02\x1cAdmin\\Service\\V1\\GPBMetadata\xea\x02\x12Admin::Service::V1b\x06proto3"
 
 var file_admin_service_v1_i_ai_provider_proto_goTypes = []any{
@@ -43,9 +44,11 @@ var file_admin_service_v1_i_ai_provider_proto_goTypes = []any{
 	(*v11.CreateAiProviderRequest)(nil), // 2: ai.service.v1.CreateAiProviderRequest
 	(*v11.UpdateAiProviderRequest)(nil), // 3: ai.service.v1.UpdateAiProviderRequest
 	(*v11.DeleteAiProviderRequest)(nil), // 4: ai.service.v1.DeleteAiProviderRequest
-	(*v11.ListAiProviderResponse)(nil),  // 5: ai.service.v1.ListAiProviderResponse
-	(*v11.AiProvider)(nil),              // 6: ai.service.v1.AiProvider
-	(*emptypb.Empty)(nil),               // 7: google.protobuf.Empty
+	(*v11.TestAiProviderRequest)(nil),   // 5: ai.service.v1.TestAiProviderRequest
+	(*v11.ListAiProviderResponse)(nil),  // 6: ai.service.v1.ListAiProviderResponse
+	(*v11.AiProvider)(nil),              // 7: ai.service.v1.AiProvider
+	(*emptypb.Empty)(nil),               // 8: google.protobuf.Empty
+	(*v11.TestAiProviderResponse)(nil),  // 9: ai.service.v1.TestAiProviderResponse
 }
 var file_admin_service_v1_i_ai_provider_proto_depIdxs = []int32{
 	0, // 0: admin.service.v1.AiProviderService.List:input_type -> pagination.PagingRequest
@@ -53,13 +56,15 @@ var file_admin_service_v1_i_ai_provider_proto_depIdxs = []int32{
 	2, // 2: admin.service.v1.AiProviderService.Create:input_type -> ai.service.v1.CreateAiProviderRequest
 	3, // 3: admin.service.v1.AiProviderService.Update:input_type -> ai.service.v1.UpdateAiProviderRequest
 	4, // 4: admin.service.v1.AiProviderService.Delete:input_type -> ai.service.v1.DeleteAiProviderRequest
-	5, // 5: admin.service.v1.AiProviderService.List:output_type -> ai.service.v1.ListAiProviderResponse
-	6, // 6: admin.service.v1.AiProviderService.Get:output_type -> ai.service.v1.AiProvider
-	7, // 7: admin.service.v1.AiProviderService.Create:output_type -> google.protobuf.Empty
-	7, // 8: admin.service.v1.AiProviderService.Update:output_type -> google.protobuf.Empty
-	7, // 9: admin.service.v1.AiProviderService.Delete:output_type -> google.protobuf.Empty
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
+	5, // 5: admin.service.v1.AiProviderService.TestConnection:input_type -> ai.service.v1.TestAiProviderRequest
+	6, // 6: admin.service.v1.AiProviderService.List:output_type -> ai.service.v1.ListAiProviderResponse
+	7, // 7: admin.service.v1.AiProviderService.Get:output_type -> ai.service.v1.AiProvider
+	8, // 8: admin.service.v1.AiProviderService.Create:output_type -> google.protobuf.Empty
+	8, // 9: admin.service.v1.AiProviderService.Update:output_type -> google.protobuf.Empty
+	8, // 10: admin.service.v1.AiProviderService.Delete:output_type -> google.protobuf.Empty
+	9, // 11: admin.service.v1.AiProviderService.TestConnection:output_type -> ai.service.v1.TestAiProviderResponse
+	6, // [6:12] is the sub-list for method output_type
+	0, // [0:6] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

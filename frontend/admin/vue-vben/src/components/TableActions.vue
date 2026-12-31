@@ -44,6 +44,8 @@ export interface TableAction {
   onClick: (row: any) => void;
   danger?: boolean;
   success?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
   confirm?: TableActionConfirm;
   /** 行内按钮的 Tooltip 提示（仅行内；溢出进「更多」菜单后不渲染 Tooltip） */
   tooltip?: string;
@@ -112,6 +114,8 @@ function menuItems() {
           type="link"
           size="small"
           :danger="item.danger"
+          :loading="item.loading"
+          :disabled="item.disabled"
           :class="{ 'success-link': item.success }"
           :icon="item.icon"
           @click.stop
@@ -124,6 +128,8 @@ function menuItems() {
         type="link"
         size="small"
         :danger="item.danger"
+        :loading="item.loading"
+        :disabled="item.disabled"
         :class="{ 'success-link': item.success }"
         :icon="item.icon"
         @click.stop
@@ -137,6 +143,8 @@ function menuItems() {
           type="link"
           size="small"
           :danger="item.danger"
+          :loading="item.loading"
+          :disabled="item.disabled"
           :class="{ 'success-link': item.success }"
           :icon="item.icon"
           @click.stop="run(item)"
@@ -149,6 +157,8 @@ function menuItems() {
         type="link"
         size="small"
         :danger="item.danger"
+        :loading="item.loading"
+        :disabled="item.disabled"
         :class="{ 'success-link': item.success }"
         :icon="item.icon"
         @click.stop="run(item)"

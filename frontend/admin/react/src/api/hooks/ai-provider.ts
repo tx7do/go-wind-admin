@@ -7,6 +7,8 @@ import type {
   aiservicev1_CreateAiProviderRequest,
   aiservicev1_DeleteAiProviderRequest,
   aiservicev1_ListAiProviderResponse,
+  aiservicev1_TestAiProviderRequest,
+  aiservicev1_TestAiProviderResponse,
 } from '@/api/generated/admin/service/v1';
 
 // 1. useListAiProviders — 需要响应式数据的组件用
@@ -69,4 +71,14 @@ export function useDeleteAiProvider(
   options?: UseMutationOptions<{}, Error, aiservicev1_DeleteAiProviderRequest>,
 ) {
   return useMutation({ mutationFn: (req) => apiClient.aiProviderService.Delete(req), ...options });
+}
+
+// 7. useTestAiProviderConnection — 测试已保存供应商连通性
+export function useTestAiProviderConnection(
+  options?: UseMutationOptions<aiservicev1_TestAiProviderResponse, Error, aiservicev1_TestAiProviderRequest>,
+) {
+  return useMutation({
+    mutationFn: (req) => apiClient.aiProviderService.TestConnection(req),
+    ...options,
+  });
 }

@@ -34,5 +34,10 @@
   "notSet": "未设置",
   "sectionBasic": "基础信息",
   "sectionAuth": "认证与高级配置",
-  "sectionStatus": "状态与备注"
+  "sectionStatus": "状态与备注",
+  "testConnection": "测试连接",
+  "testConnectionSuccess": "连接成功（{model}，耗时 {latencyMs} ms）",
+  "testConnectionFailed": "连接失败：{error}",
+  "testConnectionError": "测试连接请求失败",
+  "deleteConfirmTitle": "确认删除"
 }

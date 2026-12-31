@@ -3,7 +3,9 @@ package service
 import (
 	"context"
 	"strings"
+	"time"
 
+	"github.com/sashabaranov/go-openai"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	bLogger "github.com/tx7do/kratos-bootstrap/logger"
@@ -123,6 +125,82 @@ func (s *AiProviderService) Delete(ctx context.Context, req *aiV1.DeleteAiProvid
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil
+}
+
+const (
+	// testConnectionDefaultTimeout 测试连接默认超时（避免按钮长时间卡住）。
+	testConnectionDefaultTimeout = 15 * time.Second
+	testConnectionMaxTimeout     = 30 * time.Second
+)
+
+// TestConnection 测试已保存的 AI 提供商连通性（发一次极轻量 ChatCompletion，不落会话表）。
+// 仅平台管理员可调用；鉴权/参数/不存在返回错误码，其余配置与上游失败统一放进响应体的
+// ok=false + errorMessage，便于前端直接呈现排障信息。
+func (s *AiProviderService) TestConnection(ctx context.Context, req *aiV1.TestAiProviderRequest) (*aiV1.TestAiProviderResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "ai provider test connection"); err != nil {
+		return nil, err
+	}
+	if req == nil || req.GetId() == 0 {
+		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	provider, err := s.repo.GetEntityByID(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+
+	modelName := ptrStrOr(provider.ModelName, "")
+	if modelName == "" {
+		return &aiV1.TestAiProviderResponse{
+			Ok:           false,
+			ErrorMessage: "model name is not configured",
+		}, nil
+	}
+
+	client, err := newOpenAIClientForProvider(ctx, provider)
+	if err != nil {
+		return &aiV1.TestAiProviderResponse{
+			Ok:           false,
+			Model:        modelName,
+			ErrorMessage: err.Error(),
+		}, nil
+	}
+
+	timeout := testConnectionDefaultTimeout
+	if provider.TimeoutSeconds != nil && *provider.TimeoutSeconds > 0 {
+		custom := time.Duration(*provider.TimeoutSeconds) * time.Second
+		if custom > testConnectionMaxTimeout {
+			custom = testConnectionMaxTimeout
+		}
+		timeout = custom
+	}
+	testCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	start := time.Now()
+	_, err = client.CreateChatCompletion(testCtx, openai.ChatCompletionRequest{
+		Model: modelName,
+		Messages: []openai.ChatCompletionMessage{
+			{Role: openai.ChatMessageRoleUser, Content: "ping"},
+		},
+		MaxTokens: 1,
+	})
+	latencyMs := uint32(time.Since(start).Milliseconds())
+	if err != nil {
+		s.log.Warnf(ctx, "ai provider test connection failed: id=%d model=%s latency=%dms: %v", provider.ID, modelName, latencyMs, err)
+		return &aiV1.TestAiProviderResponse{
+			Ok:           false,
+			Model:        modelName,
+			LatencyMs:    latencyMs,
+			ErrorMessage: err.Error(),
+		}, nil
+	}
+
+	return &aiV1.TestAiProviderResponse{
+		Ok:        true,
+		Model:     modelName,
+		LatencyMs: latencyMs,
+	}, nil
 }
 
 // sealApiKey 加密明文 key 并生成脱敏 hint（Create 路径）。

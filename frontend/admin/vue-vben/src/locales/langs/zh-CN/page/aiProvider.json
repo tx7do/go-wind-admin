@@ -40,5 +40,9 @@
   },
   "copyFailed": "复制失败",
   "deleteFailed": "删除失败",
-  "saveFailed": "保存失败"
+  "saveFailed": "保存失败",
+  "testConnection": "测试连接",
+  "testConnectionSuccess": "连接成功（{model}，耗时 {latencyMs} ms）",
+  "testConnectionFailed": "连接失败：{error}",
+  "testConnectionError": "测试连接请求失败"
 }

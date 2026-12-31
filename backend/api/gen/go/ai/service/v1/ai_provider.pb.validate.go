@@ -1114,3 +1114,217 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = CountAiProviderResponseValidationError{}
+
+// Validate checks the field values on TestAiProviderRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *TestAiProviderRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on TestAiProviderRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// TestAiProviderRequestMultiError, or nil if none found.
+func (m *TestAiProviderRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *TestAiProviderRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Id
+
+	if len(errors) > 0 {
+		return TestAiProviderRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// TestAiProviderRequestMultiError is an error wrapping multiple validation
+// errors returned by TestAiProviderRequest.ValidateAll() if the designated
+// constraints aren't met.
+type TestAiProviderRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m TestAiProviderRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m TestAiProviderRequestMultiError) AllErrors() []error { return m }
+
+// TestAiProviderRequestValidationError is the validation error returned by
+// TestAiProviderRequest.Validate if the designated constraints aren't met.
+type TestAiProviderRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e TestAiProviderRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e TestAiProviderRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e TestAiProviderRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e TestAiProviderRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e TestAiProviderRequestValidationError) ErrorName() string {
+	return "TestAiProviderRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e TestAiProviderRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sTestAiProviderRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = TestAiProviderRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = TestAiProviderRequestValidationError{}
+
+// Validate checks the field values on TestAiProviderResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *TestAiProviderResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on TestAiProviderResponse with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// TestAiProviderResponseMultiError, or nil if none found.
+func (m *TestAiProviderResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *TestAiProviderResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Ok
+
+	// no validation rules for Model
+
+	// no validation rules for LatencyMs
+
+	// no validation rules for ErrorMessage
+
+	if len(errors) > 0 {
+		return TestAiProviderResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// TestAiProviderResponseMultiError is an error wrapping multiple validation
+// errors returned by TestAiProviderResponse.ValidateAll() if the designated
+// constraints aren't met.
+type TestAiProviderResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m TestAiProviderResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m TestAiProviderResponseMultiError) AllErrors() []error { return m }
+
+// TestAiProviderResponseValidationError is the validation error returned by
+// TestAiProviderResponse.Validate if the designated constraints aren't met.
+type TestAiProviderResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e TestAiProviderResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e TestAiProviderResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e TestAiProviderResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e TestAiProviderResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e TestAiProviderResponseValidationError) ErrorName() string {
+	return "TestAiProviderResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e TestAiProviderResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sTestAiProviderResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = TestAiProviderResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = TestAiProviderResponseValidationError{}

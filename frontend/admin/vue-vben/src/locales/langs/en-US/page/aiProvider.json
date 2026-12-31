@@ -40,5 +40,9 @@
   },
   "copyFailed": "Copy failed",
   "deleteFailed": "Delete failed",
-  "saveFailed": "Save failed"
+  "saveFailed": "Save failed",
+  "testConnection": "Test",
+  "testConnectionSuccess": "Connected ({model}, {latencyMs} ms)",
+  "testConnectionFailed": "Connection failed: {error}",
+  "testConnectionError": "Test connection request failed"
 }

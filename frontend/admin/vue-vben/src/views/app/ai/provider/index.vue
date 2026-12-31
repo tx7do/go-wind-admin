@@ -10,13 +10,19 @@ import {
   LucideFilePenLine,
   LucidePlus,
   LucideTrash2,
+  LucideZap,
 } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { Button, message, Tag, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { PaginationQuery, deleteAiProvider, fetchListAiProviders } from '#/api';
+import {
+  PaginationQuery,
+  deleteAiProvider,
+  fetchListAiProviders,
+  testAiProviderConnection,
+} from '#/api';
 import type { aiservicev1_AiProvider as AiProvider } from '#/api/generated/admin/service/v1';
 import TableActions from '#/components/TableActions.vue';
 import type { TableAction } from '#/components/TableActions.vue';
@@ -166,7 +172,7 @@ const gridOptions: VxeGridProps<AiProvider> = {
       field: 'action',
       fixed: 'right',
       slots: { default: 'action' },
-      width: 150,
+      width: 230,
     },
   ],
 };
@@ -204,8 +210,49 @@ async function handleDelete(row: AiProvider) {
   }
 }
 
-function buildRowActions(): TableAction[] {
+const testingId = ref<string | undefined>(undefined);
+
+async function handleTestConnection(row: AiProvider) {
+  if (!row.id || testingId.value !== undefined) return;
+  testingId.value = row.id;
+  try {
+    const res = await testAiProviderConnection(row.id);
+    if (res.ok) {
+      message.success(
+        $t('page.aiProvider.testConnectionSuccess', {
+          model: res.model || '-',
+          latencyMs: res.latencyMs ?? 0,
+        }),
+      );
+    } else {
+      message.error(
+        $t('page.aiProvider.testConnectionFailed', {
+          error: res.errorMessage || '-',
+        }),
+      );
+    }
+  } catch (error) {
+    console.error('test ai provider connection failed:', error);
+    message.error(
+      error instanceof Error
+        ? error.message
+        : $t('page.aiProvider.testConnectionError'),
+    );
+  } finally {
+    testingId.value = undefined;
+  }
+}
+
+function buildRowActions(row: AiProvider): TableAction[] {
   return [
+    {
+      key: 'test',
+      label: $t('page.aiProvider.testConnection'),
+      icon: h(LucideZap),
+      loading: testingId.value === row.id,
+      disabled: testingId.value !== undefined && testingId.value !== row.id,
+      onClick: handleTestConnection,
+    },
     {
       key: 'edit',
       label: $t('common.edit'),
@@ -333,7 +380,7 @@ function endpointText(row: AiProvider): string {
         <span v-else class="text-slate-400">-</span>
       </template>
       <template #action="{ row }">
-        <TableActions :row="row" :actions="buildRowActions()" />
+        <TableActions :row="row" :actions="buildRowActions(row)" />
       </template>
     </Grid>
     <Drawer />

@@ -13,6 +13,9 @@ package service
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -249,4 +252,135 @@ func TestAiProviderService_Delete(t *testing.T) {
 	_, err = svc.Delete(opCtx, nil)
 	require.Error(t, err, "nil 请求体应被拒绝")
 	require.Contains(t, err.Error(), "invalid parameter")
+}
+
+// TestAiProviderService_TestConnection 验证测试连接：
+// 1) 非平台管理员拒绝；2) 参数/不存在守卫；3) 缺模型名/缺 Key 返回 ok=false；
+// 4) 指向 mock OpenAI 兼容端点时成功返回 ok=true 与耗时；5) 上游错误返回 ok=false 与错误详情。
+func TestAiProviderService_TestConnection(t *testing.T) {
+	entClient := enttest.NewEntClientForTest(t)
+	svc := newAiProviderServiceForTest(t, entClient)
+	ctx := enttest.NewSystemContext(context.Background())
+	opCtx := aiProviderOperator(ctx, 84)
+	tenantCtx := auth.NewContext(ctx, &authenticationV1.UserTokenPayload{
+		UserId:          99,
+		TenantId:        trans.Ptr(int64(1)),
+		IsPlatformAdmin: trans.Ptr(false),
+	})
+
+	// 1. 非平台管理员拒绝
+	_, err := svc.TestConnection(tenantCtx, &aiV1.TestAiProviderRequest{Id: 1})
+	require.Error(t, err, "非平台管理员不得调用测试连接")
+
+	// 2. 入参守卫与不存在
+	_, err = svc.TestConnection(opCtx, nil)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid parameter")
+	_, err = svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: 0})
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "invalid parameter")
+	_, err = svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: 999999})
+	require.Error(t, err)
+
+	// 3. 缺模型名
+	_, err = svc.Create(opCtx, &aiV1.CreateAiProviderRequest{
+		Data: &aiV1.AiProvider{
+			Name:      trans.Ptr("无模型名"),
+			ModelType: aiV1.AiProvider_CLOUD.Enum(),
+			ApiKey:    trans.Ptr("sk-test-123456"),
+			IsEnabled: trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	noModelRow, err := entClient.Client().AiProvider.Query().Where(aiprovider.NameEQ("无模型名")).Only(ctx)
+	require.NoError(t, err)
+	resp, err := svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: noModelRow.ID})
+	require.NoError(t, err)
+	require.False(t, resp.GetOk())
+	require.Contains(t, resp.GetErrorMessage(), "model name")
+
+	// 4. 云端缺 API Key
+	_, err = svc.Create(opCtx, &aiV1.CreateAiProviderRequest{
+		Data: &aiV1.AiProvider{
+			Name:      trans.Ptr("云端无密钥"),
+			ModelType: aiV1.AiProvider_CLOUD.Enum(),
+			ModelName: trans.Ptr("mock-model"),
+			IsEnabled: trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	noKeyRow, err := entClient.Client().AiProvider.Query().Where(aiprovider.NameEQ("云端无密钥")).Only(ctx)
+	require.NoError(t, err)
+	resp, err = svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: noKeyRow.ID})
+	require.NoError(t, err)
+	require.False(t, resp.GetOk())
+	require.Contains(t, resp.GetErrorMessage(), "api key")
+
+	// 5. mock OpenAI 兼容端点：成功
+	mockOK := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "/v1/chat/completions", r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"id":      "chatcmpl-test",
+			"object":  "chat.completion",
+			"created": 1700000000,
+			"model":   "mock-model",
+			"choices": []map[string]any{
+				{
+					"index":         0,
+					"message":       map[string]any{"role": "assistant", "content": "ok"},
+					"finish_reason": "stop",
+				},
+			},
+		})
+	}))
+	defer mockOK.Close()
+
+	_, err = svc.Create(opCtx, &aiV1.CreateAiProviderRequest{
+		Data: &aiV1.AiProvider{
+			Name:      trans.Ptr("成功端点"),
+			ModelType: aiV1.AiProvider_CLOUD.Enum(),
+			ModelName: trans.Ptr("mock-model"),
+			BaseUrl:   trans.Ptr(mockOK.URL + "/v1"),
+			ApiKey:    trans.Ptr("sk-mock-123456"),
+			IsEnabled: trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	okRow, err := entClient.Client().AiProvider.Query().Where(aiprovider.NameEQ("成功端点")).Only(ctx)
+	require.NoError(t, err)
+	resp, err = svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: okRow.ID})
+	require.NoError(t, err)
+	require.True(t, resp.GetOk(), "mock 端点正常返回时 ok 应为 true: %s", resp.GetErrorMessage())
+	require.Equal(t, "mock-model", resp.GetModel())
+	require.Empty(t, resp.GetErrorMessage())
+
+	// 6. mock OpenAI 兼容端点：上游 500
+	mockFail := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error": map[string]any{"message": "invalid api key"},
+		})
+	}))
+	defer mockFail.Close()
+
+	_, err = svc.Create(opCtx, &aiV1.CreateAiProviderRequest{
+		Data: &aiV1.AiProvider{
+			Name:      trans.Ptr("失败端点"),
+			ModelType: aiV1.AiProvider_CLOUD.Enum(),
+			ModelName: trans.Ptr("mock-model"),
+			BaseUrl:   trans.Ptr(mockFail.URL + "/v1"),
+			ApiKey:    trans.Ptr("sk-bad-123456"),
+			IsEnabled: trans.Ptr(true),
+		},
+	})
+	require.NoError(t, err)
+	failRow, err := entClient.Client().AiProvider.Query().Where(aiprovider.NameEQ("失败端点")).Only(ctx)
+	require.NoError(t, err)
+	resp, err = svc.TestConnection(opCtx, &aiV1.TestAiProviderRequest{Id: failRow.ID})
+	require.NoError(t, err)
+	require.False(t, resp.GetOk())
+	require.Equal(t, "mock-model", resp.GetModel())
+	require.Contains(t, resp.GetErrorMessage(), "invalid api key")
 }
