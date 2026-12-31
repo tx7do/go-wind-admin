@@ -245,7 +245,7 @@ async function handleSubmit(values: Record<string, any>) {
   <!-- 对齐 react / vue-element：标题与表单统一收进 24px 圆角认证大面板 -->
   <div>
     <div
-      class="rounded-3xl border border-border bg-card p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+      class="login-card rounded-3xl border border-[#e5eaf2] bg-white p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:border-[#1e2d45] dark:bg-[#0f1726] dark:shadow-[0_24px_64px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.05)]"
     >
       <div class="mb-6">
         <template v-if="tenantBranding">
@@ -276,9 +276,9 @@ async function handleSubmit(values: Record<string, any>) {
         </template>
       </div>
 
-      <!-- 平台登录 / 租户登录 分段切换（同心圆角 + 凹槽轨道 + 实面滑块） -->
+      <!-- 平台登录 / 租户登录 分段切换（去双线框：深凹槽无边 + 单层通透白α微边滑块） -->
       <div
-        class="mb-6 grid grid-cols-2 rounded-[10px] bg-[#eef2f7] p-[3px] dark:bg-[#0b0f19] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]"
+        class="login-mode-switch mb-6 grid grid-cols-2 rounded-[10px] border border-[#e5eaf2] bg-[#f1f5f9] p-[3px] dark:border-transparent dark:bg-[#0b1220]"
         role="tablist"
       >
         <button
@@ -287,10 +287,10 @@ async function handleSubmit(values: Record<string, any>) {
           :aria-selected="loginMode === 'platform'"
           :class="
             loginMode === 'platform'
-              ? 'bg-white text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:bg-[#1e293b] dark:text-[#f8fafc] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]'
-              : 'bg-transparent text-muted-foreground hover:text-foreground'
+              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/10 dark:text-[#f8fafc]'
+              : 'border border-transparent bg-transparent text-[#64748b] hover:text-[#0f172a] dark:text-[#7c8ea8] dark:hover:text-[#cbd5e1]'
           "
-          class="min-h-[34px] cursor-pointer rounded-[7px] border-0 text-[13px] font-medium leading-[34px] transition-all duration-200"
+          class="min-h-[34px] cursor-pointer rounded-[7px] text-[13px] font-medium leading-[32px] transition-all duration-150"
           @click="handleModeChange('platform')"
         >
           {{ $t('page.auth.platformLogin') }}
@@ -301,10 +301,10 @@ async function handleSubmit(values: Record<string, any>) {
           :aria-selected="loginMode === 'tenant'"
           :class="
             loginMode === 'tenant'
-              ? 'bg-white text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:bg-[#1e293b] dark:text-[#f8fafc] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]'
-              : 'bg-transparent text-muted-foreground hover:text-foreground'
+              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/10 dark:text-[#f8fafc]'
+              : 'border border-transparent bg-transparent text-[#64748b] hover:text-[#0f172a] dark:text-[#7c8ea8] dark:hover:text-[#cbd5e1]'
           "
-          class="min-h-[34px] cursor-pointer rounded-[7px] border-0 text-[13px] font-medium leading-[34px] transition-all duration-200"
+          class="min-h-[34px] cursor-pointer rounded-[7px] text-[13px] font-medium leading-[32px] transition-all duration-150"
           @click="handleModeChange('tenant')"
         >
           {{ $t('page.auth.tenantLogin') }}
@@ -356,10 +356,37 @@ async function handleSubmit(values: Record<string, any>) {
   color: #374151;
 }
 html.dark .login-auth-form form label {
-  color: #dce3ed;
+  color: #e2e8f0;
+}
+html.dark .login-mode-switch .is-active {
+  background-color: #1b2940;
+  box-shadow: none;
+}
+html.dark .login-auth-form input.border-input {
+  background-color: #131e31 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+html.dark .login-auth-form input.border-input::placeholder {
+  color: #6b7f99 !important;
+}
+html.dark .login-auth-form input.border-input:not(:focus):hover {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background-color: #16233a !important;
+}
+html.dark .login-auth-form input.border-input:focus {
+  border-color: #006be6 !important;
+  background-color: #16233a !important;
+  box-shadow: 0 0 0 3px rgba(0, 107, 230, 0.2) !important;
 }
 .login-auth-form button[aria-label='login'] {
   height: 44px;
   border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 107, 230, 0.35);
 }
 </style>
