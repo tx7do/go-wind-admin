@@ -21,7 +21,7 @@ func newJSCacheFuncs(t *testing.T) (map[string]any, *miniredis.Miniredis) {
 	mr := miniredis.RunT(t)
 	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
 	t.Cleanup(func() { _ = rdb.Close() })
-	mod := ModuleCache(rdb, bLogger.NewHelper(bLogger.NopLogger()))
+	mod := ModuleCache(rdb, bLogger.NewHelper(bLogger.NopLogger()), "")
 	return mod.Funcs, mr
 }
 
@@ -33,7 +33,7 @@ func jsFunc[T any](t *testing.T, funcs map[string]any, name string) T {
 }
 
 func TestModuleCache_NilClient(t *testing.T) {
-	mod := ModuleCache(nil, nil)
+	mod := ModuleCache(nil, nil, "")
 	require.Equal(t, "cache", mod.Name)
 	require.Empty(t, mod.Funcs, "nil rdb must produce an empty (fail-closed) module")
 }
@@ -319,7 +319,7 @@ func BenchmarkModuleCache_SetGetString(b *testing.B) {
 	defer mr.Close()
 	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
 	defer func() { _ = rdb.Close() }()
-	mod := ModuleCache(rdb, nil)
+	mod := ModuleCache(rdb, nil, "")
 	set := mod.Funcs["set"].(func(string, any, ...int) (bool, error))
 	get := mod.Funcs["get"].(func(string) (any, error))
 
@@ -353,7 +353,7 @@ func BenchmarkModuleCache_ScriptCacheKey(b *testing.B) {
 	defer mr.Close()
 	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
 	defer func() { _ = rdb.Close() }()
-	mod := ModuleCache(rdb, nil)
+	mod := ModuleCache(rdb, nil, "")
 	exists := mod.Funcs["exists"].(func(string) (bool, error))
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {

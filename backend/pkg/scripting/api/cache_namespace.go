@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -22,6 +23,10 @@ import (
 //   - keys 模式同样加前缀 + 改 SCAN 限量，扫不出命名空间外的键，也不会阻塞实例。
 const (
 	scriptCacheKeyPrefix = "script:"
+	// scriptTenantCacheKeyPrefix 租户沙箱脚本的独立命名空间前缀。
+	// 与平台脚本的 script: 彻底互不为前缀，防止平台键 "tenant-1:foo" 与租户 1 的 "foo" 碰撞，
+	// 也防止租户之间通过前缀/SCAN 越权读写彼此的缓存键。
+	scriptTenantCacheKeyPrefix = "script_tenant:"
 	// scriptCacheMaxKeys keys 扫描返回的键数上限。
 	scriptCacheMaxKeys = 200
 	// scriptCacheMaxValueSize set 写入值（序列化后）的大小上限。
@@ -30,32 +35,58 @@ const (
 	scriptCacheMaxKeyLength = 512
 )
 
-// scriptCacheKey 把脚本侧的 key 归一到 script: 命名空间。
+// scriptCacheNamespacePrefix 计算最终的命名空间前缀：
+//   - scopePrefix 为空：平台脚本沿用 "script:"；
+//   - scopePrefix 非空：租户沙箱落入 "script_tenant:{scope}:"（与平台命名空间完全隔离）。
+func scriptCacheNamespacePrefix(scopePrefix string) string {
+	scope := strings.TrimSpace(strings.Trim(scopePrefix, "/:"))
+	if scope == "" {
+		return scriptCacheKeyPrefix
+	}
+	return scriptTenantCacheKeyPrefix + scope + ":"
+}
+
+// scriptCacheKey 把平台脚本侧的 key 归一到 script: 命名空间。
 // 仅做长度校验与前缀拼接，脚本无法通过任何输入逃出命名空间。
 func scriptCacheKey(key string) (string, error) {
+	return scriptCacheKeyForScope("", key)
+}
+
+// scriptCacheKeyForScope 把脚本侧的 key 归一到对应作用域的命名空间。
+func scriptCacheKeyForScope(scopePrefix, key string) (string, error) {
 	if key == "" {
 		return "", errCacheNamespace("cache key is empty")
 	}
-	full := scriptCacheKeyPrefix + key
+	full := scriptCacheNamespacePrefix(scopePrefix) + key
 	if len(full) > scriptCacheMaxKeyLength {
 		return "", errCacheNamespace("cache key too long (max %d bytes)", scriptCacheMaxKeyLength)
 	}
 	return full, nil
 }
 
-// scriptCachePattern 把 keys 的匹配模式归一到 script: 命名空间。
+// scriptCachePattern 把平台脚本 keys 的匹配模式归一到 script: 命名空间。
 // "*" 之类的全量模式也只会落在 "script:*" 内。
 func scriptCachePattern(pattern string) (string, error) {
+	return scriptCachePatternForScope("", pattern)
+}
+
+// scriptCachePatternForScope 把 keys 的匹配模式归一到对应作用域的命名空间。
+func scriptCachePatternForScope(scopePrefix, pattern string) (string, error) {
 	if pattern == "" {
 		return "", errCacheNamespace("cache key pattern is empty")
 	}
-	return scriptCacheKeyPrefix + pattern, nil
+	return scriptCacheNamespacePrefix(scopePrefix) + pattern, nil
 }
 
-// scriptCacheScanKeys 用 SCAN 按 pattern 扫描命名空间内的键，最多返回 scriptCacheMaxKeys 个。
+// scriptCacheScanKeys 用 SCAN 按 pattern 扫描平台命名空间内的键，最多返回 scriptCacheMaxKeys 个。
 // 取代 KEYS 命令（KEYS 在大库上会阻塞整个 Redis 实例）。
 func scriptCacheScanKeys(ctx context.Context, rdb *redis.Client, pattern string) ([]string, error) {
-	full, err := scriptCachePattern(pattern)
+	return scriptCacheScanKeysForScope(ctx, rdb, "", pattern)
+}
+
+// scriptCacheScanKeysForScope 用 SCAN 按 pattern 扫描对应作用域命名空间内的键，最多返回 scriptCacheMaxKeys 个。
+func scriptCacheScanKeysForScope(ctx context.Context, rdb *redis.Client, scopePrefix, pattern string) ([]string, error) {
+	full, err := scriptCachePatternForScope(scopePrefix, pattern)
 	if err != nil {
 		return nil, err
 	}

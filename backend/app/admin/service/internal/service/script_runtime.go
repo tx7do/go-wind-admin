@@ -478,10 +478,12 @@ func (r *ScriptRuntime) TestRun(ctx context.Context, language, name, source stri
 	cfg.EngineType = eng.ScriptEngine().GetType()
 	cfg.ScriptDir = ""
 	cfg.Sandbox = true
-	// 租户沙箱的 oss 对象前缀：AI 智能体 script 节点等租户上下文执行时，脚本的对象
-	// 视图压进 tenant-{id}/ 前缀，跨租户对象不可见（外部上报 issue-2 follow-up；
-	// 平台上下文不加前缀——试运行已收归平台管理员）。
-	cfg.OSSScopePrefix = ossScopePrefixForContext(ctx)
+	// 租户沙箱的 oss / cache 作用域前缀：AI 智能体 script 节点等租户上下文执行时，
+	// 脚本的 OSS 对象视图压进 tenant-{id}/ 前缀，缓存键落入 script_tenant:tenant-{id}:
+	// 独立命名空间，跨租户与平台资产不可见；平台上下文不加前缀——试运行已收归平台管理员。
+	scopePrefix := ossScopePrefixForContext(ctx)
+	cfg.OSSScopePrefix = scopePrefix
+	cfg.CacheScopePrefix = scopePrefix
 	sandbox := scripting.NewEngine(&cfg, r.logger)
 	sandbox.SetRedis(r.redisClient)
 	sandbox.SetOSS(r.ossClient)

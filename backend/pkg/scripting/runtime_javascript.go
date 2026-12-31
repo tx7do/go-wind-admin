@@ -85,7 +85,7 @@ func (b *JSBinder) Bind(eng gsEngine.Engine, deps *RuntimeDeps) error {
 
 	// 注入有依赖模块（真实现：与 Lua 侧 kratos_cache / kratos_eventbus / kratos_oss 功能对齐）
 	if deps.Rdb != nil {
-		if err := eng.RegisterModule(jsModuleCache, api.ModuleCache(deps.Rdb, deps.Logger).Funcs); err != nil {
+		if err := eng.RegisterModule(jsModuleCache, api.ModuleCache(deps.Rdb, deps.Logger, deps.CacheScopePrefix).Funcs); err != nil {
 			return fmt.Errorf("js bind module %s: %w", jsModuleCache, err)
 		}
 	}

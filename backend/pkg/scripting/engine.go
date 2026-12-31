@@ -94,6 +94,11 @@ type Config struct {
 	// 对象键一律落在 {prefix}/ 下（租户沙箱视图，跨租户对象不可见）。
 	// 常驻引擎恒为空（平台钩子脚本本就跨租户，且脚本管理收归平台管理员）。
 	OSSScopePrefix string
+
+	// CacheScopePrefix 一次性沙箱引擎的 cache 命名空间隔离：非空时 cache 模块的
+	// 键一律落在 script_tenant:{prefix}: 下（与平台 script: 及其他租户完全隔离）。
+	// 常驻引擎恒为空（平台钩子脚本沿用 script:）。
+	CacheScopePrefix string
 }
 
 // DefaultConfig 返回默认配置。
@@ -215,7 +220,8 @@ func (e *Engine) buildBindHook(binder RuntimeBinder) gsEngine.RuntimeHook {
 			Rdb:             e.rdb,
 			EventBusManager: e.eventbusManager,
 			OSSClient:       e.ossClient,
-			OSSScopePrefix:  e.config.OSSScopePrefix,
+			OSSScopePrefix:   e.config.OSSScopePrefix,
+			CacheScopePrefix: e.config.CacheScopePrefix,
 			AI:              e.aiCompleter,
 			Orchestrator:    e,
 			// P2 修复：外部 goroutine（事件总线处理器）触碰共享 VM 必须经

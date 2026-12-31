@@ -16,15 +16,17 @@ import (
 // RegisterCache registers the Redis cache API for Lua as a requireable module
 func RegisterCache(L *lua.LState, rdb *redis.Client, logger *bLogger.Helper) {
 	// Register in package.preload so it can be required
-	L.PreloadModule("kratos_cache", LoaderCache(rdb, logger))
+	L.PreloadModule("kratos_cache", LoaderCache(rdb, logger, ""))
 }
 
 // LoaderCache 返回 cache 模块（kratos_cache）的 loader，供 go-scripts 引擎 RegisterModule 使用。
 // rdb 为 nil 时返回空模块。
 //
-// 所有 key 均经 scriptCacheKey 自动归一到 script: 命名空间（见 cache_namespace.go）：
+// 所有 key 均经 scriptCacheKeyForScope 自动归一到命名空间（见 cache_namespace.go）：
+//   - scopePrefix 为空：平台脚本落入 script: 命名空间；
+//   - scopePrefix 非空：租户沙箱落入 script_tenant:{scope}: 命名空间（与平台及其他租户完全隔离）。
 // Redis 里另存着平台令牌/MFA 密钥/验证码等资产键，脚本不得触及。
-func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
+func LoaderCache(rdb *redis.Client, logger *bLogger.Helper, scopePrefix string) lua.LGFunction {
 	return func(L *lua.LState) int {
 		if rdb == nil {
 			L.Push(L.NewTable())
@@ -35,7 +37,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.get(key)
 		cacheModule.RawSetString("get", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))
@@ -69,7 +71,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.set(key, value, ttl_seconds)
 		cacheModule.RawSetString("set", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(kerr.Error()))
@@ -128,7 +130,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.delete(key)
 		cacheModule.RawSetString("delete", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(kerr.Error()))
@@ -149,7 +151,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.exists(key)
 		cacheModule.RawSetString("exists", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LBool(false))
 				return 1
@@ -168,7 +170,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.expire(key, ttl_seconds)
 		cacheModule.RawSetString("expire", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(kerr.Error()))
@@ -190,7 +192,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.incr(key)
 		cacheModule.RawSetString("incr", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))
@@ -211,7 +213,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.decr(key)
 		cacheModule.RawSetString("decr", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))
@@ -232,7 +234,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.incrby(key, increment)
 		cacheModule.RawSetString("incrby", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))
@@ -254,7 +256,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.ttl(key) - Get remaining TTL in seconds
 		cacheModule.RawSetString("ttl", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNumber(-2)) // Key doesn't exist
 				return 1
@@ -283,7 +285,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 		cacheModule.RawSetString("keys", L.NewFunction(func(L *lua.LState) int {
 			pattern := L.CheckString(1)
 
-			keys, err := scriptCacheScanKeys(context.Background(), rdb, pattern)
+			keys, err := scriptCacheScanKeysForScope(context.Background(), rdb, scopePrefix, pattern)
 			if err != nil {
 				logger.Errorf(context.Background(), "cache.keys error: %v", err)
 				L.Push(lua.LNil)
@@ -303,7 +305,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.hget(key, field) - Get hash field
 		cacheModule.RawSetString("hget", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))
@@ -329,7 +331,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.hset(key, field, value) - Set hash field
 		cacheModule.RawSetString("hset", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LBool(false))
 				L.Push(lua.LString(kerr.Error()))
@@ -358,7 +360,7 @@ func LoaderCache(rdb *redis.Client, logger *bLogger.Helper) lua.LGFunction {
 
 		// cache.hgetall(key) - Get all hash fields
 		cacheModule.RawSetString("hgetall", L.NewFunction(func(L *lua.LState) int {
-			key, kerr := scriptCacheKey(L.CheckString(1))
+			key, kerr := scriptCacheKeyForScope(scopePrefix, L.CheckString(1))
 			if kerr != nil {
 				L.Push(lua.LNil)
 				L.Push(lua.LString(kerr.Error()))

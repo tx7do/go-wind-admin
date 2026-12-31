@@ -15,9 +15,11 @@ import (
 // 约定：Go 函数返回 (T, error) 时，goja 会把非 nil error 转成 JS 异常，脚本用 try/catch 处理。
 // rdb 为 nil 时返回不含函数的空模块。
 //
-// 所有 key 均经 scriptCacheKey 自动归一到 script: 命名空间（见 cache_namespace.go）：
+// 所有 key 均经 scriptCacheKeyForScope 自动归一到命名空间（见 cache_namespace.go）：
+//   - scopePrefix 为空：平台脚本落入 script: 命名空间；
+//   - scopePrefix 非空：租户沙箱落入 script_tenant:{scope}: 命名空间（与平台及其他租户完全隔离）。
 // Redis 里另存着平台令牌/MFA 密钥/验证码等资产键，脚本不得触及。
-func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef {
+func ModuleCache(rdb *redis.Client, logger *bLogger.Helper, scopePrefix string) hostmodule.ModuleDef {
 	if rdb == nil {
 		return hostmodule.ModuleDef{Name: "cache", Funcs: map[string]any{}}
 	}
@@ -34,7 +36,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 		Funcs: map[string]any{
 			// get(key) → 值（JSON 自动解码）| nil
 			"get": func(key string) (any, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return nil, kerr
 				}
@@ -54,7 +56,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 			},
 			// set(key, value, ttl?) → bool；复杂类型序列化为 JSON
 			"set": func(key string, value any, ttl ...int) (bool, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return false, kerr
 				}
@@ -87,7 +89,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return true, nil
 			},
 			"delete": func(key string) (bool, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return false, kerr
 				}
@@ -98,7 +100,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return true, nil
 			},
 			"exists": func(key string) (bool, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return false, kerr
 				}
@@ -110,7 +112,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return count > 0, nil
 			},
 			"expire": func(key string, ttl int) (bool, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return false, kerr
 				}
@@ -122,28 +124,28 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return ok, nil
 			},
 			"incr": func(key string) (int64, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return 0, kerr
 				}
 				return rdb.Incr(bg, rkey).Result()
 			},
 			"decr": func(key string) (int64, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return 0, kerr
 				}
 				return rdb.Decr(bg, rkey).Result()
 			},
 			"incrby": func(key string, increment int) (int64, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return 0, kerr
 				}
 				return rdb.IncrBy(bg, rkey, int64(increment)).Result()
 			},
 			"ttl": func(key string) (int64, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return -2, kerr
 				}
@@ -162,10 +164,10 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 			},
 			// keys(pattern) → 命名空间内的键（SCAN 限量，不阻塞实例）
 			"keys": func(pattern string) ([]string, error) {
-				return scriptCacheScanKeys(bg, rdb, pattern)
+				return scriptCacheScanKeysForScope(bg, rdb, scopePrefix, pattern)
 			},
 			"hget": func(key, field string) (any, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return nil, kerr
 				}
@@ -180,7 +182,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return val, nil
 			},
 			"hset": func(key, field, value string) (bool, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return false, kerr
 				}
@@ -194,7 +196,7 @@ func ModuleCache(rdb *redis.Client, logger *bLogger.Helper) hostmodule.ModuleDef
 				return true, nil
 			},
 			"hgetall": func(key string) (map[string]string, error) {
-				rkey, kerr := scriptCacheKey(key)
+				rkey, kerr := scriptCacheKeyForScope(scopePrefix, key)
 				if kerr != nil {
 					return nil, kerr
 				}

@@ -94,7 +94,7 @@ func (b *LuaBinder) Bind(eng gsEngine.Engine, deps *RuntimeDeps) error {
 		registrations = append(registrations, struct {
 			name    string
 			builder lua.LGFunction
-		}{"kratos_cache", api.LoaderCache(deps.Rdb, deps.Logger)})
+		}{"kratos_cache", api.LoaderCache(deps.Rdb, deps.Logger, deps.CacheScopePrefix)})
 	}
 	if deps.EventBusManager != nil {
 		registrations = append(registrations, struct {
