@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "Normal",
+    "OFF": "Desativado"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "String",
+      "BOOL": "Booleano",
+      "INT": "Inteiro"
+    }
+  },
+  "enable": {
+    "true": "Ativado",
+    "false": "Desabilitado"
+  },
+  "gender": {
+    "MALE": "Masculino",
+    "FEMALE": "Feminino",
+    "SECRET": "Sigiloso"
+  },
+  "successStatus": {
+    "success": "Sucesso",
+    "failed": "Falhou"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "Desabilitado",
+      "NORMAL": "Normal",
+      "PENDING": "Pendente",
+      "LOCKED": "Bloqueado",
+      "EXPIRED": "Expirado",
+      "CLOSED": "Encerrada"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Catálogo",
+      "MENU": "Menu",
+      "BUTTON": "Botão",
+      "EMBEDDED": "Incorporado",
+      "LINK": "Link externo"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Periódico",
+      "Delay": "Atrasada",
+      "WaitResult": "Aguardar resultado"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Lista de bloqueio",
+      "WHITELIST": "Lista branca"
+    },
+    "method": {
+      "IP": "Endereço IP",
+      "REGION": "Região",
+      "TIME": "Hora",
+      "DEVICE": "Dispositivo"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "Departamento",
+      "TEAM": "Equipe",
+      "COMPANY": "Grupo empresarial",
+      "DIVISION": "Divisão",
+      "PROJECT": "Equipe de projeto",
+      "COMMITTEE": "Comitê",
+      "REGION": "Centro regional",
+      "SUBSIDIARY": "Subsidiária",
+      "BRANCH": "Filial",
+      "OTHER": "Outro"
+    },
+    "status": {
+      "ON": "Ativado",
+      "OFF": "Desabilitado"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "Ativado",
+      "OFF": "Desabilitado",
+      "EXPIRED": "Expirado",
+      "FREEZE": "Suspender"
+    },
+    "type": {
+      "TRIAL": "Avaliação",
+      "PAID": "Pago",
+      "INTERNAL": "Interno",
+      "PARTNER": "Parceiro",
+      "CUSTOM": "Personalização"
+    },
+    "auditStatus": {
+      "PENDING": "Pendente",
+      "APPROVED": "Aprovado",
+      "REJECTED": "Rejeitado"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "Perfil integrado",
+      "CUSTOM": "Perfil personalizado"
+    },
+    "dataScope": {
+      "ALL": "Todos",
+      "SELECTED_UNITS": "Personalizado",
+      "UNIT_AND_CHILD": "Departamento e subordinados",
+      "UNIT_ONLY": "Apenas departamento",
+      "SELF": "Apenas o próprio"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Experiência",
+      "ACTIVE": "Ativo",
+      "LEAVE": "Desligado",
+      "RESIGNED": "Demissão voluntária",
+      "TERMINATED": "Demitido",
+      "EXPIRED": "Expirado"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Cargo comum",
+      "LEADER": "Cargo de liderança",
+      "MANAGER": "Cargo de gestão",
+      "INTERN": "Estagiário",
+      "CONTRACT": "Contratado",
+      "OTHER": "Outro"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "Permissão de catálogo",
+      "MENU": "Permissão de menu",
+      "PAGE": "Permissão de página",
+      "BUTTON": "Permissão de botão",
+      "API": "Permissão de API",
+      "DATA": "Permissão de dados"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Sucesso",
+      "FAILED": "Falhou",
+      "PARTIAL": "Parcial",
+      "LOCKED": "Bloqueado"
+    },
+    "actionType": {
+      "LOGIN": "Login do usuário",
+      "LOGOUT": "Logout do usuário",
+      "SESSION_EXPIRED": "Sessão expirada"
+    },
+    "riskLevel": {
+      "LOW": "Risco baixo",
+      "MEDIUM": "Risco médio",
+      "HIGH": "Alto risco"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Falha no login",
+      "UNKNOWN_USER": "Usuário desconhecido",
+      "ANONYMOUS_LOGIN": "Login anônimo",
+      "UNKNOWN_DEVICE": "Dispositivo desconhecido",
+      "MFA_FAILED": "Falha na verificação MFA",
+      "MFA_UNVERIFIED": "MFA não verificada",
+      "IP_MISSING": "IP ausente",
+      "INTERNAL_IP": "IP interno",
+      "EXTERNAL_IP": "IP externo",
+      "PASSWORD_FAILURE": "Senha incorreta",
+      "MFA_FAILURE_REASON": "Motivo da falha de MFA",
+      "NO_SESSION": "Sem sessão",
+      "NO_REQUEST_ID": "ID de solicitação ausente",
+      "HIGH_RISK_SCORE": "Alta pontuação de risco",
+      "MEDIUM_RISK_SCORE": "Pontuação de risco médio",
+      "LOW_RISK_SCORE": "Pontuação de risco baixo"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Criar",
+      "UPDATE": "Atualizar",
+      "DELETE": "Excluir",
+      "READ": "Leitura",
+      "ASSIGN": "Atribuir",
+      "UNASSIGN": "Desatribuir",
+      "EXPORT": "Exportar",
+      "IMPORT": "Importar",
+      "OTHER": "Outro"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Leitura",
+      "INSERT": "Inserir",
+      "UPDATE": "Atualizar",
+      "DELETE": "Excluir",
+      "VIEW": "Visualizar",
+      "BULK_READ": "Leitura em lote",
+      "EXPORT": "Exportar",
+      "IMPORT": "Importar",
+      "DDL_CREATE": "CREATE TABLE",
+      "DDL_ALTER": "ALTER TABLE",
+      "DDL_DROP": "DROP TABLE",
+      "METADATA_READ": "Leitura de metadados",
+      "SCAN": "Varrer",
+      "ADMIN_OPERATION": "OPERAÇÃO ADMINISTRATIVA",
+      "OTHER": "Outro"
+    },
+    "dataCategory": {
+      "USER_DATA": "Dados do usuário",
+      "ORG_DATA": "Dados organizacionais",
+      "ACCESS_CONTROL": "Controle de acesso",
+      "TENANT_DATA": "Dados do locatário",
+      "MESSAGE_DATA": "Mensagens",
+      "AUDIT_LOG": "Logs de auditoria",
+      "SYSTEM_CONFIG": "Configuração do sistema",
+      "UNKNOWN": "Outro"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Conceder permissão",
+      "REVOKE": "Revogar permissão",
+      "UPDATE": "Atualizar permissão",
+      "RESET": "Redefinir permissões",
+      "CREATE": "Criar permissão",
+      "DELETE": "Excluir permissão",
+      "ASSIGN": "Atribuir permissão",
+      "UNASSIGN": "Remover permissão",
+      "BULK_GRANT": "Conceder em lote",
+      "BULK_REVOKE": "Revogar em lote",
+      "EXPIRE": "Expirar permissão",
+      "SUSPEND": "Suspender permissão",
+      "RESUME": "Retomar permissão",
+      "ROLLBACK": "Reverter alteração",
+      "OTHER": "Outro"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Rascunho",
+      "PUBLISHED": "Publicado",
+      "SCHEDULED": "Agendado",
+      "REVOKED": "Revogado",
+      "ARCHIVED": "Arquivado",
+      "DELETED": "Excluído"
+    },
+    "type": {
+      "NOTIFICATION": "Notificação",
+      "PRIVATE": "Privada",
+      "GROUP": "Grupo"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Enviado",
+      "RECEIVED": "Recebido",
+      "READ": "Lida",
+      "REVOKED": "Retirado",
+      "DELETED": "Excluído"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Armazenamento local",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Armazenamento Qiniu Cloud",
+    "TENCENT": "Tencent COS",
+    "BAIDU": "Baidu BOS",
+    "HUAWEI": "Huawei OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob Storage",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Gratuito",
+      "STANDARD": "Padrão",
+      "ENTERPRISE": "Enterprise"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Bloquear login",
+      "FREEZE": "Suspender",
+      "READONLY": "Somente leitura"
+    },
+    "quotaType": {
+      "STORAGE": "Armazenamento",
+      "USER_LIMIT": "Limite de usuários",
+      "API_CALL": "Volume de chamadas de API",
+      "AI_TOKENS": "Tokens de IA"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Código de redefinição de senha",
+      "CONTACT_BIND_CODE": "Código de vinculação do contato",
+      "PHONE_BIND_CODE": "Código de vínculo de telefone",
+      "CHANNEL_TEST_EMAIL": "E-mail de teste do canal",
+      "CHANNEL_TEST_SMS": "Teste de canal de SMS",
+      "CHANNEL_TEST_EXT": "Teste de canal EXT",
+      "INTERNAL_MESSAGE": "Mensagem interna",
+      "MONITOR_ALERT": "Alertas de monitoramento",
+      "PLAN_EXPIRING": "Aviso de expiração do plano",
+      "QUOTA_EXCEEDED": "Alerta de limite de cota",
+      "APPROVAL_FINISHED": "Aprovação concluída"
+    },
+    "channel": {
+      "EMAIL": "E-mail",
+      "SMS": "SMS",
+      "EXT": "Estendido",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Mensagem interna"
+    },
+    "status": {
+      "SENDING": "Enviando",
+      "SENT": "Enviada",
+      "FAILED": "Falha ao enviar",
+      "SKIPPED": "Canal não configurado"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Código de redefinição de senha",
+      "CONTACT_BIND_CODE": "Código de vinculação do contato",
+      "CHANNEL_TEST_EMAIL": "E-mail de teste do canal",
+      "INTERNAL_MESSAGE": "Mensagem interna",
+      "MONITOR_ALERT": "Alertas de monitoramento",
+      "CHANNEL_TEST_SMS": "Teste de canal de SMS",
+      "PHONE_BIND_CODE": "Código de vínculo de celular",
+      "CHANNEL_TEST_EXT": "Teste de canal EXT",
+      "PLAN_EXPIRING": "Aviso de expiração do plano",
+      "QUOTA_EXCEEDED": "Alerta de limite de cota",
+      "APPROVAL_FINISHED": "Aprovação concluída"
+    },
+    "channel": {
+      "EMAIL": "E-mail",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Mensagem interna",
+      "EXT": "Estendido"
+    },
+    "asyncMode": {
+      "ASYNC": "Assíncrono",
+      "SYNC": "Sincronizar"
+    },
+    "enabled": {
+      "ON": "Ativado",
+      "OFF": "Desativado"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Painel",
+    "OPM": "Organização e pessoal",
+    "SYSTEM": "Configuração do sistema",
+    "DICT": "Dicionários",
+    "TENANT": "Gestão de locatários",
+    "PERMISSION": "Permissões",
+    "LOG": "Logs de auditoria",
+    "INTERNAL_MESSAGE": "Mensagens internas",
+    "FILE": "Arquivos",
+    "TASK": "Agendador de tarefas",
+    "WORKFLOW": "Fluxo de trabalho",
+    "AI": "Assistente de IA",
+    "PRINT": "Imprimir"
+  }
+}

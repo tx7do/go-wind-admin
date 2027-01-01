@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "Phân tích dữ liệu",
+    "subtitle": "Tổng quan hoạt động nền tảng, bảo mật đăng nhập và kiểm toán thao tác",
+    "range7d": "7 ngày qua",
+    "range14d": "14 ngày qua",
+    "range30d": "30 ngày qua",
+    "refresh": "Làm mới",
+    "updatedAt": "Cập nhật lúc {{time}}",
+    "noData": "Không có dữ liệu trong khoảng thời gian đã chọn",
+    "vsYesterday": "So với hôm qua",
+    "newUsers7d": "Thêm {{count}} trong 7 ngày qua",
+    "successRate": "Thành công {{rate}}",
+    "failedCount": "Thất bại {{count}}",
+    "tasksEnabled": "Tác vụ định kỳ {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Đăng nhập thành công",
+    "seriesLoginFailed": "Đăng nhập thất bại",
+    "seriesOperation": "Kiểm toán thao tác",
+    "totalOperations": "Tổng thao tác",
+    "loginSuccessRate": "Tỷ lệ thành công",
+    "topActiveUsers": "Người dùng hoạt động nhiều nhất",
+    "topFailedIps": "IP đăng nhập thất bại bất thường",
+    "timesUnit": "{{count}} lần",
+    "failedBadge": "Thất bại {{count}}"
+  },
+  "stats": {
+    "users": "Số lượng người dùng",
+    "visits": "Lượt truy cập",
+    "downloads": "Lượt tải xuống",
+    "usage": "Mức sử dụng",
+    "totalUsers": "Tổng số người dùng",
+    "totalVisits": "Tổng lượt truy cập",
+    "totalDownloads": "Tổng lượt tải",
+    "totalUsage": "Tổng mức sử dụng",
+    "total": "Tổng cộng",
+    "userCount": "Tổng số người dùng",
+    "roleCount": "Tổng số vai trò",
+    "tenantCount": "Tổng số khách thuê",
+    "enabledTasks": "Tác vụ đang bật",
+    "todayLoginCount": "Lượt đăng nhập hôm nay",
+    "todayOperationCount": "Kiểm toán thao tác hôm nay"
+  },
+  "charts": {
+    "visitTrend": "Xu hướng truy cập",
+    "monthlyVisits": "Lượt truy cập theo tháng",
+    "visitCount": "Số lượt truy cập",
+    "visitSource": "Nguồn truy cập",
+    "loginTrend": "Xu hướng đăng nhập và thao tác",
+    "operationActionDistribution": "Phân bố loại thao tác",
+    "loginStatusDistribution": "Độ tin cậy đăng nhập"
+  },
+  "sources": {
+    "searchEngine": "Công cụ tìm kiếm",
+    "directAccess": "Truy cập trực tiếp",
+    "emailMarketing": "Tiếp thị qua email",
+    "allianceAdvertising": "Quảng cáo liên kết"
+  },
+  "categories": {
+    "outsourcing": "Thuê ngoài",
+    "remote": "Từ xa",
+    "customization": "Tùy chỉnh",
+    "technicalSupport": "Hỗ trợ kỹ thuật"
+  },
+  "devices": {
+    "webpage": "Trang web",
+    "other": "Khác",
+    "thirdParty": "Bên thứ ba",
+    "client": "Máy khách",
+    "ipad": "Ipad",
+    "mobile": "Di động"
+  },
+  "data": {
+    "visit": "Truy cập",
+    "trend": "Xu hướng",
+    "monthlyVisitCount": "Lượt truy cập theo tháng"
+  },
+  "months": {
+    "jan": "Tháng 1",
+    "feb": "Tháng 2",
+    "mar": "Tháng 3",
+    "apr": "Tháng 4",
+    "may": "Tháng 5",
+    "jun": "Tháng 6",
+    "jul": "Tháng 7",
+    "aug": "Tháng 8",
+    "sep": "Tháng 9",
+    "oct": "Tháng 10",
+    "nov": "Tháng 11",
+    "dec": "Tháng 12"
+  },
+  "aiInsights": {
+    "title": "Phân tích bảo mật & bất thường",
+    "subtitle": "Chi tiết kiểm toán 24 giờ qua · Khai phá mẫu hành vi",
+    "generate": "Quét ngay",
+    "regenerate": "Quét lại",
+    "empty": "Nhấn \"Quét ngay\" để AI phân tích các mẫu bất thường trong chi tiết kiểm toán 24 giờ qua.",
+    "noAnomaly": "Không phát hiện mẫu hành vi bất thường nào trong 24 giờ qua.",
+    "failed": "Quét thất bại",
+    "assessment": "Đánh giá tổng thể AI",
+    "alerts": {
+      "bruteForce": {
+        "title": "Nghi ngờ dò mật khẩu: tài khoản {{username}} đăng nhập thất bại {{count}} lần trong 24 giờ",
+        "detail": "IP nguồn thất bại gần nhất: {{ip}}. Vui lòng xác nhận xem có phải chủ tài khoản thao tác không; đặt lại mật khẩu và tạm khóa nguồn nếu cần."
+      },
+      "nightOps": {
+        "title": "Hoạt động ngoài giờ thông thường: tài khoản {{username}} đã thực hiện {{count}} thao tác trong khung 00:00-06:00 giờ địa phương",
+        "detail": "Hoạt động vào ban đêm khác với thói quen bình thường. Nếu không phải lịch thay đổi hoặc bảo trì đã lên kế hoạch, vui lòng xác minh với chủ tài khoản."
+      },
+      "failedOps": {
+        "title": "Thao tác thất bại tập trung: tài khoản {{username}} có {{count}} thao tác thất bại trong 24 giờ (tổng {{total}} lần)",
+        "detail": "Thất bại liên tiếp có thể cho thấy thiếu quyền hoặc hành vi dò quét trái phép. Hãy kiểm tra tài nguyên và lý do thất bại trong nhật ký thao tác."
+      },
+      "sensitiveOps": {
+        "title": "Phát hiện {{count}} thao tác nhạy cảm (xóa/xuất/thay đổi quyền)"
+      }
+    },
+    "generatedAt": "Tạo lúc {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Chào buổi sáng",
+      "afternoon": "Chào buổi chiều",
+      "evening": "Chào buổi tối",
+      "night": "Đã khuya rồi",
+      "morningWith": "Chào buổi sáng, {{name}}",
+      "afternoonWith": "Chào buổi chiều, {{name}}",
+      "eveningWith": "Chào buổi tối, {{name}}",
+      "nightWith": "Đã khuya rồi, {{name}}"
+    },
+    "today": "Hôm nay là {{date}}",
+    "quickAccess": {
+      "title": "Lối tắt",
+      "subtitle": "Truy cập nhanh các trang quản trị thường dùng"
+    },
+    "myMessages": {
+      "title": "Tin nhắn của tôi",
+      "unreadCount": "{{count}} chưa đọc",
+      "viewAll": "Xem tất cả",
+      "empty": "Chưa có thông báo"
+    },
+    "mySessions": {
+      "title": "Phiên hoạt động của tôi",
+      "subtitle": "Thiết bị đang đăng nhập bằng tài khoản của bạn",
+      "manage": "Quản lý phiên",
+      "empty": "Chưa có phiên hoạt động",
+      "current": "Thiết bị hiện tại"
+    },
+    "myTodos": {
+      "title": "Việc cần làm của tôi",
+      "subtitle": "Tác vụ quy trình chờ bạn phê duyệt",
+      "viewAll": "Đi tới phê duyệt",
+      "empty": "Chưa có yêu cầu chờ duyệt",
+      "pendingStatus": "Chờ phê duyệt",
+      "instancePrefix": "Phiên bản chạy"
+    },
+    "goAnalytics": "Phân tích dữ liệu"
+  }
+}

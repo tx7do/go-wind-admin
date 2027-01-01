@@ -1,0 +1,77 @@
+{
+  "title": "Arquivos de backup",
+  "alert": {
+    "titlePrefix": "Backup lógico das tabelas principais da plataforma (somente superadmin · isolado em",
+    "titleSuffix": ")",
+    "coveredTables": "Tabelas cobertas: ",
+    "description": "Downloads e operações são autenticados pelo backend e registrados no log de auditoria; a verificação retorna apenas SHA-256 e contagem de linhas, sem expor dados de negócio. Para backup físico completo use",
+    "noRestore": "; a restauração online não está disponível (apenas restauração via CLI em banco vazio)."
+  },
+  "storageNotReady": {
+    "title": "Armazenamento de objetos não está pronto",
+    "description": "O cliente MinIO/OSS não está configurado; não é possível listar nem gerar arquivos de backup."
+  },
+  "stats": {
+    "totalCount": "Total de arquivos",
+    "totalSize": "Tamanho total",
+    "latestBackupAt": "Backup mais recente",
+    "noBackup": "Nenhum backup ainda",
+    "retentionPolicy": "Política de retenção",
+    "retentionDays": "{days} dias",
+    "disabled": "Desabilitado"
+  },
+  "search": {
+    "keyword": "Palavra-chave",
+    "placeholder": "Pesquisar nome de arquivo ou caminho",
+    "triggerNow": "Fazer backup agora"
+  },
+  "table": {
+    "fileName": "Nome do arquivo",
+    "latestProtected": "Mais recente · Protegido",
+    "size": "Tamanho",
+    "lastModified": "Data de envio",
+    "format": "Formato",
+    "etag": "ETag",
+    "actions": "Ações",
+    "verify": "Verificar",
+    "download": "Baixar",
+    "delete": "Excluir",
+    "protectedTip": "Política de proteção: o backup mais recente está protegido e não pode ser excluído",
+    "deleteConfirmTitle": "Confirmar exclusão deste arquivo de backup?",
+    "deleteConfirmOk": "Confirmar exclusão",
+    "cancel": "Cancelar",
+    "emptyText": "Nenhum arquivo de backup em backups/admin/. Clique em \"Fazer backup agora\" no canto superior direito para gerar o primeiro snapshot"
+  },
+  "messages": {
+    "downloadStarted": "Download do arquivo de backup iniciado",
+    "downloadFailed": "Falha no download; verifique suas permissões ou tente novamente mais tarde",
+    "verifyFailed": "Falha na verificação. Verifique o status do armazenamento de objetos",
+    "deleteSuccess": "Arquivo de backup excluído",
+    "deleteFailed": "Falha ao excluir (o backup mais recente é protegido)",
+    "triggerSuccess": "Backup concluído: {objectKey}",
+    "triggerFailed": "Falha no backup manual. Verifique se o banco de dados e o armazenamento de objetos estão prontos"
+  },
+  "triggerModal": {
+    "title": "Executar backup manual",
+    "okText": "Iniciar backup",
+    "cancelText": "Cancelar",
+    "nameLabel": "Prefixo de nome personalizado (opcional)",
+    "nameExtra": "Deixe em branco para usar manual-YYYYMMDD-HHMMSS. Apenas letras, dígitos, hifens e sublinhados permitidos (máx. 48 caracteres).",
+    "namePatternError": "Apenas letras, números, hífens e sublinhados (1 a 48 caracteres)",
+    "namePlaceholder": "Ex.: before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Resultado da verificação de integridade do backup",
+    "close": "Fechar",
+    "validMessage": "Verificação aprovada: estrutura do arquivo compactado e tabelas principais intactas",
+    "invalidMessage": "Falha na verificação",
+    "objectKey": "Chave do objeto",
+    "backupName": "Nome do backup",
+    "exportedAt": "Exportado em",
+    "compressedSize": "Tamanho compactado",
+    "rawSize": "Tamanho descompactado",
+    "sha256": "SHA-256",
+    "tableName": "Tabela principal",
+    "rowCount": "Qtd. de registros"
+  }
+}

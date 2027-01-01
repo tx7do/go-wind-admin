@@ -1,0 +1,18 @@
+{
+  "moduleName": "File",
+  "fileName": "Nama File Asli",
+  "saveFileName": "Nama File Tersimpan",
+  "bucketName": "Bucket",
+  "fileDirectory": "Katalog",
+  "provider": "Penyedia OSS",
+  "fileGuid": "GUID",
+  "extension": "Ekstensi File",
+  "size": "Ukuran",
+  "createdBy": "Diunggah oleh",
+  "createdAt": "Waktu Unggah",
+  "button": {
+    "create": "Buat File",
+    "upload": "Unggah File",
+    "download": "Unduh File"
+  }
+}

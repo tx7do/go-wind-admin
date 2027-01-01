@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Сведения о пользователе",
+  "title": "Сведения о пользователе",
+  "tab": {
+    "basicInfo": "Основная информация",
+    "apiAuditLog": "Журнал аудита API",
+    "internalMessage": "Внутреннее сообщение"
+  },
+  "desc": {
+    "username": "Имя пользователя",
+    "realname": "Полное имя",
+    "nickname": "Псевдоним",
+    "gender": "Пол",
+    "roleNames": "Роли",
+    "mobile": "Мобильный телефон",
+    "email": "Эл. почта",
+    "region": "Регион",
+    "address": "Адрес",
+    "tenantName": "Арендатор",
+    "orgUnitName": "Организация",
+    "positionName": "Должность",
+    "createdAt": "Дата создания",
+    "lastLoginAt": "Последний вход",
+    "lastLoginIp": "Последний IP входа"
+  },
+  "button": {
+    "banAccount": "Отключить аккаунт",
+    "editPassword": "Изменить пароль"
+  },
+  "banConfirmTitle": "Подтвердить отключение",
+  "banConfirmDesc": "Отключить этого пользователя?",
+  "banSuccess": "Учётная запись отключена",
+  "banFailed": "Не удалось отключить аккаунт",
+  "editPasswordTitle": "Изменить пароль",
+  "newPassword": "Новый пароль",
+  "newPasswordPlaceholder": "Введите новый пароль",
+  "confirmPassword": "Подтверждение пароля",
+  "confirmPasswordPlaceholder": "Повторите новый пароль",
+  "passwordMismatch": "Пароли не совпадают",
+  "editPasswordSuccess": "Пароль успешно изменён",
+  "editPasswordFailed": "Не удалось изменить пароль"
+}

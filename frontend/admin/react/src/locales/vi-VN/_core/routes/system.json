@@ -1,0 +1,16 @@
+{
+  "accessKeys": "Thông tin xác thực OpenAPI",
+  "backupArchives": "Lưu trữ sao lưu",
+  "configs": "Quản lý tham số",
+  "dict": "Quản lý từ điển",
+  "files": "Quản lý tệp",
+  "languages": "Quản lý ngôn ngữ",
+  "login-policies": "Chính sách đăng nhập",
+  "monitor-alerts": "Cảnh báo giám sát",
+  "online-sessions": "Người dùng trực tuyến",
+  "print-templates": "Mẫu in",
+  "scripts": "Quản lý script",
+  "server-monitor": "Giám sát máy chủ",
+  "system": "Quản trị hệ thống",
+  "tasks": "Quản lý tác vụ"
+}

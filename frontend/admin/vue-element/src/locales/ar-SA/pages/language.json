@@ -1,0 +1,14 @@
+{
+  "moduleName": "اللغة",
+  "languageName": "اسم اللغة",
+  "languageCode": "رمز اللغة",
+  "nativeName": "الاسم المحلي",
+  "isEnabled": "مفعّل",
+  "isDefault": "افتراضي",
+  "sortOrder": "الترتيب",
+  "createdAt": "تاريخ الإنشاء",
+  "button": {
+    "create": "إنشاء لغة",
+    "update": "تحديث اللغة"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "moduleName": "Право",
+  "name": "Название права",
+  "code": "Код права",
+  "groupId": "Группа",
+  "groupName": "Название группы",
+  "menuIds": "Связанные меню",
+  "apiIds": "Связанные API",
+  "syncPermissions": "Синхронизировать права",
+  "onlySelected": "Только выбранные ({count})",
+  "searchMenuPlaceholder": "Поиск по названию меню...",
+  "searchApiPlaceholder": "Поиск по методу, пути или описанию..."
+}

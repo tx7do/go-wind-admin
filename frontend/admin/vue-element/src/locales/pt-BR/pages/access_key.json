@@ -1,0 +1,25 @@
+{
+  "moduleName": "Credencial de acesso",
+  "name": "Nome da credencial",
+  "namePlaceholder": "Digite o nome da credencial (finalidade)",
+  "requiredName": "O nome da credencial é obrigatório",
+  "accessKey": "Access Key",
+  "status": "Status",
+  "statusMap": {
+    "ON": "Ativado",
+    "OFF": "Desativado"
+  },
+  "expiresAt": "Expira em",
+  "expiresAtHint": "Deixe em branco para não expirar",
+  "lastUsedAt": "Último uso",
+  "secretDialogTitle": "Salve seu segredo (Secret) agora",
+  "secretDialogHint": "O segredo é exibido apenas uma vez em texto simples; o servidor armazena somente o resumo SHA-256.",
+  "secretCopied": "Segredo copiado",
+  "resetSecret": "Redefinir segredo",
+  "resetSecretFor": "Alvo da redefinição",
+  "resetConfirm": "Gerar novo segredo? O segredo antigo será revogado imediatamente; os tokens já emitidos permanecem válidos até expirar.",
+  "resetSuccess": "Segredo redefinido",
+  "resetFailed": "Falha ao redefinir",
+  "expired": "Expirado",
+  "copy": "Copiar"
+}

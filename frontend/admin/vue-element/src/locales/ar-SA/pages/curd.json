@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "تصفية الأعمدة",
+    "filterAll": "الكل",
+    "filterReset": "استعادة الافتراضي",
+    "refresh": "تحديث",
+    "search": "بحث",
+    "batchImport": "استيراد جماعي",
+    "fullscreen": "ملء الشاشة",
+    "columnSetting": "إعدادات الأعمدة"
+  },
+  "search": {
+    "expand": "توسيع",
+    "collapse": "طي"
+  },
+  "tableSelect": {
+    "placeholder": "يرجى الاختيار",
+    "clear": "مسح",
+    "selectedCount": "تم تحديد {count}",
+    "pleaseSelectData": "يرجى اختيار البيانات"
+  },
+  "export": {
+    "exportAll": "تصدير الكل",
+    "csv": "CSV (مفصول بفواصل)",
+    "xlsx": "مصنف Excel",
+    "serverXlsx": "تصدير كامل من الخادم (XLSX)",
+    "success": "تم تصدير {count} صفوف",
+    "failed": "فشل التصدير"
+  },
+  "import": {
+    "title": "استيراد البيانات",
+    "file": "ملف",
+    "dragText": "اسحب الملف إلى هنا، أو ",
+    "clickText": "انقر للرفع",
+    "fileTypeTip": "ملفات بتنسيق ‎*.xlsx / *.xls",
+    "downloadTemplate": "تنزيل قالب الاستيراد"
+  },
+  "message": {
+    "selectDeleteItems": "يرجى تحديد العناصر المراد حذفها",
+    "confirmDelete": "تأكيد الحذف؟",
+    "deleteSuccess": "تم الحذف بنجاح",
+    "noDeleteAction": "لم تتم تهيئة deleteAction",
+    "selectFields": "يرجى اختيار الحقول المراد تصديرها",
+    "noExportsAction": "لم تتم تهيئة exportsAction",
+    "selectFile": "يرجى اختيار الملف المراد استيراده",
+    "noImportTemplate": "لم تتم تهيئة importTemplate",
+    "importSuccess": "تم استيراد البيانات بنجاح",
+    "noImportAction": "لم تتم تهيئة importAction",
+    "noImportsAction": "لم تتم تهيئة importsAction",
+    "noDataParsed": "لم يتم تحليل أي بيانات",
+    "readFileFailed": "فشل قراءة الملف",
+    "importFailed": "فشل الاستيراد",
+    "noModifyAction": "لم تتم تهيئة modifyAction",
+    "noExportAction": "لم تتم تهيئة exportAction",
+    "operationSuccess": "تمت العملية بنجاح"
+  }
+}

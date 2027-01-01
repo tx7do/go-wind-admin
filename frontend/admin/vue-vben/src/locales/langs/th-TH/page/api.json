@@ -1,0 +1,14 @@
+{
+  "moduleName": "ทรัพยากร API",
+  "path": "พาธ",
+  "method": "เมธอด",
+  "module": "โมดูล",
+  "moduleDescription": "คำอธิบายโมดูล",
+  "operation": "การดำเนินการ",
+  "button": {
+    "create": "สร้าง API",
+    "sync": "ซิงค์ API"
+  },
+  "sectionApiDef": "นิยาม API",
+  "sectionModule": "โมดูล"
+}

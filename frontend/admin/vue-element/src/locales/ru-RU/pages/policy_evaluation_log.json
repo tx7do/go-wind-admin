@@ -1,0 +1,21 @@
+{
+  "moduleName": "Журнал оценки политик",
+  "result": "Результат",
+  "requestMethod": "Метод",
+  "requestPath": "Путь запроса",
+  "userId": "ID пользователя",
+  "permissionId": "ID права",
+  "policyId": "ID политики",
+  "membershipId": "ID членства",
+  "tenantId": "ID арендатора",
+  "ipAddress": "IP-адрес",
+  "traceId": "ID трассировки",
+  "createdAt": "Дата создания",
+  "evaluationContext": "Контекст оценки",
+  "effectDetails": "Детали действия",
+  "scopeSql": "SQL области видимости",
+  "logHash": "Хэш журнала",
+  "signature": "Подпись",
+  "exportServerSuccess": "Скачивание началось",
+  "exportServerFailed": "Ошибка экспорта на сервере"
+}

@@ -1,0 +1,25 @@
+{
+  "moduleName": "Право",
+  "name": "Название права",
+  "code": "Код права",
+  "path": "Путь в дереве",
+  "groupId": "Группа",
+  "groupName": "Название группы",
+  "menuIds": "Связанные меню",
+  "apiIds": "Связанные API",
+  "menuIdsPlaceholder": "Выберите связанные меню",
+  "apiIdsPlaceholder": "Выберите связанные API",
+  "treeExpandAll": "Развернуть",
+  "treeCollapseAll": "Свернуть",
+  "selectAll": "Выбрать все",
+  "deselectAll": "Снять выбор",
+  "description": "Описание права",
+  "button": {
+    "create": "Создать право",
+    "syncPermissions": "Синхронизировать права"
+  },
+  "searchPlaceholder": "Поиск по ключевым словам...",
+  "onlySelected": "Только выбранные ({count})",
+  "searchMenuPlaceholder": "Поиск по названию меню...",
+  "searchApiPlaceholder": "Поиск по методу, пути или описанию..."
+}

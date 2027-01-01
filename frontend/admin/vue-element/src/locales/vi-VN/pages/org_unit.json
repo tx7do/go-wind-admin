@@ -1,0 +1,23 @@
+{
+  "moduleName": "Đơn vị tổ chức",
+  "name": "Tên tổ chức",
+  "code": "Mã tổ chức",
+  "parentId": "Tổ chức cha",
+  "leaderId": "Người phụ trách",
+  "leaderName": "Họ tên người phụ trách",
+  "type": "Loại tổ chức",
+  "sortOrder": "Thứ tự sắp xếp",
+  "status": "Trạng thái",
+  "isLegalEntity": "Là pháp nhân",
+  "registrationNumber": "Số đăng ký",
+  "taxId": "Mã số thuế",
+  "address": "Địa chỉ",
+  "description": "Mô tả",
+  "remark": "Ghi chú",
+  "createdAt": "Thời gian tạo",
+  "legalEntity": "Thông tin pháp nhân",
+  "currentSelection": "Lựa chọn hiện tại",
+  "allUnits": "Tất cả đơn vị",
+  "sectionBusinessInfo": "Thông tin đăng ký kinh doanh",
+  "sectionDescriptionRemark": "Mô tả & Ghi chú"
+}

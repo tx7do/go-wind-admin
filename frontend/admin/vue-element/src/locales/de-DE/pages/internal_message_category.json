@@ -1,0 +1,14 @@
+{
+  "moduleName": "Kategorien",
+  "name": "Kategoriename",
+  "code": "Kategoriecode",
+  "sortOrder": "Sortierung",
+  "isEnabled": "Status",
+  "remark": "Bemerkung",
+  "createdAt": "Erstellt am",
+  "button": {
+    "create": "Neue Kategorie"
+  },
+  "sectionBasicInfo": "Basisinformationen",
+  "sectionRemark": "Notizen"
+}

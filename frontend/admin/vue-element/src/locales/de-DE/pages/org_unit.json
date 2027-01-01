@@ -1,0 +1,23 @@
+{
+  "moduleName": "Organisationseinheit",
+  "name": "Organisationsname",
+  "code": "Organisationscode",
+  "parentId": "Übergeordnete Organisation",
+  "leaderId": "Verantwortlicher",
+  "leaderName": "Name des Verantwortlichen",
+  "type": "Organisationstyp",
+  "sortOrder": "Sortierung",
+  "status": "Status",
+  "isLegalEntity": "Ist juristische Person",
+  "registrationNumber": "Registernummer",
+  "taxId": "Steuernummer",
+  "address": "Adresse",
+  "description": "Beschreibung",
+  "remark": "Bemerkung",
+  "createdAt": "Erstellt am",
+  "legalEntity": "Angaben zur juristischen Person",
+  "currentSelection": "Aktuelle Auswahl",
+  "allUnits": "Alle Einheiten",
+  "sectionBusinessInfo": "Unternehmensdaten",
+  "sectionDescriptionRemark": "Beschreibung & Notizen"
+}

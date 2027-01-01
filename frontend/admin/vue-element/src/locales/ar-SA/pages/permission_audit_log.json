@@ -1,0 +1,23 @@
+{
+  "moduleName": "سجل تدقيق الصلاحيات",
+  "targetType": "نوع الهدف",
+  "operatorName": "المنفّذ",
+  "action": "نوع الإجراء",
+  "ipAddress": "عنوان IP",
+  "createdAt": "تاريخ الإنشاء",
+  "targetName": "اسم الهدف",
+  "reason": "السبب",
+  "geoLocation": "الموقع الجغرافي",
+  "operatorId": "معرّف المنفّذ",
+  "targetId": "معرّف الهدف",
+  "oldValue": "القيمة السابقة",
+  "newValue": "القيمة الجديدة",
+  "requestId": "معرّف الطلب",
+  "tenantId": "معرّف المستأجر",
+  "logHash": "تجزئة السجل (Hash)",
+  "signature": "التوقيع",
+  "province": "المقاطعة",
+  "city": "المدينة",
+  "exportServerSuccess": "بدأ التنزيل",
+  "exportServerFailed": "فشل التصدير من الخادم"
+}

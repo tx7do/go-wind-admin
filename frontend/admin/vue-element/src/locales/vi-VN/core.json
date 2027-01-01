@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Chuyển giao diện",
+  "languageToggle": "Chuyển đổi ngôn ngữ",
+  "sizeSelect": {
+    "tooltip": "Kích thước thành phần",
+    "default": "Mặc định",
+    "small": "Thu gọn",
+    "message": {
+      "success": "Chuyển đổi thành công"
+    }
+  },
+  "theme": {
+    "light": "Sáng",
+    "dark": "Tối",
+    "auto": "Tự động"
+  },
+  "title": "Hệ thống quản lý cấp doanh nghiệp",
+  "subtitle": "Cung cấp giải pháp quản trị an toàn, hiệu quả và dễ mở rộng, thúc đẩy chuyển đổi số và tăng trưởng doanh nghiệp.",
+  "features": {
+    "badge": "Sẵn sàng cho doanh nghiệp",
+    "item1": "Xác thực danh tính và quản lý quyền thống nhất",
+    "item2": "Hỗ trợ chế độ đa đối tượng thuê và cô lập dữ liệu",
+    "item3": "Bảo mật dữ liệu và kiểm toán thao tác",
+    "item4": "Mở rộng linh hoạt và kiến trúc sẵn sàng cao"
+  },
+  "brand": {
+    "version": "Phiên bản",
+    "multiTenant": "Đa khách thuê"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Hệ thống quản trị GoWind Admin",
+    "brandDesc": "Hệ thống quản trị doanh nghiệp sẵn sàng sử dụng ngay",
+    "welcomeTitle": "Chào mừng trở lại",
+    "welcomeSubtitle": "Vui lòng nhập thông tin tài khoản để đăng nhập hệ thống",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Đăng nhập",
+    "username": "Tên đăng nhập / Email / SĐT",
+    "usernameLabel": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "passwordLabel": "Mật khẩu",
+    "tenantCode": "Mã khách thuê (để trống để đăng nhập nền tảng)",
+    "tenantCodeLabel": "Mã khách thuê",
+    "tenantCodePlaceholder": "Nhập mã khách thuê",
+    "platformLogin": "Đăng nhập nền tảng",
+    "tenantLogin": "Đăng nhập khách thuê",
+    "contactAdminHint": "Nếu cần mở hoặc thay đổi tài khoản, vui lòng liên hệ quản trị viên hệ thống",
+    "brandFeatureTenant": "Cô lập đa khách thuê",
+    "brandFeatureRbac": "Phân quyền chi tiết (RBAC)",
+    "brandFeatureAi": "Trợ lý thông minh AI",
+    "brandFeatureAudit": "Kiểm toán toàn chuỗi",
+    "captchaCode": "Mã xác thực",
+    "captchaRefresh": "Nhấn để làm mới mã xác minh",
+    "capsLock": "Caps Lock đang bật",
+    "rememberMe": "Ghi nhớ tài khoản",
+    "forgetPassword": "Quên mật khẩu",
+    "noAccount": "Bạn chưa có tài khoản?",
+    "reg": "Đăng ký",
+    "otherLoginMethods": "Phương thức đăng nhập khác",
+    "agree": "Tôi đã đọc và đồng ý với",
+    "userAgreement": "Thỏa thuận người dùng",
+    "mfaTitle": "Xác thực đa yếu tố",
+    "mfaDesc": "Nhập mã xác thực 6 chữ số hiển thị trong ứng dụng xác thực để tiếp tục.",
+    "mfaCodePlaceholder": "Nhập mã xác thực 6 chữ số",
+    "mfaCodeRequired": "Nhập mã xác thực",
+    "mfaCodeFormatError": "Mã xác thực phải gồm 6 chữ số",
+    "mfaVerify": "Xác minh",
+    "mfaCancel": "Hủy",
+    "mfaVerifyFailed": "Xác thực MFA thất bại",
+    "mfaNotRequired": "Hiện không có xác thực MFA nào đang diễn ra",
+    "forgotTitle": "Khôi phục mật khẩu",
+    "forgotDesc": "Nhập email hoặc số điện thoại đã liên kết, chúng tôi sẽ gửi mã xác thực",
+    "forgotIdentifierLabel": "Email / Số điện thoại",
+    "forgotIdentifierPlaceholder": "Nhập email hoặc số điện thoại đã liên kết",
+    "forgotIdentifierRequired": "Nhập email hoặc số điện thoại đã liên kết",
+    "forgotSendCode": "Gửi mã xác minh",
+    "forgotCodeSent": "Đã gửi mã xác thực, vui lòng kiểm tra email hoặc SMS",
+    "forgotSendFailed": "Gửi mã xác thực thất bại",
+    "forgotCodeLabel": "Mã xác thực",
+    "forgotCodePlaceholder": "Nhập mã xác thực",
+    "forgotCodeRequired": "Nhập mã xác thực",
+    "forgotNewPasswordLabel": "Mật khẩu mới",
+    "forgotNewPasswordPlaceholder": "Nhập mật khẩu mới",
+    "forgotNewPasswordRequired": "Nhập mật khẩu mới",
+    "forgotReset": "Đặt lại mật khẩu",
+    "forgotResetSuccess": "Mật khẩu đã được đặt lại, vui lòng đăng nhập bằng mật khẩu mới",
+    "forgotResetFailed": "Đặt lại mật khẩu thất bại",
+    "forgotBackToLogin": "Quay lại đăng nhập",
+    "message": {
+      "tenantCode": {
+        "required": "Nhập mã khách thuê"
+      },
+      "username": {
+        "required": "Nhập tên đăng nhập"
+      },
+      "password": {
+        "required": "Nhập mật khẩu",
+        "min": "Mật khẩu không được ít hơn 6 ký tự",
+        "confirm": "Vui lòng xác nhận lại mật khẩu",
+        "inconformity": "Hai lần nhập mật khẩu không khớp"
+      },
+      "captchaCode": {
+        "required": "Nhập mã xác thực"
+      }
+    }
+  },
+  "notice": {
+    "title": "Hộp thư đến",
+    "empty": "Chưa có thông báo",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "unreadCount": "{count} chưa đọc",
+    "markAllReadSuccess": "Đã đánh dấu tất cả là đã đọc",
+    "markAllReadFailed": "Đánh dấu tất cả đã đọc thất bại",
+    "viewAll": "Đi tới hộp thư đến",
+    "detail": "Chi tiết thông báo"
+  },
+  "resetPwd": {
+    "resetPassword": "Đặt lại mật khẩu",
+    "thinkOfPasswd": "Đã nhớ mật khẩu?",
+    "login": "Đăng nhập"
+  },
+  "authentication": {
+    "loginSuccess": "Đăng nhập thành công",
+    "loginSuccessDesc": "Chào mừng trở lại",
+    "loginFailed": "Đăng nhập thất bại",
+    "loginFailedDesc": "Tên đăng nhập hoặc mật khẩu không đúng"
+  },
+  "fallback": {
+    "unauthorized": "Chưa được ủy quyền",
+    "unauthorizedDesc": "Rất tiếc, phiên đăng nhập của bạn đã hết hạn, vui lòng đăng nhập lại",
+    "forbidden": "Bị cấm truy cập",
+    "forbiddenDesc": "Rất tiếc, bạn không có quyền truy cập trang này",
+    "pageNotFound": "Trang không tồn tại",
+    "pageNotFoundDesc": "Rất tiếc, trang bạn truy cập không tồn tại",
+    "internalError": "Lỗi máy chủ",
+    "internalErrorDesc": "Rất tiếc, đã xảy ra lỗi máy chủ",
+    "comingSoon": "Sắp ra mắt",
+    "offlineError": "Mất kết nối mạng",
+    "offlineErrorDesc": "Kết nối mạng đã bị ngắt, vui lòng kiểm tra cài đặt mạng",
+    "http": {
+      "networkError": "Lỗi mạng, vui lòng thử lại sau",
+      "requestTimeout": "Hết thời gian chờ yêu cầu, vui lòng thử lại sau",
+      "badRequest": "Yêu cầu không hợp lệ",
+      "unauthorized": "Phiên làm việc chưa được ủy quyền, vui lòng đăng nhập lại",
+      "forbidden": "Bị cấm truy cập",
+      "notFound": "Không tìm thấy tài nguyên",
+      "internalServerError": "Lỗi máy chủ nội bộ"
+    }
+  },
+  "sso": {
+    "title": "Gọi lại SSO",
+    "failed": "Đăng nhập SSO thất bại",
+    "backToLogin": "Quay lại trang đăng nhập",
+    "redirecting": "Đang đăng nhập SSO, sắp chuyển hướng…",
+    "missingParams": "Yêu cầu gọi lại thiếu tham số code hoặc state",
+    "button": "Đăng nhập bằng tài khoản doanh nghiệp",
+    "or": "HOẶC"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Anmelderichtlinien verwalten",
+  "moduleName": "Anmelderichtlinie",
+  "serial": "Nr.",
+  "targetId": "Ziel-ID",
+  "targetIdPlaceholder": "Ziel-ID eingeben",
+  "type": "Einschränkungstyp",
+  "typePlaceholder": "Einschränkungstyp auswählen",
+  "method": "Einschränkungsmethode",
+  "methodPlaceholder": "Einschränkungsmethode auswählen",
+  "value": "Einschränkungswert",
+  "valuePlaceholder": "Einschränkungswert eingeben",
+  "reason": "Grund",
+  "reasonPlaceholder": "Grund eingeben",
+  "createdAt": "Erstellt am",
+  "action": "Aktionen",
+  "create": "Richtlinie erstellen",
+  "edit": "Richtlinie aktualisieren",
+  "deleteConfirmTitle": "Löschen bestätigen",
+  "deleteConfirmDesc": "Dieses {{moduleName}} wirklich löschen?",
+  "createSuccess": "Erstellt",
+  "updateSuccess": "Erfolgreich aktualisiert",
+  "deleteSuccess": "Erfolgreich gelöscht",
+  "createFailed": "Erstellung fehlgeschlagen",
+  "updateFailed": "Aktualisierung fehlgeschlagen",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "requiredType": "Einschränkungstyp auswählen",
+  "requiredMethod": "Einschränkungsmethode auswählen",
+  "requiredValue": "Einschränkungswert eingeben",
+  "policyType": {
+    "BLACKLIST": "Sperrliste",
+    "WHITELIST": "Whitelist"
+  },
+  "policyMethod": {
+    "IP": "IP-Adresse",
+    "REGION": "Region",
+    "TIME": "Zeit",
+    "DEVICE": "Gerät"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Design wechseln",
+  "languageToggle": "Sprachwechsel",
+  "sizeSelect": {
+    "tooltip": "Komponentengröße",
+    "default": "Standard",
+    "small": "Kompakt",
+    "message": {
+      "success": "Wechsel erfolgreich"
+    }
+  },
+  "theme": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "auto": "Automatisch"
+  },
+  "title": "Unternehmensverwaltungssystem",
+  "subtitle": "Sichere, effiziente und skalierbare Verwaltungslösungen für digitale Transformation und Unternehmenswachstum.",
+  "features": {
+    "badge": "Enterprise-tauglich",
+    "item1": "Einheitliche Identitätsauthentifizierung und Berechtigungsverwaltung",
+    "item2": "Mandantenfähiger Modus mit Mandantenisolierung",
+    "item3": "Datensicherheit und Betriebs-Audit",
+    "item4": "Flexible Skalierbarkeit und hochverfügbare Architektur"
+  },
+  "brand": {
+    "version": "Version",
+    "multiTenant": "Mandantenfähigkeit"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "GoWind Admin-System",
+    "brandDesc": "Sofort einsatzbereites Enterprise-Admin-System",
+    "welcomeTitle": "Willkommen zurück",
+    "welcomeSubtitle": "Bitte geben Sie Ihre Kontodaten ein, um sich am System anzumelden",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Anmelden",
+    "username": "Benutzername / E-Mail / Mobilnummer",
+    "usernameLabel": "Benutzername",
+    "password": "Passwort",
+    "passwordLabel": "Passwort",
+    "tenantCode": "Mandantencode (leer lassen für Plattform-Anmeldung)",
+    "tenantCodeLabel": "Mandantencode",
+    "tenantCodePlaceholder": "Mandantencode eingeben",
+    "platformLogin": "Plattform",
+    "tenantLogin": "Mandanten-Anmeldung",
+    "contactAdminHint": "Benötigen Sie ein Konto? Wenden Sie sich an Ihren Systemadministrator",
+    "brandFeatureTenant": "Mandantenisolation",
+    "brandFeatureRbac": "Feingranulares RBAC",
+    "brandFeatureAi": "KI-Assistent",
+    "brandFeatureAudit": "Durchgängiges Audit",
+    "captchaCode": "Bestätigungscode",
+    "captchaRefresh": "Klicken, um Captcha zu aktualisieren",
+    "capsLock": "Feststelltaste ist aktiviert",
+    "rememberMe": "Angemeldet bleiben",
+    "forgetPassword": "Passwort vergessen",
+    "noAccount": "Noch kein Konto?",
+    "reg": "Registrieren",
+    "otherLoginMethods": "Weitere Anmeldemethoden",
+    "agree": "Ich habe gelesen und stimme zu:",
+    "userAgreement": "Nutzungsvereinbarung",
+    "mfaTitle": "Multi-Faktor-Authentifizierung",
+    "mfaDesc": "Geben Sie den 6-stelligen Bestätigungscode aus Ihrer Authentifikator-App ein, um fortzufahren.",
+    "mfaCodePlaceholder": "6-stelligen Code eingeben",
+    "mfaCodeRequired": "Bestätigungscode eingeben",
+    "mfaCodeFormatError": "Der Bestätigungscode muss 6-stellig sein",
+    "mfaVerify": "Überprüfen",
+    "mfaCancel": "Abbrechen",
+    "mfaVerifyFailed": "MFA-Verifizierung fehlgeschlagen",
+    "mfaNotRequired": "Keine aktive MFA-Überprüfung",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotDesc": "Geben Sie Ihre verknüpfte E-Mail-Adresse oder Mobilnummer ein – wir senden Ihnen einen Bestätigungscode",
+    "forgotIdentifierLabel": "E-Mail / Mobilnummer",
+    "forgotIdentifierPlaceholder": "Geben Sie Ihre verknüpfte E-Mail-Adresse oder Mobilnummer ein",
+    "forgotIdentifierRequired": "Geben Sie Ihre verknüpfte E-Mail-Adresse oder Mobilnummer ein",
+    "forgotSendCode": "Code senden",
+    "forgotCodeSent": "Code gesendet, bitte prüfen Sie Ihr E-Mail-Postfach oder Ihre SMS",
+    "forgotSendFailed": "Code konnte nicht gesendet werden",
+    "forgotCodeLabel": "Bestätigungscode",
+    "forgotCodePlaceholder": "Bestätigungscode eingeben",
+    "forgotCodeRequired": "Bestätigungscode eingeben",
+    "forgotNewPasswordLabel": "Neues Passwort",
+    "forgotNewPasswordPlaceholder": "Neues Passwort eingeben",
+    "forgotNewPasswordRequired": "Neues Passwort eingeben",
+    "forgotReset": "Passwort zurücksetzen",
+    "forgotResetSuccess": "Passwort zurückgesetzt, bitte melden Sie sich mit dem neuen Passwort an",
+    "forgotResetFailed": "Passwort konnte nicht zurückgesetzt werden",
+    "forgotBackToLogin": "Zurück zur Anmeldung",
+    "message": {
+      "tenantCode": {
+        "required": "Mandantencode eingeben"
+      },
+      "username": {
+        "required": "Benutzername eingeben"
+      },
+      "password": {
+        "required": "Passwort eingeben",
+        "min": "Passwort muss mindestens 6 Zeichen lang sein",
+        "confirm": "Bitte bestätigen Sie das Passwort erneut",
+        "inconformity": "Passwörter stimmen nicht überein"
+      },
+      "captchaCode": {
+        "required": "Bestätigungscode eingeben"
+      }
+    }
+  },
+  "notice": {
+    "title": "Posteingang",
+    "empty": "Keine Nachrichten",
+    "markAllRead": "Alle als gelesen markieren",
+    "unreadCount": "{count} ungelesen",
+    "markAllReadSuccess": "Alle Nachrichten als gelesen markiert",
+    "markAllReadFailed": "Markieren als gelesen fehlgeschlagen",
+    "viewAll": "Zum Posteingang",
+    "detail": "Benachrichtigungsdetails"
+  },
+  "resetPwd": {
+    "resetPassword": "Passwort zurücksetzen",
+    "thinkOfPasswd": "Passwort wieder eingefallen?",
+    "login": "Anmelden"
+  },
+  "authentication": {
+    "loginSuccess": "Anmeldung erfolgreich",
+    "loginSuccessDesc": "Willkommen zurück",
+    "loginFailed": "Anmeldung fehlgeschlagen",
+    "loginFailedDesc": "Ungültiger Benutzername oder falsches Passwort"
+  },
+  "fallback": {
+    "unauthorized": "Nicht autorisiert",
+    "unauthorizedDesc": "Leider ist Ihre Sitzung abgelaufen. Bitte melden Sie sich erneut an",
+    "forbidden": "Zugriff verweigert",
+    "forbiddenDesc": "Leider haben Sie keine Berechtigung, diese Seite aufzurufen",
+    "pageNotFound": "Seite nicht gefunden",
+    "pageNotFoundDesc": "Leider existiert die aufgerufene Seite nicht",
+    "internalError": "Serverfehler",
+    "internalErrorDesc": "Leider ist ein unerwarteter Serverfehler aufgetreten",
+    "comingSoon": "Demnächst verfügbar",
+    "offlineError": "Netzwerk getrennt",
+    "offlineErrorDesc": "Ihre Netzwerkverbindung wurde getrennt. Bitte prüfen Sie Ihre Netzwerkeinstellungen.",
+    "http": {
+      "networkError": "Netzwerkfehler, bitte versuchen Sie es später erneut",
+      "requestTimeout": "Zeitüberschreitung der Anfrage, bitte versuchen Sie es später erneut",
+      "badRequest": "Ungültige Anfrage",
+      "unauthorized": "Nicht autorisiert. Bitte melden Sie sich erneut an.",
+      "forbidden": "Zugriff verweigert",
+      "notFound": "Ressource nicht gefunden",
+      "internalServerError": "Interner Serverfehler"
+    }
+  },
+  "sso": {
+    "title": "SSO-Callback",
+    "failed": "SSO-Anmeldung fehlgeschlagen",
+    "backToLogin": "Zurück zur Anmeldung",
+    "redirecting": "Anmeldung über SSO, Weiterleitung…",
+    "missingParams": "Parameter code oder state fehlt",
+    "button": "Mit Unternehmenskonto anmelden",
+    "or": "ODER"
+  }
+}

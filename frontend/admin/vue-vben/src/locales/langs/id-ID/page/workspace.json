@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "Selamat pagi",
+    "afternoon": "Selamat siang",
+    "evening": "Selamat malam",
+    "night": "Sudah larut malam",
+    "morningWith": "Selamat pagi, {name}",
+    "afternoonWith": "Selamat siang, {name}",
+    "eveningWith": "Selamat malam, {name}",
+    "nightWith": "Sudah larut malam, {name}"
+  },
+  "today": "Hari ini adalah {date}",
+  "quickAccess": {
+    "title": "Akses Cepat",
+    "subtitle": "Akses sekali klik ke halaman pengelolaan umum"
+  },
+  "myMessages": {
+    "title": "Pesan Saya",
+    "viewAll": "Lihat semua",
+    "empty": "Tidak ada pesan"
+  },
+  "mySessions": {
+    "title": "Sesi Aktif Saya",
+    "manage": "Kelola sesi",
+    "empty": "Tidak ada sesi aktif"
+  },
+  "myTodos": {
+    "title": "Tugas Saya",
+    "viewAll": "Ke Persetujuan",
+    "empty": "Tidak ada persetujuan menunggu",
+    "pendingStatus": "Menunggu Persetujuan",
+    "instancePrefix": "Instans"
+  },
+  "retry": "Coba Lagi",
+  "goAnalytics": "Analisis Data"
+}

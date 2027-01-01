@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Mandant, Benutzername oder Passwort ist falsch. Bitte versuchen Sie es erneut.",
+  "captchaInvalid": "Das Captcha ist falsch. Bitte versuchen Sie es erneut.",
+  "tooManyAttempts": "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es später erneut.",
+  "captchaRequiredReason": "Bitte schließen Sie zuerst die Captcha-Prüfung ab",
+  "platformLogin": "Plattform",
+  "tenantLogin": "Mandanten-Anmeldung",
+  "tenantCodePlaceholder": "Mandantencode eingeben",
+  "tenantCodeRequired": "Mandantencode eingeben",
+  "capsLockOn": "Feststelltaste ist aktiviert",
+  "contactAdminHint": "Benötigen Sie ein Konto? Wenden Sie sich an Ihren Systemadministrator",
+  "brandFeatureTenant": "Mandantenisolation",
+  "brandFeatureRbac": "Feingranulares RBAC",
+  "brandFeatureAi": "KI-Assistent",
+  "brandFeatureAudit": "Durchgängiges Audit",
+  "orDivider": "ODER",
+  "ssoFailed": "SSO-Anmeldung fehlgeschlagen",
+  "ssoBackToLogin": "Zurück zur Anmeldung",
+  "ssoRedirecting": "Anmeldung über SSO, Weiterleitung…"
+}

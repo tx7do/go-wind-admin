@@ -1,0 +1,13 @@
+{
+  "moduleName": "สิทธิ์",
+  "name": "ชื่อสิทธิ์",
+  "code": "รหัสสิทธิ์",
+  "groupId": "กลุ่ม",
+  "groupName": "ชื่อกลุ่ม",
+  "menuIds": "เมนูที่เกี่ยวข้อง",
+  "apiIds": "API ที่เกี่ยวข้อง",
+  "syncPermissions": "ซิงค์สิทธิ์",
+  "onlySelected": "ดูเฉพาะที่เลือก ({count})",
+  "searchMenuPlaceholder": "ค้นหาชื่อเมนู...",
+  "searchApiPlaceholder": "ค้นหาเมธอด เส้นทาง หรือคำอธิบาย..."
+}

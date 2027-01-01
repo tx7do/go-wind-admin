@@ -1,0 +1,40 @@
+{
+  "pageTitle": "จัดการนโยบายการเข้าสู่ระบบ",
+  "moduleName": "นโยบายการเข้าสู่ระบบ",
+  "serial": "ลำดับ",
+  "targetId": "รหัสเป้าหมาย",
+  "targetIdPlaceholder": "กรุณากรอกรหัสเป้าหมาย",
+  "type": "ประเภทการจำกัด",
+  "typePlaceholder": "เลือกประเภทการจำกัด",
+  "method": "วิธีการจำกัด",
+  "methodPlaceholder": "เลือกวิธีการจำกัด",
+  "value": "ค่าขีดจำกัด",
+  "valuePlaceholder": "กรุณากรอกค่าขีดจำกัด",
+  "reason": "เหตุผล",
+  "reasonPlaceholder": "กรุณากรอกเหตุผล",
+  "createdAt": "เวลาที่สร้าง",
+  "action": "การดำเนินการ",
+  "create": "สร้างนโยบาย",
+  "edit": "อัปเดตนโยบาย",
+  "deleteConfirmTitle": "ยืนยันการลบ",
+  "deleteConfirmDesc": "ต้องการลบ{{moduleName}}นี้หรือไม่?",
+  "createSuccess": "สร้างสำเร็จ",
+  "updateSuccess": "อัปเดตสำเร็จ",
+  "deleteSuccess": "ลบสำเร็จ",
+  "createFailed": "สร้างล้มเหลว",
+  "updateFailed": "อัปเดตไม่สำเร็จ",
+  "deleteFailed": "ลบล้มเหลว",
+  "requiredType": "เลือกประเภทการจำกัด",
+  "requiredMethod": "เลือกวิธีการจำกัด",
+  "requiredValue": "กรุณากรอกค่าขีดจำกัด",
+  "policyType": {
+    "BLACKLIST": "บัญชีดำ",
+    "WHITELIST": "รายการที่อนุญาต"
+  },
+  "policyMethod": {
+    "IP": "ที่อยู่ IP",
+    "REGION": "ภูมิภาค",
+    "TIME": "เวลา",
+    "DEVICE": "อุปกรณ์"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Callback SSO",
+  "failed": "Gagal masuk dengan SSO",
+  "backToLogin": "Kembali ke Halaman Masuk",
+  "redirecting": "Masuk dengan SSO, mengalihkan…",
+  "missingParams": "Parameter code atau state tidak ditemukan",
+  "button": "Masuk dengan SSO",
+  "or": "ATAU"
+}

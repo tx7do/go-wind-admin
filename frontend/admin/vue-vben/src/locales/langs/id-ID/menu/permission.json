@@ -1,0 +1,7 @@
+{
+  "moduleName": "Manajemen Izin",
+  "role": "Manajemen Peran",
+  "permission": "Manajemen Kode Izin",
+  "menu": "Manajemen Menu",
+  "api": "API"
+}

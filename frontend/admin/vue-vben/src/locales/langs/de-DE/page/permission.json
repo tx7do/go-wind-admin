@@ -1,0 +1,25 @@
+{
+  "moduleName": "Berechtigung",
+  "name": "Berechtigungsname",
+  "code": "Berechtigungscode",
+  "path": "Baumpfpad",
+  "groupId": "Gruppe",
+  "groupName": "Gruppenname",
+  "menuIds": "Zugeordnete Menüs",
+  "apiIds": "Zugeordnete APIs",
+  "menuIdsPlaceholder": "Zugehörige Menüs auswählen",
+  "apiIdsPlaceholder": "Zugehörige APIs auswählen",
+  "treeExpandAll": "Erweitern",
+  "treeCollapseAll": "Einklappen",
+  "selectAll": "Alle auswählen",
+  "deselectAll": "Abwählen",
+  "description": "Berechtigungsbeschreibung",
+  "button": {
+    "create": "Berechtigung erstellen",
+    "syncPermissions": "Berechtigungen synchronisieren"
+  },
+  "searchPlaceholder": "Stichwörter suchen...",
+  "onlySelected": "Nur ausgewählte ({count})",
+  "searchMenuPlaceholder": "Menünamen suchen...",
+  "searchApiPlaceholder": "Methode, Pfad oder Beschreibung suchen..."
+}

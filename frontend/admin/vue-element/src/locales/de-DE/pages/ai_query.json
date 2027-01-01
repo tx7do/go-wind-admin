@@ -1,0 +1,18 @@
+{
+  "title": "KI-Abfrage",
+  "ask": "Frage",
+  "inputPlaceholder": "Stellen Sie eine Frage in natürlicher Sprache, z. B.: Welches Konto hatte in den letzten 24 Std. die meisten fehlgeschlagenen Anmeldungen?",
+  "emptyDesc": "Plattformdaten in natürlicher Sprache abfragen. Die KI generiert schreibgeschütztes SQL und liefert Ergebnisse (nur Plattform-Administratoren)",
+  "thinking": "SQL wird generiert und abgefragt…",
+  "generatedSql": "Generiertes SQL (schreibgeschützt)",
+  "noRows": "Die Abfrage hat keine Daten zurückgegeben.",
+  "answerTag": "Antwort",
+  "failed": "Abfrage fehlgeschlagen",
+  "sample1": "Wie viele Benutzer gibt es im System?",
+  "sample2": "Welches Konto hatte in den letzten 24 Stunden die meisten fehlgeschlagenen Anmeldungen?",
+  "sample3": "Benutzer pro Rolle zählen",
+  "viewChart": "Diagramm",
+  "viewTable": "Tabelle",
+  "rowCount": "{count} Zeilen",
+  "clear": "Leeren"
+}

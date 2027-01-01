@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "Bom dia",
+    "afternoon": "Boa tarde",
+    "evening": "Boa noite",
+    "night": "Trabalhando até tarde",
+    "morningWith": "Bom dia, {name}",
+    "afternoonWith": "Boa tarde, {name}",
+    "eveningWith": "Boa noite, {name}",
+    "nightWith": "Trabalhando até tarde, {name}"
+  },
+  "today": "Hoje é {date}",
+  "quickAccess": {
+    "title": "Acesso rápido",
+    "subtitle": "Acesso rápido às páginas comuns"
+  },
+  "myMessages": {
+    "title": "Minhas mensagens",
+    "viewAll": "Ver tudo",
+    "empty": "Nenhuma mensagem"
+  },
+  "mySessions": {
+    "title": "Minhas sessões ativas",
+    "manage": "Gerenciar sessões",
+    "empty": "Nenhuma sessão ativa"
+  },
+  "myTodos": {
+    "title": "Minhas tarefas pendentes",
+    "viewAll": "Ir para aprovações",
+    "empty": "Nenhuma aprovação pendente",
+    "pendingStatus": "Pendente",
+    "instancePrefix": "Instância"
+  },
+  "retry": "Tentar novamente",
+  "goAnalytics": "Análise de dados"
+}

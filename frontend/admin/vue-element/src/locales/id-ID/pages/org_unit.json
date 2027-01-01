@@ -1,0 +1,23 @@
+{
+  "moduleName": "Unit Organisasi",
+  "name": "Nama Organisasi",
+  "code": "Kode Organisasi",
+  "parentId": "Organisasi Induk",
+  "leaderId": "Penanggung Jawab",
+  "leaderName": "Nama Penanggung Jawab",
+  "type": "Tipe Organisasi",
+  "sortOrder": "Urutan",
+  "status": "Status",
+  "isLegalEntity": "Apakah Entitas Hukum",
+  "registrationNumber": "Nomor Registrasi",
+  "taxId": "NPWP / ID Pajak",
+  "address": "Alamat",
+  "description": "Deskripsi",
+  "remark": "Catatan",
+  "createdAt": "Waktu Dibuat",
+  "legalEntity": "Informasi Entitas Hukum",
+  "currentSelection": "Pilihan saat ini",
+  "allUnits": "Semua Unit",
+  "sectionBusinessInfo": "Info Perusahaan",
+  "sectionDescriptionRemark": "Deskripsi & Catatan"
+}

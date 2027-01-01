@@ -1,0 +1,23 @@
+{
+  "moduleName": "Подразделение",
+  "name": "Название организации",
+  "code": "Код организации",
+  "parentId": "Вышестоящее подразделение",
+  "leaderId": "Руководитель",
+  "leaderName": "ФИО руководителя",
+  "type": "Тип организации",
+  "sortOrder": "Порядок сортировки",
+  "status": "Статус",
+  "isLegalEntity": "Юридическое лицо",
+  "registrationNumber": "Регистрационный номер",
+  "taxId": "ИНН / Налоговый номер",
+  "address": "Адрес",
+  "description": "Описание",
+  "remark": "Примечание",
+  "createdAt": "Дата создания",
+  "legalEntity": "Сведения о юридическом лице",
+  "currentSelection": "Текущий выбор",
+  "allUnits": "Все подразделения",
+  "sectionBusinessInfo": "Реквизиты компании",
+  "sectionDescriptionRemark": "Описание и примечания"
+}

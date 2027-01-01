@@ -1,0 +1,28 @@
+{
+  "moduleName": "Tarif",
+  "name": "Name",
+  "version": "Version",
+  "expiryPolicy": "Ablaufrichtlinie",
+  "dataRetentionDays": "Aufbewahrungsdauer (Tage)",
+  "planList": "Tarifliste",
+  "planQuotaList": "Tarifkontingentliste",
+  "planQuota": "Tarifkontingent",
+  "quotaType": "Kontingenttyp",
+  "quotaValue": "Kontingentwert",
+  "plan": "Tarif",
+  "moduleWhitelist": "Modul-Whitelist",
+  "sectionBasic": "Grundeinstellungen",
+  "sectionModules": "Modul-Whitelist",
+  "sectionOther": "Hinweise",
+  "selectAll": "Alle auswählen",
+  "clearAll": "Leeren",
+  "selectedCount": "{selected} / {total} ausgewählt",
+  "daysUnit": "Tage",
+  "button": {
+    "create": "Hinzufügen"
+  },
+  "quotaUnitBytes": "Einheit: Bytes (Schnellvorlagen unten)",
+  "quotaUnitUsers": "Einheit: Benutzer",
+  "quotaUnitCalls": "Einheit: Aufrufe",
+  "quotaUnitTokens": "Einheit: Tokens"
+}

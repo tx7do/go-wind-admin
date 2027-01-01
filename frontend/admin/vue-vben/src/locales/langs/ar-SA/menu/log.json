@@ -1,0 +1,10 @@
+{
+  "moduleName": "سجلات التدقيق",
+  "loginAuditLog": "سجلات تسجيل الدخول",
+  "apiAuditLog": "سجلات API",
+  "dataAccessAuditLog": "سجلات الوصول للبيانات",
+  "operationAuditLog": "سجلات العمليات",
+  "permissionAuditLog": "سجلات الصلاحيات",
+  "policyEvaluationLog": "سجلات تقييم السياسات",
+  "redisCacheMonitor": "مراقبة Redis"
+}

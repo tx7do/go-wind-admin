@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "Доброе утро",
+    "afternoon": "Добрый день",
+    "evening": "Добрый вечер",
+    "night": "Доброй ночи",
+    "morningWith": "Доброе утро, {name}",
+    "afternoonWith": "Добрый день, {name}",
+    "eveningWith": "Добрый вечер, {name}",
+    "nightWith": "Доброй ночи, {name}"
+  },
+  "today": "Сегодня {date}",
+  "quickAccess": {
+    "title": "Быстрый доступ",
+    "subtitle": "Быстрый переход к частым страницам"
+  },
+  "myMessages": {
+    "title": "Мои сообщения",
+    "viewAll": "Показать все",
+    "empty": "Нет сообщений"
+  },
+  "mySessions": {
+    "title": "Мои активные сеансы",
+    "manage": "Управление сессиями",
+    "empty": "Нет активных сеансов"
+  },
+  "myTodos": {
+    "title": "Мои задачи",
+    "viewAll": "Перейти к согласованию",
+    "empty": "Нет ожидающих согласований",
+    "pendingStatus": "На согласовании",
+    "instancePrefix": "Экземпляр"
+  },
+  "retry": "Повторить",
+  "goAnalytics": "Аналитика"
+}

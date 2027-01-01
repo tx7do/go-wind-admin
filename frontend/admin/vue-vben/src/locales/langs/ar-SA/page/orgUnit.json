@@ -1,0 +1,29 @@
+{
+  "moduleName": "قائمة المؤسسات",
+  "name": "اسم المؤسسة",
+  "code": "الرمز الفريد",
+  "parentId": "المؤسسة الأب",
+  "type": "نوع المؤسسة",
+  "isLegalEntity": "كيان قانوني",
+  "businessScope": "نطاق الأعمال",
+  "registrationNumber": "رقم التسجيل",
+  "taxId": "الرقم الضريبي",
+  "address": "العنوان التفصيلي",
+  "phone": "رقم الهاتف",
+  "email": "البريد الإلكتروني للتواصل",
+  "timezone": "المنطقة الزمنية",
+  "country": "رمز الدولة / المنطقة",
+  "leaderId": "معرّف المسؤول",
+  "leaderName": "اسم المسؤول",
+  "contactUserId": "معرف جهة اتصال الأعمال",
+  "contactUserName": "اسم جهة اتصال الأعمال",
+  "description": "وصف المؤسسة",
+  "button": {
+    "create": "إنشاء مؤسسة"
+  },
+  "currentSelection": "الاختيار الحالي",
+  "allUnits": "جميع الوحدات",
+  "sectionBasicInfo": "المعلومات الأساسية",
+  "sectionBusinessInfo": "السجل التجاري",
+  "sectionDescriptionRemark": "الوصف والملاحظات"
+}

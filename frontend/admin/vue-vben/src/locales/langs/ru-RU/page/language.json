@@ -1,0 +1,12 @@
+{
+  "moduleName": "Язык",
+  "languageName": "Название языка",
+  "languageCode": "Код языка",
+  "nativeName": "Локальное название",
+  "isEnabled": "Включено",
+  "isDefault": "По умолчанию",
+  "button": {
+    "create": "Создать язык",
+    "update": "Обновить язык"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "moduleName": "Cargo",
+  "name": "Nome do cargo",
+  "code": "Código do cargo",
+  "type": "Tipo de cargo",
+  "orgUnit": "Organização",
+  "orgUnitName": "Organização",
+  "headcount": "Quadro de vagas",
+  "sortOrder": "Ordem de exibição",
+  "status": "Status",
+  "description": "Descrição do cargo",
+  "remark": "Observação",
+  "createdAt": "Criado em",
+  "sectionDescriptionRemark": "Descrição e observações"
+}

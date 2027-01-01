@@ -1,0 +1,23 @@
+{
+  "moduleName": "Berechtigungs-Audit-Protokoll",
+  "targetType": "Zieltyp",
+  "operatorName": "Bediener",
+  "action": "Aktionstyp",
+  "ipAddress": "IP-Adresse",
+  "createdAt": "Erstellt am",
+  "targetName": "Zielname",
+  "reason": "Grund",
+  "geoLocation": "Standort",
+  "operatorId": "Bediener-ID",
+  "targetId": "Ziel-ID",
+  "oldValue": "Alter Wert",
+  "newValue": "Neuer Wert",
+  "requestId": "Anfrage-ID",
+  "tenantId": "Mandanten-ID",
+  "logHash": "Protokoll-Hash",
+  "signature": "Signatur",
+  "province": "Provinz",
+  "city": "Stadt",
+  "exportServerSuccess": "Download gestartet",
+  "exportServerFailed": "Serverseitiger Export fehlgeschlagen"
+}

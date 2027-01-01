@@ -1,0 +1,42 @@
+{
+  "moduleName": "Solicitação de licença",
+  "applyTitle": "Enviar solicitação de licença",
+  "apply": "Solicitar licença",
+  "applySuccess": "Solicitação enviada, instância de aprovação #{id} encaminhada ao fluxo",
+  "applyFailed": "Falha ao enviar",
+  "applicant": "Solicitante",
+  "leaveTypeLabel": "Tipo de licença",
+  "leaveType": {
+    "PERSONAL": "Licença pessoal",
+    "ANNUAL": "Férias anuais",
+    "SICK": "Licença médica",
+    "COMPENSATORY": "Compensação"
+  },
+  "startDate": "Data de início",
+  "endDate": "Data final",
+  "dateRange": "Datas",
+  "requiredDate": "Selecione uma data",
+  "days": "Dias",
+  "daysPreview": "Previsão de dias",
+  "daysValue": "{days} dia(s) (o servidor calcula dias corridos inclusivos)",
+  "reason": "Motivo",
+  "requiredReason": "Informe o motivo da licença",
+  "submit": "Enviar solicitação",
+  "statusLabel": "Status",
+  "status": {
+    "PENDING": "Em aprovação",
+    "APPROVED": "Aprovado",
+    "REJECTED": "Rejeitado",
+    "WITHDRAWN": "Retirado"
+  },
+  "instanceId": "Nº da solicitação",
+  "createdAt": "Solicitado em",
+  "withdraw": "Retirar",
+  "withdrawConfirmTitle": "Retirar esta solicitação? Ela será marcada como retirada e não poderá retomar a aprovação.",
+  "withdrawSuccess": "Retirado",
+  "withdrawFailed": "Falha ao retirar",
+  "delete": "Excluir",
+  "deleteConfirmTitle": "Confirmar exclusão desta solicitação?",
+  "deleteSuccess": "Excluído",
+  "deleteFailed": "Falha ao excluir"
+}

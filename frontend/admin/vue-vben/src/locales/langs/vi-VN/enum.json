@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "Bình thường",
+    "OFF": "Ngừng hoạt động"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Chuỗi ký tự",
+      "BOOL": "Boolean",
+      "INT": "Số nguyên"
+    }
+  },
+  "enable": {
+    "true": "Bật",
+    "false": "Đã vô hiệu hóa"
+  },
+  "gender": {
+    "MALE": "Nam",
+    "FEMALE": "Nữ",
+    "SECRET": "Bí mật"
+  },
+  "successStatus": {
+    "success": "Thành công",
+    "failed": "Thất bại"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "Đã vô hiệu hóa",
+      "NORMAL": "Bình thường",
+      "PENDING": "Chờ kích hoạt",
+      "LOCKED": "Đã khóa",
+      "EXPIRED": "Hết hạn",
+      "CLOSED": "Đã đóng"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Danh mục",
+      "MENU": "Menu",
+      "BUTTON": "Nút",
+      "EMBEDDED": "Nhúng",
+      "LINK": "Liên kết ngoài"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Định kỳ",
+      "Delay": "Tác vụ trì hoãn",
+      "WaitResult": "Chờ kết quả"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Danh sách đen",
+      "WHITELIST": "Danh sách trắng"
+    },
+    "method": {
+      "IP": "Địa chỉ IP",
+      "REGION": "Khu vực",
+      "TIME": "Thời gian",
+      "DEVICE": "Thiết bị"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "Phòng ban",
+      "TEAM": "Nhóm",
+      "COMPANY": "Tập đoàn",
+      "DIVISION": "Khối kinh doanh",
+      "PROJECT": "Nhóm dự án",
+      "COMMITTEE": "Ủy ban",
+      "REGION": "Trung tâm khu vực",
+      "SUBSIDIARY": "Công ty con",
+      "BRANCH": "Chi nhánh",
+      "OTHER": "Khác"
+    },
+    "status": {
+      "ON": "Bật",
+      "OFF": "Đã vô hiệu hóa"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "Bật",
+      "OFF": "Đã vô hiệu hóa",
+      "EXPIRED": "Hết hạn",
+      "FREEZE": "Đóng băng"
+    },
+    "type": {
+      "TRIAL": "Dùng thử",
+      "PAID": "Trả phí",
+      "INTERNAL": "Nội bộ",
+      "PARTNER": "Đối tác",
+      "CUSTOM": "Tùy chỉnh"
+    },
+    "auditStatus": {
+      "PENDING": "Chờ xét duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Đã từ chối"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "Vai trò tích hợp sẵn",
+      "CUSTOM": "Vai trò tùy chỉnh"
+    },
+    "dataScope": {
+      "ALL": "Tất cả",
+      "SELECTED_UNITS": "Tùy chỉnh",
+      "UNIT_AND_CHILD": "Phòng ban này và cấp dưới",
+      "UNIT_ONLY": "Chỉ phòng ban này",
+      "SELF": "Chỉ bản thân"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Thử việc",
+      "ACTIVE": "Đang làm việc",
+      "LEAVE": "Đã nghỉ việc",
+      "RESIGNED": "Từ chức",
+      "TERMINATED": "Đã sa thải",
+      "EXPIRED": "Đã hết hạn"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Vị trí thông thường",
+      "LEADER": "Vị trí lãnh đạo",
+      "MANAGER": "Vị trí quản lý",
+      "INTERN": "Vị trí thực tập",
+      "CONTRACT": "Hợp đồng",
+      "OTHER": "Khác"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "Quyền danh mục",
+      "MENU": "Quyền menu",
+      "PAGE": "Quyền trang",
+      "BUTTON": "Quyền nút bấm",
+      "API": "Quyền API",
+      "DATA": "Quyền dữ liệu"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Thành công",
+      "FAILED": "Thất bại",
+      "PARTIAL": "Thành công một phần",
+      "LOCKED": "Đã khóa"
+    },
+    "actionType": {
+      "LOGIN": "Đăng nhập",
+      "LOGOUT": "Đăng xuất",
+      "SESSION_EXPIRED": "Phiên đã hết hạn"
+    },
+    "riskLevel": {
+      "LOW": "Rủi ro thấp",
+      "MEDIUM": "Rủi ro trung bình",
+      "HIGH": "Rủi ro cao"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Đăng nhập thất bại",
+      "UNKNOWN_USER": "Người dùng không xác định",
+      "ANONYMOUS_LOGIN": "Đăng nhập ẩn danh",
+      "UNKNOWN_DEVICE": "Thiết bị không xác định",
+      "MFA_FAILED": "Xác thực MFA thất bại",
+      "MFA_UNVERIFIED": "Chưa xác thực MFA",
+      "IP_MISSING": "Thiếu IP",
+      "INTERNAL_IP": "IP nội bộ",
+      "EXTERNAL_IP": "IP bên ngoài",
+      "PASSWORD_FAILURE": "Sai mật khẩu",
+      "MFA_FAILURE_REASON": "Lý do thất bại MFA",
+      "NO_SESSION": "Không có phiên",
+      "NO_REQUEST_ID": "Thiếu ID yêu cầu",
+      "HIGH_RISK_SCORE": "Điểm rủi ro cao",
+      "MEDIUM_RISK_SCORE": "Điểm rủi ro trung bình",
+      "LOW_RISK_SCORE": "Điểm rủi ro thấp"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Tạo",
+      "UPDATE": "Cập nhật",
+      "DELETE": "Xóa",
+      "READ": "Đọc",
+      "ASSIGN": "Phân bổ",
+      "UNASSIGN": "Hủy phân bổ",
+      "EXPORT": "Xuất",
+      "IMPORT": "Nhập",
+      "OTHER": "Khác"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Đọc",
+      "INSERT": "Chèn",
+      "UPDATE": "Cập nhật",
+      "DELETE": "Xóa",
+      "VIEW": "Xem",
+      "BULK_READ": "Đọc hàng loạt",
+      "EXPORT": "Xuất",
+      "IMPORT": "Nhập",
+      "DDL_CREATE": "Tạo bảng",
+      "DDL_ALTER": "Sửa bảng",
+      "DDL_DROP": "Xóa bảng",
+      "METADATA_READ": "Siêu dữ liệu",
+      "SCAN": "Quét",
+      "ADMIN_OPERATION": "THAO TÁC QUẢN TRỊ",
+      "OTHER": "Khác"
+    },
+    "dataCategory": {
+      "USER_DATA": "Dữ liệu người dùng",
+      "ORG_DATA": "Dữ liệu tổ chức",
+      "ACCESS_CONTROL": "Cấu hình quyền",
+      "TENANT_DATA": "Dữ liệu khách thuê",
+      "MESSAGE_DATA": "Dữ liệu thông báo",
+      "AUDIT_LOG": "Nhật ký kiểm toán",
+      "SYSTEM_CONFIG": "Cấu hình hệ thống",
+      "UNKNOWN": "Khác"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Cấp quyền",
+      "REVOKE": "Thu hồi quyền",
+      "UPDATE": "Cập nhật quyền",
+      "RESET": "Đặt lại quyền",
+      "CREATE": "Tạo quyền",
+      "DELETE": "Xóa quyền",
+      "ASSIGN": "Phân quyền",
+      "UNASSIGN": "Hủy quyền",
+      "BULK_GRANT": "Cấp hàng loạt",
+      "BULK_REVOKE": "Thu hồi hàng loạt",
+      "EXPIRE": "Hết hạn quyền",
+      "SUSPEND": "Đóng băng quyền",
+      "RESUME": "Khôi phục quyền",
+      "ROLLBACK": "Hoàn tác thay đổi",
+      "OTHER": "Khác"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Bản nháp",
+      "PUBLISHED": "Đã phát hành",
+      "SCHEDULED": "Phát hành theo lịch",
+      "REVOKED": "Đã hủy bỏ",
+      "ARCHIVED": "Đã lưu trữ",
+      "DELETED": "Đã xóa"
+    },
+    "type": {
+      "NOTIFICATION": "Thông báo",
+      "PRIVATE": "Tin nhắn riêng",
+      "GROUP": "Trò chuyện nhóm"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Đã gửi",
+      "RECEIVED": "Đã tiếp nhận",
+      "READ": "Đã đọc",
+      "REVOKED": "Đã thu hồi",
+      "DELETED": "Đã xóa"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Lưu trữ cục bộ",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Lưu trữ Qiniu Cloud",
+    "TENCENT": "Tencent COS",
+    "BAIDU": "Baidu BOS",
+    "HUAWEI": "Huawei OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Microsoft Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Miễn phí",
+      "STANDARD": "Bản tiêu chuẩn",
+      "ENTERPRISE": "Bản doanh nghiệp"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Chặn đăng nhập",
+      "FREEZE": "Đóng băng",
+      "READONLY": "Chỉ đọc"
+    },
+    "quotaType": {
+      "STORAGE": "Không gian lưu trữ",
+      "USER_LIMIT": "Giới hạn người dùng",
+      "API_CALL": "Lưu lượng gọi API",
+      "AI_TOKENS": "Lượng Token AI"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Mã đặt lại mật khẩu",
+      "CONTACT_BIND_CODE": "Mã liên kết liên hệ",
+      "PHONE_BIND_CODE": "Mã liên kết số điện thoại",
+      "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+      "CHANNEL_TEST_SMS": "Kiểm tra kênh SMS",
+      "CHANNEL_TEST_EXT": "Kiểm thử kênh mở rộng",
+      "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+      "MONITOR_ALERT": "Cảnh báo giám sát",
+      "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+      "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức",
+      "APPROVAL_FINISHED": "Hoàn tất phê duyệt"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "EXT": "Kênh mở rộng",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Tin nhắn nội bộ"
+    },
+    "status": {
+      "SENDING": "Đang gửi",
+      "SENT": "Đã gửi",
+      "FAILED": "Gửi thất bại",
+      "SKIPPED": "Chưa cấu hình kênh"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Mã đặt lại mật khẩu",
+      "CONTACT_BIND_CODE": "Mã liên kết liên hệ",
+      "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+      "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+      "MONITOR_ALERT": "Cảnh báo giám sát",
+      "CHANNEL_TEST_SMS": "Kiểm tra kênh SMS",
+      "PHONE_BIND_CODE": "Mã xác minh liên kết số điện thoại",
+      "CHANNEL_TEST_EXT": "Kiểm thử kênh mở rộng",
+      "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+      "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức",
+      "APPROVAL_FINISHED": "Hoàn tất phê duyệt"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Tin nhắn nội bộ",
+      "EXT": "Kênh mở rộng"
+    },
+    "asyncMode": {
+      "ASYNC": "Bất đồng bộ",
+      "SYNC": "Đồng bộ"
+    },
+    "enabled": {
+      "ON": "Đã bật",
+      "OFF": "Đã ngừng"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Bảng điều khiển",
+    "OPM": "Tổ chức & Nhân sự",
+    "SYSTEM": "Cấu hình hệ thống",
+    "DICT": "Quản lý từ điển",
+    "TENANT": "Quản lý khách thuê",
+    "PERMISSION": "Quản lý quyền",
+    "LOG": "Nhật ký kiểm toán",
+    "INTERNAL_MESSAGE": "Tin nhắn hệ thống",
+    "FILE": "Quản lý tệp",
+    "TASK": "Lập lịch tác vụ",
+    "WORKFLOW": "Quy trình làm việc",
+    "AI": "Trợ lý AI",
+    "PRINT": "In"
+  }
+}

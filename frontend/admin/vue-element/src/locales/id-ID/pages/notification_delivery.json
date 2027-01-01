@@ -1,0 +1,23 @@
+{
+  "createdAt": "Waktu Pengiriman",
+  "eventType": "Kejadian",
+  "channel": "Saluran",
+  "target": "Target Pengiriman",
+  "targetMaskedHint": "Buku besar hanya menyimpan alamat yang disamarkan; gunakan format ini untuk menemukan penerima",
+  "status": "Hasil",
+  "attempts": "Percobaan",
+  "requestId": "Permintaan Pengiriman",
+  "recipientUserId": "Penerima",
+  "channelId": "Konfigurasi Saluran",
+  "relatedId": "Objek Terkait",
+  "sentAt": "Waktu Selesai",
+  "lastError": "Alasan Kegagalan",
+  "exportServerSuccess": "Unduhan dimulai",
+  "exportServerFailed": "Gagal mengekspor dari server",
+  "actions": "Aksi",
+  "detail": "Detail",
+  "detailTitle": "Detail Catatan Pengiriman",
+  "sectionSummary": "Ringkasan Pengiriman",
+  "sectionMeta": "Metadata",
+  "sectionError": "Alasan Kegagalan"
+}

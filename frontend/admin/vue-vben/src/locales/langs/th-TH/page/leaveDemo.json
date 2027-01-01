@@ -1,0 +1,42 @@
+{
+  "moduleName": "คำขอลางาน",
+  "applyTitle": "ส่งคำขอลางาน",
+  "apply": "ยื่นคำขอลางาน",
+  "applySuccess": "ส่งคำขอแล้ว เอกสารอนุมัติ #{id} เข้าสู่กระบวนการอนุมัติแล้ว",
+  "applyFailed": "ส่งไม่สำเร็จ",
+  "applicant": "ผู้ยื่นคำขอ",
+  "leaveTypeLabel": "ประเภทการลา",
+  "leaveType": {
+    "PERSONAL": "ลากิจ",
+    "ANNUAL": "ลาพักร้อน",
+    "SICK": "ลาป่วย",
+    "COMPENSATORY": "ลาชดเชย"
+  },
+  "startDate": "วันที่เริ่มต้น",
+  "endDate": "วันที่สิ้นสุด",
+  "dateRange": "วันที่ลา",
+  "requiredDate": "กรุณาเลือกวันที่",
+  "days": "จำนวนวัน",
+  "daysPreview": "ประมาณการจำนวนวัน",
+  "daysValue": "{days} วัน (เซิร์ฟเวอร์คำนวณตามวันปฏิทินรวมวันเริ่มต้นและสิ้นสุด)",
+  "reason": "เหตุผลการลา",
+  "requiredReason": "กรุณากรอกเหตุผลการลา",
+  "submit": "ส่งคำขอ",
+  "statusLabel": "สถานะ",
+  "status": {
+    "PENDING": "กำลังรออนุมัติ",
+    "APPROVED": "อนุมัติแล้ว",
+    "REJECTED": "ถูกปฏิเสธ",
+    "WITHDRAWN": "ถอนคืนแล้ว"
+  },
+  "instanceId": "เลขที่ใบอนุมัติ",
+  "createdAt": "เวลาที่ยื่นคำขอ",
+  "withdraw": "ถอนคืน",
+  "withdrawConfirmTitle": "ยืนยันการถอนคำขอนี้หรือไม่? หลังถอนแล้วสถานะจะเปลี่ยนเป็นถอนคำขอและไม่สามารถกู้คืนการอนุมัติได้",
+  "withdrawSuccess": "ถอนคืนแล้ว",
+  "withdrawFailed": "ถอนคืนไม่สำเร็จ",
+  "delete": "ลบ",
+  "deleteConfirmTitle": "ยืนยันการลบคำขอนี้หรือไม่?",
+  "deleteSuccess": "ลบแล้ว",
+  "deleteFailed": "ลบล้มเหลว"
+}

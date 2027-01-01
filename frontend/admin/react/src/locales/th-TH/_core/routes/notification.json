@@ -1,0 +1,7 @@
+{
+  "notification": "จัดการการแจ้งเตือน",
+  "notification-channels": "ช่องทางการแจ้งเตือน",
+  "notification-deliveries": "บันทึกการนำส่งการแจ้งเตือน",
+  "notification-rules": "กฎการกำหนดเส้นทางการแจ้งเตือน",
+  "notification-templates": "เทมเพลตการแจ้งเตือน"
+}

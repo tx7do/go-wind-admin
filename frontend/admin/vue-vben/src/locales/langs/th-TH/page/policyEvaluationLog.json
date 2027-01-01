@@ -1,0 +1,23 @@
+{
+  "moduleName": "บันทึกการประเมินนโยบาย",
+  "createdAt": "เวลาบันทึก",
+  "result": "ผลลัพธ์",
+  "policyId": "รหัสนโยบาย",
+  "permissionId": "รหัสสิทธิ์",
+  "userId": "รหัสผู้ใช้",
+  "membershipId": "รหัสสมาชิกภาพ",
+  "requestMethod": "เมธอดคำขอ",
+  "requestPath": "พาธคำขอ",
+  "tenantId": "รหัสผู้เช่า",
+  "ipAddress": "ที่อยู่ IP",
+  "traceId": "รหัสติดตาม (Trace ID)",
+  "effectDetails": "รายละเอียดผลลัพธ์",
+  "evaluationContext": "บริบทการประเมิน",
+  "scopeSql": "เงื่อนไข SQL ที่สร้างขึ้น",
+  "logHash": "แฮชบันทึก",
+  "signature": "ลายเซ็นดิจิทัล",
+  "sectionBasic": "ข้อมูลพื้นฐาน",
+  "sectionOther": "ข้อมูลอื่นๆ",
+  "resultPass": "อนุญาต",
+  "resultDenied": "ปฏิเสธ"
+}

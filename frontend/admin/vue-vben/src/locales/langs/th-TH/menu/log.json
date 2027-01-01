@@ -1,0 +1,10 @@
+{
+  "moduleName": "บันทึกการตรวจสอบ",
+  "loginAuditLog": "บันทึกการเข้าสู่ระบบ",
+  "apiAuditLog": "บันทึก API",
+  "dataAccessAuditLog": "บันทึกการเข้าถึงข้อมูล",
+  "operationAuditLog": "บันทึกการดำเนินการ",
+  "permissionAuditLog": "บันทึกสิทธิ์",
+  "policyEvaluationLog": "บันทึกการประเมินนโยบาย",
+  "redisCacheMonitor": "ตรวจสอบ Redis"
+}

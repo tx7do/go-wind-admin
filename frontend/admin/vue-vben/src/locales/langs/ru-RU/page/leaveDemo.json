@@ -1,0 +1,42 @@
+{
+  "moduleName": "Заявка на отпуск",
+  "applyTitle": "Подать заявку на отпуск",
+  "apply": "Подать на отпуск",
+  "applySuccess": "Заявка отправлена, согласование №{id} запущено",
+  "applyFailed": "Не удалось отправить",
+  "applicant": "Заявитель",
+  "leaveTypeLabel": "Тип отпуска",
+  "leaveType": {
+    "PERSONAL": "Личный отпуск",
+    "ANNUAL": "Ежегодный отпуск",
+    "SICK": "Больничный",
+    "COMPENSATORY": "Отгул"
+  },
+  "startDate": "Дата начала",
+  "endDate": "Дата окончания",
+  "dateRange": "Даты отпуска",
+  "requiredDate": "Выберите дату",
+  "days": "Дни",
+  "daysPreview": "Оценка дней",
+  "daysValue": "{days} дн. (сервер учитывает календарные дни включительно)",
+  "reason": "Причина отпуска",
+  "requiredReason": "Укажите причину отпуска",
+  "submit": "Подать заявку",
+  "statusLabel": "Статус",
+  "status": {
+    "PENDING": "На согласовании",
+    "APPROVED": "Одобрено",
+    "REJECTED": "Отклонено",
+    "WITHDRAWN": "Отозвано"
+  },
+  "instanceId": "Номер заявки",
+  "createdAt": "Дата подачи",
+  "withdraw": "Отозвать",
+  "withdrawConfirmTitle": "Отозвать эту заявку? После отзыва она получит статус «Отозвана», и возобновить согласование будет невозможно.",
+  "withdrawSuccess": "Отозвано",
+  "withdrawFailed": "Не удалось отозвать",
+  "delete": "Удалить",
+  "deleteConfirmTitle": "Удалить эту заявку?",
+  "deleteSuccess": "Удалено",
+  "deleteFailed": "Ошибка удаления"
+}

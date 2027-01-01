@@ -1,0 +1,23 @@
+{
+  "moduleName": "Log de auditoria de permissões",
+  "targetType": "Tipo de destino",
+  "operatorName": "Operador",
+  "action": "Tipo de ação",
+  "ipAddress": "Endereço IP",
+  "createdAt": "Criado em",
+  "targetName": "Nome do destino",
+  "reason": "Motivo",
+  "geoLocation": "Localização geográfica",
+  "operatorId": "ID do operador",
+  "targetId": "ID do destino",
+  "oldValue": "Valor anterior",
+  "newValue": "Novo valor",
+  "requestId": "ID da solicitação",
+  "tenantId": "ID do locatário",
+  "logHash": "Hash do log",
+  "signature": "Assinatura",
+  "province": "Província",
+  "city": "Cidade",
+  "exportServerSuccess": "Download iniciado",
+  "exportServerFailed": "Falha na exportação no servidor"
+}

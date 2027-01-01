@@ -1,0 +1,23 @@
+{
+  "moduleName": "Nhật ký kiểm toán quyền",
+  "targetType": "Loại mục tiêu",
+  "operatorName": "Người thao tác",
+  "action": "Loại thao tác",
+  "ipAddress": "Địa chỉ IP",
+  "createdAt": "Thời gian tạo",
+  "targetName": "Tên mục tiêu",
+  "reason": "Lý do",
+  "geoLocation": "Vị trí địa lý",
+  "operatorId": "ID người thao tác",
+  "targetId": "ID mục tiêu",
+  "oldValue": "Giá trị cũ",
+  "newValue": "Giá trị mới",
+  "requestId": "ID yêu cầu",
+  "tenantId": "ID khách thuê",
+  "logHash": "Mã băm nhật ký",
+  "signature": "Chữ ký",
+  "province": "Tỉnh/Thành phố",
+  "city": "Thành phố",
+  "exportServerSuccess": "Đã bắt đầu tải xuống",
+  "exportServerFailed": "Xuất dữ liệu phía máy chủ thất bại"
+}

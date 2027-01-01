@@ -1,0 +1,33 @@
+{
+  "moduleName": "Bases de conhecimento",
+  "name": "Nome",
+  "description": "Descrição",
+  "provider": "Provedor de Embedding",
+  "embeddingModel": "Modelo de Embedding",
+  "docCount": "Documentos",
+  "docs": "Documentos",
+  "docName": "Nome do documento",
+  "docContentPlaceholder": "Cole o conteúdo em texto simples do documento (será fragmentado e vetorizado ao enviar)",
+  "docStatus": "Status",
+  "docChunks": "Fragmentos",
+  "noDocs": "Nenhum documento ainda",
+  "upload": "Enviar para a base",
+  "deleteDocConfirm": "Excluir este documento? Os fragmentos também serão removidos.",
+  "action": "Ações",
+  "uploadSuccess": "Ingestão concluída com {chunks} fragmentos",
+  "sectionBasic": "Dados básicos",
+  "sectionModel": "Configuração de Embedding",
+  "docStatusMap": {
+    "READY": "Pronto",
+    "PENDING": "Pendente",
+    "INDEXING": "Indexando",
+    "FAILED": "Falhou"
+  },
+  "button": {
+    "create": "Criar base de conhecimento"
+  },
+  "fetchFailed": "Falha ao obter dados",
+  "uploadFailed": "Falha no envio",
+  "deleteFailed": "Falha ao excluir",
+  "saveFailed": "Falha ao salvar"
+}

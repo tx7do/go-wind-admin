@@ -1,0 +1,16 @@
+{
+  "accessKeys": "ข้อมูลรับรอง OpenAPI",
+  "backupArchives": "คลังไฟล์สำรอง",
+  "configs": "จัดการพารามิเตอร์",
+  "dict": "จัดการพจนานุกรม",
+  "files": "จัดการไฟล์",
+  "languages": "จัดการภาษา",
+  "login-policies": "นโยบายการเข้าสู่ระบบ",
+  "monitor-alerts": "แจ้งเตือนการตรวจสอบ",
+  "online-sessions": "ผู้ใช้ออนไลน์",
+  "print-templates": "เทมเพลตการพิมพ์",
+  "scripts": "จัดการสคริปต์",
+  "server-monitor": "ตรวจสอบเซิร์ฟเวอร์",
+  "system": "จัดการระบบ",
+  "tasks": "จัดการงาน"
+}

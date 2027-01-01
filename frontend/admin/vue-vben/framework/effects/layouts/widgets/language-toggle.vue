@@ -3,13 +3,15 @@ import type { SupportedLanguagesType } from '@vben/locales';
 
 import { SUPPORT_LANGUAGES } from '@vben/constants';
 import { SvgLanguageIcon } from '@vben/icons';
-import { $t, loadLocaleMessages } from '@vben/locales';
+import { $t, getConfiguredLocales, loadLocaleMessages } from '@vben/locales';
 import { preferences, updatePreferences } from '@vben/preferences';
 import { VbenDropdownRadioMenu, VbenIconButton } from '@vben-core/shadcn-ui';
 
 defineOptions({
   name: 'LanguageToggle',
 });
+
+const menus = [...(getConfiguredLocales() ?? SUPPORT_LANGUAGES)];
 
 async function handleUpdate(value: string) {
   const locale = value as SupportedLanguagesType;
@@ -25,7 +27,7 @@ async function handleUpdate(value: string) {
 <template>
   <div>
     <VbenDropdownRadioMenu
-      :menus="SUPPORT_LANGUAGES"
+      :menus="menus"
       :model-value="preferences.app.locale"
       @update:model-value="handleUpdate"
     >

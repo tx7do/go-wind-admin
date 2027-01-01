@@ -1,0 +1,18 @@
+{
+  "moduleName": "ملف",
+  "fileName": "اسم الملف الأصلي",
+  "saveFileName": "اسم الملف المحفوظ",
+  "bucketName": "الحاوية (Bucket)",
+  "fileDirectory": "دليل",
+  "provider": "مزود OSS",
+  "fileGuid": "GUID",
+  "extension": "امتداد الملف",
+  "size": "الحجم",
+  "createdBy": "رُفع بواسطة",
+  "createdAt": "وقت الرفع",
+  "button": {
+    "create": "إنشاء ملف",
+    "upload": "رفع ملف",
+    "download": "تنزيل ملف"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "Guten Morgen",
+    "afternoon": "Guten Tag",
+    "evening": "Guten Abend",
+    "night": "Spät dran",
+    "morningWith": "Guten Morgen, {name}",
+    "afternoonWith": "Guten Tag, {name}",
+    "eveningWith": "Guten Abend, {name}",
+    "nightWith": "Spät dran, {name}"
+  },
+  "today": "Heute ist {date}",
+  "quickAccess": {
+    "title": "Schnellzugriff",
+    "subtitle": "Direktzugriff auf häufig genutzte Verwaltungsseiten"
+  },
+  "myMessages": {
+    "title": "Meine Nachrichten",
+    "viewAll": "Alle anzeigen",
+    "empty": "Keine Nachrichten"
+  },
+  "mySessions": {
+    "title": "Meine aktiven Sitzungen",
+    "manage": "Sitzungen verwalten",
+    "empty": "Keine aktiven Sitzungen"
+  },
+  "myTodos": {
+    "title": "Meine Aufgaben",
+    "viewAll": "Zu den Genehmigungen",
+    "empty": "Keine ausstehenden Genehmigungen",
+    "pendingStatus": "Ausstehend",
+    "instancePrefix": "Instanz"
+  },
+  "retry": "Erneut versuchen",
+  "goAnalytics": "Analysen"
+}

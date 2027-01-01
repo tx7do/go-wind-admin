@@ -1,0 +1,22 @@
+{
+  "moduleName": "Log Perubahan Izin",
+  "createdAt": "Waktu Log",
+  "username": "Operator",
+  "requestId": "ID Permintaan",
+  "ipAddress": "Alamat IP",
+  "geoLocation": "Lokasi Geografis",
+  "operatorId": "ID Pengguna",
+  "operatorName": "Nama Pengguna Operator",
+  "targetType": "Tipe Target",
+  "targetId": "ID Target",
+  "targetName": "Nama Target",
+  "action": "Tindakan",
+  "reason": "Alasan Perubahan",
+  "newValue": "Data Sesudah",
+  "oldValue": "Data Sebelum",
+  "tenantId": "ID Tenant",
+  "logHash": "Hash Log",
+  "signature": "Tanda Tangan Digital",
+  "sectionBasic": "Informasi Dasar",
+  "sectionOther": "Informasi Lainnya"
+}

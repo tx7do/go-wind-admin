@@ -1,0 +1,23 @@
+{
+  "moduleName": "Betriebsprotokolle",
+  "createdAt": "Protokolliert am",
+  "username": "Bediener",
+  "resourceType": "Ressourcentyp",
+  "resourceId": "Ressourcen-ID",
+  "action": "Aktion",
+  "beforeData": "Daten vorher",
+  "afterData": "Daten nachher",
+  "sensitiveLevel": "Sensibilitätsstufe",
+  "requestId": "Anfrage-ID",
+  "success": "Status",
+  "ipAddress": "IP-Adresse",
+  "geoLocation": "Standort",
+  "failureReason": "Fehlergrund",
+  "userId": "Benutzer-ID",
+  "tenantName": "Mandantenname",
+  "traceId": "Trace-ID",
+  "logHash": "Protokoll-Hash",
+  "signature": "Signatur",
+  "sectionBasic": "Grundinformationen",
+  "sectionOther": "Sonstige Informationen"
+}

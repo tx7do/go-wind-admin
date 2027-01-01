@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menu",
+  "name": "Título",
+  "type": "Tipo",
+  "icon": "Ícone",
+  "path": "Rota",
+  "component": "Caminho do componente",
+  "show": "Exibir",
+  "isExt": "Link externo",
+  "keepAlive": "Manter abas em cache",
+  "affixTab": "Fixar aba",
+  "hideInMenu": "Ocultar no menu",
+  "hideChildrenInMenu": "Ocultar filhos",
+  "hideInTab": "Ocultar na barra de abas",
+  "hideInBreadcrumb": "Ocultar no breadcrumb",
+  "parentId": "Menu pai",
+  "authority": "Autoridade",
+  "order": "Ordem de exibição",
+  "title": "Título do menu",
+  "advancedSettings": "Configurações avançadas",
+  "tips": {
+    "authority": "Separe várias permissões por vírgula, ex.: sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Criar menu",
+    "sync": "Sincronizar menus"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Os menus das rotas estáticas locais serão mesclados ao backend: menus ausentes são adicionados e os existentes atualizados no local (IDs de menu e atribuições de perfil são preservados); menus extras no servidor são mantidos. Deseja continuar?"
+  },
+  "system": {
+    "accessKeys": "Credenciais OpenAPI"
+  }
+}

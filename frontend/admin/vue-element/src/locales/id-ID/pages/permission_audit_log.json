@@ -1,0 +1,23 @@
+{
+  "moduleName": "Log Audit Izin",
+  "targetType": "Tipe Target",
+  "operatorName": "Operator",
+  "action": "Jenis Aksi",
+  "ipAddress": "Alamat IP",
+  "createdAt": "Waktu Dibuat",
+  "targetName": "Nama Target",
+  "reason": "Alasan",
+  "geoLocation": "Lokasi Geografis",
+  "operatorId": "ID Operator",
+  "targetId": "ID Target",
+  "oldValue": "Nilai Lama",
+  "newValue": "Nilai Baru",
+  "requestId": "ID Permintaan",
+  "tenantId": "ID Tenant",
+  "logHash": "Hash Log",
+  "signature": "Tanda Tangan",
+  "province": "Provinsi",
+  "city": "Kota",
+  "exportServerSuccess": "Unduhan dimulai",
+  "exportServerFailed": "Gagal mengekspor dari server"
+}

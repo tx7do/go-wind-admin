@@ -1,0 +1,25 @@
+{
+  "moduleName": "الصلاحية",
+  "name": "اسم الصلاحية",
+  "code": "رمز الصلاحية",
+  "path": "مسار الشجرة",
+  "groupId": "المجموعة",
+  "groupName": "اسم المجموعة",
+  "menuIds": "القوائم المرتبطة",
+  "apiIds": "واجهات API المرتبطة",
+  "menuIdsPlaceholder": "اختر القوائم المرتبطة",
+  "apiIdsPlaceholder": "اختر واجهات API المرتبطة",
+  "treeExpandAll": "توسيع",
+  "treeCollapseAll": "طي",
+  "selectAll": "تحديد الكل",
+  "deselectAll": "إلغاء التحديد",
+  "description": "وصف الصلاحية",
+  "button": {
+    "create": "إنشاء صلاحية",
+    "syncPermissions": "مزامنة الصلاحيات"
+  },
+  "searchPlaceholder": "ابحث بالكلمات المفتاحية...",
+  "onlySelected": "المحدد فقط ({count})",
+  "searchMenuPlaceholder": "ابحث عن اسم القائمة...",
+  "searchApiPlaceholder": "ابحث بالطريقة أو المسار أو الوصف..."
+}

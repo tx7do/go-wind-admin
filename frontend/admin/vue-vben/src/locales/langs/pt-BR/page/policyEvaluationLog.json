@@ -1,0 +1,23 @@
+{
+  "moduleName": "Logs de avaliação de políticas",
+  "createdAt": "Registrado em",
+  "result": "Resultado",
+  "policyId": "ID da política",
+  "permissionId": "ID da permissão",
+  "userId": "ID do usuário",
+  "membershipId": "ID do vínculo",
+  "requestMethod": "Método",
+  "requestPath": "Caminho da solicitação",
+  "tenantId": "ID do locatário",
+  "ipAddress": "Endereço IP",
+  "traceId": "ID de rastreamento",
+  "effectDetails": "Detalhes do efeito",
+  "evaluationContext": "Contexto de avaliação",
+  "scopeSql": "SQL gerado",
+  "logHash": "Hash do log",
+  "signature": "Assinatura digital",
+  "sectionBasic": "Informações básicas",
+  "sectionOther": "Outras informações",
+  "resultPass": "Aprovar",
+  "resultDenied": "Negar"
+}

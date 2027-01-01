@@ -1,0 +1,9 @@
+{
+  "title": "Обратный вызов SSO",
+  "failed": "Ошибка входа через SSO",
+  "backToLogin": "Ко входу",
+  "redirecting": "Выполняется вход через SSO, перенаправление…",
+  "missingParams": "Отсутствует параметр code или state",
+  "button": "Вход через SSO",
+  "or": "ИЛИ"
+}

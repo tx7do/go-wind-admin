@@ -1,0 +1,14 @@
+{
+  "moduleName": "Sumber Daya API",
+  "path": "Jalur",
+  "method": "Metode",
+  "module": "Modul",
+  "moduleDescription": "Deskripsi Modul",
+  "operation": "Aksi",
+  "button": {
+    "create": "Buat API",
+    "sync": "Sinkronkan API"
+  },
+  "sectionApiDef": "Definisi API",
+  "sectionModule": "Modul"
+}

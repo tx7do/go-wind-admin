@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Управление политикой входа",
+  "moduleName": "Политика входа",
+  "serial": "№",
+  "targetId": "ID цели",
+  "targetIdPlaceholder": "Введите ID цели",
+  "type": "Тип ограничения",
+  "typePlaceholder": "Выберите тип ограничения",
+  "method": "Способ ограничения",
+  "methodPlaceholder": "Выберите способ ограничения",
+  "value": "Значение ограничения",
+  "valuePlaceholder": "Введите значение ограничения",
+  "reason": "Причина",
+  "reasonPlaceholder": "Введите причину",
+  "createdAt": "Дата создания",
+  "action": "Действия",
+  "create": "Создать политику",
+  "edit": "Обновить политику",
+  "deleteConfirmTitle": "Подтвердить удаление",
+  "deleteConfirmDesc": "Удалить {{moduleName}}?",
+  "createSuccess": "Создано",
+  "updateSuccess": "Успешно обновлено",
+  "deleteSuccess": "Успешно удалено",
+  "createFailed": "Ошибка создания",
+  "updateFailed": "Не удалось обновить",
+  "deleteFailed": "Ошибка удаления",
+  "requiredType": "Выберите тип ограничения",
+  "requiredMethod": "Выберите способ ограничения",
+  "requiredValue": "Введите значение ограничения",
+  "policyType": {
+    "BLACKLIST": "Чёрный список",
+    "WHITELIST": "Белый список"
+  },
+  "policyMethod": {
+    "IP": "IP-адрес",
+    "REGION": "Регион",
+    "TIME": "Время",
+    "DEVICE": "Устройство"
+  }
+}

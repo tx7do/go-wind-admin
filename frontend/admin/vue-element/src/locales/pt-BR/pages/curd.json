@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Filtrar colunas",
+    "filterAll": "Todos",
+    "filterReset": "Restaurar padrão",
+    "refresh": "Atualizar",
+    "search": "Pesquisar",
+    "batchImport": "Importação em lote",
+    "fullscreen": "Tela cheia",
+    "columnSetting": "Configurações de colunas"
+  },
+  "search": {
+    "expand": "Expandir",
+    "collapse": "Recolher"
+  },
+  "tableSelect": {
+    "placeholder": "Selecione",
+    "clear": "Limpar",
+    "selectedCount": "{count} selecionados",
+    "pleaseSelectData": "Selecione os dados"
+  },
+  "export": {
+    "exportAll": "Exportar tudo",
+    "csv": "CSV (separado por vírgula)",
+    "xlsx": "Pasta de trabalho do Excel",
+    "serverXlsx": "Completo no servidor (XLSX)",
+    "success": "{count} linha(s) exportada(s)",
+    "failed": "Falha na exportação"
+  },
+  "import": {
+    "title": "Importar dados",
+    "file": "Arquivo",
+    "dragText": "Arraste o arquivo aqui, ou ",
+    "clickText": "clique para enviar",
+    "fileTypeTip": "Arquivos no formato *.xlsx / *.xls",
+    "downloadTemplate": "Baixar modelo de importação"
+  },
+  "message": {
+    "selectDeleteItems": "Selecione os itens que deseja excluir",
+    "confirmDelete": "Confirmar exclusão?",
+    "deleteSuccess": "Excluído com sucesso",
+    "noDeleteAction": "deleteAction não configurado",
+    "selectFields": "Selecione os campos para exportar",
+    "noExportsAction": "exportsAction não configurado",
+    "selectFile": "Selecione o arquivo para importar",
+    "noImportTemplate": "importTemplate não configurado",
+    "importSuccess": "Importação concluída",
+    "noImportAction": "importAction não configurado",
+    "noImportsAction": "importsAction não configurado",
+    "noDataParsed": "Nenhum dado analisado",
+    "readFileFailed": "Falha ao ler arquivo",
+    "importFailed": "Falha na importação",
+    "noModifyAction": "modifyAction não configurado",
+    "noExportAction": "exportAction não configurado",
+    "operationSuccess": "Operação bem-sucedida"
+  }
+}

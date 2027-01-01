@@ -1,0 +1,17 @@
+{
+  "moduleName": "Tệp",
+  "fileName": "Tên tệp",
+  "saveFileName": "Tên tệp đã lưu",
+  "fileDirectory": "Thư mục",
+  "size": "Kích thước",
+  "provider": "Nhà cung cấp lưu trữ",
+  "createdAt": "Thời gian tạo",
+  "remark": "Ghi chú",
+  "button": {
+    "upload": "Tải tệp lên"
+  },
+  "notification": {
+    "upload_success": "Tải lên thành công",
+    "upload_failed": "Tải lên thất bại"
+  }
+}

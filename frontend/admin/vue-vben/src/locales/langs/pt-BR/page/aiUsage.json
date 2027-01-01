@@ -1,0 +1,11 @@
+{
+  "monthTokens": "Tokens neste mês",
+  "monthCalls": "Chamadas neste mês",
+  "quota": "Uso da cota",
+  "model": "Modelo",
+  "promptTokens": "Tokens de entrada",
+  "completionTokens": "Tokens de saída",
+  "totalTokens": "Total de tokens",
+  "duration": "Duração",
+  "time": "Hora da chamada"
+}

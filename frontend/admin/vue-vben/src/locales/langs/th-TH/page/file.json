@@ -1,0 +1,18 @@
+{
+  "moduleName": "ไฟล์",
+  "fileName": "ชื่อไฟล์เดิม",
+  "saveFileName": "ชื่อไฟล์ที่บันทึก",
+  "bucketName": "บักเก็ต",
+  "fileDirectory": "แคตตาล็อก",
+  "provider": "ผู้ให้บริการ OSS",
+  "fileGuid": "GUID",
+  "extension": "นามสกุลไฟล์",
+  "size": "ขนาด",
+  "createdBy": "อัปโหลดโดย",
+  "createdAt": "เวลาที่อัปโหลด",
+  "button": {
+    "create": "สร้างไฟล์",
+    "upload": "อัปโหลดไฟล์",
+    "download": "ดาวน์โหลดไฟล์"
+  }
+}

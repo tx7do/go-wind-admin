@@ -1,0 +1,23 @@
+{
+  "moduleName": "Richtlinienbewertungs-Protokolle",
+  "createdAt": "Protokolliert am",
+  "result": "Ergebnis",
+  "policyId": "Richtlinien-ID",
+  "permissionId": "Berechtigungs-ID",
+  "userId": "Benutzer-ID",
+  "membershipId": "Mitgliedschafts-ID",
+  "requestMethod": "Methode",
+  "requestPath": "Anfragepfad",
+  "tenantId": "Mandanten-ID",
+  "ipAddress": "IP-Adresse",
+  "traceId": "Trace-ID",
+  "effectDetails": "Auswirkungsdetails",
+  "evaluationContext": "Bewertungskontext",
+  "scopeSql": "Generiertes SQL",
+  "logHash": "Protokoll-Hash",
+  "signature": "Signatur",
+  "sectionBasic": "Grundinformationen",
+  "sectionOther": "Sonstige Informationen",
+  "resultPass": "Erlauben",
+  "resultDenied": "Ablehnen"
+}

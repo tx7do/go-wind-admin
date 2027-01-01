@@ -1,0 +1,20 @@
+{
+  "moduleName": "Wörterbuch",
+  "dictType": "Wörterbuchtyp",
+  "dictEntry": "Wörterbucheintrag",
+  "i18nConfig": "Internationalisierung",
+  "dictTypeList": "Liste der Wörterbuchtypen",
+  "dictEntryList": "Liste der Wörterbucheinträge",
+  "typeCode": "Code",
+  "typeName": "Typname",
+  "entryLabel": "Beschriftung",
+  "entryValue": "Wert",
+  "numericValue": "Numerischer Wert",
+  "typeId": "Wörterbuchtyp",
+  "languageCode": "Sprachcode",
+  "languageName": "Sprachname",
+  "button": {
+    "create": "Hinzufügen"
+  },
+  "filledProgress": "{filled}/{total} ausgefüllt"
+}

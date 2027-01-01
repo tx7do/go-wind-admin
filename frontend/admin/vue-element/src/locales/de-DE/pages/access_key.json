@@ -1,0 +1,25 @@
+{
+  "moduleName": "Zugangsdaten",
+  "name": "Name der Anmeldedaten",
+  "namePlaceholder": "Name der Zugangsdaten eingeben (Zweck)",
+  "requiredName": "Name der Zugangsdaten ist erforderlich",
+  "accessKey": "Access Key",
+  "status": "Status",
+  "statusMap": {
+    "ON": "Aktiviert",
+    "OFF": "Deaktiviert"
+  },
+  "expiresAt": "Läuft ab am",
+  "expiresAtHint": "Leer lassen für unbegrenzte Gültigkeit",
+  "lastUsedAt": "Zuletzt verwendet",
+  "secretDialogTitle": "Speichern Sie Ihren Schlüssel (Secret) jetzt",
+  "secretDialogHint": "Das Secret wird nur einmal im Klartext angezeigt; der Server speichert nur dessen SHA-256-Hash.",
+  "secretCopied": "Secret kopiert",
+  "resetSecret": "Schlüssel zurücksetzen",
+  "resetSecretFor": "Ziel zurücksetzen",
+  "resetConfirm": "Neues Geheimnis generieren? Das alte Geheimnis wird sofort ungültig; bereits ausgestellte Tokens bleiben bis zum Ablauf gültig.",
+  "resetSuccess": "Secret zurückgesetzt",
+  "resetFailed": "Zurücksetzen fehlgeschlagen",
+  "expired": "Abgelaufen",
+  "copy": "Kopieren"
+}

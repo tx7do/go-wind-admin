@@ -1,0 +1,14 @@
+{
+  "moduleName": "API-Ressourcen",
+  "path": "Pfad",
+  "method": "Methode",
+  "module": "Modul",
+  "moduleDescription": "Modulbeschreibung",
+  "operation": "Aktionen",
+  "button": {
+    "create": "API erstellen",
+    "sync": "API synchronisieren"
+  },
+  "sectionApiDef": "API-Definition",
+  "sectionModule": "Modul"
+}

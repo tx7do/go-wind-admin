@@ -1,0 +1,12 @@
+{
+  "moduleName": "Anmelderichtlinie",
+  "targetId": "Ziel-ID",
+  "type": "Einschränkungstyp",
+  "method": "Einschränkungsmethode",
+  "value": "Einschränkungswert",
+  "reason": "Grund",
+  "button": {
+    "create": "Richtlinie erstellen",
+    "update": "Richtlinie aktualisieren"
+  }
+}

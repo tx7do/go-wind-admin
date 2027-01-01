@@ -1,0 +1,9 @@
+{
+  "title": "Gọi lại SSO",
+  "failed": "Đăng nhập SSO thất bại",
+  "backToLogin": "Quay lại trang đăng nhập",
+  "redirecting": "Đang đăng nhập SSO, sắp chuyển hướng…",
+  "missingParams": "Yêu cầu gọi lại thiếu tham số code hoặc state",
+  "button": "Đăng nhập bằng tài khoản doanh nghiệp",
+  "or": "HOẶC"
+}

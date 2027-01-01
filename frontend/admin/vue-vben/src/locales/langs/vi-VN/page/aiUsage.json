@@ -1,0 +1,11 @@
+{
+  "monthTokens": "Token đã dùng tháng này",
+  "monthCalls": "Số lần gọi tháng này",
+  "quota": "Mức sử dụng hạn mức",
+  "model": "Mô hình",
+  "promptTokens": "Token đầu vào",
+  "completionTokens": "Token đầu ra",
+  "totalTokens": "Tổng token",
+  "duration": "Thời lượng",
+  "time": "Thời gian gọi"
+}

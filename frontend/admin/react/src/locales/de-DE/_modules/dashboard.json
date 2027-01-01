@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "Analysen",
+    "subtitle": "Übersicht über Plattformstatus, Anmeldesicherheit und Betriebs-Audit",
+    "range7d": "7 Tage",
+    "range14d": "14 Tage",
+    "range30d": "30 Tage",
+    "refresh": "Aktualisieren",
+    "updatedAt": "Aktualisiert am {{time}}",
+    "noData": "Keine Daten im ausgewählten Zeitraum",
+    "vsYesterday": "ggü. gestern",
+    "newUsers7d": "+{{count}} in 7 T.",
+    "successRate": "Erfolgsquote {{rate}}",
+    "failedCount": "{{count}} fehlgeschlagen",
+    "tasksEnabled": "Aufgaben {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Anmeldung erfolgreich",
+    "seriesLoginFailed": "Anmeldung fehlgeschlagen",
+    "seriesOperation": "Betriebs-Audit",
+    "totalOperations": "Aktionen gesamt",
+    "loginSuccessRate": "Erfolgsquote",
+    "topActiveUsers": "Aktivste Benutzer",
+    "topFailedIps": "Top-IPs mit fehlgeschlagenen Anmeldungen",
+    "timesUnit": "{{count}}×",
+    "failedBadge": "{{count}} fehlgeschlagen"
+  },
+  "stats": {
+    "users": "Benutzer",
+    "visits": "Besuche",
+    "downloads": "Downloads",
+    "usage": "Nutzung",
+    "totalUsers": "Benutzer gesamt",
+    "totalVisits": "Besuche gesamt",
+    "totalDownloads": "Downloads gesamt",
+    "totalUsage": "Gesamtnutzung",
+    "total": "Gesamt",
+    "userCount": "Benutzer gesamt",
+    "roleCount": "Rollen gesamt",
+    "tenantCount": "Mandanten gesamt",
+    "enabledTasks": "Aktivierte Aufgaben",
+    "todayLoginCount": "Heutige Anmeldungen",
+    "todayOperationCount": "Heutiges Betriebs-Audit"
+  },
+  "charts": {
+    "visitTrend": "Besuchstrend",
+    "monthlyVisits": "Monatliche Besuche",
+    "visitCount": "Besuchsanzahl",
+    "visitSource": "Besuchsquelle",
+    "loginTrend": "Anmelde- & Betriebsaktivität",
+    "operationActionDistribution": "Verteilung der Aktionstypen",
+    "loginStatusDistribution": "Anmeldestatus"
+  },
+  "sources": {
+    "searchEngine": "Suchmaschine",
+    "directAccess": "Direkter Zugriff",
+    "emailMarketing": "E-Mail-Marketing",
+    "allianceAdvertising": "Affiliate-Werbung"
+  },
+  "categories": {
+    "outsourcing": "Outsourcing",
+    "remote": "Remote",
+    "customization": "Anpassung",
+    "technicalSupport": "Technischer Support"
+  },
+  "devices": {
+    "webpage": "Webseite",
+    "other": "Sonstiges",
+    "thirdParty": "Drittanbieter",
+    "client": "Client",
+    "ipad": "Ipad",
+    "mobile": "Mobil"
+  },
+  "data": {
+    "visit": "Besuch",
+    "trend": "Trend",
+    "monthlyVisitCount": "Monatliche Besuche"
+  },
+  "months": {
+    "jan": "Jan.",
+    "feb": "Feb.",
+    "mar": "Mär.",
+    "apr": "Apr.",
+    "may": "Mai",
+    "jun": "Jun.",
+    "jul": "Jul.",
+    "aug": "Aug.",
+    "sep": "Sep.",
+    "oct": "Okt.",
+    "nov": "Nov.",
+    "dec": "Dez."
+  },
+  "aiInsights": {
+    "title": "Sicherheits- & Anomalie-Erkenntnisse",
+    "subtitle": "24-Stunden-Auditverlauf · Verhaltensmusteranalyse",
+    "generate": "Jetzt scannen",
+    "regenerate": "Erneut scannen",
+    "empty": "Klicken Sie auf „Jetzt scannen“, um die Audit-Details der letzten 24 Stunden auf Anomalien zu prüfen.",
+    "noAnomaly": "In den letzten 24 Stunden wurden keine ungewöhnlichen Verhaltensmuster erkannt.",
+    "failed": "Scan fehlgeschlagen",
+    "assessment": "KI-Gesamtbewertung",
+    "alerts": {
+      "bruteForce": {
+        "title": "Möglicher Passwort-Angriff: {{count}} fehlgeschlagene Anmeldungen für Konto {{username}} in 24 Std.",
+        "detail": "Letzter Fehlversuch von IP {{ip}}. Prüfen Sie, ob es der Kontoinhaber war; setzen Sie bei Bedarf das Passwort zurück und sperren Sie die Quelle vorübergehend."
+      },
+      "nightOps": {
+        "title": "Aktivität außerhalb der Geschäftszeiten: Konto {{username}} hat zwischen 00:00 und 06:00 Uhr Ortszeit {{count}} Vorgänge ausgeführt",
+        "detail": "Nächtliche Aktivitäten weichen vom normalen Muster ab. Falls kein geplantes Wartungsfenster vorlag, halten Sie Rücksprache mit dem Kontoinhaber."
+      },
+      "failedOps": {
+        "title": "Gehäufte Fehler: Konto {{username}} hatte in 24 Std. {{count}} fehlgeschlagene Aktionen ({{total}} gesamt)",
+        "detail": "Wiederholte Fehlschläge können auf fehlende Berechtigungen oder unbefugte Zugriffsversuche hinweisen. Prüfen Sie die fehlgeschlagenen Ressourcen und Ursachen im Betriebsprotokoll."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} sensible Vorgänge erkannt (Löschen/Export/Berechtigungsänderungen)"
+      }
+    },
+    "generatedAt": "Generiert am {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Guten Morgen",
+      "afternoon": "Guten Tag",
+      "evening": "Guten Abend",
+      "night": "Spät dran",
+      "morningWith": "Guten Morgen, {{name}}",
+      "afternoonWith": "Guten Tag, {{name}}",
+      "eveningWith": "Guten Abend, {{name}}",
+      "nightWith": "Spät dran, {{name}}"
+    },
+    "today": "Heute ist {{date}}",
+    "quickAccess": {
+      "title": "Schnellzugriff",
+      "subtitle": "Direktzugriff auf häufig genutzte Verwaltungsseiten"
+    },
+    "myMessages": {
+      "title": "Meine Nachrichten",
+      "unreadCount": "{{count}} ungelesen",
+      "viewAll": "Alle anzeigen",
+      "empty": "Keine Nachrichten"
+    },
+    "mySessions": {
+      "title": "Meine aktiven Sitzungen",
+      "subtitle": "Mit Ihrem Konto angemeldete Geräte",
+      "manage": "Sitzungen verwalten",
+      "empty": "Keine aktiven Sitzungen",
+      "current": "Aktuelles Gerät"
+    },
+    "myTodos": {
+      "title": "Meine Aufgaben",
+      "subtitle": "Workflow-Genehmigungen, die auf Sie warten",
+      "viewAll": "Zu den Genehmigungen",
+      "empty": "Keine ausstehenden Genehmigungen",
+      "pendingStatus": "Ausstehend",
+      "instancePrefix": "Instanz"
+    },
+    "goAnalytics": "Analysen"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "moduleName": "Jabatan",
+  "name": "Nama Jabatan",
+  "parentId": "Jabatan Induk",
+  "orgUnit": "Organisasi",
+  "orgUnitId": "ID Organisasi",
+  "orgUnitName": "Nama Organisasi",
+  "description": "Deskripsi Tugas",
+  "type": "Tipe Jabatan",
+  "code": "Kode Unik",
+  "headcount": "Jumlah Formasi",
+  "button": {
+    "create": "Buat Jabatan"
+  },
+  "sectionBasicInfo": "Info Dasar",
+  "sectionDescriptionRemark": "Deskripsi & Catatan"
+}

@@ -1,0 +1,14 @@
+{
+  "moduleName": "Bahasa",
+  "languageName": "Nama Bahasa",
+  "languageCode": "Kode Bahasa",
+  "nativeName": "Nama Asli",
+  "isEnabled": "Aktif",
+  "isDefault": "Default",
+  "sortOrder": "Urutan",
+  "createdAt": "Waktu Dibuat",
+  "button": {
+    "create": "Buat Bahasa",
+    "update": "Perbarui Bahasa"
+  }
+}

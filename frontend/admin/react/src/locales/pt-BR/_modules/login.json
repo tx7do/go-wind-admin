@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Locatário, usuário ou senha incorretos. Tente novamente.",
+  "captchaInvalid": "O código captcha está incorreto. Tente novamente.",
+  "tooManyAttempts": "Muitas tentativas de login. Tente novamente mais tarde.",
+  "captchaRequiredReason": "Conclua a verificação do captcha primeiro",
+  "platformLogin": "Plataforma",
+  "tenantLogin": "Login do locatário",
+  "tenantCodePlaceholder": "Digite o código do locatário",
+  "tenantCodeRequired": "Digite o código do locatário",
+  "capsLockOn": "Caps Lock está ativado",
+  "contactAdminHint": "Precisa de uma conta? Entre em contato com o administrador do sistema",
+  "brandFeatureTenant": "Isolamento multilocatário",
+  "brandFeatureRbac": "RBAC granular",
+  "brandFeatureAi": "Assistente inteligente de IA",
+  "brandFeatureAudit": "Auditoria completa",
+  "orDivider": "OU",
+  "ssoFailed": "Falha ao entrar com SSO",
+  "ssoBackToLogin": "Voltar à página de login",
+  "ssoRedirecting": "Entrando com SSO, redirecionando…"
+}

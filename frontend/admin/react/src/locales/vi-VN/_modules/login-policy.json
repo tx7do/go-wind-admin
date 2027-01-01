@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Quản lý chính sách đăng nhập",
+  "moduleName": "Chính sách đăng nhập",
+  "serial": "STT",
+  "targetId": "Mã định danh mục tiêu",
+  "targetIdPlaceholder": "Nhập định danh đích",
+  "type": "Loại giới hạn",
+  "typePlaceholder": "Chọn loại giới hạn",
+  "method": "Phương thức giới hạn",
+  "methodPlaceholder": "Chọn phương thức giới hạn",
+  "value": "Giá trị giới hạn",
+  "valuePlaceholder": "Nhập giá trị giới hạn",
+  "reason": "Lý do",
+  "reasonPlaceholder": "Nhập lý do",
+  "createdAt": "Thời gian tạo",
+  "action": "Thao tác",
+  "create": "Tạo chính sách",
+  "edit": "Cập nhật chính sách",
+  "deleteConfirmTitle": "Xác nhận xóa",
+  "deleteConfirmDesc": "Xóa {{moduleName}} này?",
+  "createSuccess": "Tạo thành công",
+  "updateSuccess": "Cập nhật thành công",
+  "deleteSuccess": "Xóa thành công",
+  "createFailed": "Tạo thất bại",
+  "updateFailed": "Cập nhật thất bại",
+  "deleteFailed": "Xóa thất bại",
+  "requiredType": "Chọn loại giới hạn",
+  "requiredMethod": "Chọn phương thức giới hạn",
+  "requiredValue": "Nhập giá trị giới hạn",
+  "policyType": {
+    "BLACKLIST": "Danh sách đen",
+    "WHITELIST": "Danh sách trắng"
+  },
+  "policyMethod": {
+    "IP": "Địa chỉ IP",
+    "REGION": "Khu vực",
+    "TIME": "Thời gian",
+    "DEVICE": "Thiết bị"
+  }
+}

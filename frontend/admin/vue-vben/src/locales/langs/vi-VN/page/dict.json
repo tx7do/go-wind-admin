@@ -1,0 +1,20 @@
+{
+  "moduleName": "Từ điển",
+  "dictType": "Loại từ điển",
+  "dictEntry": "Mục từ điển",
+  "i18nConfig": "Quốc tế hóa",
+  "dictTypeList": "Danh sách loại từ điển",
+  "dictEntryList": "Danh sách mục từ điển",
+  "typeCode": "Mã",
+  "typeName": "Tên loại",
+  "entryLabel": "Nhãn",
+  "entryValue": "Giá trị",
+  "numericValue": "Giá trị số",
+  "typeId": "Loại từ điển",
+  "languageCode": "Mã ngôn ngữ",
+  "languageName": "Tên ngôn ngữ",
+  "button": {
+    "create": "Thêm mới"
+  },
+  "filledProgress": "Đã điền {filled}/{total}"
+}

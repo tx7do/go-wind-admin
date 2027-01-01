@@ -1,0 +1,28 @@
+{
+  "moduleName": "الباقة",
+  "name": "الاسم",
+  "version": "الإصدار",
+  "expiryPolicy": "سياسة الانتهاء",
+  "dataRetentionDays": "أيام الاحتفاظ بالبيانات",
+  "planList": "قائمة الباقات",
+  "planQuotaList": "قائمة حصص الباقات",
+  "planQuota": "حصة الباقة",
+  "quotaType": "نوع الحصة",
+  "quotaValue": "قيمة الحصة",
+  "plan": "الباقة",
+  "moduleWhitelist": "القائمة البيضاء للوحدات",
+  "sectionBasic": "الإعدادات الأساسية",
+  "sectionModules": "القائمة البيضاء للوحدات",
+  "sectionOther": "ملاحظات وتوضيحات",
+  "selectAll": "تحديد الكل",
+  "clearAll": "مسح",
+  "selectedCount": "المحدد {selected} / {total}",
+  "daysUnit": "يوم",
+  "button": {
+    "create": "إضافة"
+  },
+  "quotaUnitBytes": "الوحدة: بايت (يمكن استخدام القيم السريعة أدناه)",
+  "quotaUnitUsers": "الوحدة: مستخدم",
+  "quotaUnitCalls": "الوحدة: طلب",
+  "quotaUnitTokens": "الوحدة: Tokens"
+}

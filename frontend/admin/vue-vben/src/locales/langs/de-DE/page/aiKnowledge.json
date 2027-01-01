@@ -1,0 +1,33 @@
+{
+  "moduleName": "Wissensdatenbanken",
+  "name": "Name",
+  "description": "Beschreibung",
+  "provider": "Embedding-Anbieter",
+  "embeddingModel": "Embedding-Modell",
+  "docCount": "Dokumente",
+  "docs": "Dokumente",
+  "docName": "Dokumentname",
+  "docContentPlaceholder": "Klartextinhalt einfügen (wird beim Hochladen in Chunks zerlegt und eingebettet)",
+  "docStatus": "Status",
+  "docChunks": "Chunks",
+  "noDocs": "Noch keine Dokumente",
+  "upload": "Hochladen",
+  "deleteDocConfirm": "Dieses Dokument löschen? Zugehörige Chunks werden ebenfalls entfernt.",
+  "action": "Aktionen",
+  "uploadSuccess": "Erfolgreich eingelesen ({chunks} Chunks)",
+  "sectionBasic": "Basisinformationen",
+  "sectionModel": "Embedding-Konfiguration",
+  "docStatusMap": {
+    "READY": "Bereit",
+    "PENDING": "Ausstehend",
+    "INDEXING": "Wird indiziert",
+    "FAILED": "Fehlgeschlagen"
+  },
+  "button": {
+    "create": "Wissensdatenbank erstellen"
+  },
+  "fetchFailed": "Abruf fehlgeschlagen",
+  "uploadFailed": "Upload fehlgeschlagen",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "saveFailed": "Speichern fehlgeschlagen"
+}

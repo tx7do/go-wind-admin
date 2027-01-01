@@ -1,0 +1,23 @@
+{
+  "moduleName": "หน่วยงาน",
+  "name": "ชื่อองค์กร",
+  "code": "รหัสองค์กร",
+  "parentId": "องค์กรหลัก",
+  "leaderId": "ผู้รับผิดชอบ",
+  "leaderName": "ชื่อผู้รับผิดชอบ",
+  "type": "ประเภทองค์กร",
+  "sortOrder": "ลำดับการเรียง",
+  "status": "สถานะ",
+  "isLegalEntity": "เป็นนิติบุคคลหรือไม่",
+  "registrationNumber": "เลขทะเบียน",
+  "taxId": "เลขประจำตัวผู้เสียภาษี",
+  "address": "ที่อยู่",
+  "description": "คำอธิบาย",
+  "remark": "หมายเหตุ",
+  "createdAt": "เวลาที่สร้าง",
+  "legalEntity": "ข้อมูลนิติบุคคล",
+  "currentSelection": "ตัวเลือกปัจจุบัน",
+  "allUnits": "ทุกหน่วยงาน",
+  "sectionBusinessInfo": "ข้อมูลนิติบุคคล",
+  "sectionDescriptionRemark": "คำอธิบายและหมายเหตุ"
+}

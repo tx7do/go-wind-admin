@@ -1,0 +1,9 @@
+{
+  "title": "Callback SSO",
+  "failed": "Falha ao entrar com SSO",
+  "backToLogin": "Voltar à página de login",
+  "redirecting": "Entrando com SSO, redirecionando…",
+  "missingParams": "Parâmetro code ou state ausente no callback",
+  "button": "Entrar com SSO",
+  "or": "OU"
+}

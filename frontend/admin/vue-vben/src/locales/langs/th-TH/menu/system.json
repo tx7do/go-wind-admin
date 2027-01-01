@@ -1,0 +1,15 @@
+{
+  "moduleName": "จัดการระบบ",
+  "dict": "จัดการพจนานุกรม",
+  "task": "จัดการงาน",
+  "file": "จัดการไฟล์",
+  "loginPolicy": "นโยบายการเข้าสู่ระบบ",
+  "language": "จัดการภาษา",
+  "onlineSessions": "ผู้ใช้ออนไลน์",
+  "serverMonitor": "ตรวจสอบเซิร์ฟเวอร์",
+  "scripts": "จัดการสคริปต์",
+  "config": "จัดการพารามิเตอร์",
+  "accessKeys": "ข้อมูลรับรอง OpenAPI",
+  "monitorAlerts": "แจ้งเตือนการตรวจสอบ",
+  "printTemplates": "เทมเพลตการพิมพ์"
+}

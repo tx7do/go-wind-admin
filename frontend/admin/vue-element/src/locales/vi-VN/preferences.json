@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "Sáng",
+    "dark": "Tối",
+    "auto": "Tự động"
+  },
+  "title": "Tùy chọn",
+  "subtitle": "Tùy chỉnh không gian làm việc của bạn",
+  "actions": {
+    "reset": "Đặt lại tùy chọn",
+    "close": "Đóng",
+    "copySettings": "Sao chép tùy chọn",
+    "copyPreferencesSuccess": "Sao chép thành công, phần thay đổi tùy chọn đã được ghi vào bảng nhớ tạm",
+    "copyPreferencesFailed": "Sao chép thất bại, bảng nhớ tạm không khả dụng",
+    "clearCacheAndLogout": "Xóa bộ nhớ đệm & Đăng xuất"
+  },
+  "tabs": {
+    "appearance": "Ngoại hình",
+    "layout": "Bố cục",
+    "shortcut": "Phím tắt",
+    "general": "Chung"
+  },
+  "appearance": {
+    "theme": "Chế độ giao diện",
+    "lightMode": "Sáng",
+    "darkMode": "Tối",
+    "followSystem": "Theo hệ thống",
+    "darkSidebar": "Thanh bên tối",
+    "darkHeader": "Thanh tiêu đề tối",
+    "builtinThemes": "Giao diện tích hợp sẵn",
+    "radius": "Bo góc",
+    "other": "Khác",
+    "colorWeakMode": "Chế độ hỗ trợ người mù màu",
+    "colorGrayMode": "Chế độ xám",
+    "themes": {
+      "default": "Xanh mặc định",
+      "violet": "Tím violet",
+      "pink": "Hồng",
+      "yellow": "Vàng",
+      "skyBlue": "Xanh da trời",
+      "green": "Xanh lá",
+      "zinc": "Xám kẽm",
+      "deepGreen": "Xanh lá đậm",
+      "deepBlue": "Xanh dương đậm",
+      "orange": "Cam",
+      "rose": "Đỏ hồng",
+      "neutral": "Màu trung tính",
+      "slate": "Xám đá phiến",
+      "gray": "Xám",
+      "red": "Đỏ",
+      "stone": "Xám đá",
+      "custom": "Tùy chỉnh"
+    }
+  },
+  "general": {
+    "general": "Chung",
+    "language": "Ngôn ngữ",
+    "dynamicTitle": "Tiêu đề động",
+    "watermark": "Hình mờ",
+    "checkUpdates": "Kiểm tra cập nhật",
+    "checkUpdatesTitle": "Có phiên bản mới",
+    "checkUpdatesDescription": "Nhấn làm mới để nhận phiên bản mới nhất",
+    "animation": "Hoạt ảnh",
+    "progressBar": "Thanh tiến trình",
+    "loading": "Hoạt ảnh tải",
+    "pageTransition": "Chuyển tiếp trang",
+    "transitions": {
+      "fade": "Mờ dần",
+      "fadeDown": "Hiện dần xuống dưới",
+      "fadeSlide": "Trượt mờ dần",
+      "fadeUp": "Hiện dần lên trên"
+    },
+    "languages": {
+      "zhCN": "Tiếng Trung (Giản thể)",
+      "enUS": "English",
+      "zhTW": "Tiếng Trung (Phồn thể)",
+      "jaJP": "Tiếng Nhật",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "Phím tắt toàn cục",
+    "shortcutKeys": "Phím tắt",
+    "globalSearch": "Tìm kiếm toàn cục",
+    "logout": "Đăng xuất",
+    "lockScreen": "Khóa màn hình"
+  },
+  "layout": {
+    "modes": {
+      "title": "Chế độ bố cục",
+      "sidebarNav": "Điều hướng thanh bên",
+      "sidebarMixedNav": "Điều hướng hỗn hợp thanh bên",
+      "headerNav": "Điều hướng trên cùng",
+      "mixedNav": "Điều hướng hỗn hợp",
+      "fullContent": "Toàn bộ nội dung"
+    },
+    "contentModes": {
+      "title": "Chiều rộng nội dung",
+      "wide": "Rộng",
+      "compact": "Thu gọn"
+    },
+    "sidebar": "Thanh bên",
+    "showSidebar": "Hiện thanh bên",
+    "collapseMenu": "Thu gọn menu",
+    "collapseShowTitle": "Hiện tiêu đề khi thu gọn",
+    "width": "Chiều rộng",
+    "header": "Thanh trên cùng",
+    "showHeader": "Hiện thanh tiêu đề",
+    "mode": "Chế độ",
+    "headerModes": {
+      "fixed": "Cố định",
+      "auto": "Tự động",
+      "static": "Tĩnh"
+    },
+    "navigationMenu": "Menu điều hướng",
+    "menuStyle": "Kiểu menu",
+    "menuStyles": {
+      "rounded": "Bo tròn",
+      "plain": "Đơn giản"
+    },
+    "menuSplit": "Tách menu",
+    "accordionMode": "Chế độ đàn xếp",
+    "breadcrumb": "Breadcrumb",
+    "enableBreadcrumb": "Bật đường dẫn điều hướng",
+    "hideWhenOnlyOne": "Ẩn khi chỉ có một mục",
+    "showIcon": "Hiện biểu tượng",
+    "showHomeButton": "Hiện nút trang chủ",
+    "breadcrumbStyle": "Kiểu breadcrumb",
+    "breadcrumbStyles": {
+      "normal": "Mặc định",
+      "background": "Hình nền"
+    },
+    "tabbar": "Thanh tab",
+    "enableTabbar": "Bật thanh tab",
+    "persistTabs": "Lưu giữ thẻ tab",
+    "draggableSort": "Kéo thả để sắp xếp",
+    "showTabbarIcon": "Hiện biểu tượng tab",
+    "showMoreButton": "Hiện nút thêm",
+    "showMaximizeButton": "Hiện nút phóng to",
+    "tabbarStyle": "Kiểu thanh tab",
+    "tabbarStyles": {
+      "chrome": "Kiểu Chrome",
+      "card": "Thẻ",
+      "brisk": "Nhanh nhẹn",
+      "plain": "Đơn giản"
+    },
+    "widgets": "Tiện ích",
+    "globalSearch": "Tìm kiếm toàn cục",
+    "themeToggle": "Chuyển giao diện",
+    "languageToggle": "Chuyển đổi ngôn ngữ",
+    "fullscreen": "Toàn màn hình",
+    "notification": "Thông báo",
+    "lockScreen": "Khóa màn hình",
+    "sidebarToggle": "Bật/tắt thanh bên",
+    "refresh": "Làm mới",
+    "preferencesPosition": "Vị trí nút tùy chọn",
+    "positions": {
+      "auto": "Tự động",
+      "fixed": "Cố định",
+      "hidden": "Ẩn"
+    },
+    "footer": "Chân trang",
+    "showFooter": "Hiện chân trang",
+    "fixedAtBottom": "Cố định ở dưới cùng",
+    "copyright": "Bản quyền",
+    "enableCopyright": "Bật bản quyền",
+    "companyName": "Tên công ty",
+    "companySite": "Trang web công ty",
+    "date": "Ngày",
+    "icpNumber": "Số đăng ký ICP",
+    "icpLink": "Liên kết ICP"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "Làm mới",
+      "close": "Đóng",
+      "closeOther": "Đóng các mục khác",
+      "closeLeft": "Đóng bên trái",
+      "closeRight": "Đóng bên phải",
+      "closeAll": "Đóng tất cả",
+      "pin": "Ghim tab",
+      "unpin": "Bỏ ghim",
+      "maximize": "Phóng to",
+      "restoreMaximize": "Thoát phóng to",
+      "openInNewWindow": "Mở trong cửa sổ mới"
+    }
+  }
+}

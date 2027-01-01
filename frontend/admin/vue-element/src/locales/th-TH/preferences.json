@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "สว่าง",
+    "dark": "มืด",
+    "auto": "อัตโนมัติ"
+  },
+  "title": "การตั้งค่า",
+  "subtitle": "ปรับแต่งพื้นที่ทำงานของคุณ",
+  "actions": {
+    "reset": "รีเซ็ตการตั้งค่า",
+    "close": "ปิด",
+    "copySettings": "คัดลอกการตั้งค่า",
+    "copyPreferencesSuccess": "คัดลอกสำเร็จ บันทึกความแตกต่างของการตั้งค่าลงในคลิปบอร์ดแล้ว",
+    "copyPreferencesFailed": "คัดลอกล้มเหลว คลิปบอร์ดไม่พร้อมใช้งาน",
+    "clearCacheAndLogout": "ล้างแคชและออกจากระบบ"
+  },
+  "tabs": {
+    "appearance": "รูปลักษณ์",
+    "layout": "เค้าโครง",
+    "shortcut": "ปุ่มลัด",
+    "general": "ทั่วไป"
+  },
+  "appearance": {
+    "theme": "โหมดธีม",
+    "lightMode": "สว่าง",
+    "darkMode": "มืด",
+    "followSystem": "ตามระบบ",
+    "darkSidebar": "แถบด้านข้างสีเข้ม",
+    "darkHeader": "ส่วนหัวสีเข้ม",
+    "builtinThemes": "ธีมในตัว",
+    "radius": "รัศมีมุม",
+    "other": "อื่นๆ",
+    "colorWeakMode": "โหมดตาบอดสี",
+    "colorGrayMode": "โหมดสีเทา",
+    "themes": {
+      "default": "ค่าเริ่มต้น",
+      "violet": "สีม่วงไวโอเล็ต",
+      "pink": "สีชมพู",
+      "yellow": "สีเหลือง",
+      "skyBlue": "สีฟ้าสว่าง",
+      "green": "สีเขียว",
+      "zinc": "สีเทาสังกะสี",
+      "deepGreen": "สีเขียวเข้ม",
+      "deepBlue": "สีน้ำเงินเข้ม",
+      "orange": "สีส้ม",
+      "rose": "สีชมพูกุหลาบ",
+      "neutral": "สีกลาง",
+      "slate": "สีเทาชนวน",
+      "gray": "สีเทา",
+      "red": "สีแดง",
+      "stone": "สีเทาหิน",
+      "custom": "กำหนดเอง"
+    }
+  },
+  "general": {
+    "general": "ทั่วไป",
+    "language": "ภาษา",
+    "dynamicTitle": "ชื่อเรื่องแบบไดนามิก",
+    "watermark": "ลายน้ำ",
+    "checkUpdates": "ตรวจสอบการอัปเดต",
+    "checkUpdatesTitle": "มีเวอร์ชันใหม่พร้อมใช้งาน",
+    "checkUpdatesDescription": "คลิกเพื่อรีเฟรชและรับเวอร์ชันล่าสุด",
+    "animation": "แอนิเมชัน",
+    "progressBar": "แถบความคืบหน้า",
+    "loading": "แอนิเมชันการโหลด",
+    "pageTransition": "การเปลี่ยนผ่านหน้า",
+    "transitions": {
+      "fade": "เฟดเข้า-ออก",
+      "fadeDown": "เลือนลง",
+      "fadeSlide": "เลื่อนเฟดเข้า",
+      "fadeUp": "เลือนขึ้น"
+    },
+    "languages": {
+      "zhCN": "ภาษาจีนตัวย่อ",
+      "enUS": "English",
+      "zhTW": "ภาษาจีนตัวเต็ม",
+      "jaJP": "ภาษาญี่ปุ่น",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "คีย์ลัดส่วนกลาง",
+    "shortcutKeys": "ปุ่มลัด",
+    "globalSearch": "ค้นหาทั้งระบบ",
+    "logout": "ออกจากระบบ",
+    "lockScreen": "ล็อกหน้าจอ"
+  },
+  "layout": {
+    "modes": {
+      "title": "โหมดเค้าโครง",
+      "sidebarNav": "การนำทางแถบด้านข้าง",
+      "sidebarMixedNav": "การนำทางผสมแถบด้านข้าง",
+      "headerNav": "การนำทางด้านบน",
+      "mixedNav": "การนำทางแบบผสม",
+      "fullContent": "เนื้อหาเต็มหน้าจอ"
+    },
+    "contentModes": {
+      "title": "ความกว้างเนื้อหา",
+      "wide": "จอกว้าง",
+      "compact": "กระชับ"
+    },
+    "sidebar": "แถบด้านข้าง",
+    "showSidebar": "แสดงแถบด้านข้าง",
+    "collapseMenu": "ยุบเมนู",
+    "collapseShowTitle": "แสดงชื่อเมื่อยุบ",
+    "width": "ความกว้าง",
+    "header": "แถบด้านบน",
+    "showHeader": "แสดงส่วนหัว",
+    "mode": "โหมด",
+    "headerModes": {
+      "fixed": "คงที่",
+      "auto": "อัตโนมัติ",
+      "static": "แบบคงที่"
+    },
+    "navigationMenu": "เมนูนำทาง",
+    "menuStyle": "สไตล์เมนู",
+    "menuStyles": {
+      "rounded": "โค้งมน",
+      "plain": "เรียบง่าย"
+    },
+    "menuSplit": "แบ่งเมนู",
+    "accordionMode": "โหมดแอคคอร์เดียน",
+    "breadcrumb": "เบรดครัมบ์",
+    "enableBreadcrumb": "เปิดใช้งานเส้นทางนำทาง",
+    "hideWhenOnlyOne": "ซ่อนเมื่อมีเพียงรายการเดียว",
+    "showIcon": "แสดงไอคอน",
+    "showHomeButton": "แสดงปุ่มหน้าแรก",
+    "breadcrumbStyle": "สไตล์เบรดครัมบ์",
+    "breadcrumbStyles": {
+      "normal": "ค่าเริ่มต้น",
+      "background": "พื้นหลัง"
+    },
+    "tabbar": "แถบแท็บ",
+    "enableTabbar": "เปิดใช้งานแถบแท็บ",
+    "persistTabs": "คงแท็บไว้",
+    "draggableSort": "ลากเพื่อเรียงลำดับ",
+    "showTabbarIcon": "แสดงไอคอนแท็บ",
+    "showMoreButton": "แสดงปุ่มเพิ่มเติม",
+    "showMaximizeButton": "แสดงปุ่มขยายใหญ่สุด",
+    "tabbarStyle": "สไตล์แถบแท็บ",
+    "tabbarStyles": {
+      "chrome": "สไตล์ Chrome",
+      "card": "การ์ด",
+      "brisk": "กะทัดรัด",
+      "plain": "เรียบง่าย"
+    },
+    "widgets": "วิดเจ็ต",
+    "globalSearch": "ค้นหาทั้งระบบ",
+    "themeToggle": "สลับธีม",
+    "languageToggle": "สลับภาษา",
+    "fullscreen": "เต็มหน้าจอ",
+    "notification": "การแจ้งเตือน",
+    "lockScreen": "ล็อกหน้าจอ",
+    "sidebarToggle": "สลับแถบด้านข้าง",
+    "refresh": "รีเฟรช",
+    "preferencesPosition": "ตำแหน่งปุ่มการตั้งค่า",
+    "positions": {
+      "auto": "อัตโนมัติ",
+      "fixed": "คงที่",
+      "hidden": "ซ่อน"
+    },
+    "footer": "ส่วนท้าย",
+    "showFooter": "แสดงส่วนท้าย",
+    "fixedAtBottom": "ยึดไว้ด้านล่าง",
+    "copyright": "ลิขสิทธิ์",
+    "enableCopyright": "เปิดใช้งานลิขสิทธิ์",
+    "companyName": "ชื่อบริษัท",
+    "companySite": "เว็บไซต์บริษัท",
+    "date": "วันที่",
+    "icpNumber": "หมายเลขทะเบียน ICP",
+    "icpLink": "ลิงก์ทะเบียน ICP"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "รีเฟรช",
+      "close": "ปิด",
+      "closeOther": "ปิดแท็บอื่น",
+      "closeLeft": "ปิดทางซ้าย",
+      "closeRight": "ปิดทางขวา",
+      "closeAll": "ปิดทั้งหมด",
+      "pin": "ปักหมุดแท็บ",
+      "unpin": "เลิกปักหมุด",
+      "maximize": "ขยายใหญ่สุด",
+      "restoreMaximize": "ออกจากโหมดขยายใหญ่สุด",
+      "openInNewWindow": "เปิดในหน้าต่างใหม่"
+    }
+  }
+}

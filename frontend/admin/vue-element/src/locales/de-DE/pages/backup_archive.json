@@ -1,0 +1,77 @@
+{
+  "title": "Backups",
+  "alert": {
+    "titlePrefix": "Logisches Backup der Plattform-Kerntabellen (nur Super-Admin · isoliert unter",
+    "titleSuffix": ")",
+    "coveredTables": "Abgedeckte Tabellen: ",
+    "description": "Downloads und Vorgänge sind authentifiziert und werden auditiert. Die Prüfung liefert nur SHA-256 und Zeilenzahlen ohne Geschäftsdaten offenzulegen. Für vollständige physische Backups verwenden Sie",
+    "noRestore": "; eine Online-Wiederherstellung wird nicht angeboten (nur CLI-Wiederherstellung in eine leere Datenbank)."
+  },
+  "storageNotReady": {
+    "title": "Objektspeicher nicht bereit",
+    "description": "Kein MinIO/OSS-Client konfiguriert; Backup-Archive können nicht aufgelistet oder erstellt werden."
+  },
+  "stats": {
+    "totalCount": "Archive gesamt",
+    "totalSize": "Gesamtgröße",
+    "latestBackupAt": "Letztes Backup",
+    "noBackup": "Noch kein Backup",
+    "retentionPolicy": "Aufbewahrungsrichtlinie",
+    "retentionDays": "{days} Tage",
+    "disabled": "Deaktiviert"
+  },
+  "search": {
+    "keyword": "Stichwort",
+    "placeholder": "Dateinamen oder Pfad suchen",
+    "triggerNow": "Jetzt sichern"
+  },
+  "table": {
+    "fileName": "Dateiname",
+    "latestProtected": "Neueste · Geschützt",
+    "size": "Größe",
+    "lastModified": "Hochgeladen am",
+    "format": "Format",
+    "etag": "ETag",
+    "actions": "Aktionen",
+    "verify": "Prüfen",
+    "download": "Herunterladen",
+    "delete": "Löschen",
+    "protectedTip": "Schutzrichtlinie: Das neueste Backup ist geschützt und kann nicht gelöscht werden",
+    "deleteConfirmTitle": "Dieses Backup-Archiv löschen?",
+    "deleteConfirmOk": "Löschen bestätigen",
+    "cancel": "Abbrechen",
+    "emptyText": "Keine Backup-Archive unter backups/admin/. Klicken Sie oben rechts auf „Jetzt sichern“, um den ersten Snapshot zu erstellen."
+  },
+  "messages": {
+    "downloadStarted": "Backup-Download gestartet",
+    "downloadFailed": "Download fehlgeschlagen, bitte Berechtigungen prüfen oder später erneut versuchen",
+    "verifyFailed": "Überprüfung fehlgeschlagen. Bitte prüfen Sie den Status des Objektspeichers.",
+    "deleteSuccess": "Backup-Archiv gelöscht",
+    "deleteFailed": "Löschen fehlgeschlagen (das neueste Backup ist geschützt)",
+    "triggerSuccess": "Backup abgeschlossen: {objectKey}",
+    "triggerFailed": "Manuelles Backup fehlgeschlagen. Bitte prüfen Sie Datenbank und Objektspeicher."
+  },
+  "triggerModal": {
+    "title": "Manuelles Backup starten",
+    "okText": "Backup starten",
+    "cancelText": "Abbrechen",
+    "nameLabel": "Benutzerdefiniertes Namenspräfix (optional)",
+    "nameExtra": "Standardmäßig manual-YYYYMMDD-HHMMSS. Nur Buchstaben, Ziffern, Bindestriche und Unterstriche erlaubt (max. 48 Zeichen).",
+    "namePatternError": "Nur Buchstaben, Ziffern, Bindestriche und Unterstriche erlaubt (1–48 Zeichen)",
+    "namePlaceholder": "z. B. before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Backup-Integritätsprüfung",
+    "close": "Schließen",
+    "validMessage": "Überprüfung bestanden: Archivstruktur und Kerntabellen sind vollständig",
+    "invalidMessage": "Überprüfung fehlgeschlagen",
+    "objectKey": "Objektschlüssel",
+    "backupName": "Backup-Name",
+    "exportedAt": "Exportiert am",
+    "compressedSize": "Komprimierte Größe",
+    "rawSize": "Unkomprimierte Größe",
+    "sha256": "SHA-256",
+    "tableName": "Kerntabelle",
+    "rowCount": "Zeilenanzahl"
+  }
+}

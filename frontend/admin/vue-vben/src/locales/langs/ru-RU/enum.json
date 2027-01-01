@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "Нормально",
+    "OFF": "Отключить"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Строка",
+      "BOOL": "Логический",
+      "INT": "Целое число"
+    }
+  },
+  "enable": {
+    "true": "Включить",
+    "false": "Отключено"
+  },
+  "gender": {
+    "MALE": "Мужской",
+    "FEMALE": "Женский",
+    "SECRET": "Секретно"
+  },
+  "successStatus": {
+    "success": "Успешно",
+    "failed": "Ошибка"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "Отключено",
+      "NORMAL": "Нормально",
+      "PENDING": "Ожидает активации",
+      "LOCKED": "Заблокирован",
+      "EXPIRED": "Истекло",
+      "CLOSED": "Закрыто"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Каталог",
+      "MENU": "Меню",
+      "BUTTON": "Кнопка",
+      "EMBEDDED": "Встроенный",
+      "LINK": "Внешняя ссылка"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Периодический",
+      "Delay": "Отложенные",
+      "WaitResult": "Ожидание результата"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Чёрный список",
+      "WHITELIST": "Белый список"
+    },
+    "method": {
+      "IP": "IP-адрес",
+      "REGION": "Регион",
+      "TIME": "Время",
+      "DEVICE": "Устройство"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "Отдел",
+      "TEAM": "Команда",
+      "COMPANY": "Группа компаний",
+      "DIVISION": "Дивизион",
+      "PROJECT": "Проектная группа",
+      "COMMITTEE": "Комитет",
+      "REGION": "Региональный центр",
+      "SUBSIDIARY": "Дочерняя компания",
+      "BRANCH": "Филиал",
+      "OTHER": "Другое"
+    },
+    "status": {
+      "ON": "Включить",
+      "OFF": "Отключено"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "Включить",
+      "OFF": "Отключено",
+      "EXPIRED": "Истекло",
+      "FREEZE": "Заморозить"
+    },
+    "type": {
+      "TRIAL": "Пробный",
+      "PAID": "Платный",
+      "INTERNAL": "Внутренний",
+      "PARTNER": "Партнёр",
+      "CUSTOM": "Индивидуальный"
+    },
+    "auditStatus": {
+      "PENDING": "На проверке",
+      "APPROVED": "Одобрено",
+      "REJECTED": "Отклонено"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "Встроенная роль",
+      "CUSTOM": "Пользовательская роль"
+    },
+    "dataScope": {
+      "ALL": "Все",
+      "SELECTED_UNITS": "Пользовательский",
+      "UNIT_AND_CHILD": "Свой отдел и подчинённые",
+      "UNIT_ONLY": "Только свой отдел",
+      "SELF": "Только свои"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Испытательный срок",
+      "ACTIVE": "Активен",
+      "LEAVE": "Уволен",
+      "RESIGNED": "Уволился",
+      "TERMINATED": "Уволен",
+      "EXPIRED": "Истёк"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Обычная",
+      "LEADER": "Руководящая должность",
+      "MANAGER": "Руководитель",
+      "INTERN": "Стажировка",
+      "CONTRACT": "Контракт",
+      "OTHER": "Другое"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "Право каталога",
+      "MENU": "Права на меню",
+      "PAGE": "Права на страницу",
+      "BUTTON": "Право кнопки",
+      "API": "Право API",
+      "DATA": "Права на данные"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Успешно",
+      "FAILED": "Ошибка",
+      "PARTIAL": "Частично",
+      "LOCKED": "Заблокировано"
+    },
+    "actionType": {
+      "LOGIN": "Вход пользователя",
+      "LOGOUT": "Выход пользователя",
+      "SESSION_EXPIRED": "Сеанс истёк"
+    },
+    "riskLevel": {
+      "LOW": "Низкий риск",
+      "MEDIUM": "Средний риск",
+      "HIGH": "Высокий риск"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Ошибка входа",
+      "UNKNOWN_USER": "Неизвестный пользователь",
+      "ANONYMOUS_LOGIN": "Анонимный вход",
+      "UNKNOWN_DEVICE": "Неизвестное устройство",
+      "MFA_FAILED": "Ошибка проверки MFA",
+      "MFA_UNVERIFIED": "MFA не подтверждена",
+      "IP_MISSING": "Отсутствует IP-адрес",
+      "INTERNAL_IP": "Внутренний IP",
+      "EXTERNAL_IP": "Внешний IP",
+      "PASSWORD_FAILURE": "Неверный пароль",
+      "MFA_FAILURE_REASON": "Причина сбоя MFA",
+      "NO_SESSION": "Нет сеансов",
+      "NO_REQUEST_ID": "Отсутствует ID запроса",
+      "HIGH_RISK_SCORE": "Высокая оценка риска",
+      "MEDIUM_RISK_SCORE": "Оценка среднего риска",
+      "LOW_RISK_SCORE": "Оценка низкого риска"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Создать",
+      "UPDATE": "Обновить",
+      "DELETE": "Удалить",
+      "READ": "Чтение",
+      "ASSIGN": "Назначить",
+      "UNASSIGN": "Снять назначение",
+      "EXPORT": "Экспорт",
+      "IMPORT": "Импорт",
+      "OTHER": "Другое"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Чтение",
+      "INSERT": "Вставить",
+      "UPDATE": "Обновить",
+      "DELETE": "Удалить",
+      "VIEW": "Просмотр",
+      "BULK_READ": "Пакетное чтение",
+      "EXPORT": "Экспорт",
+      "IMPORT": "Импорт",
+      "DDL_CREATE": "CREATE TABLE",
+      "DDL_ALTER": "ALTER TABLE",
+      "DDL_DROP": "DROP TABLE",
+      "METADATA_READ": "МЕТАДАННЫЕ",
+      "SCAN": "Сканирование",
+      "ADMIN_OPERATION": "АДМИНИСТРАТИВНОЕ ДЕЙСТВИЕ",
+      "OTHER": "Другое"
+    },
+    "dataCategory": {
+      "USER_DATA": "Данные пользователей",
+      "ORG_DATA": "Данные организации",
+      "ACCESS_CONTROL": "Управление доступом",
+      "TENANT_DATA": "Данные арендатора",
+      "MESSAGE_DATA": "Сообщения",
+      "AUDIT_LOG": "Журнал аудита",
+      "SYSTEM_CONFIG": "Конфигурация системы",
+      "UNKNOWN": "Другое"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Выдать право",
+      "REVOKE": "Отозвать право",
+      "UPDATE": "Обновить право",
+      "RESET": "Сбросить права",
+      "CREATE": "Создать право",
+      "DELETE": "Удалить право",
+      "ASSIGN": "Назначить право",
+      "UNASSIGN": "Отозвать право",
+      "BULK_GRANT": "Массовая выдача",
+      "BULK_REVOKE": "Массовый отзыв",
+      "EXPIRE": "Истечение права",
+      "SUSPEND": "Заморозить право",
+      "RESUME": "Восстановить права",
+      "ROLLBACK": "Откатить изменение",
+      "OTHER": "Другое"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Черновик",
+      "PUBLISHED": "Опубликовано",
+      "SCHEDULED": "По расписанию",
+      "REVOKED": "Отозвано",
+      "ARCHIVED": "В архиве",
+      "DELETED": "Удалено"
+    },
+    "type": {
+      "NOTIFICATION": "Уведомление",
+      "PRIVATE": "Личное",
+      "GROUP": "Группа"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Отправлено",
+      "RECEIVED": "Получено",
+      "READ": "Прочитано",
+      "REVOKED": "Отозвано",
+      "DELETED": "Удалено"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Локальное хранилище",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Хранилище Qiniu Cloud",
+    "TENCENT": "Tencent COS",
+    "BAIDU": "Baidu BOS",
+    "HUAWEI": "Huawei OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob Storage",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Бесплатный",
+      "STANDARD": "Стандарт",
+      "ENTERPRISE": "Корпоративный"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Запретить вход",
+      "FREEZE": "Заморозить",
+      "READONLY": "Только чтение"
+    },
+    "quotaType": {
+      "STORAGE": "Хранилище",
+      "USER_LIMIT": "Лимит пользователей",
+      "API_CALL": "Вызовы API",
+      "AI_TOKENS": "Токены ИИ"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Код сброса пароля",
+      "CONTACT_BIND_CODE": "Код привязки контакта",
+      "PHONE_BIND_CODE": "Код привязки телефона",
+      "CHANNEL_TEST_EMAIL": "Тестовое письмо канала",
+      "CHANNEL_TEST_SMS": "Тест SMS-канала",
+      "CHANNEL_TEST_EXT": "Тест расширенного канала",
+      "INTERNAL_MESSAGE": "Внутреннее сообщение",
+      "MONITOR_ALERT": "Оповещения мониторинга",
+      "PLAN_EXPIRING": "Истечение тарифа",
+      "QUOTA_EXCEEDED": "Превышение квоты",
+      "APPROVAL_FINISHED": "Согласование завершено"
+    },
+    "channel": {
+      "EMAIL": "Эл. почта",
+      "SMS": "SMS",
+      "EXT": "Расширенные",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Внутреннее сообщение"
+    },
+    "status": {
+      "SENDING": "Отправка",
+      "SENT": "Доставлено",
+      "FAILED": "Ошибка отправки",
+      "SKIPPED": "Канал не настроен"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Код сброса пароля",
+      "CONTACT_BIND_CODE": "Код привязки контакта",
+      "CHANNEL_TEST_EMAIL": "Тестовое письмо канала",
+      "INTERNAL_MESSAGE": "Внутреннее сообщение",
+      "MONITOR_ALERT": "Оповещения мониторинга",
+      "CHANNEL_TEST_SMS": "Тест SMS-канала",
+      "PHONE_BIND_CODE": "Код подтверждения привязки телефона",
+      "CHANNEL_TEST_EXT": "Тест расширенного канала",
+      "PLAN_EXPIRING": "Истечение тарифа",
+      "QUOTA_EXCEEDED": "Превышение квоты",
+      "APPROVAL_FINISHED": "Согласование завершено"
+    },
+    "channel": {
+      "EMAIL": "Эл. почта",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Внутреннее сообщение",
+      "EXT": "Расширенные"
+    },
+    "asyncMode": {
+      "ASYNC": "Асинхронно",
+      "SYNC": "Синхронизировать"
+    },
+    "enabled": {
+      "ON": "Включено",
+      "OFF": "Отключено"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Дашборд",
+    "OPM": "Структура и персонал",
+    "SYSTEM": "Конфигурация системы",
+    "DICT": "Справочники",
+    "TENANT": "Арендаторы",
+    "PERMISSION": "Права доступа",
+    "LOG": "Журнал аудита",
+    "INTERNAL_MESSAGE": "Сообщения",
+    "FILE": "Файлы",
+    "TASK": "Планировщик задач",
+    "WORKFLOW": "Рабочий процесс",
+    "AI": "ИИ-ассистент",
+    "PRINT": "Печать"
+  }
+}

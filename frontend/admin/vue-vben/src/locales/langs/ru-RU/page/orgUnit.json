@@ -1,0 +1,29 @@
+{
+  "moduleName": "Список организаций",
+  "name": "Название организации",
+  "code": "Уникальный код",
+  "parentId": "Вышестоящее подразделение",
+  "type": "Тип организации",
+  "isLegalEntity": "Юридическое лицо",
+  "businessScope": "Сфера деятельности",
+  "registrationNumber": "Регистрационный номер",
+  "taxId": "ИНН / Налоговый номер",
+  "address": "Подробный адрес",
+  "phone": "Телефон",
+  "email": "Контактный e-mail",
+  "timezone": "Часовой пояс",
+  "country": "Код страны",
+  "leaderId": "ID руководителя",
+  "leaderName": "Имя руководителя",
+  "contactUserId": "ID контактного лица",
+  "contactUserName": "Имя контактного лица",
+  "description": "Описание организации",
+  "button": {
+    "create": "Создать подразделение"
+  },
+  "currentSelection": "Текущий выбор",
+  "allUnits": "Все подразделения",
+  "sectionBasicInfo": "Основные сведения",
+  "sectionBusinessInfo": "Реквизиты компании",
+  "sectionDescriptionRemark": "Описание и примечания"
+}

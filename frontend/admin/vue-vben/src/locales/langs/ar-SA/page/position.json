@@ -1,0 +1,17 @@
+{
+  "moduleName": "المنصب",
+  "name": "اسم المنصب",
+  "parentId": "المنصب الأب",
+  "orgUnit": "المؤسسة",
+  "orgUnitId": "معرّف المؤسسة",
+  "orgUnitName": "اسم المؤسسة",
+  "description": "وصف المهام",
+  "type": "نوع المنصب",
+  "code": "الرمز الفريد",
+  "headcount": "العدد المعتمد للموظفين",
+  "button": {
+    "create": "إنشاء منصب"
+  },
+  "sectionBasicInfo": "المعلومات الأساسية",
+  "sectionDescriptionRemark": "الوصف والملاحظات"
+}

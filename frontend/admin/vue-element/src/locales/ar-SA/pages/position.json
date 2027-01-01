@@ -1,0 +1,15 @@
+{
+  "moduleName": "المنصب",
+  "name": "اسم المنصب",
+  "code": "رمز المنصب",
+  "type": "نوع المنصب",
+  "orgUnit": "المؤسسة",
+  "orgUnitName": "المؤسسة",
+  "headcount": "العدد المعتمد للموظفين",
+  "sortOrder": "الترتيب",
+  "status": "الحالة",
+  "description": "وصف المنصب",
+  "remark": "ملاحظة",
+  "createdAt": "تاريخ الإنشاء",
+  "sectionDescriptionRemark": "الوصف والملاحظات"
+}

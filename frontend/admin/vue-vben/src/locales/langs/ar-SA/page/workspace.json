@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "صباح الخير",
+    "afternoon": "مساء الخير",
+    "evening": "مساء الخير",
+    "night": "تأخر الوقت",
+    "morningWith": "صباح الخير، {name}",
+    "afternoonWith": "مساء الخير، {name}",
+    "eveningWith": "مساء الخير، {name}",
+    "nightWith": "تأخر الوقت، {name}"
+  },
+  "today": "اليوم هو {date}",
+  "quickAccess": {
+    "title": "وصول سريع",
+    "subtitle": "وصول سريع بنقرة واحدة إلى الصفحات الشائعة"
+  },
+  "myMessages": {
+    "title": "رسائلي",
+    "viewAll": "عرض الكل",
+    "empty": "لا توجد رسائل"
+  },
+  "mySessions": {
+    "title": "جلساتي النشطة",
+    "manage": "إدارة الجلسات",
+    "empty": "لا توجد جلسات نشطة"
+  },
+  "myTodos": {
+    "title": "مهامي المعلقة",
+    "viewAll": "الانتقال إلى الموافقات",
+    "empty": "لا توجد موافقات معلقة",
+    "pendingStatus": "بانتظار الموافقة",
+    "instancePrefix": "نسخة / حالة"
+  },
+  "retry": "إعادة المحاولة",
+  "goAnalytics": "تحليل البيانات"
+}

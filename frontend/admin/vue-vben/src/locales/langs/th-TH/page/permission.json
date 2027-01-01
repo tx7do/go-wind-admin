@@ -1,0 +1,25 @@
+{
+  "moduleName": "สิทธิ์",
+  "name": "ชื่อสิทธิ์",
+  "code": "รหัสสิทธิ์",
+  "path": "เส้นทางโครงสร้างต้นไม้",
+  "groupId": "กลุ่ม",
+  "groupName": "ชื่อกลุ่ม",
+  "menuIds": "เมนูที่เกี่ยวข้อง",
+  "apiIds": "API ที่เกี่ยวข้อง",
+  "menuIdsPlaceholder": "เลือกเมนูที่เกี่ยวข้อง",
+  "apiIdsPlaceholder": "เลือก API ที่เกี่ยวข้อง",
+  "treeExpandAll": "ขยาย",
+  "treeCollapseAll": "ยุบ",
+  "selectAll": "เลือกทั้งหมด",
+  "deselectAll": "ไม่เลือก",
+  "description": "คำอธิบายสิทธิ์",
+  "button": {
+    "create": "สร้างสิทธิ์",
+    "syncPermissions": "ซิงค์สิทธิ์"
+  },
+  "searchPlaceholder": "ค้นหาคำสำคัญ...",
+  "onlySelected": "ดูเฉพาะที่เลือก ({count})",
+  "searchMenuPlaceholder": "ค้นหาชื่อเมนู...",
+  "searchApiPlaceholder": "ค้นหาเมธอด เส้นทาง หรือคำอธิบาย..."
+}

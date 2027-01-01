@@ -1,0 +1,17 @@
+{
+  "moduleName": "Datei",
+  "fileName": "Dateiname",
+  "saveFileName": "Gespeicherter Dateiname",
+  "fileDirectory": "Verzeichnis",
+  "size": "Größe",
+  "provider": "Anbieter",
+  "createdAt": "Erstellt am",
+  "remark": "Bemerkung",
+  "button": {
+    "upload": "Datei hochladen"
+  },
+  "notification": {
+    "upload_success": "Erfolgreich hochgeladen",
+    "upload_failed": "Upload fehlgeschlagen"
+  }
+}

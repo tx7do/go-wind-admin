@@ -1,0 +1,28 @@
+{
+  "moduleName": "Paket",
+  "name": "Nama",
+  "version": "Versi",
+  "expiryPolicy": "Kebijakan Kedaluwarsa",
+  "dataRetentionDays": "Hari Retensi Data",
+  "planList": "Daftar Paket",
+  "planQuotaList": "Daftar Kuota Paket",
+  "planQuota": "Kuota Paket",
+  "quotaType": "Tipe Kuota",
+  "quotaValue": "Nilai Kuota",
+  "plan": "Paket",
+  "moduleWhitelist": "Daftar Putih Modul",
+  "sectionBasic": "Pengaturan Dasar",
+  "sectionModules": "Daftar Putih Modul",
+  "sectionOther": "Catatan",
+  "selectAll": "Pilih Semua",
+  "clearAll": "Kosongkan",
+  "selectedCount": "{selected} / {total} dipilih",
+  "daysUnit": "hari",
+  "button": {
+    "create": "Tambah"
+  },
+  "quotaUnitBytes": "Satuan: Byte (preset cepat tersedia di bawah)",
+  "quotaUnitUsers": "Satuan: pengguna",
+  "quotaUnitCalls": "Satuan: permintaan",
+  "quotaUnitTokens": "Satuan: Token"
+}

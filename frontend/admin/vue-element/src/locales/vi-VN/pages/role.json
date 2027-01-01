@@ -1,0 +1,43 @@
+{
+  "moduleName": "Vai trò",
+  "name": "Tên vai trò",
+  "code": "Mã vai trò",
+  "reservedCode": "Mã vai trò này do hệ thống bảo lưu (platform: / template: / tenant:manager), không được phép sử dụng",
+  "tenantName": "Đối tượng thuê",
+  "permissions": "Cấu hình quyền",
+  "sortOrder": "Thứ tự sắp xếp",
+  "status": "Trạng thái",
+  "description": "Mô tả",
+  "remark": "Ghi chú",
+  "createdAt": "Thời gian tạo",
+  "dataScope": "Phạm vi quyền dữ liệu",
+  "homePath": "Tuyến trang chủ mặc định",
+  "homePathPlaceholder": "Trang đích sau khi người dùng vai trò này đăng nhập, ví dụ /dashboard; để trống để dùng mặc định hệ thống",
+  "orgUnits": "Đơn vị tổ chức được ủy quyền",
+  "noOrgUnitData": "Chưa có dữ liệu đơn vị tổ chức",
+  "fieldPerm": {
+    "title": "Quyền trường dữ liệu",
+    "hint": "Các trường được chọn sẽ bị ẩn đối với người dùng có vai trò này: không hiển thị trong danh sách/chi tiết và không thể ghi qua tạo/sửa (có hiệu lực sau khi đăng nhập lại).",
+    "field": {
+      "email": "Email",
+      "mobile": "Số điện thoại",
+      "telephone": "Điện thoại cố định",
+      "address": "Địa chỉ",
+      "region": "Khu vực",
+      "lastLoginAt": "Thời gian đăng nhập gần nhất",
+      "lastLoginIp": "IP đăng nhập gần nhất"
+    }
+  },
+  "parentName": "Vai trò cha",
+  "parentId": "Vai trò cha",
+  "parentIdPlaceholder": "Chọn vai trò cha (tùy chọn)",
+  "permCapHint": "Các quyền có thể chọn đã được thu hẹp theo phạm vi quyền của vai trò cha",
+  "permTrimConfirmTitle": "Xác nhận thu hẹp quyền",
+  "permTrimConfirmContent": "Vai trò này có {count} quyền vượt quá phạm vi ủy quyền của vai trò cha và sẽ bị xóa khi lưu. Tiếp tục?",
+  "searchPermPlaceholder": "Tìm nhóm quyền hoặc tên...",
+  "onlySelected": "Chỉ xem đã chọn ({count})",
+  "expandAll": "Mở rộng tất cả",
+  "collapseAll": "Thu gọn tất cả",
+  "selectAll": "Chọn tất cả",
+  "clearAll": "Xóa hết"
+}

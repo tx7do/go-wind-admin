@@ -1,0 +1,18 @@
+{
+  "title": "Kueri AI",
+  "ask": "Pertanyaan",
+  "inputPlaceholder": "Tanyakan dalam bahasa alami, mis.: akun mana yang paling sering gagal masuk dalam 24 jam terakhir?",
+  "emptyDesc": "Kueri data platform dengan bahasa alami. AI menghasilkan SQL hanya-baca dan mengembalikan hasil (khusus admin platform)",
+  "thinking": "Membuat SQL dan menjalankan kueri…",
+  "generatedSql": "SQL yang Dihasilkan (hanya-baca)",
+  "noRows": "Kueri tidak mengembalikan data.",
+  "answerTag": "Kesimpulan",
+  "failed": "Kueri gagal",
+  "sample1": "Berapa banyak pengguna yang ada di dalam sistem?",
+  "sample2": "Akun mana yang paling sering gagal masuk dalam 24 jam terakhir?",
+  "sample3": "Hitung pengguna per peran",
+  "viewChart": "Grafik",
+  "viewTable": "Tabel",
+  "rowCount": "{count} baris",
+  "clear": "Kosongkan"
+}

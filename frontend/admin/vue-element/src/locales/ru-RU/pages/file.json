@@ -1,0 +1,17 @@
+{
+  "moduleName": "Файл",
+  "fileName": "Имя файла",
+  "saveFileName": "Имя сохранённого файла",
+  "fileDirectory": "Каталог",
+  "size": "Размер",
+  "provider": "Провайдер",
+  "createdAt": "Дата создания",
+  "remark": "Примечание",
+  "button": {
+    "upload": "Загрузить файл"
+  },
+  "notification": {
+    "upload_success": "Успешно загружено",
+    "upload_failed": "Ошибка загрузки"
+  }
+}

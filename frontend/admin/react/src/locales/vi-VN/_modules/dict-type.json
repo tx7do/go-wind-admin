@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Quản lý loại từ điển",
+  "moduleName": "Loại từ điển",
+  "typeName": "Tên loại",
+  "typeNamePlaceholder": "Nhập tên loại",
+  "requiredTypeName": "Nhập tên loại",
+  "typeCode": "Mã loại",
+  "typeCodePlaceholder": "Nhập mã loại",
+  "requiredTypeCode": "Nhập mã loại",
+  "sortOrder": "Thứ tự sắp xếp",
+  "sortOrderPlaceholder": "Nhập thứ tự sắp xếp",
+  "status": "Trạng thái",
+  "requiredStatus": "Chọn trạng thái",
+  "action": "Thao tác",
+  "create": "Tạo loại",
+  "edit": "Cập nhật loại",
+  "deleteConfirmTitle": "Xác nhận xóa",
+  "deleteConfirmDesc": "Xóa {{moduleName}} này?",
+  "createSuccess": "Tạo thành công",
+  "updateSuccess": "Cập nhật thành công",
+  "deleteSuccess": "Xóa thành công",
+  "createFailed": "Tạo thất bại",
+  "updateFailed": "Cập nhật thất bại",
+  "deleteFailed": "Xóa thất bại",
+  "selectTypeFirst": "Vui lòng chọn một loại từ điển ở bên trái trước",
+  "dictTypeList": "Danh sách loại từ điển",
+  "statusMap": {
+    "true": "Bật",
+    "false": "Đã vô hiệu hóa"
+  }
+}

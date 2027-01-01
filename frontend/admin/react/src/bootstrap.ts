@@ -88,6 +88,7 @@ async function _initI18n() {
   const mergedResources: Record<string, Record<string, Record<string, unknown>>> = {};
   for (const locale of supportedLocales) {
     mergedResources[locale] = {
+      ...coreResources['en-US'],
       ...coreResources[locale],
       ...resources[locale],
     } as Record<string, Record<string, unknown>>;

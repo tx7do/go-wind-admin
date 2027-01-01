@@ -1,0 +1,22 @@
+{
+  "moduleName": "Журнал прав",
+  "createdAt": "Время записи",
+  "username": "Оператор",
+  "requestId": "ID запроса",
+  "ipAddress": "IP-адрес",
+  "geoLocation": "Геолокация",
+  "operatorId": "ID пользователя",
+  "operatorName": "Имя пользователя оператора",
+  "targetType": "Тип цели",
+  "targetId": "ID цели",
+  "targetName": "Название цели",
+  "action": "Действие",
+  "reason": "Причина изменения",
+  "newValue": "Данные после",
+  "oldValue": "Данные до",
+  "tenantId": "ID арендатора",
+  "logHash": "Хэш журнала",
+  "signature": "Цифровая подпись",
+  "sectionBasic": "Основная информация",
+  "sectionOther": "Дополнительная информация"
+}

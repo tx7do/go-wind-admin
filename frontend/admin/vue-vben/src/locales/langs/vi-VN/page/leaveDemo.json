@@ -1,0 +1,42 @@
+{
+  "moduleName": "Đơn xin nghỉ phép",
+  "applyTitle": "Gửi đơn xin nghỉ phép",
+  "apply": "Xin nghỉ phép",
+  "applySuccess": "Đã gửi đơn, phiếu phê duyệt #{id} đã vào quy trình duyệt",
+  "applyFailed": "Gửi thất bại",
+  "applicant": "Người nộp đơn",
+  "leaveTypeLabel": "Loại nghỉ phép",
+  "leaveType": {
+    "PERSONAL": "Nghỉ việc riêng",
+    "ANNUAL": "Nghỉ phép năm",
+    "SICK": "Nghỉ ốm",
+    "COMPENSATORY": "Nghỉ bù"
+  },
+  "startDate": "Ngày bắt đầu",
+  "endDate": "Ngày kết thúc",
+  "dateRange": "Ngày nghỉ phép",
+  "requiredDate": "Vui lòng chọn ngày",
+  "days": "Số ngày",
+  "daysPreview": "Ước tính số ngày",
+  "daysValue": "{days} ngày (máy chủ tính bao gồm cả ngày bắt đầu và kết thúc)",
+  "reason": "Lý do xin nghỉ",
+  "requiredReason": "Vui lòng điền lý do xin nghỉ",
+  "submit": "Gửi đơn",
+  "statusLabel": "Trạng thái",
+  "status": {
+    "PENDING": "Đang phê duyệt",
+    "APPROVED": "Đã duyệt",
+    "REJECTED": "Đã từ chối",
+    "WITHDRAWN": "Đã thu hồi"
+  },
+  "instanceId": "Số phiếu duyệt",
+  "createdAt": "Thời gian nộp",
+  "withdraw": "Thu hồi",
+  "withdrawConfirmTitle": "Thu hồi yêu cầu này? Yêu cầu sẽ chuyển sang trạng thái đã thu hồi và không thể tiếp tục phê duyệt.",
+  "withdrawSuccess": "Đã thu hồi",
+  "withdrawFailed": "Thu hồi thất bại",
+  "delete": "Xóa",
+  "deleteConfirmTitle": "Xóa yêu cầu này?",
+  "deleteSuccess": "Đã xóa",
+  "deleteFailed": "Xóa thất bại"
+}

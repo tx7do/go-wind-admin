@@ -1,0 +1,13 @@
+{
+  "moduleName": "Konfiguration",
+  "name": "Name",
+  "key": "Schlüssel",
+  "value": "Wert",
+  "valueType": "Werttyp",
+  "isBuiltIn": "Integriert",
+  "builtInTag": "Integriert",
+  "customTag": "Benutzerdefiniert",
+  "button": {
+    "create": "Neue Konfiguration"
+  }
+}

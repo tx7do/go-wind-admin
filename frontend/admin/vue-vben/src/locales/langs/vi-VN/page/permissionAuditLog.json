@@ -1,0 +1,22 @@
+{
+  "moduleName": "Nhật ký thay đổi quyền",
+  "createdAt": "Thời gian ghi nhật ký",
+  "username": "Người thao tác",
+  "requestId": "ID yêu cầu",
+  "ipAddress": "Địa chỉ IP",
+  "geoLocation": "Vị trí địa lý",
+  "operatorId": "ID người dùng",
+  "operatorName": "Tên đăng nhập người thao tác",
+  "targetType": "Loại mục tiêu",
+  "targetId": "ID mục tiêu",
+  "targetName": "Tên mục tiêu",
+  "action": "Hành động",
+  "reason": "Lý do thay đổi",
+  "newValue": "Dữ liệu sau thay đổi",
+  "oldValue": "Dữ liệu trước thay đổi",
+  "tenantId": "ID khách thuê",
+  "logHash": "Mã băm nhật ký",
+  "signature": "Chữ ký số",
+  "sectionBasic": "Thông tin cơ bản",
+  "sectionOther": "Thông tin khác"
+}

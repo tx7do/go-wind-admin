@@ -1,0 +1,43 @@
+{
+  "moduleName": "Perfis",
+  "name": "Nome do perfil",
+  "code": "Código do perfil",
+  "reservedCode": "Este código de perfil é reservado pelo sistema (platform: / template: / tenant:manager) e não pode ser usado",
+  "tenantName": "Tenant",
+  "permissions": "Controle de acesso",
+  "sortOrder": "Ordem de exibição",
+  "status": "Status",
+  "description": "Descrição",
+  "remark": "Observação",
+  "createdAt": "Criado em",
+  "dataScope": "Escopo de dados",
+  "homePath": "Rota inicial padrão",
+  "homePathPlaceholder": "Página inicial após o login para usuários deste perfil, ex.: /dashboard; deixe vazio para o padrão do sistema",
+  "orgUnits": "Unidades organizacionais autorizadas",
+  "noOrgUnitData": "Sem dados de unidade organizacional",
+  "fieldPerm": {
+    "title": "Permissões de campo",
+    "hint": "Os campos marcados ficarão ocultos para usuários com este perfil: removidos das listas e detalhes e bloqueados na criação/edição (entra em vigor após novo login).",
+    "field": {
+      "email": "E-mail",
+      "mobile": "Celular",
+      "telephone": "Telefone fixo",
+      "address": "Endereço",
+      "region": "Região",
+      "lastLoginAt": "Último login em",
+      "lastLoginIp": "Último IP de login"
+    }
+  },
+  "parentName": "Função pai",
+  "parentId": "Função pai",
+  "parentIdPlaceholder": "Selecionar perfil pai (opcional)",
+  "permCapHint": "As permissões selecionáveis são limitadas ao escopo do perfil pai",
+  "permTrimConfirmTitle": "Confirmação de redução de permissões",
+  "permTrimConfirmContent": "{count} permissão(ões) deste perfil excede(m) o escopo do perfil pai e será(ão) removida(s) ao salvar. Continuar?",
+  "searchPermPlaceholder": "Pesquisar grupo ou nome de permissão...",
+  "onlySelected": "Somente selecionados ({count})",
+  "expandAll": "Expandir tudo",
+  "collapseAll": "Recolher tudo",
+  "selectAll": "Selecionar tudo",
+  "clearAll": "Limpar"
+}

@@ -1,0 +1,40 @@
+{
+  "pageTitle": "إدارة سياسات تسجيل الدخول",
+  "moduleName": "سياسة تسجيل الدخول",
+  "serial": "#",
+  "targetId": "معرّف الهدف",
+  "targetIdPlaceholder": "يرجى إدخال معرّف الهدف",
+  "type": "نوع التقييد",
+  "typePlaceholder": "اختر نوع التقييد",
+  "method": "طريقة التقييد",
+  "methodPlaceholder": "اختر طريقة التقييد",
+  "value": "قيمة التقييد",
+  "valuePlaceholder": "يرجى إدخال قيمة التقييد",
+  "reason": "السبب",
+  "reasonPlaceholder": "يرجى إدخال السبب",
+  "createdAt": "تاريخ الإنشاء",
+  "action": "الإجراءات",
+  "create": "إنشاء سياسة",
+  "edit": "تحديث السياسة",
+  "deleteConfirmTitle": "تأكيد الحذف",
+  "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف {{moduleName}} هذا؟",
+  "createSuccess": "تم الإنشاء",
+  "updateSuccess": "تم التحديث بنجاح",
+  "deleteSuccess": "تم الحذف بنجاح",
+  "createFailed": "فشل الإنشاء",
+  "updateFailed": "فشل التحديث",
+  "deleteFailed": "فشل الحذف",
+  "requiredType": "اختر نوع التقييد",
+  "requiredMethod": "اختر طريقة التقييد",
+  "requiredValue": "يرجى إدخال قيمة التقييد",
+  "policyType": {
+    "BLACKLIST": "القائمة السوداء",
+    "WHITELIST": "القائمة البيضاء"
+  },
+  "policyMethod": {
+    "IP": "عنوان IP",
+    "REGION": "المنطقة",
+    "TIME": "الوقت",
+    "DEVICE": "الجهاز"
+  }
+}

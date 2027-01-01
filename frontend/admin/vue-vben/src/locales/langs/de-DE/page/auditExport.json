@@ -1,0 +1,5 @@
+{
+  "serverFull": "Serverseitiger Vollexport (XLSX)",
+  "serverSuccess": "Download gestartet",
+  "serverFailed": "Serverseitiger Export fehlgeschlagen"
+}

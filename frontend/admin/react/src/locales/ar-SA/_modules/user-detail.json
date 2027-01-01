@@ -1,0 +1,42 @@
+{
+  "pageTitle": "تفاصيل المستخدم",
+  "title": "تفاصيل المستخدم",
+  "tab": {
+    "basicInfo": "المعلومات الأساسية",
+    "apiAuditLog": "سجل تدقيق API",
+    "internalMessage": "رسالة داخلية"
+  },
+  "desc": {
+    "username": "اسم المستخدم",
+    "realname": "الاسم الحقيقي",
+    "nickname": "الاسم المستعار",
+    "gender": "الجنس",
+    "roleNames": "الدور",
+    "mobile": "رقم الجوال",
+    "email": "البريد الإلكتروني",
+    "region": "المنطقة",
+    "address": "العنوان",
+    "tenantName": "المستأجر",
+    "orgUnitName": "المؤسسة",
+    "positionName": "المنصب",
+    "createdAt": "تاريخ الإنشاء",
+    "lastLoginAt": "آخر تسجيل دخول",
+    "lastLoginIp": "آخر عنوان IP لتسجيل الدخول"
+  },
+  "button": {
+    "banAccount": "تعطيل الحساب",
+    "editPassword": "تعديل كلمة المرور"
+  },
+  "banConfirmTitle": "تأكيد التعطيل",
+  "banConfirmDesc": "هل أنت متأكد من رغبتك في تعطيل هذا المستخدم؟",
+  "banSuccess": "تم تعطيل الحساب بنجاح",
+  "banFailed": "فشل تعطيل الحساب",
+  "editPasswordTitle": "تعديل كلمة المرور",
+  "newPassword": "كلمة المرور الجديدة",
+  "newPasswordPlaceholder": "يرجى إدخال كلمة المرور الجديدة",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "confirmPasswordPlaceholder": "يرجى إعادة إدخال كلمة المرور الجديدة",
+  "passwordMismatch": "كلمتا المرور المدخلتان غير متطابقتين",
+  "editPasswordSuccess": "تم تغيير كلمة المرور بنجاح",
+  "editPasswordFailed": "فشل تغيير كلمة المرور"
+}

@@ -1,0 +1,10 @@
+{
+  "moduleName": "Audit-Protokolle",
+  "loginAuditLog": "Anmeldeprotokolle",
+  "apiAuditLog": "API-Protokolle",
+  "operationAuditLog": "Betriebsprotokolle",
+  "dataAccessAuditLog": "Datenzugriffsprotokolle",
+  "permissionAuditLog": "Berechtigungsprotokolle",
+  "policyEvaluationLog": "Richtlinienbewertungs-Protokolle",
+  "redisCacheMonitor": "Redis-Monitor"
+}

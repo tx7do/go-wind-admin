@@ -1,0 +1,13 @@
+{
+  "model": "النموذج",
+  "promptTokens": "رموز الإدخال",
+  "completionTokens": "رموز الإخراج",
+  "totalTokens": "إجمالي الرموز (Tokens)",
+  "duration": "المدة المستغرقة",
+  "time": "وقت الاستدعاء",
+  "monthTokens": "الرموز المستخدمة هذا الشهر",
+  "monthCalls": "عدد الاستدعاءات هذا الشهر",
+  "quota": "استخدام الحصة",
+  "exportServerSuccess": "بدأ التنزيل",
+  "exportServerFailed": "فشل التصدير من الخادم"
+}

@@ -1,0 +1,15 @@
+{
+  "moduleName": "Chức vụ",
+  "name": "Tên chức vụ",
+  "code": "Mã chức vụ",
+  "type": "Loại chức vụ",
+  "orgUnit": "Tổ chức trực thuộc",
+  "orgUnitName": "Tổ chức trực thuộc",
+  "headcount": "Định biên nhân sự",
+  "sortOrder": "Thứ tự sắp xếp",
+  "status": "Trạng thái",
+  "description": "Mô tả chức vụ",
+  "remark": "Ghi chú",
+  "createdAt": "Thời gian tạo",
+  "sectionDescriptionRemark": "Mô tả & Ghi chú"
+}

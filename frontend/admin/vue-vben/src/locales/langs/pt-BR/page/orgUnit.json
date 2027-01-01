@@ -1,0 +1,29 @@
+{
+  "moduleName": "Lista de organizações",
+  "name": "Nome da organização",
+  "code": "Código único",
+  "parentId": "Organização pai",
+  "type": "Tipo de organização",
+  "isLegalEntity": "É entidade jurídica",
+  "businessScope": "Escopo de negócio",
+  "registrationNumber": "Nº de registro",
+  "taxId": "CNPJ / CPF fiscal",
+  "address": "Endereço",
+  "phone": "Telefone",
+  "email": "E-mail de contato",
+  "timezone": "Fuso horário",
+  "country": "Código do país",
+  "leaderId": "ID do responsável",
+  "leaderName": "Nome do responsável",
+  "contactUserId": "ID do contato de negócio",
+  "contactUserName": "Nome do contato de negócio",
+  "description": "Descrição da organização",
+  "button": {
+    "create": "Criar organização"
+  },
+  "currentSelection": "Seleção atual",
+  "allUnits": "Todas as unidades",
+  "sectionBasicInfo": "Dados básicos",
+  "sectionBusinessInfo": "Dados cadastrais",
+  "sectionDescriptionRemark": "Descrição e observações"
+}

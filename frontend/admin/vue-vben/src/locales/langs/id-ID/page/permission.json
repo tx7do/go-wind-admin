@@ -1,0 +1,25 @@
+{
+  "moduleName": "Izin",
+  "name": "Nama Izin",
+  "code": "Kode Izin",
+  "path": "Jalur Pohon",
+  "groupId": "Grup",
+  "groupName": "Nama Grup",
+  "menuIds": "Menu Terkait",
+  "apiIds": "API Terkait",
+  "menuIdsPlaceholder": "Pilih menu terkait",
+  "apiIdsPlaceholder": "Pilih API terkait",
+  "treeExpandAll": "Bentangkan",
+  "treeCollapseAll": "Ciutkan",
+  "selectAll": "Pilih Semua",
+  "deselectAll": "Batal Pilih",
+  "description": "Deskripsi Izin",
+  "button": {
+    "create": "Buat Izin",
+    "syncPermissions": "Sinkronkan Izin"
+  },
+  "searchPlaceholder": "Cari kata kunci...",
+  "onlySelected": "Hanya yang dipilih ({count})",
+  "searchMenuPlaceholder": "Cari nama menu...",
+  "searchApiPlaceholder": "Cari metode, jalur, atau deskripsi..."
+}

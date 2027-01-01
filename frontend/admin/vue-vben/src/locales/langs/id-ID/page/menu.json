@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menu",
+  "name": "Judul",
+  "type": "Tipe",
+  "icon": "Ikon",
+  "path": "Rute",
+  "component": "Jalur Komponen",
+  "show": "Tampilkan",
+  "isExt": "Tautan Eksternal",
+  "keepAlive": "Simpan Cache Tab",
+  "affixTab": "Sematkan Tab",
+  "hideInMenu": "Sembunyikan Menu",
+  "hideChildrenInMenu": "Sembunyikan Submenu",
+  "hideInTab": "Sembunyikan di Bilah Tab",
+  "hideInBreadcrumb": "Sembunyikan di Breadcrumb",
+  "parentId": "Menu Induk",
+  "authority": "Otoritas",
+  "order": "Urutan",
+  "title": "Judul Menu",
+  "advancedSettings": "Pengaturan Lanjutan",
+  "tips": {
+    "authority": "Pisahkan beberapa izin dengan koma, mis.: sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Buat Menu",
+    "sync": "Sinkronkan Menu"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Menu dari rute statis lokal akan digabungkan ke server: menu yang belum ada akan ditambahkan dan menu yang sudah ada diperbarui di tempat (ID menu dan penetapan peran dipertahankan); menu tambahan di server tetap dipertahankan. Lanjutkan?"
+  },
+  "system": {
+    "accessKeys": "Kredensial API"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "moduleName": "Danh mục thông báo",
+  "name": "Tên danh mục",
+  "code": "Mã danh mục",
+  "sortOrder": "Thứ tự sắp xếp",
+  "isEnabled": "Trạng thái",
+  "remark": "Ghi chú",
+  "createdAt": "Thời gian tạo",
+  "button": {
+    "create": "Tạo danh mục mới"
+  },
+  "sectionBasicInfo": "Thông tin cơ bản",
+  "sectionRemark": "Ghi chú giải thích"
+}

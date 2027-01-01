@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Ganti Tema",
+  "languageToggle": "Ganti Bahasa",
+  "sizeSelect": {
+    "tooltip": "Ukuran Komponen",
+    "default": "default",
+    "small": "Ringkas",
+    "message": {
+      "success": "Berhasil beralih"
+    }
+  },
+  "theme": {
+    "light": "Terang",
+    "dark": "Gelap",
+    "auto": "Otomatis"
+  },
+  "title": "Sistem Manajemen Enterprise",
+  "subtitle": "Menyediakan solusi manajemen yang aman, efisien, dan skalabel untuk mendukung transformasi digital dan pertumbuhan bisnis.",
+  "features": {
+    "badge": "Siap Enterprise",
+    "item1": "Autentikasi identitas terpadu dan manajemen izin",
+    "item2": "Mendukung mode multi-penyewa dan isolasi penyewa",
+    "item3": "Keamanan data dan audit operasi",
+    "item4": "Skalabilitas fleksibel dan arsitektur ketersediaan tinggi"
+  },
+  "brand": {
+    "version": "Versi",
+    "multiTenant": "Multi-Tenant"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Sistem Admin GoWind",
+    "brandDesc": "Sistem administrasi tingkat enterprise yang siap pakai",
+    "welcomeTitle": "Selamat Datang Kembali",
+    "welcomeSubtitle": "Silakan masukkan informasi akun Anda untuk masuk ke sistem",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Masuk",
+    "username": "Nama Pengguna / Email / Nomor Ponsel",
+    "usernameLabel": "Nama Pengguna",
+    "password": "Kata Sandi",
+    "passwordLabel": "Kata Sandi",
+    "tenantCode": "Kode tenant (kosongkan untuk masuk platform)",
+    "tenantCodeLabel": "Kode Tenant",
+    "tenantCodePlaceholder": "Masukkan kode tenant",
+    "platformLogin": "Masuk Platform",
+    "tenantLogin": "Masuk Tenant",
+    "contactAdminHint": "Butuh akun? Hubungi administrator sistem Anda",
+    "brandFeatureTenant": "Isolasi Multi-Tenant",
+    "brandFeatureRbac": "RBAC Terperinci",
+    "brandFeatureAi": "Asisten AI",
+    "brandFeatureAudit": "Audit Rantai Penuh",
+    "captchaCode": "Kode Verifikasi",
+    "captchaRefresh": "Klik untuk menyegarkan captcha",
+    "capsLock": "Caps Lock Aktif",
+    "rememberMe": "Ingat Saya",
+    "forgetPassword": "Lupa Kata Sandi",
+    "noAccount": "Belum punya akun?",
+    "reg": "Daftar",
+    "otherLoginMethods": "Metode Login Lainnya",
+    "agree": "Saya telah membaca dan menyetujui",
+    "userAgreement": "Perjanjian Pengguna",
+    "mfaTitle": "Autentikasi Multi-Faktor",
+    "mfaDesc": "Masukkan kode verifikasi 6 digit yang ditampilkan di aplikasi autentikator untuk melanjutkan.",
+    "mfaCodePlaceholder": "Masukkan kode 6 digit",
+    "mfaCodeRequired": "Masukkan kode verifikasi",
+    "mfaCodeFormatError": "Kode verifikasi harus 6 digit",
+    "mfaVerify": "Verifikasi",
+    "mfaCancel": "Batal",
+    "mfaVerifyFailed": "MFA Gagal",
+    "mfaNotRequired": "Tidak ada verifikasi MFA yang sedang berlangsung",
+    "forgotTitle": "Lupa Kata Sandi",
+    "forgotDesc": "Masukkan email atau nomor HP yang terikat, kami akan mengirim kode verifikasi",
+    "forgotIdentifierLabel": "Email / Nomor HP",
+    "forgotIdentifierPlaceholder": "Masukkan email atau nomor HP yang terikat",
+    "forgotIdentifierRequired": "Masukkan email atau nomor HP yang terikat",
+    "forgotSendCode": "Kirim Kode",
+    "forgotCodeSent": "Kode verifikasi telah dikirim, silakan periksa email/SMS Anda",
+    "forgotSendFailed": "Gagal mengirim kode verifikasi",
+    "forgotCodeLabel": "Kode Verifikasi",
+    "forgotCodePlaceholder": "Masukkan kode verifikasi",
+    "forgotCodeRequired": "Masukkan kode verifikasi",
+    "forgotNewPasswordLabel": "Kata Sandi Baru",
+    "forgotNewPasswordPlaceholder": "Masukkan kata sandi baru",
+    "forgotNewPasswordRequired": "Masukkan kata sandi baru",
+    "forgotReset": "Atur Ulang Kata Sandi",
+    "forgotResetSuccess": "Kata sandi berhasil direset, silakan masuk dengan kata sandi baru",
+    "forgotResetFailed": "Gagal mereset kata sandi",
+    "forgotBackToLogin": "Kembali ke Masuk",
+    "message": {
+      "tenantCode": {
+        "required": "Masukkan kode tenant"
+      },
+      "username": {
+        "required": "Masukkan nama pengguna"
+      },
+      "password": {
+        "required": "Masukkan kata sandi",
+        "min": "Kata sandi minimal 6 karakter",
+        "confirm": "Silakan konfirmasi kata sandi kembali",
+        "inconformity": "Kata sandi tidak cocok"
+      },
+      "captchaCode": {
+        "required": "Masukkan kode verifikasi"
+      }
+    }
+  },
+  "notice": {
+    "title": "Kotak Masuk",
+    "empty": "Tidak ada pesan",
+    "markAllRead": "Tandai Semua Dibaca",
+    "unreadCount": "{count} belum dibaca",
+    "markAllReadSuccess": "Semua pesan telah ditandai sebagai dibaca",
+    "markAllReadFailed": "Gagal menandai semua sebagai dibaca",
+    "viewAll": "Buka Kotak Masuk",
+    "detail": "Detail Notifikasi"
+  },
+  "resetPwd": {
+    "resetPassword": "Atur Ulang Kata Sandi",
+    "thinkOfPasswd": "Ingat kata sandi Anda?",
+    "login": "Masuk"
+  },
+  "authentication": {
+    "loginSuccess": "Berhasil Masuk",
+    "loginSuccessDesc": "Selamat Datang Kembali",
+    "loginFailed": "Gagal Masuk",
+    "loginFailedDesc": "Nama pengguna atau kata sandi salah"
+  },
+  "fallback": {
+    "unauthorized": "Tidak Diotorisasi",
+    "unauthorizedDesc": "Maaf, sesi masuk Anda telah berakhir, silakan masuk kembali",
+    "forbidden": "Akses Dilarang",
+    "forbiddenDesc": "Maaf, Anda tidak memiliki izin untuk mengakses halaman ini",
+    "pageNotFound": "Halaman Tidak Ditemukan",
+    "pageNotFoundDesc": "Maaf, halaman yang Anda kunjungi tidak ditemukan",
+    "internalError": "Kesalahan Server",
+    "internalErrorDesc": "Maaf, terjadi kesalahan pada server",
+    "comingSoon": "Segera Hadir",
+    "offlineError": "Jaringan Terputus",
+    "offlineErrorDesc": "Koneksi jaringan Anda terputus, silakan periksa pengaturan jaringan",
+    "http": {
+      "networkError": "Kesalahan jaringan, silakan coba lagi nanti",
+      "requestTimeout": "Batas waktu permintaan habis, silakan coba lagi nanti",
+      "badRequest": "Permintaan tidak valid",
+      "unauthorized": "Tidak diotorisasi, silakan masuk kembali",
+      "forbidden": "Akses Dilarang",
+      "notFound": "Sumber Daya Tidak Ditemukan",
+      "internalServerError": "Kesalahan internal server"
+    }
+  },
+  "sso": {
+    "title": "Callback SSO",
+    "failed": "Gagal masuk dengan SSO",
+    "backToLogin": "Kembali ke Halaman Masuk",
+    "redirecting": "Masuk dengan SSO, mengalihkan…",
+    "missingParams": "Parameter code atau state tidak ditemukan",
+    "button": "Masuk dengan SSO",
+    "or": "ATAU"
+  }
+}

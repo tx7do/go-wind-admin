@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Benutzerdetails",
+  "title": "Benutzerdetails",
+  "tab": {
+    "basicInfo": "Grundinformationen",
+    "apiAuditLog": "API-Audit-Protokoll",
+    "internalMessage": "Nachricht"
+  },
+  "desc": {
+    "username": "Benutzername",
+    "realname": "Vollständiger Name",
+    "nickname": "Anzeigename",
+    "gender": "Geschlecht",
+    "roleNames": "Rollen",
+    "mobile": "Mobilnummer",
+    "email": "E-Mail",
+    "region": "Region",
+    "address": "Adresse",
+    "tenantName": "Mandant",
+    "orgUnitName": "Organisation",
+    "positionName": "Position",
+    "createdAt": "Erstellt am",
+    "lastLoginAt": "Letzte Anmeldung",
+    "lastLoginIp": "Letzte Anmelde-IP"
+  },
+  "button": {
+    "banAccount": "Konto deaktivieren",
+    "editPassword": "Passwort ändern"
+  },
+  "banConfirmTitle": "Deaktivierung bestätigen",
+  "banConfirmDesc": "Möchten Sie diesen Benutzer wirklich deaktivieren?",
+  "banSuccess": "Konto erfolgreich deaktiviert",
+  "banFailed": "Konto konnte nicht deaktiviert werden",
+  "editPasswordTitle": "Passwort ändern",
+  "newPassword": "Neues Passwort",
+  "newPasswordPlaceholder": "Neues Passwort eingeben",
+  "confirmPassword": "Passwort bestätigen",
+  "confirmPasswordPlaceholder": "Neues Passwort erneut eingeben",
+  "passwordMismatch": "Passwörter stimmen nicht überein",
+  "editPasswordSuccess": "Passwort erfolgreich geändert",
+  "editPasswordFailed": "Passwortänderung fehlgeschlagen"
+}

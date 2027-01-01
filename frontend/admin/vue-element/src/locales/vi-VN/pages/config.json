@@ -1,0 +1,10 @@
+{
+  "moduleName": "Tham số",
+  "name": "Tên tham số",
+  "key": "Khóa tham số",
+  "value": "Giá trị tham số",
+  "valueType": "Kiểu giá trị",
+  "isBuiltIn": "Tham số tích hợp sẵn",
+  "builtInTag": "Tích hợp sẵn",
+  "customTag": "Tùy chỉnh"
+}

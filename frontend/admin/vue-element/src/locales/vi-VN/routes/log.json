@@ -1,0 +1,10 @@
+{
+  "moduleName": "Nhật ký kiểm toán",
+  "loginAuditLog": "Nhật ký đăng nhập",
+  "apiAuditLog": "Nhật ký API",
+  "operationAuditLog": "Nhật ký thao tác",
+  "dataAccessAuditLog": "Nhật ký truy cập dữ liệu",
+  "permissionAuditLog": "Nhật ký quyền",
+  "policyEvaluationLog": "Nhật ký đánh giá chính sách",
+  "redisCacheMonitor": "Giám sát bộ nhớ đệm Redis"
+}

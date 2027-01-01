@@ -1,0 +1,15 @@
+{
+  "moduleName": "Система",
+  "dict": "Справочники",
+  "file": "Файлы",
+  "task": "Задачи",
+  "loginPolicy": "Политика входа",
+  "language": "Языки",
+  "onlineSessions": "Онлайн-пользователи",
+  "serverMonitor": "Мониторинг сервера",
+  "scripts": "Скрипты",
+  "config": "Параметры",
+  "printTemplates": "Шаблоны печати",
+  "accessKeys": "Учётные данные API",
+  "monitorAlerts": "Оповещения мониторинга"
+}

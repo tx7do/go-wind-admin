@@ -1,0 +1,18 @@
+{
+  "moduleName": "Tệp",
+  "fileName": "Tên tệp gốc",
+  "saveFileName": "Tên lưu trữ",
+  "bucketName": "Bucket lưu trữ",
+  "fileDirectory": "Danh mục",
+  "provider": "Nhà cung cấp OSS",
+  "fileGuid": "GUID",
+  "extension": "Phần mở rộng",
+  "size": "Kích thước",
+  "createdBy": "Người tải lên",
+  "createdAt": "Thời gian tải lên",
+  "button": {
+    "create": "Tạo tệp",
+    "upload": "Tải tệp lên",
+    "download": "Tải tệp xuống"
+  }
+}

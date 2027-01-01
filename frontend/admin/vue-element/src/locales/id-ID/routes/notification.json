@@ -1,0 +1,7 @@
+{
+  "moduleName": "Manajemen Notifikasi",
+  "channels": "Saluran Notifikasi",
+  "rules": "Aturan Perutean Notifikasi",
+  "deliveries": "Log Pengiriman",
+  "templates": "Templat Notifikasi"
+}

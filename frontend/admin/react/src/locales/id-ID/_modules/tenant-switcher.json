@@ -1,0 +1,5 @@
+{
+  "allTenants": "Seluruh penyewa (default)",
+  "label": "Penyewa Aktif",
+  "exitImpersonation": "Keluar dari penyamaran tenant"
+}

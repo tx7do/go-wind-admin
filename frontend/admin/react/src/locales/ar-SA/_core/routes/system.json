@@ -1,0 +1,16 @@
+{
+  "accessKeys": "بيانات اعتماد OpenAPI",
+  "backupArchives": "أرشيف النسخ الاحتياطية",
+  "configs": "إدارة المعاملات",
+  "dict": "إدارة القواميس",
+  "files": "إدارة الملفات",
+  "languages": "إدارة اللغات",
+  "login-policies": "سياسة تسجيل الدخول",
+  "monitor-alerts": "تنبيهات المراقبة",
+  "online-sessions": "المستخدمون المتصلون",
+  "print-templates": "قوالب الطباعة",
+  "scripts": "إدارة السكربتات",
+  "server-monitor": "مراقبة الخادم",
+  "system": "إدارة النظام",
+  "tasks": "إدارة المهام"
+}

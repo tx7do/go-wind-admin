@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Alternar tema",
+  "languageToggle": "Troca de idioma",
+  "sizeSelect": {
+    "tooltip": "Tamanho do componente",
+    "default": "padrão",
+    "small": "Compacto",
+    "message": {
+      "success": "Alternado com sucesso"
+    }
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Escuro",
+    "auto": "Automático"
+  },
+  "title": "Sistema de gestão empresarial",
+  "subtitle": "Fornecendo soluções de gestão seguras, eficientes e escaláveis para impulsionar a transformação digital e o crescimento dos negócios.",
+  "features": {
+    "badge": "Pronto para empresas",
+    "item1": "Autenticação de identidade e gestão de permissões unificadas",
+    "item2": "Suporte a modo multi-tenant com isolamento de tenants",
+    "item3": "Segurança de dados e auditoria de operações",
+    "item4": "Escalabilidade flexível e arquitetura de alta disponibilidade"
+  },
+  "brand": {
+    "version": "Versão",
+    "multiTenant": "Multilocatário"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Sistema Administrativo GoWind",
+    "brandDesc": "Sistema administrativo corporativo pronto para uso",
+    "welcomeTitle": "Bem-vindo de volta",
+    "welcomeSubtitle": "Informe suas credenciais para acessar o sistema",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Entrar",
+    "username": "Usuário / E-mail / Celular",
+    "usernameLabel": "Nome de usuário",
+    "password": "Senha",
+    "passwordLabel": "Senha",
+    "tenantCode": "Código do locatário (deixe em branco para login da plataforma)",
+    "tenantCodeLabel": "Código do locatário",
+    "tenantCodePlaceholder": "Digite o código do locatário",
+    "platformLogin": "Plataforma",
+    "tenantLogin": "Login do locatário",
+    "contactAdminHint": "Precisa de uma conta? Entre em contato com o administrador do sistema",
+    "brandFeatureTenant": "Isolamento multilocatário",
+    "brandFeatureRbac": "RBAC granular",
+    "brandFeatureAi": "Assistente inteligente de IA",
+    "brandFeatureAudit": "Auditoria completa",
+    "captchaCode": "Código de verificação",
+    "captchaRefresh": "Clique para atualizar o captcha",
+    "capsLock": "Caps Lock ativado",
+    "rememberMe": "Lembrar-me",
+    "forgetPassword": "Esqueci a senha",
+    "noAccount": "Não tem uma conta?",
+    "reg": "Registrar",
+    "otherLoginMethods": "Outras formas de login",
+    "agree": "Li e concordo com os",
+    "userAgreement": "Termos de uso",
+    "mfaTitle": "Autenticação multifator",
+    "mfaDesc": "Digite o código de 6 dígitos exibido no seu aplicativo autenticador para continuar.",
+    "mfaCodePlaceholder": "Digite o código de 6 dígitos",
+    "mfaCodeRequired": "Digite o código de verificação",
+    "mfaCodeFormatError": "O código de verificação deve ter 6 dígitos",
+    "mfaVerify": "Verificar",
+    "mfaCancel": "Cancelar",
+    "mfaVerifyFailed": "Falha na verificação MFA",
+    "mfaNotRequired": "Nenhum desafio MFA em andamento",
+    "forgotTitle": "Esqueci a senha",
+    "forgotDesc": "Digite seu e-mail ou celular vinculado e enviaremos um código de verificação",
+    "forgotIdentifierLabel": "E-mail / Telefone",
+    "forgotIdentifierPlaceholder": "Digite seu e-mail ou celular vinculado",
+    "forgotIdentifierRequired": "Digite seu e-mail ou celular vinculado",
+    "forgotSendCode": "Enviar código",
+    "forgotCodeSent": "Código enviado, verifique sua caixa de entrada ou SMS",
+    "forgotSendFailed": "Falha ao enviar código",
+    "forgotCodeLabel": "Código de verificação",
+    "forgotCodePlaceholder": "Digite o código de verificação",
+    "forgotCodeRequired": "Digite o código de verificação",
+    "forgotNewPasswordLabel": "Nova senha",
+    "forgotNewPasswordPlaceholder": "Digite a nova senha",
+    "forgotNewPasswordRequired": "Digite a nova senha",
+    "forgotReset": "Redefinir senha",
+    "forgotResetSuccess": "Senha redefinida; entre com a nova senha",
+    "forgotResetFailed": "Falha ao redefinir a senha",
+    "forgotBackToLogin": "Voltar ao login",
+    "message": {
+      "tenantCode": {
+        "required": "Digite o código do locatário"
+      },
+      "username": {
+        "required": "Digite o nome de usuário"
+      },
+      "password": {
+        "required": "Digite a senha",
+        "min": "A senha deve ter pelo menos 6 caracteres",
+        "confirm": "Confirme a senha novamente",
+        "inconformity": "As senhas não coincidem"
+      },
+      "captchaCode": {
+        "required": "Digite o código de verificação"
+      }
+    }
+  },
+  "notice": {
+    "title": "Caixa de entrada",
+    "empty": "Nenhuma mensagem",
+    "markAllRead": "Marcar tudo como lido",
+    "unreadCount": "{count} não lida(s)",
+    "markAllReadSuccess": "Todas as mensagens marcadas como lidas",
+    "markAllReadFailed": "Falha ao marcar tudo como lido",
+    "viewAll": "Ir para a caixa de entrada",
+    "detail": "Detalhes da notificação"
+  },
+  "resetPwd": {
+    "resetPassword": "Redefinir senha",
+    "thinkOfPasswd": "Lembrou da sua senha?",
+    "login": "Entrar"
+  },
+  "authentication": {
+    "loginSuccess": "Login realizado",
+    "loginSuccessDesc": "Bem-vindo de volta",
+    "loginFailed": "Falha no login",
+    "loginFailedDesc": "Usuário ou senha inválidos"
+  },
+  "fallback": {
+    "unauthorized": "Não autorizado",
+    "unauthorizedDesc": "Desculpe, sua sessão expirou. Faça login novamente",
+    "forbidden": "Acesso proibido",
+    "forbiddenDesc": "Desculpe, você não tem permissão para acessar esta página",
+    "pageNotFound": "Página não encontrada",
+    "pageNotFoundDesc": "Desculpe, a página que você visitou não existe",
+    "internalError": "Erro do servidor",
+    "internalErrorDesc": "Desculpe, ocorreu um erro no servidor",
+    "comingSoon": "Em breve",
+    "offlineError": "Rede desconectada",
+    "offlineErrorDesc": "Sua conexão de rede foi interrompida. Verifique suas configurações de rede",
+    "http": {
+      "networkError": "Erro de rede, tente novamente mais tarde",
+      "requestTimeout": "Tempo limite da solicitação, tente novamente mais tarde",
+      "badRequest": "Solicitação inválida",
+      "unauthorized": "Não autorizado, faça login novamente",
+      "forbidden": "Acesso proibido",
+      "notFound": "Recurso não encontrado",
+      "internalServerError": "Erro interno do servidor"
+    }
+  },
+  "sso": {
+    "title": "Callback SSO",
+    "failed": "Falha ao entrar com SSO",
+    "backToLogin": "Voltar à página de login",
+    "redirecting": "Entrando com SSO, redirecionando…",
+    "missingParams": "Parâmetro code ou state ausente no callback",
+    "button": "Entrar com SSO",
+    "or": "OU"
+  }
+}

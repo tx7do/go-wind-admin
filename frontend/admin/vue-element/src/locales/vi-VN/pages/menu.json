@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menu",
+  "sync": "Đồng bộ menu",
+  "syncConfirm": "Sẽ hợp nhất tăng dần tuyến đường frontend hiện tại vào menu máy chủ: thêm menu còn thiếu theo đường dẫn, cập nhật tại chỗ menu hiện có (giữ nguyên ID menu và quyền vai trò); các menu dư trên máy chủ được giữ lại. Xác nhận tiếp tục?",
+  "name": "Tên",
+  "type": "Loại",
+  "title": "Tiêu đề",
+  "parentId": "ID cấp cha",
+  "order": "Thứ tự sắp xếp",
+  "icon": "Biểu tượng",
+  "path": "Đường dẫn",
+  "component": "Thành phần",
+  "authority": "Mã định danh quyền",
+  "advancedSettings": "Cài đặt nâng cao",
+  "keepAlive": "Giữ trạng thái trang",
+  "affixTab": "Ghim vào tab",
+  "hideInMenu": "Ẩn trong menu",
+  "hideChildrenInMenu": "Ẩn menu con",
+  "hideInBreadcrumb": "Ẩn trong breadcrumb",
+  "hideInTab": "Ẩn trong thẻ",
+  "createdAt": "Thời gian tạo",
+  "button": {
+    "create": "Tạo menu",
+    "update": "Cập nhật menu"
+  }
+}

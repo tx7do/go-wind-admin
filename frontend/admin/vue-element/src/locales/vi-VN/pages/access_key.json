@@ -1,0 +1,25 @@
+{
+  "moduleName": "Thông tin xác thực",
+  "name": "Tên thông tin xác thực",
+  "namePlaceholder": "Nhập tên thông tin xác thực (mục đích sử dụng)",
+  "requiredName": "Vui lòng nhập tên thông tin xác thực",
+  "accessKey": "Access Key",
+  "status": "Trạng thái",
+  "statusMap": {
+    "ON": "Bật",
+    "OFF": "Ngừng hoạt động"
+  },
+  "expiresAt": "Thời gian hết hạn",
+  "expiresAtHint": "Để trống nghĩa là có hiệu lực vĩnh viễn",
+  "lastUsedAt": "Sử dụng gần đây",
+  "secretDialogTitle": "Vui lòng lưu lại khóa bí mật (Secret) ngay",
+  "secretDialogHint": "Khóa bí mật chỉ hiển thị dạng văn bản rõ một lần duy nhất; máy chủ chỉ lưu mã băm SHA-256 và không thể xem lại sau khi đóng.",
+  "secretCopied": "Đã sao chép khóa bí mật",
+  "resetSecret": "Đặt lại khóa bí mật",
+  "resetSecretFor": "Đối tượng đặt lại",
+  "resetConfirm": "Tạo khóa bí mật mới? Khóa cũ sẽ hết hiệu lực ngay lập tức; các mã thông báo đã cấp vẫn còn hiệu lực cho đến khi hết hạn.",
+  "resetSuccess": "Đã đặt lại khóa bí mật",
+  "resetFailed": "Đặt lại thất bại",
+  "expired": "Đã hết hạn",
+  "copy": "Sao chép"
+}

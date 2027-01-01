@@ -1,0 +1,21 @@
+{
+  "moduleName": "Log Evaluasi Kebijakan",
+  "result": "Hasil Evaluasi",
+  "requestMethod": "Metode Permintaan",
+  "requestPath": "Jalur Permintaan",
+  "userId": "ID Pengguna",
+  "permissionId": "ID Izin",
+  "policyId": "ID Kebijakan",
+  "membershipId": "ID Keanggotaan",
+  "tenantId": "ID Tenant",
+  "ipAddress": "Alamat IP",
+  "traceId": "ID Jejak",
+  "createdAt": "Waktu Dibuat",
+  "evaluationContext": "Konteks Evaluasi",
+  "effectDetails": "Detail Efek",
+  "scopeSql": "SQL Cakupan Data",
+  "logHash": "Hash Log",
+  "signature": "Tanda Tangan",
+  "exportServerSuccess": "Unduhan dimulai",
+  "exportServerFailed": "Gagal mengekspor dari server"
+}

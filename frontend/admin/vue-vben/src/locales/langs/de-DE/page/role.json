@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rollen",
+  "name": "Rollenname",
+  "code": "Rollenwert",
+  "reservedCode": "Dieser Rollenwert ist für das System reserviert (platform: / template: / tenant:manager)",
+  "description": "Rollenbeschreibung",
+  "isProtected": "Integrierte Rolle",
+  "apis": "Zugewiesene APIs",
+  "permissions": "Berechtigung zuweisen",
+  "tenantName": "Mandant",
+  "button": {
+    "create": "Rolle erstellen"
+  },
+  "dataScope": "Datenbereich",
+  "tenantSwitcherAllTenants": "Alle Mandanten (Standard)",
+  "tenantSwitcherExitImpersonation": "Mandanten-Identitätswechsel beenden",
+  "homePath": "Standard-Startseitenroute",
+  "homePathPlaceholder": "Startseite für Benutzer dieser Rolle, z. B. /dashboard; leer = Systemstandard",
+  "orgUnits": "Autorisierte Organisationseinheiten",
+  "fieldPerm": {
+    "title": "Feldberechtigungen",
+    "userTitle": "Feldberechtigungen (Benutzer)",
+    "roleTitle": "Feldberechtigungen (Rolle)",
+    "hint": "Markierte Felder sind für Benutzer dieser Rolle ausgeblendet: Sie erscheinen weder in Listen- noch in Detailansichten und können nicht erstellt/bearbeitet werden (wirksam nach erneuter Anmeldung).",
+    "field": {
+      "email": "E-Mail",
+      "mobile": "Mobilnummer",
+      "telephone": "Telefon",
+      "address": "Adresse",
+      "region": "Region",
+      "lastLoginAt": "Letzte Anmeldung am",
+      "lastLoginIp": "Letzte Anmelde-IP",
+      "permissions": "Berechtigungssatz"
+    }
+  },
+  "parentName": "Übergeordnete Rolle",
+  "parentId": "Übergeordnete Rolle",
+  "parentIdPlaceholder": "Übergeordnete Rolle auswählen (optional)",
+  "permCapHint": "Auswählbare Berechtigungen sind auf die der übergeordneten Rolle beschränkt",
+  "permTrimConfirmTitle": "Bestätigung zur Berechtigungsbereinigung",
+  "permTrimConfirmContent": "{count} Berechtigung(en) dieser Rolle überschreiten die Freigabe der übergeordneten Rolle und werden beim Speichern entfernt. Fortfahren?",
+  "searchPermPlaceholder": "Berechtigungsgruppe oder Namen suchen..."
+}

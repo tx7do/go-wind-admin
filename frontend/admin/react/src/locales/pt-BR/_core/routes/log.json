@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "Logs de API",
+  "data-access-audit-log": "Logs de acesso a dados",
+  "log": "Logs de auditoria",
+  "login-audit-log": "Logs de login",
+  "operation-audit-log": "Logs de operações",
+  "permission-audit-log": "Logs de permissões",
+  "policy-evaluation-log": "Logs de avaliação de políticas",
+  "redis-cache-monitor": "Monitor Redis"
+}

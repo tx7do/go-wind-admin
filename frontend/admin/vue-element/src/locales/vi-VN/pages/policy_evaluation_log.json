@@ -1,0 +1,21 @@
+{
+  "moduleName": "Nhật ký đánh giá chính sách",
+  "result": "Kết quả đánh giá",
+  "requestMethod": "Phương thức",
+  "requestPath": "Đường dẫn yêu cầu",
+  "userId": "ID người dùng",
+  "permissionId": "ID quyền",
+  "policyId": "ID chính sách",
+  "membershipId": "ID quan hệ thành viên",
+  "tenantId": "ID khách thuê",
+  "ipAddress": "Địa chỉ IP",
+  "traceId": "Trace ID",
+  "createdAt": "Thời gian tạo",
+  "evaluationContext": "Ngữ cảnh đánh giá",
+  "effectDetails": "Chi tiết hiệu lực",
+  "scopeSql": "SQL phạm vi dữ liệu",
+  "logHash": "Mã băm nhật ký",
+  "signature": "Chữ ký",
+  "exportServerSuccess": "Đã bắt đầu tải xuống",
+  "exportServerFailed": "Xuất dữ liệu phía máy chủ thất bại"
+}

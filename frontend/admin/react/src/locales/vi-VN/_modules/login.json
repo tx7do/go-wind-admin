@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Khách thuê, tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.",
+  "captchaInvalid": "Mã xác thực không đúng, vui lòng nhập lại",
+  "tooManyAttempts": "Đăng nhập thất bại quá nhiều lần, vui lòng thử lại sau",
+  "captchaRequiredReason": "Vui lòng hoàn thành xác minh mã captcha trước",
+  "platformLogin": "Đăng nhập nền tảng",
+  "tenantLogin": "Đăng nhập khách thuê",
+  "tenantCodePlaceholder": "Nhập mã khách thuê",
+  "tenantCodeRequired": "Nhập mã khách thuê",
+  "capsLockOn": "Caps Lock đang bật",
+  "contactAdminHint": "Nếu cần mở hoặc thay đổi tài khoản, vui lòng liên hệ quản trị viên hệ thống",
+  "brandFeatureTenant": "Cô lập đa khách thuê",
+  "brandFeatureRbac": "Phân quyền chi tiết (RBAC)",
+  "brandFeatureAi": "Trợ lý thông minh AI",
+  "brandFeatureAudit": "Kiểm toán toàn chuỗi",
+  "orDivider": "HOẶC",
+  "ssoFailed": "Đăng nhập SSO thất bại",
+  "ssoBackToLogin": "Quay lại trang đăng nhập",
+  "ssoRedirecting": "Đang đăng nhập SSO, sắp chuyển hướng…"
+}

@@ -1,0 +1,18 @@
+{
+  "moduleName": "Kamus",
+  "dictType": "Tipe Kamus",
+  "dictTypeList": "Daftar Tipe Kamus",
+  "dictEntry": "Entri Kamus",
+  "dictEntryList": "Daftar Entri Kamus",
+  "typeName": "Nama Tipe",
+  "typeCode": "Kode Tipe",
+  "typeId": "Tipe",
+  "entryLabel": "Label",
+  "entryValue": "Nilai",
+  "numericValue": "Nilai Numerik",
+  "i18nConfig": "Konfigurasi I18n",
+  "languageCode": "Kode Bahasa",
+  "languageName": "Nama Bahasa",
+  "unfilled": "Belum diisi",
+  "filledProgress": "{filled}/{total} terisi"
+}

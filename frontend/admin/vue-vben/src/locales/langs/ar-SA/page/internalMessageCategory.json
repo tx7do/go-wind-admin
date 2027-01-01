@@ -1,0 +1,11 @@
+{
+  "moduleName": "تصنيفات الرسائل",
+  "name": "اسم الفئة",
+  "code": "رمز الفئة",
+  "parentId": "العقدة الأم",
+  "button": {
+    "create": "إنشاء فئة"
+  },
+  "sectionBasicInfo": "المعلومات الأساسية",
+  "sectionRemark": "ملاحظات"
+}

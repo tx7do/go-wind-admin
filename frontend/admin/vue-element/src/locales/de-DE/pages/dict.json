@@ -1,0 +1,18 @@
+{
+  "moduleName": "Wörterbuch",
+  "dictType": "Wörterbuchtyp",
+  "dictTypeList": "Liste der Wörterbuchtypen",
+  "dictEntry": "Wörterbucheintrag",
+  "dictEntryList": "Liste der Wörterbucheinträge",
+  "typeName": "Typname",
+  "typeCode": "Typcode",
+  "typeId": "Typ",
+  "entryLabel": "Beschriftung",
+  "entryValue": "Wert",
+  "numericValue": "Numerischer Wert",
+  "i18nConfig": "Mehrsprachige Konfiguration",
+  "languageCode": "Sprachcode",
+  "languageName": "Sprachname",
+  "unfilled": "Nicht ausgefüllt",
+  "filledProgress": "{filled}/{total} ausgefüllt"
+}

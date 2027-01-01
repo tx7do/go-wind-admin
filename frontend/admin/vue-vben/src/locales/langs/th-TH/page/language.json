@@ -1,0 +1,12 @@
+{
+  "moduleName": "ภาษา",
+  "languageName": "ชื่อภาษา",
+  "languageCode": "รหัสภาษา",
+  "nativeName": "ชื่อภาษาท้องถิ่น",
+  "isEnabled": "เปิดใช้งานหรือไม่",
+  "isDefault": "เป็นค่าเริ่มต้นหรือไม่",
+  "button": {
+    "create": "สร้างภาษา",
+    "update": "อัปเดตภาษา"
+  }
+}

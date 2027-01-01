@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "سجلات API",
+  "data-access-audit-log": "سجلات الوصول للبيانات",
+  "log": "سجلات التدقيق",
+  "login-audit-log": "سجلات تسجيل الدخول",
+  "operation-audit-log": "سجلات العمليات",
+  "permission-audit-log": "سجلات الصلاحيات",
+  "policy-evaluation-log": "سجلات تقييم السياسات",
+  "redis-cache-monitor": "مراقبة Redis"
+}

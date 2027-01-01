@@ -1,0 +1,42 @@
+{
+  "moduleName": "Urlaubsantrag",
+  "applyTitle": "Urlaubsantrag einreichen",
+  "apply": "Urlaub beantragen",
+  "applySuccess": "Eingereicht, Genehmigungsantrag #{id} befindet sich im Workflow",
+  "applyFailed": "Absenden fehlgeschlagen",
+  "applicant": "Antragsteller",
+  "leaveTypeLabel": "Urlaubsart",
+  "leaveType": {
+    "PERSONAL": "Privaturlaub",
+    "ANNUAL": "Jahresurlaub",
+    "SICK": "Krankheit",
+    "COMPENSATORY": "Freizeitausgleich"
+  },
+  "startDate": "Startdatum",
+  "endDate": "Enddatum",
+  "dateRange": "Zeitraum",
+  "requiredDate": "Bitte ein Datum wählen",
+  "days": "Tage",
+  "daysPreview": "Tagesvorschau",
+  "daysValue": "{days} Tag(e) (Server zählt Start- und Enddatum inklusive)",
+  "reason": "Grund",
+  "requiredReason": "Bitte geben Sie den Grund an",
+  "submit": "Absenden",
+  "statusLabel": "Status",
+  "status": {
+    "PENDING": "Ausstehend",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "WITHDRAWN": "Zurückgezogen"
+  },
+  "instanceId": "Vorgangsnummer",
+  "createdAt": "Eingereicht am",
+  "withdraw": "Zurückziehen",
+  "withdrawConfirmTitle": "Diesen Antrag zurückziehen? Er wird als zurückgezogen markiert und kann nicht wieder aufgenommen werden.",
+  "withdrawSuccess": "Zurückgezogen",
+  "withdrawFailed": "Zurückziehen fehlgeschlagen",
+  "delete": "Löschen",
+  "deleteConfirmTitle": "Diesen Antrag löschen?",
+  "deleteSuccess": "Gelöscht",
+  "deleteFailed": "Löschen fehlgeschlagen"
+}

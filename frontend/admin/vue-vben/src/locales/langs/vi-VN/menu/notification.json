@@ -1,0 +1,7 @@
+{
+  "moduleName": "Quản lý thông báo",
+  "channels": "Kênh thông báo",
+  "rules": "Quy tắc định tuyến thông báo",
+  "deliveries": "Lịch sử gửi thông báo",
+  "templates": "Mẫu thông báo"
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Lưu trữ sao lưu",
+  "alert": {
+    "titlePrefix": "Sao lưu logic các bảng cốt lõi nền tảng (chỉ quản trị viên cấp cao · đã tách theo miền dự án",
+    "titleSuffix": "cách ly)",
+    "coveredTables": "Các bảng cốt lõi được bao phủ: ",
+    "description": "Việc tải xuống và thao tác đều được xác thực phía máy chủ và ghi nhật ký kiểm toán; kiểm tra chỉ trả về SHA-256 và số dòng mỗi bảng, không lộ dữ liệu nghiệp vụ gốc. Để sao lưu vật lý toàn bộ vui lòng dùng",
+    "noRestore": "; trang không cung cấp khôi phục trực tuyến (chỉ cho phép khôi phục bằng CLI vào cơ sở dữ liệu trống)."
+  },
+  "storageNotReady": {
+    "title": "Lưu trữ đối tượng chưa sẵn sàng",
+    "description": "Chưa cấu hình máy khách MinIO/OSS nên không thể liệt kê hoặc tạo tệp sao lưu."
+  },
+  "stats": {
+    "totalCount": "Tổng số tệp lưu trữ",
+    "totalSize": "Tổng dung lượng",
+    "latestBackupAt": "Bản sao lưu gần nhất",
+    "noBackup": "Chưa có bản sao lưu",
+    "retentionPolicy": "Chính sách lưu giữ tự động dọn dẹp",
+    "retentionDays": "{days} ngày",
+    "disabled": "Đã đóng"
+  },
+  "search": {
+    "keyword": "Từ khóa",
+    "placeholder": "Tìm tên tệp hoặc đường dẫn",
+    "triggerNow": "Sao lưu ngay"
+  },
+  "table": {
+    "fileName": "Tên tệp",
+    "latestProtected": "Mới nhất · Được bảo vệ",
+    "size": "Kích thước",
+    "lastModified": "Thời gian tải lên",
+    "format": "Định dạng",
+    "etag": "ETag",
+    "actions": "Thao tác",
+    "verify": "Xác minh",
+    "download": "Tải xuống",
+    "delete": "Xóa",
+    "protectedTip": "Chính sách bảo vệ chống xóa nhầm: bản sao lưu mới nhất được bảo vệ và không thể xóa",
+    "deleteConfirmTitle": "Xóa bản sao lưu này?",
+    "deleteConfirmOk": "Xác nhận xóa",
+    "cancel": "Hủy",
+    "emptyText": "Chưa có tệp sao lưu nào trong backups/admin/. Nhấn \"Sao lưu ngay\" ở góc trên bên phải để tạo ảnh chụp nhanh đầu tiên."
+  },
+  "messages": {
+    "downloadStarted": "Đã bắt đầu tải xuống bản sao lưu",
+    "downloadFailed": "Tải xuống thất bại, vui lòng kiểm tra quyền hoặc thử lại sau",
+    "verifyFailed": "Xác minh thất bại, vui lòng kiểm tra trạng thái lưu trữ đối tượng",
+    "deleteSuccess": "Đã xóa bản sao lưu",
+    "deleteFailed": "Xóa thất bại (bản sao lưu mới nhất được bảo vệ và không thể xóa)",
+    "triggerSuccess": "Đã hoàn tất sao lưu: {objectKey}",
+    "triggerFailed": "Sao lưu thủ công thất bại, vui lòng kiểm tra cơ sở dữ liệu và lưu trữ đối tượng"
+  },
+  "triggerModal": {
+    "title": "Sao lưu thủ công ngay",
+    "okText": "Bắt đầu sao lưu",
+    "cancelText": "Hủy",
+    "nameLabel": "Tiền tố tên tùy chỉnh (tùy chọn)",
+    "nameExtra": "Để trống mặc định là manual-YYYYMMDD-HHMMSS; chỉ cho phép chữ cái, chữ số, dấu gạch ngang, gạch dưới (tối đa 48 ký tự).",
+    "namePatternError": "Chỉ cho phép chữ cái, chữ số, dấu gạch nối, dấu gạch dưới (1-48 ký tự)",
+    "namePlaceholder": "Ví dụ: before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Kết quả kiểm tra tính toàn vẹn bản sao lưu",
+    "close": "Đóng",
+    "validMessage": "Xác minh thành công: cấu trúc tệp nén và các bảng cốt lõi đầy đủ",
+    "invalidMessage": "Xác minh không đạt",
+    "objectKey": "Khóa đối tượng",
+    "backupName": "Tên bản sao lưu",
+    "exportedAt": "Thời gian xuất",
+    "compressedSize": "Kích thước sau nén",
+    "rawSize": "Kích thước gốc (chưa nén)",
+    "sha256": "SHA-256",
+    "tableName": "Tên bảng cốt lõi",
+    "rowCount": "Số dòng bản ghi"
+  }
+}

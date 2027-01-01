@@ -1,0 +1,13 @@
+{
+  "moduleName": "Política de login",
+  "targetId": "ID do destino",
+  "type": "Tipo de restrição",
+  "method": "Método de restrição",
+  "value": "Valor da restrição",
+  "reason": "Motivo",
+  "createdAt": "Criado em",
+  "button": {
+    "create": "Criar política",
+    "update": "Atualizar política"
+  }
+}

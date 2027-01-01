@@ -1,0 +1,13 @@
+{
+  "model": "Model",
+  "promptTokens": "Token input",
+  "completionTokens": "Token output",
+  "totalTokens": "Total token",
+  "duration": "Durasi",
+  "time": "Waktu Panggilan",
+  "monthTokens": "Token bulan ini",
+  "monthCalls": "Panggilan bulan ini",
+  "quota": "Penggunaan Kuota",
+  "exportServerSuccess": "Unduhan dimulai",
+  "exportServerFailed": "Gagal mengekspor dari server"
+}

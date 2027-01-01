@@ -1,0 +1,11 @@
+{
+  "moduleName": "Danh mục thông báo",
+  "name": "Tên danh mục",
+  "code": "Mã danh mục",
+  "parentId": "Nút cha",
+  "button": {
+    "create": "Tạo danh mục"
+  },
+  "sectionBasicInfo": "Thông tin cơ bản",
+  "sectionRemark": "Ghi chú giải thích"
+}

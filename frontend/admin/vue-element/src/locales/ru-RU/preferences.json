@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "auto": "Авто"
+  },
+  "title": "Предпочтения",
+  "subtitle": "Настройте ваше рабочее пространство",
+  "actions": {
+    "reset": "Сбросить настройки",
+    "close": "Закрыть",
+    "copySettings": "Копировать настройки",
+    "copyPreferencesSuccess": "Скопировано: изменения настроек в буфере обмена",
+    "copyPreferencesFailed": "Ошибка копирования: буфер обмена недоступен",
+    "clearCacheAndLogout": "Очистить кэш и выйти"
+  },
+  "tabs": {
+    "appearance": "Внешний вид",
+    "layout": "Макет",
+    "shortcut": "Горячие клавиши",
+    "general": "Общие"
+  },
+  "appearance": {
+    "theme": "Тема",
+    "lightMode": "Светлая",
+    "darkMode": "Тёмная",
+    "followSystem": "Как в системе",
+    "darkSidebar": "Тёмная боковая панель",
+    "darkHeader": "Тёмная верхняя панель",
+    "builtinThemes": "Встроенные темы",
+    "radius": "Скругление углов",
+    "other": "Другое",
+    "colorWeakMode": "Режим для дальтоников",
+    "colorGrayMode": "Оттенки серого",
+    "themes": {
+      "default": "Синий по умолчанию",
+      "violet": "Фиолетовый",
+      "pink": "Розовый",
+      "yellow": "Жёлтый",
+      "skyBlue": "Небесно-голубой",
+      "green": "Зелёный",
+      "zinc": "Цинковый",
+      "deepGreen": "Тёмно-зелёный",
+      "deepBlue": "Тёмно-синий",
+      "orange": "Оранжевый",
+      "rose": "Розовый",
+      "neutral": "Нейтральный",
+      "slate": "Сланцевый",
+      "gray": "Серый",
+      "red": "Красный",
+      "stone": "Каменный",
+      "custom": "Пользовательский"
+    }
+  },
+  "general": {
+    "general": "Общие",
+    "language": "Язык",
+    "dynamicTitle": "Динамический заголовок",
+    "watermark": "Водяной знак",
+    "checkUpdates": "Проверить обновления",
+    "checkUpdatesTitle": "Доступна новая версия",
+    "checkUpdatesDescription": "Нажмите для обновления до последней версии",
+    "animation": "Анимация",
+    "progressBar": "Индикатор прогресса",
+    "loading": "Анимация загрузки",
+    "pageTransition": "Переход между страницами",
+    "transitions": {
+      "fade": "Затухание",
+      "fadeDown": "Появление сверху",
+      "fadeSlide": "Скольжение с затуханием",
+      "fadeUp": "Появление снизу"
+    },
+    "languages": {
+      "zhCN": "Упрощённый китайский",
+      "enUS": "English",
+      "zhTW": "Традиционный китайский",
+      "jaJP": "Японский",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "Глобальные клавиши",
+    "shortcutKeys": "Горячие клавиши",
+    "globalSearch": "Глобальный поиск",
+    "logout": "Выход",
+    "lockScreen": "Блокировка экрана"
+  },
+  "layout": {
+    "modes": {
+      "title": "Режимы макета",
+      "sidebarNav": "Боковая навигация",
+      "sidebarMixedNav": "Смешанная боковая навигация",
+      "headerNav": "Верхняя навигация",
+      "mixedNav": "Смешанная навигация",
+      "fullContent": "На весь экран"
+    },
+    "contentModes": {
+      "title": "Ширина контента",
+      "wide": "Широкий",
+      "compact": "Компактный"
+    },
+    "sidebar": "Боковая панель",
+    "showSidebar": "Показывать боковую панель",
+    "collapseMenu": "Свернуть меню",
+    "collapseShowTitle": "Показывать заголовок в свёрнутом виде",
+    "width": "Ширина",
+    "header": "Шапка",
+    "showHeader": "Показывать верхнюю панель",
+    "mode": "Режим",
+    "headerModes": {
+      "fixed": "Фиксированный",
+      "auto": "Авто",
+      "static": "Статический"
+    },
+    "navigationMenu": "Меню навигации",
+    "menuStyle": "Стиль меню",
+    "menuStyles": {
+      "rounded": "Скруглённый",
+      "plain": "Простой"
+    },
+    "menuSplit": "Разделение меню",
+    "accordionMode": "Режим аккордеона",
+    "breadcrumb": "Хлебные крошки",
+    "enableBreadcrumb": "Включить хлебные крошки",
+    "hideWhenOnlyOne": "Скрывать при единственном пункте",
+    "showIcon": "Показывать иконку",
+    "showHomeButton": "Показывать кнопку «Главная»",
+    "breadcrumbStyle": "Стиль навигации",
+    "breadcrumbStyles": {
+      "normal": "по умолчанию",
+      "background": "Фон"
+    },
+    "tabbar": "Панель вкладок",
+    "enableTabbar": "Включить панель вкладок",
+    "persistTabs": "Сохранять вкладки",
+    "draggableSort": "Сортировка перетаскиванием",
+    "showTabbarIcon": "Показывать иконки вкладок",
+    "showMoreButton": "Показывать кнопку «Ещё»",
+    "showMaximizeButton": "Показывать кнопку разворачивания",
+    "tabbarStyle": "Стиль панели вкладок",
+    "tabbarStyles": {
+      "chrome": "Стиль Chrome",
+      "card": "Карточка",
+      "brisk": "Быстрая",
+      "plain": "Простой"
+    },
+    "widgets": "Виджеты",
+    "globalSearch": "Глобальный поиск",
+    "themeToggle": "Тема",
+    "languageToggle": "Переключение языка",
+    "fullscreen": "Полный экран",
+    "notification": "Уведомление",
+    "lockScreen": "Блокировка экрана",
+    "sidebarToggle": "Переключить боковую панель",
+    "refresh": "Обновить",
+    "preferencesPosition": "Позиция кнопки настроек",
+    "positions": {
+      "auto": "Авто",
+      "fixed": "Фиксированный",
+      "hidden": "Скрыто"
+    },
+    "footer": "Подвал",
+    "showFooter": "Показывать подвал",
+    "fixedAtBottom": "Закрепить внизу",
+    "copyright": "Авторские права",
+    "enableCopyright": "Показывать копирайт",
+    "companyName": "Название компании",
+    "companySite": "Сайт компании",
+    "date": "Дата",
+    "icpNumber": "Номер регистрации ICP",
+    "icpLink": "Ссылка ICP"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "Обновить",
+      "close": "Закрыть",
+      "closeOther": "Закрыть другие",
+      "closeLeft": "Закрыть слева",
+      "closeRight": "Закрыть справа",
+      "closeAll": "Закрыть все",
+      "pin": "Закрепить вкладку",
+      "unpin": "Открепить вкладку",
+      "maximize": "Развернуть",
+      "restoreMaximize": "Свернуть",
+      "openInNewWindow": "Открыть в новом окне"
+    }
+  }
+}

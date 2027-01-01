@@ -1,0 +1,9 @@
+{
+  "title": "SSO-Callback",
+  "failed": "SSO-Anmeldung fehlgeschlagen",
+  "backToLogin": "Zurück zur Anmeldung",
+  "redirecting": "Anmeldung über SSO, Weiterleitung…",
+  "missingParams": "Parameter code oder state fehlt",
+  "button": "Mit Unternehmenskonto anmelden",
+  "or": "ODER"
+}

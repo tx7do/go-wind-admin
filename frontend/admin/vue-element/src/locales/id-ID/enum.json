@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "Aktif",
+    "false": "Nonaktif"
+  },
+  "successStatus": {
+    "success": "Berhasil",
+    "failed": "Gagal"
+  },
+  "status": {
+    "ON": "Aktif",
+    "OFF": "Tutup"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "String",
+      "BOOL": "Boolean",
+      "INT": "Integer"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Kueri",
+      "INSERT": "Sisipkan",
+      "UPDATE": "Perbarui",
+      "DELETE": "Hapus",
+      "VIEW": "Lihat",
+      "BULK_READ": "Baca Massal",
+      "EXPORT": "Ekspor",
+      "IMPORT": "Impor",
+      "DDL_CREATE": "DDL Create",
+      "DDL_ALTER": "DDL Alter",
+      "DDL_DROP": "DDL Drop",
+      "METADATA_READ": "Pembacaan Metadata",
+      "SCAN": "Pindai",
+      "ADMIN_OPERATION": "Operasi Admin",
+      "OTHER": "Lainnya"
+    },
+    "dataCategory": {
+      "USER_DATA": "Data Pengguna",
+      "ORG_DATA": "Data Organisasi",
+      "ACCESS_CONTROL": "Konfigurasi Izin",
+      "TENANT_DATA": "Data Tenant",
+      "MESSAGE_DATA": "Data Pesan",
+      "AUDIT_LOG": "Log Audit",
+      "SYSTEM_CONFIG": "Konfigurasi Sistem",
+      "UNKNOWN": "Lainnya"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Penyimpanan Lokal",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "Tenant Uji Coba",
+      "PAID": "Tenant Berbayar",
+      "INTERNAL": "Tenant Internal",
+      "PARTNER": "Tenant Mitra",
+      "CUSTOM": "Tenant Kustom"
+    },
+    "status": {
+      "ON": "Normal",
+      "OFF": "Nonaktif",
+      "EXPIRED": "Kedaluwarsa",
+      "FREEZE": "Bekukan"
+    },
+    "auditStatus": {
+      "PENDING": "Menunggu Tinjauan",
+      "APPROVED": "Disetujui",
+      "REJECTED": "Ditolak"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "Grup Usaha",
+      "DIVISION": "Divisi",
+      "DEPARTMENT": "Departemen",
+      "TEAM": "Tim",
+      "PROJECT": "Tim Proyek",
+      "COMMITTEE": "Komite",
+      "REGION": "Pusat Wilayah",
+      "SUBSIDIARY": "Anak Perusahaan",
+      "BRANCH": "Cabang",
+      "OTHER": "Lainnya"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Karyawan Biasa",
+      "LEADER": "Pimpinan",
+      "MANAGER": "Manajer",
+      "INTERN": "Magang",
+      "CONTRACT": "Kontrak",
+      "OTHER": "Lainnya"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Daftar Hitam",
+      "WHITELIST": "Daftar Putih"
+    },
+    "method": {
+      "IP": "Alamat IP",
+      "REGION": "Wilayah",
+      "TIME": "Waktu",
+      "DEVICE": "Perangkat"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Katalog",
+      "MENU": "Menu",
+      "BUTTON": "Tombol",
+      "EMBEDDED": "Tersemat",
+      "LINK": "Tautan"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Tugas Berkala",
+      "Delay": "Tugas Tunda",
+      "WaitResult": "Tugas Tunggu Hasil"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Berhasil",
+      "FAILED": "Gagal",
+      "PARTIAL": "Berhasil Sebagian",
+      "LOCKED": "Terkunci"
+    },
+    "actionType": {
+      "LOGIN": "Masuk",
+      "LOGOUT": "Keluar",
+      "SESSION_EXPIRED": "Sesi Kedaluwarsa",
+      "KICKED_OUT": "Dikeluarkan",
+      "PASSWORD_RESET": "Reset Kata Sandi"
+    },
+    "riskLevel": {
+      "LOW": "Risiko Rendah",
+      "MEDIUM": "Risiko Sedang",
+      "HIGH": "Risiko Tinggi"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Gagal Masuk",
+      "UNKNOWN_USER": "Pengguna Tidak Diketahui",
+      "ANONYMOUS_LOGIN": "Login Anonim",
+      "UNKNOWN_DEVICE": "Perangkat Tidak Diketahui",
+      "MFA_FAILED": "MFA Gagal",
+      "MFA_UNVERIFIED": "MFA Belum Terverifikasi",
+      "IP_MISSING": "IP tidak ditemukan",
+      "INTERNAL_IP": "IP Internal",
+      "EXTERNAL_IP": "IP Eksternal",
+      "PASSWORD_FAILURE": "Kata sandi salah",
+      "MFA_FAILURE_REASON": "Alasan Kegagalan MFA",
+      "NO_SESSION": "Tidak ada sesi",
+      "NO_REQUEST_ID": "ID Permintaan tidak ditemukan",
+      "HIGH_RISK_SCORE": "Skor Risiko Tinggi",
+      "MEDIUM_RISK_SCORE": "Skor Risiko Sedang",
+      "LOW_RISK_SCORE": "Skor Risiko Rendah"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Buat",
+      "UPDATE": "Perbarui",
+      "DELETE": "Hapus",
+      "READ": "Baca",
+      "ASSIGN": "Tetapkan",
+      "UNASSIGN": "Batalkan Penetapan",
+      "EXPORT": "Ekspor",
+      "IMPORT": "Impor",
+      "OTHER": "Lainnya"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Berikan",
+      "REVOKE": "Cabut",
+      "UPDATE": "Perbarui",
+      "RESET": "Atur Ulang",
+      "CREATE": "Buat",
+      "DELETE": "Hapus",
+      "ASSIGN": "Tetapkan",
+      "UNASSIGN": "Batalkan Penetapan",
+      "BULK_GRANT": "Berikan Massal",
+      "BULK_REVOKE": "Cabut Massal",
+      "EXPIRE": "Kedaluwarsa",
+      "SUSPEND": "Bekukan",
+      "RESUME": "Pulihkan",
+      "ROLLBACK": "Kembalikan",
+      "OTHER": "Lainnya"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Draf",
+      "PUBLISHED": "Diterbitkan",
+      "SCHEDULED": "Terjadwal",
+      "REVOKED": "Dicabut",
+      "ARCHIVED": "Diarsipkan",
+      "DELETED": "Dihapus"
+    },
+    "type": {
+      "NOTIFICATION": "Notifikasi",
+      "PRIVATE": "Pribadi",
+      "GROUP": "Obrolan Grup"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Terkirim",
+      "RECEIVED": "Diterima",
+      "READ": "Dibaca",
+      "REVOKED": "Dicabut",
+      "DELETED": "Dihapus"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Kode reset kata sandi",
+      "CONTACT_BIND_CODE": "Kode pengikatan kontak",
+      "PHONE_BIND_CODE": "Kode pengikatan ponsel",
+      "CHANNEL_TEST_EMAIL": "Email uji saluran",
+      "CHANNEL_TEST_SMS": "Uji Saluran SMS",
+      "CHANNEL_TEST_EXT": "Uji Saluran EXT",
+      "INTERNAL_MESSAGE": "Pesan Internal",
+      "MONITOR_ALERT": "Peringatan Pemantauan",
+      "PLAN_EXPIRING": "Pengingat Kedaluwarsa Paket",
+      "QUOTA_EXCEEDED": "Peringatan Kuota Terlampaui",
+      "APPROVAL_FINISHED": "Persetujuan Selesai",
+      "EVENT_TYPE_UNSPECIFIED": "Tidak ditentukan"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Pesan Internal",
+      "EXT": "Saluran Ekstensi",
+      "CHANNEL_UNSPECIFIED": "Tidak ditentukan"
+    },
+    "status": {
+      "SENDING": "Mengirim",
+      "SENT": "Terkirim",
+      "FAILED": "Gagal mengirim",
+      "SKIPPED": "Saluran belum dikonfigurasi",
+      "DELIVERY_STATUS_UNSPECIFIED": "Tidak ditentukan"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Kode reset kata sandi",
+      "CONTACT_BIND_CODE": "Kode pengikatan kontak",
+      "PHONE_BIND_CODE": "Kode pengikatan ponsel",
+      "CHANNEL_TEST_EMAIL": "Email uji saluran",
+      "CHANNEL_TEST_SMS": "Uji Saluran SMS",
+      "CHANNEL_TEST_EXT": "Uji Saluran EXT",
+      "INTERNAL_MESSAGE": "Pesan Internal",
+      "MONITOR_ALERT": "Peringatan Pemantauan",
+      "PLAN_EXPIRING": "Pengingat Kedaluwarsa Paket",
+      "QUOTA_EXCEEDED": "Peringatan Kuota Terlampaui",
+      "APPROVAL_FINISHED": "Persetujuan Selesai"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Pesan Internal",
+      "EXT": "Saluran Ekstensi"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "Normal",
+      "DISABLED": "Nonaktif",
+      "PENDING": "Menunggu Tinjauan",
+      "LOCKED": "Terkunci",
+      "EXPIRED": "Kedaluwarsa",
+      "CLOSED": "Tutup"
+    }
+  },
+  "gender": {
+    "SECRET": "Rahasia",
+    "MALE": "Laki-laki",
+    "FEMALE": "Perempuan"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "Publik",
+    "INTERNAL": "Internal",
+    "CONFIDENTIAL": "Rahasia",
+    "SECRET": "Rahasia"
+  },
+  "loginMethod": {
+    "PASSWORD": "Kata Sandi",
+    "SMS_CODE": "Kode SMS",
+    "QR_CODE": "Kode QR",
+    "OIDC_SOCIAL": "OIDC/Sosial",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "Biometrik"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Gratis",
+      "STANDARD": "Standar",
+      "ENTERPRISE": "Enterprise",
+      "PLAN_VERSION_UNSPECIFIED": "Tidak ditentukan"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Blokir Masuk",
+      "FREEZE": "Bekukan",
+      "READONLY": "Hanya Baca",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "Tidak ditentukan"
+    },
+    "quotaType": {
+      "API_CALL": "Panggilan API",
+      "STORAGE": "Penyimpanan",
+      "USER_LIMIT": "Batas Pengguna",
+      "AI_TOKENS": "Token AI",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "Tidak ditentukan"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Dasbor",
+    "OPM": "Organisasi & Personel",
+    "SYSTEM": "Konfigurasi Sistem",
+    "DICT": "Manajemen Kamus",
+    "TENANT": "Manajemen Tenant",
+    "PERMISSION": "Manajemen Izin",
+    "LOG": "Log Audit",
+    "INTERNAL_MESSAGE": "Pesan Internal",
+    "FILE": "Manajemen File",
+    "TASK": "Penjadwal Tugas",
+    "WORKFLOW": "Alur Kerja",
+    "AI": "Asisten AI",
+    "PRINT": "Cetak"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "Semua",
+      "SELECTED_UNITS": "Kustom",
+      "UNIT_AND_CHILD": "Departemen dan Subordinat",
+      "UNIT_ONLY": "Departemen Saja",
+      "SELF": "Hanya Diri Sendiri"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Masa Percobaan",
+      "ACTIVE": "Aktif",
+      "LEAVE": "Keluar Kerja",
+      "RESIGNED": "Mengundurkan Diri",
+      "TERMINATED": "Diberhentikan",
+      "EXPIRED": "Kedaluwarsa"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "Peringatan Pemantauan",
+      "INTERNAL_MESSAGE": "Siaran Dalam Aplikasi",
+      "PLAN_EXPIRING": "Pengingat Kedaluwarsa Paket",
+      "QUOTA_EXCEEDED": "Peringatan Kuota Terlampaui"
+    },
+    "channel": {
+      "INTERNAL": "Pesan Internal",
+      "EMAIL": "Email",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

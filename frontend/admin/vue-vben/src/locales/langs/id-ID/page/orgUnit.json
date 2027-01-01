@@ -1,0 +1,29 @@
+{
+  "moduleName": "Daftar Organisasi",
+  "name": "Nama Organisasi",
+  "code": "Kode Unik",
+  "parentId": "Organisasi Induk",
+  "type": "Tipe Organisasi",
+  "isLegalEntity": "Apakah Entitas Hukum",
+  "businessScope": "Cakupan Bisnis Inti",
+  "registrationNumber": "Nomor Registrasi",
+  "taxId": "NPWP / ID Pajak",
+  "address": "Alamat Lengkap",
+  "phone": "Telepon",
+  "email": "Email Kontak",
+  "timezone": "Zona Waktu",
+  "country": "Kode Negara",
+  "leaderId": "ID Penanggung Jawab",
+  "leaderName": "Nama Penanggung Jawab",
+  "contactUserId": "ID Kontak Pengguna",
+  "contactUserName": "Nama Kontak Pengguna",
+  "description": "Deskripsi Organisasi",
+  "button": {
+    "create": "Buat Organisasi"
+  },
+  "currentSelection": "Pilihan saat ini",
+  "allUnits": "Semua Unit",
+  "sectionBasicInfo": "Info Dasar",
+  "sectionBusinessInfo": "Info Perusahaan",
+  "sectionDescriptionRemark": "Deskripsi & Catatan"
+}

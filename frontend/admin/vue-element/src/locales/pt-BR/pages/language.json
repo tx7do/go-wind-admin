@@ -1,0 +1,14 @@
+{
+  "moduleName": "Idioma",
+  "languageName": "Nome do idioma",
+  "languageCode": "Código do idioma",
+  "nativeName": "Nome nativo",
+  "isEnabled": "Ativado",
+  "isDefault": "Padrão",
+  "sortOrder": "Ordem de exibição",
+  "createdAt": "Criado em",
+  "button": {
+    "create": "Criar idioma",
+    "update": "Atualizar idioma"
+  }
+}

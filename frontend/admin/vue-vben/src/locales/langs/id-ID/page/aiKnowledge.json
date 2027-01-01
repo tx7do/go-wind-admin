@@ -1,0 +1,33 @@
+{
+  "moduleName": "Basis Pengetahuan",
+  "name": "Nama",
+  "description": "Deskripsi",
+  "provider": "Penyedia Embedding",
+  "embeddingModel": "Model Embedding",
+  "docCount": "Jumlah Dokumen",
+  "docs": "Dokumen",
+  "docName": "Nama Dokumen",
+  "docContentPlaceholder": "Tempel konten teks biasa (akan dipotong dan di-embed saat diunggah)",
+  "docStatus": "Status",
+  "docChunks": "Potongan",
+  "noDocs": "Belum ada dokumen",
+  "upload": "Unggah & Simpan",
+  "deleteDocConfirm": "Hapus dokumen ini? Potongannya juga akan dihapus.",
+  "action": "Aksi",
+  "uploadSuccess": "Berhasil disimpan, total {chunks} potongan",
+  "sectionBasic": "Info Dasar",
+  "sectionModel": "Konfigurasi Embedding",
+  "docStatusMap": {
+    "READY": "Siap",
+    "PENDING": "Menunggu",
+    "INDEXING": "Mengindeks",
+    "FAILED": "Gagal"
+  },
+  "button": {
+    "create": "Buat Basis Pengetahuan"
+  },
+  "fetchFailed": "Gagal mengambil data",
+  "uploadFailed": "Unggah gagal",
+  "deleteFailed": "Gagal menghapus",
+  "saveFailed": "Gagal menyimpan"
+}

@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "Описание",
+  "module": "Модуль",
+  "moduleDescription": "Описание модуля",
+  "path": "Путь",
+  "method": "HTTP-метод",
+  "createdAt": "Дата создания",
+  "button": {
+    "create": "Создать",
+    "sync": "Синхронизировать API"
+  },
+  "notification": {
+    "sync_success": "Синхронизировано",
+    "sync_failed": "Ошибка синхронизации"
+  },
+  "sectionApiDef": "Определение API",
+  "sectionModule": "Модуль"
+}

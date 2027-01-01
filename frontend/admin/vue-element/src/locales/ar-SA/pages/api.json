@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "الوصف",
+  "module": "الوحدة",
+  "moduleDescription": "وصف الوحدة",
+  "path": "المسار",
+  "method": "طريقة HTTP",
+  "createdAt": "تاريخ الإنشاء",
+  "button": {
+    "create": "إنشاء",
+    "sync": "مزامنة API"
+  },
+  "notification": {
+    "sync_success": "تمت المزامنة بنجاح",
+    "sync_failed": "فشلت المزامنة"
+  },
+  "sectionApiDef": "تعريف الواجهة البرمجية",
+  "sectionModule": "الوحدة"
+}

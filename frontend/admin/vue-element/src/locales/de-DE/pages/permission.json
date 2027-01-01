@@ -1,0 +1,13 @@
+{
+  "moduleName": "Berechtigung",
+  "name": "Berechtigungsname",
+  "code": "Berechtigungscode",
+  "groupId": "Gruppe",
+  "groupName": "Gruppenname",
+  "menuIds": "Zugeordnete Menüs",
+  "apiIds": "Zugeordnete APIs",
+  "syncPermissions": "Berechtigungen synchronisieren",
+  "onlySelected": "Nur ausgewählte ({count})",
+  "searchMenuPlaceholder": "Menünamen suchen...",
+  "searchApiPlaceholder": "Methode, Pfad oder Beschreibung suchen..."
+}

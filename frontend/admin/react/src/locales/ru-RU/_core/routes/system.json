@@ -1,0 +1,16 @@
+{
+  "accessKeys": "Учётные данные API",
+  "backupArchives": "Резервные копии",
+  "configs": "Параметры",
+  "dict": "Справочники",
+  "files": "Файлы",
+  "languages": "Языки",
+  "login-policies": "Политика входа",
+  "monitor-alerts": "Оповещения мониторинга",
+  "online-sessions": "Онлайн-пользователи",
+  "print-templates": "Шаблоны печати",
+  "scripts": "Скрипты",
+  "server-monitor": "Мониторинг сервера",
+  "system": "Система",
+  "tasks": "Задачи"
+}

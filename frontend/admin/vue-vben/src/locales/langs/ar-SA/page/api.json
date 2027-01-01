@@ -1,0 +1,14 @@
+{
+  "moduleName": "موارد API",
+  "path": "المسار",
+  "method": "الطريقة",
+  "module": "الوحدة",
+  "moduleDescription": "وصف الوحدة",
+  "operation": "الإجراءات",
+  "button": {
+    "create": "إنشاء API",
+    "sync": "مزامنة API"
+  },
+  "sectionApiDef": "تعريف الواجهة البرمجية",
+  "sectionModule": "الوحدة"
+}

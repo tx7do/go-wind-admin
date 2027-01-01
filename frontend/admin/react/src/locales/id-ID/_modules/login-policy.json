@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Manajemen Kebijakan Masuk",
+  "moduleName": "Kebijakan Masuk",
+  "serial": "No.",
+  "targetId": "ID Target",
+  "targetIdPlaceholder": "Masukkan ID target",
+  "type": "Tipe Batasan",
+  "typePlaceholder": "Pilih tipe batasan",
+  "method": "Metode Batasan",
+  "methodPlaceholder": "Pilih metode batasan",
+  "value": "Nilai Batasan",
+  "valuePlaceholder": "Masukkan nilai batasan",
+  "reason": "Alasan",
+  "reasonPlaceholder": "Masukkan alasan",
+  "createdAt": "Waktu Dibuat",
+  "action": "Aksi",
+  "create": "Buat Kebijakan",
+  "edit": "Perbarui Kebijakan",
+  "deleteConfirmTitle": "Konfirmasi Penghapusan",
+  "deleteConfirmDesc": "Hapus {{moduleName}} ini?",
+  "createSuccess": "Berhasil dibuat",
+  "updateSuccess": "Berhasil diperbarui",
+  "deleteSuccess": "Berhasil dihapus",
+  "createFailed": "Gagal membuat",
+  "updateFailed": "Gagal memperbarui",
+  "deleteFailed": "Gagal menghapus",
+  "requiredType": "Pilih tipe batasan",
+  "requiredMethod": "Pilih metode batasan",
+  "requiredValue": "Masukkan nilai batasan",
+  "policyType": {
+    "BLACKLIST": "Daftar Hitam",
+    "WHITELIST": "Daftar Putih"
+  },
+  "policyMethod": {
+    "IP": "Alamat IP",
+    "REGION": "Wilayah",
+    "TIME": "Waktu",
+    "DEVICE": "Perangkat"
+  }
+}

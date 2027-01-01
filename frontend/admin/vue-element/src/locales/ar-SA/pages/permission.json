@@ -1,0 +1,13 @@
+{
+  "moduleName": "الصلاحية",
+  "name": "اسم الصلاحية",
+  "code": "رمز الصلاحية",
+  "groupId": "المجموعة",
+  "groupName": "اسم المجموعة",
+  "menuIds": "القوائم المرتبطة",
+  "apiIds": "واجهات API المرتبطة",
+  "syncPermissions": "مزامنة الصلاحيات",
+  "onlySelected": "المحدد فقط ({count})",
+  "searchMenuPlaceholder": "ابحث عن اسم القائمة...",
+  "searchApiPlaceholder": "ابحث بالطريقة أو المسار أو الوصف..."
+}

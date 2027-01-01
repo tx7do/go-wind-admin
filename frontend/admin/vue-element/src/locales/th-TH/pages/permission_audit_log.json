@@ -1,0 +1,23 @@
+{
+  "moduleName": "บันทึกการตรวจสอบสิทธิ์",
+  "targetType": "ประเภทเป้าหมาย",
+  "operatorName": "ผู้ดำเนินการ",
+  "action": "ประเภทการดำเนินการ",
+  "ipAddress": "ที่อยู่ IP",
+  "createdAt": "เวลาที่สร้าง",
+  "targetName": "ชื่อเป้าหมาย",
+  "reason": "เหตุผล",
+  "geoLocation": "ตำแหน่งทางภูมิศาสตร์",
+  "operatorId": "รหัสผู้ดำเนินการ",
+  "targetId": "รหัสเป้าหมาย",
+  "oldValue": "ค่าเดิม",
+  "newValue": "ค่าใหม่",
+  "requestId": "รหัสคำขอ",
+  "tenantId": "รหัสผู้เช่า",
+  "logHash": "แฮชบันทึก",
+  "signature": "ลายเซ็น",
+  "province": "จังหวัด",
+  "city": "เมือง",
+  "exportServerSuccess": "เริ่มดาวน์โหลดแล้ว",
+  "exportServerFailed": "ส่งออกฝั่งเซิร์ฟเวอร์ไม่สำเร็จ"
+}

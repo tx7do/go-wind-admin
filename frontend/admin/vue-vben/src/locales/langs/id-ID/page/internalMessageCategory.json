@@ -1,0 +1,11 @@
+{
+  "moduleName": "Kategori Pesan",
+  "name": "Nama Kategori",
+  "code": "Kode Kategori",
+  "parentId": "Induk",
+  "button": {
+    "create": "Buat Kategori"
+  },
+  "sectionBasicInfo": "Info Dasar",
+  "sectionRemark": "Keterangan"
+}

@@ -1,0 +1,15 @@
+{
+  "moduleName": "System",
+  "dict": "Wörterbücher",
+  "task": "Aufgaben",
+  "file": "Dateien",
+  "loginPolicy": "Anmelderichtlinie",
+  "language": "Sprachen",
+  "onlineSessions": "Online-Benutzer",
+  "serverMonitor": "Server-Monitor",
+  "scripts": "Skripte",
+  "config": "Konfigurationen",
+  "accessKeys": "OpenAPI-Anmeldedaten",
+  "monitorAlerts": "Überwachungswarnungen",
+  "printTemplates": "Druckvorlagen"
+}

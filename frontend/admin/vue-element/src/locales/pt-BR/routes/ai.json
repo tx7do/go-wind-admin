@@ -1,0 +1,9 @@
+{
+  "moduleName": "Assistente de IA",
+  "agents": "Orquestração de Agentes",
+  "chat": "Assistente de IA",
+  "providers": "Provedores de IA",
+  "knowledge": "Bases de conhecimento",
+  "query": "Consulta com IA",
+  "usage": "Uso"
+}

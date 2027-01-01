@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Spalten filtern",
+    "filterAll": "Alle",
+    "filterReset": "Zurücksetzen",
+    "refresh": "Aktualisieren",
+    "search": "Suchen",
+    "batchImport": "Stapelimport",
+    "fullscreen": "Vollbild",
+    "columnSetting": "Spalteneinstellungen"
+  },
+  "search": {
+    "expand": "Erweitern",
+    "collapse": "Einklappen"
+  },
+  "tableSelect": {
+    "placeholder": "Bitte auswählen",
+    "clear": "Leeren",
+    "selectedCount": "{count} ausgewählt",
+    "pleaseSelectData": "Bitte Daten auswählen"
+  },
+  "export": {
+    "exportAll": "Alle exportieren",
+    "csv": "CSV (kommagetrennt)",
+    "xlsx": "Excel-Arbeitsmappe",
+    "serverXlsx": "Serverseitiger Vollexport (XLSX)",
+    "success": "{count} Zeilen exportiert",
+    "failed": "Export fehlgeschlagen"
+  },
+  "import": {
+    "title": "Daten importieren",
+    "file": "Datei",
+    "dragText": "Datei hierher ziehen oder ",
+    "clickText": "Zum Hochladen klicken",
+    "fileTypeTip": "Dateien im Format *.xlsx / *.xls",
+    "downloadTemplate": "Importvorlage herunterladen"
+  },
+  "message": {
+    "selectDeleteItems": "Bitte wählen Sie die zu löschenden Elemente aus",
+    "confirmDelete": "Löschen bestätigen?",
+    "deleteSuccess": "Erfolgreich gelöscht",
+    "noDeleteAction": "deleteAction nicht konfiguriert",
+    "selectFields": "Bitte Felder auswählen",
+    "noExportsAction": "exportsAction nicht konfiguriert",
+    "selectFile": "Bitte Datei auswählen",
+    "noImportTemplate": "importTemplate nicht konfiguriert",
+    "importSuccess": "Daten erfolgreich importiert",
+    "noImportAction": "importAction nicht konfiguriert",
+    "noImportsAction": "importsAction nicht konfiguriert",
+    "noDataParsed": "Keine Daten geparst",
+    "readFileFailed": "Datei konnte nicht gelesen werden",
+    "importFailed": "Import fehlgeschlagen",
+    "noModifyAction": "modifyAction nicht konfiguriert",
+    "noExportAction": "exportAction nicht konfiguriert",
+    "operationSuccess": "Vorgang erfolgreich"
+  }
+}

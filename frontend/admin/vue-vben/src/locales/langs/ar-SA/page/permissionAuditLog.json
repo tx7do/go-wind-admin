@@ -1,0 +1,22 @@
+{
+  "moduleName": "سجلات تغيير الصلاحيات",
+  "createdAt": "وقت السجل",
+  "username": "المنفّذ",
+  "requestId": "معرّف الطلب",
+  "ipAddress": "عنوان IP",
+  "geoLocation": "الموقع الجغرافي",
+  "operatorId": "معرّف المستخدم",
+  "operatorName": "اسم مستخدم المنفّذ",
+  "targetType": "نوع الهدف",
+  "targetId": "معرّف الهدف",
+  "targetName": "اسم الهدف",
+  "action": "إجراء",
+  "reason": "سبب التغيير",
+  "newValue": "البيانات بعد التغيير",
+  "oldValue": "البيانات قبل التغيير",
+  "tenantId": "معرّف المستأجر",
+  "logHash": "تجزئة السجل (Hash)",
+  "signature": "التوقيع الرقمي",
+  "sectionBasic": "المعلومات الأساسية",
+  "sectionOther": "معلومات أخرى"
+}

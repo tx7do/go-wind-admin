@@ -1,0 +1,7 @@
+{
+  "notification": "Manajemen Notifikasi",
+  "notification-channels": "Saluran Notifikasi",
+  "notification-deliveries": "Riwayat Pengiriman",
+  "notification-rules": "Aturan Perutean Notifikasi",
+  "notification-templates": "Templat Notifikasi"
+}

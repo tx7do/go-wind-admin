@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menu",
+  "sync": "Sinkronkan Menu",
+  "syncConfirm": "Menu dari rute frontend saat ini akan digabungkan ke server: menu yang belum ada akan ditambahkan dan menu yang sudah ada diperbarui di tempat (ID menu dan penetapan peran dipertahankan); menu tambahan di server tetap dipertahankan. Lanjutkan?",
+  "name": "Nama",
+  "type": "Tipe",
+  "title": "Judul",
+  "parentId": "ID Induk",
+  "order": "Urutan",
+  "icon": "Ikon",
+  "path": "Jalur",
+  "component": "Komponen",
+  "authority": "Otoritas",
+  "advancedSettings": "Pengaturan Lanjutan",
+  "keepAlive": "Simpan Cache Halaman",
+  "affixTab": "Sematkan Tab",
+  "hideInMenu": "Sembunyikan di Menu",
+  "hideChildrenInMenu": "Sembunyikan Submenu",
+  "hideInBreadcrumb": "Sembunyikan di Breadcrumb",
+  "hideInTab": "Sembunyikan di Tab",
+  "createdAt": "Waktu Dibuat",
+  "button": {
+    "create": "Buat Menu",
+    "update": "Perbarui Menu"
+  }
+}

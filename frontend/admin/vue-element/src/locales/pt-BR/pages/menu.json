@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menu",
+  "sync": "Sincronizar menus",
+  "syncConfirm": "Os menus das rotas atuais do frontend serão mesclados ao backend: menus ausentes são adicionados e os existentes atualizados no local (IDs de menu e atribuições de perfil são preservados); menus extras no servidor são mantidos. Deseja continuar?",
+  "name": "Nome",
+  "type": "Tipo",
+  "title": "Título",
+  "parentId": "ID pai",
+  "order": "Ordem de exibição",
+  "icon": "Ícone",
+  "path": "Caminho",
+  "component": "Componente",
+  "authority": "Autoridade",
+  "advancedSettings": "Configurações avançadas",
+  "keepAlive": "Manter página em cache",
+  "affixTab": "Fixar aba",
+  "hideInMenu": "Ocultar no menu",
+  "hideChildrenInMenu": "Ocultar filhos",
+  "hideInBreadcrumb": "Ocultar no breadcrumb",
+  "hideInTab": "Ocultar na aba",
+  "createdAt": "Criado em",
+  "button": {
+    "create": "Criar menu",
+    "update": "Atualizar menu"
+  }
+}

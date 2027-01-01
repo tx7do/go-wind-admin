@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rollen",
+  "name": "Rollenname",
+  "code": "Rollencode",
+  "reservedCode": "Dieser Rollencode ist für das System reserviert (platform: / template: / tenant:manager)",
+  "tenantName": "Mandant",
+  "permissions": "Zugriffssteuerung",
+  "sortOrder": "Sortierung",
+  "status": "Status",
+  "description": "Beschreibung",
+  "remark": "Bemerkung",
+  "createdAt": "Erstellt am",
+  "dataScope": "Datenbereich",
+  "homePath": "Standard-Startseitenroute",
+  "homePathPlaceholder": "Startseite für Benutzer dieser Rolle, z. B. /dashboard; leer = Systemstandard",
+  "orgUnits": "Autorisierte Organisationseinheiten",
+  "noOrgUnitData": "Keine Organisationseinheiten",
+  "fieldPerm": {
+    "title": "Feldberechtigungen",
+    "hint": "Markierte Felder sind für Benutzer dieser Rolle ausgeblendet: Sie erscheinen weder in Listen- noch in Detailansichten und können nicht erstellt/bearbeitet werden (wirksam nach erneuter Anmeldung).",
+    "field": {
+      "email": "E-Mail",
+      "mobile": "Mobilnummer",
+      "telephone": "Telefon",
+      "address": "Adresse",
+      "region": "Region",
+      "lastLoginAt": "Letzte Anmeldung am",
+      "lastLoginIp": "Letzte Anmelde-IP"
+    }
+  },
+  "parentName": "Übergeordnete Rolle",
+  "parentId": "Übergeordnete Rolle",
+  "parentIdPlaceholder": "Übergeordnete Rolle auswählen (optional)",
+  "permCapHint": "Auswählbare Berechtigungen sind auf die der übergeordneten Rolle beschränkt",
+  "permTrimConfirmTitle": "Bestätigung zur Berechtigungsbereinigung",
+  "permTrimConfirmContent": "{count} Berechtigung(en) dieser Rolle überschreiten die Freigabe der übergeordneten Rolle und werden beim Speichern entfernt. Fortfahren?",
+  "searchPermPlaceholder": "Berechtigungsgruppe oder Namen suchen...",
+  "onlySelected": "Nur ausgewählte ({count})",
+  "expandAll": "Alle erweitern",
+  "collapseAll": "Alle einklappen",
+  "selectAll": "Alle auswählen",
+  "clearAll": "Leeren"
+}

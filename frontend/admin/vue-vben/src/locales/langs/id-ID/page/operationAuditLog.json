@@ -1,0 +1,23 @@
+{
+  "moduleName": "Log Operasi",
+  "createdAt": "Waktu Log",
+  "username": "Operator",
+  "resourceType": "Tipe Sumber Daya",
+  "resourceId": "ID Sumber Daya",
+  "action": "Tindakan",
+  "beforeData": "Data Sebelum",
+  "afterData": "Data Sesudah",
+  "sensitiveLevel": "Tingkat Sensitivitas",
+  "requestId": "ID Permintaan",
+  "success": "Status",
+  "ipAddress": "Alamat IP",
+  "geoLocation": "Lokasi Geografis",
+  "failureReason": "Alasan Kegagalan",
+  "userId": "ID Pengguna",
+  "tenantName": "Nama Tenant",
+  "traceId": "ID Pelacakan",
+  "logHash": "Hash Log",
+  "signature": "Tanda Tangan Digital",
+  "sectionBasic": "Informasi Dasar",
+  "sectionOther": "Informasi Lainnya"
+}

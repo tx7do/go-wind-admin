@@ -1,0 +1,17 @@
+{
+  "moduleName": "ตำแหน่ง",
+  "name": "ชื่อตำแหน่ง",
+  "parentId": "ตำแหน่งหลัก",
+  "orgUnit": "องค์กร",
+  "orgUnitId": "รหัสองค์กร",
+  "orgUnitName": "ชื่อองค์กร",
+  "description": "รายละเอียดหน้าที่",
+  "type": "ประเภทตำแหน่ง",
+  "code": "รหัสเฉพาะ",
+  "headcount": "อัตรากำลัง",
+  "button": {
+    "create": "สร้างตำแหน่ง"
+  },
+  "sectionBasicInfo": "ข้อมูลพื้นฐาน",
+  "sectionDescriptionRemark": "คำอธิบายและหมายเหตุ"
+}

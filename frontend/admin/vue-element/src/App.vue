@@ -23,17 +23,25 @@ import "dayjs/locale/ja";
 import "dayjs/locale/ko";
 import "dayjs/locale/es";
 import "dayjs/locale/fr";
+import "dayjs/locale/ar-sa";
+import "dayjs/locale/de";
+import "dayjs/locale/pt-br";
+import "dayjs/locale/ru";
+import "dayjs/locale/vi";
+import "dayjs/locale/th";
+import "dayjs/locale/id";
 import { TanstackQueryDevtools } from "@/plugins/vue-query";
 import { APP_PREFIX } from "@/constants";
 import { useDirection } from "@/composables/use-direction";
+import { localeOptions } from "@/locales/options";
 import { preferences, usePreferences } from "@go-wind/admin-element";
 import type { SupportedLanguagesType } from "@go-wind/admin-element";
 
 const { isDark, getElementPlusLocale } = usePreferences();
-const { direction } = useDirection();
+const { direction, setDirection } = useDirection();
 
 // 界面语言 → dayjs 语言包（相对时间 fromNow、星期/月份名 dddd/MMMM 跟随全局 locale）
-const DAYJS_LOCALES: Record<SupportedLanguagesType, string> = {
+const DAYJS_LOCALES: Record<string, string> = {
   "zh-CN": "zh-cn",
   "en-US": "en",
   "zh-TW": "zh-tw",
@@ -41,11 +49,21 @@ const DAYJS_LOCALES: Record<SupportedLanguagesType, string> = {
   "ko-KR": "ko",
   "es-ES": "es",
   "fr-FR": "fr",
+  "ar-SA": "ar-sa",
+  "de-DE": "de",
+  "pt-BR": "pt-br",
+  "ru-RU": "ru",
+  "vi-VN": "vi",
+  "th-TH": "th",
+  "id-ID": "id",
 };
 watch(
   () => preferences.app.locale,
   (locale) => {
-    dayjs.locale(DAYJS_LOCALES[locale as SupportedLanguagesType] ?? "zh-cn");
+    dayjs.locale(DAYJS_LOCALES[locale as SupportedLanguagesType] ?? "en");
+    const matched = localeOptions.find((item) => item.code === locale);
+    if (matched?.dir === "rtl") setDirection("rtl");
+    else if (matched) setDirection("ltr");
   },
   { immediate: true }
 );

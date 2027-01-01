@@ -1,0 +1,5 @@
+{
+  "allTenants": "Todos os tenants (padrão)",
+  "label": "Tenant efetivo",
+  "exitImpersonation": "Sair da personificação do locatário"
+}

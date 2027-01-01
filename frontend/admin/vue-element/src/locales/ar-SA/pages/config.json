@@ -1,0 +1,10 @@
+{
+  "moduleName": "معامل",
+  "name": "اسم المعامل",
+  "key": "مفتاح المعامل",
+  "value": "قيمة المعامل",
+  "valueType": "نوع القيمة",
+  "isBuiltIn": "معامل مدمج",
+  "builtInTag": "مدمج",
+  "customTag": "مخصص"
+}

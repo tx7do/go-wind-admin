@@ -1,0 +1,33 @@
+{
+  "moduleName": "قواعد المعرفة",
+  "name": "الاسم",
+  "description": "الوصف",
+  "provider": "مزود التضمين المتجهي",
+  "embeddingModel": "نموذج التضمين (Embedding)",
+  "docCount": "عدد المستندات",
+  "docs": "الوثائق",
+  "docName": "اسم المستند",
+  "docContentPlaceholder": "الصق المحتوى النصي العادي للمستند (سيتم تقسيمه وتضمينه عند الرفع)",
+  "docStatus": "الحالة",
+  "docChunks": "عدد المقاطع",
+  "noDocs": "لا توجد مستندات بعد",
+  "upload": "رفع وإدخال",
+  "deleteDocConfirm": "هل تريد حذف هذا المستند؟ سيتم حذف مقاطعه أيضاً.",
+  "action": "الإجراءات",
+  "uploadSuccess": "تم الإدخال بنجاح بإجمالي {chunks} مقاطع",
+  "sectionBasic": "المعلومات الأساسية",
+  "sectionModel": "إعدادات التضمين المتجهي",
+  "docStatusMap": {
+    "READY": "جاهز",
+    "PENDING": "قيد الانتظار",
+    "INDEXING": "جارٍ الفهرسة المتجهة",
+    "FAILED": "فشل"
+  },
+  "button": {
+    "create": "إنشاء قاعدة معرفة"
+  },
+  "fetchFailed": "فشل الجلب",
+  "uploadFailed": "فشل الرفع",
+  "deleteFailed": "فشل الحذف",
+  "saveFailed": "فشل الحفظ"
+}

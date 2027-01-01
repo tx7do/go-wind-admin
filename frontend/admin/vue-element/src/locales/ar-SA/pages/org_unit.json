@@ -1,0 +1,23 @@
+{
+  "moduleName": "الوحدة التنظيمية",
+  "name": "اسم المؤسسة",
+  "code": "رمز المؤسسة",
+  "parentId": "المؤسسة الأب",
+  "leaderId": "المسؤول",
+  "leaderName": "اسم المسؤول",
+  "type": "نوع المؤسسة",
+  "sortOrder": "الترتيب",
+  "status": "الحالة",
+  "isLegalEntity": "كيان قانوني",
+  "registrationNumber": "رقم التسجيل",
+  "taxId": "الرقم الضريبي",
+  "address": "العنوان",
+  "description": "الوصف",
+  "remark": "ملاحظة",
+  "createdAt": "تاريخ الإنشاء",
+  "legalEntity": "معلومات الكيان القانوني",
+  "currentSelection": "الاختيار الحالي",
+  "allUnits": "جميع الوحدات",
+  "sectionBusinessInfo": "السجل التجاري",
+  "sectionDescriptionRemark": "الوصف والملاحظات"
+}

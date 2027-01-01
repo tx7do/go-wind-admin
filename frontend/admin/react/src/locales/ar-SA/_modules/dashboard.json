@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "تحليل البيانات",
+    "subtitle": "نظرة عامة على نشاط المنصة وصحة تسجيل الدخول وسجل التدقيق",
+    "range7d": "آخر 7 أيام",
+    "range14d": "آخر 14 يوماً",
+    "range30d": "آخر 30 يوماً",
+    "refresh": "تحديث",
+    "updatedAt": "تم التحديث في {{time}}",
+    "noData": "لا توجد بيانات ضمن النطاق الزمني المحدد",
+    "vsYesterday": "مقارنة بالأمس",
+    "newUsers7d": "إضافة {{count}} في آخر 7 أيام",
+    "successRate": "نسبة النجاح {{rate}}",
+    "failedCount": "فشل {{count}}",
+    "tasksEnabled": "المهام المجدولة {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "نجاح تسجيل الدخول",
+    "seriesLoginFailed": "فشل تسجيل الدخول",
+    "seriesOperation": "تدقيق العمليات",
+    "totalOperations": "إجمالي العمليات",
+    "loginSuccessRate": "نسبة النجاح",
+    "topActiveUsers": "المستخدمون الأكثر نشاطاً",
+    "topFailedIps": "عناوين IP الأكثر فشلاً في تسجيل الدخول",
+    "timesUnit": "{{count}} مرات",
+    "failedBadge": "فشل {{count}}"
+  },
+  "stats": {
+    "users": "المستخدمون",
+    "visits": "الزيارات",
+    "downloads": "عدد التنزيلات",
+    "usage": "الاستخدام",
+    "totalUsers": "إجمالي المستخدمين",
+    "totalVisits": "إجمالي الزيارات",
+    "totalDownloads": "إجمالي التنزيلات",
+    "totalUsage": "إجمالي الاستخدام",
+    "total": "الإجمالي",
+    "userCount": "إجمالي المستخدمين",
+    "roleCount": "إجمالي الأدوار",
+    "tenantCount": "إجمالي المستأجرين",
+    "enabledTasks": "المهام المفعّلة",
+    "todayLoginCount": "تسجيلات دخول اليوم",
+    "todayOperationCount": "تدقيق عمليات اليوم"
+  },
+  "charts": {
+    "visitTrend": "اتجاه الزيارات",
+    "monthlyVisits": "الزيارات الشهرية",
+    "visitCount": "عدد الزيارات",
+    "visitSource": "مصدر الزيارة",
+    "loginTrend": "اتجاه نشاط تسجيل الدخول والعمليات",
+    "operationActionDistribution": "توزيع أنواع العمليات",
+    "loginStatusDistribution": "سلامة تسجيل الدخول"
+  },
+  "sources": {
+    "searchEngine": "محرك البحث",
+    "directAccess": "وصول مباشر",
+    "emailMarketing": "التسويق عبر البريد الإلكتروني",
+    "allianceAdvertising": "إعلانات التحالف"
+  },
+  "categories": {
+    "outsourcing": "تعهيد خارجي",
+    "remote": "عن بُعد",
+    "customization": "تخصيص",
+    "technicalSupport": "الدعم الفني"
+  },
+  "devices": {
+    "webpage": "صفحة ويب",
+    "other": "أخرى",
+    "thirdParty": "طرف ثالث",
+    "client": "العميل",
+    "ipad": "Ipad",
+    "mobile": "الجوال"
+  },
+  "data": {
+    "visit": "زيارة",
+    "trend": "الاتجاه",
+    "monthlyVisitCount": "الزيارات الشهرية"
+  },
+  "months": {
+    "jan": "يناير",
+    "feb": "فبراير",
+    "mar": "مارس",
+    "apr": "أبريل",
+    "may": "مايو",
+    "jun": "يونيو",
+    "jul": "يوليو",
+    "aug": "أغسطس",
+    "sep": "سبتمبر",
+    "oct": "أكتوبر",
+    "nov": "نوفمبر",
+    "dec": "ديسمبر"
+  },
+  "aiInsights": {
+    "title": "رؤى الأمان والشذوذ",
+    "subtitle": "تفاصيل التدقيق لآخر 24 ساعة · استكشاف أنماط السلوك",
+    "generate": "بدء الفحص",
+    "regenerate": "إعادة الفحص",
+    "empty": "انقر على \"بدء الفحص\" ليقوم الذكاء الاصطناعي باستخراج الأنماط الشاذة من تفاصيل تدقيق آخر 24 ساعة.",
+    "noAnomaly": "لم يتم رصد أي أنماط سلوكية شاذة خلال آخر 24 ساعة.",
+    "failed": "فشل الفحص",
+    "assessment": "التقييم العام بالذكاء الاصطناعي",
+    "alerts": {
+      "bruteForce": {
+        "title": "احتمال تخمين كلمة المرور: {{count}} محاولات دخول فاشلة للحساب {{username}} خلال 24 ساعة",
+        "detail": "آخر فشل كان من عنوان IP {{ip}}. يُنصح بالتحقق من أن صاحب الحساب هو من نفّذ العملية، وإعادة تعيين كلمة المرور وحظر المصدر مؤقتاً عند الحاجة."
+      },
+      "nightOps": {
+        "title": "نشاط في وقت غير معتاد: نفّذ الحساب {{username}} عدد {{count}} عملية بين الساعة 0-6 بالتوقيت المحلي",
+        "detail": "النشاط في أوقات متأخرة من الليل ينحرف عن النمط المعتاد. إذا لم يكن ضمن نافذة تغيير أو صيانة مخططة، يُنصح بالتحقق مع صاحب الحساب."
+      },
+      "failedOps": {
+        "title": "تركّز العمليات الفاشلة: سجل الحساب {{username}} عدد {{count}} عملية فاشلة (من أصل {{total}}) خلال 24 ساعة",
+        "detail": "قد يشير الفشل المتكرر إلى نقص الصلاحيات أو محاولات وصول غير مصرح بها، يُنصح بمراجعة الموارد والأسباب في سجل العمليات."
+      },
+      "sensitiveOps": {
+        "title": "توجد {{count}} عمليات حساسة (حذف/تصدير/تغيير صلاحيات)"
+      }
+    },
+    "generatedAt": "تم التوليد في {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "صباح الخير",
+      "afternoon": "مساء الخير",
+      "evening": "مساء الخير",
+      "night": "تأخر الوقت",
+      "morningWith": "صباح الخير، {{name}}",
+      "afternoonWith": "مساء الخير، {{name}}",
+      "eveningWith": "مساء الخير، {{name}}",
+      "nightWith": "تأخر الوقت، {{name}}"
+    },
+    "today": "اليوم هو {{date}}",
+    "quickAccess": {
+      "title": "وصول سريع",
+      "subtitle": "وصول سريع بنقرة واحدة إلى الصفحات الشائعة"
+    },
+    "myMessages": {
+      "title": "رسائلي",
+      "unreadCount": "{{count}} غير مقروءة",
+      "viewAll": "عرض الكل",
+      "empty": "لا توجد رسائل"
+    },
+    "mySessions": {
+      "title": "جلساتي النشطة",
+      "subtitle": "الأجهزة المتصلة بحسابك حالياً",
+      "manage": "إدارة الجلسات",
+      "empty": "لا توجد جلسات نشطة",
+      "current": "الجهاز الحالي"
+    },
+    "myTodos": {
+      "title": "مهامي المعلقة",
+      "subtitle": "مهام سير العمل التي تنتظر موافقتك",
+      "viewAll": "الانتقال إلى الموافقات",
+      "empty": "لا توجد موافقات معلقة",
+      "pendingStatus": "بانتظار الموافقة",
+      "instancePrefix": "نسخة / حالة"
+    },
+    "goAnalytics": "تحليل البيانات"
+  }
+}

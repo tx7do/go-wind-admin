@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "Análise de dados",
+    "subtitle": "Visão geral da atividade da plataforma, saúde de login e auditoria",
+    "range7d": "7 dias",
+    "range14d": "14 dias",
+    "range30d": "30 dias",
+    "refresh": "Atualizar",
+    "updatedAt": "Atualizado em {{time}}",
+    "noData": "Nenhum dado no intervalo de tempo selecionado",
+    "vsYesterday": "vs. ontem",
+    "newUsers7d": "+{{count}} em 7 dias",
+    "successRate": "Sucesso {{rate}}",
+    "failedCount": "{{count}} falhou/falharam",
+    "tasksEnabled": "Tarefas {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Login realizado",
+    "seriesLoginFailed": "Falha no login",
+    "seriesOperation": "Operações",
+    "totalOperations": "Total de operações",
+    "loginSuccessRate": "Taxa de sucesso",
+    "topActiveUsers": "Usuários mais ativos",
+    "topFailedIps": "Principais IPs com falha de login",
+    "timesUnit": "{{count}} vez(es)",
+    "failedBadge": "{{count}} falhou/falharam"
+  },
+  "stats": {
+    "users": "Usuários",
+    "visits": "Visitas",
+    "downloads": "Downloads",
+    "usage": "Uso",
+    "totalUsers": "Total de usuários",
+    "totalVisits": "Total de acessos",
+    "totalDownloads": "Total de downloads",
+    "totalUsage": "Uso total",
+    "total": "Total",
+    "userCount": "Total de usuários",
+    "roleCount": "Total de perfis",
+    "tenantCount": "Total de locatários",
+    "enabledTasks": "Tarefas ativas",
+    "todayLoginCount": "Logins de hoje",
+    "todayOperationCount": "Auditoria de operações de hoje"
+  },
+  "charts": {
+    "visitTrend": "Tendência de visitas",
+    "monthlyVisits": "Acessos mensais",
+    "visitCount": "Qtd. de visitas",
+    "visitSource": "Origem das visitas",
+    "loginTrend": "Atividade de login e operações",
+    "operationActionDistribution": "Distribuição de ações",
+    "loginStatusDistribution": "Saúde de login"
+  },
+  "sources": {
+    "searchEngine": "Mecanismo de busca",
+    "directAccess": "Acesso direto",
+    "emailMarketing": "E-mail marketing",
+    "allianceAdvertising": "Publicidade de afiliados"
+  },
+  "categories": {
+    "outsourcing": "Terceirização",
+    "remote": "Remoto",
+    "customization": "Personalização",
+    "technicalSupport": "Suporte técnico"
+  },
+  "devices": {
+    "webpage": "Página da web",
+    "other": "Outros",
+    "thirdParty": "Terceiros",
+    "client": "Cliente",
+    "ipad": "Ipad",
+    "mobile": "Móvel"
+  },
+  "data": {
+    "visit": "Visita",
+    "trend": "Tendência",
+    "monthlyVisitCount": "Acessos mensais"
+  },
+  "months": {
+    "jan": "Jan",
+    "feb": "Fev",
+    "mar": "Mar",
+    "apr": "Abr",
+    "may": "Mai",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Ago",
+    "sep": "Set",
+    "oct": "Out",
+    "nov": "Nov",
+    "dec": "Dez"
+  },
+  "aiInsights": {
+    "title": "Insights de segurança e anomalias",
+    "subtitle": "Auditoria das últimas 24 h · mineração de padrões de comportamento",
+    "generate": "Iniciar varredura",
+    "regenerate": "Reescanear",
+    "empty": "Clique em \"Iniciar varredura\" para que a IA analise anomalias nos detalhes de auditoria das últimas 24 horas.",
+    "noAnomaly": "Nenhum padrão de comportamento anômalo detectado nas últimas 24 horas.",
+    "failed": "Falha na varredura",
+    "assessment": "Avaliação geral de IA",
+    "alerts": {
+      "bruteForce": {
+        "title": "Possível tentativa de adivinhação de senha: {{count}} falhas de login na conta {{username}} em 24h",
+        "detail": "Última falha vinda do IP {{ip}}. Verifique se foi o titular da conta; redefina a senha e bloqueie temporariamente a origem se necessário."
+      },
+      "nightOps": {
+        "title": "Atividade fora de horário: a conta {{username}} executou {{count}} operações entre 00:00 e 06:00 (horário local)",
+        "detail": "Atividades durante a madrugada fogem do padrão habitual. Caso não se trate de uma janela de manutenção planejada, confirme com o titular da conta."
+      },
+      "failedOps": {
+        "title": "Falhas concentradas: a conta {{username}} teve {{count}} operações com falha ({{total}} no total) em 24h",
+        "detail": "Falhas repetidas podem indicar falta de permissão ou tentativa de acesso indevido. Verifique os recursos e motivos no log de operações."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} operações sensíveis detectadas (exclusão/exportação/alteração de permissões)"
+      }
+    },
+    "generatedAt": "Gerado em {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite",
+      "night": "Trabalhando até tarde",
+      "morningWith": "Bom dia, {{name}}",
+      "afternoonWith": "Boa tarde, {{name}}",
+      "eveningWith": "Boa noite, {{name}}",
+      "nightWith": "Trabalhando até tarde, {{name}}"
+    },
+    "today": "Hoje é {{date}}",
+    "quickAccess": {
+      "title": "Acesso rápido",
+      "subtitle": "Acesso rápido às páginas comuns"
+    },
+    "myMessages": {
+      "title": "Minhas mensagens",
+      "unreadCount": "{{count}} não lida(s)",
+      "viewAll": "Ver tudo",
+      "empty": "Nenhuma mensagem"
+    },
+    "mySessions": {
+      "title": "Minhas sessões ativas",
+      "subtitle": "Dispositivos conectados à sua conta",
+      "manage": "Gerenciar sessões",
+      "empty": "Nenhuma sessão ativa",
+      "current": "Dispositivo atual"
+    },
+    "myTodos": {
+      "title": "Minhas tarefas pendentes",
+      "subtitle": "Aprovações de fluxo de trabalho aguardando você",
+      "viewAll": "Ir para aprovações",
+      "empty": "Nenhuma aprovação pendente",
+      "pendingStatus": "Pendente",
+      "instancePrefix": "Instância"
+    },
+    "goAnalytics": "Análise de dados"
+  }
+}

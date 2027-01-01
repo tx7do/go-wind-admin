@@ -1,0 +1,7 @@
+{
+  "moduleName": "KI-Inhaltsgenerierung",
+  "button": "Mit KI generieren",
+  "generateNow": "Generieren",
+  "topicPlaceholder": "Thema oder Stichwörter eingeben",
+  "failed": "KI-Generierung fehlgeschlagen"
+}

@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Неверный арендатор, имя пользователя или пароль. Попробуйте снова.",
+  "captchaInvalid": "Неверный код капчи. Попробуйте снова.",
+  "tooManyAttempts": "Слишком много неудачных попыток. Повторите попытку позже.",
+  "captchaRequiredReason": "Сначала пройдите проверку капчи",
+  "platformLogin": "Платформа",
+  "tenantLogin": "Вход арендатора",
+  "tenantCodePlaceholder": "Введите код арендатора",
+  "tenantCodeRequired": "Введите код арендатора",
+  "capsLockOn": "Включён Caps Lock",
+  "contactAdminHint": "Нужна учётная запись? Обратитесь к администратору системы",
+  "brandFeatureTenant": "Изоляция арендаторов",
+  "brandFeatureRbac": "Гранулярный RBAC",
+  "brandFeatureAi": "ИИ-ассистент",
+  "brandFeatureAudit": "Сквозной аудит",
+  "orDivider": "ИЛИ",
+  "ssoFailed": "Ошибка входа через SSO",
+  "ssoBackToLogin": "Ко входу",
+  "ssoRedirecting": "Выполняется вход через SSO, перенаправление…"
+}

@@ -1,0 +1,18 @@
+{
+  "moduleName": "Dicionário",
+  "dictType": "Tipo de dicionário",
+  "dictTypeList": "Lista de tipos de dicionário",
+  "dictEntry": "Item de dicionário",
+  "dictEntryList": "Lista de itens de dicionário",
+  "typeName": "Nome do tipo",
+  "typeCode": "Código do tipo",
+  "typeId": "Tipo",
+  "entryLabel": "Rótulo",
+  "entryValue": "Valor",
+  "numericValue": "Valor numérico",
+  "i18nConfig": "Configuração de idiomas (i18n)",
+  "languageCode": "Código do idioma",
+  "languageName": "Nome do idioma",
+  "unfilled": "Não preenchido",
+  "filledProgress": "{filled}/{total} preenchido(s)"
+}

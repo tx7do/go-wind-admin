@@ -1,0 +1,18 @@
+{
+  "moduleName": "Справочник",
+  "dictType": "Тип справочника",
+  "dictTypeList": "Список типов справочников",
+  "dictEntry": "Элемент справочника",
+  "dictEntryList": "Список элементов справочника",
+  "typeName": "Название типа",
+  "typeCode": "Код типа",
+  "typeId": "Тип",
+  "entryLabel": "Метка",
+  "entryValue": "Значение",
+  "numericValue": "Числовое значение",
+  "i18nConfig": "Настройка языков",
+  "languageCode": "Код языка",
+  "languageName": "Название языка",
+  "unfilled": "Не заполнено",
+  "filledProgress": "Заполнено {filled}/{total}"
+}

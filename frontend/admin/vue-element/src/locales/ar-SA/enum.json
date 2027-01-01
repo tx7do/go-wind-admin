@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "مفعّل",
+    "false": "معطّل"
+  },
+  "successStatus": {
+    "success": "نجاح",
+    "failed": "فشل"
+  },
+  "status": {
+    "ON": "مفعّل",
+    "OFF": "إغلاق"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "نص",
+      "BOOL": "منطقي",
+      "INT": "عدد صحيح"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "استعلام",
+      "INSERT": "إدراج",
+      "UPDATE": "تحديث",
+      "DELETE": "حذف",
+      "VIEW": "عرض",
+      "BULK_READ": "قراءة جماعية",
+      "EXPORT": "تصدير",
+      "IMPORT": "استيراد",
+      "DDL_CREATE": "إنشاء بنية الجدول (DDL Create)",
+      "DDL_ALTER": "تعديل بنية الجدول (DDL Alter)",
+      "DDL_DROP": "حذف بنية الجدول (DDL Drop)",
+      "METADATA_READ": "قراءة البيانات الوصفية",
+      "SCAN": "فحص",
+      "ADMIN_OPERATION": "عملية إدارية",
+      "OTHER": "أخرى"
+    },
+    "dataCategory": {
+      "USER_DATA": "بيانات المستخدمين",
+      "ORG_DATA": "بيانات المؤسسة",
+      "ACCESS_CONTROL": "التحكم في الوصول",
+      "TENANT_DATA": "بيانات المستأجر",
+      "MESSAGE_DATA": "الرسائل",
+      "AUDIT_LOG": "سجلات التدقيق",
+      "SYSTEM_CONFIG": "إعدادات النظام",
+      "UNKNOWN": "أخرى"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "التخزين المحلي",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "سحابة تشينيو (Qiniu)",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "سحابة Baidu BOS",
+    "HUAWEI": "سحابة هواوي OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "مستأجر تجريبي",
+      "PAID": "مستأجر مدفوع",
+      "INTERNAL": "مستأجر داخلي",
+      "PARTNER": "مستأجر شريك",
+      "CUSTOM": "مستأجر مخصص"
+    },
+    "status": {
+      "ON": "طبيعي",
+      "OFF": "معطّل",
+      "EXPIRED": "انتهاء الصلاحية",
+      "FREEZE": "تعليق"
+    },
+    "auditStatus": {
+      "PENDING": "بانتظار المراجعة",
+      "APPROVED": "معتمد",
+      "REJECTED": "مرفوض"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "مجموعة",
+      "DIVISION": "قطاع الأعمال",
+      "DEPARTMENT": "القسم",
+      "TEAM": "فريق",
+      "PROJECT": "فريق المشروع",
+      "COMMITTEE": "لجنة",
+      "REGION": "المركز الإقليمي",
+      "SUBSIDIARY": "شركة تابعة",
+      "BRANCH": "فرع",
+      "OTHER": "أخرى"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "موظف عادي",
+      "LEADER": "قائد",
+      "MANAGER": "مدير",
+      "INTERN": "متدرب",
+      "CONTRACT": "موظف بعقد",
+      "OTHER": "أخرى"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "القائمة السوداء",
+      "WHITELIST": "القائمة البيضاء"
+    },
+    "method": {
+      "IP": "عنوان IP",
+      "REGION": "المنطقة",
+      "TIME": "الوقت",
+      "DEVICE": "الجهاز"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "دليل",
+      "MENU": "القائمة",
+      "BUTTON": "زر",
+      "EMBEDDED": "مدمج",
+      "LINK": "رابط"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "مهمة دورية",
+      "Delay": "تأخير",
+      "WaitResult": "مهمة انتظار النتيجة"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "نجاح",
+      "FAILED": "فشل",
+      "PARTIAL": "نجاح جزئي",
+      "LOCKED": "مقفول"
+    },
+    "actionType": {
+      "LOGIN": "تسجيل الدخول",
+      "LOGOUT": "تسجيل الخروج",
+      "SESSION_EXPIRED": "انتهت صلاحية الجلسة",
+      "KICKED_OUT": "تم الطرد",
+      "PASSWORD_RESET": "إعادة تعيين كلمة المرور"
+    },
+    "riskLevel": {
+      "LOW": "مخاطر منخفضة",
+      "MEDIUM": "مخاطر متوسطة",
+      "HIGH": "خطورة عالية"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "فشل تسجيل الدخول",
+      "UNKNOWN_USER": "مستخدم غير معروف",
+      "ANONYMOUS_LOGIN": "تسجيل دخول مجهول",
+      "UNKNOWN_DEVICE": "جهاز غير معروف",
+      "MFA_FAILED": "فشل التحقق من MFA",
+      "MFA_UNVERIFIED": "لم يتم التحقق من MFA",
+      "IP_MISSING": "عنوان IP مفقود",
+      "INTERNAL_IP": "IP داخلي",
+      "EXTERNAL_IP": "IP خارجي",
+      "PASSWORD_FAILURE": "كلمة المرور خاطئة",
+      "MFA_FAILURE_REASON": "سبب فشل MFA",
+      "NO_SESSION": "لا توجد جلسة",
+      "NO_REQUEST_ID": "معرّف الطلب مفقود",
+      "HIGH_RISK_SCORE": "درجة خطورة عالية",
+      "MEDIUM_RISK_SCORE": "درجة مخاطر متوسطة",
+      "LOW_RISK_SCORE": "درجة مخاطر منخفضة"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "إنشاء",
+      "UPDATE": "تحديث",
+      "DELETE": "حذف",
+      "READ": "قراءة",
+      "ASSIGN": "تعيين",
+      "UNASSIGN": "إلغاء التعيين",
+      "EXPORT": "تصدير",
+      "IMPORT": "استيراد",
+      "OTHER": "أخرى"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "منح",
+      "REVOKE": "إلغاء المنح",
+      "UPDATE": "تحديث",
+      "RESET": "إعادة تعيين",
+      "CREATE": "إنشاء",
+      "DELETE": "حذف",
+      "ASSIGN": "تعيين",
+      "UNASSIGN": "إلغاء التعيين",
+      "BULK_GRANT": "منح جماعي",
+      "BULK_REVOKE": "إلغاء جماعي",
+      "EXPIRE": "انتهاء الصلاحية",
+      "SUSPEND": "تعليق",
+      "RESUME": "استعادة",
+      "ROLLBACK": "تراجع",
+      "OTHER": "أخرى"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "مسودة",
+      "PUBLISHED": "منشور",
+      "SCHEDULED": "مجدول",
+      "REVOKED": "تم السحب",
+      "ARCHIVED": "مؤرشف",
+      "DELETED": "محذوف"
+    },
+    "type": {
+      "NOTIFICATION": "إشعار",
+      "PRIVATE": "رسالة خاصة",
+      "GROUP": "محادثة جماعية"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "مُرسَل",
+      "RECEIVED": "مُستلَم",
+      "READ": "مقروء",
+      "REVOKED": "تم السحب",
+      "DELETED": "محذوف"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "رمز إعادة تعيين كلمة المرور",
+      "CONTACT_BIND_CODE": "رمز ربط جهة الاتصال",
+      "PHONE_BIND_CODE": "رمز ربط رقم الجوال",
+      "CHANNEL_TEST_EMAIL": "بريد اختبار القناة",
+      "CHANNEL_TEST_SMS": "اختبار قناة الرسائل النصية",
+      "CHANNEL_TEST_EXT": "اختبار القناة الموسّعة",
+      "INTERNAL_MESSAGE": "رسالة داخلية",
+      "MONITOR_ALERT": "تنبيهات المراقبة",
+      "PLAN_EXPIRING": "تذكير بانتهاء الباقة",
+      "QUOTA_EXCEEDED": "تنبيه تجاوز الحصة",
+      "APPROVAL_FINISHED": "اكتملت الموافقة",
+      "EVENT_TYPE_UNSPECIFIED": "غير محدد"
+    },
+    "channel": {
+      "EMAIL": "بريد إلكتروني",
+      "SMS": "رسائل نصية (SMS)",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "رسالة داخلية",
+      "EXT": "قنوات موسّعة",
+      "CHANNEL_UNSPECIFIED": "غير محدد"
+    },
+    "status": {
+      "SENDING": "جارٍ الإرسال",
+      "SENT": "تم الإرسال",
+      "FAILED": "فشل الإرسال",
+      "SKIPPED": "القناة غير مهيّأة",
+      "DELIVERY_STATUS_UNSPECIFIED": "غير محدد"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "رمز إعادة تعيين كلمة المرور",
+      "CONTACT_BIND_CODE": "رمز ربط جهة الاتصال",
+      "PHONE_BIND_CODE": "رمز ربط رقم الجوال",
+      "CHANNEL_TEST_EMAIL": "بريد اختبار القناة",
+      "CHANNEL_TEST_SMS": "اختبار قناة الرسائل النصية",
+      "CHANNEL_TEST_EXT": "اختبار القناة الموسّعة",
+      "INTERNAL_MESSAGE": "رسالة داخلية",
+      "MONITOR_ALERT": "تنبيهات المراقبة",
+      "PLAN_EXPIRING": "تذكير بانتهاء الباقة",
+      "QUOTA_EXCEEDED": "تنبيه تجاوز الحصة",
+      "APPROVAL_FINISHED": "اكتملت الموافقة"
+    },
+    "channel": {
+      "EMAIL": "بريد إلكتروني",
+      "SMS": "رسائل نصية (SMS)",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "رسالة داخلية",
+      "EXT": "قنوات موسّعة"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "طبيعي",
+      "DISABLED": "معطّل",
+      "PENDING": "بانتظار المراجعة",
+      "LOCKED": "مقفل",
+      "EXPIRED": "انتهاء الصلاحية",
+      "CLOSED": "إغلاق"
+    }
+  },
+  "gender": {
+    "SECRET": "سري",
+    "MALE": "ذكر",
+    "FEMALE": "أنثى"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "عام",
+    "INTERNAL": "داخلي",
+    "CONFIDENTIAL": "سري",
+    "SECRET": "سري للغاية"
+  },
+  "loginMethod": {
+    "PASSWORD": "كلمة المرور",
+    "SMS_CODE": "رمز الرسالة النصية",
+    "QR_CODE": "رمز QR",
+    "OIDC_SOCIAL": "OIDC / تسجيل الدخول الاجتماعي",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "التحقق الحيوي"
+  },
+  "plan": {
+    "version": {
+      "FREE": "مجاني",
+      "STANDARD": "الإصدار القياسي",
+      "ENTERPRISE": "إصدار المؤسسات",
+      "PLAN_VERSION_UNSPECIFIED": "غير محدد"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "حظر تسجيل الدخول",
+      "FREEZE": "تعليق",
+      "READONLY": "للقراءة فقط",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "غير محدد"
+    },
+    "quotaType": {
+      "API_CALL": "حجم استدعاءات API",
+      "STORAGE": "مساحة التخزين",
+      "USER_LIMIT": "الحد الأقصى للمستخدمين",
+      "AI_TOKENS": "استهلاك رموز AI",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "غير محدد"
+    }
+  },
+  "module": {
+    "DASHBOARD": "لوحة المعلومات",
+    "OPM": "الهيكل التنظيمي والموظفون",
+    "SYSTEM": "إعدادات النظام",
+    "DICT": "إدارة القواميس",
+    "TENANT": "إدارة المستأجرين",
+    "PERMISSION": "إدارة الصلاحيات",
+    "LOG": "سجلات التدقيق",
+    "INTERNAL_MESSAGE": "الرسائل الداخلية",
+    "FILE": "إدارة الملفات",
+    "TASK": "جدولة المهام",
+    "WORKFLOW": "سير العمل",
+    "AI": "مساعد AI",
+    "PRINT": "طباعة"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "الكل",
+      "SELECTED_UNITS": "مخصص",
+      "UNIT_AND_CHILD": "القسم والأقسام التابعة",
+      "UNIT_ONLY": "القسم فقط",
+      "SELF": "المستخدم نفسه فقط"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "فترة تجربة",
+      "ACTIVE": "على رأس العمل",
+      "LEAVE": "مغادر للعمل",
+      "RESIGNED": "استقالة",
+      "TERMINATED": "فصل من العمل",
+      "EXPIRED": "منتهي الصلاحية"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "تنبيهات المراقبة",
+      "INTERNAL_MESSAGE": "بث داخلي",
+      "PLAN_EXPIRING": "تذكير بانتهاء الباقة",
+      "QUOTA_EXCEEDED": "تنبيه تجاوز الحصة"
+    },
+    "channel": {
+      "INTERNAL": "رسالة داخلية",
+      "EMAIL": "بريد إلكتروني",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

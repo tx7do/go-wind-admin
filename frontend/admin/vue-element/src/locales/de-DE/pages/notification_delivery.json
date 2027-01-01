@@ -1,0 +1,23 @@
+{
+  "createdAt": "Zugestellt am",
+  "eventType": "Ereignis",
+  "channel": "Kanal",
+  "target": "Ziel",
+  "targetMaskedHint": "Das Protokoll speichert nur maskierte Adressen; nutzen Sie dieses Muster zur Suche",
+  "status": "Ergebnis",
+  "attempts": "Versuche",
+  "requestId": "Versandanfrage",
+  "recipientUserId": "Empfänger",
+  "channelId": "Kanalkonfiguration",
+  "relatedId": "Verknüpfte Objekte",
+  "sentAt": "Abgeschlossen am",
+  "lastError": "Fehlergrund",
+  "exportServerSuccess": "Download gestartet",
+  "exportServerFailed": "Serverseitiger Export fehlgeschlagen",
+  "actions": "Aktionen",
+  "detail": "Details",
+  "detailTitle": "Zustelldetails",
+  "sectionSummary": "Zustellübersicht",
+  "sectionMeta": "Metadaten",
+  "sectionError": "Fehlergrund"
+}

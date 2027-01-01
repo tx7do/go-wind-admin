@@ -1,0 +1,7 @@
+{
+  "moduleName": "Quản lý quyền",
+  "role": "Quản lý vai trò",
+  "permission": "Quản lý điểm quyền",
+  "menu": "Quản lý menu",
+  "api": "Quản lý API"
+}

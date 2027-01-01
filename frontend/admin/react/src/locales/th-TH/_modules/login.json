@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "ผู้เช่า ชื่อผู้ใช้ หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง",
+  "captchaInvalid": "แคปชาไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง",
+  "tooManyAttempts": "พยายามเข้าสู่ระบบล้มเหลวหลายครั้งเกินไป โปรดลองอีกครั้งในภายหลัง",
+  "captchaRequiredReason": "กรุณายืนยันแคปชาให้เรียบร้อยก่อน",
+  "platformLogin": "เข้าสู่ระบบแพลตฟอร์ม",
+  "tenantLogin": "เข้าสู่ระบบผู้เช่า",
+  "tenantCodePlaceholder": "กรุณากรอกรหัสผู้เช่า",
+  "tenantCodeRequired": "กรุณากรอกรหัสผู้เช่า",
+  "capsLockOn": "เปิด Caps Lock อยู่",
+  "contactAdminHint": "หากต้องการเปิดหรือเปลี่ยนแปลงบัญชี โปรดติดต่อผู้ดูแลระบบ",
+  "brandFeatureTenant": "การแยกข้อมูลหลายผู้เช่า",
+  "brandFeatureRbac": "สิทธิ์แบบละเอียด (Fine-Grained RBAC)",
+  "brandFeatureAi": "ผู้ช่วยอัจฉริยะ AI",
+  "brandFeatureAudit": "การตรวจสอบทั้งสาย",
+  "orDivider": "หรือ",
+  "ssoFailed": "เข้าสู่ระบบด้วย SSO ล้มเหลว",
+  "ssoBackToLogin": "กลับไปหน้าเข้าสู่ระบบ",
+  "ssoRedirecting": "กำลังเข้าสู่ระบบด้วย SSO กำลังเปลี่ยนเส้นทาง…"
+}

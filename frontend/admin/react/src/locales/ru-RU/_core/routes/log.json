@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "Журналы API",
+  "data-access-audit-log": "Журнал доступа к данным",
+  "log": "Журналы аудита",
+  "login-audit-log": "Журнал входов",
+  "operation-audit-log": "Журнал операций",
+  "permission-audit-log": "Журнал прав",
+  "policy-evaluation-log": "Журнал оценки политик",
+  "redis-cache-monitor": "Мониторинг Redis"
+}

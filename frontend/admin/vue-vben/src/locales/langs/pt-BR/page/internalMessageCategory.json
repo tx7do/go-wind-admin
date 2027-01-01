@@ -1,0 +1,11 @@
+{
+  "moduleName": "Categorias",
+  "name": "Nome da categoria",
+  "code": "Código da categoria",
+  "parentId": "Pai",
+  "button": {
+    "create": "Criar categoria"
+  },
+  "sectionBasicInfo": "Dados básicos",
+  "sectionRemark": "Anotações"
+}

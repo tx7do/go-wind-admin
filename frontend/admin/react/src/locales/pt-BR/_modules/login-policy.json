@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Gerenciamento de políticas de login",
+  "moduleName": "Política de login",
+  "serial": "Nº",
+  "targetId": "ID do destino",
+  "targetIdPlaceholder": "Digite o identificador do destino",
+  "type": "Tipo de restrição",
+  "typePlaceholder": "Selecione o tipo de restrição",
+  "method": "Método de restrição",
+  "methodPlaceholder": "Selecione o método de restrição",
+  "value": "Valor da restrição",
+  "valuePlaceholder": "Digite o valor da restrição",
+  "reason": "Motivo",
+  "reasonPlaceholder": "Digite o motivo",
+  "createdAt": "Criado em",
+  "action": "Ações",
+  "create": "Criar política",
+  "edit": "Atualizar política",
+  "deleteConfirmTitle": "Confirmar exclusão",
+  "deleteConfirmDesc": "Tem certeza de que deseja excluir este {{moduleName}}?",
+  "createSuccess": "Criado com sucesso",
+  "updateSuccess": "Atualizado com sucesso",
+  "deleteSuccess": "Excluído com sucesso",
+  "createFailed": "Falha ao criar",
+  "updateFailed": "Falha ao atualizar",
+  "deleteFailed": "Falha ao excluir",
+  "requiredType": "Selecione o tipo de restrição",
+  "requiredMethod": "Selecione o método de restrição",
+  "requiredValue": "Digite o valor da restrição",
+  "policyType": {
+    "BLACKLIST": "Lista de bloqueio",
+    "WHITELIST": "Lista branca"
+  },
+  "policyMethod": {
+    "IP": "Endereço IP",
+    "REGION": "Região",
+    "TIME": "Hora",
+    "DEVICE": "Dispositivo"
+  }
+}

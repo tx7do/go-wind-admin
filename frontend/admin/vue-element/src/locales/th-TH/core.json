@@ -1,0 +1,162 @@
+{
+  "themeToggle": "สลับธีม",
+  "languageToggle": "สลับภาษา",
+  "sizeSelect": {
+    "tooltip": "ขนาดคอมโพเนนต์",
+    "default": "ค่าเริ่มต้น",
+    "small": "กระชับ",
+    "message": {
+      "success": "สลับสำเร็จ"
+    }
+  },
+  "theme": {
+    "light": "สว่าง",
+    "dark": "มืด",
+    "auto": "อัตโนมัติ"
+  },
+  "title": "ระบบจัดการระดับองค์กร",
+  "subtitle": "มอบโซลูชันการจัดการที่ปลอดภัย มีประสิทธิภาพ และขยายตัวได้ เพื่อขับเคลื่อนการเปลี่ยนผ่านสู่ดิจิทัลและการเติบโตทางธุรกิจ",
+  "features": {
+    "badge": "พร้อมใช้งานระดับองค์กร",
+    "item1": "ระบบยืนยันตัวตนและจัดการสิทธิ์แบบรวมศูนย์",
+    "item2": "รองรับโหมดหลายผู้เช่าและการแยกข้อมูลผู้เช่า",
+    "item3": "ความปลอดภัยของข้อมูลและการตรวจสอบการดำเนินการ",
+    "item4": "สถาปัตยกรรมที่ขยายตัวได้ยืดหยุ่นและมีความพร้อมใช้งานสูง"
+  },
+  "brand": {
+    "version": "เวอร์ชัน",
+    "multiTenant": "หลายผู้เช่า"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "ระบบจัดการ GoWind Admin",
+    "brandDesc": "ระบบจัดการหลังบ้านระดับองค์กรที่พร้อมใช้งานทันที",
+    "welcomeTitle": "ยินดีต้อนรับกลับมา",
+    "welcomeSubtitle": "กรุณากรอกข้อมูลบัญชีของคุณเพื่อเข้าสู่ระบบ",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "เข้าสู่ระบบ",
+    "username": "ชื่อผู้ใช้ / อีเมล / เบอร์มือถือ",
+    "usernameLabel": "ชื่อผู้ใช้",
+    "password": "รหัสผ่าน",
+    "passwordLabel": "รหัสผ่าน",
+    "tenantCode": "รหัสผู้เช่า (เว้นว่างเพื่อเข้าสู่ระบบแพลตฟอร์ม)",
+    "tenantCodeLabel": "รหัสผู้เช่า",
+    "tenantCodePlaceholder": "กรุณากรอกรหัสผู้เช่า",
+    "platformLogin": "เข้าสู่ระบบแพลตฟอร์ม",
+    "tenantLogin": "เข้าสู่ระบบผู้เช่า",
+    "contactAdminHint": "หากต้องการเปิดหรือเปลี่ยนแปลงบัญชี โปรดติดต่อผู้ดูแลระบบ",
+    "brandFeatureTenant": "การแยกข้อมูลหลายผู้เช่า",
+    "brandFeatureRbac": "สิทธิ์แบบละเอียด (Fine-Grained RBAC)",
+    "brandFeatureAi": "ผู้ช่วยอัจฉริยะ AI",
+    "brandFeatureAudit": "การตรวจสอบทั้งสาย",
+    "captchaCode": "รหัสยืนยัน",
+    "captchaRefresh": "คลิกเพื่อรีเฟรชรหัสยืนยัน",
+    "capsLock": "เปิด Caps Lock อยู่",
+    "rememberMe": "จดจำบัญชี",
+    "forgetPassword": "ลืมรหัสผ่าน",
+    "noAccount": "ยังไม่มีบัญชี?",
+    "reg": "ลงทะเบียน",
+    "otherLoginMethods": "วิธีเข้าสู่ระบบอื่นๆ",
+    "agree": "ฉันได้อ่านและยอมรับ",
+    "userAgreement": "ข้อตกลงผู้ใช้",
+    "mfaTitle": "การยืนยันตัวตนหลายปัจจัย",
+    "mfaDesc": "กรุณากรอกรหัสยืนยัน 6 หลักจากแอปยืนยันตัวตนเพื่อดำเนินการต่อ",
+    "mfaCodePlaceholder": "กรุณากรอกรหัสยืนยัน 6 หลัก",
+    "mfaCodeRequired": "กรุณากรอกรหัสยืนยัน",
+    "mfaCodeFormatError": "รหัสยืนยันต้องเป็นตัวเลข 6 หลัก",
+    "mfaVerify": "ตรวจสอบ",
+    "mfaCancel": "ยกเลิก",
+    "mfaVerifyFailed": "ยืนยัน MFA ล้มเหลว",
+    "mfaNotRequired": "ไม่มีการยืนยัน MFA ที่กำลังดำเนินการอยู่",
+    "forgotTitle": "กู้คืนรหัสผ่าน",
+    "forgotDesc": "กรอกอีเมลหรือเบอร์มือถือที่ผูกไว้ แล้วเราจะส่งรหัสยืนยันให้คุณ",
+    "forgotIdentifierLabel": "อีเมล / เบอร์มือถือ",
+    "forgotIdentifierPlaceholder": "กรุณากรอกอีเมลหรือเบอร์มือถือที่ผูกไว้",
+    "forgotIdentifierRequired": "กรุณากรอกอีเมลหรือเบอร์มือถือที่ผูกไว้",
+    "forgotSendCode": "ส่งรหัสยืนยัน",
+    "forgotCodeSent": "ส่งรหัสยืนยันแล้ว กรุณาตรวจสอบอีเมลหรือ SMS",
+    "forgotSendFailed": "ส่งรหัสยืนยันไม่สำเร็จ",
+    "forgotCodeLabel": "รหัสยืนยัน",
+    "forgotCodePlaceholder": "กรุณากรอกรหัสยืนยัน",
+    "forgotCodeRequired": "กรุณากรอกรหัสยืนยัน",
+    "forgotNewPasswordLabel": "รหัสผ่านใหม่",
+    "forgotNewPasswordPlaceholder": "กรุณากรอกรหัสผ่านใหม่",
+    "forgotNewPasswordRequired": "กรุณากรอกรหัสผ่านใหม่",
+    "forgotReset": "รีเซ็ตรหัสผ่าน",
+    "forgotResetSuccess": "รีเซ็ตรหัสผ่านแล้ว โปรดเข้าสู่ระบบด้วยรหัสผ่านใหม่",
+    "forgotResetFailed": "รีเซ็ตรหัสผ่านล้มเหลว",
+    "forgotBackToLogin": "กลับไปหน้าเข้าสู่ระบบ",
+    "message": {
+      "tenantCode": {
+        "required": "กรุณากรอกรหัสผู้เช่า"
+      },
+      "username": {
+        "required": "กรุณากรอกชื่อผู้ใช้"
+      },
+      "password": {
+        "required": "กรุณากรอกรหัสผ่าน",
+        "min": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+        "confirm": "กรุณายืนยันรหัสผ่านอีกครั้ง",
+        "inconformity": "รหัสผ่านที่กรอกทั้งสองครั้งไม่ตรงกัน"
+      },
+      "captchaCode": {
+        "required": "กรุณากรอกรหัสยืนยัน"
+      }
+    }
+  },
+  "notice": {
+    "title": "กล่องขาเข้า",
+    "empty": "ไม่มีข้อความ",
+    "markAllRead": "ทำเครื่องหมายว่าอ่านแล้วทั้งหมด",
+    "unreadCount": "ยังไม่ได้อ่าน {count} รายการ",
+    "markAllReadSuccess": "ทำเครื่องหมายข้อความทั้งหมดว่าอ่านแล้ว",
+    "markAllReadFailed": "ทำเครื่องหมายว่าอ่านแล้วทั้งหมดล้มเหลว",
+    "viewAll": "ไปยังกล่องข้อความ",
+    "detail": "รายละเอียดการแจ้งเตือน"
+  },
+  "resetPwd": {
+    "resetPassword": "รีเซ็ตรหัสผ่าน",
+    "thinkOfPasswd": "จำรหัสผ่านได้แล้ว?",
+    "login": "เข้าสู่ระบบ"
+  },
+  "authentication": {
+    "loginSuccess": "เข้าสู่ระบบสำเร็จ",
+    "loginSuccessDesc": "ยินดีต้อนรับกลับมา",
+    "loginFailed": "เข้าสู่ระบบไม่สำเร็จ",
+    "loginFailedDesc": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
+  },
+  "fallback": {
+    "unauthorized": "ไม่ได้รับอนุญาต",
+    "unauthorizedDesc": "ขออภัย เซสชันของคุณหมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้ง",
+    "forbidden": "ไม่อนุญาตให้เข้าถึง",
+    "forbiddenDesc": "ขออภัย คุณไม่มีสิทธิ์เข้าถึงหน้านี้",
+    "pageNotFound": "ไม่พบหน้านี้",
+    "pageNotFoundDesc": "ขออภัย หน้าที่คุณเข้าถึงไม่มีอยู่",
+    "internalError": "ข้อผิดพลาดเซิร์ฟเวอร์",
+    "internalErrorDesc": "ขออภัย เกิดข้อผิดพลาดที่เซิร์ฟเวอร์",
+    "comingSoon": "เร็วๆ นี้",
+    "offlineError": "เครือข่ายขาดการเชื่อมต่อ",
+    "offlineErrorDesc": "การเชื่อมต่อเครือข่ายของคุณถูกตัดขาด โปรดตรวจสอบการตั้งค่าเครือข่าย",
+    "http": {
+      "networkError": "เครือข่ายขัดข้อง กรุณาลองใหม่อีกครั้งในภายหลัง",
+      "requestTimeout": "คำขอหมดเวลา กรุณาลองใหม่อีกครั้งในภายหลัง",
+      "badRequest": "คำขอไม่ถูกต้อง",
+      "unauthorized": "ไม่ได้รับอนุญาต โปรดเข้าสู่ระบบอีกครั้ง",
+      "forbidden": "ไม่อนุญาตให้เข้าถึง",
+      "notFound": "ไม่พบทรัพยากร",
+      "internalServerError": "ข้อผิดพลาดภายในเซิร์ฟเวอร์"
+    }
+  },
+  "sso": {
+    "title": "SSO Callback",
+    "failed": "เข้าสู่ระบบด้วย SSO ล้มเหลว",
+    "backToLogin": "กลับไปหน้าเข้าสู่ระบบ",
+    "redirecting": "กำลังเข้าสู่ระบบด้วย SSO กำลังเปลี่ยนเส้นทาง…",
+    "missingParams": "ไม่พบพารามิเตอร์ code หรือ state ในการเรียกกลับ",
+    "button": "เข้าสู่ระบบด้วยบัญชีองค์กร",
+    "or": "หรือ"
+  }
+}

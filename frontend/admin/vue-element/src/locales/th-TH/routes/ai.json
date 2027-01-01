@@ -1,0 +1,9 @@
+{
+  "moduleName": "ผู้ช่วย AI",
+  "agents": "แอป Agent",
+  "chat": "ผู้ช่วย AI",
+  "providers": "ผู้ให้บริการ AI",
+  "knowledge": "ฐานความรู้",
+  "query": "ถามข้อมูลด้วย AI",
+  "usage": "สถิติการใช้งาน"
+}

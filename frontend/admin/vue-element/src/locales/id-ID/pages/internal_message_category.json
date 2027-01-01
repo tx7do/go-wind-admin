@@ -1,0 +1,14 @@
+{
+  "moduleName": "Kategori Pesan",
+  "name": "Nama Kategori",
+  "code": "Kode Kategori",
+  "sortOrder": "Urutan",
+  "isEnabled": "Status",
+  "remark": "Catatan",
+  "createdAt": "Waktu Dibuat",
+  "button": {
+    "create": "Kategori Baru"
+  },
+  "sectionBasicInfo": "Info Dasar",
+  "sectionRemark": "Keterangan"
+}

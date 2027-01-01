@@ -1,0 +1,10 @@
+{
+  "moduleName": "Grup Izin",
+  "name": "Nama Grup",
+  "module": "Modul",
+  "parentId": "Grup Induk",
+  "button": {
+    "create": "Buat Grup"
+  },
+  "moduleOther": "Lainnya"
+}

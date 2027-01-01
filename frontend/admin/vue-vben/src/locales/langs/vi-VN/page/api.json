@@ -1,0 +1,14 @@
+{
+  "moduleName": "Tài nguyên API",
+  "path": "Đường dẫn",
+  "method": "Phương thức",
+  "module": "Mô-đun",
+  "moduleDescription": "Mô tả mô-đun",
+  "operation": "Thao tác",
+  "button": {
+    "create": "Tạo API",
+    "sync": "Đồng bộ API"
+  },
+  "sectionApiDef": "Định nghĩa API",
+  "sectionModule": "Mô-đun trực thuộc"
+}

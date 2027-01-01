@@ -1,0 +1,23 @@
+{
+  "createdAt": "وقت التسليم",
+  "eventType": "حدث الأعمال",
+  "channel": "القناة",
+  "target": "الهدف",
+  "targetMaskedHint": "يخزن السجل العناوين المقنّعة فقط، استخدم هذا الشكل لتحديد المستلم عند استكشاف الأخطاء",
+  "status": "النتيجة",
+  "attempts": "عدد المحاولات",
+  "requestId": "طلب إرسال",
+  "recipientUserId": "المستخدم المستلم",
+  "channelId": "إعدادات القناة",
+  "relatedId": "العنصر المرتبط",
+  "sentAt": "وقت الإنجاز",
+  "lastError": "سبب الفشل",
+  "exportServerSuccess": "بدأ التنزيل",
+  "exportServerFailed": "فشل التصدير من الخادم",
+  "actions": "الإجراءات",
+  "detail": "التفاصيل",
+  "detailTitle": "تفاصيل سجل التسليم",
+  "sectionSummary": "ملخص التسليم",
+  "sectionMeta": "البيانات الوصفية المرتبطة",
+  "sectionError": "سبب الفشل"
+}

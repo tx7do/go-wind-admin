@@ -1,0 +1,10 @@
+{
+  "moduleName": "Logs de auditoria",
+  "loginAuditLog": "Logs de login",
+  "apiAuditLog": "Logs de API",
+  "dataAccessAuditLog": "Logs de acesso a dados",
+  "operationAuditLog": "Logs de operações",
+  "permissionAuditLog": "Logs de permissões",
+  "policyEvaluationLog": "Logs de avaliação de políticas",
+  "redisCacheMonitor": "Monitor Redis"
+}

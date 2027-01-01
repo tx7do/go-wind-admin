@@ -1,0 +1,10 @@
+{
+  "moduleName": "Parameter",
+  "name": "Nama Parameter",
+  "key": "Kunci Parameter",
+  "value": "Nilai Parameter",
+  "valueType": "Tipe Nilai",
+  "isBuiltIn": "Parameter Bawaan",
+  "builtInTag": "Bawaan",
+  "customTag": "Kustom"
+}

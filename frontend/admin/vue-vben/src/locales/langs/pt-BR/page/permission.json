@@ -1,0 +1,25 @@
+{
+  "moduleName": "Permissão",
+  "name": "Nome da permissão",
+  "code": "Código da permissão",
+  "path": "Caminho da árvore",
+  "groupId": "Grupo",
+  "groupName": "Nome do grupo",
+  "menuIds": "Menus associados",
+  "apiIds": "APIs associadas",
+  "menuIdsPlaceholder": "Selecione os menus associados",
+  "apiIdsPlaceholder": "Selecione as APIs associadas",
+  "treeExpandAll": "Expandir",
+  "treeCollapseAll": "Recolher",
+  "selectAll": "Selecionar tudo",
+  "deselectAll": "Desmarcar",
+  "description": "Descrição da permissão",
+  "button": {
+    "create": "Criar permissão",
+    "syncPermissions": "Sincronizar permissões"
+  },
+  "searchPlaceholder": "Pesquisar palavras-chave...",
+  "onlySelected": "Somente selecionados ({count})",
+  "searchMenuPlaceholder": "Pesquisar nome do menu...",
+  "searchApiPlaceholder": "Pesquisar método, caminho ou descrição..."
+}

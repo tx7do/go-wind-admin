@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "Beschreibung",
+  "module": "Modul",
+  "moduleDescription": "Modulbeschreibung",
+  "path": "Pfad",
+  "method": "HTTP-Methode",
+  "createdAt": "Erstellt am",
+  "button": {
+    "create": "Erstellen",
+    "sync": "API synchronisieren"
+  },
+  "notification": {
+    "sync_success": "Erfolgreich synchronisiert",
+    "sync_failed": "Synchronisierung fehlgeschlagen"
+  },
+  "sectionApiDef": "API-Definition",
+  "sectionModule": "Modul"
+}

@@ -1,0 +1,17 @@
+{
+  "moduleName": "Chức vụ",
+  "name": "Tên chức vụ",
+  "parentId": "Chức vụ cha",
+  "orgUnit": "Tổ chức trực thuộc",
+  "orgUnitId": "ID tổ chức trực thuộc",
+  "orgUnitName": "Tên tổ chức trực thuộc",
+  "description": "Mô tả trách nhiệm",
+  "type": "Loại chức vụ",
+  "code": "Mã duy nhất",
+  "headcount": "Định biên nhân sự",
+  "button": {
+    "create": "Tạo chức vụ"
+  },
+  "sectionBasicInfo": "Thông tin cơ bản",
+  "sectionDescriptionRemark": "Mô tả & Ghi chú"
+}

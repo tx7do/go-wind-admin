@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "Включить",
+    "false": "Отключено"
+  },
+  "successStatus": {
+    "success": "Успешно",
+    "failed": "Ошибка"
+  },
+  "status": {
+    "ON": "Вкл.",
+    "OFF": "Закрыть"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Строка",
+      "BOOL": "Логический",
+      "INT": "Целое число"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Запрос",
+      "INSERT": "Вставить",
+      "UPDATE": "Обновить",
+      "DELETE": "Удалить",
+      "VIEW": "Просмотр",
+      "BULK_READ": "Пакетное чтение",
+      "EXPORT": "Экспорт",
+      "IMPORT": "Импорт",
+      "DDL_CREATE": "DDL Создание",
+      "DDL_ALTER": "DDL Изменение",
+      "DDL_DROP": "DDL Удаление",
+      "METADATA_READ": "Чтение метаданных",
+      "SCAN": "Сканирование",
+      "ADMIN_OPERATION": "Действие администратора",
+      "OTHER": "Другое"
+    },
+    "dataCategory": {
+      "USER_DATA": "Данные пользователей",
+      "ORG_DATA": "Данные организации",
+      "ACCESS_CONTROL": "Управление доступом",
+      "TENANT_DATA": "Данные арендатора",
+      "MESSAGE_DATA": "Сообщения",
+      "AUDIT_LOG": "Журнал аудита",
+      "SYSTEM_CONFIG": "Конфигурация системы",
+      "UNKNOWN": "Другое"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Локальное хранилище",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "Пробный арендатор",
+      "PAID": "Платный арендатор",
+      "INTERNAL": "Внутренний арендатор",
+      "PARTNER": "Партнёрский арендатор",
+      "CUSTOM": "Индивидуальный арендатор"
+    },
+    "status": {
+      "ON": "Нормально",
+      "OFF": "Отключено",
+      "EXPIRED": "Истекло",
+      "FREEZE": "Заморозить"
+    },
+    "auditStatus": {
+      "PENDING": "На проверке",
+      "APPROVED": "Утверждено",
+      "REJECTED": "Отклонено"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "Группа компаний",
+      "DIVISION": "Дивизион",
+      "DEPARTMENT": "Отдел",
+      "TEAM": "Команда",
+      "PROJECT": "Проектная группа",
+      "COMMITTEE": "Комитет",
+      "REGION": "Региональный центр",
+      "SUBSIDIARY": "Дочерняя компания",
+      "BRANCH": "Филиал",
+      "OTHER": "Другое"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Рядовой сотрудник",
+      "LEADER": "Руководитель",
+      "MANAGER": "Менеджер",
+      "INTERN": "Стажёр",
+      "CONTRACT": "Контракт",
+      "OTHER": "Другое"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Чёрный список",
+      "WHITELIST": "Белый список"
+    },
+    "method": {
+      "IP": "IP-адрес",
+      "REGION": "Регион",
+      "TIME": "Время",
+      "DEVICE": "Устройство"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Каталог",
+      "MENU": "Меню",
+      "BUTTON": "Кнопка",
+      "EMBEDDED": "Встроенный",
+      "LINK": "Ссылка"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Периодическая задача",
+      "Delay": "Отложенные",
+      "WaitResult": "Задача ожидания результата"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Успешно",
+      "FAILED": "Ошибка",
+      "PARTIAL": "Частично",
+      "LOCKED": "Заблокировано"
+    },
+    "actionType": {
+      "LOGIN": "Вход",
+      "LOGOUT": "Выйти",
+      "SESSION_EXPIRED": "Сеанс истёк",
+      "KICKED_OUT": "Отключён",
+      "PASSWORD_RESET": "Сброс пароля"
+    },
+    "riskLevel": {
+      "LOW": "Низкий риск",
+      "MEDIUM": "Средний риск",
+      "HIGH": "Высокий риск"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Ошибка входа",
+      "UNKNOWN_USER": "Неизвестный пользователь",
+      "ANONYMOUS_LOGIN": "Анонимный вход",
+      "UNKNOWN_DEVICE": "Неизвестное устройство",
+      "MFA_FAILED": "Ошибка проверки MFA",
+      "MFA_UNVERIFIED": "MFA не подтверждена",
+      "IP_MISSING": "Отсутствует IP-адрес",
+      "INTERNAL_IP": "Внутренний IP",
+      "EXTERNAL_IP": "Внешний IP",
+      "PASSWORD_FAILURE": "Неверный пароль",
+      "MFA_FAILURE_REASON": "Причина сбоя MFA",
+      "NO_SESSION": "Нет сеансов",
+      "NO_REQUEST_ID": "Отсутствует ID запроса",
+      "HIGH_RISK_SCORE": "Высокая оценка риска",
+      "MEDIUM_RISK_SCORE": "Оценка среднего риска",
+      "LOW_RISK_SCORE": "Оценка низкого риска"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Создать",
+      "UPDATE": "Обновить",
+      "DELETE": "Удалить",
+      "READ": "Чтение",
+      "ASSIGN": "Назначить",
+      "UNASSIGN": "Снять назначение",
+      "EXPORT": "Экспорт",
+      "IMPORT": "Импорт",
+      "OTHER": "Другое"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Выдать",
+      "REVOKE": "Отменить",
+      "UPDATE": "Обновить",
+      "RESET": "Сбросить",
+      "CREATE": "Создать",
+      "DELETE": "Удалить",
+      "ASSIGN": "Назначить",
+      "UNASSIGN": "Снять назначение",
+      "BULK_GRANT": "Массовая выдача",
+      "BULK_REVOKE": "Массовый отзыв",
+      "EXPIRE": "Истекло",
+      "SUSPEND": "Заморозить",
+      "RESUME": "Восстановить",
+      "ROLLBACK": "Откатить",
+      "OTHER": "Другое"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Черновик",
+      "PUBLISHED": "Опубликовано",
+      "SCHEDULED": "Запланировано",
+      "REVOKED": "Отозвано",
+      "ARCHIVED": "В архиве",
+      "DELETED": "Удалено"
+    },
+    "type": {
+      "NOTIFICATION": "Уведомление",
+      "PRIVATE": "Личное",
+      "GROUP": "Группа"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Отправлено",
+      "RECEIVED": "Получено",
+      "READ": "Прочитано",
+      "REVOKED": "Отозвано",
+      "DELETED": "Удалено"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Код сброса пароля",
+      "CONTACT_BIND_CODE": "Код привязки контакта",
+      "PHONE_BIND_CODE": "Код привязки телефона",
+      "CHANNEL_TEST_EMAIL": "Тестовое письмо канала",
+      "CHANNEL_TEST_SMS": "Тест SMS-канала",
+      "CHANNEL_TEST_EXT": "Тест расширенного канала",
+      "INTERNAL_MESSAGE": "Внутреннее сообщение",
+      "MONITOR_ALERT": "Оповещения мониторинга",
+      "PLAN_EXPIRING": "Истечение тарифа",
+      "QUOTA_EXCEEDED": "Превышение квоты",
+      "APPROVAL_FINISHED": "Согласование завершено",
+      "EVENT_TYPE_UNSPECIFIED": "Не указано"
+    },
+    "channel": {
+      "EMAIL": "Эл. почта",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Внутреннее сообщение",
+      "EXT": "Расширенные",
+      "CHANNEL_UNSPECIFIED": "Не указано"
+    },
+    "status": {
+      "SENDING": "Отправка",
+      "SENT": "Доставлено",
+      "FAILED": "Ошибка отправки",
+      "SKIPPED": "Канал не настроен",
+      "DELIVERY_STATUS_UNSPECIFIED": "Не указано"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Код сброса пароля",
+      "CONTACT_BIND_CODE": "Код привязки контакта",
+      "PHONE_BIND_CODE": "Код привязки телефона",
+      "CHANNEL_TEST_EMAIL": "Тестовое письмо канала",
+      "CHANNEL_TEST_SMS": "Тест SMS-канала",
+      "CHANNEL_TEST_EXT": "Тест расширенного канала",
+      "INTERNAL_MESSAGE": "Внутреннее сообщение",
+      "MONITOR_ALERT": "Оповещения мониторинга",
+      "PLAN_EXPIRING": "Истечение тарифа",
+      "QUOTA_EXCEEDED": "Превышение квоты",
+      "APPROVAL_FINISHED": "Согласование завершено"
+    },
+    "channel": {
+      "EMAIL": "Эл. почта",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Внутреннее сообщение",
+      "EXT": "Расширенные"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "Нормально",
+      "DISABLED": "Отключено",
+      "PENDING": "На проверке",
+      "LOCKED": "Заблокирован",
+      "EXPIRED": "Истекло",
+      "CLOSED": "Закрыть"
+    }
+  },
+  "gender": {
+    "SECRET": "Секретно",
+    "MALE": "Мужской",
+    "FEMALE": "Женский"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "Публичный",
+    "INTERNAL": "Внутренний",
+    "CONFIDENTIAL": "Конфиденциально",
+    "SECRET": "Секретно"
+  },
+  "loginMethod": {
+    "PASSWORD": "Пароль",
+    "SMS_CODE": "SMS-код",
+    "QR_CODE": "QR-код",
+    "OIDC_SOCIAL": "OIDC / Соцсети",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "Биометрия"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Бесплатный",
+      "STANDARD": "Стандарт",
+      "ENTERPRISE": "Корпоративный",
+      "PLAN_VERSION_UNSPECIFIED": "Не указано"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Заблокировать вход",
+      "FREEZE": "Заморозить",
+      "READONLY": "Только чтение",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "Не указано"
+    },
+    "quotaType": {
+      "API_CALL": "Вызовы API",
+      "STORAGE": "Хранилище",
+      "USER_LIMIT": "Лимит пользователей",
+      "AI_TOKENS": "Токены ИИ",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "Не указано"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Дашборд",
+    "OPM": "Структура и персонал",
+    "SYSTEM": "Конфигурация системы",
+    "DICT": "Справочники",
+    "TENANT": "Арендаторы",
+    "PERMISSION": "Права доступа",
+    "LOG": "Журнал аудита",
+    "INTERNAL_MESSAGE": "Сообщения",
+    "FILE": "Файлы",
+    "TASK": "Планировщик задач",
+    "WORKFLOW": "Рабочий процесс",
+    "AI": "ИИ-ассистент",
+    "PRINT": "Печать"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "Все",
+      "SELECTED_UNITS": "Пользовательский",
+      "UNIT_AND_CHILD": "Свой отдел и подчинённые",
+      "UNIT_ONLY": "Только свой отдел",
+      "SELF": "Только свои"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Испытательный срок",
+      "ACTIVE": "Активен",
+      "LEAVE": "Уволен",
+      "RESIGNED": "Уволился",
+      "TERMINATED": "Уволен",
+      "EXPIRED": "Истёк"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "Оповещения мониторинга",
+      "INTERNAL_MESSAGE": "Внутренняя рассылка",
+      "PLAN_EXPIRING": "Истечение тарифа",
+      "QUOTA_EXCEEDED": "Превышение квоты"
+    },
+    "channel": {
+      "INTERNAL": "Внутреннее сообщение",
+      "EMAIL": "Эл. почта",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Manajemen Tipe Kamus",
+  "moduleName": "Tipe Kamus",
+  "typeName": "Nama Tipe",
+  "typeNamePlaceholder": "Masukkan nama tipe",
+  "requiredTypeName": "Masukkan nama tipe",
+  "typeCode": "Kode Tipe",
+  "typeCodePlaceholder": "Masukkan kode tipe",
+  "requiredTypeCode": "Masukkan kode tipe",
+  "sortOrder": "Urutan",
+  "sortOrderPlaceholder": "Masukkan urutan",
+  "status": "Status",
+  "requiredStatus": "Pilih status",
+  "action": "Aksi",
+  "create": "Buat Tipe",
+  "edit": "Perbarui Tipe",
+  "deleteConfirmTitle": "Konfirmasi Penghapusan",
+  "deleteConfirmDesc": "Hapus {{moduleName}} ini?",
+  "createSuccess": "Berhasil dibuat",
+  "updateSuccess": "Berhasil diperbarui",
+  "deleteSuccess": "Berhasil dihapus",
+  "createFailed": "Gagal membuat",
+  "updateFailed": "Gagal memperbarui",
+  "deleteFailed": "Gagal menghapus",
+  "selectTypeFirst": "Silakan pilih tipe kamus di sebelah kiri terlebih dahulu",
+  "dictTypeList": "Daftar Tipe Kamus",
+  "statusMap": {
+    "true": "Aktif",
+    "false": "Nonaktif"
+  }
+}

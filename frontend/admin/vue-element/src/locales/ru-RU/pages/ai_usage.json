@@ -1,0 +1,13 @@
+{
+  "model": "Модель",
+  "promptTokens": "Токены запроса",
+  "completionTokens": "Токены ответа",
+  "totalTokens": "Всего токенов",
+  "duration": "Длительность",
+  "time": "Время вызова",
+  "monthTokens": "Токенов за месяц",
+  "monthCalls": "Вызовов за месяц",
+  "quota": "Использование квоты",
+  "exportServerSuccess": "Скачивание началось",
+  "exportServerFailed": "Ошибка экспорта на сервере"
+}

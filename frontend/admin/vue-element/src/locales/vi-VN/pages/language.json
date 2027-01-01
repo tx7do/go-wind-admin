@@ -1,0 +1,14 @@
+{
+  "moduleName": "Ngôn ngữ",
+  "languageName": "Tên ngôn ngữ",
+  "languageCode": "Mã ngôn ngữ",
+  "nativeName": "Tên bản địa",
+  "isEnabled": "Đã bật",
+  "isDefault": "Mặc định",
+  "sortOrder": "Thứ tự sắp xếp",
+  "createdAt": "Thời gian tạo",
+  "button": {
+    "create": "Tạo ngôn ngữ",
+    "update": "Cập nhật ngôn ngữ"
+  }
+}

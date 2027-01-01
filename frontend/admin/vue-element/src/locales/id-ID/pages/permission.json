@@ -1,0 +1,13 @@
+{
+  "moduleName": "Izin",
+  "name": "Nama Izin",
+  "code": "Kode Izin",
+  "groupId": "Grup",
+  "groupName": "Nama Grup",
+  "menuIds": "Menu Terkait",
+  "apiIds": "API Terkait",
+  "syncPermissions": "Sinkronkan Izin",
+  "onlySelected": "Hanya yang dipilih ({count})",
+  "searchMenuPlaceholder": "Cari nama menu...",
+  "searchApiPlaceholder": "Cari metode, jalur, atau deskripsi..."
+}

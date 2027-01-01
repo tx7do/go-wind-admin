@@ -1,0 +1,12 @@
+{
+  "moduleName": "Sprache",
+  "languageName": "Sprachname",
+  "languageCode": "Sprachcode",
+  "nativeName": "Eigenname",
+  "isEnabled": "Aktiviert",
+  "isDefault": "Standard",
+  "button": {
+    "create": "Sprache erstellen",
+    "update": "Sprache aktualisieren"
+  }
+}

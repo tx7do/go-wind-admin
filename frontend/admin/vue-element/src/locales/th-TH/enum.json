@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "เปิดใช้งาน",
+    "false": "ปิดใช้งาน"
+  },
+  "successStatus": {
+    "success": "สำเร็จ",
+    "failed": "ล้มเหลว"
+  },
+  "status": {
+    "ON": "เปิด",
+    "OFF": "ปิด"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "สตริง",
+      "BOOL": "บูลีน",
+      "INT": "จำนวนเต็ม"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "ค้นหา",
+      "INSERT": "แทรก",
+      "UPDATE": "อัปเดต",
+      "DELETE": "ลบ",
+      "VIEW": "ดู",
+      "BULK_READ": "อ่านเป็นชุด",
+      "EXPORT": "ส่งออก",
+      "IMPORT": "นำเข้า",
+      "DDL_CREATE": "สร้างโครงสร้างตาราง",
+      "DDL_ALTER": "แก้ไขโครงสร้างตาราง",
+      "DDL_DROP": "ลบโครงสร้างตาราง",
+      "METADATA_READ": "อ่านข้อมูลเมตา",
+      "SCAN": "สแกน",
+      "ADMIN_OPERATION": "การดำเนินการของผู้ดูแลระบบ",
+      "OTHER": "อื่นๆ"
+    },
+    "dataCategory": {
+      "USER_DATA": "ข้อมูลผู้ใช้",
+      "ORG_DATA": "ข้อมูลองค์กร",
+      "ACCESS_CONTROL": "กำหนดค่าสิทธิ์",
+      "TENANT_DATA": "ข้อมูลผู้เช่า",
+      "MESSAGE_DATA": "ข้อมูลข้อความ",
+      "AUDIT_LOG": "บันทึกการตรวจสอบ",
+      "SYSTEM_CONFIG": "การกำหนดค่าระบบ",
+      "UNKNOWN": "อื่นๆ"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "ที่เก็บข้อมูลภายในเครื่อง",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "ผู้เช่าทดลองใช้",
+      "PAID": "ผู้เช่าแบบชำระเงิน",
+      "INTERNAL": "ผู้เช่าภายใน",
+      "PARTNER": "ผู้เช่าพันธมิตร",
+      "CUSTOM": "ผู้เช่าแบบกำหนดเอง"
+    },
+    "status": {
+      "ON": "ปกติ",
+      "OFF": "ปิดใช้งาน",
+      "EXPIRED": "หมดอายุ",
+      "FREEZE": "ระงับ"
+    },
+    "auditStatus": {
+      "PENDING": "รอตรวจสอบ",
+      "APPROVED": "อนุมัติแล้ว",
+      "REJECTED": "ปฏิเสธแล้ว"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "กลุ่มบริษัท",
+      "DIVISION": "สายงาน",
+      "DEPARTMENT": "แผนก",
+      "TEAM": "ทีม",
+      "PROJECT": "ทีมโปรเจกต์",
+      "COMMITTEE": "คณะกรรมการ",
+      "REGION": "ศูนย์ภูมิภาค",
+      "SUBSIDIARY": "บริษัทในเครือ",
+      "BRANCH": "สาขา",
+      "OTHER": "อื่นๆ"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "พนักงานทั่วไป",
+      "LEADER": "หัวหน้า",
+      "MANAGER": "ผู้จัดการ",
+      "INTERN": "นักศึกษาฝึกงาน",
+      "CONTRACT": "พนักงานสัญญาจ้าง",
+      "OTHER": "อื่นๆ"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "บัญชีดำ",
+      "WHITELIST": "รายการที่อนุญาต"
+    },
+    "method": {
+      "IP": "ที่อยู่ IP",
+      "REGION": "ภูมิภาค",
+      "TIME": "เวลา",
+      "DEVICE": "อุปกรณ์"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "แคตตาล็อก",
+      "MENU": "เมนู",
+      "BUTTON": "ปุ่ม",
+      "EMBEDDED": "ฝังตัว",
+      "LINK": "ลิงก์"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "งานตามรอบเวลา",
+      "Delay": "งานที่หน่วงเวลา",
+      "WaitResult": "งานที่รอผลลัพธ์"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "สำเร็จ",
+      "FAILED": "ล้มเหลว",
+      "PARTIAL": "สำเร็จบางส่วน",
+      "LOCKED": "ถูกล็อก"
+    },
+    "actionType": {
+      "LOGIN": "เข้าสู่ระบบ",
+      "LOGOUT": "ออกจากระบบ",
+      "SESSION_EXPIRED": "เซสชันหมดอายุ",
+      "KICKED_OUT": "ถูกเตะออกจากระบบ",
+      "PASSWORD_RESET": "รีเซ็ตรหัสผ่าน"
+    },
+    "riskLevel": {
+      "LOW": "ความเสี่ยงต่ำ",
+      "MEDIUM": "ความเสี่ยงปานกลาง",
+      "HIGH": "ความเสี่ยงสูง"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "เข้าสู่ระบบไม่สำเร็จ",
+      "UNKNOWN_USER": "ผู้ใช้ไม่ทราบชื่อ",
+      "ANONYMOUS_LOGIN": "เข้าสู่ระบบแบบไม่ระบุตัวตน",
+      "UNKNOWN_DEVICE": "อุปกรณ์ไม่ทราบชื่อ",
+      "MFA_FAILED": "ยืนยัน MFA ล้มเหลว",
+      "MFA_UNVERIFIED": "ยังไม่ได้ยืนยัน MFA",
+      "IP_MISSING": "ไม่มี IP",
+      "INTERNAL_IP": "IP ภายใน",
+      "EXTERNAL_IP": "IP ภายนอก",
+      "PASSWORD_FAILURE": "รหัสผ่านไม่ถูกต้อง",
+      "MFA_FAILURE_REASON": "สาเหตุที่ MFA ล้มเหลว",
+      "NO_SESSION": "ไม่มีเซสชัน",
+      "NO_REQUEST_ID": "ไม่มีรหัสคำขอ",
+      "HIGH_RISK_SCORE": "คะแนนความเสี่ยงสูง",
+      "MEDIUM_RISK_SCORE": "คะแนนความเสี่ยงปานกลาง",
+      "LOW_RISK_SCORE": "คะแนนความเสี่ยงต่ำ"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "สร้าง",
+      "UPDATE": "อัปเดต",
+      "DELETE": "ลบ",
+      "READ": "อ่าน",
+      "ASSIGN": "มอบหมาย",
+      "UNASSIGN": "ยกเลิกการมอบหมาย",
+      "EXPORT": "ส่งออก",
+      "IMPORT": "นำเข้า",
+      "OTHER": "อื่นๆ"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "ให้สิทธิ์",
+      "REVOKE": "เพิกถอน",
+      "UPDATE": "อัปเดต",
+      "RESET": "รีเซ็ต",
+      "CREATE": "สร้าง",
+      "DELETE": "ลบ",
+      "ASSIGN": "มอบหมาย",
+      "UNASSIGN": "ยกเลิกการมอบหมาย",
+      "BULK_GRANT": "ให้สิทธิ์เป็นชุด",
+      "BULK_REVOKE": "ยกเลิกเป็นชุด",
+      "EXPIRE": "หมดอายุ",
+      "SUSPEND": "ระงับ",
+      "RESUME": "กู้คืน",
+      "ROLLBACK": "ย้อนกลับ",
+      "OTHER": "อื่นๆ"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "ฉบับร่าง",
+      "PUBLISHED": "เผยแพร่แล้ว",
+      "SCHEDULED": "กำหนดเวลาส่ง",
+      "REVOKED": "ถอนคืนแล้ว",
+      "ARCHIVED": "เก็บถาวรแล้ว",
+      "DELETED": "ลบแล้ว"
+    },
+    "type": {
+      "NOTIFICATION": "การแจ้งเตือน",
+      "PRIVATE": "ข้อความส่วนตัว",
+      "GROUP": "แชทกลุ่ม"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "ส่งแล้ว",
+      "RECEIVED": "ได้รับแล้ว",
+      "READ": "อ่านแล้ว",
+      "REVOKED": "ถอนคืนแล้ว",
+      "DELETED": "ลบแล้ว"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "รหัสรีเซ็ตรหัสผ่าน",
+      "CONTACT_BIND_CODE": "รหัสผูกผู้ติดต่อ",
+      "PHONE_BIND_CODE": "รหัสผูกเบอร์มือถือ",
+      "CHANNEL_TEST_EMAIL": "อีเมลทดสอบช่องทาง",
+      "CHANNEL_TEST_SMS": "ทดสอบช่องทาง SMS",
+      "CHANNEL_TEST_EXT": "ทดสอบช่องทางเสริม",
+      "INTERNAL_MESSAGE": "ข้อความในระบบ",
+      "MONITOR_ALERT": "แจ้งเตือนการตรวจสอบ",
+      "PLAN_EXPIRING": "แจ้งเตือนแพ็กเกจใกล้หมดอายุ",
+      "QUOTA_EXCEEDED": "แจ้งเตือนโควตาเกินขีดจำกัด",
+      "APPROVAL_FINISHED": "อนุมัติเสร็จสิ้น",
+      "EVENT_TYPE_UNSPECIFIED": "ไม่ได้ระบุ"
+    },
+    "channel": {
+      "EMAIL": "อีเมล",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "ข้อความในระบบ",
+      "EXT": "ช่องทางเสริม",
+      "CHANNEL_UNSPECIFIED": "ไม่ได้ระบุ"
+    },
+    "status": {
+      "SENDING": "กำลังส่ง",
+      "SENT": "ส่งแล้ว",
+      "FAILED": "ส่งล้มเหลว",
+      "SKIPPED": "ไม่ได้กำหนดค่าช่องทาง",
+      "DELIVERY_STATUS_UNSPECIFIED": "ไม่ได้ระบุ"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "รหัสรีเซ็ตรหัสผ่าน",
+      "CONTACT_BIND_CODE": "รหัสผูกผู้ติดต่อ",
+      "PHONE_BIND_CODE": "รหัสผูกเบอร์มือถือ",
+      "CHANNEL_TEST_EMAIL": "อีเมลทดสอบช่องทาง",
+      "CHANNEL_TEST_SMS": "ทดสอบช่องทาง SMS",
+      "CHANNEL_TEST_EXT": "ทดสอบช่องทางเสริม",
+      "INTERNAL_MESSAGE": "ข้อความในระบบ",
+      "MONITOR_ALERT": "แจ้งเตือนการตรวจสอบ",
+      "PLAN_EXPIRING": "แจ้งเตือนแพ็กเกจใกล้หมดอายุ",
+      "QUOTA_EXCEEDED": "แจ้งเตือนโควตาเกินขีดจำกัด",
+      "APPROVAL_FINISHED": "อนุมัติเสร็จสิ้น"
+    },
+    "channel": {
+      "EMAIL": "อีเมล",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "ข้อความในระบบ",
+      "EXT": "ช่องทางเสริม"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "ปกติ",
+      "DISABLED": "ปิดใช้งาน",
+      "PENDING": "รอตรวจสอบ",
+      "LOCKED": "ล็อก",
+      "EXPIRED": "หมดอายุ",
+      "CLOSED": "ปิด"
+    }
+  },
+  "gender": {
+    "SECRET": "ไม่ระบุ",
+    "MALE": "ชาย",
+    "FEMALE": "หญิง"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "สาธารณะ",
+    "INTERNAL": "ภายใน",
+    "CONFIDENTIAL": "ลับ",
+    "SECRET": "ลับที่สุด"
+  },
+  "loginMethod": {
+    "PASSWORD": "รหัสผ่าน",
+    "SMS_CODE": "รหัสยืนยัน SMS",
+    "QR_CODE": "สแกนคิวอาร์โค้ด",
+    "OIDC_SOCIAL": "OIDC/โซเชียลล็อกอิน",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "ไบโอเมตริกซ์"
+  },
+  "plan": {
+    "version": {
+      "FREE": "รุ่นฟรี",
+      "STANDARD": "มาตรฐาน",
+      "ENTERPRISE": "รุ่นองค์กร",
+      "PLAN_VERSION_UNSPECIFIED": "ไม่ได้ระบุ"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "บล็อกการเข้าสู่ระบบ",
+      "FREEZE": "ระงับ",
+      "READONLY": "อ่านอย่างเดียว",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "ไม่ได้ระบุ"
+    },
+    "quotaType": {
+      "API_CALL": "ปริมาณการเรียก API",
+      "STORAGE": "พื้นที่จัดเก็บ",
+      "USER_LIMIT": "ขีดจำกัดผู้ใช้",
+      "AI_TOKENS": "การใช้งาน AI Token",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "ไม่ได้ระบุ"
+    }
+  },
+  "module": {
+    "DASHBOARD": "แดชบอร์ด",
+    "OPM": "องค์กรและบุคลากร",
+    "SYSTEM": "การกำหนดค่าระบบ",
+    "DICT": "จัดการพจนานุกรม",
+    "TENANT": "จัดการผู้เช่า",
+    "PERMISSION": "จัดการสิทธิ์",
+    "LOG": "บันทึกการตรวจสอบ",
+    "INTERNAL_MESSAGE": "ข้อความในระบบ",
+    "FILE": "จัดการไฟล์",
+    "TASK": "ตัวจัดตารางงาน",
+    "WORKFLOW": "เวิร์กโฟลว์",
+    "AI": "ผู้ช่วย AI",
+    "PRINT": "พิมพ์"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "ทั้งหมด",
+      "SELECTED_UNITS": "กำหนดเอง",
+      "UNIT_AND_CHILD": "แผนกนี้และแผนกย่อย",
+      "UNIT_ONLY": "เฉพาะแผนกนี้",
+      "SELF": "เฉพาะตนเอง"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "ช่วงทดลองงาน",
+      "ACTIVE": "ปฏิบัติงานอยู่",
+      "LEAVE": "ลาออกแล้ว",
+      "RESIGNED": "ลาออก",
+      "TERMINATED": "เลิกจ้าง",
+      "EXPIRED": "หมดอายุแล้ว"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "แจ้งเตือนการตรวจสอบ",
+      "INTERNAL_MESSAGE": "ประกาศข้อความในระบบ",
+      "PLAN_EXPIRING": "แจ้งเตือนแพ็กเกจใกล้หมดอายุ",
+      "QUOTA_EXCEEDED": "แจ้งเตือนโควตาเกินขีดจำกัด"
+    },
+    "channel": {
+      "INTERNAL": "ข้อความในระบบ",
+      "EMAIL": "อีเมล",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

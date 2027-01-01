@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "กรองคอลัมน์",
+    "filterAll": "ทั้งหมด",
+    "filterReset": "รีเซ็ตเป็นค่าเริ่มต้น",
+    "refresh": "รีเฟรช",
+    "search": "ค้นหา",
+    "batchImport": "นำเข้าเป็นชุด",
+    "fullscreen": "เต็มหน้าจอ",
+    "columnSetting": "ตั้งค่าคอลัมน์"
+  },
+  "search": {
+    "expand": "ขยาย",
+    "collapse": "ย่อ"
+  },
+  "tableSelect": {
+    "placeholder": "กรุณาเลือก",
+    "clear": "ล้าง",
+    "selectedCount": "เลือกแล้ว {count} รายการ",
+    "pleaseSelectData": "กรุณาเลือกข้อมูล"
+  },
+  "export": {
+    "exportAll": "ส่งออกทั้งหมด",
+    "csv": "CSV (คั่นด้วยจุลภาค)",
+    "xlsx": "สมุดงาน Excel",
+    "serverXlsx": "ส่งออกทั้งหมดฝั่งเซิร์ฟเวอร์ (XLSX)",
+    "success": "ส่งออกแล้ว {count} แถว",
+    "failed": "ส่งออกล้มเหลว"
+  },
+  "import": {
+    "title": "นำเข้าข้อมูล",
+    "file": "ไฟล์",
+    "dragText": "ลากไฟล์มาวางที่นี่ หรือ",
+    "clickText": "คลิกเพื่ออัปโหลด",
+    "fileTypeTip": "ไฟล์รูปแบบ *.xlsx / *.xls",
+    "downloadTemplate": "ดาวน์โหลดเทมเพลตนำเข้า"
+  },
+  "message": {
+    "selectDeleteItems": "กรุณาเลือกรายการที่ต้องการลบ",
+    "confirmDelete": "ยืนยันการลบ?",
+    "deleteSuccess": "ลบสำเร็จ",
+    "noDeleteAction": "ไม่ได้กำหนดค่า deleteAction",
+    "selectFields": "กรุณาเลือกฟิลด์ที่ต้องการส่งออก",
+    "noExportsAction": "ไม่ได้กำหนดค่า exportsAction",
+    "selectFile": "กรุณาเลือกไฟล์ที่ต้องการนำเข้า",
+    "noImportTemplate": "ไม่ได้กำหนดค่า importTemplate",
+    "importSuccess": "นำเข้าข้อมูลสำเร็จ",
+    "noImportAction": "ไม่ได้กำหนดค่า importAction",
+    "noImportsAction": "ไม่ได้กำหนดค่า importsAction",
+    "noDataParsed": "ไม่สามารถแยกวิเคราะห์ข้อมูลได้",
+    "readFileFailed": "อ่านไฟล์ไม่สำเร็จ",
+    "importFailed": "นำเข้าล้มเหลว",
+    "noModifyAction": "ไม่ได้กำหนดค่า modifyAction",
+    "noExportAction": "ไม่ได้กำหนดค่า exportAction",
+    "operationSuccess": "ดำเนินการสำเร็จ"
+  }
+}

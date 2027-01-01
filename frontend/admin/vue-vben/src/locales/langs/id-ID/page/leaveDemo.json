@@ -1,0 +1,42 @@
+{
+  "moduleName": "Pengajuan Cuti",
+  "applyTitle": "Kirim Pengajuan Cuti",
+  "apply": "Ajukan Cuti",
+  "applySuccess": "Terkirim, pengajuan persetujuan #{id} telah masuk ke alur persetujuan",
+  "applyFailed": "Gagal mengirim",
+  "applicant": "Pemohon",
+  "leaveTypeLabel": "Tipe Cuti",
+  "leaveType": {
+    "PERSONAL": "Cuti Pribadi",
+    "ANNUAL": "Cuti Tahunan",
+    "SICK": "Cuti Sakit",
+    "COMPENSATORY": "Cuti Kompensasi"
+  },
+  "startDate": "Tanggal Mulai",
+  "endDate": "Tanggal Selesai",
+  "dateRange": "Tanggal Cuti",
+  "requiredDate": "Silakan pilih tanggal",
+  "days": "Hari",
+  "daysPreview": "Perkiraan hari",
+  "daysValue": "{days} hari (dihitung inklusif berdasarkan tanggal kalender oleh server)",
+  "reason": "Alasan Cuti",
+  "requiredReason": "Silakan isi alasan cuti",
+  "submit": "Kirim Pengajuan",
+  "statusLabel": "Status",
+  "status": {
+    "PENDING": "Menunggu",
+    "APPROVED": "Disetujui",
+    "REJECTED": "Ditolak",
+    "WITHDRAWN": "Dicabut"
+  },
+  "instanceId": "Nomor Persetujuan",
+  "createdAt": "Waktu Pengajuan",
+  "withdraw": "Tarik Kembali",
+  "withdrawConfirmTitle": "Tarik kembali permintaan ini? Dokumen akan ditandai ditarik dan tidak dapat dilanjutkan persetujuannya.",
+  "withdrawSuccess": "Dicabut",
+  "withdrawFailed": "Gagal menarik kembali",
+  "delete": "Hapus",
+  "deleteConfirmTitle": "Hapus permintaan ini?",
+  "deleteSuccess": "Dihapus",
+  "deleteFailed": "Gagal menghapus"
+}

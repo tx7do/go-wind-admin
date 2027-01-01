@@ -6,6 +6,7 @@ export interface LocaleOption {
   code: SupportedLanguagesType;
   name: string;
   flag: string;
+  dir?: "ltr" | "rtl";
 }
 
 export const localeOptions: LocaleOption[] = [
@@ -16,4 +17,11 @@ export const localeOptions: LocaleOption[] = [
   { code: "ko-KR", name: "한국어", flag: "🇰🇷" },
   { code: "es-ES", name: "Español", flag: "🇪🇸" },
   { code: "fr-FR", name: "Français", flag: "🇫🇷" },
+  { code: "ar-SA", name: "العربية", flag: "🇸🇦", dir: "rtl" },
+  { code: "de-DE", name: "Deutsch", flag: "🇩🇪" },
+  { code: "pt-BR", name: "Português", flag: "🇧🇷" },
+  { code: "ru-RU", name: "Русский", flag: "🇷🇺" },
+  { code: "vi-VN", name: "Tiếng Việt", flag: "🇻🇳" },
+  { code: "th-TH", name: "ไทย", flag: "🇹🇭" },
+  { code: "id-ID", name: "Bahasa Indonesia", flag: "🇮🇩" },
 ];

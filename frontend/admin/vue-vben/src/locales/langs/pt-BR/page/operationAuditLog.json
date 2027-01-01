@@ -1,0 +1,23 @@
+{
+  "moduleName": "Logs de operações",
+  "createdAt": "Registrado em",
+  "username": "Operador",
+  "resourceType": "Tipo de recurso",
+  "resourceId": "ID do recurso",
+  "action": "Ação",
+  "beforeData": "Dados anteriores",
+  "afterData": "Dados posteriores",
+  "sensitiveLevel": "Nível de sensibilidade",
+  "requestId": "ID da solicitação",
+  "success": "Status",
+  "ipAddress": "Endereço IP",
+  "geoLocation": "Localização geográfica",
+  "failureReason": "Motivo da falha",
+  "userId": "ID do usuário",
+  "tenantName": "Nome do locatário",
+  "traceId": "ID de rastreamento",
+  "logHash": "Hash do log",
+  "signature": "Assinatura digital",
+  "sectionBasic": "Informações básicas",
+  "sectionOther": "Outras informações"
+}

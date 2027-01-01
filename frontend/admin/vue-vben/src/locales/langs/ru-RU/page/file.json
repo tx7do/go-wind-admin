@@ -1,0 +1,18 @@
+{
+  "moduleName": "Файл",
+  "fileName": "Исходное имя файла",
+  "saveFileName": "Имя в хранилище",
+  "bucketName": "Бакет",
+  "fileDirectory": "Каталог",
+  "provider": "Провайдер OSS",
+  "fileGuid": "GUID",
+  "extension": "Расширение",
+  "size": "Размер",
+  "createdBy": "Загрузил",
+  "createdAt": "Дата загрузки",
+  "button": {
+    "create": "Создать файл",
+    "upload": "Загрузить файл",
+    "download": "Скачать файл"
+  }
+}

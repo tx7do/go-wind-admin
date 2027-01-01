@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Verwaltung von Wörterbuchtypen",
+  "moduleName": "Wörterbuchtyp",
+  "typeName": "Typname",
+  "typeNamePlaceholder": "Typname eingeben",
+  "requiredTypeName": "Typname eingeben",
+  "typeCode": "Typcode",
+  "typeCodePlaceholder": "Typcode eingeben",
+  "requiredTypeCode": "Typcode eingeben",
+  "sortOrder": "Sortierung",
+  "sortOrderPlaceholder": "Sortierreihenfolge eingeben",
+  "status": "Status",
+  "requiredStatus": "Status auswählen",
+  "action": "Aktionen",
+  "create": "Typ erstellen",
+  "edit": "Typ aktualisieren",
+  "deleteConfirmTitle": "Löschen bestätigen",
+  "deleteConfirmDesc": "Dieses {{moduleName}} wirklich löschen?",
+  "createSuccess": "Erstellt",
+  "updateSuccess": "Erfolgreich aktualisiert",
+  "deleteSuccess": "Erfolgreich gelöscht",
+  "createFailed": "Erstellung fehlgeschlagen",
+  "updateFailed": "Aktualisierung fehlgeschlagen",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "selectTypeFirst": "Bitte wählen Sie zuerst links einen Wörterbuchtyp aus",
+  "dictTypeList": "Liste der Wörterbuchtypen",
+  "statusMap": {
+    "true": "Aktiviert",
+    "false": "Deaktiviert"
+  }
+}

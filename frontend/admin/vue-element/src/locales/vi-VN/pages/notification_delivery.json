@@ -1,0 +1,23 @@
+{
+  "createdAt": "Thời gian gửi",
+  "eventType": "Sự kiện nghiệp vụ",
+  "channel": "Kênh",
+  "target": "Đích gửi",
+  "targetMaskedHint": "Sổ cái chỉ lưu địa chỉ đã che, dùng dạng này để định vị người nhận khi xử lý sự cố",
+  "status": "Kết quả",
+  "attempts": "Số lần thử",
+  "requestId": "Yêu cầu phân phát",
+  "recipientUserId": "Người nhận",
+  "channelId": "Cấu hình kênh",
+  "relatedId": "Đối tượng liên kết",
+  "sentAt": "Thời gian hoàn tất",
+  "lastError": "Lý do thất bại",
+  "exportServerSuccess": "Đã bắt đầu tải xuống",
+  "exportServerFailed": "Xuất dữ liệu phía máy chủ thất bại",
+  "actions": "Thao tác",
+  "detail": "Chi tiết",
+  "detailTitle": "Chi tiết lịch sử gửi",
+  "sectionSummary": "Tổng quan gửi thông báo",
+  "sectionMeta": "Siêu dữ liệu liên kết",
+  "sectionError": "Lý do thất bại"
+}

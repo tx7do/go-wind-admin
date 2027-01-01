@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Фильтр столбцов",
+    "filterAll": "Все",
+    "filterReset": "Сбросить",
+    "refresh": "Обновить",
+    "search": "Поиск",
+    "batchImport": "Массовый импорт",
+    "fullscreen": "Полный экран",
+    "columnSetting": "Настройки столбцов"
+  },
+  "search": {
+    "expand": "Развернуть",
+    "collapse": "Свернуть"
+  },
+  "tableSelect": {
+    "placeholder": "Выберите",
+    "clear": "Очистить",
+    "selectedCount": "Выбрано: {count}",
+    "pleaseSelectData": "Выберите данные"
+  },
+  "export": {
+    "exportAll": "Экспортировать всё",
+    "csv": "CSV (разделитель — запятая)",
+    "xlsx": "Книга Excel",
+    "serverXlsx": "Полный экспорт на сервере (XLSX)",
+    "success": "Экспортировано строк: {count}",
+    "failed": "Ошибка экспорта"
+  },
+  "import": {
+    "title": "Импорт данных",
+    "file": "Файл",
+    "dragText": "Перетащите файл сюда или ",
+    "clickText": "нажмите для загрузки",
+    "fileTypeTip": "Файлы в формате *.xlsx / *.xls",
+    "downloadTemplate": "Скачать шаблон импорта"
+  },
+  "message": {
+    "selectDeleteItems": "Выберите элементы для удаления",
+    "confirmDelete": "Подтвердить удаление?",
+    "deleteSuccess": "Успешно удалено",
+    "noDeleteAction": "deleteAction не настроен",
+    "selectFields": "Выберите поля для экспорта",
+    "noExportsAction": "exportsAction не настроен",
+    "selectFile": "Выберите файл для импорта",
+    "noImportTemplate": "importTemplate не настроен",
+    "importSuccess": "Импорт выполнен успешно",
+    "noImportAction": "importAction не настроен",
+    "noImportsAction": "importsAction не настроен",
+    "noDataParsed": "Данные не распознаны",
+    "readFileFailed": "Не удалось прочитать файл",
+    "importFailed": "Ошибка импорта",
+    "noModifyAction": "modifyAction не настроен",
+    "noExportAction": "exportAction не настроен",
+    "operationSuccess": "Операция выполнена"
+  }
+}

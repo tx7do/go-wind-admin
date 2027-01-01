@@ -1,0 +1,10 @@
+{
+  "moduleName": "Berechtigungsgruppe",
+  "name": "Gruppenname",
+  "module": "Modul",
+  "parentId": "Übergeordnete Gruppe",
+  "button": {
+    "create": "Gruppe erstellen"
+  },
+  "moduleOther": "Sonstiges"
+}

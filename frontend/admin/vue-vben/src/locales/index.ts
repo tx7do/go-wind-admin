@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import {
   $t,
   $te,
+  configureLocales,
   setupI18n as coreSetup,
   loadLocalesMapFromDir,
 } from '@vben/locales';
@@ -19,12 +20,40 @@ import antdJaJPLocale from 'ant-design-vue/es/locale/ja_JP';
 import antdKoKRLocale from 'ant-design-vue/es/locale/ko_KR';
 import antdEsESLocale from 'ant-design-vue/es/locale/es_ES';
 import antdFrFRLocale from 'ant-design-vue/es/locale/fr_FR';
+import antdArSALocale from 'ant-design-vue/es/locale/ar_EG';
+import antdDeDELocale from 'ant-design-vue/es/locale/de_DE';
+import antdPtBRLocale from 'ant-design-vue/es/locale/pt_BR';
+import antdRuRULocale from 'ant-design-vue/es/locale/ru_RU';
+import antdViVNLocale from 'ant-design-vue/es/locale/vi_VN';
+import antdThTHLocale from 'ant-design-vue/es/locale/th_TH';
+import antdIdIDLocale from 'ant-design-vue/es/locale/id_ID';
 import dayjs from 'dayjs';
+
+import { useDirection } from '#/composables/use-direction';
 
 const antdLocale = ref<Locale>(antdDefaultLocale);
 
-// 7 语组件库语言包映射（记录类型：新增语言时类型检查会强制补齐）
-const antdLocales: Record<SupportedLanguagesType, Locale> = {
+export const appLocaleOptions = [
+  { label: '简体中文', value: 'zh-CN' },
+  { label: 'English', value: 'en-US' },
+  { label: '繁體中文', value: 'zh-TW' },
+  { label: '日本語', value: 'ja-JP' },
+  { label: '한국어', value: 'ko-KR' },
+  { label: 'Español', value: 'es-ES' },
+  { label: 'Français', value: 'fr-FR' },
+  { label: 'العربية', value: 'ar-SA', dir: 'rtl' as const },
+  { label: 'Deutsch', value: 'de-DE' },
+  { label: 'Português', value: 'pt-BR' },
+  { label: 'Русский', value: 'ru-RU' },
+  { label: 'Tiếng Việt', value: 'vi-VN' },
+  { label: 'ไทย', value: 'th-TH' },
+  { label: 'Bahasa Indonesia', value: 'id-ID' },
+];
+
+configureLocales(appLocaleOptions);
+
+// 14 语组件库语言包映射
+const antdLocales: Record<string, Locale> = {
   'zh-CN': antdDefaultLocale,
   'en-US': antdEnLocale,
   'zh-TW': antdZhTWLocale,
@@ -32,11 +61,18 @@ const antdLocales: Record<SupportedLanguagesType, Locale> = {
   'ko-KR': antdKoKRLocale,
   'es-ES': antdEsESLocale,
   'fr-FR': antdFrFRLocale,
+  'ar-SA': antdArSALocale,
+  'de-DE': antdDeDELocale,
+  'pt-BR': antdPtBRLocale,
+  'ru-RU': antdRuRULocale,
+  'vi-VN': antdViVNLocale,
+  'th-TH': antdThTHLocale,
+  'id-ID': antdIdIDLocale,
 };
 
-// dayjs 语言包加载器（Record 保证每个受支持语言都有分支，未知值回落英语）
+// dayjs 语言包加载器
 const dayjsLocaleLoaders: Record<
-  SupportedLanguagesType,
+  string,
   () => Promise<{ default: unknown }>
 > = {
   'zh-CN': () => import('dayjs/locale/zh-cn'),
@@ -46,6 +82,13 @@ const dayjsLocaleLoaders: Record<
   'ko-KR': () => import('dayjs/locale/ko'),
   'es-ES': () => import('dayjs/locale/es'),
   'fr-FR': () => import('dayjs/locale/fr'),
+  'ar-SA': () => import('dayjs/locale/ar-sa'),
+  'de-DE': () => import('dayjs/locale/de'),
+  'pt-BR': () => import('dayjs/locale/pt-br'),
+  'ru-RU': () => import('dayjs/locale/ru'),
+  'vi-VN': () => import('dayjs/locale/vi'),
+  'th-TH': () => import('dayjs/locale/th'),
+  'id-ID': () => import('dayjs/locale/id'),
 };
 
 const modules = import.meta.glob('./langs/**/*.json');
@@ -111,6 +154,9 @@ async function loadMessages(lang: SupportedLanguagesType) {
  * @param lang
  */
 async function loadThirdPartyMessage(lang: SupportedLanguagesType) {
+  const { setDirection } = useDirection();
+  const matched = appLocaleOptions.find((item) => item.value === lang);
+  if (matched) setDirection(matched.dir === 'rtl' ? 'rtl' : 'ltr');
   await Promise.all([loadAntdLocale(lang), loadDayjsLocale(lang)]);
 }
 
@@ -120,6 +166,7 @@ async function loadThirdPartyMessage(lang: SupportedLanguagesType) {
  */
 async function loadDayjsLocale(lang: SupportedLanguagesType) {
   const loader = dayjsLocaleLoaders[lang] ?? dayjsLocaleLoaders['en-US'];
+  if (!loader) return;
   try {
     // dayjs 语言包是 CJS（module.exports = locale），ESM 动态 import 后在 .default 上
     const locale = (await loader())?.default;

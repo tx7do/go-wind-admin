@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "المستأجر أو اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى",
+  "captchaInvalid": "رمز التحقق غير صحيح، يرجى المحاولة مرة أخرى",
+  "tooManyAttempts": "محاولات تسجيل دخول فاشلة كثيرة جداً، يُرجى المحاولة لاحقاً",
+  "captchaRequiredReason": "يرجى إكمال التحقق من الرمز الأمني أولاً",
+  "platformLogin": "دخول المنصة",
+  "tenantLogin": "تسجيل دخول المستأجر",
+  "tenantCodePlaceholder": "يرجى إدخال رمز المستأجر",
+  "tenantCodeRequired": "يرجى إدخال رمز المستأجر",
+  "capsLockOn": "مفتاح Caps Lock قيد التشغيل",
+  "contactAdminHint": "إذا كنت بحاجة لفتح حساب أو تعديله، يرجى التواصل مع مدير النظام",
+  "brandFeatureTenant": "عزل المستأجرين",
+  "brandFeatureRbac": "صلاحيات دقيقة (RBAC)",
+  "brandFeatureAi": "المساعد الذكي AI",
+  "brandFeatureAudit": "تدقيق شامل",
+  "orDivider": "أو",
+  "ssoFailed": "فشل تسجيل الدخول عبر SSO",
+  "ssoBackToLogin": "العودة إلى صفحة تسجيل الدخول",
+  "ssoRedirecting": "جارٍ تسجيل الدخول عبر SSO، سيتم التوجيه قريبًا…"
+}

@@ -1,0 +1,13 @@
+{
+  "moduleName": "parâmetro",
+  "name": "Nome do parâmetro",
+  "key": "Chave do parâmetro",
+  "value": "Valor do parâmetro",
+  "valueType": "Tipo de valor",
+  "isBuiltIn": "Parâmetro integrado",
+  "builtInTag": "Integrado",
+  "customTag": "Personalizado",
+  "button": {
+    "create": "Nova configuração"
+  }
+}

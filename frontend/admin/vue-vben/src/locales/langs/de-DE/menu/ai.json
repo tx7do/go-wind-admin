@@ -1,0 +1,9 @@
+{
+  "moduleName": "KI-Assistent",
+  "agents": "Agent-Apps",
+  "chat": "KI-Assistent",
+  "providers": "KI-Anbieter",
+  "knowledge": "Wissensdatenbanken",
+  "query": "KI-Abfrage",
+  "usage": "Nutzung"
+}

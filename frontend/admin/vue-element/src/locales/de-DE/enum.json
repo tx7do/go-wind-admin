@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "Aktiviert",
+    "false": "Deaktiviert"
+  },
+  "successStatus": {
+    "success": "Erfolgreich",
+    "failed": "Fehlgeschlagen"
+  },
+  "status": {
+    "ON": "Ein",
+    "OFF": "Schließen"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Zeichenkette",
+      "BOOL": "Boolesch",
+      "INT": "Ganzzahl"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Suchen",
+      "INSERT": "Einfügen",
+      "UPDATE": "Aktualisieren",
+      "DELETE": "Löschen",
+      "VIEW": "Anzeigen",
+      "BULK_READ": "Massenlesung",
+      "EXPORT": "Exportieren",
+      "IMPORT": "Importieren",
+      "DDL_CREATE": "DDL Create",
+      "DDL_ALTER": "DDL Alter",
+      "DDL_DROP": "DDL Drop",
+      "METADATA_READ": "Metadaten lesen",
+      "SCAN": "Scannen",
+      "ADMIN_OPERATION": "Admin-Vorgang",
+      "OTHER": "Sonstiges"
+    },
+    "dataCategory": {
+      "USER_DATA": "Benutzerdaten",
+      "ORG_DATA": "Organisationsdaten",
+      "ACCESS_CONTROL": "Zugriffssteuerung",
+      "TENANT_DATA": "Mandantendaten",
+      "MESSAGE_DATA": "Nachrichten",
+      "AUDIT_LOG": "Audit-Protokolle",
+      "SYSTEM_CONFIG": "Systemkonfiguration",
+      "UNKNOWN": "Sonstiges"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Lokaler Speicher",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "Testmandant",
+      "PAID": "Kostenpflichtiger Mandant",
+      "INTERNAL": "Interner Mandant",
+      "PARTNER": "Partnermandant",
+      "CUSTOM": "Individueller Mandant"
+    },
+    "status": {
+      "ON": "Normal",
+      "OFF": "Deaktiviert",
+      "EXPIRED": "Ablaufen",
+      "FREEZE": "Sperren"
+    },
+    "auditStatus": {
+      "PENDING": "In Prüfung",
+      "APPROVED": "Genehmigt",
+      "REJECTED": "Abgelehnt"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "Konzern",
+      "DIVISION": "Bereich",
+      "DEPARTMENT": "Abteilung",
+      "TEAM": "Team",
+      "PROJECT": "Projekt",
+      "COMMITTEE": "Ausschuss",
+      "REGION": "Regionalzentrum",
+      "SUBSIDIARY": "Tochtergesellschaft",
+      "BRANCH": "Niederlassung",
+      "OTHER": "Sonstiges"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Mitarbeiter",
+      "LEADER": "Leiter",
+      "MANAGER": "Manager",
+      "INTERN": "Praktikant",
+      "CONTRACT": "Vertrag",
+      "OTHER": "Sonstiges"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Sperrliste",
+      "WHITELIST": "Whitelist"
+    },
+    "method": {
+      "IP": "IP-Adresse",
+      "REGION": "Region",
+      "TIME": "Zeit",
+      "DEVICE": "Gerät"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Katalog",
+      "MENU": "Menü",
+      "BUTTON": "Schaltfläche",
+      "EMBEDDED": "Eingebettet",
+      "LINK": "Link"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Periodische Aufgabe",
+      "Delay": "Verzögerung",
+      "WaitResult": "Aufgabe: Auf Ergebnis warten"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Erfolgreich",
+      "FAILED": "Fehlgeschlagen",
+      "PARTIAL": "Teilweise",
+      "LOCKED": "Gesperrt"
+    },
+    "actionType": {
+      "LOGIN": "Anmelden",
+      "LOGOUT": "Abmelden",
+      "SESSION_EXPIRED": "Sitzung abgelaufen",
+      "KICKED_OUT": "Abgemeldet",
+      "PASSWORD_RESET": "Passwort zurücksetzen"
+    },
+    "riskLevel": {
+      "LOW": "Niedriges Risiko",
+      "MEDIUM": "Mittleres Risiko",
+      "HIGH": "Hohes Risiko"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Anmeldung fehlgeschlagen",
+      "UNKNOWN_USER": "Unbekannter Benutzer",
+      "ANONYMOUS_LOGIN": "Anonyme Anmeldung",
+      "UNKNOWN_DEVICE": "Unbekanntes Gerät",
+      "MFA_FAILED": "MFA-Verifizierung fehlgeschlagen",
+      "MFA_UNVERIFIED": "MFA nicht verifiziert",
+      "IP_MISSING": "IP fehlt",
+      "INTERNAL_IP": "Interne IP",
+      "EXTERNAL_IP": "Externe IP",
+      "PASSWORD_FAILURE": "Falsches Passwort",
+      "MFA_FAILURE_REASON": "MFA-Fehlergrund",
+      "NO_SESSION": "Keine Sitzung",
+      "NO_REQUEST_ID": "Anfrage-ID fehlt",
+      "HIGH_RISK_SCORE": "Hohe Risikobewertung",
+      "MEDIUM_RISK_SCORE": "Mittlere Risikobewertung",
+      "LOW_RISK_SCORE": "Niedrige Risikobewertung"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Erstellen",
+      "UPDATE": "Aktualisieren",
+      "DELETE": "Löschen",
+      "READ": "Lesen",
+      "ASSIGN": "Zuweisen",
+      "UNASSIGN": "Zuweisung aufheben",
+      "EXPORT": "Exportieren",
+      "IMPORT": "Importieren",
+      "OTHER": "Sonstiges"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Zuweisen",
+      "REVOKE": "Widerrufen",
+      "UPDATE": "Aktualisieren",
+      "RESET": "Zurücksetzen",
+      "CREATE": "Erstellen",
+      "DELETE": "Löschen",
+      "ASSIGN": "Zuweisen",
+      "UNASSIGN": "Zuweisung aufheben",
+      "BULK_GRANT": "Massenzuweisung",
+      "BULK_REVOKE": "Massenwiderruf",
+      "EXPIRE": "Ablaufen",
+      "SUSPEND": "Sperren",
+      "RESUME": "Wiederherstellen",
+      "ROLLBACK": "Zurücksetzen",
+      "OTHER": "Sonstiges"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Entwurf",
+      "PUBLISHED": "Veröffentlicht",
+      "SCHEDULED": "Geplant",
+      "REVOKED": "Zurückgezogen",
+      "ARCHIVED": "Archiviert",
+      "DELETED": "Gelöscht"
+    },
+    "type": {
+      "NOTIFICATION": "Benachrichtigung",
+      "PRIVATE": "Direktnachricht",
+      "GROUP": "Gruppenchat"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Gesendet",
+      "RECEIVED": "Empfangen",
+      "READ": "Gelesen",
+      "REVOKED": "Zurückgezogen",
+      "DELETED": "Gelöscht"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Passwort-Reset-Code",
+      "CONTACT_BIND_CODE": "Kontakt-Bindungscode",
+      "PHONE_BIND_CODE": "Code zur Telefonverknüpfung",
+      "CHANNEL_TEST_EMAIL": "Kanal-Test-E-Mail",
+      "CHANNEL_TEST_SMS": "SMS-Kanal testen",
+      "CHANNEL_TEST_EXT": "EXT-Kanaltest",
+      "INTERNAL_MESSAGE": "Nachricht",
+      "MONITOR_ALERT": "Überwachungswarnungen",
+      "PLAN_EXPIRING": "Tarif läuft bald ab",
+      "QUOTA_EXCEEDED": "Kontingent überschritten",
+      "APPROVAL_FINISHED": "Genehmigung abgeschlossen",
+      "EVENT_TYPE_UNSPECIFIED": "Nicht angegeben"
+    },
+    "channel": {
+      "EMAIL": "E-Mail",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Nachricht",
+      "EXT": "Erweitert",
+      "CHANNEL_UNSPECIFIED": "Nicht angegeben"
+    },
+    "status": {
+      "SENDING": "Wird gesendet",
+      "SENT": "Zugestellt",
+      "FAILED": "Senden fehlgeschlagen",
+      "SKIPPED": "Kanal nicht konfiguriert",
+      "DELIVERY_STATUS_UNSPECIFIED": "Nicht angegeben"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Passwort-Reset-Code",
+      "CONTACT_BIND_CODE": "Kontakt-Bindungscode",
+      "PHONE_BIND_CODE": "Code zur Telefonverknüpfung",
+      "CHANNEL_TEST_EMAIL": "Kanal-Test-E-Mail",
+      "CHANNEL_TEST_SMS": "SMS-Kanal testen",
+      "CHANNEL_TEST_EXT": "EXT-Kanaltest",
+      "INTERNAL_MESSAGE": "Nachricht",
+      "MONITOR_ALERT": "Überwachungswarnungen",
+      "PLAN_EXPIRING": "Tarif läuft bald ab",
+      "QUOTA_EXCEEDED": "Kontingent überschritten",
+      "APPROVAL_FINISHED": "Genehmigung abgeschlossen"
+    },
+    "channel": {
+      "EMAIL": "E-Mail",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Nachricht",
+      "EXT": "Erweitert"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "Normal",
+      "DISABLED": "Deaktiviert",
+      "PENDING": "In Prüfung",
+      "LOCKED": "Gesperrt",
+      "EXPIRED": "Ablaufen",
+      "CLOSED": "Schließen"
+    }
+  },
+  "gender": {
+    "SECRET": "Vertraulich",
+    "MALE": "Männlich",
+    "FEMALE": "Weiblich"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "Öffentlich",
+    "INTERNAL": "Intern",
+    "CONFIDENTIAL": "Vertraulich",
+    "SECRET": "Streng geheim"
+  },
+  "loginMethod": {
+    "PASSWORD": "Passwort",
+    "SMS_CODE": "SMS-Bestätigungscode",
+    "QR_CODE": "QR-Code",
+    "OIDC_SOCIAL": "OIDC/Social-Login",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "Biometrie"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Kostenlos",
+      "STANDARD": "Standard",
+      "ENTERPRISE": "Enterprise",
+      "PLAN_VERSION_UNSPECIFIED": "Nicht angegeben"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Anmeldung blockieren",
+      "FREEZE": "Sperren",
+      "READONLY": "Schreibgeschützt",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "Nicht angegeben"
+    },
+    "quotaType": {
+      "API_CALL": "API-Aufrufe",
+      "STORAGE": "Speicher",
+      "USER_LIMIT": "Benutzerlimit",
+      "AI_TOKENS": "KI-Tokens",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "Nicht angegeben"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Dashboard",
+    "OPM": "Organisation & Personal",
+    "SYSTEM": "Systemkonfiguration",
+    "DICT": "Wörterbücher",
+    "TENANT": "Mandanten",
+    "PERMISSION": "Berechtigungen",
+    "LOG": "Audit-Protokolle",
+    "INTERNAL_MESSAGE": "Nachrichten",
+    "FILE": "Dateien",
+    "TASK": "Aufgabenplaner",
+    "WORKFLOW": "Workflow",
+    "AI": "KI-Assistent",
+    "PRINT": "Drucken"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "Alle",
+      "SELECTED_UNITS": "Benutzerdefiniert",
+      "UNIT_AND_CHILD": "Abteilung und Unterabteilungen",
+      "UNIT_ONLY": "Nur eigene Abteilung",
+      "SELF": "Nur eigene Daten"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Probezeit",
+      "ACTIVE": "Aktiv",
+      "LEAVE": "Ausgeschieden",
+      "RESIGNED": "Gekündigt",
+      "TERMINATED": "Gekündigt",
+      "EXPIRED": "Abgelaufen"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "Überwachungswarnungen",
+      "INTERNAL_MESSAGE": "In-App-Broadcast",
+      "PLAN_EXPIRING": "Tarif läuft bald ab",
+      "QUOTA_EXCEEDED": "Kontingent überschritten"
+    },
+    "channel": {
+      "INTERNAL": "Nachricht",
+      "EMAIL": "E-Mail",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

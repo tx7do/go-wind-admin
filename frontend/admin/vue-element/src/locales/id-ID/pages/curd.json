@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Filter Kolom",
+    "filterAll": "Semua",
+    "filterReset": "Atur Ulang",
+    "refresh": "Segarkan",
+    "search": "Cari",
+    "batchImport": "Impor Massal",
+    "fullscreen": "Layar Penuh",
+    "columnSetting": "Pengaturan Kolom"
+  },
+  "search": {
+    "expand": "Bentangkan",
+    "collapse": "Ciutkan"
+  },
+  "tableSelect": {
+    "placeholder": "Silakan pilih",
+    "clear": "Kosongkan",
+    "selectedCount": "{count} dipilih",
+    "pleaseSelectData": "Silakan pilih data"
+  },
+  "export": {
+    "exportAll": "Ekspor Semua",
+    "csv": "CSV (Dipisahkan Koma)",
+    "xlsx": "Buku Kerja Excel",
+    "serverXlsx": "Ekspor Penuh Server (XLSX)",
+    "success": "Berhasil mengekspor {count} baris",
+    "failed": "Ekspor gagal"
+  },
+  "import": {
+    "title": "Impor Data",
+    "file": "File",
+    "dragText": "Letakkan file di sini, atau ",
+    "clickText": "Klik untuk mengunggah",
+    "fileTypeTip": "File format *.xlsx / *.xls",
+    "downloadTemplate": "Unduh Templat Impor"
+  },
+  "message": {
+    "selectDeleteItems": "Silakan pilih item yang akan dihapus",
+    "confirmDelete": "Konfirmasi Hapus?",
+    "deleteSuccess": "Berhasil dihapus",
+    "noDeleteAction": "deleteAction belum dikonfigurasi",
+    "selectFields": "Silakan pilih kolom yang akan diekspor",
+    "noExportsAction": "exportsAction belum dikonfigurasi",
+    "selectFile": "Silakan pilih file yang akan diimpor",
+    "noImportTemplate": "importTemplate belum dikonfigurasi",
+    "importSuccess": "Impor berhasil",
+    "noImportAction": "importAction belum dikonfigurasi",
+    "noImportsAction": "importsAction belum dikonfigurasi",
+    "noDataParsed": "Tidak ada data yang terurai",
+    "readFileFailed": "Gagal membaca file",
+    "importFailed": "Impor gagal",
+    "noModifyAction": "modifyAction belum dikonfigurasi",
+    "noExportAction": "exportAction belum dikonfigurasi",
+    "operationSuccess": "Operasi berhasil"
+  }
+}

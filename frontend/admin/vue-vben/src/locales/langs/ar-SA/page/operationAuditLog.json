@@ -1,0 +1,23 @@
+{
+  "moduleName": "سجلات العمليات",
+  "createdAt": "وقت السجل",
+  "username": "المنفّذ",
+  "resourceType": "نوع المورد",
+  "resourceId": "معرّف المورد",
+  "action": "إجراء",
+  "beforeData": "البيانات قبل التغيير",
+  "afterData": "البيانات بعد التغيير",
+  "sensitiveLevel": "مستوى الحساسية",
+  "requestId": "معرّف الطلب",
+  "success": "حالة العملية",
+  "ipAddress": "عنوان IP",
+  "geoLocation": "الموقع الجغرافي",
+  "failureReason": "سبب الفشل",
+  "userId": "معرّف المستخدم",
+  "tenantName": "اسم المستأجر",
+  "traceId": "معرّف التتبع",
+  "logHash": "تجزئة السجل (Hash)",
+  "signature": "التوقيع الرقمي",
+  "sectionBasic": "المعلومات الأساسية",
+  "sectionOther": "معلومات أخرى"
+}

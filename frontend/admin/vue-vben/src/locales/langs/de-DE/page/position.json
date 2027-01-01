@@ -1,0 +1,17 @@
+{
+  "moduleName": "Position",
+  "name": "Positionsname",
+  "parentId": "Übergeordnete Position",
+  "orgUnit": "Organisation",
+  "orgUnitId": "Organisations-ID",
+  "orgUnitName": "Organisationsname",
+  "description": "Aufgabenbeschreibung",
+  "type": "Positionstyp",
+  "code": "Eindeutiger Code",
+  "headcount": "Planstellen",
+  "button": {
+    "create": "Position erstellen"
+  },
+  "sectionBasicInfo": "Basisinformationen",
+  "sectionDescriptionRemark": "Beschreibung & Notizen"
+}

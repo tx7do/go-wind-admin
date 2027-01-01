@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menü",
+  "sync": "Menüs synchronisieren",
+  "syncConfirm": "Die aktuellen Frontend-Routen werden inkrementell in die Backend-Menüs zusammengeführt: fehlende Menüs werden angelegt, vorhandene an Ort und Stelle aktualisiert (Menü-IDs und Rollenzuweisungen bleiben erhalten); zusätzliche Backend-Menüs bleiben erhalten. Fortfahren?",
+  "name": "Name",
+  "type": "Typ",
+  "title": "Titel",
+  "parentId": "Übergeordnete ID",
+  "order": "Sortierung",
+  "icon": "Icon",
+  "path": "Pfad",
+  "component": "Komponente",
+  "authority": "Berechtigungsschlüssel",
+  "advancedSettings": "Erweiterte Einstellungen",
+  "keepAlive": "Seite im Cache halten",
+  "affixTab": "Tab anheften",
+  "hideInMenu": "Im Menü ausblenden",
+  "hideChildrenInMenu": "Untermenüs ausblenden",
+  "hideInBreadcrumb": "In Breadcrumb ausblenden",
+  "hideInTab": "Im Tab ausblenden",
+  "createdAt": "Erstellt am",
+  "button": {
+    "create": "Menü erstellen",
+    "update": "Menü aktualisieren"
+  }
+}

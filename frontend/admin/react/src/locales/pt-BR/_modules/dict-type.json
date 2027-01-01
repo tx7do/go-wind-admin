@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Gerenciamento de tipos de dicionário",
+  "moduleName": "Tipo de dicionário",
+  "typeName": "Nome do tipo",
+  "typeNamePlaceholder": "Digite o nome do tipo",
+  "requiredTypeName": "Digite o nome do tipo",
+  "typeCode": "Código do tipo",
+  "typeCodePlaceholder": "Digite o código do tipo",
+  "requiredTypeCode": "Digite o código do tipo",
+  "sortOrder": "Ordem de exibição",
+  "sortOrderPlaceholder": "Digite a ordem",
+  "status": "Status",
+  "requiredStatus": "Selecione o status",
+  "action": "Ações",
+  "create": "Criar tipo",
+  "edit": "Atualizar tipo",
+  "deleteConfirmTitle": "Confirmar exclusão",
+  "deleteConfirmDesc": "Tem certeza de que deseja excluir este {{moduleName}}?",
+  "createSuccess": "Criado com sucesso",
+  "updateSuccess": "Atualizado com sucesso",
+  "deleteSuccess": "Excluído com sucesso",
+  "createFailed": "Falha ao criar",
+  "updateFailed": "Falha ao atualizar",
+  "deleteFailed": "Falha ao excluir",
+  "selectTypeFirst": "Selecione primeiro um tipo de dicionário à esquerda",
+  "dictTypeList": "Lista de tipos de dicionário",
+  "statusMap": {
+    "true": "Ativado",
+    "false": "Desabilitado"
+  }
+}

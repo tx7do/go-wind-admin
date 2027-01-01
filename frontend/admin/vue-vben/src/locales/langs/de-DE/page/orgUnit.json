@@ -1,0 +1,29 @@
+{
+  "moduleName": "Organisationsliste",
+  "name": "Organisationsname",
+  "code": "Eindeutiger Code",
+  "parentId": "Übergeordnete Organisation",
+  "type": "Organisationstyp",
+  "isLegalEntity": "Ist juristische Person",
+  "businessScope": "Geschäftsbereich",
+  "registrationNumber": "Registernummer",
+  "taxId": "Steuernummer",
+  "address": "Adresse",
+  "phone": "Telefon",
+  "email": "Kontakt-E-Mail",
+  "timezone": "Zeitzone",
+  "country": "Ländercode",
+  "leaderId": "Verantwortlichen-ID",
+  "leaderName": "Name des Verantwortlichen",
+  "contactUserId": "Ansprechpartner-ID",
+  "contactUserName": "Name des Ansprechpartners",
+  "description": "Beschreibung",
+  "button": {
+    "create": "Organisation erstellen"
+  },
+  "currentSelection": "Aktuelle Auswahl",
+  "allUnits": "Alle Einheiten",
+  "sectionBasicInfo": "Basisinformationen",
+  "sectionBusinessInfo": "Unternehmensdaten",
+  "sectionDescriptionRemark": "Beschreibung & Notizen"
+}

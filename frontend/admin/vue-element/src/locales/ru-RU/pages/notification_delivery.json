@@ -1,0 +1,23 @@
+{
+  "createdAt": "Время доставки",
+  "eventType": "Событие",
+  "channel": "Канал",
+  "target": "Получатель",
+  "targetMaskedHint": "В журнале хранятся только маскированные адреса; используйте этот формат для поиска получателя",
+  "status": "Результат",
+  "attempts": "Попытки",
+  "requestId": "Запрос на отправку",
+  "recipientUserId": "Получатель",
+  "channelId": "Настройка канала",
+  "relatedId": "Связанный объект",
+  "sentAt": "Завершено",
+  "lastError": "Причина сбоя",
+  "exportServerSuccess": "Скачивание началось",
+  "exportServerFailed": "Ошибка экспорта на сервере",
+  "actions": "Действия",
+  "detail": "Подробнее",
+  "detailTitle": "Детали доставки",
+  "sectionSummary": "Сводка доставки",
+  "sectionMeta": "Метаданные",
+  "sectionError": "Причина сбоя"
+}

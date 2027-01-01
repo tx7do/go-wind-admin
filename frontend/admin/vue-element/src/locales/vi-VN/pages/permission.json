@@ -1,0 +1,13 @@
+{
+  "moduleName": "Quyền hạn",
+  "name": "Tên quyền",
+  "code": "Mã quyền",
+  "groupId": "Nhóm trực thuộc",
+  "groupName": "Tên nhóm",
+  "menuIds": "Menu liên kết",
+  "apiIds": "API liên kết",
+  "syncPermissions": "Đồng bộ quyền",
+  "onlySelected": "Chỉ xem đã chọn ({count})",
+  "searchMenuPlaceholder": "Tìm tên menu...",
+  "searchApiPlaceholder": "Tìm phương thức, đường dẫn hoặc mô tả..."
+}

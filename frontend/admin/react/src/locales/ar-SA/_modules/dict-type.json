@@ -1,0 +1,31 @@
+{
+  "pageTitle": "إدارة أنواع القواميس",
+  "moduleName": "نوع القاموس",
+  "typeName": "اسم النوع",
+  "typeNamePlaceholder": "يرجى إدخال اسم النوع",
+  "requiredTypeName": "يرجى إدخال اسم النوع",
+  "typeCode": "رمز النوع",
+  "typeCodePlaceholder": "يرجى إدخال رمز النوع",
+  "requiredTypeCode": "يرجى إدخال رمز النوع",
+  "sortOrder": "الترتيب",
+  "sortOrderPlaceholder": "يرجى إدخال الترتيب",
+  "status": "الحالة",
+  "requiredStatus": "اختر الحالة",
+  "action": "الإجراءات",
+  "create": "إنشاء نوع",
+  "edit": "تحديث النوع",
+  "deleteConfirmTitle": "تأكيد الحذف",
+  "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف {{moduleName}} هذا؟",
+  "createSuccess": "تم الإنشاء",
+  "updateSuccess": "تم التحديث بنجاح",
+  "deleteSuccess": "تم الحذف بنجاح",
+  "createFailed": "فشل الإنشاء",
+  "updateFailed": "فشل التحديث",
+  "deleteFailed": "فشل الحذف",
+  "selectTypeFirst": "يرجى اختيار نوع قاموس من القائمة اليمنى أولاً",
+  "dictTypeList": "قائمة أنواع القواميس",
+  "statusMap": {
+    "true": "مفعّل",
+    "false": "معطّل"
+  }
+}

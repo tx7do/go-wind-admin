@@ -1,0 +1,7 @@
+{
+  "moduleName": "Benachrichtigungen",
+  "channels": "Kanäle",
+  "rules": "Routing-Regeln",
+  "deliveries": "Zustellungen",
+  "templates": "Vorlagen"
+}

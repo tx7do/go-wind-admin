@@ -1,0 +1,16 @@
+{
+  "accessKeys": "OpenAPI-Anmeldedaten",
+  "backupArchives": "Backups",
+  "configs": "Konfigurationen",
+  "dict": "Wörterbücher",
+  "files": "Dateien",
+  "languages": "Sprachen",
+  "login-policies": "Anmelderichtlinie",
+  "monitor-alerts": "Überwachungswarnungen",
+  "online-sessions": "Online-Benutzer",
+  "print-templates": "Druckvorlagen",
+  "scripts": "Skripte",
+  "server-monitor": "Server-Monitor",
+  "system": "System",
+  "tasks": "Aufgaben"
+}

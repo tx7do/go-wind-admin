@@ -1,0 +1,15 @@
+{
+  "moduleName": "إدارة النظام",
+  "dict": "إدارة القواميس",
+  "file": "إدارة الملفات",
+  "task": "إدارة المهام",
+  "loginPolicy": "سياسة تسجيل الدخول",
+  "language": "إدارة اللغات",
+  "onlineSessions": "المستخدمون المتصلون",
+  "serverMonitor": "مراقبة الخادم",
+  "scripts": "إدارة السكربتات",
+  "config": "إدارة المعاملات",
+  "printTemplates": "قوالب الطباعة",
+  "accessKeys": "بيانات اعتماد OpenAPI",
+  "monitorAlerts": "تنبيهات المراقبة"
+}

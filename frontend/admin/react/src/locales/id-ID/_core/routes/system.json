@@ -1,0 +1,16 @@
+{
+  "accessKeys": "Kredensial API",
+  "backupArchives": "Cadangan",
+  "configs": "Manajemen Parameter",
+  "dict": "Manajemen Kamus",
+  "files": "Manajemen File",
+  "languages": "Manajemen Bahasa",
+  "login-policies": "Kebijakan Masuk",
+  "monitor-alerts": "Peringatan Pemantauan",
+  "online-sessions": "Pengguna Daring",
+  "print-templates": "Templat Cetak",
+  "scripts": "Manajemen Skrip",
+  "server-monitor": "Pemantauan Server",
+  "system": "Manajemen Sistem",
+  "tasks": "Manajemen Tugas"
+}

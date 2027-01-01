@@ -1,0 +1,25 @@
+{
+  "moduleName": "Quyền hạn",
+  "name": "Tên quyền",
+  "code": "Mã quyền",
+  "path": "Đường dẫn cây",
+  "groupId": "Nhóm",
+  "groupName": "Tên nhóm",
+  "menuIds": "Menu liên kết",
+  "apiIds": "API liên kết",
+  "menuIdsPlaceholder": "Chọn menu liên quan",
+  "apiIdsPlaceholder": "Chọn API liên quan",
+  "treeExpandAll": "Mở rộng",
+  "treeCollapseAll": "Thu gọn",
+  "selectAll": "Chọn tất cả",
+  "deselectAll": "Bỏ chọn",
+  "description": "Mô tả quyền",
+  "button": {
+    "create": "Tạo quyền",
+    "syncPermissions": "Đồng bộ quyền"
+  },
+  "searchPlaceholder": "Tìm từ khóa...",
+  "onlySelected": "Chỉ xem đã chọn ({count})",
+  "searchMenuPlaceholder": "Tìm tên menu...",
+  "searchApiPlaceholder": "Tìm phương thức, đường dẫn hoặc mô tả..."
+}

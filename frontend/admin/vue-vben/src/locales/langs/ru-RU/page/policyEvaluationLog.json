@@ -1,0 +1,23 @@
+{
+  "moduleName": "Журнал оценки политик",
+  "createdAt": "Время записи",
+  "result": "Результат",
+  "policyId": "ID политики",
+  "permissionId": "ID права",
+  "userId": "ID пользователя",
+  "membershipId": "ID членства",
+  "requestMethod": "Метод",
+  "requestPath": "Путь запроса",
+  "tenantId": "ID арендатора",
+  "ipAddress": "IP-адрес",
+  "traceId": "ID трассировки",
+  "effectDetails": "Детали эффекта",
+  "evaluationContext": "Контекст оценки",
+  "scopeSql": "Сгенерированный SQL",
+  "logHash": "Хэш журнала",
+  "signature": "Цифровая подпись",
+  "sectionBasic": "Основная информация",
+  "sectionOther": "Дополнительная информация",
+  "resultPass": "Разрешить",
+  "resultDenied": "Отказать"
+}

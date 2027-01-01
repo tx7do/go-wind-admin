@@ -1,0 +1,162 @@
+{
+  "themeToggle": "تبديل السمة",
+  "languageToggle": "تبديل اللغة",
+  "sizeSelect": {
+    "tooltip": "حجم المكون",
+    "default": "افتراضي",
+    "small": "مضغوط",
+    "message": {
+      "success": "تم التبديل بنجاح"
+    }
+  },
+  "theme": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "auto": "تلقائي"
+  },
+  "title": "نظام إدارة للمؤسسات",
+  "subtitle": "توفير حلول إدارية آمنة وفعّالة وقابلة للتوسع لدعم التحول الرقمي للمؤسسات ونمو الأعمال.",
+  "features": {
+    "badge": "جاهز للمؤسسات",
+    "item1": "مصادقة موحدة للهوية وإدارة الصلاحيات",
+    "item2": "يدعم وضع تعدد المستأجرين وعزل البيانات",
+    "item3": "أمان البيانات وتدقيق العمليات",
+    "item4": "قابلية توسع مرنة وبنية عالية التوافر"
+  },
+  "brand": {
+    "version": "الإصدار",
+    "multiTenant": "تعدد المستأجرين"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "نظام GoWind للإدارة",
+    "brandDesc": "نظام إدارة مؤسسي جاهز للاستخدام",
+    "welcomeTitle": "مرحباً بعودتك",
+    "welcomeSubtitle": "يرجى إدخال بيانات حسابك لتسجيل الدخول إلى النظام",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "تسجيل الدخول",
+    "username": "اسم المستخدم / البريد الإلكتروني / رقم الجوال",
+    "usernameLabel": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "passwordLabel": "كلمة المرور",
+    "tenantCode": "رمز المستأجر (اتركه فارغاً للدخول إلى المنصة)",
+    "tenantCodeLabel": "رمز المستأجر",
+    "tenantCodePlaceholder": "يرجى إدخال رمز المستأجر",
+    "platformLogin": "دخول المنصة",
+    "tenantLogin": "تسجيل دخول المستأجر",
+    "contactAdminHint": "إذا كنت بحاجة لفتح حساب أو تعديله، يرجى التواصل مع مدير النظام",
+    "brandFeatureTenant": "عزل المستأجرين",
+    "brandFeatureRbac": "صلاحيات دقيقة (RBAC)",
+    "brandFeatureAi": "المساعد الذكي AI",
+    "brandFeatureAudit": "تدقيق شامل",
+    "captchaCode": "رمز التحقق",
+    "captchaRefresh": "انقر لتحديث رمز التحقق",
+    "capsLock": "مفتاح Caps Lock مفعّل",
+    "rememberMe": "تذكرني",
+    "forgetPassword": "نسيت كلمة المرور",
+    "noAccount": "ليس لديك حساب؟",
+    "reg": "تسجيل",
+    "otherLoginMethods": "طرق تسجيل دخول أخرى",
+    "agree": "لقد قرأت وأوافق على",
+    "userAgreement": "اتفاقية المستخدم",
+    "mfaTitle": "المصادقة متعددة العوامل",
+    "mfaDesc": "يرجى إدخال رمز التحقق المكوّن من 6 أرقام المعروض في تطبيق المصادقة للمتابعة.",
+    "mfaCodePlaceholder": "يرجى إدخال رمز التحقق المكوّن من 6 أرقام",
+    "mfaCodeRequired": "يرجى إدخال رمز التحقق",
+    "mfaCodeFormatError": "يجب أن يكون رمز التحقق مكوّناً من 6 أرقام",
+    "mfaVerify": "تحقق",
+    "mfaCancel": "إلغاء",
+    "mfaVerifyFailed": "فشل التحقق من MFA",
+    "mfaNotRequired": "لا يوجد تحدي مصادقة متعددة العوامل قيد التنفيذ حالياً",
+    "forgotTitle": "استعادة كلمة المرور",
+    "forgotDesc": "أدخل بريدك الإلكتروني أو رقم جوالك المرتبط وسنرسل لك رمز التحقق",
+    "forgotIdentifierLabel": "البريد الإلكتروني / الجوال",
+    "forgotIdentifierPlaceholder": "يرجى إدخال البريد الإلكتروني أو رقم الجوال المرتبط",
+    "forgotIdentifierRequired": "يرجى إدخال البريد الإلكتروني أو رقم الجوال المرتبط",
+    "forgotSendCode": "إرسال رمز التحقق",
+    "forgotCodeSent": "تم إرسال رمز التحقق، يرجى التحقق من البريد الإلكتروني أو الرسائل النصية",
+    "forgotSendFailed": "فشل إرسال رمز التحقق",
+    "forgotCodeLabel": "رمز التحقق",
+    "forgotCodePlaceholder": "يرجى إدخال رمز التحقق",
+    "forgotCodeRequired": "يرجى إدخال رمز التحقق",
+    "forgotNewPasswordLabel": "كلمة المرور الجديدة",
+    "forgotNewPasswordPlaceholder": "يرجى إدخال كلمة المرور الجديدة",
+    "forgotNewPasswordRequired": "يرجى إدخال كلمة المرور الجديدة",
+    "forgotReset": "إعادة تعيين كلمة المرور",
+    "forgotResetSuccess": "تمت إعادة تعيين كلمة المرور، يرجى تسجيل الدخول بكلمة المرور الجديدة",
+    "forgotResetFailed": "فشلت إعادة تعيين كلمة المرور",
+    "forgotBackToLogin": "العودة لتسجيل الدخول",
+    "message": {
+      "tenantCode": {
+        "required": "يرجى إدخال رمز المستأجر"
+      },
+      "username": {
+        "required": "يرجى إدخال اسم المستخدم"
+      },
+      "password": {
+        "required": "يرجى إدخال كلمة المرور",
+        "min": "يجب ألا تقل كلمة المرور عن 6 أحرف",
+        "confirm": "يرجى تأكيد كلمة المرور مرة أخرى",
+        "inconformity": "كلمتا المرور غير متطابقتين"
+      },
+      "captchaCode": {
+        "required": "يرجى إدخال رمز التحقق"
+      }
+    }
+  },
+  "notice": {
+    "title": "صندوق الوارد",
+    "empty": "لا توجد رسائل",
+    "markAllRead": "تحديد الكل كمقروء",
+    "unreadCount": "{count} غير مقروءة",
+    "markAllReadSuccess": "تم تحديد جميع الرسائل كمقروءة",
+    "markAllReadFailed": "فشل تحديد الكل كمقروء",
+    "viewAll": "الانتقال إلى صندوق الوارد",
+    "detail": "تفاصيل الإشعار"
+  },
+  "resetPwd": {
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "thinkOfPasswd": "هل تذكرت كلمة المرور؟",
+    "login": "تسجيل الدخول"
+  },
+  "authentication": {
+    "loginSuccess": "نجاح تسجيل الدخول",
+    "loginSuccessDesc": "مرحباً بعودتك",
+    "loginFailed": "فشل تسجيل الدخول",
+    "loginFailedDesc": "اسم المستخدم أو كلمة المرور غير صحيحة"
+  },
+  "fallback": {
+    "unauthorized": "غير مصرح به",
+    "unauthorizedDesc": "عذراً، انتهت صلاحية جلستك، يُرجى تسجيل الدخول مرة أخرى",
+    "forbidden": "ممنوع الوصول",
+    "forbiddenDesc": "عذراً، ليس لديك صلاحية للوصول إلى هذه الصفحة",
+    "pageNotFound": "الصفحة غير موجودة",
+    "pageNotFoundDesc": "عذراً، الصفحة التي تبحث عنها غير موجودة",
+    "internalError": "خطأ في الخادم",
+    "internalErrorDesc": "عذراً، حدث خطأ في الخادم",
+    "comingSoon": "قريبًا",
+    "offlineError": "انقطع اتصال الشبكة",
+    "offlineErrorDesc": "انقطع اتصالك بالشبكة، يُرجى التحقق من إعدادات الشبكة",
+    "http": {
+      "networkError": "خطأ في الشبكة، يرجى المحاولة لاحقاً",
+      "requestTimeout": "انتهت مهلة الطلب، يرجى المحاولة لاحقاً",
+      "badRequest": "طلب غير صالح",
+      "unauthorized": "غير مصرح به، يُرجى تسجيل الدخول مرة أخرى",
+      "forbidden": "ممنوع الوصول",
+      "notFound": "المورد غير موجود",
+      "internalServerError": "خطأ داخلي في الخادم"
+    }
+  },
+  "sso": {
+    "title": "رد اتصال SSO",
+    "failed": "فشل تسجيل الدخول عبر SSO",
+    "backToLogin": "العودة إلى صفحة تسجيل الدخول",
+    "redirecting": "جارٍ تسجيل الدخول عبر SSO، سيتم التوجيه قريبًا…",
+    "missingParams": "المعامل code أو state مفقود في رد الاتصال",
+    "button": "تسجيل الدخول بحساب المؤسسة",
+    "or": "أو"
+  }
+}

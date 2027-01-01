@@ -1,0 +1,23 @@
+{
+  "moduleName": "Nhật ký đánh giá chính sách",
+  "createdAt": "Thời gian ghi nhật ký",
+  "result": "Kết quả",
+  "policyId": "ID chính sách",
+  "permissionId": "ID quyền",
+  "userId": "ID người dùng",
+  "membershipId": "ID quan hệ thành viên",
+  "requestMethod": "Phương thức",
+  "requestPath": "Đường dẫn yêu cầu",
+  "tenantId": "ID khách thuê",
+  "ipAddress": "Địa chỉ IP",
+  "traceId": "Trace ID",
+  "effectDetails": "Chi tiết hiệu ứng",
+  "evaluationContext": "Ngữ cảnh đánh giá",
+  "scopeSql": "Điều kiện SQL được tạo",
+  "logHash": "Mã băm nhật ký",
+  "signature": "Chữ ký số",
+  "sectionBasic": "Thông tin cơ bản",
+  "sectionOther": "Thông tin khác",
+  "resultPass": "Duyệt",
+  "resultDenied": "Từ chối"
+}

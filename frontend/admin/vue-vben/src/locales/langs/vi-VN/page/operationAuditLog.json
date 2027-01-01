@@ -1,0 +1,23 @@
+{
+  "moduleName": "Nhật ký thao tác",
+  "createdAt": "Thời gian ghi nhật ký",
+  "username": "Người thao tác",
+  "resourceType": "Loại tài nguyên",
+  "resourceId": "ID tài nguyên",
+  "action": "Hành động",
+  "beforeData": "Dữ liệu trước thay đổi",
+  "afterData": "Dữ liệu sau thay đổi",
+  "sensitiveLevel": "Mức độ nhạy cảm",
+  "requestId": "ID yêu cầu",
+  "success": "Trạng thái thao tác",
+  "ipAddress": "Địa chỉ IP",
+  "geoLocation": "Vị trí địa lý",
+  "failureReason": "Lý do thất bại",
+  "userId": "ID người dùng",
+  "tenantName": "Tên khách thuê",
+  "traceId": "Trace ID",
+  "logHash": "Mã băm nhật ký",
+  "signature": "Chữ ký số",
+  "sectionBasic": "Thông tin cơ bản",
+  "sectionOther": "Thông tin khác"
+}

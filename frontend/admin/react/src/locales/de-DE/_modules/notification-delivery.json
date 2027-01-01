@@ -1,0 +1,51 @@
+{
+  "title": "Zustellungen",
+  "createdAt": "Zugestellt am",
+  "eventType": "Ereignis",
+  "channel": "Kanal",
+  "target": "Ziel",
+  "targetMaskedHint": "Das Protokoll speichert nur maskierte Adressen; nutzen Sie dieses Muster zur Suche",
+  "status": "Ergebnis",
+  "attempts": "Versuche",
+  "attemptsHint": "Inklusive erstem Versuch. Synchrone Zustellung ist immer 1; asynchrone erhöht vor jedem Anwahlversuch. „Wird gesendet + 0“ = noch in der Warteschlange, „Wird gesendet + ≥1“ = bereits angewählt, aber noch offen",
+  "requestId": "Versandanfrage",
+  "requestIdHint": "Wird von allen Zustellungen desselben Geschäftsaufrufs geteilt; serverseitig generiert, wenn nicht übergeben",
+  "recipientUserId": "Empfänger",
+  "channelId": "Kanalkonfiguration",
+  "relatedId": "Verknüpfte Objekte",
+  "relatedIdHint": "Abhängig vom Ereignis: Interne Nachricht = Nachrichten-ID",
+  "sentAt": "Abgeschlossen am",
+  "lastError": "Fehlergrund",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "Passwort-Reset-Code",
+    "CONTACT_BIND_CODE": "Kontakt-Bindungscode",
+    "PHONE_BIND_CODE": "Code zur Telefonverknüpfung",
+    "CHANNEL_TEST_EMAIL": "Kanal-Test-E-Mail",
+    "CHANNEL_TEST_SMS": "SMS-Kanal testen",
+    "CHANNEL_TEST_EXT": "EXT-Kanaltest",
+    "INTERNAL_MESSAGE": "Nachricht",
+    "MONITOR_ALERT": "Überwachungswarnungen",
+    "PLAN_EXPIRING": "Tarif läuft bald ab",
+    "QUOTA_EXCEEDED": "Kontingent überschritten",
+    "APPROVAL_FINISHED": "Genehmigung abgeschlossen"
+  },
+  "channelMap": {
+    "EMAIL": "E-Mail",
+    "SMS": "SMS",
+    "EXT": "Erweitert",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Nachricht"
+  },
+  "statusMap": {
+    "SENDING": "Wird gesendet",
+    "SENT": "Zugestellt",
+    "FAILED": "Senden fehlgeschlagen",
+    "SKIPPED": "Kanal nicht konfiguriert"
+  },
+  "actions": "Aktionen",
+  "detail": "Details",
+  "detailTitle": "Zustelldetails",
+  "sectionSummary": "Zustellübersicht",
+  "sectionMeta": "Metadaten",
+  "sectionError": "Fehlergrund"
+}

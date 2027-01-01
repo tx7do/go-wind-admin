@@ -1,0 +1,10 @@
+{
+  "moduleName": "Журналы аудита",
+  "loginAuditLog": "Журнал входов",
+  "apiAuditLog": "Журналы API",
+  "operationAuditLog": "Журнал операций",
+  "dataAccessAuditLog": "Журнал доступа к данным",
+  "permissionAuditLog": "Журнал прав",
+  "policyEvaluationLog": "Журнал оценки политик",
+  "redisCacheMonitor": "Мониторинг Redis"
+}

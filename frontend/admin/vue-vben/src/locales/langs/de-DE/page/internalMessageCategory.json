@@ -1,0 +1,11 @@
+{
+  "moduleName": "Kategorien",
+  "name": "Kategoriename",
+  "code": "Kategoriecode",
+  "parentId": "Übergeordneter Knoten",
+  "button": {
+    "create": "Kategorie erstellen"
+  },
+  "sectionBasicInfo": "Basisinformationen",
+  "sectionRemark": "Notizen"
+}

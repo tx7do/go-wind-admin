@@ -1,0 +1,42 @@
+{
+  "pageTitle": "รายละเอียดผู้ใช้",
+  "title": "รายละเอียดผู้ใช้",
+  "tab": {
+    "basicInfo": "ข้อมูลพื้นฐาน",
+    "apiAuditLog": "บันทึกการตรวจสอบ API",
+    "internalMessage": "ข้อความในระบบ"
+  },
+  "desc": {
+    "username": "ชื่อผู้ใช้",
+    "realname": "ชื่อจริง",
+    "nickname": "ชื่อเล่น",
+    "gender": "เพศ",
+    "roleNames": "บทบาท",
+    "mobile": "เบอร์มือถือ",
+    "email": "อีเมล",
+    "region": "ภูมิภาค",
+    "address": "ที่อยู่",
+    "tenantName": "ผู้เช่า",
+    "orgUnitName": "องค์กร",
+    "positionName": "ตำแหน่ง",
+    "createdAt": "เวลาที่สร้าง",
+    "lastLoginAt": "เข้าสู่ระบบล่าสุด",
+    "lastLoginIp": "IP ที่เข้าสู่ระบบล่าสุด"
+  },
+  "button": {
+    "banAccount": "ปิดใช้งานบัญชี",
+    "editPassword": "เปลี่ยนรหัสผ่าน"
+  },
+  "banConfirmTitle": "ยืนยันการปิดใช้งาน",
+  "banConfirmDesc": "คุณแน่ใจหรือไม่ว่าต้องการปิดใช้งานผู้ใช้นี้?",
+  "banSuccess": "ปิดใช้งานบัญชีเรียบร้อยแล้ว",
+  "banFailed": "ปิดใช้งานบัญชีไม่สำเร็จ",
+  "editPasswordTitle": "เปลี่ยนรหัสผ่าน",
+  "newPassword": "รหัสผ่านใหม่",
+  "newPasswordPlaceholder": "กรุณากรอกรหัสผ่านใหม่",
+  "confirmPassword": "ยืนยันรหัสผ่าน",
+  "confirmPasswordPlaceholder": "กรุณากรอกรหัสผ่านใหม่อีกครั้ง",
+  "passwordMismatch": "รหัสผ่านที่กรอกทั้งสองครั้งไม่ตรงกัน",
+  "editPasswordSuccess": "เปลี่ยนรหัสผ่านสำเร็จ",
+  "editPasswordFailed": "เปลี่ยนรหัสผ่านล้มเหลว"
+}

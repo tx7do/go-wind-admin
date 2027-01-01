@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menü",
+  "name": "Titel",
+  "type": "Typ",
+  "icon": "Icon",
+  "path": "Route",
+  "component": "Komponentenpfad",
+  "show": "Anzeigen",
+  "isExt": "Externer Link",
+  "keepAlive": "Tab im Cache halten",
+  "affixTab": "Tab anheften",
+  "hideInMenu": "Im Menü ausblenden",
+  "hideChildrenInMenu": "Untermenüs ausblenden",
+  "hideInTab": "In Tableiste ausblenden",
+  "hideInBreadcrumb": "Im Breadcrumb ausblenden",
+  "parentId": "Übergeordnetes Menü",
+  "authority": "Berechtigungsschlüssel",
+  "order": "Sortierung",
+  "title": "Menütitel",
+  "advancedSettings": "Erweiterte Einstellungen",
+  "tips": {
+    "authority": "Mehrere Berechtigungen durch Komma trennen, z. B.: sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Menü erstellen",
+    "sync": "Menüs synchronisieren"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Die lokalen statischen Routen werden inkrementell in die Backend-Menüs zusammengeführt: fehlende Menüs werden angelegt, vorhandene an Ort und Stelle aktualisiert (Menü-IDs und Rollenzuweisungen bleiben erhalten); zusätzliche Backend-Menüs bleiben erhalten. Fortfahren?"
+  },
+  "system": {
+    "accessKeys": "OpenAPI-Anmeldedaten"
+  }
+}

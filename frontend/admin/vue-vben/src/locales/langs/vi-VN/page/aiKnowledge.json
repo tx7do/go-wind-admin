@@ -1,0 +1,33 @@
+{
+  "moduleName": "Kho tri thức",
+  "name": "Tên",
+  "description": "Mô tả",
+  "provider": "Nhà cung cấp vector hóa",
+  "embeddingModel": "Mô hình Embedding",
+  "docCount": "Số tài liệu",
+  "docs": "Tài liệu",
+  "docName": "Tên tài liệu",
+  "docContentPlaceholder": "Dán nội dung văn bản thuần túy của tài liệu (sẽ được cắt đoạn và nhúng vector khi tải lên)",
+  "docStatus": "Trạng thái",
+  "docChunks": "Số phân đoạn",
+  "noDocs": "Chưa có tài liệu",
+  "upload": "Tải lên kho",
+  "deleteDocConfirm": "Xóa tài liệu này? Các đoạn trích (chunk) liên quan cũng sẽ bị xóa.",
+  "action": "Thao tác",
+  "uploadSuccess": "Nhập kho thành công, tổng cộng {chunks} phân đoạn",
+  "sectionBasic": "Thông tin cơ bản",
+  "sectionModel": "Cấu hình vector hóa",
+  "docStatusMap": {
+    "READY": "Đã sẵn sàng",
+    "PENDING": "Chờ xử lý",
+    "INDEXING": "Đang vector hóa",
+    "FAILED": "Thất bại"
+  },
+  "button": {
+    "create": "Tạo cơ sở tri thức"
+  },
+  "fetchFailed": "Lấy dữ liệu thất bại",
+  "uploadFailed": "Tải lên thất bại",
+  "deleteFailed": "Xóa thất bại",
+  "saveFailed": "Lưu thất bại"
+}

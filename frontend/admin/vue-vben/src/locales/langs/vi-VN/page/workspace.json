@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "Chào buổi sáng",
+    "afternoon": "Chào buổi chiều",
+    "evening": "Chào buổi tối",
+    "night": "Đã khuya rồi",
+    "morningWith": "Chào buổi sáng, {name}",
+    "afternoonWith": "Chào buổi chiều, {name}",
+    "eveningWith": "Chào buổi tối, {name}",
+    "nightWith": "Đã khuya rồi, {name}"
+  },
+  "today": "Hôm nay là {date}",
+  "quickAccess": {
+    "title": "Lối tắt",
+    "subtitle": "Truy cập nhanh các trang quản trị thường dùng"
+  },
+  "myMessages": {
+    "title": "Tin nhắn của tôi",
+    "viewAll": "Xem tất cả",
+    "empty": "Chưa có thông báo"
+  },
+  "mySessions": {
+    "title": "Phiên hoạt động của tôi",
+    "manage": "Quản lý phiên",
+    "empty": "Chưa có phiên hoạt động"
+  },
+  "myTodos": {
+    "title": "Việc cần làm của tôi",
+    "viewAll": "Đi tới phê duyệt",
+    "empty": "Chưa có yêu cầu chờ duyệt",
+    "pendingStatus": "Chờ phê duyệt",
+    "instancePrefix": "Phiên bản chạy"
+  },
+  "retry": "Thử lại",
+  "goAnalytics": "Phân tích dữ liệu"
+}

@@ -1,0 +1,12 @@
+{
+  "moduleName": "اللغة",
+  "languageName": "اسم اللغة",
+  "languageCode": "رمز اللغة",
+  "nativeName": "الاسم المحلي",
+  "isEnabled": "مفعّل",
+  "isDefault": "افتراضي",
+  "button": {
+    "create": "إنشاء لغة",
+    "update": "تحديث اللغة"
+  }
+}

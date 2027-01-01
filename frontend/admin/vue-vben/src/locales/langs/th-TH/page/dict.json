@@ -1,0 +1,20 @@
+{
+  "moduleName": "พจนานุกรม",
+  "dictType": "ประเภทพจนานุกรม",
+  "dictEntry": "รายการพจนานุกรม",
+  "i18nConfig": "การรองรับหลายภาษา",
+  "dictTypeList": "รายการประเภทพจนานุกรม",
+  "dictEntryList": "รายการข้อมูลพจนานุกรม",
+  "typeCode": "รหัส",
+  "typeName": "ชื่อประเภท",
+  "entryLabel": "ป้ายกำกับ",
+  "entryValue": "ค่า",
+  "numericValue": "ค่าตัวเลข",
+  "typeId": "ประเภทพจนานุกรม",
+  "languageCode": "รหัสภาษา",
+  "languageName": "ชื่อภาษา",
+  "button": {
+    "create": "เพิ่ม"
+  },
+  "filledProgress": "กรอกแล้ว {filled}/{total}"
+}

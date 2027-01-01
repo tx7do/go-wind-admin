@@ -1,0 +1,25 @@
+{
+  "moduleName": "Kredensial akses",
+  "name": "Nama Kredensial",
+  "namePlaceholder": "Masukkan nama kredensial (keterangan penggunaan)",
+  "requiredName": "Nama kredensial wajib diisi",
+  "accessKey": "Access Key",
+  "status": "Status",
+  "statusMap": {
+    "ON": "Aktif",
+    "OFF": "Nonaktif"
+  },
+  "expiresAt": "Kedaluwarsa Pada",
+  "expiresAtHint": "Biarkan kosong agar berlaku selamanya",
+  "lastUsedAt": "Terakhir Digunakan",
+  "secretDialogTitle": "Simpan Rahasia (Secret) Anda sekarang",
+  "secretDialogHint": "Kunci rahasia hanya ditampilkan sekali ini; server hanya menyimpan ringkasan SHA-256 dan tidak dapat dilihat lagi setelah ditutup.",
+  "secretCopied": "Kunci rahasia disalin",
+  "resetSecret": "Atur Ulang Rahasia",
+  "resetSecretFor": "Target Atur Ulang",
+  "resetConfirm": "Buat kunci rahasia baru? Kunci lama langsung dicabut; token yang sudah diterbitkan tetap berlaku hingga kedaluwarsa.",
+  "resetSuccess": "Kunci rahasia direset",
+  "resetFailed": "Gagal mengatur ulang",
+  "expired": "Kedaluwarsa",
+  "copy": "Salin"
+}

@@ -1,0 +1,13 @@
+{
+  "moduleName": "Kebijakan Masuk",
+  "targetId": "ID Target",
+  "type": "Tipe Batasan",
+  "method": "Metode Batasan",
+  "value": "Nilai Batasan",
+  "reason": "Alasan",
+  "createdAt": "Waktu Dibuat",
+  "button": {
+    "create": "Buat Kebijakan",
+    "update": "Perbarui Kebijakan"
+  }
+}

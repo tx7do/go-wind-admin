@@ -1,0 +1,9 @@
+{
+  "moduleName": "Trợ lý AI",
+  "agents": "Ứng dụng Agent",
+  "chat": "Trợ lý AI",
+  "providers": "Nhà cung cấp AI",
+  "knowledge": "Kho tri thức",
+  "query": "Hỏi đáp dữ liệu AI",
+  "usage": "Thống kê sử dụng"
+}

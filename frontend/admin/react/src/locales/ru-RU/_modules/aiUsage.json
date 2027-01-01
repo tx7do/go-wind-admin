@@ -1,0 +1,13 @@
+{
+  "model": "Модель",
+  "promptTokens": "Токены запроса",
+  "completionTokens": "Токены ответа",
+  "totalTokens": "Всего токенов",
+  "duration": "Длительность",
+  "time": "Время вызова",
+  "summary": {
+    "monthTokens": "Токенов за месяц",
+    "monthCalls": "Вызовов за месяц",
+    "quota": "Использование квоты"
+  }
+}

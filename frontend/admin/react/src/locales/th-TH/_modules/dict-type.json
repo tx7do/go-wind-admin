@@ -1,0 +1,31 @@
+{
+  "pageTitle": "จัดการประเภทพจนานุกรม",
+  "moduleName": "ประเภทพจนานุกรม",
+  "typeName": "ชื่อประเภท",
+  "typeNamePlaceholder": "กรุณากรอกชื่อประเภท",
+  "requiredTypeName": "กรุณากรอกชื่อประเภท",
+  "typeCode": "รหัสประเภท",
+  "typeCodePlaceholder": "กรุณากรอกรหัสประเภท",
+  "requiredTypeCode": "กรุณากรอกรหัสประเภท",
+  "sortOrder": "ลำดับการเรียง",
+  "sortOrderPlaceholder": "กรุณากรอกลำดับการเรียง",
+  "status": "สถานะ",
+  "requiredStatus": "เลือกสถานะ",
+  "action": "การดำเนินการ",
+  "create": "สร้างประเภท",
+  "edit": "อัปเดตประเภท",
+  "deleteConfirmTitle": "ยืนยันการลบ",
+  "deleteConfirmDesc": "ต้องการลบ{{moduleName}}นี้หรือไม่?",
+  "createSuccess": "สร้างสำเร็จ",
+  "updateSuccess": "อัปเดตสำเร็จ",
+  "deleteSuccess": "ลบสำเร็จ",
+  "createFailed": "สร้างล้มเหลว",
+  "updateFailed": "อัปเดตไม่สำเร็จ",
+  "deleteFailed": "ลบล้มเหลว",
+  "selectTypeFirst": "กรุณาเลือกประเภทพจนานุกรมทางด้านซ้ายก่อน",
+  "dictTypeList": "รายการประเภทพจนานุกรม",
+  "statusMap": {
+    "true": "เปิดใช้งาน",
+    "false": "ปิดใช้งาน"
+  }
+}

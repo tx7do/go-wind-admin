@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Detail Pengguna",
+  "title": "Detail Pengguna",
+  "tab": {
+    "basicInfo": "Informasi Dasar",
+    "apiAuditLog": "Log Audit API",
+    "internalMessage": "Pesan Internal"
+  },
+  "desc": {
+    "username": "Nama Pengguna",
+    "realname": "Nama Lengkap",
+    "nickname": "Nama Panggilan",
+    "gender": "Jenis Kelamin",
+    "roleNames": "Peran",
+    "mobile": "Nomor Ponsel",
+    "email": "Email",
+    "region": "Wilayah",
+    "address": "Alamat",
+    "tenantName": "Penyewa",
+    "orgUnitName": "Organisasi",
+    "positionName": "Jabatan",
+    "createdAt": "Waktu Dibuat",
+    "lastLoginAt": "Masuk Terakhir",
+    "lastLoginIp": "IP Masuk Terakhir"
+  },
+  "button": {
+    "banAccount": "Nonaktifkan Akun",
+    "editPassword": "Ubah Kata Sandi"
+  },
+  "banConfirmTitle": "Konfirmasi Nonaktifkan",
+  "banConfirmDesc": "Apakah Anda yakin ingin menonaktifkan pengguna ini?",
+  "banSuccess": "Akun berhasil dinonaktifkan",
+  "banFailed": "Gagal menonaktifkan akun",
+  "editPasswordTitle": "Ubah Kata Sandi",
+  "newPassword": "Kata Sandi Baru",
+  "newPasswordPlaceholder": "Masukkan kata sandi baru",
+  "confirmPassword": "Konfirmasi Kata Sandi",
+  "confirmPasswordPlaceholder": "Masukkan kembali kata sandi baru",
+  "passwordMismatch": "Kata sandi tidak cocok",
+  "editPasswordSuccess": "Kata sandi berhasil diubah",
+  "editPasswordFailed": "Gagal mengubah kata sandi"
+}

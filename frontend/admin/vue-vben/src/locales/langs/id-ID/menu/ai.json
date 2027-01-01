@@ -1,0 +1,9 @@
+{
+  "moduleName": "Asisten AI",
+  "agents": "Aplikasi Agen",
+  "chat": "Asisten AI",
+  "providers": "Penyedia AI",
+  "knowledge": "Basis Pengetahuan",
+  "query": "Kueri AI",
+  "usage": "Statistik Penggunaan"
+}

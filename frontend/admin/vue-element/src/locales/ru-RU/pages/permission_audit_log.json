@@ -1,0 +1,23 @@
+{
+  "moduleName": "Журнал аудита прав",
+  "targetType": "Тип цели",
+  "operatorName": "Оператор",
+  "action": "Тип действия",
+  "ipAddress": "IP-адрес",
+  "createdAt": "Дата создания",
+  "targetName": "Название цели",
+  "reason": "Причина",
+  "geoLocation": "Геолокация",
+  "operatorId": "ID оператора",
+  "targetId": "ID цели",
+  "oldValue": "Старое значение",
+  "newValue": "Новое значение",
+  "requestId": "ID запроса",
+  "tenantId": "ID арендатора",
+  "logHash": "Хэш журнала",
+  "signature": "Подпись",
+  "province": "Провинция",
+  "city": "Город",
+  "exportServerSuccess": "Скачивание началось",
+  "exportServerFailed": "Ошибка экспорта на сервере"
+}

@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Lọc cột",
+    "filterAll": "Tất cả",
+    "filterReset": "Khôi phục mặc định",
+    "refresh": "Làm mới",
+    "search": "Tìm kiếm",
+    "batchImport": "Nhập hàng loạt",
+    "fullscreen": "Toàn màn hình",
+    "columnSetting": "Cài đặt cột"
+  },
+  "search": {
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn"
+  },
+  "tableSelect": {
+    "placeholder": "Vui lòng chọn",
+    "clear": "Xóa hết",
+    "selectedCount": "Đã chọn {count} mục",
+    "pleaseSelectData": "Vui lòng chọn dữ liệu"
+  },
+  "export": {
+    "exportAll": "Xuất tất cả",
+    "csv": "CSV (Phân cách bằng dấu phẩy)",
+    "xlsx": "Bảng tính Excel",
+    "serverXlsx": "Xuất toàn bộ phía máy chủ (XLSX)",
+    "success": "Đã xuất {count} dòng",
+    "failed": "Xuất thất bại"
+  },
+  "import": {
+    "title": "Nhập dữ liệu",
+    "file": "Tệp",
+    "dragText": "Kéo thả tệp vào đây, hoặc ",
+    "clickText": "nhấn để tải lên",
+    "fileTypeTip": "Tệp định dạng *.xlsx / *.xls",
+    "downloadTemplate": "Tải mẫu nhập dữ liệu"
+  },
+  "message": {
+    "selectDeleteItems": "Vui lòng chọn các mục cần xóa",
+    "confirmDelete": "Xác nhận xóa?",
+    "deleteSuccess": "Xóa thành công",
+    "noDeleteAction": "Chưa cấu hình deleteAction",
+    "selectFields": "Vui lòng chọn các trường cần xuất",
+    "noExportsAction": "Chưa cấu hình exportsAction",
+    "selectFile": "Vui lòng chọn tệp cần nhập",
+    "noImportTemplate": "Chưa cấu hình importTemplate",
+    "importSuccess": "Nhập dữ liệu thành công",
+    "noImportAction": "Chưa cấu hình importAction",
+    "noImportsAction": "Chưa cấu hình importsAction",
+    "noDataParsed": "Không phân tích được dữ liệu",
+    "readFileFailed": "Đọc tệp thất bại",
+    "importFailed": "Nhập thất bại",
+    "noModifyAction": "Chưa cấu hình modifyAction",
+    "noExportAction": "Chưa cấu hình exportAction",
+    "operationSuccess": "Thao tác thành công"
+  }
+}

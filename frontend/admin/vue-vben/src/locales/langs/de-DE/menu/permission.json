@@ -1,0 +1,7 @@
+{
+  "moduleName": "Berechtigungen",
+  "role": "Rollen",
+  "permission": "Berechtigungscodes",
+  "menu": "Menüs",
+  "api": "APIs"
+}

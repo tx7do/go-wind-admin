@@ -1,0 +1,20 @@
+{
+  "title": "Consulta com IA",
+  "ask": "Pergunta",
+  "inputPlaceholder": "Pergunte em linguagem natural, ex.: qual conta teve mais falhas de login nas últimas 24h?",
+  "emptyDesc": "Consulte dados em linguagem natural. A IA gera SQL somente leitura e retorna os resultados (usuários de tenant veem apenas os dados do próprio tenant)",
+  "thinking": "Gerando SQL e consultando…",
+  "noRows": "A consulta não retornou dados.",
+  "answerTag": "Conclusão",
+  "failed": "Falha na consulta",
+  "generatedSql": "SQL gerado (somente leitura)",
+  "samples": {
+    "sample1": "Quantos usuários existem no sistema?",
+    "sample2": "Qual conta teve mais falhas de login nas últimas 24 horas?",
+    "sample3": "Contar usuários por perfil"
+  },
+  "viewChart": "Gráfico",
+  "viewTable": "Tabela",
+  "rowCount": "{{count}} linhas",
+  "clear": "Limpar"
+}

@@ -1,0 +1,33 @@
+{
+  "moduleName": "ฐานความรู้",
+  "name": "ชื่อ",
+  "description": "คำอธิบาย",
+  "provider": "ผู้ให้บริการ Embedding",
+  "embeddingModel": "โมเดล Embedding",
+  "docCount": "จำนวนเอกสาร",
+  "docs": "เอกสาร",
+  "docName": "ชื่อเอกสาร",
+  "docContentPlaceholder": "วางเนื้อหาข้อความล้วนของเอกสาร (ระบบจะแบ่งชิ้นและสร้างเวกเตอร์เมื่ออัปโหลด)",
+  "docStatus": "สถานะ",
+  "docChunks": "จำนวนส่วน",
+  "noDocs": "ยังไม่มีเอกสาร",
+  "upload": "อัปโหลดเข้าคลัง",
+  "deleteDocConfirm": "ต้องการลบเอกสารนี้หรือไม่? ชิ้นส่วนข้อมูล (chunks) ทั้งหมดจะถูกลบไปด้วย",
+  "action": "การดำเนินการ",
+  "uploadSuccess": "นำเข้าคลังสำเร็จ รวม {chunks} ส่วน",
+  "sectionBasic": "ข้อมูลพื้นฐาน",
+  "sectionModel": "การตั้งค่า Embedding",
+  "docStatusMap": {
+    "READY": "พร้อมใช้งาน",
+    "PENDING": "รอดำเนินการ",
+    "INDEXING": "กำลังทำดัชนีเวกเตอร์",
+    "FAILED": "ล้มเหลว"
+  },
+  "button": {
+    "create": "สร้างคลังความรู้"
+  },
+  "fetchFailed": "ดึงข้อมูลไม่สำเร็จ",
+  "uploadFailed": "อัปโหลดล้มเหลว",
+  "deleteFailed": "ลบล้มเหลว",
+  "saveFailed": "บันทึกล้มเหลว"
+}

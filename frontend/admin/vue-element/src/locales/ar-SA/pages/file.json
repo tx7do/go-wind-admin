@@ -1,0 +1,17 @@
+{
+  "moduleName": "ملف",
+  "fileName": "اسم الملف",
+  "saveFileName": "اسم الملف المحفوظ",
+  "fileDirectory": "دليل الملفات",
+  "size": "حجم الملف",
+  "provider": "مزود التخزين",
+  "createdAt": "تاريخ الإنشاء",
+  "remark": "ملاحظة",
+  "button": {
+    "upload": "رفع ملف"
+  },
+  "notification": {
+    "upload_success": "تم الرفع بنجاح",
+    "upload_failed": "فشل الرفع"
+  }
+}

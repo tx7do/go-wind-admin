@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "Mô tả",
+  "module": "Mô-đun",
+  "moduleDescription": "Mô tả mô-đun",
+  "path": "Đường dẫn",
+  "method": "Phương thức HTTP",
+  "createdAt": "Thời gian tạo",
+  "button": {
+    "create": "Tạo",
+    "sync": "Đồng bộ API"
+  },
+  "notification": {
+    "sync_success": "Đồng bộ thành công",
+    "sync_failed": "Đồng bộ thất bại"
+  },
+  "sectionApiDef": "Định nghĩa API",
+  "sectionModule": "Mô-đun trực thuộc"
+}

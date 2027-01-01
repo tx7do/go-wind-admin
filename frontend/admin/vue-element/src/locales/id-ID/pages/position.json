@@ -1,0 +1,15 @@
+{
+  "moduleName": "Jabatan",
+  "name": "Nama Jabatan",
+  "code": "Kode Jabatan",
+  "type": "Tipe Jabatan",
+  "orgUnit": "Organisasi",
+  "orgUnitName": "Organisasi",
+  "headcount": "Jumlah Formasi",
+  "sortOrder": "Urutan",
+  "status": "Status",
+  "description": "Deskripsi Jabatan",
+  "remark": "Catatan",
+  "createdAt": "Waktu Dibuat",
+  "sectionDescriptionRemark": "Deskripsi & Catatan"
+}

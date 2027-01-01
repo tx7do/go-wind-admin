@@ -1,0 +1,9 @@
+{
+  "moduleName": "مساعد AI",
+  "agents": "تنسيق الوكلاء (Agent)",
+  "chat": "مساعد AI",
+  "providers": "مزودو AI",
+  "knowledge": "قواعد المعرفة",
+  "query": "الاستعلام الذكي",
+  "usage": "إحصاءات الاستخدام"
+}

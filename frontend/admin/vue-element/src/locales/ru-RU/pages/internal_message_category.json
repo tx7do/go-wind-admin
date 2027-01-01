@@ -1,0 +1,14 @@
+{
+  "moduleName": "Категории",
+  "name": "Название категории",
+  "code": "Код категории",
+  "sortOrder": "Порядок сортировки",
+  "isEnabled": "Статус",
+  "remark": "Примечание",
+  "createdAt": "Дата создания",
+  "button": {
+    "create": "Новая категория"
+  },
+  "sectionBasicInfo": "Основные сведения",
+  "sectionRemark": "Заметки"
+}

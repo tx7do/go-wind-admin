@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Detalhes do usuário",
+  "title": "Detalhes do usuário",
+  "tab": {
+    "basicInfo": "Informações básicas",
+    "apiAuditLog": "Log de auditoria de API",
+    "internalMessage": "Mensagem interna"
+  },
+  "desc": {
+    "username": "Nome de usuário",
+    "realname": "Nome real",
+    "nickname": "Apelido",
+    "gender": "Gênero",
+    "roleNames": "Perfis",
+    "mobile": "Celular",
+    "email": "E-mail",
+    "region": "Região",
+    "address": "Endereço",
+    "tenantName": "Tenant",
+    "orgUnitName": "Organização",
+    "positionName": "Cargo",
+    "createdAt": "Criado em",
+    "lastLoginAt": "Último login",
+    "lastLoginIp": "Último IP de login"
+  },
+  "button": {
+    "banAccount": "Desabilitar conta",
+    "editPassword": "Editar senha"
+  },
+  "banConfirmTitle": "Confirmar desabilitação",
+  "banConfirmDesc": "Tem certeza de que deseja desabilitar este usuário?",
+  "banSuccess": "Conta desativada com sucesso",
+  "banFailed": "Falha ao desabilitar a conta",
+  "editPasswordTitle": "Editar senha",
+  "newPassword": "Nova senha",
+  "newPasswordPlaceholder": "Digite a nova senha",
+  "confirmPassword": "Confirmar senha",
+  "confirmPasswordPlaceholder": "Digite a nova senha novamente",
+  "passwordMismatch": "As duas senhas digitadas não coincidem",
+  "editPasswordSuccess": "Senha alterada com sucesso",
+  "editPasswordFailed": "Falha ao alterar a senha"
+}

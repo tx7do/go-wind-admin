@@ -1,0 +1,15 @@
+{
+  "moduleName": "Quản trị hệ thống",
+  "dict": "Quản lý từ điển",
+  "task": "Quản lý tác vụ",
+  "file": "Quản lý tệp",
+  "loginPolicy": "Chính sách đăng nhập",
+  "language": "Quản lý ngôn ngữ",
+  "onlineSessions": "Người dùng trực tuyến",
+  "serverMonitor": "Giám sát máy chủ",
+  "scripts": "Quản lý script",
+  "config": "Quản lý tham số",
+  "accessKeys": "Thông tin xác thực OpenAPI",
+  "monitorAlerts": "Cảnh báo giám sát",
+  "printTemplates": "Mẫu in"
+}

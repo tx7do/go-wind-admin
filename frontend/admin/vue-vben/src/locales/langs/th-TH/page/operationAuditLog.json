@@ -1,0 +1,23 @@
+{
+  "moduleName": "บันทึกการดำเนินการ",
+  "createdAt": "เวลาบันทึก",
+  "username": "ชื่อผู้ดำเนินการ",
+  "resourceType": "ประเภททรัพยากร",
+  "resourceId": "รหัสทรัพยากร",
+  "action": "การกระทำ",
+  "beforeData": "ข้อมูลก่อนเปลี่ยนแปลง",
+  "afterData": "ข้อมูลหลังเปลี่ยนแปลง",
+  "sensitiveLevel": "ระดับความอ่อนไหว",
+  "requestId": "รหัสคำขอ",
+  "success": "สถานะการดำเนินการ",
+  "ipAddress": "ที่อยู่ IP",
+  "geoLocation": "ตำแหน่งทางภูมิศาสตร์",
+  "failureReason": "สาเหตุที่ล้มเหลว",
+  "userId": "รหัสผู้ดำเนินการ",
+  "tenantName": "ชื่อผู้เช่า",
+  "traceId": "รหัสติดตาม (Trace ID)",
+  "logHash": "แฮชบันทึก",
+  "signature": "ลายเซ็นดิจิทัล",
+  "sectionBasic": "ข้อมูลพื้นฐาน",
+  "sectionOther": "ข้อมูลอื่นๆ"
+}

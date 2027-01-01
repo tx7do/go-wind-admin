@@ -1,0 +1,28 @@
+{
+  "moduleName": "Plano",
+  "name": "Nome",
+  "version": "Versão",
+  "expiryPolicy": "Política de expiração",
+  "dataRetentionDays": "Dias de retenção de dados",
+  "planList": "Lista de planos",
+  "planQuotaList": "Lista de cotas do plano",
+  "planQuota": "Cota do plano",
+  "quotaType": "Tipo de cota",
+  "quotaValue": "Valor da cota",
+  "plan": "Plano",
+  "moduleWhitelist": "Lista branca de módulos",
+  "sectionBasic": "Configuração básica",
+  "sectionModules": "Lista branca de módulos",
+  "sectionOther": "Observações",
+  "selectAll": "Selecionar tudo",
+  "clearAll": "Limpar",
+  "selectedCount": "{selected} / {total} selecionados",
+  "daysUnit": "dias",
+  "button": {
+    "create": "Adicionar"
+  },
+  "quotaUnitBytes": "Unidade: Bytes (atalhos de capacidade abaixo)",
+  "quotaUnitUsers": "Unidade: usuários",
+  "quotaUnitCalls": "Unidade: requisições",
+  "quotaUnitTokens": "Unidade: Tokens"
+}

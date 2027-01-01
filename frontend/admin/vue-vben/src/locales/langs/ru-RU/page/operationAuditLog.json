@@ -1,0 +1,23 @@
+{
+  "moduleName": "Журнал операций",
+  "createdAt": "Время записи",
+  "username": "Оператор",
+  "resourceType": "Тип ресурса",
+  "resourceId": "ID ресурса",
+  "action": "Действие",
+  "beforeData": "Данные до",
+  "afterData": "Данные после",
+  "sensitiveLevel": "Уровень конфиденциальности",
+  "requestId": "ID запроса",
+  "success": "Статус",
+  "ipAddress": "IP-адрес",
+  "geoLocation": "Геолокация",
+  "failureReason": "Причина сбоя",
+  "userId": "ID пользователя",
+  "tenantName": "Название арендатора",
+  "traceId": "ID трассировки",
+  "logHash": "Хэш журнала",
+  "signature": "Цифровая подпись",
+  "sectionBasic": "Основная информация",
+  "sectionOther": "Дополнительная информация"
+}

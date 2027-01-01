@@ -1,0 +1,51 @@
+{
+  "title": "Registros de entrega",
+  "createdAt": "Entregue em",
+  "eventType": "Evento de negócio",
+  "channel": "Canal",
+  "target": "Destino",
+  "targetMaskedHint": "O registro armazena apenas o endereço mascarado; use este formato para localizar o destinatário",
+  "status": "Resultado",
+  "attempts": "Tentativas",
+  "attemptsHint": "Inclui a primeira tentativa. Entrega síncrona é sempre 1; na assíncrona, incrementa antes de cada chamada. Assim, \"Enviando + 0\" ainda está na fila, e \"Enviando + ≥1\" já tentou sem conclusão",
+  "requestId": "Solicitação de despacho",
+  "requestIdHint": "Compartilhado por todas as entregas de uma mesma chamada de negócio; gerado pelo servidor se omitido",
+  "recipientUserId": "Destinatário",
+  "channelId": "Configuração do canal",
+  "relatedId": "Objeto relacionado",
+  "relatedIdHint": "Depende do evento: mensagem interna = ID da mensagem",
+  "sentAt": "Concluído em",
+  "lastError": "Motivo da falha",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "Código de redefinição de senha",
+    "CONTACT_BIND_CODE": "Código de vinculação do contato",
+    "PHONE_BIND_CODE": "Código de vínculo de telefone",
+    "CHANNEL_TEST_EMAIL": "E-mail de teste do canal",
+    "CHANNEL_TEST_SMS": "Teste de canal de SMS",
+    "CHANNEL_TEST_EXT": "Teste de canal EXT",
+    "INTERNAL_MESSAGE": "Mensagem interna",
+    "MONITOR_ALERT": "Alertas de monitoramento",
+    "PLAN_EXPIRING": "Aviso de expiração do plano",
+    "QUOTA_EXCEEDED": "Alerta de limite de cota",
+    "APPROVAL_FINISHED": "Aprovação concluída"
+  },
+  "channelMap": {
+    "EMAIL": "E-mail",
+    "SMS": "SMS",
+    "EXT": "Estendido",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Mensagem interna"
+  },
+  "statusMap": {
+    "SENDING": "Enviando",
+    "SENT": "Enviada",
+    "FAILED": "Falha ao enviar",
+    "SKIPPED": "Canal não configurado"
+  },
+  "actions": "Ações",
+  "detail": "Detalhes",
+  "detailTitle": "Detalhes da entrega",
+  "sectionSummary": "Resumo de entregas",
+  "sectionMeta": "Metadados",
+  "sectionError": "Motivo da falha"
+}

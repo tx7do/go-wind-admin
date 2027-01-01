@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "Bật",
+    "false": "Đã vô hiệu hóa"
+  },
+  "successStatus": {
+    "success": "Thành công",
+    "failed": "Thất bại"
+  },
+  "status": {
+    "ON": "Bật",
+    "OFF": "Đóng"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Chuỗi ký tự",
+      "BOOL": "Boolean",
+      "INT": "Số nguyên"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Truy vấn",
+      "INSERT": "Chèn",
+      "UPDATE": "Cập nhật",
+      "DELETE": "Xóa",
+      "VIEW": "Xem",
+      "BULK_READ": "Đọc hàng loạt",
+      "EXPORT": "Xuất",
+      "IMPORT": "Nhập",
+      "DDL_CREATE": "Tạo cấu trúc bảng",
+      "DDL_ALTER": "Sửa cấu trúc bảng",
+      "DDL_DROP": "Xóa cấu trúc bảng",
+      "METADATA_READ": "Đọc siêu dữ liệu",
+      "SCAN": "Quét",
+      "ADMIN_OPERATION": "Thao tác quản trị",
+      "OTHER": "Khác"
+    },
+    "dataCategory": {
+      "USER_DATA": "Dữ liệu người dùng",
+      "ORG_DATA": "Dữ liệu tổ chức",
+      "ACCESS_CONTROL": "Cấu hình quyền",
+      "TENANT_DATA": "Dữ liệu khách thuê",
+      "MESSAGE_DATA": "Dữ liệu thông báo",
+      "AUDIT_LOG": "Nhật ký kiểm toán",
+      "SYSTEM_CONFIG": "Cấu hình hệ thống",
+      "UNKNOWN": "Khác"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Lưu trữ cục bộ",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "Khách thuê dùng thử",
+      "PAID": "Khách thuê trả phí",
+      "INTERNAL": "Khách thuê nội bộ",
+      "PARTNER": "Khách thuê đối tác",
+      "CUSTOM": "Khách thuê tùy chỉnh"
+    },
+    "status": {
+      "ON": "Bình thường",
+      "OFF": "Đã vô hiệu hóa",
+      "EXPIRED": "Hết hạn",
+      "FREEZE": "Đóng băng"
+    },
+    "auditStatus": {
+      "PENDING": "Chờ xét duyệt",
+      "APPROVED": "Đã phê duyệt",
+      "REJECTED": "Đã từ chối"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "Tập đoàn",
+      "DIVISION": "Khối kinh doanh",
+      "DEPARTMENT": "Phòng ban",
+      "TEAM": "Nhóm",
+      "PROJECT": "Nhóm dự án",
+      "COMMITTEE": "Ủy ban",
+      "REGION": "Trung tâm khu vực",
+      "SUBSIDIARY": "Công ty con",
+      "BRANCH": "Chi nhánh",
+      "OTHER": "Khác"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Nhân viên thông thường",
+      "LEADER": "Lãnh đạo",
+      "MANAGER": "Quản lý",
+      "INTERN": "Thực tập sinh",
+      "CONTRACT": "Nhân viên hợp đồng",
+      "OTHER": "Khác"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Danh sách đen",
+      "WHITELIST": "Danh sách trắng"
+    },
+    "method": {
+      "IP": "Địa chỉ IP",
+      "REGION": "Khu vực",
+      "TIME": "Thời gian",
+      "DEVICE": "Thiết bị"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Danh mục",
+      "MENU": "Menu",
+      "BUTTON": "Nút",
+      "EMBEDDED": "Nhúng",
+      "LINK": "Liên kết"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Tác vụ định kỳ",
+      "Delay": "Tác vụ trễ",
+      "WaitResult": "Tác vụ chờ kết quả"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Thành công",
+      "FAILED": "Thất bại",
+      "PARTIAL": "Thành công một phần",
+      "LOCKED": "Đã khóa"
+    },
+    "actionType": {
+      "LOGIN": "Đăng nhập",
+      "LOGOUT": "Đăng xuất",
+      "SESSION_EXPIRED": "Phiên đã hết hạn",
+      "KICKED_OUT": "Đã bị đuổi khỏi phiên",
+      "PASSWORD_RESET": "Đặt lại mật khẩu"
+    },
+    "riskLevel": {
+      "LOW": "Rủi ro thấp",
+      "MEDIUM": "Rủi ro trung bình",
+      "HIGH": "Rủi ro cao"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Đăng nhập thất bại",
+      "UNKNOWN_USER": "Người dùng không xác định",
+      "ANONYMOUS_LOGIN": "Đăng nhập ẩn danh",
+      "UNKNOWN_DEVICE": "Thiết bị không xác định",
+      "MFA_FAILED": "Xác thực MFA thất bại",
+      "MFA_UNVERIFIED": "Chưa xác thực MFA",
+      "IP_MISSING": "Thiếu IP",
+      "INTERNAL_IP": "IP nội bộ",
+      "EXTERNAL_IP": "IP bên ngoài",
+      "PASSWORD_FAILURE": "Sai mật khẩu",
+      "MFA_FAILURE_REASON": "Lý do thất bại MFA",
+      "NO_SESSION": "Không có phiên",
+      "NO_REQUEST_ID": "Thiếu ID yêu cầu",
+      "HIGH_RISK_SCORE": "Điểm rủi ro cao",
+      "MEDIUM_RISK_SCORE": "Điểm rủi ro trung bình",
+      "LOW_RISK_SCORE": "Điểm rủi ro thấp"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Tạo",
+      "UPDATE": "Cập nhật",
+      "DELETE": "Xóa",
+      "READ": "Đọc",
+      "ASSIGN": "Phân bổ",
+      "UNASSIGN": "Hủy phân bổ",
+      "EXPORT": "Xuất",
+      "IMPORT": "Nhập",
+      "OTHER": "Khác"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Cấp quyền",
+      "REVOKE": "Hoàn tác",
+      "UPDATE": "Cập nhật",
+      "RESET": "Đặt lại",
+      "CREATE": "Tạo",
+      "DELETE": "Xóa",
+      "ASSIGN": "Phân bổ",
+      "UNASSIGN": "Hủy phân bổ",
+      "BULK_GRANT": "Cấp hàng loạt",
+      "BULK_REVOKE": "Hủy bỏ hàng loạt",
+      "EXPIRE": "Hết hạn",
+      "SUSPEND": "Đóng băng",
+      "RESUME": "Khôi phục",
+      "ROLLBACK": "Khôi phục",
+      "OTHER": "Khác"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Bản nháp",
+      "PUBLISHED": "Đã phát hành",
+      "SCHEDULED": "Đã lên lịch gửi",
+      "REVOKED": "Đã thu hồi",
+      "ARCHIVED": "Đã lưu trữ",
+      "DELETED": "Đã xóa"
+    },
+    "type": {
+      "NOTIFICATION": "Thông báo",
+      "PRIVATE": "Tin nhắn riêng",
+      "GROUP": "Trò chuyện nhóm"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Đã gửi",
+      "RECEIVED": "Đã tiếp nhận",
+      "READ": "Đã đọc",
+      "REVOKED": "Đã thu hồi",
+      "DELETED": "Đã xóa"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Mã đặt lại mật khẩu",
+      "CONTACT_BIND_CODE": "Mã liên kết liên hệ",
+      "PHONE_BIND_CODE": "Mã liên kết số điện thoại",
+      "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+      "CHANNEL_TEST_SMS": "Kiểm tra kênh SMS",
+      "CHANNEL_TEST_EXT": "Kiểm thử kênh mở rộng",
+      "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+      "MONITOR_ALERT": "Cảnh báo giám sát",
+      "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+      "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức",
+      "APPROVAL_FINISHED": "Hoàn tất phê duyệt",
+      "EVENT_TYPE_UNSPECIFIED": "Chưa chỉ định"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Tin nhắn nội bộ",
+      "EXT": "Kênh mở rộng",
+      "CHANNEL_UNSPECIFIED": "Chưa chỉ định"
+    },
+    "status": {
+      "SENDING": "Đang gửi",
+      "SENT": "Đã gửi",
+      "FAILED": "Gửi thất bại",
+      "SKIPPED": "Chưa cấu hình kênh",
+      "DELIVERY_STATUS_UNSPECIFIED": "Chưa chỉ định"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Mã đặt lại mật khẩu",
+      "CONTACT_BIND_CODE": "Mã liên kết liên hệ",
+      "PHONE_BIND_CODE": "Mã liên kết số điện thoại",
+      "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+      "CHANNEL_TEST_SMS": "Kiểm tra kênh SMS",
+      "CHANNEL_TEST_EXT": "Kiểm thử kênh mở rộng",
+      "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+      "MONITOR_ALERT": "Cảnh báo giám sát",
+      "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+      "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức",
+      "APPROVAL_FINISHED": "Hoàn tất phê duyệt"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Tin nhắn nội bộ",
+      "EXT": "Kênh mở rộng"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "Bình thường",
+      "DISABLED": "Đã vô hiệu hóa",
+      "PENDING": "Chờ xét duyệt",
+      "LOCKED": "Đã khóa",
+      "EXPIRED": "Hết hạn",
+      "CLOSED": "Đóng"
+    }
+  },
+  "gender": {
+    "SECRET": "Bí mật",
+    "MALE": "Nam",
+    "FEMALE": "Nữ"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "Công khai",
+    "INTERNAL": "Nội bộ",
+    "CONFIDENTIAL": "Mật",
+    "SECRET": "Tuyệt mật"
+  },
+  "loginMethod": {
+    "PASSWORD": "Mật khẩu",
+    "SMS_CODE": "Mã xác thực SMS",
+    "QR_CODE": "Mã QR",
+    "OIDC_SOCIAL": "OIDC/Đăng nhập mạng xã hội",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "Sinh trắc học"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Miễn phí",
+      "STANDARD": "Bản tiêu chuẩn",
+      "ENTERPRISE": "Bản doanh nghiệp",
+      "PLAN_VERSION_UNSPECIFIED": "Chưa chỉ định"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Chặn đăng nhập",
+      "FREEZE": "Đóng băng",
+      "READONLY": "Chỉ đọc",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "Chưa chỉ định"
+    },
+    "quotaType": {
+      "API_CALL": "Lưu lượng gọi API",
+      "STORAGE": "Không gian lưu trữ",
+      "USER_LIMIT": "Giới hạn người dùng",
+      "AI_TOKENS": "Lượng Token AI",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "Chưa chỉ định"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Bảng điều khiển",
+    "OPM": "Tổ chức & Nhân sự",
+    "SYSTEM": "Cấu hình hệ thống",
+    "DICT": "Quản lý từ điển",
+    "TENANT": "Quản lý khách thuê",
+    "PERMISSION": "Quản lý quyền",
+    "LOG": "Nhật ký kiểm toán",
+    "INTERNAL_MESSAGE": "Tin nhắn hệ thống",
+    "FILE": "Quản lý tệp",
+    "TASK": "Lập lịch tác vụ",
+    "WORKFLOW": "Quy trình làm việc",
+    "AI": "Trợ lý AI",
+    "PRINT": "In"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "Tất cả",
+      "SELECTED_UNITS": "Tùy chỉnh",
+      "UNIT_AND_CHILD": "Phòng ban này và cấp dưới",
+      "UNIT_ONLY": "Chỉ phòng ban này",
+      "SELF": "Chỉ bản thân"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Thử việc",
+      "ACTIVE": "Đang làm việc",
+      "LEAVE": "Đã nghỉ việc",
+      "RESIGNED": "Từ chức",
+      "TERMINATED": "Đã sa thải",
+      "EXPIRED": "Đã hết hạn"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "Cảnh báo giám sát",
+      "INTERNAL_MESSAGE": "Phát tin nội bộ",
+      "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+      "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức"
+    },
+    "channel": {
+      "INTERNAL": "Tin nhắn nội bộ",
+      "EMAIL": "Email",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

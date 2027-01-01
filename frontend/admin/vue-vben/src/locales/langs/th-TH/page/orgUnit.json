@@ -1,0 +1,29 @@
+{
+  "moduleName": "รายการองค์กร",
+  "name": "ชื่อองค์กร",
+  "code": "รหัสเฉพาะ",
+  "parentId": "องค์กรหลัก",
+  "type": "ประเภทองค์กร",
+  "isLegalEntity": "เป็นนิติบุคคลหรือไม่",
+  "businessScope": "ขอบเขตธุรกิจหลัก",
+  "registrationNumber": "เลขทะเบียน",
+  "taxId": "เลขประจำตัวผู้เสียภาษี",
+  "address": "ที่อยู่โดยละเอียด",
+  "phone": "เบอร์โทรศัพท์",
+  "email": "อีเมลติดต่อ",
+  "timezone": "เขตเวลา",
+  "country": "รหัสประเทศ/ภูมิภาค",
+  "leaderId": "รหัสผู้รับผิดชอบ",
+  "leaderName": "ชื่อผู้รับผิดชอบ",
+  "contactUserId": "ID ผู้ติดต่อทางธุรกิจ",
+  "contactUserName": "ชื่อผู้ติดต่อทางธุรกิจ",
+  "description": "คำอธิบายองค์กร",
+  "button": {
+    "create": "สร้างองค์กร"
+  },
+  "currentSelection": "ตัวเลือกปัจจุบัน",
+  "allUnits": "ทุกหน่วยงาน",
+  "sectionBasicInfo": "ข้อมูลพื้นฐาน",
+  "sectionBusinessInfo": "ข้อมูลนิติบุคคล",
+  "sectionDescriptionRemark": "คำอธิบายและหมายเหตุ"
+}

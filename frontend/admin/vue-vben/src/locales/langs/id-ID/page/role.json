@@ -1,0 +1,43 @@
+{
+  "moduleName": "Peran",
+  "name": "Nama Peran",
+  "code": "Nilai Peran",
+  "reservedCode": "Nilai peran ini dicadangkan oleh sistem (platform: / template: / tenant:manager) dan dilarang digunakan",
+  "description": "Deskripsi Peran",
+  "isProtected": "Peran Bawaan",
+  "apis": "API yang Ditetapkan",
+  "permissions": "Tetapkan Izin",
+  "tenantName": "Penyewa",
+  "button": {
+    "create": "Buat Peran"
+  },
+  "dataScope": "Cakupan Data",
+  "tenantSwitcherAllTenants": "Seluruh penyewa (default)",
+  "tenantSwitcherExitImpersonation": "Keluar dari penyamaran tenant",
+  "homePath": "Rute Beranda Default",
+  "homePathPlaceholder": "Halaman tujuan setelah pengguna peran ini masuk, mis. /dashboard; kosongkan untuk default sistem",
+  "orgUnits": "Unit Organisasi Resmi",
+  "fieldPerm": {
+    "title": "Izin Kolom",
+    "userTitle": "Izin Kolom (Pengguna)",
+    "roleTitle": "Izin Kolom (Peran)",
+    "hint": "Kolom yang dicentang akan disembunyikan bagi pengguna dengan peran ini: dihapus dari daftar/detail dan tidak dapat ditulis melalui pembuatan/edit (berlaku setelah masuk ulang).",
+    "field": {
+      "email": "Email",
+      "mobile": "Nomor Ponsel",
+      "telephone": "Telepon",
+      "address": "Alamat",
+      "region": "Wilayah",
+      "lastLoginAt": "Waktu Masuk Terakhir",
+      "lastLoginIp": "IP Masuk Terakhir",
+      "permissions": "Kumpulan izin (daftar izin yang terikat pada peran)"
+    }
+  },
+  "parentName": "Peran Induk",
+  "parentId": "Peran Induk",
+  "parentIdPlaceholder": "Pilih peran induk (opsional)",
+  "permCapHint": "Izin yang dapat dipilih dibatasi oleh cakupan izin peran induk",
+  "permTrimConfirmTitle": "Konfirmasi Pengurangan Izin",
+  "permTrimConfirmContent": "{count} izin dari peran ini melebihi cakupan peran induk dan akan dihapus saat disimpan. Lanjutkan?",
+  "searchPermPlaceholder": "Cari grup izin atau nama..."
+}

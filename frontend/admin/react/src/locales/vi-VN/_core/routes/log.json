@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "Nhật ký API",
+  "data-access-audit-log": "Nhật ký truy cập dữ liệu",
+  "log": "Nhật ký kiểm toán",
+  "login-audit-log": "Nhật ký đăng nhập",
+  "operation-audit-log": "Nhật ký thao tác",
+  "permission-audit-log": "Nhật ký quyền",
+  "policy-evaluation-log": "Nhật ký đánh giá chính sách",
+  "redis-cache-monitor": "Giám sát bộ nhớ đệm Redis"
+}

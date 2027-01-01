@@ -1,0 +1,15 @@
+{
+  "moduleName": "Administração do sistema",
+  "dict": "Dicionários",
+  "task": "Tarefas",
+  "file": "Arquivos",
+  "loginPolicy": "Política de login",
+  "language": "Gestão de idiomas",
+  "onlineSessions": "Usuários online",
+  "serverMonitor": "Monitor do servidor",
+  "scripts": "Gestão de scripts",
+  "config": "Parâmetros",
+  "accessKeys": "Credenciais OpenAPI",
+  "monitorAlerts": "Alertas de monitoramento",
+  "printTemplates": "Modelos de impressão"
+}

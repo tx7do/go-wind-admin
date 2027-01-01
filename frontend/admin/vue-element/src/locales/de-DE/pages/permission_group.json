@@ -1,0 +1,7 @@
+{
+  "moduleName": "Berechtigungsgruppe",
+  "name": "Gruppenname",
+  "module": "Modul",
+  "parentId": "Übergeordnete Gruppe",
+  "status": "Status"
+}

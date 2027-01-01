@@ -1,0 +1,17 @@
+{
+  "moduleName": "Cargo",
+  "name": "Nome do cargo",
+  "parentId": "Cargo pai",
+  "orgUnit": "Organização",
+  "orgUnitId": "ID da organização",
+  "orgUnitName": "Nome da organização",
+  "description": "Descrição das atribuições",
+  "type": "Tipo de cargo",
+  "code": "Código único",
+  "headcount": "Quadro de vagas",
+  "button": {
+    "create": "Criar cargo"
+  },
+  "sectionBasicInfo": "Dados básicos",
+  "sectionDescriptionRemark": "Descrição e observações"
+}

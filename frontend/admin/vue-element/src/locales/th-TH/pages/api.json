@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "คำอธิบาย",
+  "module": "โมดูล",
+  "moduleDescription": "คำอธิบายโมดูล",
+  "path": "พาธ",
+  "method": "เมธอด HTTP",
+  "createdAt": "เวลาที่สร้าง",
+  "button": {
+    "create": "สร้าง",
+    "sync": "ซิงค์ API"
+  },
+  "notification": {
+    "sync_success": "ซิงค์สำเร็จ",
+    "sync_failed": "ซิงค์ล้มเหลว"
+  },
+  "sectionApiDef": "นิยาม API",
+  "sectionModule": "โมดูล"
+}

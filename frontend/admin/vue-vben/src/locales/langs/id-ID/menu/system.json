@@ -1,0 +1,15 @@
+{
+  "moduleName": "Manajemen Sistem",
+  "dict": "Manajemen Kamus",
+  "task": "Manajemen Tugas",
+  "file": "Manajemen File",
+  "loginPolicy": "Kebijakan Masuk",
+  "language": "Manajemen Bahasa",
+  "onlineSessions": "Pengguna Daring",
+  "serverMonitor": "Pemantauan Server",
+  "scripts": "Manajemen Skrip",
+  "config": "Manajemen Parameter",
+  "accessKeys": "Kredensial API",
+  "monitorAlerts": "Peringatan Pemantauan",
+  "printTemplates": "Templat Cetak"
+}

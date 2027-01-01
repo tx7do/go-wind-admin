@@ -1,0 +1,10 @@
+{
+  "moduleName": "Log Audit",
+  "loginAuditLog": "Log Masuk",
+  "apiAuditLog": "Log API",
+  "dataAccessAuditLog": "Log Akses Data",
+  "operationAuditLog": "Log Operasi",
+  "permissionAuditLog": "Log Izin",
+  "policyEvaluationLog": "Log Evaluasi Kebijakan",
+  "redisCacheMonitor": "Monitor Redis"
+}

@@ -1,0 +1,29 @@
+{
+  "moduleName": "Danh sách tổ chức",
+  "name": "Tên tổ chức",
+  "code": "Mã duy nhất",
+  "parentId": "Tổ chức cha",
+  "type": "Loại tổ chức",
+  "isLegalEntity": "Là pháp nhân",
+  "businessScope": "Phạm vi nghiệp vụ cốt lõi",
+  "registrationNumber": "Số đăng ký",
+  "taxId": "Mã số thuế",
+  "address": "Địa chỉ chi tiết",
+  "phone": "Số điện thoại",
+  "email": "Email liên hệ",
+  "timezone": "Múi giờ",
+  "country": "Mã quốc gia",
+  "leaderId": "ID người phụ trách",
+  "leaderName": "Tên người phụ trách",
+  "contactUserId": "ID người liên hệ nghiệp vụ",
+  "contactUserName": "Tên người liên hệ nghiệp vụ",
+  "description": "Mô tả tổ chức",
+  "button": {
+    "create": "Tạo tổ chức"
+  },
+  "currentSelection": "Lựa chọn hiện tại",
+  "allUnits": "Tất cả đơn vị",
+  "sectionBasicInfo": "Thông tin cơ bản",
+  "sectionBusinessInfo": "Thông tin đăng ký kinh doanh",
+  "sectionDescriptionRemark": "Mô tả & Ghi chú"
+}

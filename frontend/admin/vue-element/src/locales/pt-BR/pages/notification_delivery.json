@@ -1,0 +1,23 @@
+{
+  "createdAt": "Entregue em",
+  "eventType": "Evento de negócio",
+  "channel": "Canal",
+  "target": "Destino",
+  "targetMaskedHint": "O registro armazena apenas o endereço mascarado; use este formato para localizar o destinatário",
+  "status": "Resultado",
+  "attempts": "Tentativas",
+  "requestId": "Solicitação de despacho",
+  "recipientUserId": "Destinatário",
+  "channelId": "Configuração do canal",
+  "relatedId": "Objeto relacionado",
+  "sentAt": "Concluído em",
+  "lastError": "Motivo da falha",
+  "exportServerSuccess": "Download iniciado",
+  "exportServerFailed": "Falha na exportação no servidor",
+  "actions": "Ações",
+  "detail": "Detalhes",
+  "detailTitle": "Detalhes da entrega",
+  "sectionSummary": "Resumo de entregas",
+  "sectionMeta": "Metadados",
+  "sectionError": "Motivo da falha"
+}

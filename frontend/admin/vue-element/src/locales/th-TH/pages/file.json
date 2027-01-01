@@ -1,0 +1,17 @@
+{
+  "moduleName": "ไฟล์",
+  "fileName": "ชื่อไฟล์",
+  "saveFileName": "ชื่อไฟล์ที่บันทึก",
+  "fileDirectory": "ไดเรกทอรี",
+  "size": "ขนาดไฟล์",
+  "provider": "ผู้ให้บริการพื้นที่จัดเก็บ",
+  "createdAt": "เวลาที่สร้าง",
+  "remark": "หมายเหตุ",
+  "button": {
+    "upload": "อัปโหลดไฟล์"
+  },
+  "notification": {
+    "upload_success": "อัปโหลดสำเร็จ",
+    "upload_failed": "อัปโหลดล้มเหลว"
+  }
+}

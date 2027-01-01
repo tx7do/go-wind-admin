@@ -1,0 +1,10 @@
+{
+  "moduleName": "Nhóm quyền",
+  "name": "Tên nhóm",
+  "module": "Mô-đun nghiệp vụ",
+  "parentId": "Nhóm cha",
+  "button": {
+    "create": "Tạo nhóm"
+  },
+  "moduleOther": "Khác"
+}

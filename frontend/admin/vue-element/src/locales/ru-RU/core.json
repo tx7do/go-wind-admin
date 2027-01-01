@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Тема",
+  "languageToggle": "Переключение языка",
+  "sizeSelect": {
+    "tooltip": "Размер компонентов",
+    "default": "по умолчанию",
+    "small": "Компактный",
+    "message": {
+      "success": "Успешно переключено"
+    }
+  },
+  "theme": {
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "auto": "Авто"
+  },
+  "title": "Корпоративная система управления",
+  "subtitle": "Безопасные, эффективные и масштабируемые решения для управления, способствующие цифровой трансформации и росту бизнеса.",
+  "features": {
+    "badge": "Готово для бизнеса",
+    "item1": "Единая аутентификация и управление доступом",
+    "item2": "Поддержка мультитенантности и изоляции арендаторов",
+    "item3": "Безопасность данных и аудит операций",
+    "item4": "Гибкое масштабирование и отказоустойчивая архитектура"
+  },
+  "brand": {
+    "version": "Версия",
+    "multiTenant": "Мультитенантность"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Панель управления GoWind Admin",
+    "brandDesc": "Готовая к работе корпоративная система администрирования",
+    "welcomeTitle": "С возвращением",
+    "welcomeSubtitle": "Введите данные вашей учётной записи для входа в систему",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Войти",
+    "username": "Логин / Email / Телефон",
+    "usernameLabel": "Имя пользователя",
+    "password": "Пароль",
+    "passwordLabel": "Пароль",
+    "tenantCode": "Код арендатора (оставьте пустым для входа в платформу)",
+    "tenantCodeLabel": "Код арендатора",
+    "tenantCodePlaceholder": "Введите код арендатора",
+    "platformLogin": "Платформа",
+    "tenantLogin": "Вход арендатора",
+    "contactAdminHint": "Нужна учётная запись? Обратитесь к администратору системы",
+    "brandFeatureTenant": "Изоляция арендаторов",
+    "brandFeatureRbac": "Гранулярный RBAC",
+    "brandFeatureAi": "ИИ-ассистент",
+    "brandFeatureAudit": "Сквозной аудит",
+    "captchaCode": "Код подтверждения",
+    "captchaRefresh": "Нажмите для обновления капчи",
+    "capsLock": "Включён Caps Lock",
+    "rememberMe": "Запомнить меня",
+    "forgetPassword": "Забыли пароль",
+    "noAccount": "Нет учётной записи?",
+    "reg": "Регистрация",
+    "otherLoginMethods": "Другие способы входа",
+    "agree": "Я прочитал(а) и принимаю",
+    "userAgreement": "Пользовательское соглашение",
+    "mfaTitle": "Многофакторная аутентификация",
+    "mfaDesc": "Введите 6-значный код из приложения-аутентификатора для продолжения.",
+    "mfaCodePlaceholder": "Введите 6-значный код",
+    "mfaCodeRequired": "Введите код подтверждения",
+    "mfaCodeFormatError": "Код подтверждения должен состоять из 6 цифр",
+    "mfaVerify": "Проверить",
+    "mfaCancel": "Отмена",
+    "mfaVerifyFailed": "Ошибка проверки MFA",
+    "mfaNotRequired": "Нет активной проверки MFA",
+    "forgotTitle": "Восстановление пароля",
+    "forgotDesc": "Введите привязанный e-mail или телефон, мы отправим код подтверждения",
+    "forgotIdentifierLabel": "E-mail / Телефон",
+    "forgotIdentifierPlaceholder": "Введите привязанный e-mail или телефон",
+    "forgotIdentifierRequired": "Введите привязанный e-mail или телефон",
+    "forgotSendCode": "Отправить код",
+    "forgotCodeSent": "Код отправлен, проверьте эл. почту или SMS",
+    "forgotSendFailed": "Не удалось отправить код",
+    "forgotCodeLabel": "Код подтверждения",
+    "forgotCodePlaceholder": "Введите код подтверждения",
+    "forgotCodeRequired": "Введите код подтверждения",
+    "forgotNewPasswordLabel": "Новый пароль",
+    "forgotNewPasswordPlaceholder": "Введите новый пароль",
+    "forgotNewPasswordRequired": "Введите новый пароль",
+    "forgotReset": "Сброс пароля",
+    "forgotResetSuccess": "Пароль сброшен, войдите с новым паролем",
+    "forgotResetFailed": "Не удалось сбросить пароль",
+    "forgotBackToLogin": "Ко входу",
+    "message": {
+      "tenantCode": {
+        "required": "Введите код арендатора"
+      },
+      "username": {
+        "required": "Введите имя пользователя"
+      },
+      "password": {
+        "required": "Введите пароль",
+        "min": "Пароль должен содержать не менее 6 символов",
+        "confirm": "Подтвердите пароль ещё раз",
+        "inconformity": "Пароли не совпадают"
+      },
+      "captchaCode": {
+        "required": "Введите код подтверждения"
+      }
+    }
+  },
+  "notice": {
+    "title": "Входящие",
+    "empty": "Нет сообщений",
+    "markAllRead": "Прочитать все",
+    "unreadCount": "Непрочитано: {count}",
+    "markAllReadSuccess": "Все сообщения отмечены как прочитанные",
+    "markAllReadFailed": "Не удалось отметить все как прочитанные",
+    "viewAll": "Перейти во входящие",
+    "detail": "Детали уведомления"
+  },
+  "resetPwd": {
+    "resetPassword": "Сброс пароля",
+    "thinkOfPasswd": "Вспомнили пароль?",
+    "login": "Войти"
+  },
+  "authentication": {
+    "loginSuccess": "Вход выполнен",
+    "loginSuccessDesc": "С возвращением",
+    "loginFailed": "Ошибка входа",
+    "loginFailedDesc": "Неверное имя пользователя или пароль"
+  },
+  "fallback": {
+    "unauthorized": "Не авторизован",
+    "unauthorizedDesc": "Извините, ваш сеанс истёк. Войдите снова.",
+    "forbidden": "Доступ запрещён",
+    "forbiddenDesc": "Извините, у вас нет прав для доступа к этой странице",
+    "pageNotFound": "Страница не найдена",
+    "pageNotFoundDesc": "Извините, запрашиваемая страница не найдена",
+    "internalError": "Ошибка сервера",
+    "internalErrorDesc": "Извините, произошла ошибка сервера",
+    "comingSoon": "Скоро",
+    "offlineError": "Сеть отключена",
+    "offlineErrorDesc": "Сетевое соединение разорвано. Проверьте настройки сети.",
+    "http": {
+      "networkError": "Сетевая ошибка, повторите попытку позже",
+      "requestTimeout": "Превышено время ожидания запроса, повторите попытку позже",
+      "badRequest": "Ошибка запроса",
+      "unauthorized": "Сеанс не авторизован, войдите снова",
+      "forbidden": "Доступ запрещён",
+      "notFound": "Ресурс не найден",
+      "internalServerError": "Внутренняя ошибка сервера"
+    }
+  },
+  "sso": {
+    "title": "Обратный вызов SSO",
+    "failed": "Ошибка входа через SSO",
+    "backToLogin": "Ко входу",
+    "redirecting": "Выполняется вход через SSO, перенаправление…",
+    "missingParams": "Отсутствует параметр code или state",
+    "button": "Вход через SSO",
+    "or": "ИЛИ"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Lịch sử gửi thông báo",
+  "createdAt": "Thời gian gửi",
+  "eventType": "Sự kiện nghiệp vụ",
+  "channel": "Kênh",
+  "target": "Đích gửi",
+  "targetMaskedHint": "Sổ cái chỉ lưu địa chỉ đã che, dùng dạng này để định vị người nhận khi xử lý sự cố",
+  "status": "Kết quả",
+  "attempts": "Số lần thử",
+  "attemptsHint": "Bao gồm lần đầu. Gửi đồng bộ luôn là 1; gửi bất đồng bộ tăng trước mỗi lần quay số. Do đó «Đang gửi + 0 lần» = còn đang chờ trong hàng đợi, «Đang gửi + ≥1 lần» = đã gọi nhưng chưa có kết luận",
+  "requestId": "Yêu cầu phân phát",
+  "requestIdHint": "Tất cả lượt gửi tạo bởi cùng một lệnh gọi nghiệp vụ đều chia sẻ ID này; máy chủ sẽ tự tạo nếu bên gọi không truyền",
+  "recipientUserId": "Người nhận",
+  "channelId": "Cấu hình kênh",
+  "relatedId": "Đối tượng liên kết",
+  "relatedIdHint": "Giải thích theo sự kiện nghiệp vụ: tin nhắn hệ thống = ID thông báo",
+  "sentAt": "Thời gian hoàn tất",
+  "lastError": "Lý do thất bại",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "Mã đặt lại mật khẩu",
+    "CONTACT_BIND_CODE": "Mã liên kết liên hệ",
+    "PHONE_BIND_CODE": "Mã liên kết số điện thoại",
+    "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+    "CHANNEL_TEST_SMS": "Kiểm tra kênh SMS",
+    "CHANNEL_TEST_EXT": "Kiểm thử kênh mở rộng",
+    "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+    "MONITOR_ALERT": "Cảnh báo giám sát",
+    "PLAN_EXPIRING": "Nhắc nhở hết hạn gói dịch vụ",
+    "QUOTA_EXCEEDED": "Cảnh báo vượt hạn mức",
+    "APPROVAL_FINISHED": "Hoàn tất phê duyệt"
+  },
+  "channelMap": {
+    "EMAIL": "Email",
+    "SMS": "SMS",
+    "EXT": "Kênh mở rộng",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Tin nhắn nội bộ"
+  },
+  "statusMap": {
+    "SENDING": "Đang gửi",
+    "SENT": "Đã gửi",
+    "FAILED": "Gửi thất bại",
+    "SKIPPED": "Chưa cấu hình kênh"
+  },
+  "actions": "Thao tác",
+  "detail": "Chi tiết",
+  "detailTitle": "Chi tiết lịch sử gửi",
+  "sectionSummary": "Tổng quan gửi thông báo",
+  "sectionMeta": "Siêu dữ liệu liên kết",
+  "sectionError": "Lý do thất bại"
+}

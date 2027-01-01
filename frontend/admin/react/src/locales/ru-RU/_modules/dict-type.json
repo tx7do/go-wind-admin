@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Управление типами справочников",
+  "moduleName": "Тип справочника",
+  "typeName": "Название типа",
+  "typeNamePlaceholder": "Введите название типа",
+  "requiredTypeName": "Введите название типа",
+  "typeCode": "Код типа",
+  "typeCodePlaceholder": "Введите код типа",
+  "requiredTypeCode": "Введите код типа",
+  "sortOrder": "Порядок сортировки",
+  "sortOrderPlaceholder": "Введите порядок сортировки",
+  "status": "Статус",
+  "requiredStatus": "Выберите статус",
+  "action": "Действия",
+  "create": "Создать тип",
+  "edit": "Обновить тип",
+  "deleteConfirmTitle": "Подтвердить удаление",
+  "deleteConfirmDesc": "Удалить {{moduleName}}?",
+  "createSuccess": "Создано",
+  "updateSuccess": "Успешно обновлено",
+  "deleteSuccess": "Успешно удалено",
+  "createFailed": "Ошибка создания",
+  "updateFailed": "Не удалось обновить",
+  "deleteFailed": "Ошибка удаления",
+  "selectTypeFirst": "Сначала выберите тип справочника слева",
+  "dictTypeList": "Список типов справочников",
+  "statusMap": {
+    "true": "Включить",
+    "false": "Отключено"
+  }
+}

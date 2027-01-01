@@ -1,0 +1,13 @@
+{
+  "moduleName": "Chính sách đăng nhập",
+  "targetId": "Mã định danh mục tiêu",
+  "type": "Loại giới hạn",
+  "method": "Phương thức giới hạn",
+  "value": "Giá trị giới hạn",
+  "reason": "Lý do",
+  "createdAt": "Thời gian tạo",
+  "button": {
+    "create": "Tạo chính sách",
+    "update": "Cập nhật chính sách"
+  }
+}

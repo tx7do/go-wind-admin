@@ -1,0 +1,20 @@
+{
+  "moduleName": "القاموس",
+  "dictType": "نوع القاموس",
+  "dictEntry": "عنصر قاموس",
+  "i18nConfig": "التدويل",
+  "dictTypeList": "قائمة أنواع القواميس",
+  "dictEntryList": "قائمة عناصر القاموس",
+  "typeCode": "الرمز",
+  "typeName": "اسم النوع",
+  "entryLabel": "تسمية",
+  "entryValue": "القيمة",
+  "numericValue": "قيمة رقمية",
+  "typeId": "نوع القاموس",
+  "languageCode": "رمز اللغة",
+  "languageName": "اسم اللغة",
+  "button": {
+    "create": "إضافة"
+  },
+  "filledProgress": "تمت تعبئة {filled}/{total}"
+}

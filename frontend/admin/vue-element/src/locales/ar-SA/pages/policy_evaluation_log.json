@@ -1,0 +1,21 @@
+{
+  "moduleName": "سجلات تقييم السياسات",
+  "result": "نتيجة التقييم",
+  "requestMethod": "طريقة الطلب",
+  "requestPath": "مسار الطلب",
+  "userId": "معرّف المستخدم",
+  "permissionId": "معرّف الصلاحية",
+  "policyId": "معرّف السياسة",
+  "membershipId": "معرّف العضوية",
+  "tenantId": "معرّف المستأجر",
+  "ipAddress": "عنوان IP",
+  "traceId": "معرّف التتبع",
+  "createdAt": "تاريخ الإنشاء",
+  "evaluationContext": "سياق التقييم",
+  "effectDetails": "تفاصيل التفعيل",
+  "scopeSql": "استعلام نطاق البيانات (SQL)",
+  "logHash": "تجزئة السجل (Hash)",
+  "signature": "التوقيع",
+  "exportServerSuccess": "بدأ التنزيل",
+  "exportServerFailed": "فشل التصدير من الخادم"
+}

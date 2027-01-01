@@ -1,0 +1,17 @@
+{
+  "moduleName": "File",
+  "fileName": "Nama File",
+  "saveFileName": "Nama File Tersimpan",
+  "fileDirectory": "Direktori File",
+  "size": "Ukuran File",
+  "provider": "Penyedia",
+  "createdAt": "Waktu Dibuat",
+  "remark": "Catatan",
+  "button": {
+    "upload": "Unggah File"
+  },
+  "notification": {
+    "upload_success": "Berhasil diunggah",
+    "upload_failed": "Unggah gagal"
+  }
+}

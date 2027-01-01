@@ -1,0 +1,13 @@
+{
+  "model": "โมเดล",
+  "promptTokens": "โทเค็นขาเข้า",
+  "completionTokens": "โทเค็นขาออก",
+  "totalTokens": "โทเค็นทั้งหมด",
+  "duration": "เวลาที่ใช้",
+  "time": "เวลาที่เรียก",
+  "monthTokens": "โทเค็นที่ใช้ในเดือนนี้",
+  "monthCalls": "จำนวนการเรียกในเดือนนี้",
+  "quota": "การใช้งานโควตา",
+  "exportServerSuccess": "เริ่มดาวน์โหลดแล้ว",
+  "exportServerFailed": "ส่งออกฝั่งเซิร์ฟเวอร์ไม่สำเร็จ"
+}

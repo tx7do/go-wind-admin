@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "บันทึก API",
+  "data-access-audit-log": "บันทึกการเข้าถึงข้อมูล",
+  "log": "บันทึกการตรวจสอบ",
+  "login-audit-log": "บันทึกการเข้าสู่ระบบ",
+  "operation-audit-log": "บันทึกการดำเนินการ",
+  "permission-audit-log": "บันทึกสิทธิ์",
+  "policy-evaluation-log": "บันทึกการประเมินนโยบาย",
+  "redis-cache-monitor": "ตรวจสอบ Redis"
+}

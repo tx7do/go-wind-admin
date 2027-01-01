@@ -1,0 +1,14 @@
+{
+  "moduleName": "تصنيفات الرسائل",
+  "name": "اسم الفئة",
+  "code": "رمز الفئة",
+  "sortOrder": "الترتيب",
+  "isEnabled": "الحالة",
+  "remark": "ملاحظة",
+  "createdAt": "تاريخ الإنشاء",
+  "button": {
+    "create": "تصنيف جديد"
+  },
+  "sectionBasicInfo": "المعلومات الأساسية",
+  "sectionRemark": "ملاحظات"
+}

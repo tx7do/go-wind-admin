@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "Analisis Data",
+    "subtitle": "Ringkasan aktivitas platform, keamanan masuk, dan audit operasi",
+    "range7d": "7 Hari",
+    "range14d": "14 Hari",
+    "range30d": "30 Hari",
+    "refresh": "Segarkan",
+    "updatedAt": "Diperbarui pada {{time}}",
+    "noData": "Tidak ada data pada rentang waktu yang dipilih",
+    "vsYesterday": "vs kemarin",
+    "newUsers7d": "+{{count}} dalam 7 hari",
+    "successRate": "Keberhasilan {{rate}}",
+    "failedCount": "{{count}} gagal",
+    "tasksEnabled": "Tugas {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Berhasil Masuk",
+    "seriesLoginFailed": "Gagal Masuk",
+    "seriesOperation": "Audit Operasi",
+    "totalOperations": "Total Operasi",
+    "loginSuccessRate": "Tingkat Keberhasilan",
+    "topActiveUsers": "Pengguna Paling Aktif",
+    "topFailedIps": "IP Gagal Masuk Terbanyak",
+    "timesUnit": "{{count}} kali",
+    "failedBadge": "{{count}} gagal"
+  },
+  "stats": {
+    "users": "Jumlah Pengguna",
+    "visits": "Kunjungan",
+    "downloads": "Unduhan",
+    "usage": "Penggunaan",
+    "totalUsers": "Total Pengguna",
+    "totalVisits": "Total Kunjungan",
+    "totalDownloads": "Total Unduhan",
+    "totalUsage": "Total Penggunaan",
+    "total": "Total",
+    "userCount": "Total Pengguna",
+    "roleCount": "Total Peran",
+    "tenantCount": "Total Tenant",
+    "enabledTasks": "Tugas Aktif",
+    "todayLoginCount": "Login Hari Ini",
+    "todayOperationCount": "Audit Operasi Hari Ini"
+  },
+  "charts": {
+    "visitTrend": "Tren Kunjungan",
+    "monthlyVisits": "Kunjungan Bulanan",
+    "visitCount": "Jumlah Kunjungan",
+    "visitSource": "Sumber Kunjungan",
+    "loginTrend": "Tren Aktivitas Masuk & Operasi",
+    "operationActionDistribution": "Distribusi Jenis Aksi",
+    "loginStatusDistribution": "Kesehatan Status Masuk"
+  },
+  "sources": {
+    "searchEngine": "Mesin Pencari",
+    "directAccess": "Akses Langsung",
+    "emailMarketing": "Pemasaran Email",
+    "allianceAdvertising": "Iklan Afiliasi"
+  },
+  "categories": {
+    "outsourcing": "Alih Daya",
+    "remote": "Jarak Jauh",
+    "customization": "Kustomisasi",
+    "technicalSupport": "Dukungan Teknis"
+  },
+  "devices": {
+    "webpage": "Halaman Web",
+    "other": "Lainnya",
+    "thirdParty": "Pihak Ketiga",
+    "client": "Klien",
+    "ipad": "Ipad",
+    "mobile": "Seluler"
+  },
+  "data": {
+    "visit": "Kunjungan",
+    "trend": "Tren",
+    "monthlyVisitCount": "Kunjungan Bulanan"
+  },
+  "months": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "Mei",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Agu",
+    "sep": "Sep",
+    "oct": "Okt",
+    "nov": "Nov",
+    "dec": "Des"
+  },
+  "aiInsights": {
+    "title": "Wawasan Keamanan & Anomali",
+    "subtitle": "Jejak audit 24 jam · penggalian pola perilaku",
+    "generate": "Pindai Sekarang",
+    "regenerate": "Pindai Ulang",
+    "empty": "Klik \"Pindai Sekarang\" agar AI menganalisis pola anomali dalam detail audit 24 jam terakhir.",
+    "noAnomaly": "Tidak ada pola perilaku anomali yang terdeteksi dalam 24 jam terakhir.",
+    "failed": "Pemindaian gagal",
+    "assessment": "Evaluasi AI",
+    "alerts": {
+      "bruteForce": {
+        "title": "Dugaan penebakan kata sandi: {{count}} gagal masuk pada akun {{username}} dalam 24 jam",
+        "detail": "Kegagalan terakhir berasal dari IP {{ip}}. Harap pastikan apakah dilakukan oleh pemilik akun; atur ulang kata sandi dan blokir sementara sumber jika perlu."
+      },
+      "nightOps": {
+        "title": "Aktivitas di luar jam kerja: akun {{username}} melakukan {{count}} operasi antara pukul 00:00-06:00 waktu setempat",
+        "detail": "Aktivitas larut malam menyimpang dari pola normal. Jika bukan jendela perubahan/pemeliharaan terjadwal, konfirmasikan dengan pemilik akun."
+      },
+      "failedOps": {
+        "title": "Kegagalan terpusat: akun {{username}} mengalami {{count}} operasi gagal (total {{total}}) dalam 24 jam",
+        "detail": "Kegagalan berulang dapat mengindikasikan kurangnya izin atau upaya eksplorasi. Disarankan memeriksa sumber daya dan alasan kegagalan di log operasi."
+      },
+      "sensitiveOps": {
+        "title": "Terdeteksi {{count}} operasi sensitif (hapus/ekspor/perubahan otorisasi)"
+      }
+    },
+    "generatedAt": "Dibuat pada {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Selamat pagi",
+      "afternoon": "Selamat siang",
+      "evening": "Selamat malam",
+      "night": "Sudah larut malam",
+      "morningWith": "Selamat pagi, {{name}}",
+      "afternoonWith": "Selamat siang, {{name}}",
+      "eveningWith": "Selamat malam, {{name}}",
+      "nightWith": "Sudah larut malam, {{name}}"
+    },
+    "today": "Hari ini adalah {{date}}",
+    "quickAccess": {
+      "title": "Akses Cepat",
+      "subtitle": "Akses sekali klik ke halaman pengelolaan umum"
+    },
+    "myMessages": {
+      "title": "Pesan Saya",
+      "unreadCount": "{{count}} belum dibaca",
+      "viewAll": "Lihat semua",
+      "empty": "Tidak ada pesan"
+    },
+    "mySessions": {
+      "title": "Sesi Aktif Saya",
+      "subtitle": "Perangkat yang masuk dengan akun Anda",
+      "manage": "Kelola sesi",
+      "empty": "Tidak ada sesi aktif",
+      "current": "Perangkat saat ini"
+    },
+    "myTodos": {
+      "title": "Tugas Saya",
+      "subtitle": "Tugas alur kerja yang menunggu persetujuan Anda",
+      "viewAll": "Ke Persetujuan",
+      "empty": "Tidak ada persetujuan menunggu",
+      "pendingStatus": "Menunggu Persetujuan",
+      "instancePrefix": "Instans"
+    },
+    "goAnalytics": "Analisis Data"
+  }
+}

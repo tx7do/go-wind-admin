@@ -1,0 +1,15 @@
+{
+  "moduleName": "ตำแหน่ง",
+  "name": "ชื่อตำแหน่ง",
+  "code": "รหัสตำแหน่ง",
+  "type": "ประเภทตำแหน่ง",
+  "orgUnit": "องค์กร",
+  "orgUnitName": "องค์กร",
+  "headcount": "อัตรากำลัง",
+  "sortOrder": "ลำดับการเรียง",
+  "status": "สถานะ",
+  "description": "คำอธิบายตำแหน่ง",
+  "remark": "หมายเหตุ",
+  "createdAt": "เวลาที่สร้าง",
+  "sectionDescriptionRemark": "คำอธิบายและหมายเหตุ"
+}

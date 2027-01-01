@@ -1,0 +1,23 @@
+{
+  "moduleName": "Log Evaluasi Kebijakan",
+  "createdAt": "Waktu Log",
+  "result": "Hasil",
+  "policyId": "ID Kebijakan",
+  "permissionId": "ID Izin",
+  "userId": "ID Pengguna",
+  "membershipId": "ID Keanggotaan",
+  "requestMethod": "Metode Permintaan",
+  "requestPath": "Jalur Permintaan",
+  "tenantId": "ID Tenant",
+  "ipAddress": "Alamat IP",
+  "traceId": "ID Pelacakan",
+  "effectDetails": "Detail Efek",
+  "evaluationContext": "Konteks Evaluasi",
+  "scopeSql": "Kondisi SQL yang Dihasilkan",
+  "logHash": "Hash Log",
+  "signature": "Tanda Tangan Digital",
+  "sectionBasic": "Informasi Dasar",
+  "sectionOther": "Informasi Lainnya",
+  "resultPass": "Izinkan",
+  "resultDenied": "Tolak"
+}

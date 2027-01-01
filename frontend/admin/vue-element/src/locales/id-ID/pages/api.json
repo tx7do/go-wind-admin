@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "Deskripsi",
+  "module": "Modul",
+  "moduleDescription": "Deskripsi Modul",
+  "path": "Jalur",
+  "method": "Metode HTTP",
+  "createdAt": "Waktu Dibuat",
+  "button": {
+    "create": "Buat",
+    "sync": "Sinkronkan API"
+  },
+  "notification": {
+    "sync_success": "Berhasil disinkronkan",
+    "sync_failed": "Sinkronisasi gagal"
+  },
+  "sectionApiDef": "Definisi API",
+  "sectionModule": "Modul"
+}

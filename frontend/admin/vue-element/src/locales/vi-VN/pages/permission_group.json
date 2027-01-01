@@ -1,0 +1,7 @@
+{
+  "moduleName": "Nhóm quyền",
+  "name": "Tên nhóm",
+  "module": "Mô-đun",
+  "parentId": "Nhóm cha",
+  "status": "Trạng thái"
+}

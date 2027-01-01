@@ -1,0 +1,13 @@
+{
+  "model": "Modell",
+  "promptTokens": "Prompt-Tokens",
+  "completionTokens": "Completion-Tokens",
+  "totalTokens": "Tokens gesamt",
+  "duration": "Dauer",
+  "time": "Aufrufzeit",
+  "summary": {
+    "monthTokens": "Tokens diesen Monat",
+    "monthCalls": "Aufrufe diesen Monat",
+    "quota": "Kontingentverbrauch"
+  }
+}

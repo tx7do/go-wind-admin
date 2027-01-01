@@ -1,0 +1,18 @@
+{
+  "title": "Hỏi đáp dữ liệu AI",
+  "ask": "Đặt câu hỏi",
+  "inputPlaceholder": "Đặt câu hỏi bằng ngôn ngữ tự nhiên, ví dụ: tài khoản nào có nhiều lần đăng nhập thất bại nhất trong 24 giờ qua?",
+  "emptyDesc": "Truy vấn dữ liệu nền tảng bằng ngôn ngữ tự nhiên. AI tạo SQL chỉ đọc và trả kết quả (chỉ dành cho quản trị viên nền tảng)",
+  "thinking": "Đang tạo SQL và truy vấn…",
+  "generatedSql": "SQL được tạo (chỉ đọc)",
+  "noRows": "Truy vấn không trả về dữ liệu.",
+  "answerTag": "Kết luận",
+  "failed": "Truy vấn thất bại",
+  "sample1": "Hệ thống có bao nhiêu người dùng?",
+  "sample2": "Tài khoản nào có nhiều lần đăng nhập thất bại nhất trong 24 giờ qua?",
+  "sample3": "Thống kê số lượng người dùng theo từng vai trò",
+  "viewChart": "Biểu đồ",
+  "viewTable": "Bảng",
+  "rowCount": "{count} dòng",
+  "clear": "Xóa hết"
+}

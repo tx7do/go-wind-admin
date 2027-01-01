@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menu",
+  "name": "Tiêu đề",
+  "type": "Loại",
+  "icon": "Biểu tượng",
+  "path": "Địa chỉ tuyến",
+  "component": "Đường dẫn thành phần",
+  "show": "Hiển thị",
+  "isExt": "Liên kết ngoài",
+  "keepAlive": "Giữ trạng thái thẻ",
+  "affixTab": "Ghim vào thanh tab",
+  "hideInMenu": "Ẩn menu",
+  "hideChildrenInMenu": "Ẩn menu con",
+  "hideInTab": "Ẩn trong thanh tab",
+  "hideInBreadcrumb": "Ẩn trong đường dẫn điều hướng",
+  "parentId": "Menu cha",
+  "authority": "Mã định danh quyền",
+  "order": "Thứ tự sắp xếp",
+  "title": "Tiêu đề menu",
+  "advancedSettings": "Cài đặt nâng cao",
+  "tips": {
+    "authority": "Nhiều quyền cách nhau bằng dấu phẩy, VD: sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Tạo menu",
+    "sync": "Đồng bộ menu"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Sẽ hợp nhất tăng dần tuyến đường tĩnh cục bộ vào menu máy chủ: thêm menu còn thiếu theo đường dẫn, cập nhật tại chỗ menu hiện có (giữ nguyên ID menu và quyền vai trò); các menu dư trên máy chủ được giữ lại. Xác nhận tiếp tục?"
+  },
+  "system": {
+    "accessKeys": "Thông tin xác thực OpenAPI"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Cadangan",
+  "alert": {
+    "titlePrefix": "Cadangan logis tabel inti platform (khusus super admin platform · diisolasi di bawah domain proyek",
+    "titleSuffix": "isolasi)",
+    "coveredTables": "Tabel inti yang dicakup: ",
+    "description": "Unduhan dan operasi diautentikasi oleh backend serta dicatat dalam log audit. Verifikasi hanya mengembalikan SHA-256 dan jumlah baris tanpa mengekspos data bisnis. Untuk pencadangan fisik penuh gunakan",
+    "noRestore": "; pemulihan daring tidak tersedia di halaman ini (hanya pemulihan CLI ke basis data kosong yang diizinkan)."
+  },
+  "storageNotReady": {
+    "title": "Penyimpanan Objek Belum Siap",
+    "description": "Klien MinIO/OSS belum dikonfigurasi; arsip cadangan tidak dapat ditampilkan atau dibuat."
+  },
+  "stats": {
+    "totalCount": "Total Arsip",
+    "totalSize": "Total Ukuran",
+    "latestBackupAt": "Cadangan Terakhir",
+    "noBackup": "Belum ada cadangan",
+    "retentionPolicy": "Kebijakan Retensi Pembersihan Otomatis",
+    "retentionDays": "{days} hari",
+    "disabled": "Nonaktif"
+  },
+  "search": {
+    "keyword": "Kata Kunci",
+    "placeholder": "Cari nama file atau jalur",
+    "triggerNow": "Cadangkan Sekarang"
+  },
+  "table": {
+    "fileName": "Nama File",
+    "latestProtected": "Terbaru · Dilindungi",
+    "size": "Ukuran",
+    "lastModified": "Waktu Unggah",
+    "format": "Format",
+    "etag": "ETag",
+    "actions": "Aksi",
+    "verify": "Verifikasi",
+    "download": "Unduh",
+    "delete": "Hapus",
+    "protectedTip": "Kebijakan perlindungan: cadangan terbaru dilindungi dan tidak dapat dihapus",
+    "deleteConfirmTitle": "Hapus arsip cadangan ini?",
+    "deleteConfirmOk": "Konfirmasi Penghapusan",
+    "cancel": "Batal",
+    "emptyText": "Belum ada arsip cadangan di bawah backups/admin/. Klik \"Cadangkan Sekarang\" di pojok kanan atas untuk membuat snapshot pertama."
+  },
+  "messages": {
+    "downloadStarted": "Unduhan arsip cadangan dimulai",
+    "downloadFailed": "Gagal mengunduh, periksa izin Anda atau coba lagi nanti",
+    "verifyFailed": "Verifikasi gagal, silakan periksa status penyimpanan objek",
+    "deleteSuccess": "Arsip cadangan telah dihapus",
+    "deleteFailed": "Gagal menghapus (cadangan terbaru dilindungi dan tidak dapat dihapus)",
+    "triggerSuccess": "Cadangan selesai: {objectKey}",
+    "triggerFailed": "Pencadangan manual gagal, pastikan basis data dan penyimpanan objek sudah siap"
+  },
+  "triggerModal": {
+    "title": "Cadangkan Manual Sekarang",
+    "okText": "Mulai Pencadangan",
+    "cancelText": "Batal",
+    "nameLabel": "Awalan nama kustom (opsional)",
+    "nameExtra": "Default ke manual-YYYYMMDD-HHMMSS. Hanya huruf, angka, tanda hubung, dan garis bawah yang diperbolehkan (maks. 48 karakter).",
+    "namePatternError": "Hanya huruf, angka, tanda hubung, dan garis bawah yang diizinkan (1–48 karakter)",
+    "namePlaceholder": "Contoh: before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Hasil Verifikasi Integritas Cadangan",
+    "close": "Tutup",
+    "validMessage": "Verifikasi berhasil: struktur arsip dan tabel inti lengkap",
+    "invalidMessage": "Verifikasi gagal",
+    "objectKey": "Kunci Objek",
+    "backupName": "Nama Cadangan",
+    "exportedAt": "Waktu Ekspor",
+    "compressedSize": "Ukuran Terkompresi",
+    "rawSize": "Ukuran Asli",
+    "sha256": "SHA-256",
+    "tableName": "Tabel Inti",
+    "rowCount": "Jumlah Baris"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "moduleName": "Position",
+  "name": "Positionsname",
+  "code": "Positionscode",
+  "type": "Positionstyp",
+  "orgUnit": "Organisation",
+  "orgUnitName": "Organisation",
+  "headcount": "Planstellen",
+  "sortOrder": "Sortierung",
+  "status": "Status",
+  "description": "Beschreibung",
+  "remark": "Bemerkung",
+  "createdAt": "Erstellt am",
+  "sectionDescriptionRemark": "Beschreibung & Notizen"
+}

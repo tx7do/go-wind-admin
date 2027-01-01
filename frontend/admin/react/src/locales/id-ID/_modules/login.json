@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Tenant, nama pengguna, atau kata sandi salah. Silakan coba lagi.",
+  "captchaInvalid": "Captcha salah, silakan coba lagi.",
+  "tooManyAttempts": "Terlalu banyak percobaan gagal. Silakan coba lagi nanti.",
+  "captchaRequiredReason": "Silakan selesaikan verifikasi captcha terlebih dahulu",
+  "platformLogin": "Masuk Platform",
+  "tenantLogin": "Masuk Tenant",
+  "tenantCodePlaceholder": "Masukkan kode tenant",
+  "tenantCodeRequired": "Masukkan kode tenant",
+  "capsLockOn": "Caps Lock aktif",
+  "contactAdminHint": "Butuh akun? Hubungi administrator sistem Anda",
+  "brandFeatureTenant": "Isolasi Multi-Tenant",
+  "brandFeatureRbac": "RBAC Terperinci",
+  "brandFeatureAi": "Asisten AI",
+  "brandFeatureAudit": "Audit Rantai Penuh",
+  "orDivider": "ATAU",
+  "ssoFailed": "Gagal masuk dengan SSO",
+  "ssoBackToLogin": "Kembali ke Halaman Masuk",
+  "ssoRedirecting": "Masuk dengan SSO, mengalihkan…"
+}

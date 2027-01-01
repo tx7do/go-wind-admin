@@ -1,0 +1,14 @@
+{
+  "moduleName": "Ресурсы API",
+  "path": "Путь",
+  "method": "Метод",
+  "module": "Модуль",
+  "moduleDescription": "Описание модуля",
+  "operation": "Действия",
+  "button": {
+    "create": "Создать API",
+    "sync": "Синхронизировать API"
+  },
+  "sectionApiDef": "Определение API",
+  "sectionModule": "Модуль"
+}
