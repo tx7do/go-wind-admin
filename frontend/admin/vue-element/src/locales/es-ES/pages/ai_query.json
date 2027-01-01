@@ -1,0 +1,18 @@
+{
+  "title": "Consulta con IA",
+  "ask": "Pregunta",
+  "inputPlaceholder": "Pregunta en lenguaje natural, por ejemplo: ¿qué cuenta ha tenido más inicios de sesión fallidos en las últimas 24 horas?",
+  "emptyDesc": "Consulte datos de la plataforma en lenguaje natural. La IA genera SQL de solo lectura y devuelve los resultados (solo administradores de plataforma)",
+  "thinking": "Generando SQL y consultando…",
+  "generatedSql": "SQL generado (solo lectura)",
+  "noRows": "La consulta no ha devuelto datos.",
+  "answerTag": "Conclusión",
+  "failed": "Error en la consulta",
+  "sample1": "¿Cuántos usuarios hay en el sistema?",
+  "sample2": "¿Qué cuenta ha tenido más inicios de sesión fallidos en las últimas 24 horas?",
+  "sample3": "Número de usuarios por rol",
+  "viewChart": "Gráfico",
+  "viewTable": "Tabla",
+  "rowCount": "{count} filas",
+  "clear": "Limpiar"
+}

@@ -1,0 +1,14 @@
+{
+  "moduleName": "언어",
+  "languageName": "언어 이름",
+  "languageCode": "언어 코드",
+  "nativeName": "원어 이름",
+  "isEnabled": "활성화 여부",
+  "isDefault": "기본 여부",
+  "sortOrder": "정렬",
+  "createdAt": "생성일시",
+  "button": {
+    "create": "언어 생성",
+    "update": "언어 수정"
+  }
+}

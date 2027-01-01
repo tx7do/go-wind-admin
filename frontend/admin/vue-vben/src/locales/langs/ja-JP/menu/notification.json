@@ -1,0 +1,7 @@
+{
+  "moduleName": "通知管理",
+  "channels": "通知チャネル",
+  "rules": "通知ルーティングルール",
+  "deliveries": "通知配信記録",
+  "templates": "通知テンプレート"
+}

@@ -1,0 +1,5 @@
+{
+  "serverFull": "サーバー側全件(XLSX)",
+  "serverSuccess": "ダウンロードを開始しました",
+  "serverFailed": "サーバー側エクスポートに失敗しました"
+}

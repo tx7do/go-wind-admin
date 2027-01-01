@@ -1,0 +1,13 @@
+{
+  "moduleName": "Política de acceso",
+  "targetId": "Identificador de destino",
+  "type": "Tipo de restricción",
+  "method": "Método de restricción",
+  "value": "Valor de restricción",
+  "reason": "Motivo",
+  "createdAt": "Fecha de creación",
+  "button": {
+    "create": "Crear política",
+    "update": "Actualizar política"
+  }
+}

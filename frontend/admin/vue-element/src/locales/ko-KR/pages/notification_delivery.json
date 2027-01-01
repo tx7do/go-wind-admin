@@ -1,0 +1,23 @@
+{
+  "createdAt": "발송 시간",
+  "eventType": "비즈니스 이벤트",
+  "channel": "채널",
+  "target": "발송 대상",
+  "targetMaskedHint": "기록에는 마스킹된 주소만 저장되며, 문제 해결 시 이를 기준으로 수신자를 찾습니다",
+  "status": "결과",
+  "attempts": "시도 횟수",
+  "requestId": "디스패치 요청",
+  "recipientUserId": "수신 사용자",
+  "channelId": "채널 설정",
+  "relatedId": "연관 객체",
+  "sentAt": "완료 시간",
+  "lastError": "실패 사유",
+  "exportServerSuccess": "다운로드가 시작되었습니다",
+  "exportServerFailed": "서버 측 내보내기에 실패했습니다",
+  "actions": "작업",
+  "detail": "상세",
+  "detailTitle": "발송 레코드 상세",
+  "sectionSummary": "발송 개요",
+  "sectionMeta": "연관 메타데이터",
+  "sectionError": "실패 사유"
+}

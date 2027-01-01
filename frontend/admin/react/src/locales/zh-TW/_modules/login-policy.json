@@ -1,0 +1,40 @@
+{
+  "pageTitle": "登入策略管理",
+  "moduleName": "登入策略",
+  "serial": "序號",
+  "targetId": "目標標識",
+  "targetIdPlaceholder": "請輸入目標標識",
+  "type": "限制類型",
+  "typePlaceholder": "請選擇限制類型",
+  "method": "限制方式",
+  "methodPlaceholder": "請選擇限制方式",
+  "value": "限制值",
+  "valuePlaceholder": "請輸入限制值",
+  "reason": "原因",
+  "reasonPlaceholder": "請輸入原因",
+  "createdAt": "建立時間",
+  "action": "操作",
+  "create": "建立策略",
+  "edit": "更新策略",
+  "deleteConfirmTitle": "確認刪除",
+  "deleteConfirmDesc": "確定要刪除該{{moduleName}}嗎？",
+  "createSuccess": "建立成功",
+  "updateSuccess": "更新成功",
+  "deleteSuccess": "刪除成功",
+  "createFailed": "建立失敗",
+  "updateFailed": "更新失敗",
+  "deleteFailed": "刪除失敗",
+  "requiredType": "請選擇限制類型",
+  "requiredMethod": "請選擇限制方式",
+  "requiredValue": "請輸入限制值",
+  "policyType": {
+    "BLACKLIST": "黑名單",
+    "WHITELIST": "白名單"
+  },
+  "policyMethod": {
+    "IP": "IP地址",
+    "REGION": "地區",
+    "TIME": "時間",
+    "DEVICE": "裝置"
+  }
+}

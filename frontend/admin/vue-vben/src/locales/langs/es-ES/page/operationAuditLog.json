@@ -1,0 +1,23 @@
+{
+  "moduleName": "Registro de operaciones",
+  "createdAt": "Fecha del registro",
+  "username": "Operador",
+  "resourceType": "Tipo de recurso",
+  "resourceId": "ID del recurso",
+  "action": "Acción",
+  "beforeData": "Datos antes del cambio",
+  "afterData": "Datos después del cambio",
+  "sensitiveLevel": "Nivel de sensibilidad",
+  "requestId": "ID de solicitud",
+  "success": "Estado de operación",
+  "ipAddress": "Dirección IP",
+  "geoLocation": "Ubicación geográfica",
+  "failureReason": "Motivo del error",
+  "userId": "ID de operador",
+  "tenantName": "Nombre del inquilino",
+  "traceId": "ID de seguimiento",
+  "logHash": "Hash del registro",
+  "signature": "Firma digital",
+  "sectionBasic": "Información básica",
+  "sectionOther": "Otra información"
+}

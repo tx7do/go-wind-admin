@@ -1,0 +1,23 @@
+{
+  "moduleName": "Journal des opérations",
+  "createdAt": "Date du journal",
+  "username": "Opérateur",
+  "resourceType": "Type de ressource",
+  "resourceId": "ID de ressource",
+  "action": "Action",
+  "beforeData": "Données avant modification",
+  "afterData": "Données après modification",
+  "sensitiveLevel": "Niveau de sensibilité",
+  "requestId": "ID de requête",
+  "success": "Statut",
+  "ipAddress": "Adresse IP",
+  "geoLocation": "Localisation géographique",
+  "failureReason": "Raison de l'échec",
+  "userId": "ID de l'opérateur",
+  "tenantName": "Nom du locataire",
+  "traceId": "ID de suivi",
+  "logHash": "Hachage du journal",
+  "signature": "Signature numérique",
+  "sectionBasic": "Informations de base",
+  "sectionOther": "Autres informations"
+}

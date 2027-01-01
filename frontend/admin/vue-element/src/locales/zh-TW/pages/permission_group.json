@@ -1,0 +1,7 @@
+{
+  "moduleName": "權限分組",
+  "name": "分組名稱",
+  "module": "模組",
+  "parentId": "上級分組",
+  "status": "狀態"
+}

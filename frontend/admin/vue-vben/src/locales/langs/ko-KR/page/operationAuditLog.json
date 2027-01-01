@@ -1,0 +1,23 @@
+{
+  "moduleName": "작업 로그",
+  "createdAt": "로그 시간",
+  "username": "작업자",
+  "resourceType": "리소스 유형",
+  "resourceId": "리소스 ID",
+  "action": "동작",
+  "beforeData": "변경 전 데이터",
+  "afterData": "변경 후 데이터",
+  "sensitiveLevel": "민감도 등급",
+  "requestId": "요청 ID",
+  "success": "작업 상태",
+  "ipAddress": "IP 주소",
+  "geoLocation": "지리적 위치",
+  "failureReason": "실패 사유",
+  "userId": "작업자 ID",
+  "tenantName": "테넌트 이름",
+  "traceId": "추적 ID",
+  "logHash": "로그 해시",
+  "signature": "전자 서명",
+  "sectionBasic": "기본 정보",
+  "sectionOther": "기타 정보"
+}

@@ -1,0 +1,10 @@
+{
+  "moduleName": "Auditoría de registros",
+  "loginAuditLog": "Registro de acceso",
+  "apiAuditLog": "Registro de API",
+  "dataAccessAuditLog": "Registro de acceso a datos",
+  "operationAuditLog": "Registro de operaciones",
+  "permissionAuditLog": "Registro de permisos",
+  "policyEvaluationLog": "Registro de evaluación de políticas",
+  "redisCacheMonitor": "Supervisión de la caché de Redis"
+}

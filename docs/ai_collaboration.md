@@ -95,9 +95,9 @@ gow frontend gen --openapi ./app/admin/service/cmd/server/assets/openapi.yaml \
 
 | 端 | 页面 | 数据层 | i18n | 路由 |
 |---|---|---|---|---|
-| react | `pages/app/<entity>/index.tsx` + `components/XxxDrawer.tsx` | `api/hooks/<entity>.ts` | `locales/{zh-CN,en-US}/_modules/<entity>.json` | `router/modules/<group>.tsx` |
-| vue-element | `pages/app/<entity>/index.vue` + `<entity>-drawer.vue` | `api/composables/<entity>.ts` | `locales/{zh-CN,en-US}/pages/<entity>.json` | `router/routes/modules/app/<group>.ts` |
-| vue-vben | `views/app/<entity>/index.vue` + `<entity>-drawer.vue` | `api/composables/<entity>.ts` | `locales/langs/{lang}/page.<entity>.json`（合并式片段，目标存在时按键合并写回） | `router/routes/modules/app/<group>.ts` |
+| react | `pages/app/<entity>/index.tsx` + `components/XxxDrawer.tsx` | `api/hooks/<entity>.ts` | `locales/{zh-CN,en-US,zh-TW,ja-JP,ko-KR,es-ES,fr-FR}/_modules/<entity>.json` | `router/modules/<group>.tsx` |
+| vue-element | `pages/app/<entity>/index.vue` + `<entity>-drawer.vue` | `api/composables/<entity>.ts` | `locales/{zh-CN,en-US,zh-TW,ja-JP,ko-KR,es-ES,fr-FR}/pages/<entity>.json` | `router/routes/modules/app/<group>.ts` |
+| vue-vben | `views/app/<entity>/index.vue` + `<entity>-drawer.vue` | `api/composables/<entity>.ts` | `locales/langs/<lang>/page/<entity>.json`（7 语；合并式片段，目标存在时按键合并写回） | `router/routes/modules/app/<group>.ts` |
 
 ### 第 4 步：验收补齐（生成 ≠ 完工）
 

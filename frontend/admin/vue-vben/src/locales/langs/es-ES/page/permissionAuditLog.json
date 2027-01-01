@@ -1,0 +1,22 @@
+{
+  "moduleName": "Registros de cambios de permisos",
+  "createdAt": "Fecha del registro",
+  "username": "Operador",
+  "requestId": "ID de solicitud",
+  "ipAddress": "Dirección IP",
+  "geoLocation": "Ubicación geográfica",
+  "operatorId": "ID de operador",
+  "operatorName": "Usuario operador",
+  "targetType": "Tipo de objetivo",
+  "targetId": "ID del objetivo",
+  "targetName": "Nombre del objetivo",
+  "action": "Acción",
+  "reason": "Motivo del cambio",
+  "newValue": "Datos después del cambio",
+  "oldValue": "Datos antes del cambio",
+  "tenantId": "ID de inquilino",
+  "logHash": "Hash del registro",
+  "signature": "Firma digital",
+  "sectionBasic": "Información básica",
+  "sectionOther": "Otra información"
+}

@@ -1,0 +1,23 @@
+{
+  "moduleName": "Registro de evaluación de políticas",
+  "createdAt": "Fecha del registro",
+  "result": "Resultado",
+  "policyId": "ID de política",
+  "permissionId": "ID de permiso",
+  "userId": "ID de usuario",
+  "membershipId": "ID de membresía",
+  "requestMethod": "Método HTTP",
+  "requestPath": "Ruta de la solicitud",
+  "tenantId": "ID de inquilino",
+  "ipAddress": "Dirección IP",
+  "traceId": "ID de seguimiento",
+  "effectDetails": "Detalles del efecto",
+  "evaluationContext": "Contexto de evaluación",
+  "scopeSql": "SQL generado",
+  "logHash": "Hash del registro",
+  "signature": "Firma digital",
+  "sectionBasic": "Información básica",
+  "sectionOther": "Otra información",
+  "resultPass": "Permitido",
+  "resultDenied": "Denegado"
+}

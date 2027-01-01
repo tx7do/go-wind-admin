@@ -1,0 +1,18 @@
+{
+  "moduleName": "사전",
+  "dictType": "사전 유형",
+  "dictTypeList": "사전 유형 목록",
+  "dictEntry": "사전 항목",
+  "dictEntryList": "사전 항목 목록",
+  "typeName": "유형 이름",
+  "typeCode": "유형 코드",
+  "typeId": "소속 유형",
+  "entryLabel": "라벨",
+  "entryValue": "값",
+  "numericValue": "숫자 값",
+  "i18nConfig": "다국어 설정",
+  "languageCode": "언어 코드",
+  "languageName": "언어 이름",
+  "unfilled": "미입력",
+  "filledProgress": "입력 완료 {filled}/{total}"
+}

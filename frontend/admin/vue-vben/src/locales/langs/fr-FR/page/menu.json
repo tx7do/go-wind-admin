@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menu",
+  "name": "Titre",
+  "type": "Type",
+  "icon": "Icône",
+  "path": "Route",
+  "component": "Chemin du composant",
+  "show": "Afficher",
+  "isExt": "Lien externe",
+  "keepAlive": "Conserver les onglets en cache",
+  "affixTab": "Épingler à l'onglet",
+  "hideInMenu": "Masquer dans le menu",
+  "hideChildrenInMenu": "Masquer les sous-menus",
+  "hideInTab": "Masquer dans la barre d'onglets",
+  "hideInBreadcrumb": "Masquer dans le fil d'Ariane",
+  "parentId": "Menu parent",
+  "authority": "Identifiant d'autorisation",
+  "order": "Ordre",
+  "title": "Titre du menu",
+  "advancedSettings": "Autres paramètres",
+  "tips": {
+    "authority": "Séparez plusieurs autorisations par des virgules, ex. : sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Créer un menu",
+    "sync": "Synchroniser les menus"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Les menus des routes statiques locales seront fusionnés incrémentalement sur le serveur : ajout des menus manquants et mise à jour sur place des menus existants (les ID de menu et attributions de rôles sont conservés) ; les menus supplémentaires du serveur sont préservés. Continuer ?"
+  },
+  "system": {
+    "accessKeys": "Identifiants OpenAPI"
+  }
+}

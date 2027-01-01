@@ -112,9 +112,10 @@ src/
 │   ├── useTokenRefresh.ts      # Token 定时刷新
 │   └── ...
 │
-├── locales/                    # 翻译资源
+├── locales/                    # 翻译资源（7 语目录：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）
 │   ├── zh-CN/                  # 中文（_core/ 核心 + _modules/ 业务模块）
-│   └── en-US/                  # 英文（结构同上）
+│   ├── en-US/                  # 英文（结构同上）
+│   └── …                       # 其余语言同构镜像
 │
 ├── layouts/                    # 布局组件
 │   ├── MainLayout/             # 主布局（侧边栏 + 顶栏 + 标签页 + 内容区）
@@ -181,7 +182,7 @@ import type { AppRouteObject } from '@/core/router';
 
 1. **创建页面组件**：`src/pages/app/<module>/<page>/index.tsx`
 2. **添加路由配置**：在 `src/router/modules/` 下对应文件中添加路由（使用 `createLazyRoute` 懒加载）
-3. **添加翻译文件**：在 `src/locales/zh-CN/_modules/` 和 `en-US/_modules/` 下添加对应 JSON
+3. **添加翻译文件**：在 `src/locales/<lang>/_modules/` 下为全部 7 种语言添加对应 JSON（zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）+ `<lang>/index.ts`
 4. **添加 API Hook**（如需）：在 `src/api/hooks/` 下封装（内部直调 `apiClient`），页面直接从 `@/api/hooks/<模块>` 导入（无 barrel 登记点）
 
 ### 代码提交规范

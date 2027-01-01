@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Filtrer les colonnes",
+    "filterAll": "Tout",
+    "filterReset": "Réinitialiser",
+    "refresh": "Actualiser",
+    "search": "Rechercher",
+    "batchImport": "Importation groupée",
+    "fullscreen": "Plein écran",
+    "columnSetting": "Paramètres des colonnes"
+  },
+  "search": {
+    "expand": "Développer",
+    "collapse": "Réduire"
+  },
+  "tableSelect": {
+    "placeholder": "Veuillez sélectionner",
+    "clear": "Effacer",
+    "selectedCount": "{count} sélectionné(s)",
+    "pleaseSelectData": "Veuillez sélectionner des données"
+  },
+  "export": {
+    "exportAll": "Exporter tout",
+    "csv": "CSV (séparé par des virgules)",
+    "xlsx": "Classeur Excel",
+    "serverXlsx": "Complet côté serveur (XLSX)",
+    "success": "{count} lignes exportées",
+    "failed": "Échec de l'export"
+  },
+  "import": {
+    "title": "Importer des données",
+    "file": "Fichier",
+    "dragText": "Déposez le fichier ici, ou ",
+    "clickText": "cliquer pour téléverser",
+    "fileTypeTip": "Fichiers au format *.xlsx / *.xls",
+    "downloadTemplate": "Télécharger le modèle d'importation"
+  },
+  "message": {
+    "selectDeleteItems": "Veuillez sélectionner les éléments à supprimer",
+    "confirmDelete": "Confirmer la suppression ?",
+    "deleteSuccess": "Suppression réussie",
+    "noDeleteAction": "deleteAction non configuré",
+    "selectFields": "Veuillez sélectionner les champs à exporter",
+    "noExportsAction": "exportsAction non configuré",
+    "selectFile": "Veuillez sélectionner le fichier à importer",
+    "noImportTemplate": "importTemplate non configuré",
+    "importSuccess": "Données importées avec succès",
+    "noImportAction": "importAction non configuré",
+    "noImportsAction": "importsAction non configuré",
+    "noDataParsed": "Aucune donnée analysée",
+    "readFileFailed": "Échec de la lecture du fichier",
+    "importFailed": "Échec de l'importation",
+    "noModifyAction": "modifyAction non configuré",
+    "noExportAction": "exportAction non configuré",
+    "operationSuccess": "Opération réussie"
+  }
+}

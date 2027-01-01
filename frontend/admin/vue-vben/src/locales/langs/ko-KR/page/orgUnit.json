@@ -1,0 +1,29 @@
+{
+  "moduleName": "조직 목록",
+  "name": "조직 이름",
+  "code": "고유 코드",
+  "parentId": "상위 조직",
+  "type": "조직 유형",
+  "isLegalEntity": "법인 여부",
+  "businessScope": "핵심 업무 범위",
+  "registrationNumber": "등록번호",
+  "taxId": "세무 번호",
+  "address": "상세 주소",
+  "phone": "연락처",
+  "email": "연락처 이메일",
+  "timezone": "시간대",
+  "country": "국가 코드",
+  "leaderId": "담당자 ID",
+  "leaderName": "담당자 이름",
+  "contactUserId": "업무 담당자 ID",
+  "contactUserName": "업무 담당자 이름",
+  "description": "조직 설명",
+  "button": {
+    "create": "조직 생성"
+  },
+  "currentSelection": "현재 선택",
+  "allUnits": "전체 기관",
+  "sectionBasicInfo": "기본 정보",
+  "sectionBusinessInfo": "사업자 정보",
+  "sectionDescriptionRemark": "설명 및 비고"
+}

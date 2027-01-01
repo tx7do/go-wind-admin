@@ -1,0 +1,10 @@
+{
+  "moduleName": "로그 감사",
+  "loginAuditLog": "로그인 로그",
+  "apiAuditLog": "API 로그",
+  "dataAccessAuditLog": "데이터 로그",
+  "operationAuditLog": "작업 로그",
+  "permissionAuditLog": "권한 로그",
+  "policyEvaluationLog": "정책 평가 로그",
+  "redisCacheMonitor": "Redis 캐시 모니터링"
+}

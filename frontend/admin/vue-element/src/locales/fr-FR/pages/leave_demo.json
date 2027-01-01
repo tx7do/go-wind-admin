@@ -1,0 +1,42 @@
+{
+  "moduleName": "Demande de congé",
+  "applyTitle": "Envoyer une demande de congé",
+  "apply": "Demander un congé",
+  "applySuccess": "Demande envoyée, la fiche d'approbation #{id} est entrée dans le circuit d'approbation",
+  "applyFailed": "Échec de l'envoi",
+  "applicant": "Demandeur",
+  "leaveTypeLabel": "Type de congé",
+  "leaveType": {
+    "PERSONAL": "Congé personnel",
+    "ANNUAL": "Congé annuel",
+    "SICK": "Congé maladie",
+    "COMPENSATORY": "Congé compensatoire"
+  },
+  "startDate": "Date de début",
+  "endDate": "Date de fin",
+  "dateRange": "Dates du congé",
+  "requiredDate": "Sélectionnez une date",
+  "days": "Jours",
+  "daysPreview": "Estimation des jours",
+  "daysValue": "{days} jours (calculés par le serveur en jours calendaires, bornes incluses)",
+  "reason": "Motif du congé",
+  "requiredReason": "Saisissez le motif du congé",
+  "submit": "Envoyer la demande",
+  "statusLabel": "Statut",
+  "status": {
+    "PENDING": "En attente d'approbation",
+    "APPROVED": "Approuvé",
+    "REJECTED": "Refusé",
+    "WITHDRAWN": "Retiré"
+  },
+  "instanceId": "N° d'approbation",
+  "createdAt": "Date de la demande",
+  "withdraw": "Retirer",
+  "withdrawConfirmTitle": "Voulez-vous vraiment retirer cette demande ? Après le retrait, elle passe au statut Retiré et l'approbation ne peut plus reprendre.",
+  "withdrawSuccess": "Retiré",
+  "withdrawFailed": "Échec du retrait",
+  "deleteConfirmTitle": "Voulez-vous vraiment supprimer cette demande ?",
+  "deleteSuccess": "Supprimé",
+  "deleteFailed": "Échec de la suppression",
+  "fetchFailed": "Échec du chargement"
+}

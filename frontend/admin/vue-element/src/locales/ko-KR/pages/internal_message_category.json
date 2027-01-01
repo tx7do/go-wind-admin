@@ -1,0 +1,14 @@
+{
+  "moduleName": "메시지 분류",
+  "name": "분류 이름",
+  "code": "분류 코드",
+  "sortOrder": "정렬",
+  "isEnabled": "상태",
+  "remark": "비고",
+  "createdAt": "생성일시",
+  "button": {
+    "create": "새 분류"
+  },
+  "sectionBasicInfo": "기본 정보",
+  "sectionRemark": "비고 설명"
+}

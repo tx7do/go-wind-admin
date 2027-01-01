@@ -1,0 +1,9 @@
+{
+  "title": "Callback SSO",
+  "failed": "Échec de la connexion SSO",
+  "backToLogin": "Retour à la page de connexion",
+  "redirecting": "Connexion SSO en cours, redirection imminente…",
+  "missingParams": "Paramètre code ou state manquant dans le rappel",
+  "button": "Se connecter avec un compte SSO",
+  "or": "OU"
+}

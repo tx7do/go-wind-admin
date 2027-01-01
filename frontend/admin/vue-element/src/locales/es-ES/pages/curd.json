@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "Filtrar columnas",
+    "filterAll": "Todos",
+    "filterReset": "Restablecer valores predeterminados",
+    "refresh": "Actualizar",
+    "search": "Buscar",
+    "batchImport": "Importación masiva",
+    "fullscreen": "Pantalla completa",
+    "columnSetting": "Configuración de columnas"
+  },
+  "search": {
+    "expand": "Expandir",
+    "collapse": "Contraer"
+  },
+  "tableSelect": {
+    "placeholder": "Seleccione",
+    "clear": "Limpiar",
+    "selectedCount": "{count} seleccionados",
+    "pleaseSelectData": "Seleccione los datos"
+  },
+  "export": {
+    "exportAll": "Exportar todo",
+    "csv": "CSV (separado por comas)",
+    "xlsx": "Libro de Excel",
+    "serverXlsx": "Exportación completa desde el servidor (XLSX)",
+    "success": "{count} filas exportadas",
+    "failed": "Error al exportar"
+  },
+  "import": {
+    "title": "Importar datos",
+    "file": "Archivo",
+    "dragText": "Arrastre el archivo aquí, o",
+    "clickText": "Haga clic para subir",
+    "fileTypeTip": "Archivos en formato *.xlsx / *.xls",
+    "downloadTemplate": "Descargar plantilla de importación"
+  },
+  "message": {
+    "selectDeleteItems": "Seleccione los elementos que desea eliminar",
+    "confirmDelete": "¿Confirmar eliminación?",
+    "deleteSuccess": "Eliminado correctamente",
+    "noDeleteAction": "deleteAction no configurado",
+    "selectFields": "Seleccione los campos que desea exportar",
+    "noExportsAction": "exportsAction no configurado",
+    "selectFile": "Seleccione el archivo que desea importar",
+    "noImportTemplate": "importTemplate no configurado",
+    "importSuccess": "Datos importados correctamente",
+    "noImportAction": "importAction no configurado",
+    "noImportsAction": "importsAction no configurado",
+    "noDataParsed": "No se analizaron datos",
+    "readFileFailed": "Error al leer el archivo",
+    "importFailed": "Error al importar",
+    "noModifyAction": "modifyAction no configurado",
+    "noExportAction": "exportAction no configurado",
+    "operationSuccess": "Operación completada"
+  }
+}

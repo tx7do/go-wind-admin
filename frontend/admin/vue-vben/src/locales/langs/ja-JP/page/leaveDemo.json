@@ -1,0 +1,42 @@
+{
+  "moduleName": "休暇申請",
+  "applyTitle": "休暇申請を提出",
+  "apply": "休暇を申請",
+  "applySuccess": "申請を提出しました。承認インスタンス#{id}は承認フローに入りました",
+  "applyFailed": "提出に失敗しました",
+  "applicant": "申請者",
+  "leaveTypeLabel": "休暇タイプ",
+  "leaveType": {
+    "PERSONAL": "私用休暇",
+    "ANNUAL": "有給休暇",
+    "SICK": "病気休暇",
+    "COMPENSATORY": "代休"
+  },
+  "startDate": "開始日",
+  "endDate": "終了日",
+  "dateRange": "休暇日程",
+  "requiredDate": "日付を選択してください",
+  "days": "日数",
+  "daysPreview": "日数の見積もり",
+  "daysValue": "{days}日（サーバー側で開始日〜終了日の暦日数から計算）",
+  "reason": "休暇事由",
+  "requiredReason": "休暇事由を入力してください",
+  "submit": "申請を提出",
+  "statusLabel": "ステータス",
+  "status": {
+    "PENDING": "承認中",
+    "APPROVED": "承認済み",
+    "REJECTED": "却下済み",
+    "WITHDRAWN": "取り下げ済み"
+  },
+  "instanceId": "承認インスタンスID",
+  "createdAt": "申請日時",
+  "withdraw": "取り下げ",
+  "withdrawConfirmTitle": "この申請を取り下げますか？取り下げた申請は「取り下げ済み」となり、承認を再開することはできません。",
+  "withdrawSuccess": "取り下げ済み",
+  "withdrawFailed": "取り下げに失敗しました",
+  "delete": "削除",
+  "deleteConfirmTitle": "この申請を削除しますか？",
+  "deleteSuccess": "削除済み",
+  "deleteFailed": "削除に失敗しました"
+}

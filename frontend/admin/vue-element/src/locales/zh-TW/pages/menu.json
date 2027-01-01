@@ -1,0 +1,26 @@
+{
+  "moduleName": "選單",
+  "sync": "同步選單",
+  "syncConfirm": "將把當前前端路由增量合併到後端選單：按路徑新增缺失選單、原位更新已有選單（保留選單 ID 與角色授權）；後端多出的選單會保留。確定繼續？",
+  "name": "名稱",
+  "type": "型別",
+  "title": "標題",
+  "parentId": "父級ID",
+  "order": "排序",
+  "icon": "圖示",
+  "path": "路徑",
+  "component": "元件",
+  "authority": "權限標識",
+  "advancedSettings": "進階設定",
+  "keepAlive": "快取頁面",
+  "affixTab": "固定在標籤頁",
+  "hideInMenu": "隱藏於選單",
+  "hideChildrenInMenu": "隱藏子選單",
+  "hideInBreadcrumb": "隱藏於麵包屑",
+  "hideInTab": "隱藏於標籤頁",
+  "createdAt": "建立時間",
+  "button": {
+    "create": "建立選單",
+    "update": "更新選單"
+  }
+}

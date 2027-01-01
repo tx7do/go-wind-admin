@@ -1,0 +1,25 @@
+{
+  "moduleName": "권한",
+  "name": "권한 이름",
+  "code": "권한 코드",
+  "path": "트리 경로",
+  "groupId": "그룹",
+  "groupName": "그룹 이름",
+  "menuIds": "연결된 메뉴",
+  "apiIds": "연결된 API",
+  "menuIdsPlaceholder": "연결된 메뉴를 선택하세요",
+  "apiIdsPlaceholder": "연결된 API를 선택하세요",
+  "treeExpandAll": "펼치기",
+  "treeCollapseAll": "접기",
+  "selectAll": "전체 선택",
+  "deselectAll": "선택 해제",
+  "description": "권한 설명",
+  "button": {
+    "create": "권한 생성",
+    "syncPermissions": "권한 동기화"
+  },
+  "searchPlaceholder": "검색어 입력...",
+  "onlySelected": "선택된 항목만 ({count})",
+  "searchMenuPlaceholder": "메뉴 이름 검색...",
+  "searchApiPlaceholder": "메서드, 경로 또는 설명 검색..."
+}

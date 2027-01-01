@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "설명",
+  "module": "모듈",
+  "moduleDescription": "모듈 설명",
+  "path": "경로",
+  "method": "HTTP 메서드",
+  "createdAt": "생성일시",
+  "button": {
+    "create": "생성",
+    "sync": "API 동기화"
+  },
+  "notification": {
+    "sync_success": "동기화되었습니다",
+    "sync_failed": "동기화 실패"
+  },
+  "sectionApiDef": "API 정의",
+  "sectionModule": "소속 모듈"
+}

@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "表示列フィルター",
+    "filterAll": "すべて",
+    "filterReset": "デフォルトに戻す",
+    "refresh": "更新",
+    "search": "検索",
+    "batchImport": "一括インポート",
+    "fullscreen": "全画面",
+    "columnSetting": "列設定"
+  },
+  "search": {
+    "expand": "展開",
+    "collapse": "折りたたむ"
+  },
+  "tableSelect": {
+    "placeholder": "選択してください",
+    "clear": "クリア",
+    "selectedCount": "{count}件選択済み",
+    "pleaseSelectData": "データを選択してください"
+  },
+  "export": {
+    "exportAll": "すべてエクスポート",
+    "csv": "CSV(カンマ区切り)",
+    "xlsx": "Excelブック",
+    "serverXlsx": "サーバー側全件(XLSX)",
+    "success": "{count} 行をエクスポートしました",
+    "failed": "エクスポートに失敗しました"
+  },
+  "import": {
+    "title": "データをインポート",
+    "file": "ファイル",
+    "dragText": "ファイルをここにドロップするか、",
+    "clickText": "クリックしてアップロード",
+    "fileTypeTip": "*.xlsx / *.xls 形式のファイル",
+    "downloadTemplate": "インポートテンプレートをダウンロード"
+  },
+  "message": {
+    "selectDeleteItems": "削除する項目を選択してください",
+    "confirmDelete": "削除してもよろしいですか？",
+    "deleteSuccess": "削除に成功しました",
+    "noDeleteAction": "deleteAction が設定されていません",
+    "selectFields": "エクスポートするフィールドを選択してください",
+    "noExportsAction": "exportsAction が設定されていません",
+    "selectFile": "インポートするファイルを選択してください",
+    "noImportTemplate": "importTemplate が設定されていません",
+    "importSuccess": "データのインポートに成功しました",
+    "noImportAction": "importAction が設定されていません",
+    "noImportsAction": "importsAction が設定されていません",
+    "noDataParsed": "データを解析できませんでした",
+    "readFileFailed": "ファイルの読み込みに失敗しました",
+    "importFailed": "インポートに失敗しました",
+    "noModifyAction": "modifyAction が設定されていません",
+    "noExportAction": "exportAction が設定されていません",
+    "operationSuccess": "操作が成功しました"
+  }
+}

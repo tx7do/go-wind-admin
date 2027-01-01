@@ -1,0 +1,7 @@
+{
+  "notification": "알림 관리",
+  "notification-channels": "알림 채널",
+  "notification-deliveries": "알림 발송 레코드",
+  "notification-rules": "알림 라우트 규칙",
+  "notification-templates": "알림 템플릿"
+}

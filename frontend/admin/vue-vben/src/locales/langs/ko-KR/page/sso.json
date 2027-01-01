@@ -1,0 +1,9 @@
+{
+  "title": "SSO 콜백",
+  "failed": "SSO 로그인 실패",
+  "backToLogin": "로그인 페이지로 돌아가기",
+  "redirecting": "SSO 로그인 중, 곧 이동합니다…",
+  "missingParams": "콜백에 code 또는 state 파라미터가 없습니다",
+  "button": "SSO로 로그인",
+  "or": "또는"
+}

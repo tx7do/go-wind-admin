@@ -29,10 +29,17 @@ export function enableBoolRadioOptions(t: TFn) {
 }
 
 /**
- * 获取条目标签（根据当前语言环境从 i18n 中提取）
+ * 获取条目标签（根据当前语言环境从 i18n 中提取，缺失时按 en-US → zh-CN 回落）
+ *
+ * 与 useDictCache.getDictEntryLabel 同款回落链：新语言还没维护字典标签时，
+ * 用英文/中文兜底而不是返回空白。
  */
 export function getEntryLabel(row: any, locale: string): string {
-  const currentI18n = row.i18n?.[locale];
-  if (!currentI18n) return '';
-  return currentI18n.entryLabel ?? '';
+  const i18nMap = row?.i18n;
+  if (!i18nMap) return '';
+  for (const candidate of [locale, 'en-US', 'zh-CN']) {
+    const label = candidate ? i18nMap[candidate]?.entryLabel : undefined;
+    if (label) return label;
+  }
+  return '';
 }

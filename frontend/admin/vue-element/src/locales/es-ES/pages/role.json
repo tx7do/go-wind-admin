@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rol",
+  "name": "Nombre del rol",
+  "code": "Código del rol",
+  "reservedCode": "Este código de rol está reservado por el sistema (platform: / template: / tenant:manager) y no se puede usar",
+  "tenantName": "Inquilino",
+  "permissions": "Configuración de permisos",
+  "sortOrder": "Orden",
+  "status": "Estado",
+  "description": "Descripción",
+  "remark": "Nota",
+  "createdAt": "Fecha de creación",
+  "dataScope": "Alcance de permisos de datos",
+  "homePath": "Ruta de inicio predeterminada",
+  "homePathPlaceholder": "Página de destino tras iniciar sesión de los usuarios con este rol, p. ej. /dashboard; si se deja vacío, se usa el valor predeterminado del sistema",
+  "orgUnits": "Unidades de organización autorizadas",
+  "noOrgUnitData": "Sin datos de unidades de organización",
+  "fieldPerm": {
+    "title": "Permisos de campo",
+    "hint": "Los campos marcados no serán visibles para los usuarios con este rol: dejan de mostrarse en la lista y en los detalles, y no se pueden rellenar al crear o editar (surte efecto al volver a iniciar sesión).",
+    "field": {
+      "email": "Correo electrónico",
+      "mobile": "Teléfono móvil",
+      "telephone": "Teléfono fijo",
+      "address": "Dirección",
+      "region": "Región",
+      "lastLoginAt": "Último inicio de sesión",
+      "lastLoginIp": "IP del último inicio de sesión"
+    }
+  },
+  "parentName": "Rol padre",
+  "parentId": "Rol padre",
+  "parentIdPlaceholder": "Selecciona un rol padre (opcional)",
+  "permCapHint": "Los permisos seleccionables se han limitado al alcance de autorización del rol padre",
+  "permTrimConfirmTitle": "Confirmar reducción de permisos",
+  "permTrimConfirmContent": "Este rol tiene {count} permisos que exceden el alcance de autorización del rol padre y se eliminarán al guardar. ¿Quieres continuar?",
+  "searchPermPlaceholder": "Busca un grupo de permisos o un nombre...",
+  "onlySelected": "Solo seleccionados ({count})",
+  "expandAll": "Expandir todo",
+  "collapseAll": "Contraer todo",
+  "selectAll": "Seleccionar todo",
+  "clearAll": "Limpiar"
+}

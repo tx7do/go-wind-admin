@@ -1,0 +1,10 @@
+{
+  "moduleName": "권한 그룹",
+  "name": "그룹 이름",
+  "module": "업무 모듈",
+  "parentId": "상위 그룹",
+  "button": {
+    "create": "그룹 생성"
+  },
+  "moduleOther": "기타"
+}

@@ -1,0 +1,20 @@
+{
+  "moduleName": "辞書",
+  "dictType": "辞書タイプ",
+  "dictEntry": "辞書項目",
+  "i18nConfig": "国際化",
+  "dictTypeList": "辞書タイプ一覧",
+  "dictEntryList": "辞書項目一覧",
+  "typeCode": "コード",
+  "typeName": "タイプ名",
+  "entryLabel": "ラベル",
+  "entryValue": "値",
+  "numericValue": "数値",
+  "typeId": "辞書タイプ",
+  "languageCode": "言語コード",
+  "languageName": "言語名",
+  "button": {
+    "create": "新規追加"
+  },
+  "filledProgress": "{filled}/{total}入力済み"
+}

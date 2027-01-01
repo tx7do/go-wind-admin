@@ -1,0 +1,42 @@
+{
+  "pageTitle": "使用者詳情",
+  "title": "使用者詳情",
+  "tab": {
+    "basicInfo": "基本資訊",
+    "apiAuditLog": "API稽核日誌",
+    "internalMessage": "站內信"
+  },
+  "desc": {
+    "username": "使用者名稱",
+    "realname": "真實姓名",
+    "nickname": "暱稱",
+    "gender": "性別",
+    "roleNames": "角色",
+    "mobile": "手機號碼",
+    "email": "信箱",
+    "region": "地區",
+    "address": "地址",
+    "tenantName": "所屬租戶",
+    "orgUnitName": "組織",
+    "positionName": "職位",
+    "createdAt": "建立時間",
+    "lastLoginAt": "最後登入",
+    "lastLoginIp": "最後登入IP"
+  },
+  "button": {
+    "banAccount": "停用帳戶",
+    "editPassword": "修改密碼"
+  },
+  "banConfirmTitle": "確認停用",
+  "banConfirmDesc": "確定要停用該使用者嗎？",
+  "banSuccess": "已停用該帳戶",
+  "banFailed": "停用帳戶失敗",
+  "editPasswordTitle": "修改密碼",
+  "newPassword": "新密碼",
+  "newPasswordPlaceholder": "請輸入新密碼",
+  "confirmPassword": "確認密碼",
+  "confirmPasswordPlaceholder": "請再次輸入新密碼",
+  "passwordMismatch": "兩次輸入的密碼不一致",
+  "editPasswordSuccess": "密碼修改成功",
+  "editPasswordFailed": "密碼修改失敗"
+}

@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Gestión de políticas de acceso",
+  "moduleName": "Política de acceso",
+  "serial": "N.º",
+  "targetId": "Identificador de destino",
+  "targetIdPlaceholder": "Introduce el identificador de destino",
+  "type": "Tipo de restricción",
+  "typePlaceholder": "Selecciona el tipo de restricción",
+  "method": "Método de restricción",
+  "methodPlaceholder": "Selecciona el método de restricción",
+  "value": "Valor de restricción",
+  "valuePlaceholder": "Introduce el valor de restricción",
+  "reason": "Motivo",
+  "reasonPlaceholder": "Introduce el motivo",
+  "createdAt": "Fecha de creación",
+  "action": "Acciones",
+  "create": "Crear política",
+  "edit": "Actualizar política",
+  "deleteConfirmTitle": "Confirmar eliminación",
+  "deleteConfirmDesc": "¿Seguro que quieres eliminar este {{moduleName}}?",
+  "createSuccess": "Creado correctamente",
+  "updateSuccess": "Actualizado correctamente",
+  "deleteSuccess": "Eliminado correctamente",
+  "createFailed": "Error al crear",
+  "updateFailed": "Error al actualizar",
+  "deleteFailed": "Error al eliminar",
+  "requiredType": "Selecciona el tipo de restricción",
+  "requiredMethod": "Selecciona el método de restricción",
+  "requiredValue": "Introduce el valor de restricción",
+  "policyType": {
+    "BLACKLIST": "Lista de bloqueados",
+    "WHITELIST": "Lista de permitidos"
+  },
+  "policyMethod": {
+    "IP": "Dirección IP",
+    "REGION": "Región",
+    "TIME": "Horario",
+    "DEVICE": "Dispositivo"
+  }
+}

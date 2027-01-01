@@ -1,0 +1,7 @@
+{
+  "notification": "通知管理",
+  "notification-channels": "通知通道",
+  "notification-deliveries": "通知投遞記錄",
+  "notification-rules": "通知路由規則",
+  "notification-templates": "通知範本"
+}

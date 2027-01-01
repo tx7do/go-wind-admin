@@ -1,0 +1,23 @@
+{
+  "createdAt": "Date de livraison",
+  "eventType": "Événement métier",
+  "channel": "Canal",
+  "target": "Cible de livraison",
+  "targetMaskedHint": "Le registre ne conserve que des adresses masquées ; utilisez-les pour retrouver le destinataire lors du dépannage",
+  "status": "Résultat",
+  "attempts": "Tentatives",
+  "requestId": "Requête de distribution",
+  "recipientUserId": "Utilisateur destinataire",
+  "channelId": "Configuration du canal",
+  "relatedId": "Objet associé",
+  "sentAt": "Date de fin",
+  "lastError": "Raison de l'échec",
+  "exportServerSuccess": "Téléchargement démarré",
+  "exportServerFailed": "Échec de l'export côté serveur",
+  "actions": "Actions",
+  "detail": "Détails",
+  "detailTitle": "Détails de la livraison",
+  "sectionSummary": "Aperçu de la livraison",
+  "sectionMeta": "Métadonnées associées",
+  "sectionError": "Raison de l'échec"
+}

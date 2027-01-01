@@ -1,0 +1,18 @@
+{
+  "moduleName": "辞書",
+  "dictType": "辞書タイプ",
+  "dictTypeList": "辞書タイプ一覧",
+  "dictEntry": "辞書項目",
+  "dictEntryList": "辞書項目一覧",
+  "typeName": "タイプ名",
+  "typeCode": "タイプコード",
+  "typeId": "所属タイプ",
+  "entryLabel": "ラベル",
+  "entryValue": "値",
+  "numericValue": "数値",
+  "i18nConfig": "多言語設定",
+  "languageCode": "言語コード",
+  "languageName": "言語名",
+  "unfilled": "未入力",
+  "filledProgress": "{filled}/{total}入力済み"
+}

@@ -1,0 +1,7 @@
+{
+  "email": "Saisissez une adresse e-mail valide",
+  "phone": "Veuillez saisir un numéro de téléphone mobile valide",
+  "url": "Veuillez saisir une URL valide",
+  "number": "Veuillez saisir un nombre",
+  "integer": "Veuillez saisir un entier"
+}

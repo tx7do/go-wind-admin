@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "API日誌",
+  "data-access-audit-log": "資料日誌",
+  "log": "日誌稽核",
+  "login-audit-log": "登入日誌",
+  "operation-audit-log": "操作日誌",
+  "permission-audit-log": "權限日誌",
+  "policy-evaluation-log": "策略評估日誌",
+  "redis-cache-monitor": "Redis快取監控"
+}

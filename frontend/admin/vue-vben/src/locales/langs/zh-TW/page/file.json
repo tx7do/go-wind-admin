@@ -1,0 +1,18 @@
+{
+  "moduleName": "檔案",
+  "fileName": "原始檔案名稱",
+  "saveFileName": "儲存名稱",
+  "bucketName": "儲存桶",
+  "fileDirectory": "目錄",
+  "provider": "OSS 提供商",
+  "fileGuid": "GUID",
+  "extension": "副檔名",
+  "size": "大小",
+  "createdBy": "上傳者",
+  "createdAt": "上傳時間",
+  "button": {
+    "create": "建立檔案",
+    "upload": "上傳檔案",
+    "download": "下載檔案"
+  }
+}

@@ -85,15 +85,14 @@
 import { ref } from "vue";
 import { Check } from "@element-plus/icons-vue";
 import type { ElDropdown } from "element-plus";
-// dayjs 语言包按需显式加载：不 import 时 locale("zh-cn") 静默无效，相对时间回落英文
-import "dayjs/locale/zh-cn";
+// 相对时间的 dayjs 语言包由 App.vue 统一按界面语言切换（全局 locale）
 import "dayjs/plugin/relativeTime";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 import { dateUtil } from "@/utils";
 import { useNotice } from "./useNotice";
 import type { internal_messageservicev1_InternalMessageRecipient as InternalMessageRecipient } from "@/api/generated/admin/service/v1";
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const { list, unreadTotal, listLoading, markAllLoading, readAll, goMore } =
   useNotice();
 
@@ -116,14 +115,12 @@ function stripHtml(html?: string): string {
     .slice(0, 46);
 }
 
-/** 相对时间（如"5 分钟前"），跟随界面语言；无时间返回空串不占右侧视觉空间 */
+/** 相对时间（如"5 分钟前"），跟随全局 dayjs locale（App.vue 按界面语言设置）；无时间返回空串不占右侧视觉空间 */
 function fromNow(value?: string): string {
   if (!value) return "";
   const d = dateUtil(value);
   if (!d.isValid()) return "";
-  return String(locale.value).startsWith("zh")
-    ? d.locale("zh-cn").fromNow()
-    : d.fromNow();
+  return d.fromNow();
 }
 
 /** 跳转收件箱页，并收起浮层（自定义面板点击不会随路由跳转自动关闭） */

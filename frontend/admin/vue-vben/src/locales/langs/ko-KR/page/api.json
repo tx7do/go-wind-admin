@@ -1,0 +1,14 @@
+{
+  "moduleName": "API 리소스",
+  "path": "경로",
+  "method": "메서드",
+  "module": "모듈",
+  "moduleDescription": "모듈 설명",
+  "operation": "작업",
+  "button": {
+    "create": "API 생성",
+    "sync": "API 동기화"
+  },
+  "sectionApiDef": "API 정의",
+  "sectionModule": "소속 모듈"
+}

@@ -1,0 +1,15 @@
+{
+  "moduleName": "직위",
+  "name": "직위 이름",
+  "code": "직위 코드",
+  "type": "직위 유형",
+  "orgUnit": "소속 조직",
+  "orgUnitName": "소속 조직",
+  "headcount": "정원",
+  "sortOrder": "정렬",
+  "status": "상태",
+  "description": "직책 설명",
+  "remark": "비고",
+  "createdAt": "생성일시",
+  "sectionDescriptionRemark": "설명 및 비고"
+}

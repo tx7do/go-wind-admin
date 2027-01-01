@@ -1,0 +1,23 @@
+{
+  "moduleName": "Unité organisationnelle",
+  "name": "Nom de l'organisation",
+  "code": "Code de l'organisation",
+  "parentId": "Organisation parente",
+  "leaderId": "Responsable",
+  "leaderName": "Nom du responsable",
+  "type": "Type d'organisation",
+  "sortOrder": "Ordre",
+  "status": "Statut",
+  "isLegalEntity": "Est une entité juridique",
+  "registrationNumber": "Numéro d'enregistrement",
+  "taxId": "Numéro fiscal",
+  "address": "Adresse",
+  "description": "Description",
+  "remark": "Remarque",
+  "createdAt": "Date de création",
+  "legalEntity": "Informations sur l'entité juridique",
+  "currentSelection": "Sélection actuelle",
+  "allUnits": "Toutes les unités",
+  "sectionBusinessInfo": "Informations commerciales",
+  "sectionDescriptionRemark": "Description et remarques"
+}

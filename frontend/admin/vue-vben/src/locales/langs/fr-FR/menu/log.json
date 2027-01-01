@@ -1,0 +1,10 @@
+{
+  "moduleName": "Audit des journaux",
+  "loginAuditLog": "Journal de connexion",
+  "apiAuditLog": "Journal API",
+  "dataAccessAuditLog": "Journal des accès aux données",
+  "operationAuditLog": "Journal des opérations",
+  "permissionAuditLog": "Journal des autorisations",
+  "policyEvaluationLog": "Journal d'évaluation des politiques",
+  "redisCacheMonitor": "Surveillance du cache Redis"
+}

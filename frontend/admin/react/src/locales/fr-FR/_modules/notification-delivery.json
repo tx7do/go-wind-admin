@@ -1,0 +1,51 @@
+{
+  "title": "Livraisons de notifications",
+  "createdAt": "Date de livraison",
+  "eventType": "Événement métier",
+  "channel": "Canal",
+  "target": "Cible de livraison",
+  "targetMaskedHint": "Le registre ne conserve que des adresses masquées ; utilisez-les pour retrouver le destinataire lors du dépannage",
+  "status": "Résultat",
+  "attempts": "Tentatives",
+  "attemptsHint": "Y compris la première. La livraison synchrone vaut toujours 1 ; la livraison asynchrone incrémente avant chaque appel. Donc « Envoi en cours + 0 » = toujours dans la file d'attente, « Envoi en cours + ≥1 » = un appel a été effectué sans résultat définitif",
+  "requestId": "Requête de distribution",
+  "requestIdHint": "Toutes les livraisons issues d'un même appel métier partagent cet ID ; généré côté serveur si l'appelant ne le fournit pas",
+  "recipientUserId": "Utilisateur destinataire",
+  "channelId": "Configuration du canal",
+  "relatedId": "Objet associé",
+  "relatedIdHint": "Interprété selon l'événement métier : message interne = ID du message",
+  "sentAt": "Date de fin",
+  "lastError": "Raison de l'échec",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "Code de réinitialisation du mot de passe",
+    "CONTACT_BIND_CODE": "Code de liaison du contact",
+    "PHONE_BIND_CODE": "Code de liaison du téléphone",
+    "CHANNEL_TEST_EMAIL": "E-mail de test du canal",
+    "CHANNEL_TEST_SMS": "Test du canal SMS",
+    "CHANNEL_TEST_EXT": "Test du canal étendu",
+    "INTERNAL_MESSAGE": "Message interne",
+    "MONITOR_ALERT": "Alertes de surveillance",
+    "PLAN_EXPIRING": "Rappel d'expiration du plan",
+    "QUOTA_EXCEEDED": "Alerte de niveau de quota",
+    "APPROVAL_FINISHED": "Approbation terminée"
+  },
+  "channelMap": {
+    "EMAIL": "E-mail",
+    "SMS": "SMS",
+    "EXT": "Canal étendu",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Message interne"
+  },
+  "statusMap": {
+    "SENDING": "Envoi en cours",
+    "SENT": "Livré",
+    "FAILED": "Échec de l'envoi",
+    "SKIPPED": "Canal non configuré"
+  },
+  "actions": "Actions",
+  "detail": "Détails",
+  "detailTitle": "Détails de la livraison",
+  "sectionSummary": "Aperçu de la livraison",
+  "sectionMeta": "Métadonnées associées",
+  "sectionError": "Raison de l'échec"
+}

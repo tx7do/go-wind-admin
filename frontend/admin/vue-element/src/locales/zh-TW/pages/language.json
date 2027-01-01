@@ -1,0 +1,14 @@
+{
+  "moduleName": "語言",
+  "languageName": "語言名稱",
+  "languageCode": "語言程式碼",
+  "nativeName": "本地名稱",
+  "isEnabled": "是否啟用",
+  "isDefault": "是否預設",
+  "sortOrder": "排序",
+  "createdAt": "建立時間",
+  "button": {
+    "create": "建立語言",
+    "update": "更新語言"
+  }
+}

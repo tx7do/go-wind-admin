@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "좋은 아침입니다",
+    "afternoon": "좋은 오후입니다",
+    "evening": "좋은 저녁입니다",
+    "night": "늦은 시간입니다",
+    "morningWith": "좋은 아침입니다, {name}",
+    "afternoonWith": "좋은 오후입니다, {name}",
+    "eveningWith": "좋은 저녁입니다, {name}",
+    "nightWith": "늦은 시간입니다, {name}"
+  },
+  "today": "오늘은 {date}입니다",
+  "quickAccess": {
+    "title": "빠른 접근",
+    "subtitle": "자주 사용하는 관리 페이지로 바로 이동"
+  },
+  "myMessages": {
+    "title": "내 쪽지",
+    "viewAll": "전체 보기",
+    "empty": "메시지가 없습니다"
+  },
+  "mySessions": {
+    "title": "내 활성 세션",
+    "manage": "세션 관리",
+    "empty": "활성 세션이 없습니다"
+  },
+  "myTodos": {
+    "title": "내 할 일",
+    "viewAll": "승인으로 이동",
+    "empty": "대기 중인 승인이 없습니다",
+    "pendingStatus": "승인 대기",
+    "instancePrefix": "인스턴스"
+  },
+  "retry": "다시 시도",
+  "goAnalytics": "데이터 분석"
+}

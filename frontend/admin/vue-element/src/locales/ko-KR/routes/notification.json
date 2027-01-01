@@ -1,0 +1,7 @@
+{
+  "moduleName": "알림 관리",
+  "channels": "알림 채널",
+  "rules": "알림 라우트 규칙",
+  "deliveries": "알림 발송 기록",
+  "templates": "알림 템플릿"
+}

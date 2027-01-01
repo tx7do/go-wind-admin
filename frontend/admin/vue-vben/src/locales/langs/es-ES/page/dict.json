@@ -1,0 +1,20 @@
+{
+  "moduleName": "Diccionario",
+  "dictType": "Tipo de diccionario",
+  "dictEntry": "Elemento de diccionario",
+  "i18nConfig": "Internacionalización",
+  "dictTypeList": "Lista de tipos de diccionario",
+  "dictEntryList": "Lista de elementos de diccionario",
+  "typeCode": "Código",
+  "typeName": "Nombre del tipo",
+  "entryLabel": "Etiqueta",
+  "entryValue": "Valor",
+  "numericValue": "Valor numérico",
+  "typeId": "Tipo de diccionario",
+  "languageCode": "Código de idioma",
+  "languageName": "Nombre del idioma",
+  "button": {
+    "create": "Añadir"
+  },
+  "filledProgress": "{filled}/{total} completados"
+}

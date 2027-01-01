@@ -1,0 +1,77 @@
+{
+  "title": "備份檔案",
+  "alert": {
+    "titlePrefix": "平臺核心表邏輯備份（僅平臺超級管理員 · 已按專案域",
+    "titleSuffix": "隔離）",
+    "coveredTables": "覆蓋核心表：",
+    "description": "下載與操作均經後端鑑權並記錄稽核日誌；校驗僅返回 SHA-256 與各錶行數，不暴露原始業務資料。物理庫全量備份請使用",
+    "noRestore": "；頁面不提供線上恢復入口（僅允許空庫 CLI 恢復）。"
+  },
+  "storageNotReady": {
+    "title": "物件儲存未就緒",
+    "description": "當前服務未配置 MinIO/OSS 用戶端，無法列舉或生成備份檔案。"
+  },
+  "stats": {
+    "totalCount": "檔案總數",
+    "totalSize": "總佔用空間",
+    "latestBackupAt": "最近備份時間",
+    "noBackup": "暫無備份",
+    "retentionPolicy": "自動清理保留策略",
+    "retentionDays": "{days} 天",
+    "disabled": "已關閉"
+  },
+  "search": {
+    "keyword": "關鍵詞",
+    "placeholder": "搜尋檔名或路徑",
+    "triggerNow": "立即備份"
+  },
+  "table": {
+    "fileName": "檔名",
+    "latestProtected": "最新 · 受保護",
+    "size": "大小",
+    "lastModified": "上傳時間",
+    "format": "格式",
+    "etag": "ETag",
+    "actions": "操作",
+    "verify": "校驗",
+    "download": "下載",
+    "delete": "刪除",
+    "protectedTip": "等保防誤清空策略：最新一份備份受保護，不可刪除",
+    "deleteConfirmTitle": "確認刪除該備份檔案？",
+    "deleteConfirmOk": "確認刪除",
+    "cancel": "取消",
+    "emptyText": "當前專案域 backups/admin/ 下暫無備份檔案，可點選右上角「立即備份」生成首份快照"
+  },
+  "messages": {
+    "downloadStarted": "備份檔案下載已開始",
+    "downloadFailed": "下載失敗，請確認權限或稍後重試",
+    "verifyFailed": "校驗失敗，請檢查物件儲存狀態",
+    "deleteSuccess": "備份檔案已刪除",
+    "deleteFailed": "刪除失敗（最新一份備份受保護不可刪除）",
+    "triggerSuccess": "備份已完成：{objectKey}",
+    "triggerFailed": "手動備份失敗，請確認資料庫與物件儲存已就緒"
+  },
+  "triggerModal": {
+    "title": "手動立即備份",
+    "okText": "開始備份",
+    "cancelText": "取消",
+    "nameLabel": "自訂名稱字首（可選）",
+    "nameExtra": "留空預設 manual-YYYYMMDD-HHMMSS；僅允許字母、數字、短橫線、下劃線，最長 48 字元。",
+    "namePatternError": "僅允許字母、數字、短橫線、下劃線（1-48 字元）",
+    "namePlaceholder": "例如：before-upgrade"
+  },
+  "verifyModal": {
+    "title": "備份完整性校驗結果",
+    "close": "關閉",
+    "validMessage": "校驗通過：壓縮包結構與核心表齊全",
+    "invalidMessage": "校驗未通過",
+    "objectKey": "物件鍵",
+    "backupName": "備份名稱",
+    "exportedAt": "匯出時間",
+    "compressedSize": "壓縮大小",
+    "rawSize": "解壓後大小",
+    "sha256": "SHA-256",
+    "tableName": "核心表名",
+    "rowCount": "記錄行數"
+  }
+}

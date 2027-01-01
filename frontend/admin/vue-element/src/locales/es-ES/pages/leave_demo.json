@@ -1,0 +1,42 @@
+{
+  "moduleName": "Solicitud de ausencia",
+  "applyTitle": "Enviar solicitud de ausencia",
+  "apply": "Solicitar ausencia",
+  "applySuccess": "Solicitud enviada; el proceso de aprobación #{id} ha entrado en el flujo de aprobación",
+  "applyFailed": "Error al enviar",
+  "applicant": "Solicitante",
+  "leaveTypeLabel": "Tipo de ausencia",
+  "leaveType": {
+    "PERSONAL": "Asuntos personales",
+    "ANNUAL": "Vacaciones anuales",
+    "SICK": "Enfermedad",
+    "COMPENSATORY": "Permiso compensatorio"
+  },
+  "startDate": "Fecha de inicio",
+  "endDate": "Fecha de fin",
+  "dateRange": "Fechas de la ausencia",
+  "requiredDate": "Selecciona las fechas",
+  "days": "Días",
+  "daysPreview": "Estimación de días",
+  "daysValue": "{days} día(s) (el servidor calcula por días naturales de inicio a fin, ambos incluidos)",
+  "reason": "Motivo de la ausencia",
+  "requiredReason": "Introduce el motivo de la ausencia",
+  "submit": "Enviar solicitud",
+  "statusLabel": "Estado",
+  "status": {
+    "PENDING": "Pendiente de aprobación",
+    "APPROVED": "Aprobada",
+    "REJECTED": "Rechazada",
+    "WITHDRAWN": "Retirado"
+  },
+  "instanceId": "N.º de aprobación",
+  "createdAt": "Fecha de solicitud",
+  "withdraw": "Retirar",
+  "withdrawConfirmTitle": "¿Seguro que quieres retirar esta solicitud? Una vez retirada, pasará a estado Retirada y la aprobación no se podrá reanudar.",
+  "withdrawSuccess": "Retirado",
+  "withdrawFailed": "Error al retirar",
+  "deleteConfirmTitle": "¿Seguro que quieres eliminar esta solicitud?",
+  "deleteSuccess": "Eliminado",
+  "deleteFailed": "Error al eliminar",
+  "fetchFailed": "Error al cargar"
+}

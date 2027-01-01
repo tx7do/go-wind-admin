@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rol",
+  "name": "Nombre del rol",
+  "code": "Valor del rol",
+  "reservedCode": "Este valor de rol está reservado por el sistema (platform: / template: / tenant:manager) y no se puede utilizar",
+  "description": "Descripción del rol",
+  "isProtected": "Rol integrado",
+  "apis": "API asignadas",
+  "permissions": "Asignar permiso",
+  "tenantName": "Inquilino",
+  "button": {
+    "create": "Crear rol"
+  },
+  "dataScope": "Alcance de permisos de datos",
+  "tenantSwitcherAllTenants": "Toda la plataforma (predeterminado)",
+  "tenantSwitcherExitImpersonation": "Salir de la suplantación de inquilino",
+  "homePath": "Ruta de inicio predeterminada",
+  "homePathPlaceholder": "Página de destino tras iniciar sesión de los usuarios con este rol, p. ej. /dashboard; si se deja vacío, se usa el valor predeterminado del sistema",
+  "orgUnits": "Unidades de organización autorizadas",
+  "fieldPerm": {
+    "title": "Permisos de campo",
+    "userTitle": "Permisos de campo (Usuario)",
+    "roleTitle": "Permisos de campo (Rol)",
+    "hint": "Los campos marcados no serán visibles para los usuarios con este rol: dejan de mostrarse en la lista y en los detalles, y no se pueden rellenar al crear o editar (surte efecto al volver a iniciar sesión).",
+    "field": {
+      "email": "Correo electrónico",
+      "mobile": "Teléfono móvil",
+      "telephone": "Teléfono fijo",
+      "address": "Dirección",
+      "region": "Región",
+      "lastLoginAt": "Último inicio de sesión",
+      "lastLoginIp": "IP del último inicio de sesión",
+      "permissions": "Conjunto de permisos (lista de permisos vinculados al rol)"
+    }
+  },
+  "parentName": "Rol padre",
+  "parentId": "Rol padre",
+  "parentIdPlaceholder": "Selecciona un rol padre (opcional)",
+  "permCapHint": "Los permisos seleccionables se han limitado al alcance de autorización del rol padre",
+  "permTrimConfirmTitle": "Confirmar reducción de permisos",
+  "permTrimConfirmContent": "Este rol tiene {count} permisos que exceden el alcance de autorización del rol padre y se eliminarán al guardar. ¿Quieres continuar?",
+  "searchPermPlaceholder": "Busca un grupo de permisos o un nombre..."
+}

@@ -1,0 +1,10 @@
+{
+  "moduleName": "權限分組",
+  "name": "分組名稱",
+  "module": "業務模組",
+  "parentId": "上級分組",
+  "button": {
+    "create": "建立分組"
+  },
+  "moduleOther": "其他"
+}

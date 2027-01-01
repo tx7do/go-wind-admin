@@ -245,6 +245,11 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         "element-plus/es",
         "element-plus/es/locale/lang/en",
         "element-plus/es/locale/lang/zh-cn",
+        "element-plus/es/locale/lang/zh-tw",
+        "element-plus/es/locale/lang/ja",
+        "element-plus/es/locale/lang/ko",
+        "element-plus/es/locale/lang/es",
+        "element-plus/es/locale/lang/fr",
         // 懒加载路由页才引入的重依赖：不预打包会在会话中途触发依赖再优化，
         // 使已加载 chunk 失效（dev 白屏竞态的主要来源），全部提前纳入
         "@tanstack/vue-query",

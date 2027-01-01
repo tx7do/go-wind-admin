@@ -1,0 +1,14 @@
+{
+  "moduleName": "Ressources API",
+  "path": "Chemin",
+  "method": "Méthode",
+  "module": "Module",
+  "moduleDescription": "Description du module",
+  "operation": "Actions",
+  "button": {
+    "create": "Créer une API",
+    "sync": "Synchroniser les API"
+  },
+  "sectionApiDef": "Définition de l'API",
+  "sectionModule": "Module associé"
+}

@@ -1,0 +1,13 @@
+{
+  "moduleName": "權限",
+  "name": "權限名稱",
+  "code": "權限編碼",
+  "groupId": "所屬分組",
+  "groupName": "分組名稱",
+  "menuIds": "關聯選單",
+  "apiIds": "關聯API",
+  "syncPermissions": "同步權限",
+  "onlySelected": "只看已選 ({count})",
+  "searchMenuPlaceholder": "搜尋選單名稱...",
+  "searchApiPlaceholder": "搜尋方法、路徑或描述..."
+}

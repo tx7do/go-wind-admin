@@ -1,4 +1,5 @@
 import { apiClient } from "@/api/client";
+import { i18n } from "@go-wind/admin-element";
 
 // ==============================
 // AI 内容生成（表单助手）与语义搜索
@@ -16,7 +17,7 @@ export async function generateAiContent(req: {
     scene: req.scene,
     topic: req.topic,
     context: req.context,
-    lang: req.lang ?? "zh-CN",
+    lang: req.lang ?? i18n.global.locale.value ?? "zh-CN",
     maxLength: req.maxLength,
   });
 }

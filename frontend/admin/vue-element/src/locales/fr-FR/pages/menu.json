@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menu",
+  "sync": "Synchroniser les menus",
+  "syncConfirm": "Les routes actuelles du frontend seront fusionnées par incrément dans les menus du backend : les menus manquants seront ajoutés par chemin et les menus existants mis à jour sur place (l'ID du menu et les autorisations des rôles sont conservés) ; les menus en trop côté backend seront conservés. Voulez-vous continuer ?",
+  "name": "Nom",
+  "type": "Type",
+  "title": "Titre",
+  "parentId": "ID parent",
+  "order": "Ordre",
+  "icon": "Icône",
+  "path": "Chemin",
+  "component": "Composant",
+  "authority": "Identifiant d'autorisation",
+  "advancedSettings": "Paramètres avancés",
+  "keepAlive": "Mettre la page en cache",
+  "affixTab": "Épingler à la barre d'onglets",
+  "hideInMenu": "Masquer dans le menu",
+  "hideChildrenInMenu": "Masquer les sous-menus",
+  "hideInBreadcrumb": "Masquer dans le fil d'Ariane",
+  "hideInTab": "Masquer dans l'onglet",
+  "createdAt": "Date de création",
+  "button": {
+    "create": "Créer un menu",
+    "update": "Mettre à jour le menu"
+  }
+}

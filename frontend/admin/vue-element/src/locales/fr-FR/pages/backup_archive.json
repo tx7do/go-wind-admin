@@ -1,0 +1,77 @@
+{
+  "title": "Archives de sauvegarde",
+  "alert": {
+    "titlePrefix": "Sauvegarde logique des tables principales de la plateforme (super-administrateur uniquement · isolée sous",
+    "titleSuffix": ")",
+    "coveredTables": "Tables principales couvertes : ",
+    "description": "Les téléchargements et opérations sont authentifiés par le backend et enregistrés dans le journal d'audit ; la vérification ne renvoie que le SHA-256 et le nombre de lignes par table, sans exposer les données métier brutes. Pour une sauvegarde physique complète de la base, utilisez",
+    "noRestore": " ; la restauration en ligne n'est pas proposée sur cette page (restauration CLI dans une base vide uniquement)."
+  },
+  "storageNotReady": {
+    "title": "Stockage objet non prêt",
+    "description": "Le client MinIO/OSS n'est pas configuré ; impossible de lister ou de générer les archives de sauvegarde."
+  },
+  "stats": {
+    "totalCount": "Total des archives",
+    "totalSize": "Espace total utilisé",
+    "latestBackupAt": "Date de la dernière sauvegarde",
+    "noBackup": "Aucune sauvegarde",
+    "retentionPolicy": "Politique de rétention automatique",
+    "retentionDays": "{days} jours",
+    "disabled": "Désactivé"
+  },
+  "search": {
+    "keyword": "Mot-clé",
+    "placeholder": "Rechercher un nom de fichier ou un chemin",
+    "triggerNow": "Sauvegarder maintenant"
+  },
+  "table": {
+    "fileName": "Nom du fichier",
+    "latestProtected": "Dernière · protégée",
+    "size": "Taille",
+    "lastModified": "Date de téléversement",
+    "format": "Format",
+    "etag": "ETag",
+    "actions": "Actions",
+    "verify": "Vérifier",
+    "download": "Télécharger",
+    "delete": "Supprimer",
+    "protectedTip": "Politique de protection : la sauvegarde la plus récente est protégée et ne peut pas être supprimée",
+    "deleteConfirmTitle": "Confirmer la suppression de cette archive de sauvegarde ?",
+    "deleteConfirmOk": "Confirmer la suppression",
+    "cancel": "Annuler",
+    "emptyText": "Aucune archive de sauvegarde dans backups/admin/ pour ce domaine de projet. Cliquez sur « Sauvegarder maintenant » en haut à droite pour générer le premier instantané."
+  },
+  "messages": {
+    "downloadStarted": "Le téléchargement de l'archive de sauvegarde a démarré",
+    "downloadFailed": "Échec du téléchargement, veuillez vérifier vos autorisations ou réessayer plus tard",
+    "verifyFailed": "Échec de la vérification, veuillez vérifier l'état du stockage objet",
+    "deleteSuccess": "Archive de sauvegarde supprimée",
+    "deleteFailed": "Échec de la suppression (la sauvegarde la plus récente est protégée et ne peut pas être supprimée)",
+    "triggerSuccess": "Sauvegarde terminée : {objectKey}",
+    "triggerFailed": "Échec de la sauvegarde manuelle, veuillez vérifier que la base de données et le stockage objet sont prêts"
+  },
+  "triggerModal": {
+    "title": "Sauvegarde manuelle immédiate",
+    "okText": "Démarrer la sauvegarde",
+    "cancelText": "Annuler",
+    "nameLabel": "Préfixe de nom personnalisé (facultatif)",
+    "nameExtra": "Laisser vide pour utiliser manual-YYYYMMDD-HHMMSS par défaut ; seuls les lettres, chiffres, tirets et traits de soulignement sont autorisés, 48 caractères maximum.",
+    "namePatternError": "Seuls les lettres, chiffres, tirets et traits de soulignement sont autorisés (1 à 48 caractères)",
+    "namePlaceholder": "Ex. : before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Résultat de la vérification d'intégrité de la sauvegarde",
+    "close": "Fermer",
+    "validMessage": "Vérification réussie : la structure de l'archive et les tables principales sont complètes",
+    "invalidMessage": "Échec de la vérification",
+    "objectKey": "Clé d'objet",
+    "backupName": "Nom de la sauvegarde",
+    "exportedAt": "Date d'exportation",
+    "compressedSize": "Taille compressée",
+    "rawSize": "Taille décompressée",
+    "sha256": "SHA-256",
+    "tableName": "Nom de la table principale",
+    "rowCount": "Nombre de lignes"
+  }
+}

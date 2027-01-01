@@ -1,0 +1,43 @@
+{
+  "moduleName": "角色",
+  "name": "角色名稱",
+  "code": "角色值",
+  "reservedCode": "此角色值為系統保留（platform: / template: / tenant:manager），禁止使用",
+  "description": "角色描述",
+  "isProtected": "內建角色",
+  "apis": "指派 API",
+  "permissions": "指派權限",
+  "tenantName": "所屬租戶",
+  "button": {
+    "create": "建立角色"
+  },
+  "dataScope": "資料權限範圍",
+  "tenantSwitcherAllTenants": "平臺全域（預設）",
+  "tenantSwitcherExitImpersonation": "退出代租戶",
+  "homePath": "預設首頁路由",
+  "homePathPlaceholder": "該角色使用者登入後的落地頁，如 /dashboard；留空為系統預設",
+  "orgUnits": "授權組織單元",
+  "fieldPerm": {
+    "title": "欄位權限",
+    "userTitle": "欄位權限（User）",
+    "roleTitle": "欄位權限（Role）",
+    "hint": "勾選的欄位對該角色使用者不可見：清單/詳情不再顯示，且不能通過建立/編輯寫入（重新登入後生效）。",
+    "field": {
+      "email": "信箱",
+      "mobile": "手機號碼",
+      "telephone": "固定電話",
+      "address": "地址",
+      "region": "區域",
+      "lastLoginAt": "最後登入時間",
+      "lastLoginIp": "最後登入 IP",
+      "permissions": "權限集（角色綁定的權限清單）"
+    }
+  },
+  "parentName": "父角色",
+  "parentId": "父角色",
+  "parentIdPlaceholder": "選擇父角色（可選）",
+  "permCapHint": "可選權限已收窄為父角色的授權範圍",
+  "permTrimConfirmTitle": "權限收斂確認",
+  "permTrimConfirmContent": "該角色有 {count} 個權限點超出父角色的授權範圍，儲存後將被移除。是否繼續？",
+  "searchPermPlaceholder": "搜尋權限分組或名稱..."
+}

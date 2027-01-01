@@ -1,0 +1,23 @@
+{
+  "moduleName": "ポリシー評価ログ",
+  "createdAt": "ログ日時",
+  "result": "結果",
+  "policyId": "ポリシーID",
+  "permissionId": "権限ID",
+  "userId": "ユーザーID",
+  "membershipId": "メンバーシップID",
+  "requestMethod": "リクエストメソッド",
+  "requestPath": "リクエストパス",
+  "tenantId": "テナントID",
+  "ipAddress": "IPアドレス",
+  "traceId": "トレース ID",
+  "effectDetails": "効果の詳細",
+  "evaluationContext": "評価コンテキスト",
+  "scopeSql": "生成された SQL 条件",
+  "logHash": "ログハッシュ",
+  "signature": "デジタル署名",
+  "sectionBasic": "基本情報",
+  "sectionOther": "その他の情報",
+  "resultPass": "許可",
+  "resultDenied": "拒否"
+}

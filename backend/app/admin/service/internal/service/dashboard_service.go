@@ -316,10 +316,7 @@ func (s *DashboardService) GetAiInsights(ctx context.Context, req *adminV1.AiIns
 			}
 			alertFacts.WriteString("\n")
 		}
-		langLine := "用中文输出。"
-		if strings.HasPrefix(lang, "en") {
-			langLine = "Respond in English."
-		}
+		langLine := aiLangInstruction(lang)
 		assessment, err := s.scriptRuntime.ChatForScript(ctx, 0,
 			"你是企业后台的安全运营助手。以下是从审计日志规则筛出的异常信号清单，"+
 				"写一段 100 字以内的总体风险评估：概括风险等级与最需要优先处置的一项，"+

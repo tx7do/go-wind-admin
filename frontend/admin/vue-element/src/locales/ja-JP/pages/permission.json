@@ -1,0 +1,13 @@
+{
+  "moduleName": "権限",
+  "name": "権限名",
+  "code": "権限コード",
+  "groupId": "所属グループ",
+  "groupName": "グループ名",
+  "menuIds": "関連メニュー",
+  "apiIds": "関連API",
+  "syncPermissions": "権限を同期",
+  "onlySelected": "選択済みのみ({count})",
+  "searchMenuPlaceholder": "メニュー名を検索...",
+  "searchApiPlaceholder": "メソッド、パスまたは説明を検索..."
+}

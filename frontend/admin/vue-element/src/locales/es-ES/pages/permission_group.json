@@ -1,0 +1,7 @@
+{
+  "moduleName": "Grupo de permisos",
+  "name": "Nombre del grupo",
+  "module": "Módulo",
+  "parentId": "Grupo superior",
+  "status": "Estado"
+}

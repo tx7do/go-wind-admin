@@ -1,0 +1,15 @@
+{
+  "moduleName": "시스템 관리",
+  "dict": "사전 관리",
+  "task": "작업 관리",
+  "file": "파일 관리",
+  "loginPolicy": "로그인 정책",
+  "language": "언어 관리",
+  "onlineSessions": "온라인 사용자",
+  "serverMonitor": "서비스 모니터링",
+  "scripts": "스크립트 관리",
+  "config": "매개변수 관리",
+  "accessKeys": "OpenAPI 자격 증명",
+  "monitorAlerts": "모니터링 경고",
+  "printTemplates": "인쇄 템플릿"
+}

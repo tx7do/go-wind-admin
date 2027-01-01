@@ -1,0 +1,29 @@
+{
+  "moduleName": "Liste des organisations",
+  "name": "Nom de l'organisation",
+  "code": "Code unique",
+  "parentId": "Organisation parente",
+  "type": "Type d'organisation",
+  "isLegalEntity": "Est une entité juridique",
+  "businessScope": "Périmètre métier",
+  "registrationNumber": "Numéro d'enregistrement",
+  "taxId": "Numéro fiscal",
+  "address": "Adresse détaillée",
+  "phone": "Téléphone de contact",
+  "email": "E-mail de contact",
+  "timezone": "Fuseau horaire",
+  "country": "Code pays",
+  "leaderId": "ID du responsable",
+  "leaderName": "Nom du responsable",
+  "contactUserId": "ID du contact métier",
+  "contactUserName": "Nom du contact métier",
+  "description": "Description de l'organisation",
+  "button": {
+    "create": "Créer une organisation"
+  },
+  "currentSelection": "Sélection actuelle",
+  "allUnits": "Toutes les unités",
+  "sectionBasicInfo": "Informations de base",
+  "sectionBusinessInfo": "Informations commerciales",
+  "sectionDescriptionRemark": "Description et remarques"
+}

@@ -1,0 +1,7 @@
+{
+  "moduleName": "通知管理",
+  "channels": "通知通道",
+  "rules": "通知路由規則",
+  "deliveries": "通知投遞臺帳",
+  "templates": "通知範本"
+}

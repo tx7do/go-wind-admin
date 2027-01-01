@@ -1,0 +1,11 @@
+{
+  "monthTokens": "今月の使用トークン数",
+  "monthCalls": "今月の呼び出し回数",
+  "quota": "クォータ使用量",
+  "model": "モデル",
+  "promptTokens": "入力トークン",
+  "completionTokens": "出力トークン",
+  "totalTokens": "合計トークン",
+  "duration": "所要時間",
+  "time": "呼び出し日時"
+}

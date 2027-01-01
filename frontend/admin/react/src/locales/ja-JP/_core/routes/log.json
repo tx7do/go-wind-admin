@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "APIログ",
+  "data-access-audit-log": "データアクセスログ",
+  "log": "監査ログ",
+  "login-audit-log": "ログインログ",
+  "operation-audit-log": "操作ログ",
+  "permission-audit-log": "権限ログ",
+  "policy-evaluation-log": "ポリシー評価ログ",
+  "redis-cache-monitor": "Redisキャッシュモニタリング"
+}

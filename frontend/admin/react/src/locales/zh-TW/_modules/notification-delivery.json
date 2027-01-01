@@ -1,0 +1,51 @@
+{
+  "title": "通知投遞記錄",
+  "createdAt": "投遞時間",
+  "eventType": "業務事件",
+  "channel": "通道",
+  "target": "投遞目標",
+  "targetMaskedHint": "臺帳只存脫敏後的地址，排障時按此定位收件人",
+  "status": "結果",
+  "attempts": "嘗試次數",
+  "attemptsHint": "含首次。同步投遞恆為 1；非同步投遞每次嘗試先加再一次撥號。所以「傳送中 + 0 次」= 還在佇列裡等，「傳送中 + ≥1 次」= 撥過號還沒定案",
+  "requestId": "派發請求",
+  "requestIdHint": "同一次業務呼叫產生的多條投遞共享此 ID；呼叫方不傳時服務端生成",
+  "recipientUserId": "收件使用者",
+  "channelId": "通道配置",
+  "relatedId": "關聯物件",
+  "relatedIdHint": "按業務事件解釋：站內信 = 訊息ID",
+  "sentAt": "完成時間",
+  "lastError": "失敗原因",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "密碼重設碼",
+    "CONTACT_BIND_CODE": "聯絡人綁定碼",
+    "PHONE_BIND_CODE": "手機號碼綁定碼",
+    "CHANNEL_TEST_EMAIL": "通道測試郵件",
+    "CHANNEL_TEST_SMS": "簡訊通道測試",
+    "CHANNEL_TEST_EXT": "擴充套件通道測試",
+    "INTERNAL_MESSAGE": "站內信",
+    "MONITOR_ALERT": "監控警示",
+    "PLAN_EXPIRING": "套餐到期提醒",
+    "QUOTA_EXCEEDED": "配額水位警示",
+    "APPROVAL_FINISHED": "審批完成"
+  },
+  "channelMap": {
+    "EMAIL": "郵件",
+    "SMS": "簡訊",
+    "EXT": "擴充套件通道",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "站內信"
+  },
+  "statusMap": {
+    "SENDING": "傳送中",
+    "SENT": "已送達",
+    "FAILED": "傳送失敗",
+    "SKIPPED": "未配置通道"
+  },
+  "actions": "操作",
+  "detail": "詳情",
+  "detailTitle": "投遞記錄詳情",
+  "sectionSummary": "投遞概覽",
+  "sectionMeta": "關聯後設資料",
+  "sectionError": "失敗原因"
+}

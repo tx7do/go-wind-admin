@@ -82,7 +82,7 @@ const hour = computed(() => String(now.value.getHours()).padStart(2, "0"));
 const minute = computed(() => String(now.value.getMinutes()).padStart(2, "0"));
 const meridiem = computed(() => (now.value.getHours() < 12 ? "AM" : "PM"));
 const dateText = computed(() =>
-  now.value.toLocaleDateString(preferences.app.locale === "zh-CN" ? "zh-CN" : "en-US", {
+  now.value.toLocaleDateString(preferences.app.locale, {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

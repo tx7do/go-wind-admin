@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "啟用",
+    "false": "停用"
+  },
+  "successStatus": {
+    "success": "成功",
+    "failed": "失敗"
+  },
+  "status": {
+    "ON": "開啟",
+    "OFF": "關閉"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "字串",
+      "BOOL": "布林",
+      "INT": "整數"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "查詢",
+      "INSERT": "插入",
+      "UPDATE": "更新",
+      "DELETE": "刪除",
+      "VIEW": "檢視",
+      "BULK_READ": "批次讀取",
+      "EXPORT": "匯出",
+      "IMPORT": "匯入",
+      "DDL_CREATE": "建立表結構",
+      "DDL_ALTER": "修改表結構",
+      "DDL_DROP": "刪除表結構",
+      "METADATA_READ": "讀取後設資料",
+      "SCAN": "掃描",
+      "ADMIN_OPERATION": "管理員操作",
+      "OTHER": "其他"
+    },
+    "dataCategory": {
+      "USER_DATA": "使用者資料",
+      "ORG_DATA": "組織資料",
+      "ACCESS_CONTROL": "權限配置",
+      "TENANT_DATA": "租戶資料",
+      "MESSAGE_DATA": "訊息資料",
+      "AUDIT_LOG": "稽核日誌",
+      "SYSTEM_CONFIG": "系統配置",
+      "UNKNOWN": "其他"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "本地儲存",
+    "MINIO": "MinIO",
+    "ALIYUN": "阿里雲 OSS",
+    "QINIU": "七牛雲",
+    "TENCENT": "騰訊雲 COS",
+    "BAIDU": "百度雲 BOS",
+    "HUAWEI": "華為雲 OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "試用租戶",
+      "PAID": "付費租戶",
+      "INTERNAL": "內部租戶",
+      "PARTNER": "合作伙伴租戶",
+      "CUSTOM": "定製租戶"
+    },
+    "status": {
+      "ON": "正常",
+      "OFF": "停用",
+      "EXPIRED": "過期",
+      "FREEZE": "凍結"
+    },
+    "auditStatus": {
+      "PENDING": "待稽核",
+      "APPROVED": "已批准",
+      "REJECTED": "已拒絕"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "集團",
+      "DIVISION": "事業部",
+      "DEPARTMENT": "部門",
+      "TEAM": "團隊",
+      "PROJECT": "專案組",
+      "COMMITTEE": "委員會",
+      "REGION": "區域中心",
+      "SUBSIDIARY": "子公司",
+      "BRANCH": "分公司",
+      "OTHER": "其他"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "普通員工",
+      "LEADER": "領導",
+      "MANAGER": "經理",
+      "INTERN": "實習生",
+      "CONTRACT": "合同工",
+      "OTHER": "其他"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "黑名單",
+      "WHITELIST": "白名單"
+    },
+    "method": {
+      "IP": "IP地址",
+      "REGION": "地區",
+      "TIME": "時間",
+      "DEVICE": "裝置"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "目錄",
+      "MENU": "選單",
+      "BUTTON": "按鈕",
+      "EMBEDDED": "內嵌",
+      "LINK": "連結"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "週期性任務",
+      "Delay": "延遲任務",
+      "WaitResult": "等待結果任務"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "成功",
+      "FAILED": "失敗",
+      "PARTIAL": "部分成功",
+      "LOCKED": "已鎖定"
+    },
+    "actionType": {
+      "LOGIN": "登入",
+      "LOGOUT": "登出",
+      "SESSION_EXPIRED": "工作階段過期",
+      "KICKED_OUT": "被踢出",
+      "PASSWORD_RESET": "密碼重設"
+    },
+    "riskLevel": {
+      "LOW": "低風險",
+      "MEDIUM": "中風險",
+      "HIGH": "高風險"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "登入失敗",
+      "UNKNOWN_USER": "未知使用者",
+      "ANONYMOUS_LOGIN": "匿名登入",
+      "UNKNOWN_DEVICE": "未知裝置",
+      "MFA_FAILED": "MFA 驗證失敗",
+      "MFA_UNVERIFIED": "MFA 未驗證",
+      "IP_MISSING": "缺少 IP",
+      "INTERNAL_IP": "內網 IP",
+      "EXTERNAL_IP": "外網 IP",
+      "PASSWORD_FAILURE": "密碼錯誤",
+      "MFA_FAILURE_REASON": "MFA 失敗原因",
+      "NO_SESSION": "無工作階段",
+      "NO_REQUEST_ID": "缺少請求 ID",
+      "HIGH_RISK_SCORE": "高風險評分",
+      "MEDIUM_RISK_SCORE": "中風險評分",
+      "LOW_RISK_SCORE": "低風險評分"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "建立",
+      "UPDATE": "更新",
+      "DELETE": "刪除",
+      "READ": "讀取",
+      "ASSIGN": "分配",
+      "UNASSIGN": "取消分配",
+      "EXPORT": "匯出",
+      "IMPORT": "匯入",
+      "OTHER": "其他"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "授予",
+      "REVOKE": "撤銷",
+      "UPDATE": "更新",
+      "RESET": "重設",
+      "CREATE": "建立",
+      "DELETE": "刪除",
+      "ASSIGN": "分配",
+      "UNASSIGN": "取消分配",
+      "BULK_GRANT": "批次授予",
+      "BULK_REVOKE": "批次撤銷",
+      "EXPIRE": "過期",
+      "SUSPEND": "凍結",
+      "RESUME": "恢復",
+      "ROLLBACK": "回滾",
+      "OTHER": "其他"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "草稿",
+      "PUBLISHED": "已釋出",
+      "SCHEDULED": "計劃傳送",
+      "REVOKED": "已撤回",
+      "ARCHIVED": "已歸檔",
+      "DELETED": "已刪除"
+    },
+    "type": {
+      "NOTIFICATION": "通知",
+      "PRIVATE": "私信",
+      "GROUP": "群聊"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "已傳送",
+      "RECEIVED": "已接收",
+      "READ": "已讀",
+      "REVOKED": "已撤回",
+      "DELETED": "已刪除"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "密碼重設碼",
+      "CONTACT_BIND_CODE": "聯絡人綁定碼",
+      "PHONE_BIND_CODE": "手機號碼綁定碼",
+      "CHANNEL_TEST_EMAIL": "通道測試郵件",
+      "CHANNEL_TEST_SMS": "簡訊通道測試",
+      "CHANNEL_TEST_EXT": "擴充套件通道測試",
+      "INTERNAL_MESSAGE": "站內信",
+      "MONITOR_ALERT": "監控警示",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配額水位警示",
+      "APPROVAL_FINISHED": "審批完成",
+      "EVENT_TYPE_UNSPECIFIED": "未指定"
+    },
+    "channel": {
+      "EMAIL": "郵件",
+      "SMS": "簡訊",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "站內信",
+      "EXT": "擴充套件通道",
+      "CHANNEL_UNSPECIFIED": "未指定"
+    },
+    "status": {
+      "SENDING": "傳送中",
+      "SENT": "已送達",
+      "FAILED": "傳送失敗",
+      "SKIPPED": "未配置通道",
+      "DELIVERY_STATUS_UNSPECIFIED": "未指定"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "密碼重設碼",
+      "CONTACT_BIND_CODE": "聯絡人綁定碼",
+      "PHONE_BIND_CODE": "手機號碼綁定碼",
+      "CHANNEL_TEST_EMAIL": "通道測試郵件",
+      "CHANNEL_TEST_SMS": "簡訊通道測試",
+      "CHANNEL_TEST_EXT": "擴充套件通道測試",
+      "INTERNAL_MESSAGE": "站內信",
+      "MONITOR_ALERT": "監控警示",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配額水位警示",
+      "APPROVAL_FINISHED": "審批完成"
+    },
+    "channel": {
+      "EMAIL": "郵件",
+      "SMS": "簡訊",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "站內信",
+      "EXT": "擴充套件通道"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "正常",
+      "DISABLED": "停用",
+      "PENDING": "待稽核",
+      "LOCKED": "鎖定",
+      "EXPIRED": "過期",
+      "CLOSED": "關閉"
+    }
+  },
+  "gender": {
+    "SECRET": "保密",
+    "MALE": "男",
+    "FEMALE": "女"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "公開",
+    "INTERNAL": "內部",
+    "CONFIDENTIAL": "機密",
+    "SECRET": "絕密"
+  },
+  "loginMethod": {
+    "PASSWORD": "密碼",
+    "SMS_CODE": "簡訊驗證碼",
+    "QR_CODE": "掃描",
+    "OIDC_SOCIAL": "OIDC/社交登入",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "生物識別"
+  },
+  "plan": {
+    "version": {
+      "FREE": "免費版",
+      "STANDARD": "標準版",
+      "ENTERPRISE": "企業版",
+      "PLAN_VERSION_UNSPECIFIED": "未指定"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "阻止登入",
+      "FREEZE": "凍結",
+      "READONLY": "只讀",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "未指定"
+    },
+    "quotaType": {
+      "API_CALL": "API 呼叫量",
+      "STORAGE": "儲存空間",
+      "USER_LIMIT": "使用者上限",
+      "AI_TOKENS": "AI Token 用量",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "未指定"
+    }
+  },
+  "module": {
+    "DASHBOARD": "儀表板",
+    "OPM": "組織與人員",
+    "SYSTEM": "系統配置",
+    "DICT": "字典管理",
+    "TENANT": "租戶管理",
+    "PERMISSION": "權限管理",
+    "LOG": "稽核日誌",
+    "INTERNAL_MESSAGE": "站內訊息",
+    "FILE": "檔案管理",
+    "TASK": "任務排程",
+    "WORKFLOW": "工作流",
+    "AI": "AI 助手",
+    "PRINT": "列印"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "全部",
+      "SELECTED_UNITS": "自訂",
+      "UNIT_AND_CHILD": "本部門及以下",
+      "UNIT_ONLY": "本部門",
+      "SELF": "僅本人"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "試用期",
+      "ACTIVE": "在職",
+      "LEAVE": "離職",
+      "RESIGNED": "辭職",
+      "TERMINATED": "解聘",
+      "EXPIRED": "已過期"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "監控警示",
+      "INTERNAL_MESSAGE": "站內信廣播",
+      "PLAN_EXPIRING": "套餐到期提醒",
+      "QUOTA_EXCEEDED": "配額水位警示"
+    },
+    "channel": {
+      "INTERNAL": "站內信",
+      "EMAIL": "郵件",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

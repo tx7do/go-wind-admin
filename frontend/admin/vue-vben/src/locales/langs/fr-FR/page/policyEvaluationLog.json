@@ -1,0 +1,23 @@
+{
+  "moduleName": "Journal d'évaluation des politiques",
+  "createdAt": "Date du journal",
+  "result": "Résultat",
+  "policyId": "ID de politique",
+  "permissionId": "ID d'autorisation",
+  "userId": "ID utilisateur",
+  "membershipId": "ID d'adhésion",
+  "requestMethod": "Méthode de requête",
+  "requestPath": "Chemin de la requête",
+  "tenantId": "ID du locataire",
+  "ipAddress": "Adresse IP",
+  "traceId": "ID de suivi",
+  "effectDetails": "Détails de l'effet",
+  "evaluationContext": "Contexte de l'évaluation",
+  "scopeSql": "Condition SQL générée",
+  "logHash": "Hachage du journal",
+  "signature": "Signature numérique",
+  "sectionBasic": "Informations de base",
+  "sectionOther": "Autres informations",
+  "resultPass": "Autorisé",
+  "resultDenied": "Refusé"
+}

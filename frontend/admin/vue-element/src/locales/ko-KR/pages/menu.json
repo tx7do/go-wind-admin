@@ -1,0 +1,26 @@
+{
+  "moduleName": "메뉴",
+  "sync": "메뉴 동기화",
+  "syncConfirm": "현재 프런트엔드 라우트를 백엔드 메뉴에 증분 병합합니다: 경로 기준으로 누락된 메뉴를 추가하고 기존 메뉴를 제자리에서 수정합니다(메뉴 ID와 역할 권한 유지). 백엔드에만 있는 메뉴는 유지됩니다. 계속하시겠습니까?",
+  "name": "이름",
+  "type": "유형",
+  "title": "제목",
+  "parentId": "상위 ID",
+  "order": "정렬",
+  "icon": "아이콘",
+  "path": "경로",
+  "component": "컴포넌트",
+  "authority": "권한 식별자",
+  "advancedSettings": "고급 설정",
+  "keepAlive": "페이지 캐시",
+  "affixTab": "탭 페이지에 고정",
+  "hideInMenu": "메뉴에서 숨기기",
+  "hideChildrenInMenu": "하위 메뉴 숨기기",
+  "hideInBreadcrumb": "브레드크럼에서 숨기기",
+  "hideInTab": "탭에서 숨기기",
+  "createdAt": "생성일시",
+  "button": {
+    "create": "메뉴 생성",
+    "update": "메뉴 수정"
+  }
+}

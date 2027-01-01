@@ -1,0 +1,13 @@
+{
+  "moduleName": "Politiques de connexion",
+  "targetId": "Identifiant cible",
+  "type": "Type de restriction",
+  "method": "Méthode de restriction",
+  "value": "Valeur de restriction",
+  "reason": "Raison",
+  "createdAt": "Date de création",
+  "button": {
+    "create": "Créer une politique",
+    "update": "Mettre à jour la politique"
+  }
+}

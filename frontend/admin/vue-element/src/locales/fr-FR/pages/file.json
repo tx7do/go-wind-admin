@@ -1,0 +1,17 @@
+{
+  "moduleName": "Fichier",
+  "fileName": "Nom du fichier",
+  "saveFileName": "Nom du fichier enregistré",
+  "fileDirectory": "Répertoire du fichier",
+  "size": "Taille du fichier",
+  "provider": "Fournisseur de stockage",
+  "createdAt": "Date de création",
+  "remark": "Remarque",
+  "button": {
+    "upload": "Téléverser un fichier"
+  },
+  "notification": {
+    "upload_success": "Téléversement réussi",
+    "upload_failed": "Échec du téléversement"
+  }
+}

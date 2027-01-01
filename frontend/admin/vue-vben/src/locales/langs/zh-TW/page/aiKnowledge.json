@@ -1,0 +1,33 @@
+{
+  "moduleName": "知識庫",
+  "name": "名稱",
+  "description": "描述",
+  "provider": "向量化供應商",
+  "embeddingModel": "Embedding 模型",
+  "docCount": "文件數",
+  "docs": "文件",
+  "docName": "文件名稱",
+  "docContentPlaceholder": "貼上文件純文字內容（切片後向量化入庫）",
+  "docStatus": "狀態",
+  "docChunks": "切片數",
+  "noDocs": "暫無文件",
+  "upload": "上傳入庫",
+  "deleteDocConfirm": "確定刪除該文件嗎？切片將一併刪除。",
+  "action": "操作",
+  "uploadSuccess": "入庫成功，共 {chunks} 個切片",
+  "sectionBasic": "基礎資訊",
+  "sectionModel": "向量化配置",
+  "docStatusMap": {
+    "READY": "已就緒",
+    "PENDING": "待處理",
+    "INDEXING": "向量化中",
+    "FAILED": "失敗"
+  },
+  "button": {
+    "create": "建立知識庫"
+  },
+  "fetchFailed": "取得失敗",
+  "uploadFailed": "上傳失敗",
+  "deleteFailed": "刪除失敗",
+  "saveFailed": "儲存失敗"
+}

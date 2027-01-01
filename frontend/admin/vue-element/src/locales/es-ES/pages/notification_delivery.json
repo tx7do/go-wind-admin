@@ -1,0 +1,23 @@
+{
+  "createdAt": "Fecha de entrega",
+  "eventType": "Evento de negocio",
+  "channel": "Canal",
+  "target": "Destino de entrega",
+  "targetMaskedHint": "El registro solo guarda la dirección enmascarada; úsala para localizar al destinatario cuando resuelvas problemas",
+  "status": "Resultado",
+  "attempts": "Intentos",
+  "requestId": "Solicitud de envío",
+  "recipientUserId": "Usuario destinatario",
+  "channelId": "Configuración del canal",
+  "relatedId": "Objeto relacionado",
+  "sentAt": "Fecha de finalización",
+  "lastError": "Motivo del error",
+  "exportServerSuccess": "Descarga iniciada",
+  "exportServerFailed": "Error en la exportación desde el servidor",
+  "actions": "Acciones",
+  "detail": "Detalles",
+  "detailTitle": "Detalles de la entrega",
+  "sectionSummary": "Resumen de la entrega",
+  "sectionMeta": "Metadatos relacionados",
+  "sectionError": "Motivo del error"
+}

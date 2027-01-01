@@ -1,0 +1,25 @@
+{
+  "moduleName": "Autorisation",
+  "name": "Nom de l'autorisation",
+  "code": "Code d'autorisation",
+  "path": "Chemin d'arborescence",
+  "groupId": "Groupe",
+  "groupName": "Nom du groupe",
+  "menuIds": "Menus associés",
+  "apiIds": "API associées",
+  "menuIdsPlaceholder": "Sélectionnez les menus associés",
+  "apiIdsPlaceholder": "Sélectionnez les API associées",
+  "treeExpandAll": "Développer",
+  "treeCollapseAll": "Réduire",
+  "selectAll": "Tout sélectionner",
+  "deselectAll": "Tout désélectionner",
+  "description": "Description de l'autorisation",
+  "button": {
+    "create": "Créer une autorisation",
+    "syncPermissions": "Synchroniser les autorisations"
+  },
+  "searchPlaceholder": "Rechercher des mots-clés...",
+  "onlySelected": "Uniquement la sélection ({count})",
+  "searchMenuPlaceholder": "Rechercher un nom de menu...",
+  "searchApiPlaceholder": "Rechercher une méthode, un chemin ou une description..."
+}

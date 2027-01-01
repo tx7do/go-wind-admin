@@ -1,0 +1,5 @@
+{
+  "serverFull": "서버 측 전체 (XLSX)",
+  "serverSuccess": "다운로드가 시작되었습니다",
+  "serverFailed": "서버 측 내보내기에 실패했습니다"
+}

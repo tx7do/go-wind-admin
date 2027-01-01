@@ -70,9 +70,14 @@
       "fadeSlide": "滑动淡入",
       "fadeUp": "向上淡入"
     },
-    "languages": {
+        "languages": {
       "zhCN": "简体中文",
-      "enUS": "English"
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
     }
   },
   "shortcut": {

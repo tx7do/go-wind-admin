@@ -1,0 +1,12 @@
+{
+  "moduleName": "ログインポリシー",
+  "targetId": "対象識別子",
+  "type": "制限タイプ",
+  "method": "制限方法",
+  "value": "制限値",
+  "reason": "原因",
+  "button": {
+    "create": "ポリシーを作成",
+    "update": "ポリシーを更新"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Requête IA",
+  "ask": "Demander",
+  "inputPlaceholder": "Posez votre question en langage naturel, par ex. : quel compte a connu le plus d'échecs de connexion au cours des dernières 24 heures ?",
+  "emptyDesc": "Interrogez les données en langage naturel : l'IA génère du SQL en lecture seule et renvoie les résultats (les utilisateurs locataires ne consultent que les données de leur locataire)",
+  "thinking": "Génération du SQL et exécution de la requête…",
+  "noRows": "La requête n'a renvoyé aucune donnée.",
+  "answerTag": "Conclusion",
+  "failed": "Échec de la requête",
+  "generatedSql": "SQL généré (lecture seule)",
+  "samples": {
+    "sample1": "Combien d'utilisateurs compte le système ?",
+    "sample2": "Quel compte a connu le plus d'échecs de connexion au cours des dernières 24 heures ?",
+    "sample3": "Compter les utilisateurs par rôle"
+  },
+  "viewChart": "Graphique",
+  "viewTable": "Tableau",
+  "rowCount": "{{count}} lignes",
+  "clear": "Effacer"
+}

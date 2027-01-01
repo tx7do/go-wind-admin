@@ -151,7 +151,7 @@ src/
 ├── utils/                  # 工具函数
 ├── constants/              # 常量配置
 ├── directives/             # 自定义指令
-└── locales/                # 翻译资源（zh-CN/en-US）
+└── locales/                # 翻译资源（7 语：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）
 ```
 
 ---
@@ -268,7 +268,7 @@ export default xxx;
 
 > `default` 必须是 **数组**：`src/router/routes/index.ts` 用 `mergeRouteModules`（`src/core/router/utils/merge-route-modules.ts`）把每个模块的 `default` 当 `RouteRecordRaw[]` 展开，导出单个对象会让路由静默丢失。业务模块通常再包一层 `component: Layout` + `redirect` + `children`，参见 `routes/modules/app/opm.ts`。
 
-**2. 翻译文本** — `src/locales/zh-CN/routes/<组>.json` 和 `src/locales/en-US/routes/<组>.json`（按域拆分，组装时深合并回单一 `routes` 命名空间）
+**2. 翻译文本** — `src/locales/<lang>/routes/<组>.json`（7 语；按域拆分，组装时深合并回单一 `routes` 命名空间）
 
 **3. 页面组件** — `src/pages/app/xxx/index.vue`
 
@@ -375,7 +375,7 @@ const { isDark, layout, isMobile } = usePreferences();
 
 - **多租户**：租户管理、资源配额（可配置开关）
 - **内部消息**：消息分类、已读标记
-- **国际化**：中文/英文，可扩展
+- **国际化**：简体中文 / English / 繁體中文 / 日本語 / 한국어 / Español / Français，可扩展
 - **多布局**：侧边菜单/顶部菜单/混合菜单/全屏内容
 - **暗黑模式**：light/dark/auto，17 种内置主题色
 - **偏好设置面板**：运行时可配置的主题/布局/快捷键

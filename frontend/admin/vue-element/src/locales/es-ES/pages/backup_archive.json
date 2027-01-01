@@ -1,0 +1,77 @@
+{
+  "title": "Copias de seguridad",
+  "alert": {
+    "titlePrefix": "Copia de seguridad lógica de las tablas principales de la plataforma (solo superadministradores de la plataforma · aislamiento por dominio de proyecto bajo el prefijo",
+    "titleSuffix": "indicado)",
+    "coveredTables": "Tablas principales incluidas: ",
+    "description": "Las descargas y las operaciones se autentican en el servidor y quedan reflejadas en el registro de auditoría; la verificación solo devuelve SHA-256 y el número de filas de cada tabla, sin exponer los datos de negocio originales. Para una copia de seguridad física completa de la base de datos, usa",
+    "noRestore": "; esta página no ofrece restauración en línea (solo se permite restaurar por CLI en una base de datos vacía)."
+  },
+  "storageNotReady": {
+    "title": "Almacenamiento de objetos no disponible",
+    "description": "El servicio actual no tiene configurado un cliente de MinIO/OSS, por lo que no se pueden listar ni generar copias de seguridad."
+  },
+  "stats": {
+    "totalCount": "Total de copias de seguridad",
+    "totalSize": "Espacio ocupado",
+    "latestBackupAt": "Última copia de seguridad",
+    "noBackup": "Aún no hay copias de seguridad",
+    "retentionPolicy": "Política de retención con limpieza automática",
+    "retentionDays": "{days} días",
+    "disabled": "Desactivado"
+  },
+  "search": {
+    "keyword": "Palabra clave",
+    "placeholder": "Buscar por nombre de archivo o ruta",
+    "triggerNow": "Crear copia de seguridad ahora"
+  },
+  "table": {
+    "fileName": "Nombre de archivo",
+    "latestProtected": "Más reciente · Protegida",
+    "size": "Tamaño",
+    "lastModified": "Fecha de subida",
+    "format": "Formato",
+    "etag": "ETag",
+    "actions": "Acciones",
+    "verify": "Verificar",
+    "download": "Descargar",
+    "delete": "Eliminar",
+    "protectedTip": "Política de protección contra el borrado accidental: la copia de seguridad más reciente está protegida y no se puede eliminar",
+    "deleteConfirmTitle": "¿Seguro que quieres eliminar esta copia de seguridad?",
+    "deleteConfirmOk": "Confirmar eliminación",
+    "cancel": "Cancelar",
+    "emptyText": "Aún no hay copias de seguridad en backups/admin/ del dominio de proyecto actual. Haz clic en «Crear copia de seguridad ahora», arriba a la derecha, para generar la primera instantánea"
+  },
+  "messages": {
+    "downloadStarted": "Descarga de la copia de seguridad iniciada",
+    "downloadFailed": "Error al descargar; comprueba los permisos o reinténtalo más tarde",
+    "verifyFailed": "Error al verificar; comprueba el estado del almacenamiento de objetos",
+    "deleteSuccess": "Copia de seguridad eliminada",
+    "deleteFailed": "Error al eliminar (la copia de seguridad más reciente está protegida y no se puede eliminar)",
+    "triggerSuccess": "Copia de seguridad completada: {objectKey}",
+    "triggerFailed": "Error en la copia de seguridad manual; comprueba que la base de datos y el almacenamiento de objetos estén listos"
+  },
+  "triggerModal": {
+    "title": "Copia de seguridad manual inmediata",
+    "okText": "Iniciar copia de seguridad",
+    "cancelText": "Cancelar",
+    "nameLabel": "Prefijo de nombre personalizado (opcional)",
+    "nameExtra": "Si se deja vacío se usa manual-YYYYMMDD-HHMMSS; solo se permiten letras, números, guiones y guiones bajos, hasta 48 caracteres.",
+    "namePatternError": "Solo se permiten letras, números, guiones y guiones bajos (1-48 caracteres)",
+    "namePlaceholder": "p. ej. before-upgrade"
+  },
+  "verifyModal": {
+    "title": "Resultado de la verificación de integridad de la copia de seguridad",
+    "close": "Cerrar",
+    "validMessage": "Verificación superada: la estructura del archivo comprimido y las tablas principales están completas",
+    "invalidMessage": "Verificación no superada",
+    "objectKey": "Clave de objeto",
+    "backupName": "Nombre de la copia de seguridad",
+    "exportedAt": "Fecha de exportación",
+    "compressedSize": "Tamaño comprimido",
+    "rawSize": "Tamaño descomprimido",
+    "sha256": "SHA-256",
+    "tableName": "Tabla principal",
+    "rowCount": "Número de filas"
+  }
+}

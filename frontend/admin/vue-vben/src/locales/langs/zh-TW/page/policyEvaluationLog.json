@@ -1,0 +1,23 @@
+{
+  "moduleName": "策略評估日誌",
+  "createdAt": "日誌時間",
+  "result": "結果",
+  "policyId": "策略ID",
+  "permissionId": "權限ID",
+  "userId": "使用者ID",
+  "membershipId": "成員關係ID",
+  "requestMethod": "請求方法",
+  "requestPath": "請求路徑",
+  "tenantId": "租戶ID",
+  "ipAddress": "IP地址",
+  "traceId": "追蹤 ID",
+  "effectDetails": "效果詳情",
+  "evaluationContext": "評估上下文",
+  "scopeSql": "產生的 SQL 條件",
+  "logHash": "日誌雜湊",
+  "signature": "數位簽章",
+  "sectionBasic": "基本資訊",
+  "sectionOther": "其他資訊",
+  "resultPass": "通過",
+  "resultDenied": "拒絕"
+}

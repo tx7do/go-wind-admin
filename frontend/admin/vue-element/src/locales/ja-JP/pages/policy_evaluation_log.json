@@ -1,0 +1,21 @@
+{
+  "moduleName": "ポリシー評価ログ",
+  "result": "評価結果",
+  "requestMethod": "リクエストメソッド",
+  "requestPath": "リクエストパス",
+  "userId": "ユーザーID",
+  "permissionId": "権限ID",
+  "policyId": "ポリシーID",
+  "membershipId": "メンバーシップID",
+  "tenantId": "テナントID",
+  "ipAddress": "IPアドレス",
+  "traceId": "トレースID",
+  "createdAt": "作成日時",
+  "evaluationContext": "評価コンテキスト",
+  "effectDetails": "適用詳細",
+  "scopeSql": "データ範囲 SQL",
+  "logHash": "ログハッシュ",
+  "signature": "署名",
+  "exportServerSuccess": "ダウンロードを開始しました",
+  "exportServerFailed": "サーバー側エクスポートに失敗しました"
+}

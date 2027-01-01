@@ -1,0 +1,378 @@
+{
+  "enable": {
+    "true": "有効",
+    "false": "無効"
+  },
+  "successStatus": {
+    "success": "成功",
+    "failed": "失敗"
+  },
+  "status": {
+    "ON": "オン",
+    "OFF": "閉じる"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "文字列",
+      "BOOL": "真偽値",
+      "INT": "整数"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "検索",
+      "INSERT": "挿入",
+      "UPDATE": "更新",
+      "DELETE": "削除",
+      "VIEW": "表示",
+      "BULK_READ": "一括読み取り",
+      "EXPORT": "エクスポート",
+      "IMPORT": "インポート",
+      "DDL_CREATE": "テーブル構造の作成",
+      "DDL_ALTER": "テーブル構造の変更",
+      "DDL_DROP": "テーブル構造の削除",
+      "METADATA_READ": "メタデータの読み取り",
+      "SCAN": "スキャン",
+      "ADMIN_OPERATION": "管理者操作",
+      "OTHER": "その他"
+    },
+    "dataCategory": {
+      "USER_DATA": "ユーザーデータ",
+      "ORG_DATA": "組織データ",
+      "ACCESS_CONTROL": "権限設定",
+      "TENANT_DATA": "テナントデータ",
+      "MESSAGE_DATA": "メッセージデータ",
+      "AUDIT_LOG": "監査ログ",
+      "SYSTEM_CONFIG": "システム設定",
+      "UNKNOWN": "その他"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "ローカルストレージ",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "tenant": {
+    "type": {
+      "TRIAL": "トライアルテナント",
+      "PAID": "有料テナント",
+      "INTERNAL": "内部テナント",
+      "PARTNER": "パートナーテナント",
+      "CUSTOM": "カスタムテナント"
+    },
+    "status": {
+      "ON": "正常",
+      "OFF": "無効",
+      "EXPIRED": "期限切れ",
+      "FREEZE": "凍結"
+    },
+    "auditStatus": {
+      "PENDING": "待审核",
+      "APPROVED": "承認済み",
+      "REJECTED": "已拒绝"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "COMPANY": "グループ",
+      "DIVISION": "事業部",
+      "DEPARTMENT": "部署",
+      "TEAM": "チーム",
+      "PROJECT": "プロジェクトチーム",
+      "COMMITTEE": "委員会",
+      "REGION": "地域センター",
+      "SUBSIDIARY": "子会社",
+      "BRANCH": "支社",
+      "OTHER": "その他"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "一般社員",
+      "LEADER": "リーダー",
+      "MANAGER": "マネージャー",
+      "INTERN": "インターン生",
+      "CONTRACT": "契約",
+      "OTHER": "その他"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "拒否リスト",
+      "WHITELIST": "許可リスト"
+    },
+    "method": {
+      "IP": "IPアドレス",
+      "REGION": "地域",
+      "TIME": "時間",
+      "DEVICE": "デバイス"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "ディレクトリ",
+      "MENU": "メニュー",
+      "BUTTON": "ボタン",
+      "EMBEDDED": "埋め込み",
+      "LINK": "リンク"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "定期タスク",
+      "Delay": "遅延タスク",
+      "WaitResult": "結果待機タスク"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "成功",
+      "FAILED": "失敗",
+      "PARTIAL": "一部成功",
+      "LOCKED": "ロック済み"
+    },
+    "actionType": {
+      "LOGIN": "ログイン",
+      "LOGOUT": "ログアウト",
+      "SESSION_EXPIRED": "セッション期限切れ",
+      "KICKED_OUT": "強制ログアウト",
+      "PASSWORD_RESET": "パスワードリセット"
+    },
+    "riskLevel": {
+      "LOW": "低リスク",
+      "MEDIUM": "中リスク",
+      "HIGH": "高リスク"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "ログイン失敗",
+      "UNKNOWN_USER": "不明なユーザー",
+      "ANONYMOUS_LOGIN": "匿名ログイン",
+      "UNKNOWN_DEVICE": "不明なデバイス",
+      "MFA_FAILED": "MFA検証失敗",
+      "MFA_UNVERIFIED": "MFA未検証",
+      "IP_MISSING": "IPなし",
+      "INTERNAL_IP": "内部IP",
+      "EXTERNAL_IP": "外部IP",
+      "PASSWORD_FAILURE": "パスワード誤り",
+      "MFA_FAILURE_REASON": "MFA失敗理由",
+      "NO_SESSION": "セッションなし",
+      "NO_REQUEST_ID": "リクエストIDなし",
+      "HIGH_RISK_SCORE": "高リスクスコア",
+      "MEDIUM_RISK_SCORE": "中リスクスコア",
+      "LOW_RISK_SCORE": "低リスクスコア"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "作成",
+      "UPDATE": "更新",
+      "DELETE": "削除",
+      "READ": "読み取り",
+      "ASSIGN": "割り当て",
+      "UNASSIGN": "割り当て解除",
+      "EXPORT": "エクスポート",
+      "IMPORT": "インポート",
+      "OTHER": "その他"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "付与",
+      "REVOKE": "取り消し",
+      "UPDATE": "更新",
+      "RESET": "リセット",
+      "CREATE": "作成",
+      "DELETE": "削除",
+      "ASSIGN": "割り当て",
+      "UNASSIGN": "割り当て解除",
+      "BULK_GRANT": "一括付与",
+      "BULK_REVOKE": "一括取り消し",
+      "EXPIRE": "期限切れ",
+      "SUSPEND": "凍結",
+      "RESUME": "復元",
+      "ROLLBACK": "ロールバック",
+      "OTHER": "その他"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "下書き",
+      "PUBLISHED": "公開済み",
+      "SCHEDULED": "送信予定",
+      "REVOKED": "取り下げ済み",
+      "ARCHIVED": "アーカイブ済み",
+      "DELETED": "削除済み"
+    },
+    "type": {
+      "NOTIFICATION": "通知",
+      "PRIVATE": "ダイレクトメッセージ",
+      "GROUP": "グループチャット"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "送信済み",
+      "RECEIVED": "受信済み",
+      "READ": "既読",
+      "REVOKED": "取り下げ済み",
+      "DELETED": "削除済み"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "パスワードリセットコード",
+      "CONTACT_BIND_CODE": "連絡先バインドコード",
+      "PHONE_BIND_CODE": "電話番号バインドコード",
+      "CHANNEL_TEST_EMAIL": "チャネルテストメール",
+      "CHANNEL_TEST_SMS": "SMSチャネルテスト",
+      "CHANNEL_TEST_EXT": "拡張チャネルテスト",
+      "INTERNAL_MESSAGE": "内部メッセージ",
+      "MONITOR_ALERT": "モニタリングアラート",
+      "PLAN_EXPIRING": "プラン有効期限リマインダー",
+      "QUOTA_EXCEEDED": "クォータ使用率アラート",
+      "APPROVAL_FINISHED": "承認完了",
+      "EVENT_TYPE_UNSPECIFIED": "未指定"
+    },
+    "channel": {
+      "EMAIL": "メール",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "内部メッセージ",
+      "EXT": "拡張チャネル",
+      "CHANNEL_UNSPECIFIED": "未指定"
+    },
+    "status": {
+      "SENDING": "送信中",
+      "SENT": "配信済み",
+      "FAILED": "送信に失敗しました",
+      "SKIPPED": "チャネル未設定",
+      "DELIVERY_STATUS_UNSPECIFIED": "未指定"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "パスワードリセットコード",
+      "CONTACT_BIND_CODE": "連絡先バインドコード",
+      "PHONE_BIND_CODE": "電話番号バインドコード",
+      "CHANNEL_TEST_EMAIL": "チャネルテストメール",
+      "CHANNEL_TEST_SMS": "SMSチャネルテスト",
+      "CHANNEL_TEST_EXT": "拡張チャネルテスト",
+      "INTERNAL_MESSAGE": "内部メッセージ",
+      "MONITOR_ALERT": "モニタリングアラート",
+      "PLAN_EXPIRING": "プラン有効期限リマインダー",
+      "QUOTA_EXCEEDED": "クォータ使用率アラート",
+      "APPROVAL_FINISHED": "承認完了"
+    },
+    "channel": {
+      "EMAIL": "メール",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "内部メッセージ",
+      "EXT": "拡張チャネル"
+    }
+  },
+  "user": {
+    "status": {
+      "NORMAL": "正常",
+      "DISABLED": "無効",
+      "PENDING": "待审核",
+      "LOCKED": "锁定",
+      "EXPIRED": "期限切れ",
+      "CLOSED": "閉じる"
+    }
+  },
+  "gender": {
+    "SECRET": "非公開",
+    "MALE": "男",
+    "FEMALE": "女"
+  },
+  "sensitiveLevel": {
+    "PUBLIC": "公開",
+    "INTERNAL": "内部",
+    "CONFIDENTIAL": "機密",
+    "SECRET": "極秘"
+  },
+  "loginMethod": {
+    "PASSWORD": "パスワード",
+    "SMS_CODE": "SMS 認証コード",
+    "QR_CODE": "QR スキャン",
+    "OIDC_SOCIAL": "OIDC / ソーシャルログイン",
+    "FIDO2": "FIDO2",
+    "BIOMETRIC": "生体認証"
+  },
+  "plan": {
+    "version": {
+      "FREE": "無料版",
+      "STANDARD": "標準版",
+      "ENTERPRISE": "エンタープライズ版",
+      "PLAN_VERSION_UNSPECIFIED": "未指定"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "ログインをブロック",
+      "FREEZE": "凍結",
+      "READONLY": "読み取り専用",
+      "PLAN_EXPIRY_POLICY_UNSPECIFIED": "未指定"
+    },
+    "quotaType": {
+      "API_CALL": "API呼び出し回数",
+      "STORAGE": "ストレージ容量",
+      "USER_LIMIT": "ユーザー数上限",
+      "AI_TOKENS": "AIトークン使用量",
+      "PLAN_QUOTA_TYPE_UNSPECIFIED": "未指定"
+    }
+  },
+  "module": {
+    "DASHBOARD": "ダッシュボード",
+    "OPM": "組織と人員",
+    "SYSTEM": "システム設定",
+    "DICT": "辞書管理",
+    "TENANT": "テナント管理",
+    "PERMISSION": "権限管理",
+    "LOG": "監査ログ",
+    "INTERNAL_MESSAGE": "内部メッセージ",
+    "FILE": "ファイル管理",
+    "TASK": "タスクスケジューリング",
+    "WORKFLOW": "ワークフロー",
+    "AI": "AIアシスタント",
+    "PRINT": "印刷"
+  },
+  "role": {
+    "dataScope": {
+      "ALL": "すべて",
+      "SELECTED_UNITS": "カスタム",
+      "UNIT_AND_CHILD": "自部署とその配下",
+      "UNIT_ONLY": "自部署のみ",
+      "SELF": "自分のみ"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "試用期間",
+      "ACTIVE": "在職",
+      "LEAVE": "退職",
+      "RESIGNED": "自主退職",
+      "TERMINATED": "解雇",
+      "EXPIRED": "期限切れ"
+    }
+  },
+  "notificationSubscription": {
+    "eventType": {
+      "MONITOR_ALERT": "モニタリングアラート",
+      "INTERNAL_MESSAGE": "アプリ内通知一斉配信",
+      "PLAN_EXPIRING": "プラン有効期限リマインダー",
+      "QUOTA_EXCEEDED": "クォータ使用率アラート"
+    },
+    "channel": {
+      "INTERNAL": "内部メッセージ",
+      "EMAIL": "メール",
+      "WEBHOOK": "Webhook"
+    }
+  }
+}

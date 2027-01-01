@@ -1,0 +1,29 @@
+{
+  "moduleName": "組織一覧",
+  "name": "組織名",
+  "code": "一意のコード",
+  "parentId": "上位組織",
+  "type": "組織タイプ",
+  "isLegalEntity": "法定主体かどうか",
+  "businessScope": "コア業務範囲",
+  "registrationNumber": "登録番号",
+  "taxId": "税務番号",
+  "address": "詳細住所",
+  "phone": "連絡先電話番号",
+  "email": "連絡先メール",
+  "timezone": "タイムゾーン",
+  "country": "地域コード",
+  "leaderId": "責任者 ID",
+  "leaderName": "責任者名",
+  "contactUserId": "業務担当者 ID",
+  "contactUserName": "業務担当者名",
+  "description": "組織の説明",
+  "button": {
+    "create": "組織を作成"
+  },
+  "currentSelection": "当前选择",
+  "allUnits": "全部机构",
+  "sectionBasicInfo": "基本情報",
+  "sectionBusinessInfo": "法人情報",
+  "sectionDescriptionRemark": "説明と備考"
+}

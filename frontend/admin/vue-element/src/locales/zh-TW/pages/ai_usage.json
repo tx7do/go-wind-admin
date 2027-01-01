@@ -1,0 +1,13 @@
+{
+  "model": "模型",
+  "promptTokens": "輸入 tokens",
+  "completionTokens": "輸出 tokens",
+  "totalTokens": "總 tokens",
+  "duration": "耗時",
+  "time": "呼叫時間",
+  "monthTokens": "本月已用 tokens",
+  "monthCalls": "本月呼叫次數",
+  "quota": "配額用量",
+  "exportServerSuccess": "已開始下載",
+  "exportServerFailed": "服務端匯出失敗"
+}

@@ -1,0 +1,42 @@
+{
+  "moduleName": "휴가 신청",
+  "applyTitle": "휴가 신청 제출",
+  "apply": "휴가 신청",
+  "applySuccess": "신청이 제출되었습니다. 승인서 #{id}이(가) 승인 절차에 들어갔습니다",
+  "applyFailed": "제출 실패",
+  "applicant": "신청자",
+  "leaveTypeLabel": "휴가 유형",
+  "leaveType": {
+    "PERSONAL": "개인 휴가",
+    "ANNUAL": "연차 휴가",
+    "SICK": "병가",
+    "COMPENSATORY": "대체 휴가"
+  },
+  "startDate": "시작일",
+  "endDate": "종료일",
+  "dateRange": "휴가 날짜",
+  "requiredDate": "날짜를 선택하세요",
+  "days": "일수",
+  "daysPreview": "일수 예상",
+  "daysValue": "{days}일 (서버가 시작일~종료일 달력 일수로 계산)",
+  "reason": "휴가 사유",
+  "requiredReason": "휴가 사유를 입력하세요",
+  "submit": "신청 제출",
+  "statusLabel": "상태",
+  "status": {
+    "PENDING": "승인 중",
+    "APPROVED": "승인됨",
+    "REJECTED": "반려됨",
+    "WITHDRAWN": "회수됨"
+  },
+  "instanceId": "승인서 번호",
+  "createdAt": "신청 시간",
+  "withdraw": "회수",
+  "withdrawConfirmTitle": "이 신청을 회수하시겠습니까? 회수 후 문서는 회수됨으로 변경되며 승인을 복구할 수 없습니다.",
+  "withdrawSuccess": "회수됨",
+  "withdrawFailed": "회수 실패",
+  "deleteConfirmTitle": "이 신청을 삭제하시겠습니까?",
+  "deleteSuccess": "삭제됨",
+  "deleteFailed": "삭제 실패",
+  "fetchFailed": "불러오기 실패"
+}

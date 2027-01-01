@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "테넌트, 사용자 이름 또는 비밀번호가 올바르지 않습니다. 다시 입력하세요",
+  "captchaInvalid": "인증 코드가 올바르지 않습니다. 다시 입력하세요",
+  "tooManyAttempts": "로그인 실패 횟수가 너무 많습니다. 잠시 후 다시 시도하세요",
+  "captchaRequiredReason": "먼저 인증 코드 검증을 완료하세요",
+  "platformLogin": "플랫폼 로그인",
+  "tenantLogin": "테넌트 로그인",
+  "tenantCodePlaceholder": "테넌트 번호를 입력하세요",
+  "tenantCodeRequired": "테넌트 번호를 입력하세요",
+  "capsLockOn": "Caps Lock이 켜져 있습니다",
+  "contactAdminHint": "계정 개설 또는 변경이 필요하면 시스템 관리자에게 문의하세요",
+  "brandFeatureTenant": "멀티 테넌트 격리",
+  "brandFeatureRbac": "세밀한 권한",
+  "brandFeatureAi": "AI 스마트 어시스턴트",
+  "brandFeatureAudit": "전체 경로 감사",
+  "orDivider": "또는",
+  "ssoFailed": "SSO 로그인 실패",
+  "ssoBackToLogin": "로그인 페이지로 돌아가기",
+  "ssoRedirecting": "SSO 로그인 중, 곧 이동합니다…"
+}

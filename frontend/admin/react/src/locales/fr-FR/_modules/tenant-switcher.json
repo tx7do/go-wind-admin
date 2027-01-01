@@ -1,0 +1,5 @@
+{
+  "allTenants": "Toute la plateforme (par défaut)",
+  "label": "Locataire effectif",
+  "exitImpersonation": "Quitter l'impersonation de locataire"
+}

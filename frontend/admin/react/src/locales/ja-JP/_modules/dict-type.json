@@ -1,0 +1,31 @@
+{
+  "pageTitle": "辞書タイプ管理",
+  "moduleName": "辞書タイプ",
+  "typeName": "タイプ名",
+  "typeNamePlaceholder": "タイプ名を入力してください",
+  "requiredTypeName": "タイプ名を入力してください",
+  "typeCode": "タイプコード",
+  "typeCodePlaceholder": "タイプコードを入力してください",
+  "requiredTypeCode": "タイプコードを入力してください",
+  "sortOrder": "並べ替え",
+  "sortOrderPlaceholder": "並べ替えを入力してください",
+  "status": "ステータス",
+  "requiredStatus": "ステータスを選択してください",
+  "action": "操作",
+  "create": "タイプを作成",
+  "edit": "タイプを更新",
+  "deleteConfirmTitle": "削除の確認",
+  "deleteConfirmDesc": "この{{moduleName}}を削除しますか？",
+  "createSuccess": "作成に成功しました",
+  "updateSuccess": "更新に成功しました",
+  "deleteSuccess": "削除に成功しました",
+  "createFailed": "作成に失敗しました",
+  "updateFailed": "更新に失敗しました",
+  "deleteFailed": "削除に失敗しました",
+  "selectTypeFirst": "先に左側で辞書タイプを選択してください",
+  "dictTypeList": "辞書タイプ一覧",
+  "statusMap": {
+    "true": "有効",
+    "false": "無効"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "moduleName": "字典",
+  "dictType": "字典型別",
+  "dictTypeList": "字典型別清單",
+  "dictEntry": "字典條目",
+  "dictEntryList": "字典條目清單",
+  "typeName": "型別名稱",
+  "typeCode": "型別編碼",
+  "typeId": "所屬型別",
+  "entryLabel": "標籤",
+  "entryValue": "值",
+  "numericValue": "數值",
+  "i18nConfig": "多語言配置",
+  "languageCode": "語言程式碼",
+  "languageName": "語言名稱",
+  "unfilled": "未填寫",
+  "filledProgress": "已填 {filled}/{total}"
+}

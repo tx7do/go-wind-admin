@@ -19,7 +19,6 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/zh-cn';
 import { useMatches, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -29,6 +28,7 @@ import { SettingBoltIcon } from '@/components/common/settingBoltIcon';
 import { TenantSwitcher } from '@/components/common/TenantSwitcher';
 
 import { useI18n } from '@go-wind/admin-react';
+import { localeOptions } from '@/locales';
 import { usePreferencesStore } from '@go-wind/admin-react';
 import type { SupportedLanguagesType } from '@go-wind/admin-react';
 import { fetchListUserInbox, } from '@/api/hooks/internal-message';
@@ -231,12 +231,12 @@ const SearchRow = ({
   </div>
 );
 
-/** 通知列表的相对时间（如"5 分钟前"）；跟随界面语言 */
-const fromNow = (value?: string, locale?: string): string => {
+/** 通知列表的相对时间（如"5 分钟前"）；跟随全局 dayjs locale（app.tsx 按界面语言设置） */
+const fromNow = (value?: string): string => {
   if (!value) return '-';
   const d = dayjs(value);
   if (!d.isValid()) return '-';
-  return locale?.startsWith('zh') ? d.locale('zh-cn').fromNow() : d.fromNow();
+  return d.fromNow();
 };
 
 interface HeaderContentProps {
@@ -445,21 +445,13 @@ export const HeaderContent = ({
     setPreferences({ app: { locale: newLocale } });
   };
 
-  // 语言菜单
-  const languageMenuItems: MenuProps['items'] = [
-    {
-      key: 'zh-CN',
-      label: '简体中文',
-      icon: <span style={{ fontSize: 16 }}>🇨🇳</span>,
-      onClick: () => toggleLocale('zh-CN'),
-    },
-    {
-      key: 'en-US',
-      label: 'English',
-      icon: <span style={{ fontSize: 16 }}>🇺🇸</span>,
-      onClick: () => toggleLocale('en-US'),
-    },
-  ];
+  // 语言菜单（全部受支持语言，母语名 + 旗帜，见 localeOptions）
+  const languageMenuItems: MenuProps['items'] = localeOptions.map(({ value, label, flag }) => ({
+    key: value,
+    label,
+    icon: <span style={{ fontSize: 16 }}>{flag}</span>,
+    onClick: () => toggleLocale(value),
+  }));
 
   // ===== 用户下拉菜单 =====
   // 条目口径三端统一（头部卡 / 个人中心 / 收件箱 / 锁定屏幕 / 退出登录），
@@ -555,7 +547,6 @@ export const HeaderContent = ({
   const { t: tInbox } = useTranslation('inbox');
   const { message } = AntdApp.useApp();
   const [markAllReadLoading, setMarkAllReadLoading] = useState(false);
-  const appLocale = usePreferencesStore((state) => state.preferences.app.locale);
 
   // 未读数（独立 COUNT）：badge 数字来源
   const { data: inboxUnread } = useQuery({
@@ -682,7 +673,7 @@ export const HeaderContent = ({
                 .replace(/\s+/g, ' ')
                 .trim()
                 .slice(0, 46);
-              const timeText = fromNow(item.createdAt, appLocale);
+              const timeText = fromNow(item.createdAt);
               const hasTime = !!timeText && timeText !== '-';
               return (
                 <div

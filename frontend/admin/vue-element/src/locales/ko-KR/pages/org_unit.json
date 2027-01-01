@@ -1,0 +1,23 @@
+{
+  "moduleName": "조직 단위",
+  "name": "조직 이름",
+  "code": "조직 코드",
+  "parentId": "상위 조직",
+  "leaderId": "책임자",
+  "leaderName": "담당자 이름",
+  "type": "조직 유형",
+  "sortOrder": "정렬",
+  "status": "상태",
+  "isLegalEntity": "법인 여부",
+  "registrationNumber": "등록번호",
+  "taxId": "세무 번호",
+  "address": "주소",
+  "description": "설명",
+  "remark": "비고",
+  "createdAt": "생성일시",
+  "legalEntity": "법인 정보",
+  "currentSelection": "현재 선택",
+  "allUnits": "전체 기관",
+  "sectionBusinessInfo": "사업자 정보",
+  "sectionDescriptionRemark": "설명 및 비고"
+}

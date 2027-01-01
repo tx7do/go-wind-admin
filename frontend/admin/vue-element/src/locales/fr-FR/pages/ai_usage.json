@@ -1,0 +1,13 @@
+{
+  "model": "Modèle",
+  "promptTokens": "Tokens d'entrée",
+  "completionTokens": "Tokens de sortie",
+  "totalTokens": "Total des tokens",
+  "duration": "Durée",
+  "time": "Moment de l'appel",
+  "monthTokens": "Tokens utilisés ce mois-ci",
+  "monthCalls": "Appels ce mois-ci",
+  "quota": "Utilisation du quota",
+  "exportServerSuccess": "Téléchargement démarré",
+  "exportServerFailed": "Échec de l'export côté serveur"
+}

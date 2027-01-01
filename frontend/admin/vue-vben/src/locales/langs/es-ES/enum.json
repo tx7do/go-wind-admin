@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "Normal",
+    "OFF": "Desactivado"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "Cadena",
+      "BOOL": "Booleano",
+      "INT": "Entero"
+    }
+  },
+  "enable": {
+    "true": "Activado",
+    "false": "Desactivado"
+  },
+  "gender": {
+    "MALE": "Hombre",
+    "FEMALE": "Mujer",
+    "SECRET": "Confidencial"
+  },
+  "successStatus": {
+    "success": "Éxito",
+    "failed": "Error"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "Desactivado",
+      "NORMAL": "Normal",
+      "PENDING": "Pendiente de activación",
+      "LOCKED": "Bloqueado",
+      "EXPIRED": "Caducado",
+      "CLOSED": "Cerrado"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "Directorio",
+      "MENU": "Menú",
+      "BUTTON": "Botón",
+      "EMBEDDED": "Incrustado",
+      "LINK": "Enlace externo"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "Periódico",
+      "Delay": "Tarea diferida",
+      "WaitResult": "Espera de resultado"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "Lista de bloqueados",
+      "WHITELIST": "Lista de permitidos"
+    },
+    "method": {
+      "IP": "Dirección IP",
+      "REGION": "Región",
+      "TIME": "Horario",
+      "DEVICE": "Dispositivo"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "Departamento",
+      "TEAM": "Equipo",
+      "COMPANY": "Grupo",
+      "DIVISION": "División",
+      "PROJECT": "Equipo de proyecto",
+      "COMMITTEE": "Comité",
+      "REGION": "Centro regional",
+      "SUBSIDIARY": "Filial",
+      "BRANCH": "Sucursal",
+      "OTHER": "Otro"
+    },
+    "status": {
+      "ON": "Activado",
+      "OFF": "Desactivado"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "Activado",
+      "OFF": "Desactivado",
+      "EXPIRED": "Caducado",
+      "FREEZE": "Suspendido"
+    },
+    "type": {
+      "TRIAL": "Prueba",
+      "PAID": "De pago",
+      "INTERNAL": "Interno",
+      "PARTNER": "Socio",
+      "CUSTOM": "Personalización"
+    },
+    "auditStatus": {
+      "PENDING": "Pendiente de auditoría",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "Rol integrado",
+      "CUSTOM": "Rol personalizado"
+    },
+    "dataScope": {
+      "ALL": "Todos",
+      "SELECTED_UNITS": "Personalizado",
+      "UNIT_AND_CHILD": "Departamento propio y subordinados",
+      "UNIT_ONLY": "Departamento propio",
+      "SELF": "Solo el propio usuario"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "Periodo de prueba",
+      "ACTIVE": "Activo",
+      "LEAVE": "Baja",
+      "RESIGNED": "Renuncia",
+      "TERMINATED": "Despedido",
+      "EXPIRED": "Caducado"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "Regular",
+      "LEADER": "Puesto de líder",
+      "MANAGER": "Gestor",
+      "INTERN": "Prácticas",
+      "CONTRACT": "Contrato",
+      "OTHER": "Otro"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "Permiso de catálogo",
+      "MENU": "Permiso de menú",
+      "PAGE": "Permiso de página",
+      "BUTTON": "Permiso de botón",
+      "API": "Permiso de API",
+      "DATA": "Permiso de datos"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "Éxito",
+      "FAILED": "Error",
+      "PARTIAL": "Éxito parcial",
+      "LOCKED": "Bloqueado"
+    },
+    "actionType": {
+      "LOGIN": "Inicio de sesión de usuario",
+      "LOGOUT": "Cierre de sesión de usuario",
+      "SESSION_EXPIRED": "Sesión caducada"
+    },
+    "riskLevel": {
+      "LOW": "Riesgo bajo",
+      "MEDIUM": "Riesgo medio",
+      "HIGH": "Riesgo alto"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "Inicios de sesión fallidos",
+      "UNKNOWN_USER": "Usuario desconocido",
+      "ANONYMOUS_LOGIN": "Inicio de sesión anónimo",
+      "UNKNOWN_DEVICE": "Dispositivo desconocido",
+      "MFA_FAILED": "Error en la verificación de MFA",
+      "MFA_UNVERIFIED": "MFA sin verificar",
+      "IP_MISSING": "Sin IP",
+      "INTERNAL_IP": "IP interna",
+      "EXTERNAL_IP": "IP externa",
+      "PASSWORD_FAILURE": "Contraseña incorrecta",
+      "MFA_FAILURE_REASON": "Motivo del error de MFA",
+      "NO_SESSION": "Sin sesión",
+      "NO_REQUEST_ID": "Sin ID de solicitud",
+      "HIGH_RISK_SCORE": "Puntuación de riesgo alta",
+      "MEDIUM_RISK_SCORE": "Puntuación de riesgo media",
+      "LOW_RISK_SCORE": "Puntuación de riesgo baja"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "Crear",
+      "UPDATE": "Actualizar",
+      "DELETE": "Eliminar",
+      "READ": "Leer",
+      "ASSIGN": "Asignar",
+      "UNASSIGN": "Anular asignación",
+      "EXPORT": "Exportar",
+      "IMPORT": "Importar",
+      "OTHER": "Otro"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "Leer",
+      "INSERT": "Insertar",
+      "UPDATE": "Actualizar",
+      "DELETE": "Eliminar",
+      "VIEW": "Ver",
+      "BULK_READ": "Leer por lotes",
+      "EXPORT": "Exportar",
+      "IMPORT": "Importar",
+      "DDL_CREATE": "CREATE TABLE",
+      "DDL_ALTER": "ALTER TABLE",
+      "DDL_DROP": "DROP TABLE",
+      "METADATA_READ": "Metadatos",
+      "SCAN": "Escanear",
+      "ADMIN_OPERATION": "Operación de administración",
+      "OTHER": "Otro"
+    },
+    "dataCategory": {
+      "USER_DATA": "Datos de usuario",
+      "ORG_DATA": "Datos de organización",
+      "ACCESS_CONTROL": "Configuración de permisos",
+      "TENANT_DATA": "Datos de inquilino",
+      "MESSAGE_DATA": "Datos de mensajes",
+      "AUDIT_LOG": "Registro de auditoría",
+      "SYSTEM_CONFIG": "Configuración del sistema",
+      "UNKNOWN": "Otro"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "Conceder permiso",
+      "REVOKE": "Revocar permiso",
+      "UPDATE": "Actualizar permiso",
+      "RESET": "Restablecer permiso",
+      "CREATE": "Crear permiso",
+      "DELETE": "Eliminar permiso",
+      "ASSIGN": "Asignar permiso",
+      "UNASSIGN": "Quitar permiso",
+      "BULK_GRANT": "Conceder por lotes",
+      "BULK_REVOKE": "Revocación masiva",
+      "EXPIRE": "Vencimiento del permiso",
+      "SUSPEND": "Suspender permiso",
+      "RESUME": "Restaurar permiso",
+      "ROLLBACK": "Revertir cambio",
+      "OTHER": "Otro"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "Borrador",
+      "PUBLISHED": "Publicado",
+      "SCHEDULED": "Publicación programada",
+      "REVOKED": "Revocado",
+      "ARCHIVED": "Archivado",
+      "DELETED": "Eliminado"
+    },
+    "type": {
+      "NOTIFICATION": "Notificación",
+      "PRIVATE": "Privado",
+      "GROUP": "Grupo de chat"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "Enviado",
+      "RECEIVED": "Recibido",
+      "READ": "Leído",
+      "REVOKED": "Retirado",
+      "DELETED": "Eliminado"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "Almacenamiento local",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud Storage",
+    "TENCENT": "Tencent COS",
+    "BAIDU": "Baidu BOS",
+    "HUAWEI": "Huawei OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob Storage",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "Gratuito",
+      "STANDARD": "Estándar",
+      "ENTERPRISE": "Empresa"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "Bloquear inicio de sesión",
+      "FREEZE": "Suspendido",
+      "READONLY": "Solo lectura"
+    },
+    "quotaType": {
+      "STORAGE": "Almacenamiento",
+      "USER_LIMIT": "Límite de usuarios",
+      "API_CALL": "Llamadas a la API",
+      "AI_TOKENS": "Uso de tokens de IA"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Código de restablecimiento de contraseña",
+      "CONTACT_BIND_CODE": "Código de vinculación de contacto",
+      "PHONE_BIND_CODE": "Código de vinculación de teléfono móvil",
+      "CHANNEL_TEST_EMAIL": "Correo electrónico de prueba del canal",
+      "CHANNEL_TEST_SMS": "Prueba del canal SMS",
+      "CHANNEL_TEST_EXT": "Prueba del canal de extensión",
+      "INTERNAL_MESSAGE": "Mensaje interno",
+      "MONITOR_ALERT": "Alertas de supervisión",
+      "PLAN_EXPIRING": "Aviso de vencimiento del plan",
+      "QUOTA_EXCEEDED": "Alerta de nivel de cuota",
+      "APPROVAL_FINISHED": "Aprobación finalizada"
+    },
+    "channel": {
+      "EMAIL": "Correo electrónico",
+      "SMS": "SMS",
+      "EXT": "Canal de extensión",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Mensaje interno"
+    },
+    "status": {
+      "SENDING": "Enviando",
+      "SENT": "Entregado",
+      "FAILED": "Error al enviar",
+      "SKIPPED": "Canal no configurado"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "Código de restablecimiento de contraseña",
+      "CONTACT_BIND_CODE": "Código de vinculación de contacto",
+      "CHANNEL_TEST_EMAIL": "Correo electrónico de prueba del canal",
+      "INTERNAL_MESSAGE": "Mensaje interno",
+      "MONITOR_ALERT": "Alertas de supervisión",
+      "CHANNEL_TEST_SMS": "Prueba del canal SMS",
+      "PHONE_BIND_CODE": "Código de vinculación de teléfono",
+      "CHANNEL_TEST_EXT": "Prueba del canal de extensión",
+      "PLAN_EXPIRING": "Aviso de vencimiento del plan",
+      "QUOTA_EXCEEDED": "Alerta de nivel de cuota",
+      "APPROVAL_FINISHED": "Aprobación finalizada"
+    },
+    "channel": {
+      "EMAIL": "Correo electrónico",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "Mensaje interno",
+      "EXT": "Canal de extensión"
+    },
+    "asyncMode": {
+      "ASYNC": "Asíncrono",
+      "SYNC": "Síncrono"
+    },
+    "enabled": {
+      "ON": "Activado",
+      "OFF": "Desactivado"
+    }
+  },
+  "module": {
+    "DASHBOARD": "Panel",
+    "OPM": "Organización y personal",
+    "SYSTEM": "Configuración del sistema",
+    "DICT": "Gestión de diccionarios",
+    "TENANT": "Gestión de inquilinos",
+    "PERMISSION": "Gestión de permisos",
+    "LOG": "Registro de auditoría",
+    "INTERNAL_MESSAGE": "Mensajes internos",
+    "FILE": "Gestión de archivos",
+    "TASK": "Programación de tareas",
+    "WORKFLOW": "Flujo de trabajo",
+    "AI": "Asistente de IA",
+    "PRINT": "Impresión"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "moduleName": "登入策略",
+  "targetId": "目標標識",
+  "type": "限制類型",
+  "method": "限制方式",
+  "value": "限制值",
+  "reason": "原因",
+  "button": {
+    "create": "建立策略",
+    "update": "更新策略"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "moduleName": "Journal d'évaluation des politiques",
+  "result": "Résultat de l'évaluation",
+  "requestMethod": "Méthode de requête",
+  "requestPath": "Chemin de la requête",
+  "userId": "ID utilisateur",
+  "permissionId": "ID d'autorisation",
+  "policyId": "ID de politique",
+  "membershipId": "ID d'adhésion",
+  "tenantId": "ID du locataire",
+  "ipAddress": "Adresse IP",
+  "traceId": "ID de trace",
+  "createdAt": "Date de création",
+  "evaluationContext": "Contexte de l'évaluation",
+  "effectDetails": "Détails de l'effet",
+  "scopeSql": "SQL de portée",
+  "logHash": "Hachage du journal",
+  "signature": "Signature",
+  "exportServerSuccess": "Téléchargement démarré",
+  "exportServerFailed": "Échec de l'export côté serveur"
+}

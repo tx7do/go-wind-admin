@@ -1,0 +1,28 @@
+{
+  "moduleName": "プラン",
+  "name": "名称",
+  "version": "バージョン",
+  "expiryPolicy": "期限切れ時の処理ポリシー",
+  "dataRetentionDays": "データ保持日数",
+  "planList": "プラン一覧",
+  "planQuotaList": "プランクォータ一覧",
+  "planQuota": "プランクォータ",
+  "quotaType": "クォータタイプ",
+  "quotaValue": "クォータ値",
+  "plan": "所属プラン",
+  "moduleWhitelist": "モジュール許可リスト",
+  "sectionBasic": "基本設定",
+  "sectionModules": "モジュール許可リスト",
+  "sectionOther": "説明と備考",
+  "selectAll": "すべて選択",
+  "clearAll": "クリア",
+  "selectedCount": "{selected} / {total}を選択済み",
+  "daysUnit": "日",
+  "button": {
+    "create": "新規追加"
+  },
+  "quotaUnitBytes": "単位：Bytes（下のクイック選択で容量を設定できます）",
+  "quotaUnitUsers": "単位：人 / ユーザー数",
+  "quotaUnitCalls": "単位：回",
+  "quotaUnitTokens": "単位：トークン"
+}

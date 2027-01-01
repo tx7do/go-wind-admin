@@ -12,6 +12,7 @@ import {
 } from '@/api/hooks/user-profile';
 import { formatDateTime } from '@go-wind/admin-react';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { localeOptions } from '@/locales';
 
 interface InfoRowProps {
   label: string;
@@ -171,10 +172,7 @@ const BaseSetting = () => {
               <Select
                 placeholder={t('common:placeholder.select')}
                 allowClear
-                options={[
-                  { value: 'zh-CN', label: '中文' },
-                  { value: 'en-US', label: 'English' },
-                ]}
+                options={localeOptions.map(({ value, label }) => ({ value, label }))}
               />
             </Form.Item>
           </div>

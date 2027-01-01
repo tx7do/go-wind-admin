@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "Registro de API",
+  "data-access-audit-log": "Registro de acceso a datos",
+  "log": "Auditoría de registros",
+  "login-audit-log": "Registro de acceso",
+  "operation-audit-log": "Registro de operaciones",
+  "permission-audit-log": "Registro de permisos",
+  "policy-evaluation-log": "Registro de evaluación de políticas",
+  "redis-cache-monitor": "Supervisión de la caché de Redis"
+}

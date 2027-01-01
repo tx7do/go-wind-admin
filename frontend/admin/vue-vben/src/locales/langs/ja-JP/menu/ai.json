@@ -1,0 +1,9 @@
+{
+  "moduleName": "AIアシスタント",
+  "agents": "エージェントオーケストレーション",
+  "chat": "AIアシスタント",
+  "providers": "AIプロバイダー",
+  "knowledge": "ナレッジベース",
+  "query": "AI問い合わせ",
+  "usage": "使用量統計"
+}

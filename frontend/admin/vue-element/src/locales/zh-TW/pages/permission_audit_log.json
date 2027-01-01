@@ -1,0 +1,23 @@
+{
+  "moduleName": "權限稽核日誌",
+  "targetType": "目標型別",
+  "operatorName": "操作人",
+  "action": "操作型別",
+  "ipAddress": "IP地址",
+  "createdAt": "建立時間",
+  "targetName": "目標名稱",
+  "reason": "原因",
+  "geoLocation": "地理位置",
+  "operatorId": "操作人ID",
+  "targetId": "目標ID",
+  "oldValue": "原值",
+  "newValue": "新值",
+  "requestId": "請求ID",
+  "tenantId": "租戶ID",
+  "logHash": "日誌雜湊",
+  "signature": "簽名",
+  "province": "省份",
+  "city": "城市",
+  "exportServerSuccess": "已開始下載",
+  "exportServerFailed": "服務端匯出失敗"
+}

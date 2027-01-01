@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "租戶、使用者名稱或密碼錯誤，請重新輸入",
+  "captchaInvalid": "驗證碼錯誤，請重新輸入",
+  "tooManyAttempts": "登入失敗次數過多，請稍後再試",
+  "captchaRequiredReason": "請先完成驗證碼校驗",
+  "platformLogin": "平臺登入",
+  "tenantLogin": "租戶登入",
+  "tenantCodePlaceholder": "請輸入租戶編號",
+  "tenantCodeRequired": "請輸入租戶編號",
+  "capsLockOn": "已開啟大寫鎖定",
+  "contactAdminHint": "如需開通或變更帳號，請聯絡系統管理員",
+  "brandFeatureTenant": "多租戶隔離",
+  "brandFeatureRbac": "細粒度權限",
+  "brandFeatureAi": "AI 智慧助手",
+  "brandFeatureAudit": "全鏈路稽核",
+  "orDivider": "或",
+  "ssoFailed": "SSO 登入失敗",
+  "ssoBackToLogin": "返回登入頁",
+  "ssoRedirecting": "SSO 登入中，即將跳轉…"
+}

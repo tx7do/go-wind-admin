@@ -1,0 +1,34 @@
+{
+  "moduleName": "Menú",
+  "name": "Título",
+  "type": "Tipo",
+  "icon": "Icono",
+  "path": "Dirección de ruta",
+  "component": "Ruta del componente",
+  "show": "Mostrar",
+  "isExt": "Enlace externo",
+  "keepAlive": "Conservar pestañas en caché",
+  "affixTab": "Fijar en pestaña",
+  "hideInMenu": "Ocultar en el menú",
+  "hideChildrenInMenu": "Ocultar submenús",
+  "hideInTab": "Ocultar en la barra de pestañas",
+  "hideInBreadcrumb": "Ocultar en la ruta de navegación",
+  "parentId": "Menú superior",
+  "authority": "Identificador de permiso",
+  "order": "Orden",
+  "title": "Título del menú",
+  "advancedSettings": "Otros ajustes",
+  "tips": {
+    "authority": "Separe múltiples permisos con comas, p. ej.: sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "Crear menú",
+    "sync": "Sincronizar menús"
+  },
+  "text": {
+    "do_you_want_sync_menus": "Los menús de las rutas estáticas locales se combinarán incrementalmente en el servidor: se añadirán los faltantes y se actualizarán los existentes in situ (conservando IDs de menú y asignaciones de rol); los menús adicionales del servidor se mantendrán. ¿Continuar?"
+  },
+  "system": {
+    "accessKeys": "Credenciales de OpenAPI"
+  }
+}

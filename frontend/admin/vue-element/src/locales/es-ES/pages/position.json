@@ -1,0 +1,15 @@
+{
+  "moduleName": "Puesto",
+  "name": "Nombre del puesto",
+  "code": "Código del puesto",
+  "type": "Tipo de puesto",
+  "orgUnit": "Organización",
+  "orgUnitName": "Organización",
+  "headcount": "Número de plazas",
+  "sortOrder": "Orden",
+  "status": "Estado",
+  "description": "Descripción del cargo",
+  "remark": "Nota",
+  "createdAt": "Fecha de creación",
+  "sectionDescriptionRemark": "Descripción y notas"
+}

@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "API 로그",
+  "data-access-audit-log": "데이터 로그",
+  "log": "로그 감사",
+  "login-audit-log": "로그인 로그",
+  "operation-audit-log": "작업 로그",
+  "permission-audit-log": "권한 로그",
+  "policy-evaluation-log": "정책 평가 로그",
+  "redis-cache-monitor": "Redis 캐시 모니터링"
+}

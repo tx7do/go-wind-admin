@@ -1,0 +1,22 @@
+{
+  "moduleName": "권한 변경 로그",
+  "createdAt": "로그 시간",
+  "username": "작업자",
+  "requestId": "요청 ID",
+  "ipAddress": "IP 주소",
+  "geoLocation": "지리적 위치",
+  "operatorId": "작업자 ID",
+  "operatorName": "작업자 사용자명",
+  "targetType": "대상 유형",
+  "targetId": "대상 ID",
+  "targetName": "대상 이름",
+  "action": "동작",
+  "reason": "변경 사유",
+  "newValue": "변경 후 데이터",
+  "oldValue": "변경 전 데이터",
+  "tenantId": "테넌트 ID",
+  "logHash": "로그 해시",
+  "signature": "전자 서명",
+  "sectionBasic": "기본 정보",
+  "sectionOther": "기타 정보"
+}

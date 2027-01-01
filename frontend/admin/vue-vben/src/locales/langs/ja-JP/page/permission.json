@@ -1,0 +1,25 @@
+{
+  "moduleName": "権限",
+  "name": "権限名",
+  "code": "権限コード",
+  "path": "ツリーパス",
+  "groupId": "グループ",
+  "groupName": "グループ名",
+  "menuIds": "関連メニュー",
+  "apiIds": "関連API",
+  "menuIdsPlaceholder": "関連メニューを選択してください",
+  "apiIdsPlaceholder": "関連APIを選択してください",
+  "treeExpandAll": "展開",
+  "treeCollapseAll": "折りたたむ",
+  "selectAll": "すべて選択",
+  "deselectAll": "選択解除",
+  "description": "権限の説明",
+  "button": {
+    "create": "権限を作成",
+    "syncPermissions": "権限を同期"
+  },
+  "searchPlaceholder": "キーワードを検索...",
+  "onlySelected": "選択済みのみ({count})",
+  "searchMenuPlaceholder": "メニュー名を検索...",
+  "searchApiPlaceholder": "メソッド、パスまたは説明を検索..."
+}

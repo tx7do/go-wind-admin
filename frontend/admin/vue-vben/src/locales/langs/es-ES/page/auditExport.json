@@ -1,0 +1,5 @@
+{
+  "serverFull": "Exportación completa desde el servidor (XLSX)",
+  "serverSuccess": "Descarga iniciada",
+  "serverFailed": "Error en la exportación desde el servidor"
+}

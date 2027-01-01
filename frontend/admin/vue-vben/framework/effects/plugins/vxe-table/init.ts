@@ -34,6 +34,11 @@ import {
   // VxeTextarea,
 } from 'vxe-pc-ui';
 import enUS from 'vxe-pc-ui/lib/language/en-US';
+import zhTW from 'vxe-pc-ui/lib/language/zh-TW';
+import jaJP from 'vxe-pc-ui/lib/language/ja-JP';
+import koKR from 'vxe-pc-ui/lib/language/ko-KR';
+import esES from 'vxe-pc-ui/lib/language/es-ES';
+import frFR from 'vxe-pc-ui/lib/language/fr-FR';
 
 // 导入默认的语言
 import zhCN from 'vxe-pc-ui/lib/language/zh-CN';
@@ -108,17 +113,25 @@ export function setupVbenVxeTable(setupOptions: SetupVxeTable) {
 
   const preference = usePreferences();
 
-  const localMap = {
+  const localMap: Record<string, typeof zhCN> = {
     'zh-CN': zhCN,
     'en-US': enUS,
+    'zh-TW': zhTW,
+    'ja-JP': jaJP,
+    'ko-KR': koKR,
+    'es-ES': esES,
+    'fr-FR': frFR,
   };
 
   watch(
     [() => preference.theme.value, () => preference.locale.value],
     ([theme, locale]) => {
       VxeUI.setTheme(theme === 'dark' ? 'dark' : 'light');
-      VxeUI.setI18n(locale, localMap[locale]);
-      VxeUI.setLanguage(locale);
+      const vxeLocale = (
+        locale in localMap ? locale : 'zh-CN'
+      ) as Parameters<typeof VxeUI.setLanguage>[0];
+      VxeUI.setI18n(vxeLocale, localMap[vxeLocale] ?? zhCN);
+      VxeUI.setLanguage(vxeLocale);
     },
     {
       immediate: true,

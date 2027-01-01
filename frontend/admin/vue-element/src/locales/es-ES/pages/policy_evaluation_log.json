@@ -1,0 +1,21 @@
+{
+  "moduleName": "Registro de evaluación de políticas",
+  "result": "Resultado de la evaluación",
+  "requestMethod": "Método HTTP",
+  "requestPath": "Ruta de la solicitud",
+  "userId": "ID de usuario",
+  "permissionId": "ID de permiso",
+  "policyId": "ID de política",
+  "membershipId": "ID de membresía",
+  "tenantId": "ID de inquilino",
+  "ipAddress": "Dirección IP",
+  "traceId": "ID de traza",
+  "createdAt": "Fecha de creación",
+  "evaluationContext": "Contexto de evaluación",
+  "effectDetails": "Detalles del efecto",
+  "scopeSql": "SQL de ámbito",
+  "logHash": "Hash del registro",
+  "signature": "Firma",
+  "exportServerSuccess": "Descarga iniciada",
+  "exportServerFailed": "Error en la exportación desde el servidor"
+}

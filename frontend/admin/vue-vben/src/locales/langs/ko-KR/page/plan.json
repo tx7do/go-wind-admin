@@ -1,0 +1,28 @@
+{
+  "moduleName": "요금제",
+  "name": "이름",
+  "version": "버전",
+  "expiryPolicy": "만료 처리 정책",
+  "dataRetentionDays": "데이터 보존 일수",
+  "planList": "요금제 목록",
+  "planQuotaList": "요금제 할당량 목록",
+  "planQuota": "요금제 할당량",
+  "quotaType": "할당량 유형",
+  "quotaValue": "할당량 값",
+  "plan": "소속 요금제",
+  "moduleWhitelist": "모듈 허용 목록",
+  "sectionBasic": "기본 설정",
+  "sectionModules": "모듈 허용 목록",
+  "sectionOther": "설명 및 비고",
+  "selectAll": "전체 선택",
+  "clearAll": "지우기",
+  "selectedCount": "선택됨 {selected} / {total}",
+  "daysUnit": "일",
+  "button": {
+    "create": "추가"
+  },
+  "quotaUnitBytes": "단위: Bytes (아래 빠른 용량 선택 지원)",
+  "quotaUnitUsers": "단위: 명 / 사용자",
+  "quotaUnitCalls": "단위: 회",
+  "quotaUnitTokens": "단위: Tokens"
+}

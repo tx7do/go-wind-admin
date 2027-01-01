@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rôles",
+  "name": "Nom du rôle",
+  "code": "Code du rôle",
+  "reservedCode": "Ce code de rôle est réservé par le système (platform: / template: / tenant:manager) et ne peut pas être utilisé",
+  "tenantName": "Locataire",
+  "permissions": "Configuration des autorisations",
+  "sortOrder": "Ordre",
+  "status": "Statut",
+  "description": "Description",
+  "remark": "Remarque",
+  "createdAt": "Date de création",
+  "dataScope": "Portée des autorisations de données",
+  "homePath": "Route d'accueil par défaut",
+  "homePathPlaceholder": "Page d'arrivée des utilisateurs de ce rôle après connexion, ex. /dashboard ; vide = valeur par défaut du système",
+  "orgUnits": "Unités organisationnelles autorisées",
+  "noOrgUnitData": "Aucune donnée d'unité organisationnelle",
+  "fieldPerm": {
+    "title": "Autorisations de champ",
+    "hint": "Les champs cochés sont invisibles pour les utilisateurs ayant ce rôle : ils ne s'affichent plus dans la liste ni dans les détails et ne peuvent pas être renseignés lors de la création ou de la modification (prise d'effet après reconnexion).",
+    "field": {
+      "email": "E-mail",
+      "mobile": "Téléphone portable",
+      "telephone": "Téléphone fixe",
+      "address": "Adresse",
+      "region": "Région",
+      "lastLoginAt": "Dernière connexion",
+      "lastLoginIp": "Dernière IP de connexion"
+    }
+  },
+  "parentName": "Rôle parent",
+  "parentId": "Rôle parent",
+  "parentIdPlaceholder": "Sélectionnez un rôle parent (facultatif)",
+  "permCapHint": "Les autorisations sélectionnables sont limitées au périmètre accordé au rôle parent",
+  "permTrimConfirmTitle": "Confirmation de restriction des autorisations",
+  "permTrimConfirmContent": "{count} autorisations de ce rôle dépassent le périmètre accordé au rôle parent et seront supprimées après enregistrement. Continuer ?",
+  "searchPermPlaceholder": "Rechercher un groupe d'autorisations ou un nom...",
+  "onlySelected": "Uniquement la sélection ({count})",
+  "expandAll": "Tout développer",
+  "collapseAll": "Tout réduire",
+  "selectAll": "Tout sélectionner",
+  "clearAll": "Effacer"
+}

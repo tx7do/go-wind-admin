@@ -1,0 +1,26 @@
+{
+  "moduleName": "Menú",
+  "sync": "Sincronizar menús",
+  "syncConfirm": "Las rutas actuales del frontend se fusionarán de forma incremental con los menús del backend: se añadirán los menús que falten según su ruta y se actualizarán en su sitio los ya existentes (se conservan los ID de menú y las autorizaciones de rol); los menús que existan solo en el backend se mantendrán. ¿Seguro que quieres continuar?",
+  "name": "Nombre",
+  "type": "Tipo",
+  "title": "Título",
+  "parentId": "ID principal",
+  "order": "Orden",
+  "icon": "Icono",
+  "path": "Ruta",
+  "component": "Componente",
+  "authority": "Identificador de permiso",
+  "advancedSettings": "Ajustes avanzados",
+  "keepAlive": "Conservar página en caché",
+  "affixTab": "Fijar en la barra de pestañas",
+  "hideInMenu": "Ocultar en el menú",
+  "hideChildrenInMenu": "Ocultar submenús",
+  "hideInBreadcrumb": "Ocultar en ruta de navegación",
+  "hideInTab": "Ocultar en pestaña",
+  "createdAt": "Fecha de creación",
+  "button": {
+    "create": "Crear menú",
+    "update": "Actualizar menú"
+  }
+}

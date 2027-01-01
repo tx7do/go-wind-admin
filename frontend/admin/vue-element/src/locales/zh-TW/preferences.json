@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "淺色",
+    "dark": "深色",
+    "auto": "自動"
+  },
+  "title": "偏好設定",
+  "subtitle": "自訂你的工作空間",
+  "actions": {
+    "reset": "重設偏好",
+    "close": "關閉",
+    "copySettings": "複製偏好設定",
+    "copyPreferencesSuccess": "複製成功，偏好增量已寫入剪貼簿",
+    "copyPreferencesFailed": "複製失敗，剪貼簿不可用",
+    "clearCacheAndLogout": "清除快取並退出"
+  },
+  "tabs": {
+    "appearance": "外觀",
+    "layout": "佈局",
+    "shortcut": "快捷鍵",
+    "general": "通用"
+  },
+  "appearance": {
+    "theme": "主題模式",
+    "lightMode": "淺色",
+    "darkMode": "深色",
+    "followSystem": "跟隨系統",
+    "darkSidebar": "深色側邊欄",
+    "darkHeader": "深色頂欄",
+    "builtinThemes": "內建主題",
+    "radius": "圓角",
+    "other": "其他",
+    "colorWeakMode": "色弱模式",
+    "colorGrayMode": "灰色模式",
+    "themes": {
+      "default": "預設藍",
+      "violet": "紫羅蘭",
+      "pink": "粉色",
+      "yellow": "黃色",
+      "skyBlue": "天藍色",
+      "green": "綠色",
+      "zinc": "鋅灰",
+      "deepGreen": "深綠色",
+      "deepBlue": "深藍色",
+      "orange": "橙色",
+      "rose": "玫紅色",
+      "neutral": "中性色",
+      "slate": "石板灰",
+      "gray": "灰色",
+      "red": "紅色",
+      "stone": "石灰",
+      "custom": "自訂"
+    }
+  },
+  "general": {
+    "general": "通用",
+    "language": "語言",
+    "dynamicTitle": "動態標題",
+    "watermark": "水印",
+    "checkUpdates": "檢查更新",
+    "checkUpdatesTitle": "新版本可用",
+    "checkUpdatesDescription": "點選重新整理以獲取最新版本",
+    "animation": "動畫",
+    "progressBar": "進度條",
+    "loading": "載入動畫",
+    "pageTransition": "頁面過渡",
+    "transitions": {
+      "fade": "淡入淡出",
+      "fadeDown": "向下淡入",
+      "fadeSlide": "滑動淡入",
+      "fadeUp": "向上淡入"
+    },
+    "languages": {
+      "zhCN": "簡體中文",
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "全域性快捷鍵",
+    "shortcutKeys": "快捷鍵",
+    "globalSearch": "全域性搜尋",
+    "logout": "登出",
+    "lockScreen": "鎖屏"
+  },
+  "layout": {
+    "modes": {
+      "title": "佈局模式",
+      "sidebarNav": "側邊欄導航",
+      "sidebarMixedNav": "側邊欄混合導航",
+      "headerNav": "頂部導航",
+      "mixedNav": "混合導航",
+      "fullContent": "全螢幕內容"
+    },
+    "contentModes": {
+      "title": "內容寬度",
+      "wide": "寬屏",
+      "compact": "緊湊"
+    },
+    "sidebar": "側邊欄",
+    "showSidebar": "顯示側邊欄",
+    "collapseMenu": "摺疊選單",
+    "collapseShowTitle": "摺疊時顯示標題",
+    "width": "寬度",
+    "header": "頂欄",
+    "showHeader": "顯示頂欄",
+    "mode": "模式",
+    "headerModes": {
+      "fixed": "固定",
+      "auto": "自動",
+      "static": "靜態"
+    },
+    "navigationMenu": "導航選單",
+    "menuStyle": "選單樣式",
+    "menuStyles": {
+      "rounded": "圓潤",
+      "plain": "樸素"
+    },
+    "menuSplit": "選單分割",
+    "accordionMode": "手風琴模式",
+    "breadcrumb": "麵包屑",
+    "enableBreadcrumb": "啟用麵包屑",
+    "hideWhenOnlyOne": "僅一項時隱藏",
+    "showIcon": "顯示圖示",
+    "showHomeButton": "顯示首頁按鈕",
+    "breadcrumbStyle": "麵包屑樣式",
+    "breadcrumbStyles": {
+      "normal": "預設",
+      "background": "背景"
+    },
+    "tabbar": "標籤欄",
+    "enableTabbar": "啟用標籤欄",
+    "persistTabs": "持久化標籤",
+    "draggableSort": "拖曳排序",
+    "showTabbarIcon": "顯示標籤圖示",
+    "showMoreButton": "顯示更多按鈕",
+    "showMaximizeButton": "顯示最大化按鈕",
+    "tabbarStyle": "標籤欄樣式",
+    "tabbarStyles": {
+      "chrome": "Chrome風格",
+      "card": "卡片",
+      "brisk": "輕快",
+      "plain": "樸素"
+    },
+    "widgets": "小部件",
+    "globalSearch": "全域性搜尋",
+    "themeToggle": "主題切換",
+    "languageToggle": "語言切換",
+    "fullscreen": "全螢幕",
+    "notification": "通知",
+    "lockScreen": "鎖屏",
+    "sidebarToggle": "側邊欄切換",
+    "refresh": "重新整理",
+    "preferencesPosition": "偏好按鈕位置",
+    "positions": {
+      "auto": "自動",
+      "fixed": "固定",
+      "hidden": "隱藏"
+    },
+    "footer": "底欄",
+    "showFooter": "顯示底欄",
+    "fixedAtBottom": "固定在底部",
+    "copyright": "版權",
+    "enableCopyright": "啟用版權",
+    "companyName": "公司名稱",
+    "companySite": "公司網址",
+    "date": "日期",
+    "icpNumber": "備案號",
+    "icpLink": "備案連結"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "重新整理",
+      "close": "關閉",
+      "closeOther": "關閉其他",
+      "closeLeft": "關閉左側",
+      "closeRight": "關閉右側",
+      "closeAll": "關閉所有",
+      "pin": "固定標籤",
+      "unpin": "取消固定",
+      "maximize": "最大化",
+      "restoreMaximize": "退出最大化",
+      "openInNewWindow": "在新視窗開啟"
+    }
+  }
+}

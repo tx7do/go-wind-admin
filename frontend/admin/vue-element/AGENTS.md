@@ -37,7 +37,7 @@ src/
 │   ├── router/             # 路由工具函数
 │   └── access/             # 权限控制
 ├── pages/app/              # 业务页面（按模块分目录）
-├── locales/                # 翻译资源（zh-CN / en-US）
+├── locales/                # 翻译资源（7 语：zh-CN / en-US / zh-TW / ja-JP / ko-KR / es-ES / fr-FR）
 │   └── zh-CN/              # app.json, common.json, core.json, enum.json, preferences.json, validation.json, pages/*.json, routes/<组>.json（路由标题按域拆分）
 ├── router/routes/modules/app/  # ⭐ 动态路由（自动扫描）
 ├── constants/index.ts      # 全局常量（DRAWER_WIDTH 等）
@@ -293,10 +293,10 @@ interface ProPageConfig<T = any, Q = any> {
 |---|------|------|
 | 1 | `src/api/composables/product.ts` | Vue Query hooks + 枚举（通过 apiClient 调用） |
 | 2 | `src/api/composables/index.ts` | 追加 `export *` |
-| 3 | `src/locales/zh-CN/pages/product.json` | 中文翻译 |
-| 4 | `src/locales/en-US/pages/product.json` | 英文翻译 |
-| 5 | `src/locales/zh-CN/enum.json` | 追加枚举翻译 |
-| 6 | `src/locales/zh-CN/routes/<组>.json` | 追加路由标题（按域拆分，无共享 routes.json） |
+| 3 | `src/locales/zh-CN/pages/product.json` | 中文翻译（其余 6 语同文件镜像：en-US / zh-TW / ja-JP / ko-KR / es-ES / fr-FR） |
+| 4 | `src/locales/en-US/pages/product.json` | 英文翻译（7 语都要落键，`node scripts/check-locales.mjs` 校验） |
+| 5 | `src/locales/<lang>/enum.json` | 追加枚举翻译（7 语） |
+| 6 | `src/locales/<lang>/routes/<组>.json` | 追加路由标题（按域拆分，无共享 routes.json；7 语） |
 | 7 | `src/router/routes/modules/app/product.ts` | 路由配置 |
 | 8 | `src/pages/app/product/index.vue` | 列表页（ProPage 配置） |
 | 9 | `src/pages/app/product/product-drawer.vue` | 抽屉表单（ProModal + ElForm `:rules` + useDrawerForm，`defineExpose({ open })`） |

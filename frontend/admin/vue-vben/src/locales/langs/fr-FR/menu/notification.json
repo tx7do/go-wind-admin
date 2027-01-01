@@ -1,0 +1,7 @@
+{
+  "moduleName": "Gestion des notifications",
+  "channels": "Canaux de notification",
+  "rules": "Règles de routage des notifications",
+  "deliveries": "Livraisons de notifications",
+  "templates": "Modèles de notification"
+}

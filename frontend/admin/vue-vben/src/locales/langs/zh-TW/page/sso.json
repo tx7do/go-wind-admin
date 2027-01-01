@@ -1,0 +1,9 @@
+{
+  "title": "SSO 回撥",
+  "failed": "SSO 登入失敗",
+  "backToLogin": "返回登入頁",
+  "redirecting": "SSO 登入中，即將跳轉…",
+  "missingParams": "回撥缺少 code 或 state 參數",
+  "button": "使用企業帳號登入",
+  "or": "或"
+}

@@ -1,0 +1,13 @@
+{
+  "moduleName": "권한",
+  "name": "권한 이름",
+  "code": "권한 코드",
+  "groupId": "소속 그룹",
+  "groupName": "그룹 이름",
+  "menuIds": "연결된 메뉴",
+  "apiIds": "연결된 API",
+  "syncPermissions": "권한 동기화",
+  "onlySelected": "선택된 항목만 ({count})",
+  "searchMenuPlaceholder": "메뉴 이름 검색...",
+  "searchApiPlaceholder": "메서드, 경로 또는 설명 검색..."
+}

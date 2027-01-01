@@ -1,0 +1,23 @@
+{
+  "createdAt": "投遞時間",
+  "eventType": "業務事件",
+  "channel": "通道",
+  "target": "投遞目標",
+  "targetMaskedHint": "臺帳只存脫敏後的地址，排障時按此定位收件人",
+  "status": "結果",
+  "attempts": "嘗試次數",
+  "requestId": "派發請求",
+  "recipientUserId": "收件使用者",
+  "channelId": "通道配置",
+  "relatedId": "關聯物件",
+  "sentAt": "完成時間",
+  "lastError": "失敗原因",
+  "exportServerSuccess": "已開始下載",
+  "exportServerFailed": "服務端匯出失敗",
+  "actions": "操作",
+  "detail": "詳情",
+  "detailTitle": "投遞記錄詳情",
+  "sectionSummary": "投遞概覽",
+  "sectionMeta": "關聯後設資料",
+  "sectionError": "失敗原因"
+}

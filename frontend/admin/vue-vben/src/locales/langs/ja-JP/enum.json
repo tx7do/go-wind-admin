@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "正常",
+    "OFF": "無効"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "文字列",
+      "BOOL": "真偽値",
+      "INT": "整数"
+    }
+  },
+  "enable": {
+    "true": "有効",
+    "false": "無効"
+  },
+  "gender": {
+    "MALE": "男",
+    "FEMALE": "女",
+    "SECRET": "非公開"
+  },
+  "successStatus": {
+    "success": "成功",
+    "failed": "失敗"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "無効",
+      "NORMAL": "正常",
+      "PENDING": "待激活",
+      "LOCKED": "锁定",
+      "EXPIRED": "期限切れ",
+      "CLOSED": "解約・閉鎖"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "ディレクトリ",
+      "MENU": "メニュー",
+      "BUTTON": "ボタン",
+      "EMBEDDED": "埋め込み",
+      "LINK": "外部リンク"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "定期",
+      "Delay": "遅延タスク",
+      "WaitResult": "結果待ち"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "拒否リスト",
+      "WHITELIST": "許可リスト"
+    },
+    "method": {
+      "IP": "IPアドレス",
+      "REGION": "地域",
+      "TIME": "時間",
+      "DEVICE": "デバイス"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "部署",
+      "TEAM": "チーム",
+      "COMPANY": "グループ",
+      "DIVISION": "事業部",
+      "PROJECT": "プロジェクトチーム",
+      "COMMITTEE": "委員会",
+      "REGION": "地域センター",
+      "SUBSIDIARY": "子会社",
+      "BRANCH": "支社",
+      "OTHER": "その他"
+    },
+    "status": {
+      "ON": "有効",
+      "OFF": "無効"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "有効",
+      "OFF": "無効",
+      "EXPIRED": "期限切れ",
+      "FREEZE": "凍結"
+    },
+    "type": {
+      "TRIAL": "试用",
+      "PAID": "付费",
+      "INTERNAL": "内部",
+      "PARTNER": "合作伙伴",
+      "CUSTOM": "カスタマイズ"
+    },
+    "auditStatus": {
+      "PENDING": "待审核",
+      "APPROVED": "承認済み",
+      "REJECTED": "已拒绝"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "組み込みロール",
+      "CUSTOM": "カスタムロール"
+    },
+    "dataScope": {
+      "ALL": "すべて",
+      "SELECTED_UNITS": "カスタム",
+      "UNIT_AND_CHILD": "自部署とその配下",
+      "UNIT_ONLY": "自部署のみ",
+      "SELF": "自分のみ"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "試用期間",
+      "ACTIVE": "在職",
+      "LEAVE": "退職",
+      "RESIGNED": "自主退職",
+      "TERMINATED": "解雇",
+      "EXPIRED": "期限切れ"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "一般職",
+      "LEADER": "リーダー職",
+      "MANAGER": "管理職",
+      "INTERN": "インターン",
+      "CONTRACT": "契約社員",
+      "OTHER": "その他"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "ディレクトリ権限",
+      "MENU": "メニュー権限",
+      "PAGE": "ページ権限",
+      "BUTTON": "ボタン権限",
+      "API": "API 権限",
+      "DATA": "データ権限"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "成功",
+      "FAILED": "失敗",
+      "PARTIAL": "一部成功",
+      "LOCKED": "ロック済み"
+    },
+    "actionType": {
+      "LOGIN": "ユーザーログイン",
+      "LOGOUT": "ユーザーログアウト",
+      "SESSION_EXPIRED": "セッション期限切れ"
+    },
+    "riskLevel": {
+      "LOW": "低リスク",
+      "MEDIUM": "中リスク",
+      "HIGH": "高リスク"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "ログイン失敗",
+      "UNKNOWN_USER": "不明なユーザー",
+      "ANONYMOUS_LOGIN": "匿名ログイン",
+      "UNKNOWN_DEVICE": "不明なデバイス",
+      "MFA_FAILED": "MFA検証失敗",
+      "MFA_UNVERIFIED": "MFA未検証",
+      "IP_MISSING": "IPなし",
+      "INTERNAL_IP": "内部IP",
+      "EXTERNAL_IP": "外部IP",
+      "PASSWORD_FAILURE": "パスワード誤り",
+      "MFA_FAILURE_REASON": "MFA失敗理由",
+      "NO_SESSION": "セッションなし",
+      "NO_REQUEST_ID": "リクエストIDなし",
+      "HIGH_RISK_SCORE": "高リスクスコア",
+      "MEDIUM_RISK_SCORE": "中リスクスコア",
+      "LOW_RISK_SCORE": "低リスクスコア"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "作成",
+      "UPDATE": "更新",
+      "DELETE": "削除",
+      "READ": "読み取り",
+      "ASSIGN": "割り当て",
+      "UNASSIGN": "割り当て解除",
+      "EXPORT": "エクスポート",
+      "IMPORT": "インポート",
+      "OTHER": "その他"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "読み取り",
+      "INSERT": "挿入",
+      "UPDATE": "更新",
+      "DELETE": "削除",
+      "VIEW": "表示",
+      "BULK_READ": "一括読み取り",
+      "EXPORT": "エクスポート",
+      "IMPORT": "インポート",
+      "DDL_CREATE": "テーブル作成",
+      "DDL_ALTER": "テーブル変更",
+      "DDL_DROP": "テーブル削除",
+      "METADATA_READ": "メタデータ",
+      "SCAN": "スキャン",
+      "ADMIN_OPERATION": "管理操作",
+      "OTHER": "その他"
+    },
+    "dataCategory": {
+      "USER_DATA": "ユーザーデータ",
+      "ORG_DATA": "組織データ",
+      "ACCESS_CONTROL": "権限設定",
+      "TENANT_DATA": "テナントデータ",
+      "MESSAGE_DATA": "メッセージデータ",
+      "AUDIT_LOG": "監査ログ",
+      "SYSTEM_CONFIG": "システム設定",
+      "UNKNOWN": "その他"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "権限を付与",
+      "REVOKE": "権限を回収",
+      "UPDATE": "権限を修正",
+      "RESET": "権限をリセット",
+      "CREATE": "権限を作成",
+      "DELETE": "権限を削除",
+      "ASSIGN": "権限を割り当て",
+      "UNASSIGN": "権限を解除",
+      "BULK_GRANT": "一括付与",
+      "BULK_REVOKE": "一括回収",
+      "EXPIRE": "権限の有効期限切れ",
+      "SUSPEND": "権限を凍結",
+      "RESUME": "権限を復元",
+      "ROLLBACK": "変更をロールバック",
+      "OTHER": "その他"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "下書き",
+      "PUBLISHED": "公開済み",
+      "SCHEDULED": "予約公開",
+      "REVOKED": "取り消し済み",
+      "ARCHIVED": "アーカイブ済み",
+      "DELETED": "削除済み"
+    },
+    "type": {
+      "NOTIFICATION": "通知",
+      "PRIVATE": "ダイレクトメッセージ",
+      "GROUP": "グループチャット"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "送信済み",
+      "RECEIVED": "受信済み",
+      "READ": "既読",
+      "REVOKED": "取り下げ済み",
+      "DELETED": "削除済み"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "ローカルストレージ",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu Cloud Storage",
+    "TENCENT": "Tencent Cloud COS",
+    "BAIDU": "Baidu Cloud BOS",
+    "HUAWEI": "Huawei Cloud OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob Storage",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "無料版",
+      "STANDARD": "標準版",
+      "ENTERPRISE": "エンタープライズ版"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "ログイン禁止",
+      "FREEZE": "凍結",
+      "READONLY": "読み取り専用"
+    },
+    "quotaType": {
+      "STORAGE": "ストレージ容量",
+      "USER_LIMIT": "ユーザー数上限",
+      "API_CALL": "API呼び出し回数",
+      "AI_TOKENS": "AIトークン使用量"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "パスワードリセットコード",
+      "CONTACT_BIND_CODE": "連絡先バインドコード",
+      "PHONE_BIND_CODE": "電話番号バインドコード",
+      "CHANNEL_TEST_EMAIL": "チャネルテストメール",
+      "CHANNEL_TEST_SMS": "SMSチャネルテスト",
+      "CHANNEL_TEST_EXT": "拡張チャネルテスト",
+      "INTERNAL_MESSAGE": "内部メッセージ",
+      "MONITOR_ALERT": "モニタリングアラート",
+      "PLAN_EXPIRING": "プラン有効期限リマインダー",
+      "QUOTA_EXCEEDED": "クォータ使用率アラート",
+      "APPROVAL_FINISHED": "承認完了"
+    },
+    "channel": {
+      "EMAIL": "メール",
+      "SMS": "SMS",
+      "EXT": "拡張チャネル",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "内部メッセージ"
+    },
+    "status": {
+      "SENDING": "送信中",
+      "SENT": "配信済み",
+      "FAILED": "送信に失敗しました",
+      "SKIPPED": "チャネル未設定"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "パスワードリセットコード",
+      "CONTACT_BIND_CODE": "連絡先バインドコード",
+      "CHANNEL_TEST_EMAIL": "チャネルテストメール",
+      "INTERNAL_MESSAGE": "内部メッセージ",
+      "MONITOR_ALERT": "モニタリングアラート",
+      "CHANNEL_TEST_SMS": "SMSチャネルテスト",
+      "PHONE_BIND_CODE": "電話番号連携コード",
+      "CHANNEL_TEST_EXT": "拡張チャネルテスト",
+      "PLAN_EXPIRING": "プラン有効期限リマインダー",
+      "QUOTA_EXCEEDED": "クォータ使用率アラート",
+      "APPROVAL_FINISHED": "承認完了"
+    },
+    "channel": {
+      "EMAIL": "メール",
+      "SMS": "SMS",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "内部メッセージ",
+      "EXT": "拡張チャネル"
+    },
+    "asyncMode": {
+      "ASYNC": "非同期",
+      "SYNC": "同期"
+    },
+    "enabled": {
+      "ON": "有効",
+      "OFF": "無効"
+    }
+  },
+  "module": {
+    "DASHBOARD": "ダッシュボード",
+    "OPM": "組織と人員",
+    "SYSTEM": "システム設定",
+    "DICT": "辞書管理",
+    "TENANT": "テナント管理",
+    "PERMISSION": "権限管理",
+    "LOG": "監査ログ",
+    "INTERNAL_MESSAGE": "内部メッセージ",
+    "FILE": "ファイル管理",
+    "TASK": "タスクスケジューリング",
+    "WORKFLOW": "ワークフロー",
+    "AI": "AIアシスタント",
+    "PRINT": "印刷"
+  }
+}

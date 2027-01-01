@@ -12,7 +12,7 @@ import {
   usePreferencesStore,
 } from '@go-wind/admin-react';
 import i18n from 'i18next';
-import { resources, allNamespaces } from '@/locales';
+import { resources, allNamespaces, supportedLocales } from '@/locales';
 import {
   loginMutation,
   logoutMutation,
@@ -83,16 +83,21 @@ async function _initI18n() {
   const initialLocale = usePreferencesStore.getState().preferences.app.locale;
 
   // i18n 资源 = 包内置框架命名空间（common/auth/editor/preferences）+ 宿主命名空间，
-  // 同名时宿主覆盖包内置（routes 是宿主业务路由标题，必须宿主侧提供）
-  const mergedResources = {
-    'zh-CN': { ...coreResources['zh-CN'], ...resources['zh-CN'] },
-    'en-US': { ...coreResources['en-US'], ...resources['en-US'] },
-  } as Record<string, Record<string, Record<string, unknown>>>;
+  // 同名时宿主覆盖包内置（routes 是宿主业务路由标题，必须宿主侧提供）。
+  // 全量语言在启动期一次合并：locale JSON 是 eager 静态打包的，按 supportedLocales 派生避免逐语手写。
+  const mergedResources: Record<string, Record<string, Record<string, unknown>>> = {};
+  for (const locale of supportedLocales) {
+    mergedResources[locale] = {
+      ...coreResources[locale],
+      ...resources[locale],
+    } as Record<string, Record<string, unknown>>;
+  }
 
   // 初始化 i18n（传入初始语言与合并资源）
   await initI18n(initialLocale, {
     resources: mergedResources,
     namespaces: Object.keys(mergedResources['zh-CN'] ?? allNamespaces),
+    supportedLngs: supportedLocales,
     missingKeyWarn: import.meta.env.DEV,
   });
 

@@ -1,0 +1,22 @@
+{
+  "moduleName": "權限變更日誌",
+  "createdAt": "日誌時間",
+  "username": "操作者名稱",
+  "requestId": "請求ID",
+  "ipAddress": "IP地址",
+  "geoLocation": "地理位置",
+  "operatorId": "操作者 ID",
+  "operatorName": "操作者帳號",
+  "targetType": "目標型別",
+  "targetId": "目標ID",
+  "targetName": "目標名稱",
+  "action": "動作",
+  "reason": "變更原因",
+  "newValue": "變更後資料",
+  "oldValue": "變更前資料",
+  "tenantId": "租戶ID",
+  "logHash": "日誌雜湊",
+  "signature": "數位簽章",
+  "sectionBasic": "基本資訊",
+  "sectionOther": "其他資訊"
+}

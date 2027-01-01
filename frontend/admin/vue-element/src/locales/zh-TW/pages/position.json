@@ -1,0 +1,15 @@
+{
+  "moduleName": "職位",
+  "name": "職位名稱",
+  "code": "職位編碼",
+  "type": "職位型別",
+  "orgUnit": "所屬組織",
+  "orgUnitName": "所屬組織",
+  "headcount": "編制人數",
+  "sortOrder": "排序",
+  "status": "狀態",
+  "description": "職位描述",
+  "remark": "備註",
+  "createdAt": "建立時間",
+  "sectionDescriptionRemark": "描述與備註"
+}

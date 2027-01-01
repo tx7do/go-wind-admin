@@ -1,0 +1,23 @@
+{
+  "moduleName": "操作日誌",
+  "createdAt": "日誌時間",
+  "username": "操作者名稱",
+  "resourceType": "資源型別",
+  "resourceId": "資源ID",
+  "action": "動作",
+  "beforeData": "變更前資料",
+  "afterData": "變更後資料",
+  "sensitiveLevel": "敏感等級",
+  "requestId": "請求ID",
+  "success": "操作狀態",
+  "ipAddress": "IP地址",
+  "geoLocation": "地理位置",
+  "failureReason": "失敗原因",
+  "userId": "操作者 ID",
+  "tenantName": "租戶名稱",
+  "traceId": "追蹤 ID",
+  "logHash": "日誌雜湊",
+  "signature": "數位簽章",
+  "sectionBasic": "基本資訊",
+  "sectionOther": "其他資訊"
+}

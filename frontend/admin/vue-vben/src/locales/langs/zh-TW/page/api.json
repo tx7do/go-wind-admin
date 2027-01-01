@@ -1,0 +1,14 @@
+{
+  "moduleName": "API 資源",
+  "path": "路徑",
+  "method": "方法",
+  "module": "模組",
+  "moduleDescription": "模組描述",
+  "operation": "操作",
+  "button": {
+    "create": "建立 API",
+    "sync": "同步API"
+  },
+  "sectionApiDef": "介面定義",
+  "sectionModule": "所屬模組"
+}

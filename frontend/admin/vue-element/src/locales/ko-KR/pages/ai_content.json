@@ -1,0 +1,7 @@
+{
+  "moduleName": "AI 콘텐츠 생성",
+  "button": "AI 생성",
+  "generateNow": "생성",
+  "topicPlaceholder": "주제 또는 키워드를 입력하세요",
+  "failed": "AI 생성 실패"
+}

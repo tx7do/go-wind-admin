@@ -1,0 +1,7 @@
+{
+  "moduleName": "권한 그룹",
+  "name": "그룹 이름",
+  "module": "모듈",
+  "parentId": "상위 그룹",
+  "status": "상태"
+}

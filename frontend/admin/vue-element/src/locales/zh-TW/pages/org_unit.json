@@ -1,0 +1,23 @@
+{
+  "moduleName": "組織單位",
+  "name": "組織名稱",
+  "code": "組織編碼",
+  "parentId": "上級組織",
+  "leaderId": "負責人",
+  "leaderName": "負責人姓名",
+  "type": "組織型別",
+  "sortOrder": "排序",
+  "status": "狀態",
+  "isLegalEntity": "是否法人實體",
+  "registrationNumber": "註冊號",
+  "taxId": "稅號",
+  "address": "地址",
+  "description": "描述",
+  "remark": "備註",
+  "createdAt": "建立時間",
+  "legalEntity": "法人實體資訊",
+  "currentSelection": "當前選擇",
+  "allUnits": "全部機構",
+  "sectionBusinessInfo": "工商資訊",
+  "sectionDescriptionRemark": "描述與備註"
+}

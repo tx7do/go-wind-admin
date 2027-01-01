@@ -1,0 +1,10 @@
+{
+  "api-audit-log": "Journal API",
+  "data-access-audit-log": "Journal des accès aux données",
+  "log": "Audit des journaux",
+  "login-audit-log": "Journal de connexion",
+  "operation-audit-log": "Journal des opérations",
+  "permission-audit-log": "Journal des autorisations",
+  "policy-evaluation-log": "Journal d'évaluation des politiques",
+  "redis-cache-monitor": "Surveillance du cache Redis"
+}

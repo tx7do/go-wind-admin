@@ -1,4 +1,5 @@
 import { useMutation, type UseMutationOptions } from '@tanstack/react-query';
+import i18n from 'i18next';
 import { apiClient } from '@/api/client';
 import type {
   aiservicev1_AiQueryRow,
@@ -27,7 +28,7 @@ export function useAskAiQuery(
     mutationFn: (req: AskAiQueryParams) =>
       apiClient.aiQueryService.Ask({
         question: req.question,
-        lang: req.lang ?? 'zh-CN',
+        lang: req.lang ?? i18n.language ?? 'zh-CN',
         withAnswer: req.withAnswer ?? true,
         history: req.history,
       }),

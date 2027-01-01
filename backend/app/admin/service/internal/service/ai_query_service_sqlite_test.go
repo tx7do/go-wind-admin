@@ -365,6 +365,12 @@ func TestAiQueryService_LangName(t *testing.T) {
 	require.Equal(t, "English", langName("en"))
 	require.Equal(t, "中文", langName("zh-CN"))
 	require.Equal(t, "中文", langName(""))
+	require.Equal(t, "Traditional Chinese", langName("zh-TW"))
+	require.Equal(t, "Traditional Chinese", langName("zh-HK"))
+	require.Equal(t, "Japanese", langName("ja-JP"))
+	require.Equal(t, "Korean", langName("ko-KR"))
+	require.Equal(t, "Spanish", langName("es-ES"))
+	require.Equal(t, "French", langName("fr-FR"))
 }
 
 func TestAiQueryService_StripSQLFence(t *testing.T) {

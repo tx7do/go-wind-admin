@@ -1,0 +1,23 @@
+{
+  "createdAt": "配信日時",
+  "eventType": "ビジネスイベント",
+  "channel": "チャネル",
+  "target": "配信先",
+  "targetMaskedHint": "台帳にはマスク済みのアドレスのみが保存されます。トラブルシューティング時はこの形式で受信者を特定してください",
+  "status": "結果",
+  "attempts": "試行回数",
+  "requestId": "ディスパッチリクエスト",
+  "recipientUserId": "受信ユーザー",
+  "channelId": "チャネル設定",
+  "relatedId": "関連オブジェクト",
+  "sentAt": "完了日時",
+  "lastError": "失敗理由",
+  "exportServerSuccess": "ダウンロードを開始しました",
+  "exportServerFailed": "サーバー側エクスポートに失敗しました",
+  "actions": "操作",
+  "detail": "詳細",
+  "detailTitle": "配信記録の詳細",
+  "sectionSummary": "配信の概要",
+  "sectionMeta": "関連メタデータ",
+  "sectionError": "失敗理由"
+}

@@ -1,0 +1,7 @@
+{
+  "moduleName": "Gestion des autorisations",
+  "role": "Gestion des rôles",
+  "permission": "Gestion des points d'autorisation",
+  "menu": "Gestion des menus",
+  "api": "Gestion des API"
+}

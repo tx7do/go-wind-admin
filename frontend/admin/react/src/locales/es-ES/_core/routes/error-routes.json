@@ -1,0 +1,9 @@
+{
+  "coming-soon": "Próximamente",
+  "error-pages": "Error",
+  "forbidden": "Sin permisos",
+  "not-found": "404",
+  "offline": "Sin conexión",
+  "server-error": "Error del servidor",
+  "unauthorized": "No autorizado"
+}

@@ -1,0 +1,43 @@
+{
+  "moduleName": "角色",
+  "name": "角色名稱",
+  "code": "角色編碼",
+  "reservedCode": "該角色編碼為系統保留（platform: / template: / tenant:manager），禁止使用",
+  "tenantName": "所屬租戶",
+  "permissions": "權限配置",
+  "sortOrder": "排序",
+  "status": "狀態",
+  "description": "描述",
+  "remark": "備註",
+  "createdAt": "建立時間",
+  "dataScope": "資料權限範圍",
+  "homePath": "預設首頁路由",
+  "homePathPlaceholder": "該角色使用者登入後的落地頁，如 /dashboard；留空為系統預設",
+  "orgUnits": "授權組織單元",
+  "noOrgUnitData": "暫無組織單後設資料",
+  "fieldPerm": {
+    "title": "欄位權限",
+    "hint": "勾選的欄位對該角色使用者不可見：清單/詳情不再顯示，且不能通過建立/編輯寫入（重新登入後生效）。",
+    "field": {
+      "email": "信箱",
+      "mobile": "手機號碼",
+      "telephone": "固定電話",
+      "address": "地址",
+      "region": "區域",
+      "lastLoginAt": "最後登入時間",
+      "lastLoginIp": "最後登入 IP"
+    }
+  },
+  "parentName": "父角色",
+  "parentId": "父角色",
+  "parentIdPlaceholder": "選擇父角色（可選）",
+  "permCapHint": "可選權限已收窄為父角色的授權範圍",
+  "permTrimConfirmTitle": "權限收斂確認",
+  "permTrimConfirmContent": "該角色有 {count} 個權限點超出父角色的授權範圍，儲存後將被移除。是否繼續？",
+  "searchPermPlaceholder": "搜尋權限分組或名稱...",
+  "onlySelected": "只看已選 ({count})",
+  "expandAll": "展開全部",
+  "collapseAll": "摺疊全部",
+  "selectAll": "全選",
+  "clearAll": "清空"
+}

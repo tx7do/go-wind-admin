@@ -1,0 +1,17 @@
+{
+  "moduleName": "Puesto",
+  "name": "Nombre del puesto",
+  "parentId": "Cargo superior",
+  "orgUnit": "Organización",
+  "orgUnitId": "ID de organización",
+  "orgUnitName": "Nombre de organización",
+  "description": "Descripción de funciones",
+  "type": "Tipo de puesto",
+  "code": "Código único",
+  "headcount": "Número de plazas",
+  "button": {
+    "create": "Crear puesto"
+  },
+  "sectionBasicInfo": "Información básica",
+  "sectionDescriptionRemark": "Descripción y notas"
+}

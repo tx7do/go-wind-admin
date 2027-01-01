@@ -1,0 +1,18 @@
+{
+  "title": "AI 쿼리",
+  "ask": "질문",
+  "inputPlaceholder": "자연어로 질문하세요. 예: 최근 24시간 동안 로그인 실패가 가장 많은 계정은 무엇인가요?",
+  "emptyDesc": "자연어로 플랫폼 데이터를 조회합니다. AI가 읽기 전용 SQL을 생성하여 결과를 반환합니다(플랫폼 관리자 전용)",
+  "thinking": "SQL을 생성하고 조회하는 중…",
+  "generatedSql": "생성된 SQL (읽기 전용)",
+  "noRows": "조회 결과가 없습니다.",
+  "answerTag": "결론",
+  "failed": "조회 실패",
+  "sample1": "시스템에 사용자가 몇 명인가요?",
+  "sample2": "최근 24시간 동안 로그인 실패가 가장 많은 계정은 무엇인가요?",
+  "sample3": "역할별 사용자 수 집계",
+  "viewChart": "차트",
+  "viewTable": "표",
+  "rowCount": "{count}행",
+  "clear": "지우기"
+}

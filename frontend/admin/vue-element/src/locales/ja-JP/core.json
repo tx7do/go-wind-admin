@@ -1,0 +1,162 @@
+{
+  "themeToggle": "テーマ切替",
+  "languageToggle": "言語切替",
+  "sizeSelect": {
+    "tooltip": "コンポーネントサイズ",
+    "default": "デフォルト",
+    "small": "コンパクト",
+    "message": {
+      "success": "切り替えました"
+    }
+  },
+  "theme": {
+    "light": "ライト",
+    "dark": "ダーク",
+    "auto": "自動"
+  },
+  "title": "エンタープライズ管理システム",
+  "subtitle": "安全・高効率・拡張性に優れた管理ソリューションを提供し、企業のデジタル変革とビジネス成長を支援します。",
+  "features": {
+    "badge": "エンタープライズ対応",
+    "item1": "統合 ID 認証と権限管理",
+    "item2": "マルチテナントモードとテナント分離に対応",
+    "item3": "データセキュリティと操作監査",
+    "item4": "柔軟な拡張性と高可用性アーキテクチャ"
+  },
+  "brand": {
+    "version": "バージョン",
+    "multiTenant": "マルチテナント"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "GoWind 管理システム",
+    "brandDesc": "すぐに使えるエンタープライズ向け管理システム",
+    "welcomeTitle": "おかえりなさい",
+    "welcomeSubtitle": "システムにログインするためアカウント情報を入力してください",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "ログイン",
+    "username": "ユーザー名 / メール / 携帯番号",
+    "usernameLabel": "ユーザー名",
+    "password": "パスワード",
+    "passwordLabel": "パスワード",
+    "tenantCode": "テナントコード（空欄の場合はプラットフォームログイン）",
+    "tenantCodeLabel": "テナントコード",
+    "tenantCodePlaceholder": "テナントコードを入力してください",
+    "platformLogin": "プラットフォームログイン",
+    "tenantLogin": "テナントログイン",
+    "contactAdminHint": "アカウントの開設・変更が必要な場合は、システム管理者にお問い合わせください",
+    "brandFeatureTenant": "マルチテナント分離",
+    "brandFeatureRbac": "きめ細かな権限制御",
+    "brandFeatureAi": "AIアシスタント",
+    "brandFeatureAudit": "エンドツーエンド監査",
+    "captchaCode": "認証コード",
+    "captchaRefresh": "クリックして認証コードを更新",
+    "capsLock": "Caps Lock がオンになっています",
+    "rememberMe": "アカウントを記憶",
+    "forgetPassword": "パスワードをお忘れの場合",
+    "noAccount": "アカウントをお持ちでない方はこちら",
+    "reg": "新規登録",
+    "otherLoginMethods": "その他のログイン方法",
+    "agree": "以下に同意し、内容を確認しました：",
+    "userAgreement": "利用規約",
+    "mfaTitle": "多要素認証",
+    "mfaDesc": "続行するには認証アプリに表示されている6桁の認証コードを入力してください。",
+    "mfaCodePlaceholder": "6桁の認証コードを入力してください",
+    "mfaCodeRequired": "認証コードを入力してください",
+    "mfaCodeFormatError": "認証コードは6桁の数字で入力してください",
+    "mfaVerify": "認証",
+    "mfaCancel": "キャンセル",
+    "mfaVerifyFailed": "MFA検証失敗",
+    "mfaNotRequired": "現在進行中の MFA 認証はありません",
+    "forgotTitle": "パスワードを忘れた場合",
+    "forgotDesc": "登録済みのメールアドレスまたは電話番号を入力すると、認証コードを送信します",
+    "forgotIdentifierLabel": "メールアドレス / 電話番号",
+    "forgotIdentifierPlaceholder": "登録済みのメールアドレスまたは電話番号を入力してください",
+    "forgotIdentifierRequired": "登録済みのメールアドレスまたは電話番号を入力してください",
+    "forgotSendCode": "認証コードを送信",
+    "forgotCodeSent": "認証コードを送信しました。メールまたはSMSをご確認ください",
+    "forgotSendFailed": "認証コードの送信に失敗しました",
+    "forgotCodeLabel": "認証コード",
+    "forgotCodePlaceholder": "認証コードを入力してください",
+    "forgotCodeRequired": "認証コードを入力してください",
+    "forgotNewPasswordLabel": "新しいパスワード",
+    "forgotNewPasswordPlaceholder": "新しいパスワードを入力してください",
+    "forgotNewPasswordRequired": "新しいパスワードを入力してください",
+    "forgotReset": "パスワードをリセット",
+    "forgotResetSuccess": "パスワードをリセットしました。新しいパスワードでログインしてください",
+    "forgotResetFailed": "パスワードのリセットに失敗しました",
+    "forgotBackToLogin": "ログインに戻る",
+    "message": {
+      "tenantCode": {
+        "required": "テナントコードを入力してください"
+      },
+      "username": {
+        "required": "ユーザー名を入力してください"
+      },
+      "password": {
+        "required": "请输入密码",
+        "min": "パスワードは6文字以上で入力してください",
+        "confirm": "パスワードをもう一度確認してください",
+        "inconformity": "パスワードが一致しません"
+      },
+      "captchaCode": {
+        "required": "認証コードを入力してください"
+      }
+    }
+  },
+  "notice": {
+    "title": "受信トレイ",
+    "empty": "メッセージはありません",
+    "markAllRead": "すべて既読にする",
+    "unreadCount": "未読{count}件",
+    "markAllReadSuccess": "すべて既読にしました",
+    "markAllReadFailed": "すべて既読にする処理に失敗しました",
+    "viewAll": "受信トレイを開く",
+    "detail": "通知詳細"
+  },
+  "resetPwd": {
+    "resetPassword": "パスワードをリセット",
+    "thinkOfPasswd": "パスワードを思い出しましたか？",
+    "login": "ログイン"
+  },
+  "authentication": {
+    "loginSuccess": "ログイン成功",
+    "loginSuccessDesc": "おかえりなさい",
+    "loginFailed": "ログイン失敗",
+    "loginFailedDesc": "ユーザー名またはパスワードが正しくありません"
+  },
+  "fallback": {
+    "unauthorized": "未認証",
+    "unauthorizedDesc": "申し訳ありませんが、ログインの有効期限が切れました。再度ログインしてください",
+    "forbidden": "アクセス禁止",
+    "forbiddenDesc": "申し訳ありませんが、このページにアクセスする権限がありません",
+    "pageNotFound": "ページが存在しません",
+    "pageNotFoundDesc": "申し訳ありませんが、アクセスしたページは存在しません",
+    "internalError": "サーバーエラー",
+    "internalErrorDesc": "申し訳ありませんが、サーバーエラーが発生しました",
+    "comingSoon": "近日公開",
+    "offlineError": "ネットワーク切断",
+    "offlineErrorDesc": "ネットワーク接続が切断されました。ネットワーク設定を確認してください",
+    "http": {
+      "networkError": "ネットワーク異常です。しばらくしてから再試行してください",
+      "requestTimeout": "リクエストがタイムアウトしました。しばらくしてから再試行してください",
+      "badRequest": "リクエストエラー",
+      "unauthorized": "認証されていません。再度ログインしてください",
+      "forbidden": "アクセス禁止",
+      "notFound": "リソースが見つかりません",
+      "internalServerError": "サーバー内部エラー"
+    }
+  },
+  "sso": {
+    "title": "SSOコールバック",
+    "failed": "SSOログイン失敗",
+    "backToLogin": "ログインページに戻る",
+    "redirecting": "SSOログイン中です。まもなくリダイレクトします…",
+    "missingParams": "コールバックに code または state パラメータがありません",
+    "button": "企業アカウントでログイン",
+    "or": "または"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "moduleName": "Generación de contenido con IA",
+  "button": "Generar con IA",
+  "generateNow": "Generar",
+  "topicPlaceholder": "Introduce un tema o palabras clave",
+  "failed": "Error al generar con IA"
+}

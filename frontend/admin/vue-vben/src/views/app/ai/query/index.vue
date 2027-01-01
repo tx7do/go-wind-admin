@@ -5,6 +5,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
+import { preferences } from '@vben/preferences';
 import { message } from 'ant-design-vue';
 import { ArrowRight, Eraser, Zap } from 'lucide-vue-next';
 import { marked } from 'marked';
@@ -117,7 +118,9 @@ async function handleAsk(text?: string) {
   loading.value = true;
   scrollToBottom();
   try {
-    const lang = $t('page.aiQuery.lang') || 'zh-CN';
+    // 回答语言跟随界面语言（此前取 per-locale 的 page.aiQuery.lang 键，新增语言时
+    // 每份语言包都要手改值，改取 preferences.app.locale 与 AI 洞察同源）
+    const lang = preferences.app.locale || 'zh-CN';
     const resp = await apiClient.aiQueryService.Ask({
       question,
       lang,

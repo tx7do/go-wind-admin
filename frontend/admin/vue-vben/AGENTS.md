@@ -80,7 +80,7 @@ src/
 ├── router/routes/modules/# ← 路由模块（按功能拆分）
 ├── stores/               # Pinia 状态管理（authentication：token 刷新/MFA/SSO）
 ├── views/app/            # 业务页面（按功能模块组织）
-└── locales/langs/        # i18n 应用文案（zh-CN/en-US: enum.json, ui.json + menu/<组>.json + page/<模块>.json，组装时深合并）
+└── locales/langs/        # i18n 应用文案（7 语 <lang>/：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR；enum.json, ui.json + menu/<组>.json + page/<模块>.json，组装时深合并）
 ```
 
 ## 导入路径约定
@@ -374,7 +374,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
 - [ ] Step 1: 确认 generated 层已有类型（protobuf 已生成）
 - [ ] Step 2: 创建 composables 层（src/api/composables/xxx.ts）
 - [ ] Step 3: 注册导出（composables/index.ts）
-- [ ] Step 4: 添加 i18n 翻译（zh-CN + en-US：enum.json、menu/<组>.json、page/<模块>.json）
+- [ ] Step 4: 添加 i18n 翻译（7 语目录都要：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR：enum.json、menu/<组>.json、page/<模块>.json；`node scripts/check-locales.mjs` 校验）
 - [ ] Step 5: 创建路由模块（router/routes/modules/app/xxx.ts）
 - [ ] Step 6: 创建视图页面（views/app/xxx/）
 ```
@@ -476,7 +476,7 @@ vxe-table 的巨型递归类型与 `DeepPartial` 展开做结构比较时极易�
 
 ### `$t()` 空键崩溃
 
-`$t(undefined)` 或不存在的 key 会直接抛错崩页面（曾致菜单页白屏崩溃）。用 `$t()` 前确认 key 已在 `locales/langs/`（zh-CN + en-US 同步）登记；key 来自变量时先保证非空。
+`$t(undefined)` 或不存在的 key 会直接抛错崩页面（曾致菜单页白屏崩溃）。用 `$t()` 前确认 key 已在 `locales/langs/<lang>/` 登记（7 语同步：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR，`node scripts/check-locales.mjs` 校验）；key 来自变量时先保证非空。
 
 ### 上游维护者的工序：移植优先（不是对采用者的要求）
 

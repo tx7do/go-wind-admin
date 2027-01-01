@@ -1,0 +1,18 @@
+{
+  "moduleName": "Fichier",
+  "fileName": "Nom du fichier d'origine",
+  "saveFileName": "Nom de stockage",
+  "bucketName": "Bucket",
+  "fileDirectory": "Répertoire",
+  "provider": "Fournisseur OSS",
+  "fileGuid": "GUID",
+  "extension": "Extension de fichier",
+  "size": "Taille",
+  "createdBy": "Téléversé par",
+  "createdAt": "Date de téléversement",
+  "button": {
+    "create": "Créer un fichier",
+    "upload": "Téléverser un fichier",
+    "download": "Télécharger le fichier"
+  }
+}

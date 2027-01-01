@@ -1,0 +1,17 @@
+{
+  "moduleName": "직위",
+  "name": "직위 이름",
+  "parentId": "상위 직책",
+  "orgUnit": "소속 조직",
+  "orgUnitId": "소속 조직 ID",
+  "orgUnitName": "소속 조직 이름",
+  "description": "직무 설명",
+  "type": "직위 유형",
+  "code": "고유 코드",
+  "headcount": "정원",
+  "button": {
+    "create": "직위 생성"
+  },
+  "sectionBasicInfo": "기본 정보",
+  "sectionDescriptionRemark": "설명 및 비고"
+}

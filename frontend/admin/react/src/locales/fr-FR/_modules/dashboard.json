@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "Analyse des données",
+    "subtitle": "Vue d'ensemble de l'activité de la plateforme, de la sécurité des connexions et des audits des opérations",
+    "range7d": "7 derniers jours",
+    "range14d": "14 derniers jours",
+    "range30d": "30 derniers jours",
+    "refresh": "Actualiser",
+    "updatedAt": "Mis à jour à {{time}}",
+    "noData": "Aucune donnée pour la période sélectionnée",
+    "vsYesterday": "vs hier",
+    "newUsers7d": "+{{count}} sur 7 jours",
+    "successRate": "Taux de réussite {{rate}}",
+    "failedCount": "{{count}} échecs",
+    "tasksEnabled": "Tâches planifiées {{enabled}} / {{total}}",
+    "seriesLoginSuccess": "Connexions réussies",
+    "seriesLoginFailed": "Connexions échouées",
+    "seriesOperation": "Audit des opérations",
+    "totalOperations": "Total des opérations",
+    "loginSuccessRate": "Taux de réussite",
+    "topActiveUsers": "Utilisateurs les plus actifs",
+    "topFailedIps": "Top des IP en échec de connexion",
+    "timesUnit": "{{count}} fois",
+    "failedBadge": "{{count}} échecs"
+  },
+  "stats": {
+    "users": "Utilisateurs",
+    "visits": "Visites",
+    "downloads": "Téléchargements",
+    "usage": "Utilisation",
+    "totalUsers": "Total des utilisateurs",
+    "totalVisits": "Total des visites",
+    "totalDownloads": "Total des téléchargements",
+    "totalUsage": "Utilisation totale",
+    "total": "Total",
+    "userCount": "Total des utilisateurs",
+    "roleCount": "Total des rôles",
+    "tenantCount": "Total des locataires",
+    "enabledTasks": "Tâches activées",
+    "todayLoginCount": "Connexions du jour",
+    "todayOperationCount": "Audit des opérations du jour"
+  },
+  "charts": {
+    "visitTrend": "Tendance des visites",
+    "monthlyVisits": "Visites mensuelles",
+    "visitCount": "Nombre de visites",
+    "visitSource": "Source des visites",
+    "loginTrend": "Tendance d'activité des connexions et opérations",
+    "operationActionDistribution": "Répartition des types d'opérations",
+    "loginStatusDistribution": "Santé des statuts de connexion"
+  },
+  "sources": {
+    "searchEngine": "Moteur de recherche",
+    "directAccess": "Accès direct",
+    "emailMarketing": "Marketing par e-mail",
+    "allianceAdvertising": "Publicité en affiliation"
+  },
+  "categories": {
+    "outsourcing": "Externalisation",
+    "remote": "À distance",
+    "customization": "Personnalisation",
+    "technicalSupport": "Support technique"
+  },
+  "devices": {
+    "webpage": "Page Web",
+    "other": "Autre",
+    "thirdParty": "Tiers",
+    "client": "Client",
+    "ipad": "iPad",
+    "mobile": "Mobile"
+  },
+  "data": {
+    "visit": "Visite",
+    "trend": "Tendance",
+    "monthlyVisitCount": "Visites mensuelles"
+  },
+  "months": {
+    "jan": "Janv.",
+    "feb": "Févr.",
+    "mar": "Mars",
+    "apr": "Avr.",
+    "may": "Mai",
+    "jun": "Juin",
+    "jul": "Juil.",
+    "aug": "Août",
+    "sep": "Sept.",
+    "oct": "Oct.",
+    "nov": "Nov.",
+    "dec": "Déc."
+  },
+  "aiInsights": {
+    "title": "Analyse de sécurité et d'anomalies",
+    "subtitle": "Détails d'audit des 24 dernières heures · exploration des comportements",
+    "generate": "Lancer l'analyse",
+    "regenerate": "Relancer l'analyse",
+    "empty": "Cliquez sur « Lancer l'analyse » pour que l'IA recherche des schémas anormaux dans les détails d'audit des 24 dernières heures.",
+    "noAnomaly": "Aucun comportement anormal détecté au cours des 24 dernières heures.",
+    "failed": "Échec de l'analyse",
+    "assessment": "Évaluation globale de l'IA",
+    "alerts": {
+      "bruteForce": {
+        "title": "Tentative de mot de passe présumée : {{count}} échecs de connexion du compte {{username}} en 24 h",
+        "detail": "Dernière IP d'échec : {{ip}}. Vérifiez s'il s'agit bien de l'opération du titulaire du compte ; si nécessaire, réinitialisez le mot de passe et bloquez temporairement la source."
+      },
+      "nightOps": {
+        "title": "Activité hors horaires : le compte {{username}} a effectué {{count}} opérations entre 0 h et 6 h (heure locale)",
+        "detail": "Les opérations en pleine nuit s'écartent des horaires habituels ; s'il ne s'agit pas d'un changement planifié ou d'une fenêtre de maintenance, vérifiez auprès du titulaire du compte."
+      },
+      "failedOps": {
+        "title": "Échecs regroupés : le compte {{username}} a eu {{count}} opérations en échec sur 24 h (sur {{total}} au total)",
+        "detail": "Des échecs répétés peuvent indiquer des autorisations insuffisantes ou une tentative de dépassement de privilèges ; vérifiez les ressources et les raisons des échecs dans le journal des opérations."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} opérations sensibles détectées (suppression/export/modification d'autorisations)"
+      }
+    },
+    "generatedAt": "Généré à {{time}}"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir",
+      "night": "Il se fait tard",
+      "morningWith": "Bonjour, {{name}}",
+      "afternoonWith": "Bon après-midi, {{name}}",
+      "eveningWith": "Bonsoir, {{name}}",
+      "nightWith": "Il se fait tard, {{name}}"
+    },
+    "today": "Nous sommes le {{date}}",
+    "quickAccess": {
+      "title": "Accès rapide",
+      "subtitle": "Accès en un clic aux pages de gestion courantes"
+    },
+    "myMessages": {
+      "title": "Mes messages internes",
+      "unreadCount": "{{count}} non lus",
+      "viewAll": "Voir tout",
+      "empty": "Aucun message"
+    },
+    "mySessions": {
+      "title": "Mes sessions actives",
+      "subtitle": "Appareils actuellement connectés à votre compte",
+      "manage": "Gérer les sessions",
+      "empty": "Aucune session active",
+      "current": "Appareil actuel"
+    },
+    "myTodos": {
+      "title": "Mes tâches en attente",
+      "subtitle": "Tâches de flux de travail en attente de votre approbation",
+      "viewAll": "Accéder aux approbations",
+      "empty": "Aucune approbation en attente",
+      "pendingStatus": "En attente d'approbation",
+      "instancePrefix": "Instance"
+    },
+    "goAnalytics": "Analyse des données"
+  }
+}

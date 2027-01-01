@@ -1,0 +1,17 @@
+{
+  "moduleName": "檔案",
+  "fileName": "檔名",
+  "saveFileName": "儲存檔名",
+  "fileDirectory": "檔案目錄",
+  "size": "檔案大小",
+  "provider": "儲存供應商",
+  "createdAt": "建立時間",
+  "remark": "備註",
+  "button": {
+    "upload": "上傳檔案"
+  },
+  "notification": {
+    "upload_success": "上傳成功",
+    "upload_failed": "上傳失敗"
+  }
+}

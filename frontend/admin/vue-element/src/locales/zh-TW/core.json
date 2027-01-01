@@ -1,0 +1,162 @@
+{
+  "themeToggle": "主題切換",
+  "languageToggle": "語言切換",
+  "sizeSelect": {
+    "tooltip": "元件尺寸",
+    "default": "預設",
+    "small": "緊湊",
+    "message": {
+      "success": "切換成功"
+    }
+  },
+  "theme": {
+    "light": "淺色",
+    "dark": "深色",
+    "auto": "自動"
+  },
+  "title": "企業級管理系統",
+  "subtitle": "提供安全、高效、可擴充套件的管理解決方案，助力企業數字化轉型與業務增長。",
+  "features": {
+    "badge": "企業就緒",
+    "item1": "統一身份認證與權限管理",
+    "item2": "支援多租戶模式與租戶隔離",
+    "item3": "資料安全與操作稽核",
+    "item4": "靈活擴充套件與高可用架構"
+  },
+  "brand": {
+    "version": "版本",
+    "multiTenant": "多租戶"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "風行中後臺管理系統",
+    "brandDesc": "開箱即用的企業級中後臺管理系統",
+    "welcomeTitle": "歡迎回來",
+    "welcomeSubtitle": "請輸入您的帳戶資訊以登入系統",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "登 錄",
+    "username": "使用者名稱 / 信箱 / 手機號碼",
+    "usernameLabel": "使用者名稱",
+    "password": "密碼",
+    "passwordLabel": "密碼",
+    "tenantCode": "租戶編號（留空為平臺登入）",
+    "tenantCodeLabel": "租戶編號",
+    "tenantCodePlaceholder": "請輸入租戶編號",
+    "platformLogin": "平臺登入",
+    "tenantLogin": "租戶登入",
+    "contactAdminHint": "如需開通或變更帳號，請聯絡系統管理員",
+    "brandFeatureTenant": "多租戶隔離",
+    "brandFeatureRbac": "細粒度權限",
+    "brandFeatureAi": "AI 智慧助手",
+    "brandFeatureAudit": "全鏈路稽核",
+    "captchaCode": "驗證碼",
+    "captchaRefresh": "點選重新整理驗證碼",
+    "capsLock": "大寫鎖定已開啟",
+    "rememberMe": "記住帳號",
+    "forgetPassword": "忘記密碼",
+    "noAccount": "您沒有帳號？",
+    "reg": "注 冊",
+    "otherLoginMethods": "其他登入方式",
+    "agree": "我已同意並閱讀",
+    "userAgreement": "使用者協議",
+    "mfaTitle": "多因素認證",
+    "mfaDesc": "請輸入認證器應用中顯示的 6 位驗證碼以繼續。",
+    "mfaCodePlaceholder": "請輸入 6 位驗證碼",
+    "mfaCodeRequired": "請輸入驗證碼",
+    "mfaCodeFormatError": "驗證碼必須為 6 位數字",
+    "mfaVerify": "驗證",
+    "mfaCancel": "取消",
+    "mfaVerifyFailed": "MFA 驗證失敗",
+    "mfaNotRequired": "當前無 MFA 驗證進行中",
+    "forgotTitle": "找回密碼",
+    "forgotDesc": "輸入綁定的信箱或手機號碼，我們將傳送驗證碼",
+    "forgotIdentifierLabel": "信箱 / 手機號碼",
+    "forgotIdentifierPlaceholder": "請輸入綁定的信箱或手機號碼",
+    "forgotIdentifierRequired": "請輸入綁定的信箱或手機號碼",
+    "forgotSendCode": "傳送驗證碼",
+    "forgotCodeSent": "驗證碼已傳送，請查收信箱/簡訊",
+    "forgotSendFailed": "驗證碼傳送失敗",
+    "forgotCodeLabel": "驗證碼",
+    "forgotCodePlaceholder": "請輸入驗證碼",
+    "forgotCodeRequired": "請輸入驗證碼",
+    "forgotNewPasswordLabel": "新密碼",
+    "forgotNewPasswordPlaceholder": "請輸入新密碼",
+    "forgotNewPasswordRequired": "請輸入新密碼",
+    "forgotReset": "重設密碼",
+    "forgotResetSuccess": "密碼已重設，請使用新密碼登入",
+    "forgotResetFailed": "密碼重設失敗",
+    "forgotBackToLogin": "返回登入",
+    "message": {
+      "tenantCode": {
+        "required": "請輸入租戶編號"
+      },
+      "username": {
+        "required": "請輸入使用者名稱"
+      },
+      "password": {
+        "required": "請輸入密碼",
+        "min": "密碼不能少於6位",
+        "confirm": "請再次確認密碼",
+        "inconformity": "兩次密碼輸入不一致"
+      },
+      "captchaCode": {
+        "required": "請輸入驗證碼"
+      }
+    }
+  },
+  "notice": {
+    "title": "收件匣",
+    "empty": "暫無訊息",
+    "markAllRead": "全部已讀",
+    "unreadCount": "{count} 條未讀",
+    "markAllReadSuccess": "已全部標記為已讀",
+    "markAllReadFailed": "全部已讀操作失敗",
+    "viewAll": "進入收件匣",
+    "detail": "通知詳情"
+  },
+  "resetPwd": {
+    "resetPassword": "重設密碼",
+    "thinkOfPasswd": "想起密碼？",
+    "login": "登 錄"
+  },
+  "authentication": {
+    "loginSuccess": "登入成功",
+    "loginSuccessDesc": "歡迎回來",
+    "loginFailed": "登入失敗",
+    "loginFailedDesc": "使用者名稱或密碼錯誤"
+  },
+  "fallback": {
+    "unauthorized": "未授權",
+    "unauthorizedDesc": "抱歉，您的登入已過期，請重新登入",
+    "forbidden": "禁止存取",
+    "forbiddenDesc": "抱歉，您沒有權限存取該頁面",
+    "pageNotFound": "頁面不存在",
+    "pageNotFoundDesc": "抱歉，您存取的頁面不存在",
+    "internalError": "伺服器錯誤",
+    "internalErrorDesc": "抱歉，伺服器發生錯誤",
+    "comingSoon": "即將上線",
+    "offlineError": "網路斷開",
+    "offlineErrorDesc": "您的網路連線已斷開，請檢查網路設定",
+    "http": {
+      "networkError": "網路異常，請稍後重試",
+      "requestTimeout": "請求超時，請稍後重試",
+      "badRequest": "請求錯誤",
+      "unauthorized": "未授權，請重新登入",
+      "forbidden": "禁止存取",
+      "notFound": "資源不存在",
+      "internalServerError": "伺服器內部錯誤"
+    }
+  },
+  "sso": {
+    "title": "SSO 回撥",
+    "failed": "SSO 登入失敗",
+    "backToLogin": "返回登入頁",
+    "redirecting": "SSO 登入中，即將跳轉…",
+    "missingParams": "回撥缺少 code 或 state 參數",
+    "button": "使用企業帳號登入",
+    "or": "或"
+  }
+}

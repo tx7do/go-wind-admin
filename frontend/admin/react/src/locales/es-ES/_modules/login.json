@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Inquilino, nombre de usuario o contraseña incorrectos, vuelve a introducirlos",
+  "captchaInvalid": "Código de verificación incorrecto, vuelve a introducirlo",
+  "tooManyAttempts": "Demasiados intentos fallidos de inicio de sesión, inténtalo de nuevo más tarde",
+  "captchaRequiredReason": "Completa primero el código de verificación",
+  "platformLogin": "Plataforma",
+  "tenantLogin": "Inquilino",
+  "tenantCodePlaceholder": "Introduce el código de inquilino",
+  "tenantCodeRequired": "Introduce el código de inquilino",
+  "capsLockOn": "Bloq Mayús está activado",
+  "contactAdminHint": "Si necesitas crear o modificar una cuenta, contacta con el administrador del sistema",
+  "brandFeatureTenant": "Aislamiento multiinquilino",
+  "brandFeatureRbac": "Permisos granulares",
+  "brandFeatureAi": "Asistente de IA",
+  "brandFeatureAudit": "Auditoría de extremo a extremo",
+  "orDivider": "o",
+  "ssoFailed": "Error al iniciar sesión con SSO",
+  "ssoBackToLogin": "Volver a la página de inicio de sesión",
+  "ssoRedirecting": "Iniciando sesión con SSO, redirigiendo…"
+}

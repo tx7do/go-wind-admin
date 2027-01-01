@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "열 필터",
+    "filterAll": "전체",
+    "filterReset": "기본값으로 복원",
+    "refresh": "새로고침",
+    "search": "검색",
+    "batchImport": "일괄 가져오기",
+    "fullscreen": "전체 화면",
+    "columnSetting": "열 설정"
+  },
+  "search": {
+    "expand": "펼치기",
+    "collapse": "접기"
+  },
+  "tableSelect": {
+    "placeholder": "선택하세요",
+    "clear": "지우기",
+    "selectedCount": "{count}개 선택됨",
+    "pleaseSelectData": "데이터를 선택하세요"
+  },
+  "export": {
+    "exportAll": "전체 내보내기",
+    "csv": "CSV (쉼표로 구분)",
+    "xlsx": "Excel 통합 문서",
+    "serverXlsx": "서버 측 전체 (XLSX)",
+    "success": "{count}행 내보내기 완료",
+    "failed": "내보내기 실패"
+  },
+  "import": {
+    "title": "데이터 가져오기",
+    "file": "파일",
+    "dragText": "여기에 파일을 끌어다 놓거나 ",
+    "clickText": "클릭하여 업로드",
+    "fileTypeTip": "*.xlsx / *.xls 형식 파일",
+    "downloadTemplate": "가져오기 템플릿 다운로드"
+  },
+  "message": {
+    "selectDeleteItems": "삭제할 항목을 선택하세요",
+    "confirmDelete": "삭제하시겠습니까?",
+    "deleteSuccess": "삭제되었습니다",
+    "noDeleteAction": "deleteAction이 설정되지 않았습니다",
+    "selectFields": "내보낼 필드를 선택하세요",
+    "noExportsAction": "exportsAction이 설정되지 않았습니다",
+    "selectFile": "가져올 파일을 선택하세요",
+    "noImportTemplate": "importTemplate이 설정되지 않았습니다",
+    "importSuccess": "데이터 가져오기 성공",
+    "noImportAction": "importAction이 설정되지 않았습니다",
+    "noImportsAction": "importsAction이 설정되지 않았습니다",
+    "noDataParsed": "파싱된 데이터가 없습니다",
+    "readFileFailed": "파일 읽기 실패",
+    "importFailed": "가져오기 실패",
+    "noModifyAction": "modifyAction이 설정되지 않았습니다",
+    "noExportAction": "exportAction이 설정되지 않았습니다",
+    "operationSuccess": "작업이 완료되었습니다"
+  }
+}

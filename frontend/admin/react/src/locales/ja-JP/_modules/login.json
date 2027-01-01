@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "テナント、ユーザー名、またはパスワードが正しくありません。再度入力してください",
+  "captchaInvalid": "認証コードが正しくありません。再度入力してください",
+  "tooManyAttempts": "ログイン失敗回数が多すぎます。しばらくしてから再試行してください",
+  "captchaRequiredReason": "先に認証コードの検証を完了してください",
+  "platformLogin": "プラットフォームログイン",
+  "tenantLogin": "テナントログイン",
+  "tenantCodePlaceholder": "テナントコードを入力してください",
+  "tenantCodeRequired": "テナントコードを入力してください",
+  "capsLockOn": "Caps Lockが有効です",
+  "contactAdminHint": "アカウントの開設・変更が必要な場合は、システム管理者にお問い合わせください",
+  "brandFeatureTenant": "マルチテナント分離",
+  "brandFeatureRbac": "きめ細かな権限制御",
+  "brandFeatureAi": "AIアシスタント",
+  "brandFeatureAudit": "エンドツーエンド監査",
+  "orDivider": "または",
+  "ssoFailed": "SSOログイン失敗",
+  "ssoBackToLogin": "ログインページに戻る",
+  "ssoRedirecting": "SSOログイン中です。まもなくリダイレクトします…"
+}

@@ -1,0 +1,21 @@
+{
+  "moduleName": "정책 평가 로그",
+  "result": "평가 결과",
+  "requestMethod": "요청 메서드",
+  "requestPath": "요청 경로",
+  "userId": "사용자 ID",
+  "permissionId": "권한 ID",
+  "policyId": "정책 ID",
+  "membershipId": "멤버십 ID",
+  "tenantId": "테넌트 ID",
+  "ipAddress": "IP 주소",
+  "traceId": "트레이스 ID",
+  "createdAt": "생성일시",
+  "evaluationContext": "평가 컨텍스트",
+  "effectDetails": "적용 상세",
+  "scopeSql": "범위 SQL",
+  "logHash": "로그 해시",
+  "signature": "서명",
+  "exportServerSuccess": "다운로드가 시작되었습니다",
+  "exportServerFailed": "서버 측 내보내기에 실패했습니다"
+}

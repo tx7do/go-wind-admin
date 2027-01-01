@@ -1,0 +1,20 @@
+{
+  "moduleName": "字典",
+  "dictType": "字典型別",
+  "dictEntry": "字典項目",
+  "i18nConfig": "國際化",
+  "dictTypeList": "字典型別清單",
+  "dictEntryList": "字典項目清單",
+  "typeCode": "編碼",
+  "typeName": "型別名稱",
+  "entryLabel": "標籤",
+  "entryValue": "值",
+  "numericValue": "數值",
+  "typeId": "字典型別",
+  "languageCode": "語言程式碼",
+  "languageName": "語言名稱",
+  "button": {
+    "create": "新增"
+  },
+  "filledProgress": "已填 {filled}/{total}"
+}

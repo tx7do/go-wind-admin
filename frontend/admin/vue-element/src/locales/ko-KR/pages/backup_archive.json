@@ -1,0 +1,77 @@
+{
+  "title": "백업 아카이브",
+  "alert": {
+    "titlePrefix": "플랫폼 핵심 테이블 논리 백업 (플랫폼 최고 관리자 전용 · 프로젝트 도메인별",
+    "titleSuffix": "격리됨)",
+    "coveredTables": "대상 핵심 테이블: ",
+    "description": "다운로드와 작업은 모두 백엔드 인증을 거치며 감사 로그가 기록됩니다. 검증은 SHA-256과 테이블별 행 수만 반환하며 원본 비즈니스 데이터는 노출하지 않습니다. 물리 데이터베이스 전체 백업은 다음을 사용하세요",
+    "noRestore": "; 이 페이지에서는 온라인 복원을 제공하지 않습니다 (빈 데이터베이스로의 CLI 복원만 허용)."
+  },
+  "storageNotReady": {
+    "title": "객체 스토리지가 준비되지 않았습니다",
+    "description": "현재 서비스에 MinIO/OSS 클라이언트가 구성되지 않아 백업 아카이브를 조회하거나 생성할 수 없습니다."
+  },
+  "stats": {
+    "totalCount": "전체 아카이브 수",
+    "totalSize": "총 사용 공간",
+    "latestBackupAt": "최근 백업 시간",
+    "noBackup": "백업 없음",
+    "retentionPolicy": "자동 정리 보존 정책",
+    "retentionDays": "{days}일",
+    "disabled": "비활성화됨"
+  },
+  "search": {
+    "keyword": "키워드",
+    "placeholder": "파일 이름 또는 경로 검색",
+    "triggerNow": "지금 백업"
+  },
+  "table": {
+    "fileName": "파일 이름",
+    "latestProtected": "최신 · 보호됨",
+    "size": "크기",
+    "lastModified": "업로드 시간",
+    "format": "형식",
+    "etag": "ETag",
+    "actions": "작업",
+    "verify": "검증",
+    "download": "다운로드",
+    "delete": "삭제",
+    "protectedTip": "오삭제 방지 보호 정책: 최신 백업은 보호되어 삭제할 수 없습니다",
+    "deleteConfirmTitle": "이 백업 아카이브를 삭제하시겠습니까?",
+    "deleteConfirmOk": "삭제 확인",
+    "cancel": "취소",
+    "emptyText": "현재 프로젝트 도메인 backups/admin/ 아래에는 백업 아카이브가 없습니다. 오른쪽 상단의 \"지금 백업\"을 클릭하여 첫 스냅샷을 생성할 수 있습니다"
+  },
+  "messages": {
+    "downloadStarted": "백업 아카이브 다운로드가 시작되었습니다",
+    "downloadFailed": "다운로드에 실패했습니다. 권한을 확인하거나 잠시 후 다시 시도하세요",
+    "verifyFailed": "검증에 실패했습니다. 객체 스토리지 상태를 확인하세요",
+    "deleteSuccess": "백업 아카이브가 삭제되었습니다",
+    "deleteFailed": "삭제 실패 (최신 백업은 보호되어 삭제할 수 없습니다)",
+    "triggerSuccess": "백업이 완료되었습니다: {objectKey}",
+    "triggerFailed": "수동 백업에 실패했습니다. 데이터베이스와 객체 스토리지가 준비되었는지 확인하세요"
+  },
+  "triggerModal": {
+    "title": "수동으로 지금 백업",
+    "okText": "백업 시작",
+    "cancelText": "취소",
+    "nameLabel": "사용자 지정 이름 접두사 (선택 사항)",
+    "nameExtra": "비워 두면 기본값 manual-YYYYMMDD-HHMMSS이 사용됩니다. 영문자, 숫자, 하이픈, 밑줄만 허용되며 최대 48자입니다.",
+    "namePatternError": "영문자, 숫자, 하이픈, 밑줄만 허용됩니다 (1-48자)",
+    "namePlaceholder": "예: before-upgrade"
+  },
+  "verifyModal": {
+    "title": "백업 무결성 검증 결과",
+    "close": "닫기",
+    "validMessage": "검증 통과: 압축 패키지 구조와 핵심 테이블이 모두 갖추어졌습니다",
+    "invalidMessage": "검증 실패",
+    "objectKey": "객체 키",
+    "backupName": "백업 이름",
+    "exportedAt": "내보내기 시간",
+    "compressedSize": "압축 크기",
+    "rawSize": "압축 해제 후 크기",
+    "sha256": "SHA-256",
+    "tableName": "핵심 테이블 이름",
+    "rowCount": "레코드 수"
+  }
+}

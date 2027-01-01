@@ -1,0 +1,11 @@
+{
+  "moduleName": "メッセージカテゴリー",
+  "name": "カテゴリー名",
+  "code": "カテゴリーコード",
+  "parentId": "親ノード",
+  "button": {
+    "create": "カテゴリーの作成"
+  },
+  "sectionBasicInfo": "基本情報",
+  "sectionRemark": "備考"
+}

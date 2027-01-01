@@ -1,0 +1,14 @@
+{
+  "moduleName": "API リソース",
+  "path": "パス",
+  "method": "メソッド",
+  "module": "モジュール",
+  "moduleDescription": "モジュール説明",
+  "operation": "操作",
+  "button": {
+    "create": "API を作成",
+    "sync": "API を同期"
+  },
+  "sectionApiDef": "API定義",
+  "sectionModule": "所属モジュール"
+}

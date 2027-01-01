@@ -1,3 +1,4 @@
+import { preferences } from '@vben/preferences';
 import { apiClient } from '#/api/client';
 
 // ==============================
@@ -16,7 +17,7 @@ export async function generateAiContent(req: {
     scene: req.scene,
     topic: req.topic,
     context: req.context,
-    lang: req.lang ?? 'zh-CN',
+    lang: req.lang ?? preferences.app.locale ?? 'zh-CN',
     maxLength: req.maxLength,
   });
 }

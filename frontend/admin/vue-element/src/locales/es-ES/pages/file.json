@@ -1,0 +1,17 @@
+{
+  "moduleName": "Archivo",
+  "fileName": "Nombre de archivo",
+  "saveFileName": "Nombre del archivo guardado",
+  "fileDirectory": "Directorio",
+  "size": "Tamaño del archivo",
+  "provider": "Proveedor de almacenamiento",
+  "createdAt": "Fecha de creación",
+  "remark": "Nota",
+  "button": {
+    "upload": "Subir archivo"
+  },
+  "notification": {
+    "upload_success": "Subido correctamente",
+    "upload_failed": "Error al subir"
+  }
+}

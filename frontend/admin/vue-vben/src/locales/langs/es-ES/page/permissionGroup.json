@@ -1,0 +1,10 @@
+{
+  "moduleName": "Grupo de permisos",
+  "name": "Nombre del grupo",
+  "module": "Módulo de negocio",
+  "parentId": "Grupo superior",
+  "button": {
+    "create": "Crear grupo"
+  },
+  "moduleOther": "Otro"
+}

@@ -1,0 +1,7 @@
+{
+  "moduleName": "내부 메시지",
+  "internalMessage": "메시지 관리",
+  "internalMessageCreate": "새 메시지",
+  "internalMessageEdit": "메시지 편집",
+  "internalMessageCategory": "메시지 분류"
+}

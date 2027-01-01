@@ -1,0 +1,25 @@
+{
+  "moduleName": "Identifiant d'accès",
+  "name": "Nom de l'identifiant",
+  "namePlaceholder": "Saisissez le nom de l'identifiant (usage)",
+  "requiredName": "Saisissez le nom de l'identifiant",
+  "accessKey": "Access Key",
+  "status": "Statut",
+  "statusMap": {
+    "ON": "Activé",
+    "OFF": "Désactivé"
+  },
+  "expiresAt": "Date d'expiration",
+  "expiresAtHint": "Laisser vide pour une validité illimitée",
+  "lastUsedAt": "Dernière utilisation",
+  "secretDialogTitle": "Enregistrez immédiatement le secret (Secret)",
+  "secretDialogHint": "Le secret n'est affiché en clair qu'une seule fois ; le serveur ne conserve que son empreinte SHA-256 et il ne sera plus possible de le consulter après fermeture.",
+  "secretCopied": "Secret copié",
+  "resetSecret": "Réinitialiser le secret",
+  "resetSecretFor": "Cible de la réinitialisation",
+  "resetConfirm": "Générer un nouveau secret ? L'ancien secret est immédiatement invalidé ; les jetons déjà émis restent valides jusqu'à leur expiration.",
+  "resetSuccess": "Secret réinitialisé",
+  "resetFailed": "Échec de la réinitialisation",
+  "expired": "Expiré",
+  "copy": "Copier"
+}

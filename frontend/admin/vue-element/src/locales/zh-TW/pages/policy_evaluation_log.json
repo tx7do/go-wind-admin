@@ -1,0 +1,21 @@
+{
+  "moduleName": "策略評估日誌",
+  "result": "評估結果",
+  "requestMethod": "請求方法",
+  "requestPath": "請求路徑",
+  "userId": "使用者ID",
+  "permissionId": "權限ID",
+  "policyId": "策略ID",
+  "membershipId": "成員關係ID",
+  "tenantId": "租戶ID",
+  "ipAddress": "IP地址",
+  "traceId": "鏈路ID",
+  "createdAt": "建立時間",
+  "evaluationContext": "評估上下文",
+  "effectDetails": "生效詳情",
+  "scopeSql": "資料範圍SQL",
+  "logHash": "日誌雜湊",
+  "signature": "簽名",
+  "exportServerSuccess": "已開始下載",
+  "exportServerFailed": "服務端匯出失敗"
+}

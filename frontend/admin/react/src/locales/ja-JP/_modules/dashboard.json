@@ -1,0 +1,158 @@
+{
+  "analytics": {
+    "title": "データ分析",
+    "subtitle": "プラットフォームの稼働状況、ログインセキュリティ、操作監査の概要",
+    "range7d": "過去7日間",
+    "range14d": "過去14日間",
+    "range30d": "過去30日間",
+    "refresh": "更新",
+    "updatedAt": "{{time}}に更新",
+    "noData": "選択した期間にはデータがありません",
+    "vsYesterday": "前日比",
+    "newUsers7d": "過去7日間の新規追加{{count}}",
+    "successRate": "成功率{{rate}}",
+    "failedCount": "失敗{{count}}",
+    "tasksEnabled": "定期タスク{{enabled}} / {{total}}",
+    "seriesLoginSuccess": "ログイン成功",
+    "seriesLoginFailed": "ログイン失敗",
+    "seriesOperation": "操作監査",
+    "totalOperations": "合計操作数",
+    "loginSuccessRate": "成功率",
+    "topActiveUsers": "操作頻度の高いユーザー",
+    "topFailedIps": "異常なログイン失敗IP",
+    "timesUnit": "{{count}}回",
+    "failedBadge": "失敗{{count}}"
+  },
+  "stats": {
+    "users": "ユーザー数",
+    "visits": "アクセス数",
+    "downloads": "ダウンロード数",
+    "usage": "使用量",
+    "totalUsers": "総ユーザー数",
+    "totalVisits": "総アクセス数",
+    "totalDownloads": "総ダウンロード数",
+    "totalUsage": "総使用量",
+    "total": "合計",
+    "userCount": "合計ユーザー数",
+    "roleCount": "合計ロール数",
+    "tenantCount": "合計テナント数",
+    "enabledTasks": "有効なタスク",
+    "todayLoginCount": "今日のログイン",
+    "todayOperationCount": "今日の操作監査"
+  },
+  "charts": {
+    "visitTrend": "アクセス推移",
+    "monthlyVisits": "月間アクセス数",
+    "visitCount": "アクセス数",
+    "visitSource": "アクセス元",
+    "loginTrend": "ログインと操作のアクティビティ推移",
+    "operationActionDistribution": "操作タイプの分布",
+    "loginStatusDistribution": "ログイン状態の健全性"
+  },
+  "sources": {
+    "searchEngine": "検索エンジン",
+    "directAccess": "直接アクセス",
+    "emailMarketing": "メールマーケティング",
+    "allianceAdvertising": "アフィリエイト広告"
+  },
+  "categories": {
+    "outsourcing": "外部委託",
+    "remote": "リモート",
+    "customization": "カスタマイズ",
+    "technicalSupport": "技術サポート"
+  },
+  "devices": {
+    "webpage": "ウェブページ",
+    "other": "その他",
+    "thirdParty": "サードパーティ",
+    "client": "クライアント",
+    "ipad": "iPad",
+    "mobile": "モバイル"
+  },
+  "data": {
+    "visit": "アクセス",
+    "trend": "推移",
+    "monthlyVisitCount": "月間アクセス数"
+  },
+  "months": {
+    "jan": "1月",
+    "feb": "2月",
+    "mar": "3月",
+    "apr": "4月",
+    "may": "5月",
+    "jun": "6月",
+    "jul": "7月",
+    "aug": "8月",
+    "sep": "9月",
+    "oct": "10月",
+    "nov": "11月",
+    "dec": "12月"
+  },
+  "aiInsights": {
+    "title": "セキュリティと異常のインサイト",
+    "subtitle": "過去24時間の監査明細・行動パターンマイニング",
+    "generate": "スキャンを開始",
+    "regenerate": "再スキャン",
+    "empty": "「スキャンを開始」をクリックすると、AIが過去24時間の監査明細から異常パターンを検出します。",
+    "noAnomaly": "直近24時間に異常な行動パターンは検出されませんでした。",
+    "failed": "スキャンに失敗しました",
+    "assessment": "AI総合評価",
+    "alerts": {
+      "bruteForce": {
+        "title": "パスワード推測の疑い：アカウント{{username}}が24時間以内に{{count}}回ログインに失敗",
+        "detail": "直近の失敗のアクセス元IP：{{ip}}。本人の操作かどうかを確認し、必要に応じてパスワードを再設定し、アクセス元を一時的にブロックしてください。"
+      },
+      "nightOps": {
+        "title": "通常外の時間帯の操作：アカウント{{username}}が現地時間0〜6時に{{count}}回の操作を実行しました",
+        "detail": "深夜時間帯の操作は通常の活動パターンから外れています。計画された変更/運用保守の時間帯でない場合は、アカウント所有者に確認してください。"
+      },
+      "failedOps": {
+        "title": "操作失敗の集中：アカウント{{username}}が24時間以内に{{count}}回操作に失敗（合計{{total}}回）",
+        "detail": "連続した失敗は、権限不足または権限外アクセスの試行を示している可能性があります。操作ログで失敗したリソースと原因を確認してください。"
+      },
+      "sensitiveOps": {
+        "title": "{{count}}件のセンシティブな操作が検出されました（削除/エクスポート/権限変更）"
+      }
+    },
+    "generatedAt": "{{time}}に生成"
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "おはようございます",
+      "afternoon": "こんにちは",
+      "evening": "こんばんは",
+      "night": "夜遅くまでお疲れ様です",
+      "morningWith": "{{name}}さん、おはようございます",
+      "afternoonWith": "{{name}}さん、こんにちは",
+      "eveningWith": "{{name}}さん、こんばんは",
+      "nightWith": "{{name}}さん、夜遅くまでお疲れ様です"
+    },
+    "today": "今日は{{date}}です",
+    "quickAccess": {
+      "title": "クイックアクセス",
+      "subtitle": "よく使う管理ページにワンクリックでアクセス"
+    },
+    "myMessages": {
+      "title": "マイ内部メッセージ",
+      "unreadCount": "未読{{count}}件",
+      "viewAll": "すべて表示",
+      "empty": "メッセージはありません"
+    },
+    "mySessions": {
+      "title": "マイアクティブセッション",
+      "subtitle": "このアカウントでログイン中のデバイス",
+      "manage": "セッションを管理",
+      "empty": "アクティブなセッションはありません",
+      "current": "現在のデバイス"
+    },
+    "myTodos": {
+      "title": "マイタスク",
+      "subtitle": "自分の承認待ちのワークフロータスク",
+      "viewAll": "承認へ移動",
+      "empty": "承認待ちの項目はありません",
+      "pendingStatus": "承認待ち",
+      "instancePrefix": "インスタンス"
+    },
+    "goAnalytics": "データ分析"
+  }
+}

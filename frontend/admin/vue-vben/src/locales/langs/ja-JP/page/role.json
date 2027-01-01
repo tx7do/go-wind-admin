@@ -1,0 +1,43 @@
+{
+  "moduleName": "ロール",
+  "name": "ロール名",
+  "code": "ロール値",
+  "reservedCode": "このロール値はシステム予約済み（platform: / template: / tenant:manager）のため使用できません",
+  "description": "ロールの説明",
+  "isProtected": "組み込みロール",
+  "apis": "API を割り当て",
+  "permissions": "権限を割り当て",
+  "tenantName": "所属テナント",
+  "button": {
+    "create": "ロールを作成"
+  },
+  "dataScope": "データ権限スコープ",
+  "tenantSwitcherAllTenants": "プラットフォーム全体（デフォルト）",
+  "tenantSwitcherExitImpersonation": "テナント代理モードを終了",
+  "homePath": "デフォルトのホームルート",
+  "homePathPlaceholder": "このロールのユーザーがログイン後に表示されるページ（例：/dashboard）。空欄の場合はシステムのデフォルト",
+  "orgUnits": "許可する組織単位",
+  "fieldPerm": {
+    "title": "フィールド権限",
+    "userTitle": "フィールド権限（ユーザー）",
+    "roleTitle": "フィールド権限（ロール）",
+    "hint": "チェックしたフィールドは、このロールのユーザーには表示されません。一覧/詳細に表示されず、作成/編集での書き込みもできなくなります（再ログイン後に有効になります）。",
+    "field": {
+      "email": "メールアドレス",
+      "mobile": "電話番号",
+      "telephone": "固定電話",
+      "address": "住所",
+      "region": "地域",
+      "lastLoginAt": "最終ログイン日時",
+      "lastLoginIp": "最終ログインIP",
+      "permissions": "権限セット（ロールに紐付けられた権限のリスト）"
+    }
+  },
+  "parentName": "親ロール",
+  "parentId": "親ロール",
+  "parentIdPlaceholder": "親ロールを選択（任意）",
+  "permCapHint": "選択可能な権限は親ロールの許可範囲に絞り込まれています",
+  "permTrimConfirmTitle": "権限削減の確認",
+  "permTrimConfirmContent": "このロールには親ロールの許可範囲を超える権限が{count}件あり、保存時に削除されます。続行しますか？",
+  "searchPermPlaceholder": "権限グループや名称で検索..."
+}

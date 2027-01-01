@@ -1,0 +1,22 @@
+{
+  "moduleName": "Journaux d'autorisations",
+  "createdAt": "Date du journal",
+  "username": "Opérateur",
+  "requestId": "ID de requête",
+  "ipAddress": "Adresse IP",
+  "geoLocation": "Localisation géographique",
+  "operatorId": "ID de l'opérateur",
+  "operatorName": "Nom d'utilisateur de l'opérateur",
+  "targetType": "Type de cible",
+  "targetId": "ID de la cible",
+  "targetName": "Nom de la cible",
+  "action": "Action",
+  "reason": "Motif de modification",
+  "newValue": "Données après modification",
+  "oldValue": "Données avant modification",
+  "tenantId": "ID du locataire",
+  "logHash": "Hachage du journal",
+  "signature": "Signature numérique",
+  "sectionBasic": "Informations de base",
+  "sectionOther": "Autres informations"
+}

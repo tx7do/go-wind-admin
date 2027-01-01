@@ -1,0 +1,13 @@
+{
+  "moduleName": "로그인 정책",
+  "targetId": "대상 식별자",
+  "type": "제한 유형",
+  "method": "제한 방식",
+  "value": "제한 값",
+  "reason": "사유",
+  "createdAt": "생성일시",
+  "button": {
+    "create": "정책 생성",
+    "update": "정책 수정"
+  }
+}

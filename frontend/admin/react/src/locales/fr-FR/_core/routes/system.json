@@ -1,0 +1,16 @@
+{
+  "accessKeys": "Identifiants OpenAPI",
+  "backupArchives": "Archives de sauvegarde",
+  "configs": "Gestion des paramètres",
+  "dict": "Gestion des dictionnaires",
+  "files": "Gestion des fichiers",
+  "languages": "Gestion des langues",
+  "login-policies": "Politiques de connexion",
+  "monitor-alerts": "Alertes de surveillance",
+  "online-sessions": "Utilisateurs en ligne",
+  "print-templates": "Modèles d'impression",
+  "scripts": "Gestion des scripts",
+  "server-monitor": "Surveillance du serveur",
+  "system": "Gestion du système",
+  "tasks": "Gestion des tâches"
+}

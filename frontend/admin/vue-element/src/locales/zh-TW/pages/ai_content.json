@@ -1,0 +1,7 @@
+{
+  "moduleName": "AI 內容生成",
+  "button": "AI 生成",
+  "generateNow": "生成",
+  "topicPlaceholder": "輸入主題或關鍵詞",
+  "failed": "AI 生成失敗"
+}

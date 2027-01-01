@@ -1,0 +1,7 @@
+{
+  "notification": "通知管理",
+  "notification-channels": "通知チャネル",
+  "notification-deliveries": "通知配信記録",
+  "notification-rules": "通知ルーティングルール",
+  "notification-templates": "通知テンプレート"
+}

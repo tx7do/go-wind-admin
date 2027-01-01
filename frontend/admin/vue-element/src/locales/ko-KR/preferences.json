@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "라이트",
+    "dark": "다크",
+    "auto": "자동"
+  },
+  "title": "환경설정",
+  "subtitle": "작업 공간 맞춤 설정",
+  "actions": {
+    "reset": "환경설정 초기화",
+    "close": "닫기",
+    "copySettings": "환경설정 복사",
+    "copyPreferencesSuccess": "복사되었습니다. 환경설정 변경 내용이 클립보드에 저장되었습니다",
+    "copyPreferencesFailed": "복사 실패: 클립보드를 사용할 수 없습니다",
+    "clearCacheAndLogout": "캐시 삭제 후 로그아웃"
+  },
+  "tabs": {
+    "appearance": "외관",
+    "layout": "레이아웃",
+    "shortcut": "단축키",
+    "general": "일반"
+  },
+  "appearance": {
+    "theme": "테마 모드",
+    "lightMode": "라이트",
+    "darkMode": "다크",
+    "followSystem": "시스템 설정 따르기",
+    "darkSidebar": "다크 사이드바",
+    "darkHeader": "다크 헤더",
+    "builtinThemes": "기본 제공 테마",
+    "radius": "모서리 둥글기",
+    "other": "기타",
+    "colorWeakMode": "색약 모드",
+    "colorGrayMode": "그레이 모드",
+    "themes": {
+      "default": "기본 블루",
+      "violet": "바이올렛",
+      "pink": "분홍색",
+      "yellow": "노란색",
+      "skyBlue": "하늘색",
+      "green": "초록색",
+      "zinc": "아연 회색",
+      "deepGreen": "진녹색",
+      "deepBlue": "진파란색",
+      "orange": "주황색",
+      "rose": "로즈",
+      "neutral": "중성색",
+      "slate": "슬레이트",
+      "gray": "회색",
+      "red": "빨간색",
+      "stone": "스톤",
+      "custom": "사용자 지정"
+    }
+  },
+  "general": {
+    "general": "일반",
+    "language": "언어",
+    "dynamicTitle": "동적 제목",
+    "watermark": "워터마크",
+    "checkUpdates": "업데이트 확인",
+    "checkUpdatesTitle": "새 버전 사용 가능",
+    "checkUpdatesDescription": "새로고침을 클릭하여 최신 버전을 받으세요",
+    "animation": "애니메이션",
+    "progressBar": "진행률 표시줄",
+    "loading": "로딩 애니메이션",
+    "pageTransition": "페이지 전환",
+    "transitions": {
+      "fade": "페이드",
+      "fadeDown": "아래로 페이드 인",
+      "fadeSlide": "슬라이드 페이드",
+      "fadeUp": "위로 페이드 인"
+    },
+    "languages": {
+      "zhCN": "중국어 간체",
+      "enUS": "English",
+      "zhTW": "중국어 번체",
+      "jaJP": "일본어",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "전역 단축키",
+    "shortcutKeys": "단축키",
+    "globalSearch": "전역 검색",
+    "logout": "로그아웃",
+    "lockScreen": "화면 잠금"
+  },
+  "layout": {
+    "modes": {
+      "title": "레이아웃 모드",
+      "sidebarNav": "사이드바 내비게이션",
+      "sidebarMixedNav": "사이드바 혼합 내비게이션",
+      "headerNav": "상단 내비게이션",
+      "mixedNav": "혼합 내비게이션",
+      "fullContent": "전체 화면 콘텐츠"
+    },
+    "contentModes": {
+      "title": "콘텐츠 너비",
+      "wide": "와이드",
+      "compact": "조밀하게"
+    },
+    "sidebar": "사이드바",
+    "showSidebar": "사이드바 표시",
+    "collapseMenu": "메뉴 접기",
+    "collapseShowTitle": "접힌 상태에서 제목 표시",
+    "width": "너비",
+    "header": "헤더",
+    "showHeader": "헤더 표시",
+    "mode": "모드",
+    "headerModes": {
+      "fixed": "고정",
+      "auto": "자동",
+      "static": "정적"
+    },
+    "navigationMenu": "내비게이션 메뉴",
+    "menuStyle": "메뉴 스타일",
+    "menuStyles": {
+      "rounded": "둥글게",
+      "plain": "심플"
+    },
+    "menuSplit": "메뉴 분할",
+    "accordionMode": "아코디언 모드",
+    "breadcrumb": "브레드크럼",
+    "enableBreadcrumb": "브레드크럼 활성화",
+    "hideWhenOnlyOne": "항목이 하나일 때 숨기기",
+    "showIcon": "아이콘 표시",
+    "showHomeButton": "홈 버튼 표시",
+    "breadcrumbStyle": "브레드크럼 스타일",
+    "breadcrumbStyles": {
+      "normal": "기본",
+      "background": "배경"
+    },
+    "tabbar": "탭 바",
+    "enableTabbar": "탭 바 활성화",
+    "persistTabs": "탭 유지",
+    "draggableSort": "드래그하여 정렬",
+    "showTabbarIcon": "탭 아이콘 표시",
+    "showMoreButton": "더보기 버튼 표시",
+    "showMaximizeButton": "최대화 버튼 표시",
+    "tabbarStyle": "탭 바 스타일",
+    "tabbarStyles": {
+      "chrome": "Chrome 스타일",
+      "card": "카드",
+      "brisk": "경쾌함",
+      "plain": "심플"
+    },
+    "widgets": "위젯",
+    "globalSearch": "전역 검색",
+    "themeToggle": "테마 전환",
+    "languageToggle": "언어 전환",
+    "fullscreen": "전체 화면",
+    "notification": "알림",
+    "lockScreen": "화면 잠금",
+    "sidebarToggle": "사이드바 전환",
+    "refresh": "새로고침",
+    "preferencesPosition": "환경설정 버튼 위치",
+    "positions": {
+      "auto": "자동",
+      "fixed": "고정",
+      "hidden": "숨기기"
+    },
+    "footer": "푸터",
+    "showFooter": "푸터 표시",
+    "fixedAtBottom": "하단에 고정",
+    "copyright": "저작권",
+    "enableCopyright": "저작권 표시 활성화",
+    "companyName": "회사명",
+    "companySite": "회사 웹사이트",
+    "date": "날짜",
+    "icpNumber": "등록 번호",
+    "icpLink": "등록 링크"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "새로고침",
+      "close": "닫기",
+      "closeOther": "다른 탭 닫기",
+      "closeLeft": "왼쪽 탭 닫기",
+      "closeRight": "오른쪽 탭 닫기",
+      "closeAll": "모두 닫기",
+      "pin": "탭 고정",
+      "unpin": "고정 해제",
+      "maximize": "최대화",
+      "restoreMaximize": "최대화 종료",
+      "openInNewWindow": "새 창에서 열기"
+    }
+  }
+}

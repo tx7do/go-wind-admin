@@ -1,0 +1,18 @@
+{
+  "moduleName": "Archivo",
+  "fileName": "Nombre de archivo original",
+  "saveFileName": "Nombre guardado",
+  "bucketName": "Bucket",
+  "fileDirectory": "Directorio",
+  "provider": "Proveedor OSS",
+  "fileGuid": "GUID",
+  "extension": "Extensión",
+  "size": "Tamaño",
+  "createdBy": "Subido por",
+  "createdAt": "Fecha de subida",
+  "button": {
+    "create": "Crear archivo",
+    "upload": "Subir archivo",
+    "download": "Descargar archivo"
+  }
+}

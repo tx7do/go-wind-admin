@@ -1,0 +1,23 @@
+{
+  "moduleName": "정책 평가 로그",
+  "createdAt": "로그 시간",
+  "result": "결과",
+  "policyId": "정책 ID",
+  "permissionId": "권한 ID",
+  "userId": "사용자 ID",
+  "membershipId": "멤버십 ID",
+  "requestMethod": "요청 메서드",
+  "requestPath": "요청 경로",
+  "tenantId": "테넌트 ID",
+  "ipAddress": "IP 주소",
+  "traceId": "추적 ID",
+  "effectDetails": "효과 상세",
+  "evaluationContext": "평가 컨텍스트",
+  "scopeSql": "생성된 SQL 조건",
+  "logHash": "로그 해시",
+  "signature": "전자 서명",
+  "sectionBasic": "기본 정보",
+  "sectionOther": "기타 정보",
+  "resultPass": "허용",
+  "resultDenied": "거부"
+}

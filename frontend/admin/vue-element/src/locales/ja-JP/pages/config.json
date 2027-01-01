@@ -1,0 +1,10 @@
+{
+  "moduleName": "パラメーター",
+  "name": "パラメーター名",
+  "key": "パラメーターキー",
+  "value": "パラメーター値",
+  "valueType": "値のタイプ",
+  "isBuiltIn": "組み込みパラメーター",
+  "builtInTag": "組み込み",
+  "customTag": "カスタム"
+}

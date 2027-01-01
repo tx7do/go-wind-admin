@@ -1,0 +1,23 @@
+{
+  "moduleName": "操作ログ",
+  "createdAt": "ログ日時",
+  "username": "操作者名",
+  "resourceType": "リソースタイプ",
+  "resourceId": "リソースID",
+  "action": "アクション",
+  "beforeData": "変更前のデータ",
+  "afterData": "変更後のデータ",
+  "sensitiveLevel": "機密レベル",
+  "requestId": "リクエストID",
+  "success": "操作ステータス",
+  "ipAddress": "IPアドレス",
+  "geoLocation": "地理位置",
+  "failureReason": "失敗理由",
+  "userId": "操作者 ID",
+  "tenantName": "テナント名",
+  "traceId": "トレース ID",
+  "logHash": "ログハッシュ",
+  "signature": "デジタル署名",
+  "sectionBasic": "基本情報",
+  "sectionOther": "その他の情報"
+}

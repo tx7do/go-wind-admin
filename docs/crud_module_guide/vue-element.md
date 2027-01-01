@@ -21,13 +21,13 @@ Stack: Vue 3.5 + Vite + TypeScript + Element Plus 2 + vxe-table 4 + Pinia 3 + @t
 1. `src/api/composables/<entity>.ts` — hooks + enum utils
 2. `src/pages/app/<group>/<entity>/index.vue` — list page
 3. `src/pages/app/<group>/<entity>/<entity>-drawer.vue` — drawer form
-4. `src/locales/zh-CN/pages/<entity>.json` — page copy
-5. `src/locales/en-US/pages/<entity>.json` — English mirror
+4. `src/locales/zh-CN/pages/<entity>.json` — page copy (source language)
+5. the same file under the other six locale dirs (`en-US`, `zh-TW`, `ja-JP`, `ko-KR`, `es-ES`, `fr-FR`) — all 7 must carry every key (`node scripts/check-locales.mjs`)
 
 **Edit (4):**
 6. `src/api/composables/index.ts` — add `export * from "./<entity>";` (only manual registration)
-7. `src/locales/zh-CN/routes/<group>.json` + `en-US/routes/<group>.json` — add menu title key (per-group file)
-8. `src/locales/zh-CN/enum.json` + `en-US/enum.json` — add per-module enum values (if any)
+7. `src/locales/zh-CN/routes/<group>.json` + the other six locale dirs — add menu title key (per-group file; 7 locales)
+8. `src/locales/<lang>/enum.json` (7 locales) — add per-module enum values (if any)
 9. Route file (see Step 5)
 
 `src/api/client.ts` is **never edited** — `apiClient.<entity>Service` is generated.
@@ -254,7 +254,7 @@ For complex forms (tree selection, multi-step), hand-roll state and `handleSubmi
 ```
 Namespace = `pages.<entity>` (path-derived). `$t('pages.<entity>.name')` reads it. Page `<script setup>` and `<template>` use `$t`; composables use `t = i18n.global.t`.
 
-Edit `src/locales/zh-CN/routes/<group>.json` (and en-US): add the menu key (e.g. `"<entity>": "<中文>管理"`). One file per functional domain — these are merged into the single `routes` namespace by `src/locales/index.ts` (slash-key denormalization). Edit `enum.json` similarly for any new enum values, under `enum.<entity>.<type>.<VALUE>`.
+Edit `src/locales/zh-CN/routes/<group>.json` (and the six other locale dirs): add the menu key (e.g. `"<entity>": "<中文>管理"`). One file per functional domain — these are merged into the single `routes` namespace by `src/locales/index.ts` (slash-key denormalization). Edit `enum.json` similarly for any new enum values, under `enum.<entity>.<type>.<VALUE>`.
 
 `common.json` already has `button.*`, `table.*`, `placeholder.*`, `validation.*`, `notification.*`, `modal.*`, `section.*` — reuse, don't redefine.
 

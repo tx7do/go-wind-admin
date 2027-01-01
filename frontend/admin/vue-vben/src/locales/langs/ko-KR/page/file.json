@@ -1,0 +1,18 @@
+{
+  "moduleName": "파일",
+  "fileName": "원본 파일명",
+  "saveFileName": "저장 파일명",
+  "bucketName": "버킷",
+  "fileDirectory": "디렉터리",
+  "provider": "OSS 제공업체",
+  "fileGuid": "GUID",
+  "extension": "확장자",
+  "size": "크기",
+  "createdBy": "업로더",
+  "createdAt": "업로드 시간",
+  "button": {
+    "create": "파일 생성",
+    "upload": "파일 업로드",
+    "download": "파일 다운로드"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Détails de l'utilisateur",
+  "title": "Détails de l'utilisateur",
+  "tab": {
+    "basicInfo": "Informations de base",
+    "apiAuditLog": "Journal d'audit API",
+    "internalMessage": "Messages internes"
+  },
+  "desc": {
+    "username": "Nom d'utilisateur",
+    "realname": "Nom réel",
+    "nickname": "Surnom",
+    "gender": "Genre",
+    "roleNames": "Rôles",
+    "mobile": "Téléphone mobile",
+    "email": "E-mail",
+    "region": "Région",
+    "address": "Adresse",
+    "tenantName": "Locataire",
+    "orgUnitName": "Organisation",
+    "positionName": "Poste",
+    "createdAt": "Créé le",
+    "lastLoginAt": "Dernière connexion",
+    "lastLoginIp": "Dernière IP de connexion"
+  },
+  "button": {
+    "banAccount": "Désactiver le compte",
+    "editPassword": "Modifier le mot de passe"
+  },
+  "banConfirmTitle": "Confirmer la désactivation",
+  "banConfirmDesc": "Voulez-vous vraiment désactiver cet utilisateur ?",
+  "banSuccess": "Compte désactivé",
+  "banFailed": "Échec de la désactivation du compte",
+  "editPasswordTitle": "Modifier le mot de passe",
+  "newPassword": "Nouveau mot de passe",
+  "newPasswordPlaceholder": "Veuillez saisir le nouveau mot de passe",
+  "confirmPassword": "Confirmer le mot de passe",
+  "confirmPasswordPlaceholder": "Veuillez saisir à nouveau le nouveau mot de passe",
+  "passwordMismatch": "Les deux mots de passe ne correspondent pas",
+  "editPasswordSuccess": "Mot de passe modifié avec succès",
+  "editPasswordFailed": "Échec de la modification du mot de passe"
+}

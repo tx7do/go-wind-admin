@@ -1,0 +1,10 @@
+{
+  "moduleName": "Groupe d'autorisations",
+  "name": "Nom du groupe",
+  "module": "Module métier",
+  "parentId": "Groupe parent",
+  "button": {
+    "create": "Créer un groupe"
+  },
+  "moduleOther": "Autre"
+}

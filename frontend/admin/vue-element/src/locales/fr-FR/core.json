@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Changer de thème",
+  "languageToggle": "Changer de langue",
+  "sizeSelect": {
+    "tooltip": "Taille des composants",
+    "default": "Par défaut",
+    "small": "Compact",
+    "message": {
+      "success": "Basculement réussi"
+    }
+  },
+  "theme": {
+    "light": "Clair",
+    "dark": "Sombre",
+    "auto": "Auto"
+  },
+  "title": "Système de gestion d'entreprise",
+  "subtitle": "Des solutions de gestion sécurisées, efficaces et évolutives pour accélérer la transformation numérique et la croissance de votre entreprise.",
+  "features": {
+    "badge": "Prêt pour l'entreprise",
+    "item1": "Authentification unifiée et gestion des autorisations",
+    "item2": "Mode multi-locataire avec isolation des données",
+    "item3": "Sécurité des données et journal d'audit",
+    "item4": "Évolutivité flexible et architecture haute disponibilité"
+  },
+  "brand": {
+    "version": "Version",
+    "multiTenant": "Multi-locataire"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Système d'administration GoWind",
+    "brandDesc": "Système d'administration d'entreprise prêt à l'emploi",
+    "welcomeTitle": "Bon retour",
+    "welcomeSubtitle": "Veuillez saisir vos identifiants pour vous connecter au système",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Connexion",
+    "username": "Nom d'utilisateur / E-mail / Mobile",
+    "usernameLabel": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "passwordLabel": "Mot de passe",
+    "tenantCode": "Code locataire (laisser vide pour la plateforme)",
+    "tenantCodeLabel": "Code locataire",
+    "tenantCodePlaceholder": "Saisissez le code du locataire",
+    "platformLogin": "Connexion plateforme",
+    "tenantLogin": "Connexion locataire",
+    "contactAdminHint": "Pour créer ou modifier un compte, veuillez contacter l'administrateur système",
+    "brandFeatureTenant": "Isolation multi-locataires",
+    "brandFeatureRbac": "Autorisations fines",
+    "brandFeatureAi": "Assistant IA",
+    "brandFeatureAudit": "Audit de bout en bout",
+    "captchaCode": "Code de vérification",
+    "captchaRefresh": "Cliquer pour actualiser le captcha",
+    "capsLock": "Verr. Maj activé",
+    "rememberMe": "Mémoriser le compte",
+    "forgetPassword": "Mot de passe oublié ?",
+    "noAccount": "Vous n'avez pas de compte ?",
+    "reg": "S'inscrire",
+    "otherLoginMethods": "Autres méthodes de connexion",
+    "agree": "J'ai lu et j'accepte",
+    "userAgreement": "Conditions d'utilisation",
+    "mfaTitle": "Authentification multifacteur",
+    "mfaDesc": "Saisissez le code de vérification à 6 chiffres affiché dans votre application d'authentification pour continuer.",
+    "mfaCodePlaceholder": "Saisissez le code à 6 chiffres",
+    "mfaCodeRequired": "Saisissez le code de vérification",
+    "mfaCodeFormatError": "Le code de vérification doit comporter 6 chiffres",
+    "mfaVerify": "Vérifier",
+    "mfaCancel": "Annuler",
+    "mfaVerifyFailed": "Échec de la vérification MFA",
+    "mfaNotRequired": "Aucune vérification MFA en cours",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotDesc": "Saisissez l'e-mail ou le téléphone portable associé, nous vous enverrons un code de vérification",
+    "forgotIdentifierLabel": "E-mail / Téléphone portable",
+    "forgotIdentifierPlaceholder": "Saisissez l'e-mail ou le téléphone portable associé",
+    "forgotIdentifierRequired": "Saisissez l'e-mail ou le téléphone portable associé",
+    "forgotSendCode": "Envoyer le code de vérification",
+    "forgotCodeSent": "Code de vérification envoyé, veuillez consulter votre boîte e-mail ou vos SMS",
+    "forgotSendFailed": "Échec de l'envoi du code de vérification",
+    "forgotCodeLabel": "Code de vérification",
+    "forgotCodePlaceholder": "Saisissez le code de vérification",
+    "forgotCodeRequired": "Saisissez le code de vérification",
+    "forgotNewPasswordLabel": "Nouveau mot de passe",
+    "forgotNewPasswordPlaceholder": "Saisissez le nouveau mot de passe",
+    "forgotNewPasswordRequired": "Saisissez le nouveau mot de passe",
+    "forgotReset": "Réinitialiser le mot de passe",
+    "forgotResetSuccess": "Mot de passe réinitialisé, veuillez vous connecter avec le nouveau mot de passe",
+    "forgotResetFailed": "Échec de la réinitialisation du mot de passe",
+    "forgotBackToLogin": "Retour à la connexion",
+    "message": {
+      "tenantCode": {
+        "required": "Saisissez le code du locataire"
+      },
+      "username": {
+        "required": "Saisissez le nom d'utilisateur"
+      },
+      "password": {
+        "required": "Veuillez saisir le mot de passe",
+        "min": "Le mot de passe doit contenir au moins 6 caractères",
+        "confirm": "Veuillez confirmer le mot de passe",
+        "inconformity": "Les mots de passe ne correspondent pas"
+      },
+      "captchaCode": {
+        "required": "Saisissez le code de vérification"
+      }
+    }
+  },
+  "notice": {
+    "title": "Boîte de réception",
+    "empty": "Aucun message",
+    "markAllRead": "Tout marquer comme lu",
+    "unreadCount": "{count} non lus",
+    "markAllReadSuccess": "Tous les messages ont été marqués comme lus",
+    "markAllReadFailed": "Échec du marquage de tous les messages comme lus",
+    "viewAll": "Accéder à la boîte de réception",
+    "detail": "Détails de la notification"
+  },
+  "resetPwd": {
+    "resetPassword": "Réinitialiser le mot de passe",
+    "thinkOfPasswd": "Vous vous souvenez de votre mot de passe ?",
+    "login": "Connexion"
+  },
+  "authentication": {
+    "loginSuccess": "Connexions réussies",
+    "loginSuccessDesc": "Bon retour",
+    "loginFailed": "Connexions échouées",
+    "loginFailedDesc": "Nom d'utilisateur ou mot de passe incorrect"
+  },
+  "fallback": {
+    "unauthorized": "Non autorisé",
+    "unauthorizedDesc": "Désolé, votre session a expiré, veuillez vous reconnecter",
+    "forbidden": "Accès interdit",
+    "forbiddenDesc": "Désolé, vous n'avez pas l'autorisation d'accéder à cette page",
+    "pageNotFound": "Page introuvable",
+    "pageNotFoundDesc": "Désolé, la page que vous demandez n'existe pas",
+    "internalError": "Erreur serveur",
+    "internalErrorDesc": "Désolé, une erreur serveur est survenue",
+    "comingSoon": "Bientôt disponible",
+    "offlineError": "Réseau déconnecté",
+    "offlineErrorDesc": "Votre connexion réseau est interrompue, veuillez vérifier vos paramètres réseau",
+    "http": {
+      "networkError": "Erreur réseau, veuillez réessayer plus tard",
+      "requestTimeout": "Délai d'attente dépassé, veuillez réessayer plus tard",
+      "badRequest": "Requête invalide",
+      "unauthorized": "Non autorisé, veuillez vous reconnecter",
+      "forbidden": "Accès interdit",
+      "notFound": "Ressource introuvable",
+      "internalServerError": "Erreur interne du serveur"
+    }
+  },
+  "sso": {
+    "title": "Callback SSO",
+    "failed": "Échec de la connexion SSO",
+    "backToLogin": "Retour à la page de connexion",
+    "redirecting": "Connexion SSO en cours, redirection imminente…",
+    "missingParams": "Paramètre code ou state manquant dans le rappel",
+    "button": "Se connecter avec un compte SSO",
+    "or": "OU"
+  }
+}

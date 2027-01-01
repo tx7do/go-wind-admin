@@ -1,0 +1,18 @@
+{
+  "moduleName": "ファイル",
+  "fileName": "元ファイル名",
+  "saveFileName": "保存名",
+  "bucketName": "バケット",
+  "fileDirectory": "ディレクトリ",
+  "provider": "OSS プロバイダー",
+  "fileGuid": "GUID",
+  "extension": "ファイル拡張子",
+  "size": "サイズ",
+  "createdBy": "アップロード者",
+  "createdAt": "アップロード日時",
+  "button": {
+    "create": "ファイルを作成",
+    "upload": "ファイルをアップロード",
+    "download": "ファイルをダウンロード"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "theme": {
+    "light": "ライト",
+    "dark": "ダーク",
+    "auto": "自動"
+  },
+  "title": "環境設定",
+  "subtitle": "ワークスペースをカスタマイズ",
+  "actions": {
+    "reset": "環境設定をリセット",
+    "close": "閉じる",
+    "copySettings": "環境設定をコピー",
+    "copyPreferencesSuccess": "コピーしました。環境設定の差分をクリップボードに書き込みました",
+    "copyPreferencesFailed": "コピーに失敗しました。クリップボードが利用できません",
+    "clearCacheAndLogout": "キャッシュをクリアしてログアウト"
+  },
+  "tabs": {
+    "appearance": "外観",
+    "layout": "レイアウト",
+    "shortcut": "ショートカット",
+    "general": "一般"
+  },
+  "appearance": {
+    "theme": "テーマモード",
+    "lightMode": "ライト",
+    "darkMode": "ダーク",
+    "followSystem": "システムに従う",
+    "darkSidebar": "ダークサイドバー",
+    "darkHeader": "ダークヘッダー",
+    "builtinThemes": "内蔵テーマ",
+    "radius": "角丸",
+    "other": "その他",
+    "colorWeakMode": "色覚補助モード",
+    "colorGrayMode": "グレースケールモード",
+    "themes": {
+      "default": "デフォルトブルー",
+      "violet": "バイオレット",
+      "pink": "ピンク",
+      "yellow": "イエロー",
+      "skyBlue": "スカイブルー",
+      "green": "グリーン",
+      "zinc": "ジンク",
+      "deepGreen": "ディープグリーン",
+      "deepBlue": "ディープブルー",
+      "orange": "オレンジ",
+      "rose": "ローズ",
+      "neutral": "ニュートラル",
+      "slate": "スレート",
+      "gray": "グレー",
+      "red": "レッド",
+      "stone": "ストーン",
+      "custom": "カスタム"
+    }
+  },
+  "general": {
+    "general": "一般",
+    "language": "言語",
+    "dynamicTitle": "動的タイトル",
+    "watermark": "透かし",
+    "checkUpdates": "更新を確認",
+    "checkUpdatesTitle": "新しいバージョンが利用可能",
+    "checkUpdatesDescription": "クリックして更新し、最新バージョンを取得してください",
+    "animation": "アニメーション",
+    "progressBar": "プログレスバー",
+    "loading": "読み込みアニメーション",
+    "pageTransition": "ページ遷移",
+    "transitions": {
+      "fade": "フェード",
+      "fadeDown": "下へフェードイン",
+      "fadeSlide": "スライドフェード",
+      "fadeUp": "上へフェードイン"
+    },
+    "languages": {
+      "zhCN": "简体中文",
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "koKR": "한국어",
+      "esES": "Español",
+      "frFR": "Français"
+    }
+  },
+  "shortcut": {
+    "global": "グローバルショートカット",
+    "shortcutKeys": "ショートカット",
+    "globalSearch": "グローバル検索",
+    "logout": "ログアウト",
+    "lockScreen": "画面ロック"
+  },
+  "layout": {
+    "modes": {
+      "title": "レイアウトモード",
+      "sidebarNav": "サイドバーナビゲーション",
+      "sidebarMixedNav": "サイドバー混合ナビゲーション",
+      "headerNav": "上部ナビゲーション",
+      "mixedNav": "混合ナビゲーション",
+      "fullContent": "コンテンツ全画面"
+    },
+    "contentModes": {
+      "title": "コンテンツ幅",
+      "wide": "ワイド",
+      "compact": "コンパクト"
+    },
+    "sidebar": "サイドバー",
+    "showSidebar": "サイドバーを表示",
+    "collapseMenu": "メニューを折りたたむ",
+    "collapseShowTitle": "折りたたみ時にタイトルを表示",
+    "width": "幅",
+    "header": "ヘッダー",
+    "showHeader": "ヘッダーを表示",
+    "mode": "モード",
+    "headerModes": {
+      "fixed": "固定",
+      "auto": "自動",
+      "static": "静的"
+    },
+    "navigationMenu": "ナビゲーションメニュー",
+    "menuStyle": "メニュースタイル",
+    "menuStyles": {
+      "rounded": "丸め",
+      "plain": "プレーン"
+    },
+    "menuSplit": "メニュー分割",
+    "accordionMode": "アコーディオンモード",
+    "breadcrumb": "パンくずリスト",
+    "enableBreadcrumb": "パンくずリストを有効化",
+    "hideWhenOnlyOne": "1項目のみの場合に非表示",
+    "showIcon": "アイコンを表示",
+    "showHomeButton": "ホームボタンを表示",
+    "breadcrumbStyle": "パンくずリストスタイル",
+    "breadcrumbStyles": {
+      "normal": "デフォルト",
+      "background": "背景"
+    },
+    "tabbar": "タブバー",
+    "enableTabbar": "タブバーを有効化",
+    "persistTabs": "タブを永続化",
+    "draggableSort": "ドラッグ並び替え",
+    "showTabbarIcon": "タブアイコンを表示",
+    "showMoreButton": "詳細ボタンを表示",
+    "showMaximizeButton": "最大化ボタンを表示",
+    "tabbarStyle": "タブバースタイル",
+    "tabbarStyles": {
+      "chrome": "Chrome スタイル",
+      "card": "カード",
+      "brisk": "軽快",
+      "plain": "プレーン"
+    },
+    "widgets": "ウィジェット",
+    "globalSearch": "グローバル検索",
+    "themeToggle": "テーマ切替",
+    "languageToggle": "言語切替",
+    "fullscreen": "全画面",
+    "notification": "通知",
+    "lockScreen": "画面ロック",
+    "sidebarToggle": "サイドバー切替",
+    "refresh": "更新",
+    "preferencesPosition": "環境設定ボタン位置",
+    "positions": {
+      "auto": "自動",
+      "fixed": "固定",
+      "hidden": "非表示"
+    },
+    "footer": "フッター",
+    "showFooter": "フッターを表示",
+    "fixedAtBottom": "下部に固定",
+    "copyright": "著作権",
+    "enableCopyright": "著作権表示を有効化",
+    "companyName": "会社名",
+    "companySite": "会社ウェブサイト",
+    "date": "日付",
+    "icpNumber": "ICP 届出番号",
+    "icpLink": "ICP 届出リンク"
+  },
+  "tabbar": {
+    "contextMenu": {
+      "reload": "更新",
+      "close": "閉じる",
+      "closeOther": "その他を閉じる",
+      "closeLeft": "左側を閉じる",
+      "closeRight": "右側を閉じる",
+      "closeAll": "すべて閉じる",
+      "pin": "タブを固定",
+      "unpin": "固定を解除",
+      "maximize": "最大化",
+      "restoreMaximize": "最大化を終了",
+      "openInNewWindow": "新しいウィンドウで開く"
+    }
+  }
+}

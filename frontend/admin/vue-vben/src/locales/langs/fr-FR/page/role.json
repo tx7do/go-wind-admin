@@ -1,0 +1,43 @@
+{
+  "moduleName": "Rôles",
+  "name": "Nom du rôle",
+  "code": "Valeur du rôle",
+  "reservedCode": "Cette valeur de rôle est réservée par le système (platform: / template: / tenant:manager)",
+  "description": "Description du rôle",
+  "isProtected": "Rôle intégré",
+  "apis": "API attribuées",
+  "permissions": "Attribuer des autorisations",
+  "tenantName": "Locataire",
+  "button": {
+    "create": "Créer un rôle"
+  },
+  "dataScope": "Portée des autorisations de données",
+  "tenantSwitcherAllTenants": "Toute la plateforme (par défaut)",
+  "tenantSwitcherExitImpersonation": "Quitter l'impersonation de locataire",
+  "homePath": "Route d'accueil par défaut",
+  "homePathPlaceholder": "Page d'arrivée des utilisateurs de ce rôle après connexion, ex. /dashboard ; vide = valeur par défaut du système",
+  "orgUnits": "Unités organisationnelles autorisées",
+  "fieldPerm": {
+    "title": "Autorisations de champ",
+    "userTitle": "Autorisations de champ (Utilisateur)",
+    "roleTitle": "Autorisations de champ (Rôle)",
+    "hint": "Les champs cochés sont invisibles pour les utilisateurs ayant ce rôle : ils ne s'affichent plus dans la liste ni dans les détails et ne peuvent pas être renseignés lors de la création ou de la modification (prise d'effet après reconnexion).",
+    "field": {
+      "email": "E-mail",
+      "mobile": "Téléphone portable",
+      "telephone": "Téléphone fixe",
+      "address": "Adresse",
+      "region": "Région",
+      "lastLoginAt": "Dernière connexion",
+      "lastLoginIp": "Dernière IP de connexion",
+      "permissions": "Ensemble d'autorisations (liste des autorisations liées au rôle)"
+    }
+  },
+  "parentName": "Rôle parent",
+  "parentId": "Rôle parent",
+  "parentIdPlaceholder": "Sélectionnez un rôle parent (facultatif)",
+  "permCapHint": "Les autorisations sélectionnables sont limitées au périmètre accordé au rôle parent",
+  "permTrimConfirmTitle": "Confirmation de restriction des autorisations",
+  "permTrimConfirmContent": "{count} autorisations de ce rôle dépassent le périmètre accordé au rôle parent et seront supprimées après enregistrement. Continuer ?",
+  "searchPermPlaceholder": "Rechercher un groupe d'autorisations ou un nom..."
+}

@@ -1,0 +1,162 @@
+{
+  "themeToggle": "Tema",
+  "languageToggle": "Cambio de idioma",
+  "sizeSelect": {
+    "tooltip": "Tamaño de componente",
+    "default": "Predeterminado",
+    "small": "Compacto",
+    "message": {
+      "success": "Cambio realizado correctamente"
+    }
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "auto": "Automático"
+  },
+  "title": "Sistema de gestión empresarial",
+  "subtitle": "Ofrecemos soluciones de gestión seguras, eficientes y escalables para impulsar la transformación digital y el crecimiento empresarial.",
+  "features": {
+    "badge": "Listo para empresas",
+    "item1": "Autenticación de identidad unificada y gestión de permisos",
+    "item2": "Admite modo multi-inquilino y aislamiento de inquilinos",
+    "item3": "Seguridad de datos y auditoría de operaciones",
+    "item4": "Escalabilidad flexible y arquitectura de alta disponibilidad"
+  },
+  "brand": {
+    "version": "Versión",
+    "multiTenant": "Multi-inquilino"
+  },
+  "footer": {
+    "copyright": "Copyright © 2021 - 2026 GoWind"
+  },
+  "login": {
+    "headerTitle": "GoWind Admin",
+    "brandTitle": "Sistema de administración GoWind",
+    "brandDesc": "Sistema de administración empresarial listo para usar",
+    "welcomeTitle": "Bienvenido de nuevo",
+    "welcomeSubtitle": "Introduzca la información de su cuenta para iniciar sesión en el sistema",
+    "copyright": "Copyright © 2026 GoWind",
+    "login": "Iniciar sesión",
+    "username": "Usuario / Correo / Móvil",
+    "usernameLabel": "Nombre de usuario",
+    "password": "Contraseña",
+    "passwordLabel": "Contraseña",
+    "tenantCode": "Código de inquilino (vacío para inicio de sesión de plataforma)",
+    "tenantCodeLabel": "Código de inquilino",
+    "tenantCodePlaceholder": "Introduce el código de inquilino",
+    "platformLogin": "Plataforma",
+    "tenantLogin": "Inquilino",
+    "contactAdminHint": "Si necesitas crear o modificar una cuenta, contacta con el administrador del sistema",
+    "brandFeatureTenant": "Aislamiento multiinquilino",
+    "brandFeatureRbac": "Permisos granulares",
+    "brandFeatureAi": "Asistente de IA",
+    "brandFeatureAudit": "Auditoría de extremo a extremo",
+    "captchaCode": "Código de verificación",
+    "captchaRefresh": "Haga clic para actualizar el captcha",
+    "capsLock": "Bloq Mayús activado",
+    "rememberMe": "Recordar usuario",
+    "forgetPassword": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿No tiene una cuenta?",
+    "reg": "Registrarse",
+    "otherLoginMethods": "Otros métodos de inicio de sesión",
+    "agree": "He leído y acepto",
+    "userAgreement": "Acuerdo de usuario",
+    "mfaTitle": "Autenticación multifactor",
+    "mfaDesc": "Introduzca el código de verificación de 6 dígitos de su aplicación de autenticación para continuar.",
+    "mfaCodePlaceholder": "Introduzca el código de 6 dígitos",
+    "mfaCodeRequired": "Introduce el código de verificación",
+    "mfaCodeFormatError": "El código de verificación debe tener 6 dígitos",
+    "mfaVerify": "Verificar",
+    "mfaCancel": "Cancelar",
+    "mfaVerifyFailed": "Error en la verificación de MFA",
+    "mfaNotRequired": "No hay ninguna verificación MFA en curso",
+    "forgotTitle": "Recuperar contraseña",
+    "forgotDesc": "Introduce el correo electrónico o el teléfono móvil asociado y te enviaremos un código de verificación",
+    "forgotIdentifierLabel": "Correo electrónico / Teléfono móvil",
+    "forgotIdentifierPlaceholder": "Introduce el correo electrónico o el teléfono móvil asociado",
+    "forgotIdentifierRequired": "Introduce el correo electrónico o el teléfono móvil asociado",
+    "forgotSendCode": "Enviar código de verificación",
+    "forgotCodeSent": "Código de verificación enviado, revisa tu correo electrónico o tus SMS",
+    "forgotSendFailed": "Error al enviar el código de verificación",
+    "forgotCodeLabel": "Código de verificación",
+    "forgotCodePlaceholder": "Introduce el código de verificación",
+    "forgotCodeRequired": "Introduce el código de verificación",
+    "forgotNewPasswordLabel": "Nueva contraseña",
+    "forgotNewPasswordPlaceholder": "Introduce la nueva contraseña",
+    "forgotNewPasswordRequired": "Introduce la nueva contraseña",
+    "forgotReset": "Restablecer contraseña",
+    "forgotResetSuccess": "Contraseña restablecida, inicia sesión con la nueva contraseña",
+    "forgotResetFailed": "Error al restablecer la contraseña",
+    "forgotBackToLogin": "Volver al inicio de sesión",
+    "message": {
+      "tenantCode": {
+        "required": "Introduce el código de inquilino"
+      },
+      "username": {
+        "required": "Introduce el nombre de usuario"
+      },
+      "password": {
+        "required": "Introduce la contraseña",
+        "min": "La contraseña debe tener al menos 6 caracteres",
+        "confirm": "Confirme la contraseña nuevamente",
+        "inconformity": "Las contraseñas no coinciden"
+      },
+      "captchaCode": {
+        "required": "Introduce el código de verificación"
+      }
+    }
+  },
+  "notice": {
+    "title": "Bandeja de entrada",
+    "empty": "No hay mensajes",
+    "markAllRead": "Marcar todo como leído",
+    "unreadCount": "{count} sin leer",
+    "markAllReadSuccess": "Todos los mensajes se han marcado como leídos",
+    "markAllReadFailed": "Error al marcar todo como leído",
+    "viewAll": "Ir a la bandeja de entrada",
+    "detail": "Detalles de la notificación"
+  },
+  "resetPwd": {
+    "resetPassword": "Restablecer contraseña",
+    "thinkOfPasswd": "¿Recuerda su contraseña?",
+    "login": "Iniciar sesión"
+  },
+  "authentication": {
+    "loginSuccess": "Inicios de sesión correctos",
+    "loginSuccessDesc": "Bienvenido de nuevo",
+    "loginFailed": "Inicios de sesión fallidos",
+    "loginFailedDesc": "Nombre de usuario o contraseña incorrectos"
+  },
+  "fallback": {
+    "unauthorized": "No autorizado",
+    "unauthorizedDesc": "Lo sentimos, su sesión ha expirado. Inicie sesión de nuevo",
+    "forbidden": "Acceso prohibido",
+    "forbiddenDesc": "Lo sentimos, no tiene permiso para acceder a esta página",
+    "pageNotFound": "Página no encontrada",
+    "pageNotFoundDesc": "Lo sentimos, la página que visita no existe",
+    "internalError": "Error del servidor",
+    "internalErrorDesc": "Lo sentimos, ocurrió un error en el servidor",
+    "comingSoon": "Próximamente",
+    "offlineError": "Red desconectada",
+    "offlineErrorDesc": "Su conexión de red se ha desconectado, compruebe la configuración de red",
+    "http": {
+      "networkError": "Error de red, inténtelo de nuevo más tarde",
+      "requestTimeout": "Tiempo de espera de solicitud agotado, inténtelo de nuevo más tarde",
+      "badRequest": "Solicitud incorrecta",
+      "unauthorized": "No autorizado, inicie sesión de nuevo",
+      "forbidden": "Acceso prohibido",
+      "notFound": "Recurso no encontrado",
+      "internalServerError": "Error interno del servidor"
+    }
+  },
+  "sso": {
+    "title": "Callback de SSO",
+    "failed": "Error al iniciar sesión con SSO",
+    "backToLogin": "Volver a la página de inicio de sesión",
+    "redirecting": "Iniciando sesión con SSO, redirigiendo…",
+    "missingParams": "Falta el parámetro code o state en la devolución de llamada",
+    "button": "Iniciar sesión con SSO empresarial",
+    "or": "o"
+  }
+}

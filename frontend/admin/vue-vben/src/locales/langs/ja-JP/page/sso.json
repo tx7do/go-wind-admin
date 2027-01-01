@@ -1,0 +1,9 @@
+{
+  "title": "SSOコールバック",
+  "failed": "SSOログイン失敗",
+  "backToLogin": "ログインページに戻る",
+  "redirecting": "SSOログイン中です。まもなくリダイレクトします…",
+  "missingParams": "コールバックに code または state パラメータがありません",
+  "button": "企業アカウントでログイン",
+  "or": "または"
+}

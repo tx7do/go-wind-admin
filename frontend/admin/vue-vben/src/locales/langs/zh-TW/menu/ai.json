@@ -1,0 +1,9 @@
+{
+  "moduleName": "AI 助手",
+  "agents": "Agent 編排",
+  "chat": "AI 助手",
+  "providers": "AI 供應商",
+  "knowledge": "知識庫",
+  "query": "智慧問數",
+  "usage": "用量統計"
+}

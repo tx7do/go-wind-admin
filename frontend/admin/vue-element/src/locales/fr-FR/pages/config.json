@@ -1,0 +1,10 @@
+{
+  "moduleName": "Paramètres",
+  "name": "Nom du paramètre",
+  "key": "Clé du paramètre",
+  "value": "Valeur du paramètre",
+  "valueType": "Type de valeur",
+  "isBuiltIn": "Paramètre intégré",
+  "builtInTag": "Intégré",
+  "customTag": "Personnalisé"
+}

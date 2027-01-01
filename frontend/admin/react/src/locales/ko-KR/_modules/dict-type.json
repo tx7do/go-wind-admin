@@ -1,0 +1,31 @@
+{
+  "pageTitle": "사전 유형 관리",
+  "moduleName": "사전 유형",
+  "typeName": "유형 이름",
+  "typeNamePlaceholder": "유형 이름을 입력하세요",
+  "requiredTypeName": "유형 이름을 입력하세요",
+  "typeCode": "유형 코드",
+  "typeCodePlaceholder": "유형 코드를 입력하세요",
+  "requiredTypeCode": "유형 코드를 입력하세요",
+  "sortOrder": "정렬",
+  "sortOrderPlaceholder": "정렬을 입력하세요",
+  "status": "상태",
+  "requiredStatus": "상태를 선택하세요",
+  "action": "작업",
+  "create": "유형 생성",
+  "edit": "유형 수정",
+  "deleteConfirmTitle": "삭제 확인",
+  "deleteConfirmDesc": "이 {{moduleName}}을(를) 삭제하시겠습니까?",
+  "createSuccess": "생성되었습니다",
+  "updateSuccess": "수정되었습니다",
+  "deleteSuccess": "삭제되었습니다",
+  "createFailed": "생성 실패",
+  "updateFailed": "수정 실패",
+  "deleteFailed": "삭제 실패",
+  "selectTypeFirst": "먼저 왼쪽에서 사전 유형을 선택하세요",
+  "dictTypeList": "사전 유형 목록",
+  "statusMap": {
+    "true": "활성화됨",
+    "false": "비활성화됨"
+  }
+}

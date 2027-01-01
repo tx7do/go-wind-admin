@@ -1,0 +1,17 @@
+{
+  "moduleName": "職位",
+  "name": "職位名",
+  "parentId": "上位役職",
+  "orgUnit": "所属組織",
+  "orgUnitId": "所属組織 ID",
+  "orgUnitName": "所属組織名",
+  "description": "職務内容",
+  "type": "職位タイプ",
+  "code": "一意のコード",
+  "headcount": "定員",
+  "button": {
+    "create": "職位を作成"
+  },
+  "sectionBasicInfo": "基本情報",
+  "sectionDescriptionRemark": "説明と備考"
+}

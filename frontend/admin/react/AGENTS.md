@@ -35,9 +35,8 @@ src/
 │   └── transport/          # HTTP 传输层
 ├── hooks/                  # 业务 Hooks
 ├── layouts/                # 布局组件（MainLayout/BlankLayout/UserLayout/IFrameLayout）
-├── locales/                # 翻译资源
-│   ├── zh-CN/              # 中文（_core/ + _modules/）
-│   └── en-US/              # 英文
+├── locales/                # 翻译资源（7 语目录：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）
+│   ├── zh-CN/              # 中文（_core/ + _modules/），其余语言同构镜像
 ├── pages/                  # 页面组件
 │   ├── app/                # 业务页面
 │   └── core/               # 系统页面（错误页等）
@@ -249,7 +248,7 @@ i18n.t('key', { ns: 'common' });
 
 ### 新增翻译
 
-在 `src/locales/zh-CN/_modules/` 和 `src/locales/en-US/_modules/` 创建同名 JSON 文件，自动被 `import.meta.glob` 收集。
+在 `src/locales/<lang>/_modules/` 为**全部 7 种语言**（zh-CN / en-US / zh-TW / ja-JP / ko-KR / es-ES / fr-FR）创建同名 JSON 文件（`<lang>/index.ts` 同样复制，导出名按语言驼峰），自动被 `import.meta.glob` 收集；`node scripts/check-locales.mjs` 逐键校验键集与占位符一致（CI `locales-parity`）。
 
 ### 翻译键规则
 
@@ -288,7 +287,7 @@ i18n.t('key', { ns: 'common' });
 
 当需要新增一个完整的业务模块时，按以下顺序操作：
 
-1. **翻译文件**: `src/locales/zh-CN/_modules/xxx.json` + `src/locales/en-US/_modules/xxx.json`
+1. **翻译文件**: `src/locales/<lang>/_modules/xxx.json`（7 语：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）+ 对应 `<lang>/index.ts`
 2. **页面组件**: `src/pages/app/xxx/index.tsx`
 3. **API Hooks**: `src/api/hooks/xxx.ts`（通过 `apiClient` 直调），页面直接从 `@/api/hooks/xxx` 导入（无 barrel 登记点）
 4. **路由**: `src/router/modules/xxx.tsx`（自动导入）

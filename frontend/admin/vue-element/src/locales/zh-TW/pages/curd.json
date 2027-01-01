@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "filter": "篩選列",
+    "filterAll": "全部",
+    "filterReset": "恢復預設",
+    "refresh": "重新整理",
+    "search": "搜尋",
+    "batchImport": "批次匯入",
+    "fullscreen": "全螢幕",
+    "columnSetting": "列設定"
+  },
+  "search": {
+    "expand": "展開",
+    "collapse": "收起"
+  },
+  "tableSelect": {
+    "placeholder": "請選擇",
+    "clear": "清空",
+    "selectedCount": "已選{count}條",
+    "pleaseSelectData": "請選擇資料"
+  },
+  "export": {
+    "exportAll": "匯出全部",
+    "csv": "CSV (逗號分隔)",
+    "xlsx": "Excel 工作簿",
+    "serverXlsx": "服務端全量 (XLSX)",
+    "success": "已匯出 {count} 行",
+    "failed": "匯出失敗"
+  },
+  "import": {
+    "title": "匯入資料",
+    "file": "檔案",
+    "dragText": "將檔案拖到此處，或",
+    "clickText": "點選上傳",
+    "fileTypeTip": "*.xlsx / *.xls 格式的檔案",
+    "downloadTemplate": "下載匯入範本"
+  },
+  "message": {
+    "selectDeleteItems": "請勾選要刪除的項",
+    "confirmDelete": "確認刪除?",
+    "deleteSuccess": "刪除成功",
+    "noDeleteAction": "未配置 deleteAction",
+    "selectFields": "請選擇要匯出的欄位",
+    "noExportsAction": "未配置 exportsAction",
+    "selectFile": "請選擇要匯入的檔案",
+    "noImportTemplate": "未配置 importTemplate",
+    "importSuccess": "匯入資料成功",
+    "noImportAction": "未配置 importAction",
+    "noImportsAction": "未配置 importsAction",
+    "noDataParsed": "未解析到資料",
+    "readFileFailed": "讀取檔案失敗",
+    "importFailed": "匯入失敗",
+    "noModifyAction": "未配置 modifyAction",
+    "noExportAction": "未配置 exportAction",
+    "operationSuccess": "操作成功"
+  }
+}

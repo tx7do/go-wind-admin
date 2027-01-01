@@ -1,0 +1,25 @@
+{
+  "moduleName": "액세스 자격 증명",
+  "name": "자격 증명 이름",
+  "namePlaceholder": "자격 증명 이름을 입력하세요 (용도 설명)",
+  "requiredName": "자격 증명 이름을 입력하세요",
+  "accessKey": "Access Key",
+  "status": "상태",
+  "statusMap": {
+    "ON": "활성화됨",
+    "OFF": "비활성화됨"
+  },
+  "expiresAt": "만료일시",
+  "expiresAtHint": "비워 두면 무기한 유효합니다",
+  "lastUsedAt": "최근 사용",
+  "secretDialogTitle": "시크릿(Secret)을 지금 저장하세요",
+  "secretDialogHint": "시크릿은 이번 한 번만 일반 텍스트로 표시되며, 서버에는 SHA-256 다이제스트만 저장됩니다. 닫은 후에는 다시 볼 수 없습니다.",
+  "secretCopied": "시크릿이 복사되었습니다",
+  "resetSecret": "시크릿 초기화",
+  "resetSecretFor": "초기화 대상",
+  "resetConfirm": "새 시크릿을 생성할까요? 기존 시크릿은 즉시 무효화되며, 이미 발급된 토큰은 만료될 때까지 유효합니다.",
+  "resetSuccess": "시크릿이 초기화되었습니다",
+  "resetFailed": "초기화 실패",
+  "expired": "만료됨",
+  "copy": "복사"
+}

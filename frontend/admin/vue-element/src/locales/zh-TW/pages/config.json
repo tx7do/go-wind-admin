@@ -1,0 +1,10 @@
+{
+  "moduleName": "參數",
+  "name": "參數名稱",
+  "key": "參數鍵名",
+  "value": "參數鍵值",
+  "valueType": "值型別",
+  "isBuiltIn": "內建參數",
+  "builtInTag": "內建",
+  "customTag": "自訂"
+}

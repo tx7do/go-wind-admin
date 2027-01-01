@@ -15,12 +15,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watchEffect } from "vue";
+import { computed, watch, watchEffect } from "vue";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+import "dayjs/locale/zh-tw";
+import "dayjs/locale/ja";
+import "dayjs/locale/ko";
+import "dayjs/locale/es";
+import "dayjs/locale/fr";
 import { TanstackQueryDevtools } from "@/plugins/vue-query";
 import { APP_PREFIX } from "@/constants";
 import { preferences, usePreferences } from "@go-wind/admin-element";
+import type { SupportedLanguagesType } from "@go-wind/admin-element";
 
 const { isDark, getElementPlusLocale } = usePreferences();
+
+// 界面语言 → dayjs 语言包（相对时间 fromNow、星期/月份名 dddd/MMMM 跟随全局 locale）
+const DAYJS_LOCALES: Record<SupportedLanguagesType, string> = {
+  "zh-CN": "zh-cn",
+  "en-US": "en",
+  "zh-TW": "zh-tw",
+  "ja-JP": "ja",
+  "ko-KR": "ko",
+  "es-ES": "es",
+  "fr-FR": "fr",
+};
+watch(
+  () => preferences.app.locale,
+  (locale) => {
+    dayjs.locale(DAYJS_LOCALES[locale as SupportedLanguagesType] ?? "zh-cn");
+  },
+  { immediate: true }
+);
 
 // 显式同步 data-theme="dark|light" 到 <html>：@go-wind/editor-vue 等库在未检测到 data-theme 时会
 // 回退到 OS prefers-color-scheme: dark，导致「应用亮色 + 系统暗色」下代码编辑器误渲染为 vs-dark。

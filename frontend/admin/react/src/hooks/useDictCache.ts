@@ -92,13 +92,20 @@ export function resetDictCache(): void {
 // ==============================
 
 /**
- * 获取字典项标签（根据当前语言从 i18n 字段提取）
+ * 获取字典项标签（根据当前语言从 i18n 字段提取，缺失时按 en-US → zh-CN 回落）
+ *
+ * 字典项的多语言标签由管理端按语言维护，新加的界面语言可能还没填全；
+ * 没有回落链的话整列/整个下拉会在该语言下变空白（调用方会再回落 entryValue）。
  */
 export function getDictEntryLabel(row: dictservicev1_DictEntry): string {
-  const currentLocale = i18n.language;
-  const currentI18n = row.i18n?.[currentLocale];
-  if (!currentI18n) return '';
-  return currentI18n.entryLabel ?? '';
+  const i18nMap = row.i18n;
+  if (!i18nMap) return '';
+  for (const locale of [i18n.language, 'en-US', 'zh-CN']) {
+    if (!locale) continue;
+    const label = i18nMap[locale]?.entryLabel;
+    if (label) return label;
+  }
+  return '';
 }
 
 /**

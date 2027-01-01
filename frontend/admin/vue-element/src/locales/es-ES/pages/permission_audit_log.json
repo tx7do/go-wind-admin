@@ -1,0 +1,23 @@
+{
+  "moduleName": "Registro de auditoría de permisos",
+  "targetType": "Tipo de objetivo",
+  "operatorName": "Operador",
+  "action": "Tipo de acción",
+  "ipAddress": "Dirección IP",
+  "createdAt": "Fecha de creación",
+  "targetName": "Nombre del objetivo",
+  "reason": "Motivo",
+  "geoLocation": "Ubicación geográfica",
+  "operatorId": "ID del operador",
+  "targetId": "ID del objetivo",
+  "oldValue": "Valor anterior",
+  "newValue": "Valor nuevo",
+  "requestId": "ID de solicitud",
+  "tenantId": "ID de inquilino",
+  "logHash": "Hash del registro",
+  "signature": "Firma",
+  "province": "Provincia",
+  "city": "Ciudad",
+  "exportServerSuccess": "Descarga iniciada",
+  "exportServerFailed": "Error en la exportación desde el servidor"
+}

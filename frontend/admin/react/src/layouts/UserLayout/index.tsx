@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
-import { ConfigProvider, Button, Tooltip } from 'antd';
+import { ConfigProvider, Dropdown, Button, Tooltip } from 'antd';
 import { GlobalOutlined, MoonOutlined, SunOutlined, SafetyCertificateOutlined, ClusterOutlined, RobotOutlined, AuditOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +9,7 @@ import { usePreferencesStore } from '@go-wind/admin-react';
 import { useThemeConfig } from '@go-wind/admin-react';
 import { useLocale } from '@go-wind/admin-react';
 import { startThemeViewTransition } from '@go-wind/admin-react';
+import { localeOptions } from '@/locales';
 
 import SloganIcon from './components/SloganIcon';
 
@@ -24,7 +25,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const location = useLocation();
   const preferences = usePreferencesStore((state) => state.preferences);
   const baseThemeConfig = useThemeConfig();
-  const { locale, toggleLocale } = useLocale();
+  const { locale, setLocale } = useLocale();
   const { t } = useTranslation(['auth', 'login']);
 
   // 根据主题模式判断当前是否为亮色模式
@@ -95,14 +96,26 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
         {/* 右上角工具栏 */}
         <div className="user-toolbar">
           <Tooltip title={t('switchLanguage')}>
-            <Button
-              type="text"
-              icon={<GlobalOutlined />}
-              onClick={toggleLocale}
-              className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: localeOptions.map(({ value, label, flag }) => ({
+                  key: value,
+                  label,
+                  icon: <span style={{ fontSize: 16 }}>{flag}</span>,
+                  onClick: () => setLocale(value),
+                })),
+                selectedKeys: [locale],
+              }}
             >
-              {locale === 'zh-CN' ? '中文' : 'English'}
-            </Button>
+              <Button
+                type="text"
+                icon={<GlobalOutlined />}
+                className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
+              >
+                {localeOptions.find((option) => option.value === locale)?.label ?? locale}
+              </Button>
+            </Dropdown>
           </Tooltip>
           <Tooltip
             title={isLightMode ? t('switchToDarkMode') : t('switchToLightMode')}

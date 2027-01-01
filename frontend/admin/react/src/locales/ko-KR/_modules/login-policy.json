@@ -1,0 +1,40 @@
+{
+  "pageTitle": "로그인 정책 관리",
+  "moduleName": "로그인 정책",
+  "serial": "번호",
+  "targetId": "대상 식별자",
+  "targetIdPlaceholder": "대상 식별자를 입력하세요",
+  "type": "제한 유형",
+  "typePlaceholder": "제한 유형을 선택하세요",
+  "method": "제한 방식",
+  "methodPlaceholder": "제한 방식을 선택하세요",
+  "value": "제한 값",
+  "valuePlaceholder": "제한 값을 입력하세요",
+  "reason": "사유",
+  "reasonPlaceholder": "사유를 입력하세요",
+  "createdAt": "생성일시",
+  "action": "작업",
+  "create": "정책 생성",
+  "edit": "정책 수정",
+  "deleteConfirmTitle": "삭제 확인",
+  "deleteConfirmDesc": "이 {{moduleName}}을(를) 삭제하시겠습니까?",
+  "createSuccess": "생성되었습니다",
+  "updateSuccess": "수정되었습니다",
+  "deleteSuccess": "삭제되었습니다",
+  "createFailed": "생성 실패",
+  "updateFailed": "수정 실패",
+  "deleteFailed": "삭제 실패",
+  "requiredType": "제한 유형을 선택하세요",
+  "requiredMethod": "제한 방식을 선택하세요",
+  "requiredValue": "제한 값을 입력하세요",
+  "policyType": {
+    "BLACKLIST": "차단 목록",
+    "WHITELIST": "허용 목록"
+  },
+  "policyMethod": {
+    "IP": "IP 주소",
+    "REGION": "지역",
+    "TIME": "시간",
+    "DEVICE": "장치"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "credentialMismatch": "Locataire, nom d'utilisateur ou mot de passe incorrect, veuillez réessayer",
+  "captchaInvalid": "Code de vérification incorrect, veuillez réessayer",
+  "tooManyAttempts": "Trop de tentatives de connexion échouées, veuillez réessayer plus tard",
+  "captchaRequiredReason": "Veuillez d'abord valider le code de vérification",
+  "platformLogin": "Connexion plateforme",
+  "tenantLogin": "Connexion locataire",
+  "tenantCodePlaceholder": "Saisissez le code du locataire",
+  "tenantCodeRequired": "Saisissez le code du locataire",
+  "capsLockOn": "Verr. Maj. activé",
+  "contactAdminHint": "Pour créer ou modifier un compte, veuillez contacter l'administrateur système",
+  "brandFeatureTenant": "Isolation multi-locataires",
+  "brandFeatureRbac": "Autorisations fines",
+  "brandFeatureAi": "Assistant IA",
+  "brandFeatureAudit": "Audit de bout en bout",
+  "orDivider": "OU",
+  "ssoFailed": "Échec de la connexion SSO",
+  "ssoBackToLogin": "Retour à la page de connexion",
+  "ssoRedirecting": "Connexion SSO en cours, redirection imminente…"
+}

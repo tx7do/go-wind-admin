@@ -1,0 +1,33 @@
+{
+  "moduleName": "지식 베이스",
+  "name": "이름",
+  "description": "설명",
+  "provider": "벡터화 공급자",
+  "embeddingModel": "Embedding 모델",
+  "docCount": "문서 수",
+  "docs": "문서",
+  "docName": "문서 이름",
+  "docContentPlaceholder": "문서의 일반 텍스트 내용을 붙여넣으세요 (청크로 분할한 뒤 벡터화하여 저장됩니다)",
+  "docStatus": "상태",
+  "docChunks": "청크 수",
+  "noDocs": "아직 문서가 없습니다",
+  "upload": "업로드",
+  "deleteDocConfirm": "이 문서를 삭제하시겠습니까? 청크도 함께 삭제됩니다.",
+  "action": "작업",
+  "uploadSuccess": "등록되었습니다 (총 {chunks}개의 청크)",
+  "sectionBasic": "기본 정보",
+  "sectionModel": "벡터화 설정",
+  "docStatusMap": {
+    "READY": "준비됨",
+    "PENDING": "대기 중",
+    "INDEXING": "벡터화 중",
+    "FAILED": "실패"
+  },
+  "button": {
+    "create": "지식베이스 생성"
+  },
+  "fetchFailed": "가져오기 실패",
+  "uploadFailed": "업로드 실패",
+  "deleteFailed": "삭제 실패",
+  "saveFailed": "저장 실패"
+}

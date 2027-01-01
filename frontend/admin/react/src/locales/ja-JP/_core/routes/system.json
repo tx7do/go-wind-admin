@@ -1,0 +1,16 @@
+{
+  "accessKeys": "OpenAPIクレデンシャル",
+  "backupArchives": "バックアップアーカイブ",
+  "configs": "パラメーター管理",
+  "dict": "辞書管理",
+  "files": "ファイル管理",
+  "languages": "言語管理",
+  "login-policies": "ログインポリシー",
+  "monitor-alerts": "モニタリングアラート",
+  "online-sessions": "オンラインユーザー",
+  "print-templates": "印刷テンプレート",
+  "scripts": "スクリプト管理",
+  "server-monitor": "サーバーモニタリング",
+  "system": "システム管理",
+  "tasks": "タスク管理"
+}

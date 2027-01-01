@@ -1,0 +1,34 @@
+{
+  "moduleName": "メニュー",
+  "name": "タイトル",
+  "type": "タイプ",
+  "icon": "アイコン",
+  "path": "ルートアドレス",
+  "component": "コンポーネントパス",
+  "show": "表示するか",
+  "isExt": "外部リンクかどうか",
+  "keepAlive": "タブページをキャッシュ",
+  "affixTab": "タブに固定",
+  "hideInMenu": "メニューに表示しない",
+  "hideChildrenInMenu": "子メニューを非表示",
+  "hideInTab": "タブバーで非表示",
+  "hideInBreadcrumb": "パンくずリストで非表示",
+  "parentId": "親メニュー",
+  "authority": "権限識別子",
+  "order": "並べ替え",
+  "title": "メニュータイトル",
+  "advancedSettings": "その他の設定",
+  "tips": {
+    "authority": "複数の権限はカンマ区切りで入力してください（例：sys:user:add,sys:user:edit）"
+  },
+  "button": {
+    "create": "メニューを作成",
+    "sync": "メニューを同期"
+  },
+  "text": {
+    "do_you_want_sync_menus": "ローカルの静的ルートをバックエンドメニューへ増分マージします：パスに基づき不足メニューを追加し、既存メニューをその場で更新します（メニュー ID とロール権限は保持されます）。バックエンドにのみ存在するメニューはそのまま残ります。続行しますか？"
+  },
+  "system": {
+    "accessKeys": "OpenAPIクレデンシャル"
+  }
+}

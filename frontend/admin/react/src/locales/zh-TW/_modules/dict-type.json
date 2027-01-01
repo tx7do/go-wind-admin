@@ -1,0 +1,31 @@
+{
+  "pageTitle": "字典型別管理",
+  "moduleName": "字典型別",
+  "typeName": "型別名稱",
+  "typeNamePlaceholder": "請輸入型別名稱",
+  "requiredTypeName": "請輸入型別名稱",
+  "typeCode": "型別編碼",
+  "typeCodePlaceholder": "請輸入型別編碼",
+  "requiredTypeCode": "請輸入型別編碼",
+  "sortOrder": "排序",
+  "sortOrderPlaceholder": "請輸入排序",
+  "status": "狀態",
+  "requiredStatus": "請選擇狀態",
+  "action": "操作",
+  "create": "建立型別",
+  "edit": "更新型別",
+  "deleteConfirmTitle": "確認刪除",
+  "deleteConfirmDesc": "確定要刪除該{{moduleName}}嗎？",
+  "createSuccess": "建立成功",
+  "updateSuccess": "更新成功",
+  "deleteSuccess": "刪除成功",
+  "createFailed": "建立失敗",
+  "updateFailed": "更新失敗",
+  "deleteFailed": "刪除失敗",
+  "selectTypeFirst": "請先在左側選擇一個字典型別",
+  "dictTypeList": "字典型別清單",
+  "statusMap": {
+    "true": "啟用",
+    "false": "停用"
+  }
+}

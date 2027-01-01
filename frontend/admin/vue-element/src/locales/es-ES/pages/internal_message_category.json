@@ -1,0 +1,14 @@
+{
+  "moduleName": "Categorías de mensajes",
+  "name": "Nombre de la categoría",
+  "code": "Código de la categoría",
+  "sortOrder": "Orden",
+  "isEnabled": "Estado",
+  "remark": "Nota",
+  "createdAt": "Fecha de creación",
+  "button": {
+    "create": "Nueva categoría"
+  },
+  "sectionBasicInfo": "Información básica",
+  "sectionRemark": "Notas"
+}

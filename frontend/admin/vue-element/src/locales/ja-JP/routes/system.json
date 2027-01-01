@@ -1,0 +1,15 @@
+{
+  "moduleName": "システム管理",
+  "dict": "辞書管理",
+  "file": "ファイル管理",
+  "task": "タスク管理",
+  "loginPolicy": "ログインポリシー",
+  "language": "言語管理",
+  "onlineSessions": "オンラインユーザー",
+  "serverMonitor": "サーバーモニタリング",
+  "scripts": "スクリプト管理",
+  "config": "パラメーター管理",
+  "printTemplates": "印刷テンプレート",
+  "accessKeys": "OpenAPIクレデンシャル",
+  "monitorAlerts": "モニタリングアラート"
+}

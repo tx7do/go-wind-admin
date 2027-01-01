@@ -1,0 +1,15 @@
+{
+  "moduleName": "Gestión del sistema",
+  "dict": "Gestión de diccionarios",
+  "file": "Gestión de archivos",
+  "task": "Gestión de tareas",
+  "loginPolicy": "Política de acceso",
+  "language": "Gestión de idiomas",
+  "onlineSessions": "Usuarios conectados",
+  "serverMonitor": "Supervisión del servidor",
+  "scripts": "Gestión de scripts",
+  "config": "Gestión de parámetros",
+  "printTemplates": "Plantillas de impresión",
+  "accessKeys": "Credenciales de OpenAPI",
+  "monitorAlerts": "Alertas de supervisión"
+}

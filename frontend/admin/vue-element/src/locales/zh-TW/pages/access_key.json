@@ -1,0 +1,25 @@
+{
+  "moduleName": "存取憑證",
+  "name": "憑證名稱",
+  "namePlaceholder": "請輸入憑證名稱（用途說明）",
+  "requiredName": "請輸入憑證名稱",
+  "accessKey": "Access Key",
+  "status": "狀態",
+  "statusMap": {
+    "ON": "啟用",
+    "OFF": "停用"
+  },
+  "expiresAt": "過期時間",
+  "expiresAtHint": "留空表示長期有效",
+  "lastUsedAt": "最近使用",
+  "secretDialogTitle": "請立即儲存金鑰（Secret）",
+  "secretDialogHint": "金鑰僅此一次明文展示，服務端只儲存 SHA-256 摘要，關閉後無法再檢視。",
+  "secretCopied": "金鑰已複製",
+  "resetSecret": "重設金鑰",
+  "resetSecretFor": "重設物件",
+  "resetConfirm": "生成新金鑰？舊金鑰立即失效，已簽發的權杖在過期前仍有效。",
+  "resetSuccess": "金鑰已重設",
+  "resetFailed": "重設失敗",
+  "expired": "已過期",
+  "copy": "複製"
+}

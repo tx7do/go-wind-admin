@@ -1,0 +1,42 @@
+{
+  "pageTitle": "Detalles del usuario",
+  "title": "Detalles del usuario",
+  "tab": {
+    "basicInfo": "Información básica",
+    "apiAuditLog": "Registro de auditoría de API",
+    "internalMessage": "Mensaje interno"
+  },
+  "desc": {
+    "username": "Nombre de usuario",
+    "realname": "Nombre real",
+    "nickname": "Apodo",
+    "gender": "Género",
+    "roleNames": "Rol",
+    "mobile": "Teléfono móvil",
+    "email": "Correo electrónico",
+    "region": "Región",
+    "address": "Dirección",
+    "tenantName": "Inquilino",
+    "orgUnitName": "Organización",
+    "positionName": "Puesto",
+    "createdAt": "Fecha de creación",
+    "lastLoginAt": "Último inicio de sesión",
+    "lastLoginIp": "IP del último inicio de sesión"
+  },
+  "button": {
+    "banAccount": "Desactivar cuenta",
+    "editPassword": "Cambiar contraseña"
+  },
+  "banConfirmTitle": "Confirmar desactivación",
+  "banConfirmDesc": "¿Seguro que quieres desactivar este usuario?",
+  "banSuccess": "Cuenta desactivada",
+  "banFailed": "Error al desactivar la cuenta",
+  "editPasswordTitle": "Cambiar contraseña",
+  "newPassword": "Nueva contraseña",
+  "newPasswordPlaceholder": "Introduce la nueva contraseña",
+  "confirmPassword": "Confirmar contraseña",
+  "confirmPasswordPlaceholder": "Introduce de nuevo la nueva contraseña",
+  "passwordMismatch": "Las contraseñas no coinciden",
+  "editPasswordSuccess": "Contraseña cambiada correctamente",
+  "editPasswordFailed": "Error al cambiar la contraseña"
+}

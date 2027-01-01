@@ -1,0 +1,11 @@
+{
+  "moduleName": "Categorías de mensajes",
+  "name": "Nombre de la categoría",
+  "code": "Código de la categoría",
+  "parentId": "Nodo principal",
+  "button": {
+    "create": "Crear categoría"
+  },
+  "sectionBasicInfo": "Información básica",
+  "sectionRemark": "Notas"
+}

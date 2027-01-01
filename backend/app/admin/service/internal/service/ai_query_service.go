@@ -613,14 +613,6 @@ func stringifyCellValue(v interface{}) string {
 	}
 }
 
-// langName BCP-47 → 提示词里的语言名。
-func langName(lang string) string {
-	if strings.HasPrefix(lang, "en") {
-		return "English"
-	}
-	return "中文"
-}
-
 // correctTableName 表名纠正：依候选序列匹配白名单（sys_ 前缀 / 复数 s / 组合）。
 func correctTableName(table string, whitelist map[string]string) (string, bool) {
 	if _, ok := whitelist[table]; ok {

@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "説明",
+  "module": "モジュール",
+  "moduleDescription": "モジュール説明",
+  "path": "パス",
+  "method": "HTTP メソッド",
+  "createdAt": "作成日時",
+  "button": {
+    "create": "作成",
+    "sync": "API を同期"
+  },
+  "notification": {
+    "sync_success": "同期に成功しました",
+    "sync_failed": "同期に失敗しました"
+  },
+  "sectionApiDef": "API定義",
+  "sectionModule": "所属モジュール"
+}

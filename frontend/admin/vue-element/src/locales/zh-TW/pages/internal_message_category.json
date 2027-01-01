@@ -1,0 +1,14 @@
+{
+  "moduleName": "訊息分類",
+  "name": "分類名稱",
+  "code": "分類編碼",
+  "sortOrder": "排序",
+  "isEnabled": "狀態",
+  "remark": "備註",
+  "createdAt": "建立時間",
+  "button": {
+    "create": "新建分類"
+  },
+  "sectionBasicInfo": "基礎資訊",
+  "sectionRemark": "備註說明"
+}

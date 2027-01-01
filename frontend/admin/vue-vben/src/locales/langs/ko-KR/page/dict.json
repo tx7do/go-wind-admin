@@ -1,0 +1,20 @@
+{
+  "moduleName": "사전",
+  "dictType": "사전 유형",
+  "dictEntry": "사전 항목",
+  "i18nConfig": "국제화",
+  "dictTypeList": "사전 유형 목록",
+  "dictEntryList": "사전 항목 목록",
+  "typeCode": "코드",
+  "typeName": "유형 이름",
+  "entryLabel": "라벨",
+  "entryValue": "값",
+  "numericValue": "숫자 값",
+  "typeId": "사전 유형",
+  "languageCode": "언어 코드",
+  "languageName": "언어 이름",
+  "button": {
+    "create": "추가"
+  },
+  "filledProgress": "입력 완료 {filled}/{total}"
+}

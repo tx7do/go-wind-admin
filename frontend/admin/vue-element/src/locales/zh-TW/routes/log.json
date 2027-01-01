@@ -1,0 +1,10 @@
+{
+  "moduleName": "日誌稽核",
+  "loginAuditLog": "登入日誌",
+  "apiAuditLog": "API日誌",
+  "operationAuditLog": "操作日誌",
+  "dataAccessAuditLog": "資料日誌",
+  "permissionAuditLog": "權限日誌",
+  "policyEvaluationLog": "策略評估日誌",
+  "redisCacheMonitor": "Redis快取監控"
+}

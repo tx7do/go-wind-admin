@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "おはようございます",
+    "afternoon": "こんにちは",
+    "evening": "こんばんは",
+    "night": "夜遅くまでお疲れ様です",
+    "morningWith": "{name}さん、おはようございます",
+    "afternoonWith": "{name}さん、こんにちは",
+    "eveningWith": "{name}さん、こんばんは",
+    "nightWith": "{name}さん、夜遅くまでお疲れ様です"
+  },
+  "today": "今日は{date}です",
+  "quickAccess": {
+    "title": "クイックアクセス",
+    "subtitle": "よく使う管理ページにワンクリックでアクセス"
+  },
+  "myMessages": {
+    "title": "マイ内部メッセージ",
+    "viewAll": "すべて表示",
+    "empty": "メッセージはありません"
+  },
+  "mySessions": {
+    "title": "マイアクティブセッション",
+    "manage": "セッションを管理",
+    "empty": "アクティブなセッションはありません"
+  },
+  "myTodos": {
+    "title": "マイタスク",
+    "viewAll": "承認へ移動",
+    "empty": "承認待ちの項目はありません",
+    "pendingStatus": "承認待ち",
+    "instancePrefix": "インスタンス"
+  },
+  "retry": "再試行",
+  "goAnalytics": "データ分析"
+}

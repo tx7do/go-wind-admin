@@ -82,15 +82,23 @@ export function resetCache() {
 // ==============================
 
 /**
- * 获取字典项标签
+ * 获取字典项标签（缺失当前语言时按 en-US → zh-CN 回落）
+ *
+ * 字典项的多语言标签由管理端按语言维护，新加的界面语言可能还没填全；
+ * 没有回落链的话整列/整个下拉会在该语言下变空白（调用方会再回落 entryValue）。
  */
 export function getDictEntryLabel(row: dictservicev1_DictEntry) {
-  const currentLocale = i18n.global.locale.value;
-  const currentI18n = row.i18n?.[currentLocale];
-  if (currentI18n === undefined) {
+  const i18nMap = row.i18n;
+  if (!i18nMap) {
     return "";
   }
-  return currentI18n.entryLabel;
+  for (const locale of [i18n.global.locale.value, "en-US", "zh-CN"]) {
+    const label = locale ? i18nMap[locale]?.entryLabel : undefined;
+    if (label) {
+      return label;
+    }
+  }
+  return "";
 }
 
 /**

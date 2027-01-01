@@ -22,7 +22,6 @@ interface LockScreenProps {
  */
 export const LockScreen = ({ avatar, onToLogin }: LockScreenProps) => {
   const { t } = useI18n('common');
-  const locale = usePreferencesStore((state) => state.preferences.app.locale);
   const lockScreenEnabled = usePreferencesStore((state) => state.preferences.widget?.lockScreen ?? true);
 
   const isLockScreen = useLockStore((state) => state.isLockScreen);
@@ -57,7 +56,7 @@ export const LockScreen = ({ avatar, onToLogin }: LockScreenProps) => {
   const hour = now.format('HH');
   const minute = now.format('mm');
   const meridiem = now.format('A');
-  const date = locale.startsWith('zh') ? now.locale('zh-cn').format('YYYY-MM-DD dddd') : now.format('YYYY-MM-DD dddd');
+  const date = now.format('YYYY-MM-DD dddd');
 
   const submit = () => {
     if (!password) return;

@@ -21,6 +21,7 @@ import { preferencesManager } from "@go-wind/admin-element";
 import type { SupportedLanguagesType } from "@go-wind/admin-element";
 import { loadLocaleMessages } from "@go-wind/admin-element";
 import SvgIcon from "@/components/SvgIcon/index.vue";
+import { localeOptions } from "@/locales/options";
 
 defineProps({
   size: {
@@ -31,11 +32,12 @@ defineProps({
 
 const { locale, t } = useI18n();
 
-// 可用语言列表
-const availableLanguages = [
-  { code: "zh-CN" as SupportedLanguagesType, name: "简体中文", locale: "zh-CN" },
-  { code: "en-US" as SupportedLanguagesType, name: "English", locale: "en-US" },
-];
+// 可用语言列表（全部受支持语言，母语名见 localeOptions）
+const availableLanguages = localeOptions.map((item) => ({
+  code: item.code,
+  name: item.name,
+  locale: item.code,
+}));
 
 /**
  * 处理语言切换

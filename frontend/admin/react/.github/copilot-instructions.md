@@ -27,7 +27,7 @@ src/
 ├── core/                   # 核心模块（access/i18n/preferences/router/storage/transport）
 ├── hooks/                  # 业务 Hooks
 ├── layouts/                # 布局组件
-├── locales/                # 翻译资源（zh-CN/en-US）
+├── locales/                # 翻译资源（7 语：zh-CN/en-US/zh-TW/ja-JP/ko-KR/es-ES/fr-FR）
 ├── pages/                  # 页面（app/ 业务，core/ 系统）
 ├── router/                 # 路由配置（config/guards/modules）
 ├── stores/                 # Zustand Stores
@@ -187,7 +187,7 @@ t('username');                      // 查找 user 命名空间
 
 ### 新增翻译
 
-在 `src/locales/zh-CN/_modules/` 和 `en-US/_modules/` 创建同名 JSON，自动收集。
+在 `src/locales/<lang>/_modules/` 为全部 7 种语言创建同名 JSON（+ `<lang>/index.ts`），自动收集；`node scripts/check-locales.mjs` 校验。
 
 ### 翻译键规则
 
@@ -217,7 +217,7 @@ t('username');                      // 查找 user 命名空间
 
 ## 新增完整功能模块清单
 
-1. 翻译: `src/locales/{zh-CN,en-US}/_modules/xxx.json`
+1. 翻译: `src/locales/{zh-CN,en-US,zh-TW,ja-JP,ko-KR,es-ES,fr-FR}/_modules/xxx.json`
 2. 页面: `src/pages/app/xxx/index.tsx`
 3. API: `src/api/hooks/xxx.ts`（通过 `apiClient` 直调）+ 导出
 4. 路由: `src/router/modules/xxx.tsx`（自动导入）

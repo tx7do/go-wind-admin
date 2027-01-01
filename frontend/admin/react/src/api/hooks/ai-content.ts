@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import i18n from 'i18next';
 import { apiClient } from '@/api/client';
 
 export interface GenerateContentParams {
@@ -17,7 +18,7 @@ export function useGenerateContent() {
         scene: req.scene as any,
         topic: req.topic,
         context: req.context,
-        lang: req.lang ?? 'zh-CN',
+        lang: req.lang ?? i18n.language ?? 'zh-CN',
         maxLength: req.maxLength,
       }),
   });

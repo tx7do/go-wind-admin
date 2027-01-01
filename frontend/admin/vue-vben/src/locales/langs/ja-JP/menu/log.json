@@ -1,0 +1,10 @@
+{
+  "moduleName": "監査ログ",
+  "loginAuditLog": "ログインログ",
+  "apiAuditLog": "APIログ",
+  "dataAccessAuditLog": "データアクセスログ",
+  "operationAuditLog": "操作ログ",
+  "permissionAuditLog": "権限ログ",
+  "policyEvaluationLog": "ポリシー評価ログ",
+  "redisCacheMonitor": "Redisキャッシュモニタリング"
+}

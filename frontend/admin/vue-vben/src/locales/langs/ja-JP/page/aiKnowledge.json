@@ -1,0 +1,33 @@
+{
+  "moduleName": "ナレッジベース",
+  "name": "名称",
+  "description": "説明",
+  "provider": "ベクトル化プロバイダー",
+  "embeddingModel": "Embeddingモデル",
+  "docCount": "ドキュメント数",
+  "docs": "ドキュメント",
+  "docName": "ドキュメント名",
+  "docContentPlaceholder": "ドキュメントの平文テキストを貼り付けてください（チャンク分割後にベクトル化して取り込まれます）",
+  "docStatus": "ステータス",
+  "docChunks": "チャンク数",
+  "noDocs": "ドキュメントはまだありません",
+  "upload": "アップロードして取り込む",
+  "deleteDocConfirm": "このドキュメントを削除しますか？チャンクも同時に削除されます。",
+  "action": "操作",
+  "uploadSuccess": "取り込みに成功しました（全 {chunks} チャンク）",
+  "sectionBasic": "基本情報",
+  "sectionModel": "ベクトル化設定",
+  "docStatusMap": {
+    "READY": "準備完了",
+    "PENDING": "処理待ち",
+    "INDEXING": "ベクトル化中",
+    "FAILED": "失敗"
+  },
+  "button": {
+    "create": "ナレッジベースを作成"
+  },
+  "fetchFailed": "取得に失敗しました",
+  "uploadFailed": "アップロードに失敗しました",
+  "deleteFailed": "削除に失敗しました",
+  "saveFailed": "保存に失敗しました"
+}

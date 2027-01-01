@@ -1,0 +1,29 @@
+{
+  "moduleName": "組織清單",
+  "name": "組織名稱",
+  "code": "唯一編碼",
+  "parentId": "上級組織",
+  "type": "組織型別",
+  "isLegalEntity": "是否為法定主體",
+  "businessScope": "核心業務範圍",
+  "registrationNumber": "註冊號",
+  "taxId": "稅號",
+  "address": "詳細地址",
+  "phone": "聯絡電話",
+  "email": "聯絡電子郵件",
+  "timezone": "時區",
+  "country": "地區代碼",
+  "leaderId": "負責人 ID",
+  "leaderName": "負責人名稱",
+  "contactUserId": "業務聯絡人 ID",
+  "contactUserName": "業務聯絡人名稱",
+  "description": "組織描述",
+  "button": {
+    "create": "建立組織"
+  },
+  "currentSelection": "當前選擇",
+  "allUnits": "全部機構",
+  "sectionBasicInfo": "基礎資訊",
+  "sectionBusinessInfo": "工商資訊",
+  "sectionDescriptionRemark": "描述與備註"
+}

@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "Descripción",
+  "module": "Módulo",
+  "moduleDescription": "Descripción del módulo",
+  "path": "Ruta",
+  "method": "Método HTTP",
+  "createdAt": "Fecha de creación",
+  "button": {
+    "create": "Crear",
+    "sync": "Sincronizar API"
+  },
+  "notification": {
+    "sync_success": "Sincronizado correctamente",
+    "sync_failed": "Error al sincronizar"
+  },
+  "sectionApiDef": "Definición de la API",
+  "sectionModule": "Módulo"
+}

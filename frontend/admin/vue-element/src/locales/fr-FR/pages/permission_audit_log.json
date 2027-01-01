@@ -1,0 +1,23 @@
+{
+  "moduleName": "Journal d'audit des autorisations",
+  "targetType": "Type de cible",
+  "operatorName": "Opérateur",
+  "action": "Type d'opération",
+  "ipAddress": "Adresse IP",
+  "createdAt": "Date de création",
+  "targetName": "Nom de la cible",
+  "reason": "Raison",
+  "geoLocation": "Localisation géographique",
+  "operatorId": "ID de l'opérateur",
+  "targetId": "ID de la cible",
+  "oldValue": "Ancienne valeur",
+  "newValue": "Nouvelle valeur",
+  "requestId": "ID de requête",
+  "tenantId": "ID du locataire",
+  "logHash": "Hachage du journal",
+  "signature": "Signature",
+  "province": "Province",
+  "city": "Ville",
+  "exportServerSuccess": "Téléchargement démarré",
+  "exportServerFailed": "Échec de l'export côté serveur"
+}

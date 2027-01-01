@@ -1,0 +1,51 @@
+{
+  "title": "Registro de entregas de notificaciones",
+  "createdAt": "Fecha de entrega",
+  "eventType": "Evento de negocio",
+  "channel": "Canal",
+  "target": "Destino de entrega",
+  "targetMaskedHint": "El registro solo guarda la dirección enmascarada; úsala para localizar al destinatario cuando resuelvas problemas",
+  "status": "Resultado",
+  "attempts": "Intentos",
+  "attemptsHint": "Incluye el primer intento. En la entrega síncrona siempre es 1; en la asíncrona se incrementa antes de cada intento de conexión. Por tanto, «Enviando + 0» = sigue esperando en la cola, y «Enviando + ≥1» = ya se ha intentado conectar, pero aún sin resultado definitivo",
+  "requestId": "Solicitud de envío",
+  "requestIdHint": "Todas las entregas generadas por una misma llamada de negocio comparten este ID; si el llamante no lo indica, lo genera el servidor",
+  "recipientUserId": "Usuario destinatario",
+  "channelId": "Configuración del canal",
+  "relatedId": "Objeto relacionado",
+  "relatedIdHint": "Depende del evento de negocio: mensaje interno = ID del mensaje",
+  "sentAt": "Fecha de finalización",
+  "lastError": "Motivo del error",
+  "eventTypeMap": {
+    "PASSWORD_RESET_CODE": "Código de restablecimiento de contraseña",
+    "CONTACT_BIND_CODE": "Código de vinculación de contacto",
+    "PHONE_BIND_CODE": "Código de vinculación de teléfono móvil",
+    "CHANNEL_TEST_EMAIL": "Correo electrónico de prueba del canal",
+    "CHANNEL_TEST_SMS": "Prueba del canal SMS",
+    "CHANNEL_TEST_EXT": "Prueba del canal de extensión",
+    "INTERNAL_MESSAGE": "Mensaje interno",
+    "MONITOR_ALERT": "Alertas de supervisión",
+    "PLAN_EXPIRING": "Aviso de vencimiento del plan",
+    "QUOTA_EXCEEDED": "Alerta de nivel de cuota",
+    "APPROVAL_FINISHED": "Aprobación finalizada"
+  },
+  "channelMap": {
+    "EMAIL": "Correo electrónico",
+    "SMS": "SMS",
+    "EXT": "Canal de extensión",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Mensaje interno"
+  },
+  "statusMap": {
+    "SENDING": "Enviando",
+    "SENT": "Entregado",
+    "FAILED": "Error al enviar",
+    "SKIPPED": "Canal no configurado"
+  },
+  "actions": "Acciones",
+  "detail": "Detalles",
+  "detailTitle": "Detalles de la entrega",
+  "sectionSummary": "Resumen de la entrega",
+  "sectionMeta": "Metadatos relacionados",
+  "sectionError": "Motivo del error"
+}

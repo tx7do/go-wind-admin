@@ -1,0 +1,43 @@
+{
+  "moduleName": "ロール",
+  "name": "ロール名",
+  "code": "ロールコード",
+  "reservedCode": "このロールコードはシステム予約済みのため（platform: / template: / tenant:manager）使用できません",
+  "tenantName": "所属テナント",
+  "permissions": "権限設定",
+  "sortOrder": "並べ替え",
+  "status": "ステータス",
+  "description": "説明",
+  "remark": "備考",
+  "createdAt": "作成日時",
+  "dataScope": "データ権限スコープ",
+  "homePath": "デフォルトのホームルート",
+  "homePathPlaceholder": "このロールのユーザーがログイン後に表示されるページ（例：/dashboard）。空欄の場合はシステムのデフォルト",
+  "orgUnits": "許可する組織単位",
+  "noOrgUnitData": "組織単位のデータがありません",
+  "fieldPerm": {
+    "title": "フィールド権限",
+    "hint": "チェックしたフィールドは、このロールのユーザーには表示されません。一覧/詳細に表示されず、作成/編集での書き込みもできなくなります（再ログイン後に有効になります）。",
+    "field": {
+      "email": "メールアドレス",
+      "mobile": "電話番号",
+      "telephone": "固定電話",
+      "address": "住所",
+      "region": "地域",
+      "lastLoginAt": "最終ログイン日時",
+      "lastLoginIp": "最終ログインIP"
+    }
+  },
+  "parentName": "親ロール",
+  "parentId": "親ロール",
+  "parentIdPlaceholder": "親ロールを選択（任意）",
+  "permCapHint": "選択可能な権限は親ロールの許可範囲に絞り込まれています",
+  "permTrimConfirmTitle": "権限削減の確認",
+  "permTrimConfirmContent": "このロールには親ロールの許可範囲を超える権限が{count}件あり、保存時に削除されます。続行しますか？",
+  "searchPermPlaceholder": "権限グループや名称で検索...",
+  "onlySelected": "選択済みのみ({count})",
+  "expandAll": "すべて展開",
+  "collapseAll": "すべて折りたたむ",
+  "selectAll": "すべて選択",
+  "clearAll": "クリア"
+}

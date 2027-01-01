@@ -1,0 +1,36 @@
+{
+  "greeting": {
+    "morning": "早上好",
+    "afternoon": "下午好",
+    "evening": "晚上好",
+    "night": "夜深了",
+    "morningWith": "早上好，{name}",
+    "afternoonWith": "下午好，{name}",
+    "eveningWith": "晚上好，{name}",
+    "nightWith": "夜深了，{name}"
+  },
+  "today": "今天是 {date}",
+  "quickAccess": {
+    "title": "快捷入口",
+    "subtitle": "常用管理頁面一鍵直達"
+  },
+  "myMessages": {
+    "title": "我的站內信",
+    "viewAll": "檢視全部",
+    "empty": "暫無訊息"
+  },
+  "mySessions": {
+    "title": "我的活躍工作階段",
+    "manage": "管理工作階段",
+    "empty": "暫無活躍工作階段"
+  },
+  "myTodos": {
+    "title": "我的待辦",
+    "viewAll": "前往審批",
+    "empty": "暫無待辦審批",
+    "pendingStatus": "待審批",
+    "instancePrefix": "例項"
+  },
+  "retry": "重試",
+  "goAnalytics": "資料分析"
+}

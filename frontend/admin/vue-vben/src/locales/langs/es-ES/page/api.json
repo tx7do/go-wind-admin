@@ -1,0 +1,14 @@
+{
+  "moduleName": "Recursos de API",
+  "path": "Ruta",
+  "method": "Método",
+  "module": "Módulo",
+  "moduleDescription": "Descripción del módulo",
+  "operation": "Acciones",
+  "button": {
+    "create": "Crear API",
+    "sync": "Sincronizar API"
+  },
+  "sectionApiDef": "Definición de la API",
+  "sectionModule": "Módulo"
+}

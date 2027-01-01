@@ -1,0 +1,13 @@
+{
+  "model": "모델",
+  "promptTokens": "입력 tokens",
+  "completionTokens": "출력 tokens",
+  "totalTokens": "총 tokens",
+  "duration": "소요 시간",
+  "time": "호출 시간",
+  "monthTokens": "이번 달 사용 tokens",
+  "monthCalls": "이번 달 호출 횟수",
+  "quota": "할당량 사용량",
+  "exportServerSuccess": "다운로드가 시작되었습니다",
+  "exportServerFailed": "서버 측 내보내기에 실패했습니다"
+}

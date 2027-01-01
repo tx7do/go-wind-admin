@@ -1,0 +1,34 @@
+{
+  "moduleName": "選單",
+  "name": "標題",
+  "type": "型別",
+  "icon": "圖示",
+  "path": "路由路徑",
+  "component": "元件路徑",
+  "show": "是否顯示",
+  "isExt": "是否外部連結",
+  "keepAlive": "快取頁籤",
+  "affixTab": "固定在頁籤",
+  "hideInMenu": "隱藏選單",
+  "hideChildrenInMenu": "隱藏子選單",
+  "hideInTab": "在頁籤列中隱藏",
+  "hideInBreadcrumb": "在麵包屑中隱藏",
+  "parentId": "上級選單",
+  "authority": "權限標識",
+  "order": "排序",
+  "title": "選單標題",
+  "advancedSettings": "其他設定",
+  "tips": {
+    "authority": "多個權限請用半形逗號隔開，例如：sys:user:add,sys:user:edit"
+  },
+  "button": {
+    "create": "建立選單",
+    "sync": "同步選單"
+  },
+  "text": {
+    "do_you_want_sync_menus": "將把本機靜態路由增量合併至後端選單：依路徑新增缺少的選單、原位更新既有選單（保留選單 ID 與角色授權）；後端多出的選單將會保留。確定要繼續嗎？"
+  },
+  "system": {
+    "accessKeys": "OpenAPI 憑證"
+  }
+}

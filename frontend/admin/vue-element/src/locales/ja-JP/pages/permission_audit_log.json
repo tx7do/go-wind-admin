@@ -1,0 +1,23 @@
+{
+  "moduleName": "権限監査ログ",
+  "targetType": "対象タイプ",
+  "operatorName": "操作者",
+  "action": "操作タイプ",
+  "ipAddress": "IPアドレス",
+  "createdAt": "作成日時",
+  "targetName": "対象名",
+  "reason": "原因",
+  "geoLocation": "地理位置",
+  "operatorId": "操作者ID",
+  "targetId": "対象ID",
+  "oldValue": "変更前の値",
+  "newValue": "変更後の値",
+  "requestId": "リクエストID",
+  "tenantId": "テナントID",
+  "logHash": "ログハッシュ",
+  "signature": "署名",
+  "province": "都道府県",
+  "city": "市区町村",
+  "exportServerSuccess": "ダウンロードを開始しました",
+  "exportServerFailed": "サーバー側エクスポートに失敗しました"
+}

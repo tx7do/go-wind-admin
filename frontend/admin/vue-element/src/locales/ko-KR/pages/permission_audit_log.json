@@ -1,0 +1,23 @@
+{
+  "moduleName": "권한 감사 로그",
+  "targetType": "대상 유형",
+  "operatorName": "작업자",
+  "action": "작업 유형",
+  "ipAddress": "IP 주소",
+  "createdAt": "생성일시",
+  "targetName": "대상 이름",
+  "reason": "사유",
+  "geoLocation": "지리적 위치",
+  "operatorId": "작업자 ID",
+  "targetId": "대상 ID",
+  "oldValue": "이전 값",
+  "newValue": "새 값",
+  "requestId": "요청 ID",
+  "tenantId": "테넌트 ID",
+  "logHash": "로그 해시",
+  "signature": "서명",
+  "province": "도/시",
+  "city": "도시",
+  "exportServerSuccess": "다운로드가 시작되었습니다",
+  "exportServerFailed": "서버 측 내보내기에 실패했습니다"
+}

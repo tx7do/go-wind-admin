@@ -1,0 +1,17 @@
+{
+  "moduleName": "Poste",
+  "name": "Nom du poste",
+  "parentId": "Poste parent",
+  "orgUnit": "Organisation",
+  "orgUnitId": "ID de l'organisation",
+  "orgUnitName": "Nom de l'organisation",
+  "description": "Description des responsabilités",
+  "type": "Type de poste",
+  "code": "Code unique",
+  "headcount": "Effectif",
+  "button": {
+    "create": "Créer un poste"
+  },
+  "sectionBasicInfo": "Informations de base",
+  "sectionDescriptionRemark": "Description et remarques"
+}

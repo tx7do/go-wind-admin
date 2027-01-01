@@ -1,0 +1,33 @@
+{
+  "moduleName": "Bases de conocimientos",
+  "name": "Nombre",
+  "description": "Descripción",
+  "provider": "Proveedor de vectorización",
+  "embeddingModel": "Modelo de embedding",
+  "docCount": "N.º de documentos",
+  "docs": "Documentos",
+  "docName": "Nombre del documento",
+  "docContentPlaceholder": "Pega aquí el contenido de texto sin formato del documento (se fragmentará y vectorizará al cargarlo)",
+  "docStatus": "Estado",
+  "docChunks": "N.º de fragmentos",
+  "noDocs": "Aún no hay documentos",
+  "upload": "Subir e indexar",
+  "deleteDocConfirm": "¿Seguro que quieres eliminar este documento? También se eliminarán sus fragmentos.",
+  "action": "Acciones",
+  "uploadSuccess": "Indexado correctamente, {chunks} fragmentos en total",
+  "sectionBasic": "Información básica",
+  "sectionModel": "Configuración de vectorización",
+  "docStatusMap": {
+    "READY": "Listo",
+    "PENDING": "Pendiente",
+    "INDEXING": "Vectorizando",
+    "FAILED": "Error"
+  },
+  "button": {
+    "create": "Crear base de conocimientos"
+  },
+  "fetchFailed": "Error al obtener datos",
+  "uploadFailed": "Error al subir",
+  "deleteFailed": "Error al eliminar",
+  "saveFailed": "Error al guardar"
+}

@@ -1,0 +1,7 @@
+{
+  "moduleName": "権限グループ",
+  "name": "グループ名",
+  "module": "モジュール",
+  "parentId": "上位グループ",
+  "status": "ステータス"
+}

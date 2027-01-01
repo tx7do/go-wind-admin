@@ -1,0 +1,11 @@
+{
+  "moduleName": "訊息分類",
+  "name": "分類名稱",
+  "code": "分類編碼",
+  "parentId": "父節點",
+  "button": {
+    "create": "建立分類"
+  },
+  "sectionBasicInfo": "基礎資訊",
+  "sectionRemark": "備註說明"
+}

@@ -173,10 +173,17 @@ export const useDictViewStore = defineStore('dict-view', {
   },
 });
 
+// 条目标签：缺失当前语言时按 en-US → zh-CN 回落（新语言下字典标签不再整片空白）
 export function getEntryLabel(row: DictEntry) {
-  const currentI18n = row.i18n?.[preferences.app.locale];
-  if (currentI18n === undefined) {
+  const i18nMap = row.i18n;
+  if (!i18nMap) {
     return '';
   }
-  return currentI18n.entryLabel;
+  for (const locale of [preferences.app.locale, 'en-US', 'zh-CN']) {
+    const label = locale ? i18nMap[locale]?.entryLabel : undefined;
+    if (label) {
+      return label;
+    }
+  }
+  return '';
 }

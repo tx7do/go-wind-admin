@@ -1,0 +1,10 @@
+{
+  "moduleName": "매개변수",
+  "name": "매개변수 이름",
+  "key": "매개변수 키",
+  "value": "매개변수 값",
+  "valueType": "값 유형",
+  "isBuiltIn": "내장 매개변수",
+  "builtInTag": "기본 제공",
+  "customTag": "사용자 지정"
+}

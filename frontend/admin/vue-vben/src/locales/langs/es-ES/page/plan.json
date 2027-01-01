@@ -1,0 +1,28 @@
+{
+  "moduleName": "Plan",
+  "name": "Nombre",
+  "version": "Versión",
+  "expiryPolicy": "Política de caducidad",
+  "dataRetentionDays": "Días de retención de datos",
+  "planList": "Lista de planes",
+  "planQuotaList": "Lista de cuotas del plan",
+  "planQuota": "Cuota del plan",
+  "quotaType": "Tipo de cuota",
+  "quotaValue": "Valor de la cuota",
+  "plan": "Plan",
+  "moduleWhitelist": "Lista de módulos permitidos",
+  "sectionBasic": "Configuración básica",
+  "sectionModules": "Lista de módulos permitidos",
+  "sectionOther": "Descripción y notas",
+  "selectAll": "Seleccionar todo",
+  "clearAll": "Limpiar",
+  "selectedCount": "{selected} / {total} seleccionados",
+  "daysUnit": "días",
+  "button": {
+    "create": "Añadir"
+  },
+  "quotaUnitBytes": "Unidad: bytes (atajos de capacidad abajo)",
+  "quotaUnitUsers": "Unidad: usuarios",
+  "quotaUnitCalls": "Unidad: llamadas",
+  "quotaUnitTokens": "Unidad: tokens"
+}

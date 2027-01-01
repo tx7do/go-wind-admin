@@ -1,0 +1,17 @@
+{
+  "moduleName": "職位",
+  "name": "職位名稱",
+  "parentId": "上級職位",
+  "orgUnit": "所屬組織",
+  "orgUnitId": "所屬組織 ID",
+  "orgUnitName": "所屬組織名稱",
+  "description": "職責描述",
+  "type": "職位型別",
+  "code": "唯一編碼",
+  "headcount": "編制人數",
+  "button": {
+    "create": "建立職位"
+  },
+  "sectionBasicInfo": "基礎資訊",
+  "sectionDescriptionRemark": "描述與備註"
+}

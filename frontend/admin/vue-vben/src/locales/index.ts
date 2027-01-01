@@ -14,9 +14,39 @@ import { preferences } from '@vben/preferences';
 
 import antdEnLocale from 'ant-design-vue/es/locale/en_US';
 import antdDefaultLocale from 'ant-design-vue/es/locale/zh_CN';
+import antdZhTWLocale from 'ant-design-vue/es/locale/zh_TW';
+import antdJaJPLocale from 'ant-design-vue/es/locale/ja_JP';
+import antdKoKRLocale from 'ant-design-vue/es/locale/ko_KR';
+import antdEsESLocale from 'ant-design-vue/es/locale/es_ES';
+import antdFrFRLocale from 'ant-design-vue/es/locale/fr_FR';
 import dayjs from 'dayjs';
 
 const antdLocale = ref<Locale>(antdDefaultLocale);
+
+// 7 语组件库语言包映射（记录类型：新增语言时类型检查会强制补齐）
+const antdLocales: Record<SupportedLanguagesType, Locale> = {
+  'zh-CN': antdDefaultLocale,
+  'en-US': antdEnLocale,
+  'zh-TW': antdZhTWLocale,
+  'ja-JP': antdJaJPLocale,
+  'ko-KR': antdKoKRLocale,
+  'es-ES': antdEsESLocale,
+  'fr-FR': antdFrFRLocale,
+};
+
+// dayjs 语言包加载器（Record 保证每个受支持语言都有分支，未知值回落英语）
+const dayjsLocaleLoaders: Record<
+  SupportedLanguagesType,
+  () => Promise<{ default: unknown }>
+> = {
+  'zh-CN': () => import('dayjs/locale/zh-cn'),
+  'en-US': () => import('dayjs/locale/en'),
+  'zh-TW': () => import('dayjs/locale/zh-tw'),
+  'ja-JP': () => import('dayjs/locale/ja'),
+  'ko-KR': () => import('dayjs/locale/ko'),
+  'es-ES': () => import('dayjs/locale/es'),
+  'fr-FR': () => import('dayjs/locale/fr'),
+};
 
 const modules = import.meta.glob('./langs/**/*.json');
 
@@ -89,25 +119,17 @@ async function loadThirdPartyMessage(lang: SupportedLanguagesType) {
  * @param lang
  */
 async function loadDayjsLocale(lang: SupportedLanguagesType) {
-  let locale;
-  switch (lang) {
-    case 'en-US': {
-      locale = await import('dayjs/locale/en');
-      break;
+  const loader = dayjsLocaleLoaders[lang] ?? dayjsLocaleLoaders['en-US'];
+  try {
+    // dayjs 语言包是 CJS（module.exports = locale），ESM 动态 import 后在 .default 上
+    const locale = (await loader())?.default;
+    if (locale) {
+      dayjs.locale(locale as Parameters<typeof dayjs.locale>[0]);
+    } else {
+      console.error(`Failed to load dayjs locale for ${lang}`);
     }
-    case 'zh-CN': {
-      locale = await import('dayjs/locale/zh-cn');
-      break;
-    }
-    // 默认使用英语
-    default: {
-      locale = await import('dayjs/locale/en');
-    }
-  }
-  if (locale) {
-    dayjs.locale(locale);
-  } else {
-    console.error(`Failed to load dayjs locale for ${lang}`);
+  } catch (error) {
+    console.error(`Failed to load dayjs locale for ${lang}`, error);
   }
 }
 
@@ -116,16 +138,7 @@ async function loadDayjsLocale(lang: SupportedLanguagesType) {
  * @param lang
  */
 async function loadAntdLocale(lang: SupportedLanguagesType) {
-  switch (lang) {
-    case 'en-US': {
-      antdLocale.value = antdEnLocale;
-      break;
-    }
-    case 'zh-CN': {
-      antdLocale.value = antdDefaultLocale;
-      break;
-    }
-  }
+  antdLocale.value = antdLocales[lang] ?? antdDefaultLocale;
 }
 
 async function setupI18n(app: App, options: LocaleSetupOptions = {}) {

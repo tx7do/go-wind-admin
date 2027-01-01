@@ -1,0 +1,15 @@
+{
+  "moduleName": "Poste",
+  "name": "Nom du poste",
+  "code": "Code du poste",
+  "type": "Type de poste",
+  "orgUnit": "Organisation",
+  "orgUnitName": "Organisation",
+  "headcount": "Effectif",
+  "sortOrder": "Ordre",
+  "status": "Statut",
+  "description": "Description du poste",
+  "remark": "Remarque",
+  "createdAt": "Date de création",
+  "sectionDescriptionRemark": "Description et remarques"
+}

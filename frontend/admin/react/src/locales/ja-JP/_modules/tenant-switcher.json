@@ -1,0 +1,5 @@
+{
+  "allTenants": "プラットフォーム全体（デフォルト）",
+  "label": "適用中のテナント",
+  "exitImpersonation": "テナント代理モードを終了"
+}

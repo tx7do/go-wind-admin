@@ -17,8 +17,8 @@ Stack: React 19 + Ant Design v6 + ProComponents 2 + TanStack React Query 5 + Zus
 ## Files you will create or edit
 
 **Create (5):**
-1. `src/locales/zh-CN/_modules/<entity>.json` — page copy
-2. `src/locales/en-US/_modules/<entity>.json` — English mirror
+1. `src/locales/zh-CN/_modules/<entity>.json` — page copy (source language)
+2. the same file under the other six locale dirs (`en-US`, `zh-TW`, `ja-JP`, `ko-KR`, `es-ES`, `fr-FR`) — all 7 must carry every key (`node scripts/check-locales.mjs`)
 3. `src/api/hooks/<entity>.ts` — 6 hooks
 4. `src/pages/app/<group>/<entity>/index.tsx` — list page
 5. `src/pages/app/<group>/<entity>/components/<Entity>Drawer.tsx` — form drawer
@@ -41,7 +41,7 @@ i18n and routes are auto-discovered via `import.meta.glob`:
 
 ## Step 1 — i18n JSON
 
-`src/locales/zh-CN/_modules/<entity>.json` (en-US same shape, translated):
+`src/locales/zh-CN/_modules/<entity>.json` (the six other locales mirror the same shape, translated):
 ```json
 {
   "pageTitle": "<中文>管理",
@@ -64,7 +64,7 @@ i18n and routes are auto-discovered via `import.meta.glob`:
 ```
 Namespace = filename, so `useTranslation('<entity>')` reads this. Interpolation is `{{var}}`, never `#{var}` or `${var}`.
 
-Add the **menu title** to `src/locales/zh-CN/_core/routes/<domain>.json` (and en-US mirror): `"products": "商品管理"`. The route `meta.title` points here with the `'routes:'` prefix (see Step 5).
+Add the **menu title** to `src/locales/zh-CN/_core/routes/<domain>.json` (and the six other locale mirrors): `"products": "商品管理"`. The route `meta.title` points here with the `'routes:'` prefix (see Step 5).
 
 `common` namespace already has `common:button.submit/cancel`, `common:button.*` — reuse for buttons.
 

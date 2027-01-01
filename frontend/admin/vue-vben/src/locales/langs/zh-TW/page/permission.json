@@ -1,0 +1,25 @@
+{
+  "moduleName": "權限",
+  "name": "權限名稱",
+  "code": "權限編碼",
+  "path": "樹狀路徑",
+  "groupId": "分組",
+  "groupName": "分組名稱",
+  "menuIds": "關聯選單",
+  "apiIds": "關聯API",
+  "menuIdsPlaceholder": "請選擇關聯選單",
+  "apiIdsPlaceholder": "請選擇關聯API",
+  "treeExpandAll": "展開",
+  "treeCollapseAll": "摺疊",
+  "selectAll": "全選",
+  "deselectAll": "取選",
+  "description": "權限描述",
+  "button": {
+    "create": "建立權限",
+    "syncPermissions": "同步權限"
+  },
+  "searchPlaceholder": "搜尋關鍵字...",
+  "onlySelected": "只看已選 ({count})",
+  "searchMenuPlaceholder": "搜尋選單名稱...",
+  "searchApiPlaceholder": "搜尋方法、路徑或描述..."
+}

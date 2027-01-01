@@ -1,0 +1,9 @@
+{
+  "moduleName": "AI 어시스턴트",
+  "agents": "Agent 오케스트레이션",
+  "chat": "AI 어시스턴트",
+  "providers": "AI 공급자",
+  "knowledge": "지식 베이스",
+  "query": "AI 쿼리",
+  "usage": "사용량 통계"
+}

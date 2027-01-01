@@ -43,7 +43,8 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 
 const PROTOS = 'backend/api/protos';
-const LOCALES = ['zh-CN', 'en-US'];
+// 与三端 UI 语言包及后端 DefaultLanguages 保持一致：新增语言须三端同时落表
+const LOCALES = ['zh-CN', 'en-US', 'zh-TW', 'ja-JP', 'ko-KR', 'es-ES', 'fr-FR'];
 
 const TABLES = [
   {

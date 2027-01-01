@@ -1,0 +1,78 @@
+{
+  "title": "バックアップアーカイブ",
+  "alert": {
+    "titlePrefix": "プラットフォームコアテーブルの論理バックアップ（プラットフォームのスーパー管理者のみ・プロジェクトドメイン",
+    "titleSuffix": "ごとに隔離済み）",
+    "coveredTables": "対象コアテーブル：",
+    "description": "ダウンロードと操作はすべてバックエンドで認証され、監査ログに記録されます。検証ではSHA-256と各テーブルの行数のみを返し、生の業務データは公開しません。物理データベースの完全バックアップには",
+    "noRestore": "を使用してください。このページではオンライン復元は提供していません（空のデータベースへのCLI復元のみ可能です）。"
+  },
+  "storageNotReady": {
+    "title": "オブジェクトストレージが準備されていません",
+    "description": "現在のサービスにはMinIO/OSSクライアントが設定されていないため、バックアップアーカイブの一覧表示や生成はできません。"
+  },
+  "stats": {
+    "totalCount": "合計アーカイブ数",
+    "totalSize": "合計使用容量",
+    "latestBackupAt": "最新バックアップ日時",
+    "noBackup": "バックアップはまだありません",
+    "retentionPolicy": "自動クリーンアップの保持ポリシー",
+    "retentionDays": "{{days}}日",
+    "disabled": "無効"
+  },
+  "search": {
+    "placeholder": "ファイル名またはパスで検索",
+    "refresh": "更新",
+    "triggerNow": "今すぐバックアップ"
+  },
+  "table": {
+    "fileName": "ファイル名",
+    "latestProtected": "最新・保護対象",
+    "size": "サイズ",
+    "lastModified": "アップロード日時",
+    "format": "形式",
+    "etag": "ETag",
+    "actions": "操作",
+    "verify": "検証",
+    "download": "ダウンロード",
+    "delete": "削除",
+    "protectedTip": "誤削除防止ポリシー：最新のバックアップは保護されており、削除できません",
+    "deleteConfirmTitle": "このバックアップアーカイブを削除しますか？",
+    "deleteConfirmOk": "削除の確認",
+    "cancel": "キャンセル",
+    "emptyText": "現在のプロジェクトドメインの backups/admin/ 配下にはバックアップアーカイブがまだありません。右上の「今すぐバックアップ」をクリックして最初のスナップショットを生成できます",
+    "total": "合計{{total}}件のバックアップ"
+  },
+  "messages": {
+    "downloadStarted": "バックアップアーカイブのダウンロードを開始しました",
+    "downloadFailed": "ダウンロードに失敗しました。権限を確認するか、しばらくしてから再試行してください",
+    "verifyFailed": "検証に失敗しました。オブジェクトストレージの状態を確認してください",
+    "deleteSuccess": "バックアップアーカイブを削除しました",
+    "deleteFailed": "削除に失敗しました（最新のバックアップは保護されているため削除できません）",
+    "triggerSuccess": "バックアップが完了しました：{{objectKey}}",
+    "triggerFailed": "手動バックアップに失敗しました。データベースとオブジェクトストレージが準備できているか確認してください"
+  },
+  "triggerModal": {
+    "title": "今すぐ手動バックアップ",
+    "okText": "バックアップを開始",
+    "cancelText": "キャンセル",
+    "nameLabel": "カスタム名称プレフィックス（任意）",
+    "nameExtra": "空欄の場合はデフォルトで manual-YYYYMMDD-HHMMSS になります。使用できるのは英字、数字、ハイフン、アンダースコアのみで、最大48文字です。",
+    "namePatternError": "使用できるのは英字、数字、ハイフン、アンダースコアのみです（1〜48文字）",
+    "namePlaceholder": "例：before-upgrade"
+  },
+  "verifyModal": {
+    "title": "バックアップ整合性検証結果",
+    "close": "閉じる",
+    "validMessage": "検証に成功しました：アーカイブ構造とコアテーブルは完全です",
+    "invalidMessage": "検証に失敗しました",
+    "objectKey": "オブジェクトキー",
+    "backupName": "バックアップ名",
+    "exportedAt": "エクスポート日時",
+    "compressedSize": "圧縮後サイズ",
+    "rawSize": "解凍後サイズ",
+    "sha256": "SHA-256",
+    "tableName": "コアテーブル名",
+    "rowCount": "レコード数"
+  }
+}

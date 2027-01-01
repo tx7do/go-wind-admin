@@ -1,0 +1,7 @@
+{
+  "moduleName": "權限管理",
+  "role": "角色管理",
+  "permission": "權限點管理",
+  "menu": "選單管理",
+  "api": "API管理"
+}

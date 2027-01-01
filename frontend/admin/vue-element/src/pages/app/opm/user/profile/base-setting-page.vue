@@ -92,8 +92,12 @@
               clearable
               class="w-full"
             >
-              <ElOption label="中文" value="zh-CN" />
-              <ElOption label="English" value="en-US" />
+              <ElOption
+                v-for="opt in localeOptions"
+                :key="opt.code"
+                :label="opt.name"
+                :value="opt.code"
+              />
             </ElSelect>
           </ElFormItem>
         </div>
@@ -304,6 +308,7 @@ import { formatDateTime } from "@/utils";
 import UserAvatar from "@/components/UserAvatar/index.vue";
 import type { identityservicev1_User } from "@/api/generated/admin/service/v1";
 import { $t } from "@go-wind/admin-element";
+import { localeOptions } from "@/locales/options";
 
 const { mutateAsync: updateUserProfile } = useUpdateUserProfile();
 const { mutateAsync: uploadAvatar } = useUploadAvatar();

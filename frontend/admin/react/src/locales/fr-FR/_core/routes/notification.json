@@ -1,0 +1,7 @@
+{
+  "notification": "Gestion des notifications",
+  "notification-channels": "Canaux de notification",
+  "notification-deliveries": "Livraisons de notifications",
+  "notification-rules": "Règles de routage des notifications",
+  "notification-templates": "Modèles de notification"
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Callback de SSO",
+  "failed": "Error al iniciar sesión con SSO",
+  "backToLogin": "Volver a la página de inicio de sesión",
+  "redirecting": "Iniciando sesión con SSO, redirigiendo…",
+  "missingParams": "Falta el parámetro code o state en la devolución de llamada",
+  "button": "Iniciar sesión con SSO empresarial",
+  "or": "o"
+}

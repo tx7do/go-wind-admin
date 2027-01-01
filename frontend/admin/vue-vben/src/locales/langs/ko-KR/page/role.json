@@ -1,0 +1,43 @@
+{
+  "moduleName": "역할",
+  "name": "역할 이름",
+  "code": "역할 값",
+  "reservedCode": "이 역할 값은 시스템 예약어(platform: / template: / tenant:manager)이므로 사용할 수 없습니다",
+  "description": "역할 설명",
+  "isProtected": "기본 제공 역할",
+  "apis": "API 할당",
+  "permissions": "권한 할당",
+  "tenantName": "소속 테넌트",
+  "button": {
+    "create": "역할 생성"
+  },
+  "dataScope": "데이터 권한 범위",
+  "tenantSwitcherAllTenants": "플랫폼 전체(기본)",
+  "tenantSwitcherExitImpersonation": "테넌트 대리 접속 종료",
+  "homePath": "기본 홈 라우트",
+  "homePathPlaceholder": "이 역할 사용자의 로그인 후 랜딩 페이지, 예: /dashboard; 비워 두면 시스템 기본값",
+  "orgUnits": "권한 부여 조직 단위",
+  "fieldPerm": {
+    "title": "필드 권한",
+    "userTitle": "필드 권한 (사용자)",
+    "roleTitle": "필드 권한 (역할)",
+    "hint": "선택한 필드는 이 역할의 사용자에게 표시되지 않습니다: 목록/상세에 더 이상 표시되지 않으며 생성/편집으로 작성할 수 없습니다(재로그인 후 적용).",
+    "field": {
+      "email": "이메일",
+      "mobile": "휴대폰 번호",
+      "telephone": "유선 전화",
+      "address": "주소",
+      "region": "지역",
+      "lastLoginAt": "마지막 로그인 시간",
+      "lastLoginIp": "마지막 로그인 IP",
+      "permissions": "권한 집합(역할에 바인딩된 권한 목록)"
+    }
+  },
+  "parentName": "상위 역할",
+  "parentId": "상위 역할",
+  "parentIdPlaceholder": "상위 역할 선택(선택 사항)",
+  "permCapHint": "선택 가능한 권한이 상위 역할의 권한 범위로 제한되었습니다",
+  "permTrimConfirmTitle": "권한 축소 확인",
+  "permTrimConfirmContent": "이 역할에는 상위 역할의 권한 범위를 벗어나는 권한이 {count}개 있으며 저장 후 제거됩니다. 계속하시겠습니까?",
+  "searchPermPlaceholder": "권한 그룹 또는 이름 검색..."
+}

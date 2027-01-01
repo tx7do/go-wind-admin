@@ -1,0 +1,29 @@
+{
+  "moduleName": "Lista de organizaciones",
+  "name": "Nombre de la organización",
+  "code": "Código único",
+  "parentId": "Organización superior",
+  "type": "Tipo de organización",
+  "isLegalEntity": "¿Es entidad legal?",
+  "businessScope": "Ámbito comercial principal",
+  "registrationNumber": "Número de registro",
+  "taxId": "NIF",
+  "address": "Dirección detallada",
+  "phone": "Teléfono de contacto",
+  "email": "Correo de contacto",
+  "timezone": "Zona horaria",
+  "country": "Código de región",
+  "leaderId": "ID de responsable",
+  "leaderName": "Nombre del responsable",
+  "contactUserId": "ID del contacto comercial",
+  "contactUserName": "Nombre del contacto comercial",
+  "description": "Descripción de organización",
+  "button": {
+    "create": "Crear organización"
+  },
+  "currentSelection": "Selección actual",
+  "allUnits": "Todas las unidades",
+  "sectionBasicInfo": "Información básica",
+  "sectionBusinessInfo": "Información mercantil",
+  "sectionDescriptionRemark": "Descripción y notas"
+}

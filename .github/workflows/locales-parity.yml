@@ -1,0 +1,26 @@
+name: locales-parity
+
+# 三端语言包 ↔ 基准语言（zh-CN）的镜像校验：文件集、键集、插值占位符逐键一致，
+# 无空文案、无非中文语言里残留的汉字，三端语言集合一致。locale 目录靠
+# `import.meta.glob` 静默收集，少一个文件 / 少一个键都不会报错，页面上只会露出 key
+# （vue 端生产环境不告警），所以与 error-reasons-parity / route-authority-parity 同款
+# 用 CI 把关。给已有资源加字段时，七种语言目录都要落键（docs/field_change_guide.md）。
+on:
+  push:
+    paths:
+      - 'frontend/admin/*/src/locales/**'
+      - 'scripts/check-locales.mjs'
+      - 'scripts/check-locales.test.mjs'
+  pull_request:
+    paths:
+      - 'frontend/admin/*/src/locales/**'
+      - 'scripts/check-locales.mjs'
+      - 'scripts/check-locales.test.mjs'
+
+jobs:
+  locales-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-locales.mjs
+      - run: node --test scripts/check-locales.test.mjs

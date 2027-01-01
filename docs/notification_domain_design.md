@@ -708,9 +708,9 @@ DB 12 的 asynq 键逐个 `DEL`；mailpit 容器 `gwa-mailpit` 为本轮新起�
 
 **三端页面**（react 先行 → ele → vben，路由一律 `/system/notification-rules`、菜单 id 73、authority `sys:platform_admin`；
 M 块之后这一棵挪到 `/notification/rules`，页面目录同步搬，见 §4 M）：
-react `pages/app/system/notification-rule/` + `api/hooks/notification-rule.ts` + `locales/{zh-CN,en-US}/_modules/notification-rule.json`；
+react `pages/app/system/notification-rule/` + `api/hooks/notification-rule.ts` + `locales/<lang>/_modules/notification-rule.json`（7 语）；
 ele `pages/app/system/notification_rule/{index,notification-rule-drawer}.vue` + `api/composables/notification-rule.ts` + 两份 pages 文案；
-vben `views/app/system/notification_rule/index.vue` + `api/composables/notification-rule.ts` + `langs/{zh-CN,en-US}/{page,menu,enum}.json`。
+vben `views/app/system/notification_rule/index.vue` + `api/composables/notification-rule.ts` + `langs/<lang>/{page,menu,enum}.json`（7 语）。
 三端一致的行为：**编辑态事件类型不可改**（改事件类型等于换一条路由，删旧建新才说得清，掩码里因此也没有它）、
 更新掩码固定四列 `channel,isAsync,isEnabled,remark`、**一个事件只允许一行**由服务端唯一键挡（下拉不做"已用事件"排除，
 重复建就是 400）、`INTERNAL` 行不给测试投递按钮（后端同样拒）、异步规则测完的话术是"已排队"而不是"已送达"（回的是 `SENDING`）。
@@ -1742,9 +1742,9 @@ P2 新增事件类型时的落点清单（一枚 `INTERNAL_MESSAGE` 要逐个点
   `pkg/constants.DefaultNotificationRules` 加一行默认路由 → `make openapi` / `make ts`；
   **注意播种只在空表时跑**，已部署实例加不了这一行，须在「通知路由规则」页手工建，
   或者那条事件的调用一直拿 `no enabled channel routing rule for event type …` 报错（这是设计，不是遗漏）；
-- react：`notification-delivery/index.tsx` 的 `eventTypeOptions` + 该模块 `locales/{zh-CN,en-US}` 的 `eventTypeMap`；
-- vue-element：composable 的 `EVENT_TYPE_KEYS` + 全局 `locales/{zh-CN,en-US}/enum.json` 的 `notificationDelivery.eventType`；
-- vue-vben：composable 的 `notificationDeliveryEventTypeList` + `locales/langs/{zh-CN,en-US}/enum.json`。
+- react：`notification-delivery/index.tsx` 的 `eventTypeOptions` + 该模块 `locales/<lang>`（7 语）的 `eventTypeMap`；
+- vue-element：composable 的 `EVENT_TYPE_KEYS` + 全局 `locales/<lang>/enum.json`（7 语）的 `notificationDelivery.eventType`；
+- vue-vben：composable 的 `notificationDeliveryEventTypeList` + `locales/langs/<lang>/enum.json`（7 语）。
 - **C 之后还多两处**（规则页自己的那份事件类型清单，与台账页各自独立）：react `notification-rule/index.tsx` 的
   `eventTypeOptions` 里那个内联数组、ele composable 的 `EVENT_TYPE_KEYS` / `notificationRuleEventTypeList`、
   vben composable 的 `notificationRuleEventTypeList`

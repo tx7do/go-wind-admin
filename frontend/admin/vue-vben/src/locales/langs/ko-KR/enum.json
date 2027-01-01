@@ -1,0 +1,369 @@
+{
+  "status": {
+    "ON": "정상",
+    "OFF": "비활성화됨"
+  },
+  "config": {
+    "valueType": {
+      "STRING": "문자열",
+      "BOOL": "부울",
+      "INT": "정수"
+    }
+  },
+  "enable": {
+    "true": "활성화됨",
+    "false": "비활성화됨"
+  },
+  "gender": {
+    "MALE": "남성",
+    "FEMALE": "여성",
+    "SECRET": "비공개"
+  },
+  "successStatus": {
+    "success": "성공",
+    "failed": "실패"
+  },
+  "user": {
+    "status": {
+      "DISABLED": "비활성화됨",
+      "NORMAL": "정상",
+      "PENDING": "활성화 대기",
+      "LOCKED": "잠김",
+      "EXPIRED": "만료",
+      "CLOSED": "폐업/해지"
+    }
+  },
+  "menu": {
+    "type": {
+      "CATALOG": "디렉터리",
+      "MENU": "메뉴",
+      "BUTTON": "버튼",
+      "EMBEDDED": "내장",
+      "LINK": "외부 링크"
+    }
+  },
+  "task": {
+    "type": {
+      "Periodic": "주기적",
+      "Delay": "지연 작업",
+      "WaitResult": "결과 대기"
+    }
+  },
+  "loginPolicy": {
+    "type": {
+      "BLACKLIST": "차단 목록",
+      "WHITELIST": "허용 목록"
+    },
+    "method": {
+      "IP": "IP 주소",
+      "REGION": "지역",
+      "TIME": "시간",
+      "DEVICE": "장치"
+    }
+  },
+  "orgUnit": {
+    "type": {
+      "DEPARTMENT": "부서",
+      "TEAM": "팀",
+      "COMPANY": "그룹",
+      "DIVISION": "사업부",
+      "PROJECT": "프로젝트 팀",
+      "COMMITTEE": "위원회",
+      "REGION": "지역 센터",
+      "SUBSIDIARY": "자회사",
+      "BRANCH": "지사",
+      "OTHER": "기타"
+    },
+    "status": {
+      "ON": "활성화됨",
+      "OFF": "비활성화됨"
+    }
+  },
+  "tenant": {
+    "status": {
+      "ON": "활성화됨",
+      "OFF": "비활성화됨",
+      "EXPIRED": "만료",
+      "FREEZE": "정지"
+    },
+    "type": {
+      "TRIAL": "체험",
+      "PAID": "유료",
+      "INTERNAL": "내부",
+      "PARTNER": "파트너",
+      "CUSTOM": "맞춤형"
+    },
+    "auditStatus": {
+      "PENDING": "심사 대기",
+      "APPROVED": "승인됨",
+      "REJECTED": "거부됨"
+    }
+  },
+  "role": {
+    "type": {
+      "SYSTEM": "기본 제공 역할",
+      "CUSTOM": "사용자 정의 역할"
+    },
+    "dataScope": {
+      "ALL": "전체",
+      "SELECTED_UNITS": "사용자 지정",
+      "UNIT_AND_CHILD": "본 부서 및 하위 부서",
+      "UNIT_ONLY": "본 부서",
+      "SELF": "본인만"
+    }
+  },
+  "membershipPosition": {
+    "status": {
+      "PROBATION": "수습 기간",
+      "ACTIVE": "재직 중",
+      "LEAVE": "퇴직",
+      "RESIGNED": "사직",
+      "TERMINATED": "해고",
+      "EXPIRED": "만료됨"
+    }
+  },
+  "position": {
+    "type": {
+      "REGULAR": "일반직",
+      "LEADER": "리더",
+      "MANAGER": "관리직",
+      "INTERN": "인턴",
+      "CONTRACT": "계약직",
+      "OTHER": "기타"
+    }
+  },
+  "permission": {
+    "type": {
+      "CATALOG": "카탈로그 권한",
+      "MENU": "메뉴 권한",
+      "PAGE": "페이지 권한",
+      "BUTTON": "버튼 권한",
+      "API": "API 권한",
+      "DATA": "데이터 권한"
+    }
+  },
+  "loginAuditLog": {
+    "status": {
+      "SUCCESS": "성공",
+      "FAILED": "실패",
+      "PARTIAL": "부분 성공",
+      "LOCKED": "잠김"
+    },
+    "actionType": {
+      "LOGIN": "사용자 로그인",
+      "LOGOUT": "사용자 로그아웃",
+      "SESSION_EXPIRED": "세션 만료"
+    },
+    "riskLevel": {
+      "LOW": "낮은 위험",
+      "MEDIUM": "중간 위험",
+      "HIGH": "높은 위험"
+    },
+    "riskFactor": {
+      "FAILED_LOGIN": "로그인 실패",
+      "UNKNOWN_USER": "알 수 없는 사용자",
+      "ANONYMOUS_LOGIN": "익명 로그인",
+      "UNKNOWN_DEVICE": "알 수 없는 장치",
+      "MFA_FAILED": "MFA 검증 실패",
+      "MFA_UNVERIFIED": "MFA 미검증",
+      "IP_MISSING": "IP 누락",
+      "INTERNAL_IP": "내부 IP",
+      "EXTERNAL_IP": "외부 IP",
+      "PASSWORD_FAILURE": "비밀번호 오류",
+      "MFA_FAILURE_REASON": "MFA 실패 사유",
+      "NO_SESSION": "세션 없음",
+      "NO_REQUEST_ID": "요청 ID 누락",
+      "HIGH_RISK_SCORE": "높은 위험 점수",
+      "MEDIUM_RISK_SCORE": "중간 위험 점수",
+      "LOW_RISK_SCORE": "낮은 위험 점수"
+    }
+  },
+  "operationAuditLog": {
+    "action": {
+      "CREATE": "생성",
+      "UPDATE": "수정",
+      "DELETE": "삭제",
+      "READ": "읽기",
+      "ASSIGN": "할당",
+      "UNASSIGN": "할당 해제",
+      "EXPORT": "내보내기",
+      "IMPORT": "가져오기",
+      "OTHER": "기타"
+    }
+  },
+  "dataAccessAuditLog": {
+    "accessType": {
+      "SELECT": "읽기",
+      "INSERT": "삽입",
+      "UPDATE": "수정",
+      "DELETE": "삭제",
+      "VIEW": "보기",
+      "BULK_READ": "일괄 읽기",
+      "EXPORT": "내보내기",
+      "IMPORT": "가져오기",
+      "DDL_CREATE": "테이블 생성",
+      "DDL_ALTER": "테이블 수정",
+      "DDL_DROP": "테이블 삭제",
+      "METADATA_READ": "메타데이터",
+      "SCAN": "스캔",
+      "ADMIN_OPERATION": "관리 작업",
+      "OTHER": "기타"
+    },
+    "dataCategory": {
+      "USER_DATA": "사용자 데이터",
+      "ORG_DATA": "조직 데이터",
+      "ACCESS_CONTROL": "권한 설정",
+      "TENANT_DATA": "테넌트 데이터",
+      "MESSAGE_DATA": "메시지 데이터",
+      "AUDIT_LOG": "감사 로그",
+      "SYSTEM_CONFIG": "시스템 설정",
+      "UNKNOWN": "기타"
+    }
+  },
+  "permissionAuditLog": {
+    "action": {
+      "GRANT": "권한 부여",
+      "REVOKE": "권한 회수",
+      "UPDATE": "권한 수정",
+      "RESET": "권한 초기화",
+      "CREATE": "권한 생성",
+      "DELETE": "권한 삭제",
+      "ASSIGN": "권한 할당",
+      "UNASSIGN": "권한 해제",
+      "BULK_GRANT": "일괄 부여",
+      "BULK_REVOKE": "일괄 회수",
+      "EXPIRE": "권한 만료",
+      "SUSPEND": "권한 중지",
+      "RESUME": "권한 복원",
+      "ROLLBACK": "변경 롤백",
+      "OTHER": "기타"
+    }
+  },
+  "internalMessage": {
+    "status": {
+      "DRAFT": "초안",
+      "PUBLISHED": "게시됨",
+      "SCHEDULED": "예약 게시",
+      "REVOKED": "취소됨",
+      "ARCHIVED": "보관됨",
+      "DELETED": "삭제됨"
+    },
+    "type": {
+      "NOTIFICATION": "알림",
+      "PRIVATE": "개인 메시지",
+      "GROUP": "그룹 채팅"
+    }
+  },
+  "internalMessageRecipient": {
+    "status": {
+      "SENT": "발송됨",
+      "RECEIVED": "수신됨",
+      "READ": "읽음",
+      "REVOKED": "회수됨",
+      "DELETED": "삭제됨"
+    }
+  },
+  "ossProvider": {
+    "LOCAL": "로컬 스토리지",
+    "MINIO": "MinIO",
+    "ALIYUN": "Alibaba Cloud OSS",
+    "QINIU": "Qiniu 클라우드 스토리지",
+    "TENCENT": "Tencent COS",
+    "BAIDU": "Baidu BOS",
+    "HUAWEI": "Huawei OBS",
+    "AWS": "Amazon S3",
+    "AZURE": "Azure Blob 스토리지",
+    "GOOGLE": "Google Cloud Storage"
+  },
+  "plan": {
+    "version": {
+      "FREE": "무료",
+      "STANDARD": "스탠다드",
+      "ENTERPRISE": "엔터프라이즈"
+    },
+    "expiryPolicy": {
+      "BLOCK_LOGIN": "로그인 차단",
+      "FREEZE": "정지",
+      "READONLY": "읽기 전용"
+    },
+    "quotaType": {
+      "STORAGE": "저장 공간",
+      "USER_LIMIT": "사용자 수 제한",
+      "API_CALL": "API 호출량",
+      "AI_TOKENS": "AI Token 사용량"
+    }
+  },
+  "notificationDelivery": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "비밀번호 재설정 코드",
+      "CONTACT_BIND_CODE": "연락처 바인딩 코드",
+      "PHONE_BIND_CODE": "휴대폰 번호 바인딩 코드",
+      "CHANNEL_TEST_EMAIL": "채널 테스트 이메일",
+      "CHANNEL_TEST_SMS": "문자 메시지 채널 테스트",
+      "CHANNEL_TEST_EXT": "확장 채널 테스트",
+      "INTERNAL_MESSAGE": "쪽지",
+      "MONITOR_ALERT": "모니터링 경고",
+      "PLAN_EXPIRING": "요금제 만료 알림",
+      "QUOTA_EXCEEDED": "할당량 임계값 경고",
+      "APPROVAL_FINISHED": "승인 완료"
+    },
+    "channel": {
+      "EMAIL": "이메일",
+      "SMS": "문자 메시지",
+      "EXT": "확장 채널",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "쪽지"
+    },
+    "status": {
+      "SENDING": "전송 중",
+      "SENT": "전송 완료",
+      "FAILED": "전송 실패",
+      "SKIPPED": "채널 미설정"
+    }
+  },
+  "notificationRule": {
+    "eventType": {
+      "PASSWORD_RESET_CODE": "비밀번호 재설정 코드",
+      "CONTACT_BIND_CODE": "연락처 바인딩 코드",
+      "CHANNEL_TEST_EMAIL": "채널 테스트 이메일",
+      "INTERNAL_MESSAGE": "쪽지",
+      "MONITOR_ALERT": "모니터링 경고",
+      "CHANNEL_TEST_SMS": "문자 메시지 채널 테스트",
+      "PHONE_BIND_CODE": "휴대전화 인증 코드",
+      "CHANNEL_TEST_EXT": "확장 채널 테스트",
+      "PLAN_EXPIRING": "요금제 만료 알림",
+      "QUOTA_EXCEEDED": "할당량 임계값 경고",
+      "APPROVAL_FINISHED": "승인 완료"
+    },
+    "channel": {
+      "EMAIL": "이메일",
+      "SMS": "문자 메시지",
+      "WEBHOOK": "Webhook",
+      "INTERNAL": "쪽지",
+      "EXT": "확장 채널"
+    },
+    "asyncMode": {
+      "ASYNC": "비동기",
+      "SYNC": "동기"
+    },
+    "enabled": {
+      "ON": "활성화됨",
+      "OFF": "비활성화됨"
+    }
+  },
+  "module": {
+    "DASHBOARD": "대시보드",
+    "OPM": "조직 및 인사",
+    "SYSTEM": "시스템 설정",
+    "DICT": "사전 관리",
+    "TENANT": "테넌트 관리",
+    "PERMISSION": "권한 관리",
+    "LOG": "감사 로그",
+    "INTERNAL_MESSAGE": "내부 메시지",
+    "FILE": "파일 관리",
+    "TASK": "작업 스케줄링",
+    "WORKFLOW": "워크플로",
+    "AI": "AI 어시스턴트",
+    "PRINT": "인쇄"
+  }
+}

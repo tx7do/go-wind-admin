@@ -1,0 +1,42 @@
+{
+  "pageTitle": "사용자 상세",
+  "title": "사용자 상세",
+  "tab": {
+    "basicInfo": "기본 정보",
+    "apiAuditLog": "API 감사 로그",
+    "internalMessage": "쪽지"
+  },
+  "desc": {
+    "username": "사용자 이름",
+    "realname": "실명",
+    "nickname": "닉네임",
+    "gender": "성별",
+    "roleNames": "역할",
+    "mobile": "휴대폰 번호",
+    "email": "이메일",
+    "region": "지역",
+    "address": "주소",
+    "tenantName": "소속 테넌트",
+    "orgUnitName": "조직",
+    "positionName": "직위",
+    "createdAt": "생성일시",
+    "lastLoginAt": "마지막 로그인",
+    "lastLoginIp": "마지막 로그인 IP"
+  },
+  "button": {
+    "banAccount": "계정 비활성화",
+    "editPassword": "비밀번호 변경"
+  },
+  "banConfirmTitle": "비활성화 확인",
+  "banConfirmDesc": "이 사용자를 비활성화하시겠습니까?",
+  "banSuccess": "계정이 비활성화되었습니다",
+  "banFailed": "계정 비활성화 실패",
+  "editPasswordTitle": "비밀번호 변경",
+  "newPassword": "새 비밀번호",
+  "newPasswordPlaceholder": "새 비밀번호를 입력하세요",
+  "confirmPassword": "비밀번호 확인",
+  "confirmPasswordPlaceholder": "새 비밀번호를 다시 입력하세요",
+  "passwordMismatch": "두 번 입력한 비밀번호가 일치하지 않습니다",
+  "editPasswordSuccess": "비밀번호가 변경되었습니다",
+  "editPasswordFailed": "비밀번호 변경 실패"
+}

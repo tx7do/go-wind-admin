@@ -1,0 +1,13 @@
+{
+  "moduleName": "Permiso",
+  "name": "Nombre del permiso",
+  "code": "Código del permiso",
+  "groupId": "Grupo",
+  "groupName": "Nombre del grupo",
+  "menuIds": "Menús asociados",
+  "apiIds": "API asociadas",
+  "syncPermissions": "Sincronizar permisos",
+  "onlySelected": "Solo seleccionados ({count})",
+  "searchMenuPlaceholder": "Buscar por nombre de menú...",
+  "searchApiPlaceholder": "Buscar por método, ruta o descripción..."
+}

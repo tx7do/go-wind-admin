@@ -1,0 +1,14 @@
+{
+  "moduleName": "メッセージカテゴリー",
+  "name": "カテゴリー名",
+  "code": "カテゴリーコード",
+  "sortOrder": "並べ替え",
+  "isEnabled": "ステータス",
+  "remark": "備考",
+  "createdAt": "作成日時",
+  "button": {
+    "create": "カテゴリを作成"
+  },
+  "sectionBasicInfo": "基本情報",
+  "sectionRemark": "備考"
+}

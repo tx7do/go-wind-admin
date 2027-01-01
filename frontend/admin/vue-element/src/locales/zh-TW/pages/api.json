@@ -1,0 +1,19 @@
+{
+  "moduleName": "API",
+  "description": "描述",
+  "module": "模組",
+  "moduleDescription": "模組描述",
+  "path": "路徑",
+  "method": "HTTP方法",
+  "createdAt": "建立時間",
+  "button": {
+    "create": "建立",
+    "sync": "同步API"
+  },
+  "notification": {
+    "sync_success": "同步成功",
+    "sync_failed": "同步失敗"
+  },
+  "sectionApiDef": "介面定義",
+  "sectionModule": "所屬模組"
+}

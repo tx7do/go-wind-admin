@@ -1,0 +1,10 @@
+{
+  "moduleName": "権限グループ",
+  "name": "グループ名",
+  "module": "業務モジュール",
+  "parentId": "上位グループ",
+  "button": {
+    "create": "グループを作成"
+  },
+  "moduleOther": "その他"
+}

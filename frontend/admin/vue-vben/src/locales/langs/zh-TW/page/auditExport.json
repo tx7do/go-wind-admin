@@ -1,0 +1,5 @@
+{
+  "serverFull": "服務端全量 (XLSX)",
+  "serverSuccess": "已開始下載",
+  "serverFailed": "服務端匯出失敗"
+}

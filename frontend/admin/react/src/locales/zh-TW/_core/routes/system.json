@@ -1,0 +1,16 @@
+{
+  "accessKeys": "OpenAPI 憑證",
+  "backupArchives": "備份檔案",
+  "configs": "參數管理",
+  "dict": "字典管理",
+  "files": "檔案管理",
+  "languages": "語言管理",
+  "login-policies": "登入策略",
+  "monitor-alerts": "監控警示",
+  "online-sessions": "線上使用者",
+  "print-templates": "列印範本",
+  "scripts": "腳本管理",
+  "server-monitor": "服務監控",
+  "system": "系統管理",
+  "tasks": "任務管理"
+}

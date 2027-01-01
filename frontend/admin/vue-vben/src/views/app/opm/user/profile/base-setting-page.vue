@@ -52,9 +52,15 @@ const formState = reactive({
 });
 
 // 偏好语言：事务性邮件（找回密码/换绑验证码）按此渲染，空值 = 跟随请求头
+// 母语名不随界面语言变化（与后端 DefaultLanguages.native_name 一致）
 const localeOptions = [
-  { label: '中文', value: 'zh-CN' },
+  { label: '简体中文', value: 'zh-CN' },
   { label: 'English', value: 'en-US' },
+  { label: '繁體中文', value: 'zh-TW' },
+  { label: '日本語', value: 'ja-JP' },
+  { label: '한국어', value: 'ko-KR' },
+  { label: 'Español', value: 'es-ES' },
+  { label: 'Français', value: 'fr-FR' },
 ];
 
 const genderOptions = genderList;

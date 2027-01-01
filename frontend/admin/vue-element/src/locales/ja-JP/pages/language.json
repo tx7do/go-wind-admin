@@ -1,0 +1,14 @@
+{
+  "moduleName": "言語",
+  "languageName": "言語名",
+  "languageCode": "言語コード",
+  "nativeName": "ネイティブ名",
+  "isEnabled": "有効の有無",
+  "isDefault": "デフォルトの有無",
+  "sortOrder": "並べ替え",
+  "createdAt": "作成日時",
+  "button": {
+    "create": "言語を作成",
+    "update": "言語を更新"
+  }
+}
