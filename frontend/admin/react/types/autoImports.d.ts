@@ -110,6 +110,7 @@ declare global {
   const useKeyStroke: typeof import('../src/hooks/useKeyStroke').useKeyStroke
   const useLayoutEffect: typeof import('react').useLayoutEffect
   const useLinkClickHandler: typeof import('react-router-dom').useLinkClickHandler
+  const useLocaleSync: typeof import('../src/hooks/useLocaleSync').useLocaleSync
   const useLocation: typeof import('react-router-dom').useLocation
   const useLockStore: typeof import('../src/stores/lock').useLockStore
   const useMemo: typeof import('react').useMemo
@@ -144,9 +145,6 @@ declare global {
 // for type re-export
 declare global {
   // @ts-ignore
-  export type { TextDirection } from '../src/stores/direction'
-  import('../src/stores/direction')
-  // @ts-ignore
-  export type { UserAvatarSubject, UserAvatarProps, JsonToken, DesignerDrawerDef, SplitPanePanelProps, SplitPaneProps, EditorEnv, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
+  export type { TextDirection, UserAvatarSubject, UserAvatarProps, JsonToken, DesignerDrawerDef, SplitPanePanelProps, SplitPaneProps, EditorEnv, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
   import('./autoImports.d')
 }

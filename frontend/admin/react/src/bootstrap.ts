@@ -12,7 +12,7 @@ import {
   usePreferencesStore,
 } from '@go-wind/admin-react';
 import i18n from 'i18next';
-import { resources, allNamespaces, supportedLocales } from '@/locales';
+import {zhCN, allNamespaces, supportedLocales, ensureLocaleResources, type SupportedLocale} from '@/locales';
 import {
   loginMutation,
   logoutMutation,
@@ -84,20 +84,35 @@ async function _initI18n() {
 
   // i18n 资源 = 包内置框架命名空间（common/auth/editor/preferences）+ 宿主命名空间，
   // 同名时宿主覆盖包内置（routes 是宿主业务路由标题，必须宿主侧提供）。
-  // 全量语言在启动期一次合并：locale JSON 是 eager 静态打包的，按 supportedLocales 派生避免逐语手写。
-  const mergedResources: Record<string, Record<string, Record<string, unknown>>> = {};
-  for (const locale of supportedLocales) {
-    mergedResources[locale] = {
-      ...coreResources['en-US'],
-      ...coreResources[locale],
-      ...resources[locale],
-    } as Record<string, Record<string, unknown>>;
+  // 语言包懒加载：启动只注册回退语 zh-CN + 初始语言，其余语言切换时经
+  // ensureLocaleBundle 动态加载注册——全量预载会把 14 语 × ~70 个命名空间 JSON
+  // 全部打进启动图（~980 请求/次刷新，2027-01 实测）。
+  const coreByLocale = coreResources as unknown as Record<
+    string,
+    Record<string, Record<string, unknown>> | undefined
+  >;
+  const mergedResources: Record<string, Record<string, Record<string, unknown>>> = {
+    'zh-CN': {
+      ...coreByLocale['en-US'],
+      ...coreByLocale['zh-CN'],
+      ...zhCN,
+    } as Record<string, Record<string, unknown>>,
+  };
+  if (initialLocale && initialLocale !== 'zh-CN') {
+    // preferences.app.locale 的类型面是包内两语联合，运行时实际承载 14 语值
+    // （语言种子/宿主 localeOptions 口径），以运行时值为准
+    const bundle = await ensureLocaleResources(initialLocale as SupportedLocale);
+    mergedResources[initialLocale] = {
+      ...coreByLocale['en-US'],
+      ...coreByLocale[initialLocale],
+      ...bundle,
+    };
   }
 
   // 初始化 i18n（传入初始语言与合并资源）
   await initI18n(initialLocale, {
     resources: mergedResources,
-    namespaces: Object.keys(mergedResources['zh-CN'] ?? allNamespaces),
+    namespaces: allNamespaces,
     supportedLngs: supportedLocales,
     missingKeyWarn: import.meta.env.DEV,
   });

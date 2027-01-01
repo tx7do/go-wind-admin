@@ -17,7 +17,8 @@ import 'dayjs/locale/id';
 import {AppRouter} from '@/router';
 import {localeOptions} from '@/locales';
 import {useDirectionStore} from '@/stores/direction';
-import {useLocaleSync, usePreferencesStore} from '@go-wind/admin-react';
+import {useLocaleSync} from '@/hooks/useLocaleSync';
+import {usePreferencesStore} from '@go-wind/admin-react';
 
 // 界面语言 → dayjs 语言包（相对时间 fromNow、星期/月份名 dddd/MMMM 都跟随全局 locale）
 const DAYJS_LOCALES: Record<string, string> = {
