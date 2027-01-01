@@ -49,6 +49,7 @@
 - **Production-ready**: JWT auth, SSE push, async task scheduling, Swagger docs, one-click Docker deployment
 - **AI capabilities out of the box**: OpenAI-compatible multi-model access (cloud / local Ollama), SSE streaming chat, knowledge-base RAG (pgvector retrieval + file upload), token usage quotas, visual AI Agent orchestration (nine-node graph DSL + tool marketplace), natural-language data queries, a script `ai` module and scheduled AI tasks — see [docs/ai_module.md](./docs/ai_module.md)
 - **Approval workflow out of the box**: integrates the [go-wind-flow](https://github.com/tx7do/go-wind-flow) engine (MIT, same author): approval center (to-do / done / mine), visual workflow designer (BPMN canvas / approval-tree dual view), delegation, tenant-level monthly approval quotas; the "leave demo" sample business self-bootstraps per tenant — see [docs/workflow_module_design.md](./docs/workflow_module_design.md)
+- **14 Languages & RTL Ready**: built-in language packs mirrored across all three frontends and backend seed data (`zh-CN`, `en-US`, `zh-TW`, `ja-JP`, `ko-KR`, `es-ES`, `fr-FR`, `ar-SA`, `de-DE`, `pt-BR`, `ru-RU`, `vi-VN`, `th-TH`, `id-ID`), gated by CI parity checks (`scripts/check-locales.mjs`); RTL layout foundation (`dir="rtl"` sync, logical shell CSS, LTR-only isolation for code/editors/URLs) switches automatically for `ar-SA`, with extensible external `LocaleOption` injection supported in `@go-wind/admin-*`
 
 ### Why three frontends
 

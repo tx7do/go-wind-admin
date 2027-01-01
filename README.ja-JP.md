@@ -49,6 +49,7 @@
 - **本番即戦力**：JWT 認証、SSE プッシュ、非同期タスクスケジューリング、Swagger ドキュメント、Docker ワンクリックデプロイ
 - **AI 機能をすぐに使える**：OpenAI 互換のマルチモデル接続（クラウド / ローカル Ollama）、SSE ストリーミングチャット、ナレッジベース RAG（pgvector によるベクトル検索 + ファイルアップロード）、トークン使用量クォータ、AI Agent のビジュアルオーケストレーション（9 種ノードのグラフ DSL + ツールマーケット）、自然言語データ照会、スクリプト `ai` モジュール、定時 AI タスク。詳細は [docs/ai_module.md](./docs/ai_module.md)
 - **承認ワークフローをすぐに使える**：[go-wind-flow](https://github.com/tx7do/go-wind-flow) エンジン（MIT、同一作者）を統合：承認センター（TODO / 完了 / 自分の申請）、ビジュアルワークフローデザイナー（BPMN キャンバス / 承認ツリーのデュアルビュー）、委任、テナント別月次承認クォータ。サンプル業務「休暇デモ」はテナント初回申請時に自動作成。詳細は [docs/workflow_module_design.md](./docs/workflow_module_design.md)
+- **14 言語 & RTL 対応**：3 フロントエンドおよびバックエンドのデフォルトシードデータに 14 言語（`zh-CN`、`en-US`、`zh-TW`、`ja-JP`、`ko-KR`、`es-ES`、`fr-FR`、`ar-SA`、`de-DE`、`pt-BR`、`ru-RU`、`vi-VN`、`th-TH`、`id-ID`）を標準同梱し、CI パリティチェック（`scripts/check-locales.mjs`）で品質を担保。RTL レイアウト基盤（`dir="rtl"` 連動、論理 CSS プロパティ、コード/エディタ/URL の LTR 分離）を備え、`ar-SA` 切替時に自動で RTL に移行するほか、`@go-wind/admin-*` の外部 `LocaleOption` 注入により言語の拡張も可能
 
 ### なぜ 3 つのフロントエンドなのか
 

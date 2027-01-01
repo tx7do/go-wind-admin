@@ -49,6 +49,7 @@
 - **生产就绪**：JWT 鉴权、SSE 消息推送、异步任务调度、Swagger 文档、Docker 一键部署
 - **AI 能力开箱即用**：OpenAI 兼容多模型接入（云端/本地 Ollama）、SSE 流式对话、知识库 RAG（pgvector 向量检索 + 文件上传）、token 用量配额、AI Agent 可视化编排（九种节点图 DSL + 工具市场）、智能问数、脚本 `ai` 模块与定时 AI 任务，详见 [docs/ai_module.md](./docs/ai_module.md)
 - **工作流审批开箱即用**：集成 [go-wind-flow](https://github.com/tx7do/go-wind-flow) 引擎（MIT、作者同源）：审批中心（待办/已办/我发起的）、可视化流程设计器（BPMN 画布 / 审批树双视图）、委托代理、租户级月度审批配额；示例业务"请假 demo"按租户自举、开箱即用，详见 [docs/workflow_module_design.md](./docs/workflow_module_design.md)
+- **14 国语言 + RTL 支持**：三端前端与后端默认种子数据同步内置 14 语（`zh-CN`、`en-US`、`zh-TW`、`ja-JP`、`ko-KR`、`es-ES`、`fr-FR`、`ar-SA`、`de-DE`、`pt-BR`、`ru-RU`、`vi-VN`、`th-TH`、`id-ID`），并由 CI 镜像校验（`scripts/check-locales.mjs`）把关；内置 RTL 布局底座（`<html dir>` 联动、壳层逻辑 CSS 属性、代码/编辑器/URL 等区域自动锁 LTR），切换阿拉伯语（`ar-SA`）自动启用 RTL，且 `@go-wind/admin-*` 支持外部注入 `LocaleOption` 灵活扩展更多语言
 
 ### 为什么是三套前端
 
