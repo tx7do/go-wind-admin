@@ -13,7 +13,7 @@ import { fetchListPermissionAuditLogs } from '@/api/hooks/permission-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@go-wind/admin-react';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { getActionMap, getActionOptions } from './constants';
+import { getActionMap, getActionOptions, getTargetTypeLabel, getTargetTypeOptions, TARGET_TYPE_COLORS } from './constants';
 import PermissionAuditLogDetailDrawer from './DetailDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
@@ -127,6 +127,20 @@ const PermissionAuditLogPage = () => {
       title: t('targetType'),
       dataIndex: 'targetType',
       width: 120,
+      valueType: 'select',
+      fieldProps: {
+        options: getTargetTypeOptions(t),
+        allowClear: true,
+        placeholder: t('targetTypePlaceholder'),
+      },
+      render: (_, record) =>
+        record.targetType ? (
+          <Tag color={TARGET_TYPE_COLORS[record.targetType] ?? 'default'} className="!mr-0">
+            {getTargetTypeLabel(t, record.targetType)}
+          </Tag>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('targetName'),

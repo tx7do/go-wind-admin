@@ -2,7 +2,18 @@
   "title": "权限审计日志",
   "serial": "序号",
   "targetType": "目标类型",
-  "targetTypePlaceholder": "请输入目标类型",
+  "targetTypePlaceholder": "请选择目标类型",
+  "targetType.ROLE": "角色",
+  "targetType.USER": "用户",
+  "targetType.PERMISSION": "权限点",
+  "targetType.PERMISSION_GROUP": "权限分组",
+  "targetType.MENU": "菜单",
+  "targetType.API": "API",
+  "targetType.POLICY": "策略",
+  "targetType.TENANT": "租户",
+  "targetType.ORG_UNIT": "组织单元",
+  "targetType.DEPT": "部门",
+  "targetType.POSITION": "职位",
   "operatorName": "操作人",
   "operatorNamePlaceholder": "请输入操作人",
   "action": "操作类型",
@@ -46,6 +57,5 @@
   "tenantId": "租户ID",
   "requestId": "请求ID",
   "logHash": "日志哈希",
-  "signature": "签名",
-  "exportFailed": "导出失败"
+  "signature": "签名"
 }

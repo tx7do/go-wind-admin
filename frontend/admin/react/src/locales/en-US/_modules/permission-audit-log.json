@@ -2,7 +2,18 @@
   "title": "Permission Audit Log",
   "serial": "No.",
   "targetType": "Target Type",
-  "targetTypePlaceholder": "Enter target type",
+  "targetTypePlaceholder": "Select target type",
+  "targetType.ROLE": "Role",
+  "targetType.USER": "User",
+  "targetType.PERMISSION": "Permission",
+  "targetType.PERMISSION_GROUP": "Permission Group",
+  "targetType.MENU": "Menu",
+  "targetType.API": "API",
+  "targetType.POLICY": "Policy",
+  "targetType.TENANT": "Tenant",
+  "targetType.ORG_UNIT": "Org Unit",
+  "targetType.DEPT": "Department",
+  "targetType.POSITION": "Position",
   "operatorName": "Operator",
   "operatorNamePlaceholder": "Enter operator",
   "action": "Action",
@@ -46,6 +57,5 @@
   "tenantId": "Tenant ID",
   "requestId": "Request ID",
   "logHash": "Log Hash",
-  "signature": "Signature",
-  "exportFailed": "Export failed"
+  "signature": "Signature"
 }

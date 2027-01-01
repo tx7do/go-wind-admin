@@ -60,3 +60,45 @@ export function getActionOptions(t: TFn) {
     value,
   }));
 }
+
+// ========== 目标类型 ==========
+
+export const TARGET_TYPE_VALUES = [
+  'ROLE',
+  'USER',
+  'PERMISSION',
+  'PERMISSION_GROUP',
+  'MENU',
+  'API',
+  'POLICY',
+  'TENANT',
+  'ORG_UNIT',
+  'DEPT',
+  'POSITION',
+] as const;
+
+export const TARGET_TYPE_COLORS: Record<string, string> = {
+  ROLE: 'blue',
+  USER: 'cyan',
+  PERMISSION: 'purple',
+  PERMISSION_GROUP: 'geekblue',
+  MENU: 'green',
+  API: 'orange',
+  POLICY: 'gold',
+  TENANT: 'magenta',
+  ORG_UNIT: 'default',
+  DEPT: 'default',
+  POSITION: 'default',
+};
+
+export function getTargetTypeLabel(t: TFn, value?: string): string {
+  if (!value) return '-';
+  return t(`targetType.${value}`, { defaultValue: value });
+}
+
+export function getTargetTypeOptions(t: TFn) {
+  return TARGET_TYPE_VALUES.map((value) => ({
+    label: t(`targetType.${value}`),
+    value,
+  }));
+}

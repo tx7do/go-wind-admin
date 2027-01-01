@@ -9,7 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { auditservicev1_PermissionAuditLog } from '@/api/generated/admin/service/v1';
 import { formatDateTime } from '@go-wind/admin-react';
-import { getActionMap } from './constants';
+import { getActionMap, getTargetTypeLabel } from './constants';
 
 interface DetailDrawerProps {
   open: boolean;
@@ -122,7 +122,7 @@ const PermissionAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerPro
               </span>
               {data?.targetType ? (
                 <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs text-slate-600 dark:border-[#2a3950] dark:bg-[#1a2436] dark:text-slate-300">
-                  {data.targetType}
+                  {getTargetTypeLabel(t, data.targetType)}
                   {data.targetId != null ? ` #${data.targetId}` : ''}
                 </span>
               ) : null}
