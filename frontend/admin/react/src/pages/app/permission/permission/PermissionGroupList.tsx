@@ -2,13 +2,15 @@ import { useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton, ListTable, PaginationQuery } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
-import { Button, Tag, App } from 'antd';
+import { Button, Input, Select, Tag, App } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
   PlusOutlined,
   NodeExpandOutlined,
   NodeCollapseOutlined,
+  ReloadOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import { fetchListPermissionGroups, useDeletePermissionGroup } from '@/api/hooks/permission-group';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionGroupDrawer from './PermissionGroupDrawer';
-import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PermissionGroupListProps {
   currentGroupId: number | null;
@@ -41,6 +42,25 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   const [treeData, setTreeData] = useState<any[]>([]);
   const [expandedRowKeys, setExpandedRowKeys] = useState<readonly React.Key[]>([]);
+
+  // 自定义紧凑搜索栏（避免 ProTable QueryFilter 在窄分栏下触发 <513px 居中堆叠断点）
+  const [filterDraft, setFilterDraft] = useState<{
+    name?: string;
+    module?: string;
+    status?: string;
+  }>({});
+  const filterRef = useRef<{ name?: string; module?: string; status?: string }>({});
+
+  const applyFilter = () => {
+    filterRef.current = { ...filterDraft };
+    actionRef.current?.reload();
+  };
+
+  const resetFilter = () => {
+    setFilterDraft({});
+    filterRef.current = {};
+    actionRef.current?.reload();
+  };
 
   const statusMap = getStatusMap(t);
 
@@ -87,14 +107,14 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     {
       title: t('name'),
       dataIndex: 'name',
-      width: 180,
+      width: 150,
       ellipsis: true,
       render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('module'),
       dataIndex: 'module',
-      width: 150,
+      width: 100,
       ellipsis: true,
       render: (_, record) =>
         record.module ? (
@@ -108,7 +128,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 84,
+      width: 76,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -116,14 +136,14 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
+        return status ? <Tag color={config.color} className="!mr-0">{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('action'),
       valueType: 'option',
       fixed: 'right',
-      width: 136,
+      width: 155,
       render: (_, record) => (
         <TableActions
           record={record}
@@ -157,19 +177,75 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   return (
     <>
-      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col gap-3" style={{ padding: '0 8px', height: '100%' }}>
+        <div
+          className="rounded-lg px-4 py-3"
+          style={{
+            backgroundColor: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('name')}：
+              </span>
+              <Input
+                value={filterDraft.name}
+                placeholder="请输入"
+                allowClear
+                onChange={(e) => setFilterDraft((f) => ({ ...f, name: e.target.value }))}
+                onPressEnter={applyFilter}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('module')}：
+              </span>
+              <Input
+                value={filterDraft.module}
+                placeholder="请输入"
+                allowClear
+                onChange={(e) => setFilterDraft((f) => ({ ...f, module: e.target.value }))}
+                onPressEnter={applyFilter}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('status')}：
+              </span>
+              <Select
+                value={filterDraft.status}
+                placeholder="请选择"
+                allowClear
+                options={getStatusOptions(t)}
+                onChange={(v) => setFilterDraft((f) => ({ ...f, status: v }))}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <Button type="primary" icon={<SearchOutlined />} onClick={applyFilter}>
+                搜索
+              </Button>
+              <Button type="text" icon={<ReloadOutlined />} onClick={resetFilter}>
+                重置
+              </Button>
+            </div>
+          </div>
+        </div>
         <ListTable<any>
           actionRef={actionRef}
           columns={columns}
           headerTitle={false}
-          request={async (params) => {
-            const query = new PaginationQuery({
-              formValues: Object.fromEntries(
-                Object.entries(params).filter(
-                  ([key]) => !['current', 'pageSize'].includes(key),
-                ),
+          request={async () => {
+            const formValues = Object.fromEntries(
+              Object.entries(filterRef.current).filter(
+                ([, val]) => val !== undefined && val !== '',
               ),
-            });
+            );
+            const query = new PaginationQuery({ formValues });
 
             const response = await fetchListPermissionGroups(query);
             const items = (response.items || []) as any[];
@@ -193,13 +269,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             };
           }}
           rowKey="id"
-          search={{
-            optionRender: searchOptionRender,
-            labelWidth: 'auto',
-            defaultCollapsed: false,
-            collapseRender: false,
-            span: 8,
-          }}
+          search={false}
           pagination={false}
           toolBarRender={() => [
             <TableExportButton key="export" fetcher={fetchListPermissionGroups} columns={columns} filename="permission-groups" />,
@@ -241,6 +311,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           size="small"
           bordered
           cardBordered={false}
+          scroll={{ x: 'max-content' }}
           expandable={{
             expandedRowKeys,
             onExpandedRowsChange: (keys) => setExpandedRowKeys(keys),

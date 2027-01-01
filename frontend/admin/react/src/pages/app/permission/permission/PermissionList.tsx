@@ -195,6 +195,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
               labelWidth: 'auto',
               defaultCollapsed: false,
               collapseRender: false,
+              span: 12,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
