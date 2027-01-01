@@ -313,6 +313,13 @@ var DefaultLanguages = []*dictV1.Language{
 	{LanguageCode: trans.Ptr("ko-KR"), LanguageName: trans.Ptr("韩语"), NativeName: trans.Ptr("한국어"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
 	{LanguageCode: trans.Ptr("es-ES"), LanguageName: trans.Ptr("西班牙语"), NativeName: trans.Ptr("Español"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
 	{LanguageCode: trans.Ptr("fr-FR"), LanguageName: trans.Ptr("法语"), NativeName: trans.Ptr("Français"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("ar-SA"), LanguageName: trans.Ptr("阿拉伯语"), NativeName: trans.Ptr("العربية"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("de-DE"), LanguageName: trans.Ptr("德语"), NativeName: trans.Ptr("Deutsch"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("pt-BR"), LanguageName: trans.Ptr("葡萄牙语"), NativeName: trans.Ptr("Português"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("ru-RU"), LanguageName: trans.Ptr("俄语"), NativeName: trans.Ptr("Русский"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("vi-VN"), LanguageName: trans.Ptr("越南语"), NativeName: trans.Ptr("Tiếng Việt"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("th-TH"), LanguageName: trans.Ptr("泰语"), NativeName: trans.Ptr("ไทย"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
+	{LanguageCode: trans.Ptr("id-ID"), LanguageName: trans.Ptr("印尼语"), NativeName: trans.Ptr("Bahasa Indonesia"), IsDefault: trans.Ptr(false), IsEnabled: trans.Ptr(true), SortOrder: trans.Uint32(100)},
 }
 
 // ComponentToModule 根据前端组件路径前缀推断所属业务功能模块。
