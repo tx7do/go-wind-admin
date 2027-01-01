@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, useState, useEffect, type ComponentType } from 'react';
 import { RouterProvider } from 'react-router-dom';
 
 import { createAccessibleRouter } from '@go-wind/admin-react';
@@ -35,37 +35,51 @@ const layoutMap: ComponentRecordType = {
   BasicLayout: AuthenticatedLayout,
 };
 
-// 页面组件映射：使用 Vite glob 导入所有业务页面（后端模式用）
-// 后端返回的 component 路径如 "dashboard/index"，会被标准化后匹配
-const rawPageModules = import.meta.glob('../pages/app/**/*.tsx', { eager: true });
+// 页面组件映射：使用 Vite glob 懒加载所有业务页面（后端模式用）
+// 后端返回的 component 路径如 "dashboard/index"，会被标准化后匹配。
+// 组件在路由首次渲染时才按需加载（generate-routes-backend 已用 Suspense+Loading 包裹）。
+// 禁止改回 eager: true——那会把全部页面模块及其依赖（实测 250 个请求 / 30MB+ JS）
+// 静态打进启动图，dev 刷新与 prod 首屏被整体拖慢，且该成本与打开的标签数量无关。
+const rawPageModules = import.meta.glob('../pages/app/**/*.tsx');
 
-// 将 glob 返回的模块对象转换为 ComponentType 映射
-// glob eager 返回 { '../pages/app/dashboard/index.tsx': { default: Component } }
+// 与 eager 时代一致的兜底：无 default 导出（或默认导出非函数组件）的文件不是页面
+// （如 components 子组件），渲染期才被发现，给同款 404 占位——generator 对查不到
+// key 的路径渲染的也是同款占位。
+const PageNotFound = () => <div>404 - Component not found</div>;
+
+const toLazyPage = (loader: () => Promise<unknown>) =>
+  lazy(async () => {
+    const mod = (await loader()) as { default?: unknown };
+    const Component = mod?.default;
+    return typeof Component === 'function'
+      ? { default: Component as ComponentType<any> }
+      : { default: PageNotFound };
+  });
+
+// 将 glob 返回的模块加载器转换为 ComponentType 映射
+// globPath: "../pages/app/dashboard/index.tsx"
+// 提取 app/ 之后的路径部分
 //
 // 关键：pageMap 的键必须与 generate-routes-backend.ts 中 normalizeViewPath 处理后端
 // component 后的结果一致。后端 component 如 "dashboard/index" → "/dashboard/index"
 // 所以 pageMap 键也应该是 "/dashboard" 格式（去掉 /pages/app 前缀）
 const pageMap: ComponentRecordType = {};
-for (const [globPath, module] of Object.entries(rawPageModules)) {
-  const mod = module as any;
-  const Component = mod?.default || mod;
-  if (typeof Component === 'function') {
-    // globPath: "../pages/app/dashboard/index.tsx"
-    // 提取 app/ 之后的路径部分
-    const appMatch = globPath.match(/(?:pages|views)\/app\/(.+)/);
-    if (!appMatch) continue;
+for (const [globPath, loader] of Object.entries(rawPageModules)) {
+  const LazyPage = toLazyPage(loader);
 
-    const relativePath = appMatch[1] // "dashboard/index.tsx"
-      .replace(/\.tsx$/, '') // "dashboard/index"
-      .replace(/\/index$/, ''); // "dashboard"
+  const appMatch = globPath.match(/(?:pages|views)\/app\/(.+)/);
+  if (!appMatch) continue;
 
-    // 生成与 normalizeViewPath 一致的键
-    const normalizedKey = `/${relativePath}`; // "/dashboard"
-    pageMap[normalizedKey] = Component;
-    pageMap[`${normalizedKey}/index`] = Component; // "/dashboard/index"
-    pageMap[`${normalizedKey}.tsx`] = Component; // "/dashboard.tsx"
-    pageMap[`${normalizedKey}/index.tsx`] = Component; // "/dashboard/index.tsx"
-  }
+  const relativePath = appMatch[1] // "dashboard/index.tsx"
+    .replace(/\.tsx$/, '') // "dashboard/index"
+    .replace(/\/index$/, ''); // "dashboard"
+
+  // 生成与 normalizeViewPath 一致的键
+  const normalizedKey = `/${relativePath}`; // "/dashboard"
+  pageMap[normalizedKey] = LazyPage;
+  pageMap[`${normalizedKey}/index`] = LazyPage; // "/dashboard/index"
+  pageMap[`${normalizedKey}.tsx`] = LazyPage; // "/dashboard.tsx"
+  pageMap[`${normalizedKey}/index.tsx`] = LazyPage; // "/dashboard/index.tsx"
 }
 
 // 业务模块路由在 ./business-routes.ts 中统一提取（allRoutes 组装与菜单同步共用）
