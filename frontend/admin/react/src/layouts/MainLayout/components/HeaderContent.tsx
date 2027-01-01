@@ -51,8 +51,16 @@ dayjs.extend(relativeTime);
  * antd 图标集里没有这个括号造型（FullscreenOutlined 是四角向外箭头）；
  * stroke 系图形必须显式 fill="none"，否则继承 antd 的 fill: currentColor 会糊成色块。
  */
-export const MaximizeBracketsIcon = () => (
-  <span role="img" aria-hidden="true" className="anticon">
+export const MaximizeBracketsIcon: React.FC<React.HTMLAttributes<HTMLSpanElement>> = ({
+  className,
+  ...rest
+}) => (
+  <span
+    role="img"
+    aria-hidden="true"
+    {...rest}
+    className={['anticon', className].filter(Boolean).join(' ')}
+  >
     <svg
       viewBox="0 0 24 24"
       width="1em"
@@ -72,8 +80,16 @@ export const MaximizeBracketsIcon = () => (
   </span>
 );
 
-export const MinimizeBracketsIcon = () => (
-  <span role="img" aria-hidden="true" className="anticon">
+export const MinimizeBracketsIcon: React.FC<React.HTMLAttributes<HTMLSpanElement>> = ({
+  className,
+  ...rest
+}) => (
+  <span
+    role="img"
+    aria-hidden="true"
+    {...rest}
+    className={['anticon', className].filter(Boolean).join(' ')}
+  >
     <svg
       viewBox="0 0 24 24"
       width="1em"
