@@ -315,5 +315,13 @@
     "success": "Exported {count} rows",
     "failed": "Export failed",
     "noColumns": "No exportable columns"
+  },
+  "search": {
+    "addCondition": "Filters",
+    "removeCondition": "Remove filter",
+    "manageConditions": "Customize filters",
+    "restoreDefault": "Reset default",
+    "min": "Min",
+    "max": "Max"
   }
 }

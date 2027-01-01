@@ -315,5 +315,13 @@
     "success": "已导出 {count} 行",
     "failed": "导出失败",
     "noColumns": "没有可导出的列"
+  },
+  "search": {
+    "addCondition": "筛选条件",
+    "removeCondition": "移除此条件",
+    "manageConditions": "自定义筛选条件",
+    "restoreDefault": "恢复默认",
+    "min": "最小值",
+    "max": "最大值"
   }
 }
