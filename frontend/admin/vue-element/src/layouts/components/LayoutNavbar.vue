@@ -233,7 +233,7 @@ function handleSettingsClick() {
   &--search {
     min-width: auto;
     padding: 0;
-    margin-right: 4px;
+    margin-inline-end: 4px;
     background: transparent !important;
     transform: none !important;
     box-shadow: none !important;

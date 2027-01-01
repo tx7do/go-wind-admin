@@ -38,8 +38,8 @@ defineProps({
 
   .title {
     flex-shrink: 0;
-    margin-left: 12px;
-    padding-right: 8px;
+    margin-inline-start: 12px;
+    padding-inline-end: 8px;
     font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.5px;

@@ -138,7 +138,7 @@ const isLogoCollapsed = computed(() => width.value < 768);
       flex-shrink: 0;
       align-items: center;
       height: 100%;
-      padding-left: 12px;
+      padding-inline-start: 12px;
     }
   }
 

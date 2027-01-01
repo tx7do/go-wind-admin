@@ -227,7 +227,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
 
   // 颜色由父级（navbar-actions--white-text / --dark-text）决定，此处只继承
   &__name {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     font-size: 14px;
     color: inherit;
     white-space: nowrap;
@@ -331,7 +331,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
 
   &__label {
     flex: 1;
-    margin-left: 8px;
+    margin-inline-start: 8px;
   }
 
   &__shortcut {
@@ -371,7 +371,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   &__submit {
     width: 100%;
     margin-top: 12px;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 </style>

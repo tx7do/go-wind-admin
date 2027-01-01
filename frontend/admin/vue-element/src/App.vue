@@ -25,10 +25,12 @@ import "dayjs/locale/es";
 import "dayjs/locale/fr";
 import { TanstackQueryDevtools } from "@/plugins/vue-query";
 import { APP_PREFIX } from "@/constants";
+import { useDirection } from "@/composables/use-direction";
 import { preferences, usePreferences } from "@go-wind/admin-element";
 import type { SupportedLanguagesType } from "@go-wind/admin-element";
 
 const { isDark, getElementPlusLocale } = usePreferences();
+const { direction } = useDirection();
 
 // 界面语言 → dayjs 语言包（相对时间 fromNow、星期/月份名 dddd/MMMM 跟随全局 locale）
 const DAYJS_LOCALES: Record<SupportedLanguagesType, string> = {
@@ -53,6 +55,7 @@ watch(
 watchEffect(() => {
   if (typeof document !== "undefined") {
     document.documentElement.setAttribute("data-theme", isDark.value ? "dark" : "light");
+    document.documentElement.setAttribute("dir", direction.value);
   }
 });
 

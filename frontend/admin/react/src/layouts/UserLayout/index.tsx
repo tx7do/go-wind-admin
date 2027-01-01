@@ -10,6 +10,7 @@ import { useThemeConfig } from '@go-wind/admin-react';
 import { useLocale } from '@go-wind/admin-react';
 import { startThemeViewTransition } from '@go-wind/admin-react';
 import { localeOptions } from '@/locales';
+import { useDirectionStore } from '@/stores/direction';
 
 import SloganIcon from './components/SloganIcon';
 
@@ -26,6 +27,8 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const preferences = usePreferencesStore((state) => state.preferences);
   const baseThemeConfig = useThemeConfig();
   const { locale, setLocale } = useLocale();
+  const direction = useDirectionStore((s) => s.direction);
+  const toggleDirection = useDirectionStore((s) => s.toggleDirection);
   const { t } = useTranslation(['auth', 'login']);
 
   // 根据主题模式判断当前是否为亮色模式
@@ -83,7 +86,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   }
 
   return (
-    <ConfigProvider theme={themeConfig}>
+    <ConfigProvider theme={themeConfig} direction={direction}>
       <div
         className={`user-layout-wrapper${isLightMode ? ' light-mode' : ''}`}
         style={{
@@ -116,6 +119,16 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
                 {localeOptions.find((option) => option.value === locale)?.label ?? locale}
               </Button>
             </Dropdown>
+          </Tooltip>
+          <Tooltip title={direction === 'rtl' ? 'LTR' : 'RTL'}>
+            <Button
+              type="text"
+              onClick={toggleDirection}
+              className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
+              style={{ fontSize: 12, fontWeight: 500, letterSpacing: '0.02em' }}
+            >
+              {direction.toUpperCase()}
+            </Button>
           </Tooltip>
           <Tooltip
             title={isLightMode ? t('switchToDarkMode') : t('switchToLightMode')}

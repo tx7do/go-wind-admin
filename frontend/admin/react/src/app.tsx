@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {ConfigProvider} from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 import 'dayjs/locale/zh-tw';
@@ -7,11 +8,11 @@ import 'dayjs/locale/ko';
 import 'dayjs/locale/es';
 import 'dayjs/locale/fr';
 import {AppRouter} from '@/router';
+import {useDirectionStore} from '@/stores/direction';
 import {useLocaleSync, usePreferencesStore} from '@go-wind/admin-react';
-import type {SupportedLanguagesType} from '@go-wind/admin-react';
 
 // 界面语言 → dayjs 语言包（相对时间 fromNow、星期/月份名 dddd/MMMM 都跟随全局 locale）
-const DAYJS_LOCALES: Record<SupportedLanguagesType, string> = {
+const DAYJS_LOCALES: Record<string, string> = {
     'zh-CN': 'zh-cn',
     'en-US': 'en',
     'zh-TW': 'zh-tw',
@@ -31,7 +32,17 @@ function App() {
         dayjs.locale(DAYJS_LOCALES[locale] ?? 'zh-cn');
     }, [locale]);
 
-    return <AppRouter />;
+    // RTL/LTR 文本方向同步到 <html dir> 与 antd ConfigProvider（继承父级 ThemeProvider 的 theme/locale）
+    const direction = useDirectionStore((state) => state.direction);
+    useEffect(() => {
+        document.documentElement.setAttribute('dir', direction);
+    }, [direction]);
+
+    return (
+        <ConfigProvider direction={direction}>
+            <AppRouter />
+        </ConfigProvider>
+    );
 }
 
 export default App;

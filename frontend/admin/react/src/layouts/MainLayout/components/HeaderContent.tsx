@@ -1396,7 +1396,7 @@ export const HeaderContent = ({
                   <span
                     style={{
                       position: 'absolute',
-                      right: 1,
+                      insetInlineEnd: 1,
                       bottom: 2,
                       width: 10,
                       height: 10,

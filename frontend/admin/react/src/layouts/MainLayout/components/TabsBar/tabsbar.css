@@ -166,8 +166,8 @@
     }
     
     .ant-tabs-tab-remove {
-      margin-left: 8px;
-      margin-right: -4px;
+      margin-inline-start: 8px;
+      margin-inline-end: -4px;
     }
     
     /* 拖拽样式 */
@@ -189,12 +189,12 @@
       }
       
       &.drag-over {
-        border-left: 2px solid var(--ant-color-primary);
+        border-inline-start: 2px solid var(--ant-color-primary);
 
         &::before {
           content: '';
           position: absolute;
-          left: -2px;
+          inset-inline-start: -2px;
           top: 0;
           bottom: 0;
           width: 2px;
@@ -226,7 +226,7 @@
     padding: 6px 12px;
     
     .anticon {
-      margin-right: 8px;
+      margin-inline-end: 8px;
     }
   }
   

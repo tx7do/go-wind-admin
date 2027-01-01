@@ -1,11 +1,12 @@
 ﻿<script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, watchEffect } from 'vue';
 
 import { useAntdDesignTokens } from '@vben/hooks';
 import { preferences, usePreferences } from '@vben/preferences';
 
 import { App, ConfigProvider, theme } from 'ant-design-vue';
 
+import { useDirection } from '#/composables/use-direction';
 import { antdLocale } from '#/locales';
 import { showVueQueryDevtools, TanstackQueryDevtools } from '#/plugins/vue-query';
 
@@ -13,6 +14,13 @@ defineOptions({ name: 'App' });
 
 const { isDark } = usePreferences();
 const { tokens } = useAntdDesignTokens();
+const { direction } = useDirection();
+
+watchEffect(() => {
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('dir', direction.value);
+  }
+});
 
 const tokenTheme = computed(() => {
   const algorithm = isDark.value
@@ -42,7 +50,7 @@ const tokenTheme = computed(() => {
 </script>
 
 <template>
-  <ConfigProvider :locale="antdLocale" :theme="tokenTheme">
+  <ConfigProvider :direction="direction" :locale="antdLocale" :theme="tokenTheme">
     <App>
       <RouterView />
     </App>
@@ -484,6 +492,20 @@ html.dark .ant-message .ant-message-notice-content {
   border: 1px solid #263349 !important;
   color: #f8fafc !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* RTL 隔离区：代码/编辑器/URL/邮箱/显式标记的画布容器保持 LTR */
+[dir='rtl'] pre,
+[dir='rtl'] code,
+[dir='rtl'] kbd,
+[dir='rtl'] samp,
+[dir='rtl'] .monaco-editor,
+[dir='rtl'] .cm-editor,
+[dir='rtl'] [data-ltr='true'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] input[type='email'] {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 @media (prefers-reduced-motion: reduce) {

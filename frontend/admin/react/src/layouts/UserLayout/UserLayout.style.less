@@ -28,7 +28,7 @@
 .user-toolbar {
   position: absolute;
   top: 20px;
-  right: 20px;
+  inset-inline-end: 20px;
   display: flex;
   gap: 8px;
   z-index: 10;
@@ -266,14 +266,14 @@
   /* 亮色模式：右半区取清透瓷白画布 #F7F9FC（§2.2/§4），让内层白色 24px 表单卡自然浮起 */
   .user-layout-wrapper.light-mode & {
     background: #f7f9fc;
-    border-left: 1px solid #e5eaf2;
+    border-inline-start: 1px solid #e5eaf2;
     box-shadow: none;
   }
 
   /* 暗黑模式：右半区取 L0 大底 #0B0F19（§2.3/§4），让内层 L1 #111827 表单卡自然浮起 */
   .user-layout-wrapper:not(.light-mode) & {
     background: #0b0f19;
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
   }
 

@@ -97,6 +97,7 @@ declare global {
   const useContext: typeof import('react').useContext
   const useDebugValue: typeof import('react').useDebugValue
   const useDeferredValue: typeof import('react').useDeferredValue
+  const useDirectionStore: typeof import('../src/stores/direction').useDirectionStore
   const useDrawerCloseGuard: typeof import('../src/components/common/use-drawer-close-guard').useDrawerCloseGuard
   const useEcharts: typeof import('../src/hooks/useEcharts').useEcharts
   const useEffect: typeof import('react').useEffect
@@ -142,6 +143,9 @@ declare global {
 }
 // for type re-export
 declare global {
+  // @ts-ignore
+  export type { TextDirection } from '../src/stores/direction'
+  import('../src/stores/direction')
   // @ts-ignore
   export type { UserAvatarSubject, UserAvatarProps, JsonToken, DesignerDrawerDef, SplitPanePanelProps, SplitPaneProps, EditorEnv, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
   import('./autoImports.d')

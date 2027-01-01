@@ -130,7 +130,7 @@ function handleChange(v: unknown) {
 .tenant-switcher {
   display: flex;
   align-items: center;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 
 // 代租户中给选择器一圈警告色，避免"以为在看平台全域"的误操作。
