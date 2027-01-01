@@ -187,9 +187,12 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId, typeInfo }) => {
               };
             }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
+              defaultCollapsed: false,
+              collapseRender: false,
+              span: 12,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,

@@ -3,8 +3,8 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import { TableExportButton } from '@go-wind/admin-react';
 import TableActions from '@/components/common/TableActions';
 import { ListTable } from '@go-wind/admin-react';
-import { Button, Tag, App } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, Input, Select, Tag, App } from 'antd';
+import { EditOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +18,6 @@ import {
   getExpiryPolicyOptions,
 } from './constants';
 import PlanDrawer from './components/PlanDrawer';
-import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PlanListProps {
   currentPlanId: number | null;
@@ -37,6 +36,25 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [editingPlan, setEditingPlan] = useState<any>(null);
+
+  // 自定义紧凑 2×2 搜索栏（避免 ProTable QueryFilter 在窄分栏下触发 <513px 居中堆叠断点）
+  const [filterDraft, setFilterDraft] = useState<{
+    name?: string;
+    version?: string;
+    expiryPolicy?: string;
+  }>({});
+  const filterRef = useRef<{ name?: string; version?: string; expiryPolicy?: string }>({});
+
+  const applyFilter = () => {
+    filterRef.current = { ...filterDraft };
+    actionRef.current?.reload();
+  };
+
+  const resetFilter = () => {
+    setFilterDraft({});
+    filterRef.current = {};
+    actionRef.current?.reload();
+  };
 
   const versionMap = getPlanVersionMap(t);
   const expiryPolicyMap = getExpiryPolicyMap(t);
@@ -175,7 +193,64 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
 
   return (
     <>
-      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col gap-3" style={{ padding: '0 8px', height: '100%' }}>
+        <div
+          className="rounded-lg px-4 py-3"
+          style={{
+            backgroundColor: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('name')}：
+              </span>
+              <Input
+                value={filterDraft.name}
+                placeholder="请输入"
+                allowClear
+                onChange={(e) => setFilterDraft((f) => ({ ...f, name: e.target.value }))}
+                onPressEnter={applyFilter}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('versionLabel')}：
+              </span>
+              <Select
+                value={filterDraft.version}
+                placeholder="请选择"
+                allowClear
+                options={getPlanVersionOptions(t)}
+                onChange={(v) => setFilterDraft((f) => ({ ...f, version: v }))}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--ant-color-text-secondary)]">
+                {t('expiryPolicyLabel')}：
+              </span>
+              <Select
+                value={filterDraft.expiryPolicy}
+                placeholder="请选择"
+                allowClear
+                options={getExpiryPolicyOptions(t)}
+                onChange={(v) => setFilterDraft((f) => ({ ...f, expiryPolicy: v }))}
+                className="min-w-0 flex-1"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <Button type="primary" icon={<SearchOutlined />} onClick={applyFilter}>
+                搜索
+              </Button>
+              <Button type="text" icon={<ReloadOutlined />} onClick={resetFilter}>
+                重置
+              </Button>
+            </div>
+          </div>
+        </div>
         <ListTable<any>
           actionRef={actionRef}
           columns={columns}
@@ -187,16 +262,17 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
                 orderBy.push((sorter[key] === 'ascend' ? '' : '-') + key);
               }
             }
+            const formValues = Object.fromEntries(
+              Object.entries(filterRef.current).filter(
+                ([, val]) => val !== undefined && val !== '',
+              ),
+            );
             const query = new PaginationQuery({
               paging: {
                 page: params.current || 1,
                 pageSize: params.pageSize || TABLE.DEFAULT_PAGE_SIZE,
               },
-              formValues: Object.fromEntries(
-                Object.entries(params).filter(
-                  ([key]) => !['current', 'pageSize'].includes(key),
-                ),
-              ),
+              formValues,
               orderBy,
             });
 
@@ -209,13 +285,7 @@ const PlanList: React.FC<PlanListProps> = ({ currentPlanId, onPlanSelect }) => {
             };
           }}
           rowKey="id"
-          search={{
-            optionRender: searchOptionRender,
-            labelWidth: 'auto',
-            defaultCollapsed: false,
-            collapseRender: false,
-            span: 8,
-          }}
+          search={false}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,
