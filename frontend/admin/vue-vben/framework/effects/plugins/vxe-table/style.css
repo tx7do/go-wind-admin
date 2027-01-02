@@ -301,3 +301,13 @@ html:not(.dark) .vxe-grid {
 .vxe-toolbar .vxe-tools--operate .vxe-button.is--circle:hover {
   background-color: hsl(var(--accent));
 }
+
+/* 暗黑主题 Ant Design Empty 空状态视觉优化（直接提亮内联/CSS-in-JS SVG） */
+.dark .ant-empty-image svg {
+  opacity: 0.85;
+  filter: brightness(3.2) contrast(0.85) saturate(0.4);
+}
+
+.dark .ant-empty-description {
+  color: #cbd5e1 !important;
+}
