@@ -16,6 +16,8 @@ import {
 } from '@vben/plugins/echarts';
 
 import { apiClient } from '#/api';
+import DetailTable from '#/components/DetailTable.vue';
+import type { DetailTableColumn } from '#/components/DetailTable.vue';
 
 // marked 单行换行按 GFM 处理
 marked.setOptions({ gfm: true, breaks: true });
@@ -148,6 +150,14 @@ async function handleAsk(text?: string) {
   }
 }
 
+function roundColumns(columns: string[]): DetailTableColumn[] {
+  return columns.map((c, idx) => ({
+    field: String(idx),
+    formatter: ({ row }: any) => row.cells?.[idx] ?? '',
+    title: c,
+  }));
+}
+
 function sampleText(key: string): string {
   const map: Record<string, string> = {
     sample1: $t('page.aiQuery.sample1'),
@@ -253,21 +263,12 @@ function sampleText(key: string): string {
                     >
                       <EchartsUI ref="chartRef" height="280px" width="100%" />
                     </div>
-                    <a-table
+                    <DetailTable
                       v-if="viewMode === 'table'"
-                      :columns="round.columns.map((c, i) => ({ title: c, dataIndex: String(i) }))"
-                      :data-source="(round.rows || []).map((r, ri) => ({ key: ri, cells: r.cells }))"
-                      :pagination="
-                        (round.rows?.length || 0) > 10
-                          ? { pageSize: 10, showSizeChanger: false }
-                          : false
-                      "
-                      size="small"
-                    >
-                      <template #bodyCell="{ column, record }">
-                        {{ record.cells[Number(column.dataIndex)] }}
-                      </template>
-                    </a-table>
+                      :columns="roundColumns(round.columns)"
+                      :data="(round.rows || []).map((r, ri) => ({ key: ri, cells: r.cells }))"
+                      row-key="key"
+                    />
                   </template>
                   <div
                     v-if="round.sql && (round.rows?.length ?? 0) === 0"

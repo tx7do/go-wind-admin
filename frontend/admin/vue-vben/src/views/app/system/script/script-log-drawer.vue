@@ -9,6 +9,8 @@ import { dateUtil } from '@vben/utils';
 import { notification } from 'ant-design-vue';
 
 import { fetchListScriptLogs, usePurgeScriptLogs } from '#/api';
+import DetailTable from '#/components/DetailTable.vue';
+import type { DetailTableColumn } from '#/components/DetailTable.vue';
 
 const { mutateAsync: purgeLogs } = usePurgeScriptLogs();
 
@@ -43,21 +45,56 @@ onUnmounted(() => {
   window.removeEventListener('resize', measureTableY);
 });
 
-const columns = [
-  { title: $t('page.script.logScriptName'), dataIndex: 'scriptName', width: 155, ellipsis: true },
-  { title: $t('page.script.language'), dataIndex: 'language', width: 78 },
-  { title: $t('page.script.logTrigger'), dataIndex: 'triggerType', width: 92 },
-  { title: $t('page.script.hookPoint'), dataIndex: 'hookPoint', width: 165, ellipsis: true },
-  { title: $t('page.script.logSuccess'), dataIndex: 'success', width: 85 },
+const columns = computed<DetailTableColumn[]>(() => [
   {
-    title: $t('page.script.testRunDuration'),
-    dataIndex: 'durationMs',
-    width: 78,
-    align: 'right' as const,
+    field: 'scriptName',
+    slots: { default: 'scriptName' },
+    title: $t('page.script.logScriptName'),
+    width: 155,
   },
-  { title: $t('page.script.logError'), dataIndex: 'error', ellipsis: true },
-  { title: $t('page.script.logCreatedAt'), dataIndex: 'createdAt', width: 160 },
-];
+  {
+    field: 'language',
+    slots: { default: 'language' },
+    title: $t('page.script.language'),
+    width: 78,
+  },
+  {
+    field: 'triggerType',
+    slots: { default: 'triggerType' },
+    title: $t('page.script.logTrigger'),
+    width: 92,
+  },
+  {
+    field: 'hookPoint',
+    slots: { default: 'hookPoint' },
+    title: $t('page.script.hookPoint'),
+    width: 165,
+  },
+  {
+    field: 'success',
+    slots: { default: 'success' },
+    title: $t('page.script.logSuccess'),
+    width: 85,
+  },
+  {
+    align: 'right',
+    field: 'durationMs',
+    slots: { default: 'durationMs' },
+    title: $t('page.script.testRunDuration'),
+    width: 78,
+  },
+  {
+    field: 'error',
+    slots: { default: 'error' },
+    title: $t('page.script.logError'),
+  },
+  {
+    field: 'createdAt',
+    slots: { default: 'createdAt' },
+    title: $t('page.script.logCreatedAt'),
+    width: 160,
+  },
+]);
 
 const triggerOptions = [
   { label: 'hook', value: 'hook' },
@@ -70,21 +107,12 @@ const successOptions = computed(() => [
   { label: $t('page.script.testRunFailed'), value: 'false' },
 ]);
 
-const paginationConfig = computed(() => ({
-  current: page.value,
-  pageSize: pageSize.value,
-  total: total.value,
-  showSizeChanger: true,
-  onChange: (p: number, s: number) => {
-    const sizeChanged = s !== pageSize.value;
-    page.value = p;
-    pageSize.value = s;
-    if (sizeChanged) {
-      page.value = 1;
-    }
-    loadLogs();
-  },
-}));
+function handlePageChange(p: number, s: number) {
+  const sizeChanged = s !== pageSize.value;
+  page.value = sizeChanged ? 1 : p;
+  pageSize.value = s;
+  loadLogs();
+}
 
 async function loadLogs() {
   loading.value = true;
@@ -196,69 +224,75 @@ const [Drawer] = useVbenDrawer({
       </div>
 
       <div class="min-h-0 flex-1">
-        <a-table
+        <DetailTable
           :columns="columns"
-          :data-source="logs"
+          :data="logs"
           :loading="loading"
-          :pagination="paginationConfig"
-          :scroll="{ y: tableY }"
+          :max-height="tableY"
           row-key="id"
-          size="middle"
         >
-          <template #bodyCell="{ column, record }">
-            <template v-if="column.dataIndex === 'scriptName'">
-              <span class="font-mono text-xs">{{ record.scriptName || '-' }}</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'language'">
-              <a-tag v-if="record.language" class="!m-0 font-mono text-xs">
-                {{ record.language }}
-              </a-tag>
-              <span v-else class="text-slate-400">-</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'triggerType'">
-              <a-tag
-                v-if="record.triggerType"
-                :color="triggerColorMap[record.triggerType] || 'default'"
-                class="!m-0 font-mono text-xs"
-              >
-                {{ record.triggerType }}
-              </a-tag>
-              <span v-else class="text-slate-400">-</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'hookPoint'">
-              <span v-if="record.hookPoint" class="font-mono text-xs">{{ record.hookPoint }}</span>
-              <span v-else class="text-slate-400">-</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'success'">
-              <a-tag :color="record.success ? 'success' : 'error'" class="!m-0">
-                {{
-                  record.success
-                    ? $t('page.script.testRunSuccess')
-                    : $t('page.script.testRunFailed')
-                }}
-              </a-tag>
-            </template>
-            <template v-else-if="column.dataIndex === 'durationMs'">
-              <span class="font-mono text-xs tabular-nums">{{ `${record.durationMs ?? 0}ms` }}</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'error'">
-              <a-tooltip v-if="record.error" :overlay-style="{ maxWidth: '460px' }">
-                <template #title>
-                  <pre class="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">{{ record.error }}</pre>
-                </template>
-                <span class="font-mono text-xs" style="color: var(--gowind-danger-text)">
-                  {{ record.error }}
-                </span>
-              </a-tooltip>
-              <span v-else class="text-slate-400">-</span>
-            </template>
-            <template v-else-if="column.dataIndex === 'createdAt'">
-              <span class="font-mono text-xs tabular-nums">
-                {{ record.createdAt ? dateUtil(record.createdAt).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-              </span>
-            </template>
+          <template #scriptName="{ row }">
+            <span class="font-mono text-xs">{{ row.scriptName || '-' }}</span>
           </template>
-        </a-table>
+          <template #language="{ row }">
+            <a-tag v-if="row.language" class="!m-0 font-mono text-xs">
+              {{ row.language }}
+            </a-tag>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #triggerType="{ row }">
+            <a-tag
+              v-if="row.triggerType"
+              :color="triggerColorMap[row.triggerType] || 'default'"
+              class="!m-0 font-mono text-xs"
+            >
+              {{ row.triggerType }}
+            </a-tag>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #hookPoint="{ row }">
+            <span v-if="row.hookPoint" class="font-mono text-xs">{{ row.hookPoint }}</span>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #success="{ row }">
+            <a-tag :color="row.success ? 'success' : 'error'" class="!m-0">
+              {{
+                row.success
+                  ? $t('page.script.testRunSuccess')
+                  : $t('page.script.testRunFailed')
+              }}
+            </a-tag>
+          </template>
+          <template #durationMs="{ row }">
+            <span class="font-mono text-xs tabular-nums">{{ `${row.durationMs ?? 0}ms` }}</span>
+          </template>
+          <template #error="{ row }">
+            <a-tooltip v-if="row.error" :overlay-style="{ maxWidth: '460px' }">
+              <template #title>
+                <pre class="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs">{{ row.error }}</pre>
+              </template>
+              <span class="font-mono text-xs" style="color: var(--gowind-danger-text)">
+                {{ row.error }}
+              </span>
+            </a-tooltip>
+            <span v-else class="text-slate-400">-</span>
+          </template>
+          <template #createdAt="{ row }">
+            <span class="font-mono text-xs tabular-nums">
+              {{ row.createdAt ? dateUtil(row.createdAt).format('YYYY-MM-DD HH:mm:ss') : '-' }}
+            </span>
+          </template>
+        </DetailTable>
+        <div class="mt-3 flex justify-end">
+          <a-pagination
+            :current="page"
+            :page-size="pageSize"
+            :total="total"
+            show-size-changer
+            size="small"
+            @change="handlePageChange"
+          />
+        </div>
       </div>
     </div>
   </Drawer>
