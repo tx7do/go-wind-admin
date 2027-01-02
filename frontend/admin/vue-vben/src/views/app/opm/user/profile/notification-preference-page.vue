@@ -133,7 +133,11 @@ async function handleSave() {
             </div>
           </div>
         </div>
-        <Switch v-model:checked="quietEnabled" />
+        <Switch
+          v-model:checked="quietEnabled"
+          :checked-children="$t('ui.switch.on')"
+          :un-checked-children="$t('ui.switch.off')"
+        />
       </div>
 
       <div
@@ -223,7 +227,7 @@ async function handleSave() {
             'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition-colors',
             mutedCategoryIds.includes(opt.value)
               ? 'border-blue-500/70 bg-blue-500/15 text-slate-900 dark:border-blue-400/70 dark:bg-blue-500/20 dark:text-white'
-              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[#2c3d57] dark:bg-[#0d1424] dark:text-slate-300 dark:hover:border-[#3f5578] dark:hover:bg-[#131d31]',
+              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[color:var(--gowind-border-subtle)] dark:bg-[color:var(--gowind-surface-subtle)] dark:text-slate-300 dark:hover:border-blue-400/40 dark:hover:bg-[color:var(--gowind-surface-subtle-hover)]',
           ]"
         >
           <Checkbox :value="opt.value" />

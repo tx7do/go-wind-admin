@@ -102,8 +102,9 @@
         {{ $t("pages.user.profile.notification.muteDesc") }}
       </p>
 
-      <div
+      <ElCheckboxGroup
         v-if="categoryOptions.length > 0"
+        v-model="mutedCategoryIds"
         class="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4"
       >
         <label
@@ -113,18 +114,13 @@
           :class="
             mutedCategoryIds.includes(opt.value)
               ? 'border-blue-500/70 bg-blue-500/15 text-slate-900 dark:border-blue-400/70 dark:bg-blue-500/20 dark:text-white'
-              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[#2c3d57] dark:bg-[#0d1424] dark:text-slate-300 dark:hover:border-[#3f5578] dark:hover:bg-[#131d31]'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400/60 dark:border-[color:var(--gowind-border-subtle)] dark:bg-[color:var(--gowind-surface-subtle)] dark:text-slate-300 dark:hover:border-blue-400/40 dark:hover:bg-[color:var(--gowind-surface-subtle-hover)]'
           "
         >
-          <input
-            v-model="mutedCategoryIds"
-            type="checkbox"
-            :value="opt.value"
-            class="h-3.5 w-3.5 shrink-0 cursor-pointer accent-blue-500"
-          />
+          <ElCheckbox :value="opt.value" class="!mr-0 !h-auto" />
           <span class="truncate font-medium">{{ opt.label }}</span>
         </label>
-      </div>
+      </ElCheckboxGroup>
       <div v-else class="py-4 text-center text-xs text-slate-400">
         {{ $t("pages.user.profile.notification.noCategories") }}
       </div>
@@ -145,7 +141,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue";
 import { Icon as IconifyIcon } from "@iconify/vue";
-import { ElMessage } from "element-plus";
+import { ElCheckbox, ElCheckboxGroup, ElMessage } from "element-plus";
 import {
   useMyNotificationPreference,
   useMyNotifiableCategories,

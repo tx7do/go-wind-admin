@@ -465,13 +465,24 @@ export const HeaderContent = ({
     setPreferences({ app: { locale: newLocale } });
   };
 
-  // 语言菜单（全部受支持语言，母语名 + 旗帜，见 localeOptions）
-  const languageMenuItems: MenuProps['items'] = localeOptions.map(({ value, label, flag }) => ({
-    key: value,
-    label,
-    icon: <span style={{ fontSize: 16 }}>{flag}</span>,
-    onClick: () => toggleLocale(value),
-  }));
+  // 当前语言
+  const currentLocale = usePreferencesStore((state) => state.preferences.app.locale);
+
+  // 语言菜单（全部受支持语言，母语名 + 旗帜，当前选中项带高亮与勾选标记）
+  const languageMenuItems: MenuProps['items'] = localeOptions.map(({ value, label, flag }) => {
+    const isActive = value === currentLocale;
+    return {
+      key: value,
+      label: (
+        <span className="flex min-w-[140px] items-center justify-between gap-3">
+          <span>{label}</span>
+          {isActive && <CheckOutlined style={{ fontSize: 12, color: 'var(--ant-color-primary)' }} />}
+        </span>
+      ),
+      icon: <span style={{ fontSize: 16 }}>{flag}</span>,
+      onClick: () => toggleLocale(value),
+    };
+  });
 
   // ===== 用户下拉菜单 =====
   // 条目口径三端统一（头部卡 / 个人中心 / 收件箱 / 锁定屏幕 / 退出登录），
@@ -1325,7 +1336,11 @@ export const HeaderContent = ({
 
         {/* 语言切换 - 下拉菜单 */}
         {widgetConfig.languageToggle && (
-          <Dropdown menu={{ items: languageMenuItems }} trigger={['click']} placement="bottomRight">
+          <Dropdown
+            menu={{ items: languageMenuItems, selectedKeys: currentLocale ? [currentLocale] : [] }}
+            trigger={['click']}
+            placement="bottomRight"
+          >
             <Tooltip title={t('header.switchLanguage')}>
               <Button
                 type="text"

@@ -10,7 +10,7 @@ import { Page } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
 import { Button, Empty, Input, Skeleton, Tag, Typography } from 'ant-design-vue';
-import { VxeColumn, VxeTable } from 'vxe-table';
+import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 
 import { useRedisCacheMonitorInfo } from '#/api';
 import { $t } from '#/locales';

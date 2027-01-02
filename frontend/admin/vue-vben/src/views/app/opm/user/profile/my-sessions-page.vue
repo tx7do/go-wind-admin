@@ -8,7 +8,7 @@ import { formatDateTime } from '@vben/utils';
 
 import { Button, message, Popconfirm, Tag, Tooltip } from 'ant-design-vue';
 import { LogOut, Monitor } from 'lucide-vue-next';
-import { VxeColumn, VxeTable } from 'vxe-table';
+import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 
 import { useListMyOnlineSessions, useRevokeMyOnlineSession } from '#/api';
 

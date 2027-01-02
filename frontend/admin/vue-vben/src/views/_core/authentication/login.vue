@@ -276,9 +276,9 @@ async function handleSubmit(values: Record<string, any>) {
         </template>
       </div>
 
-      <!-- 平台登录 / 租户登录 分段切换（去双线框：深凹槽无边 + 单层通透白α微边滑块） -->
+      <!-- 平台登录 / 租户登录 分段切换（暗色采用轻柔半透明轨道，融入卡片底色） -->
       <div
-        class="login-mode-switch mb-6 grid grid-cols-2 rounded-[10px] border border-[#e5eaf2] bg-[#f1f5f9] p-[3px] dark:border-transparent dark:bg-[#0b1220]"
+        class="login-mode-switch mb-6 grid grid-cols-2 rounded-[10px] border border-[#e5eaf2] bg-[#f1f5f9] p-[3px] dark:border-white/[0.06] dark:bg-white/[0.04]"
         role="tablist"
       >
         <button
@@ -287,7 +287,7 @@ async function handleSubmit(values: Record<string, any>) {
           :aria-selected="loginMode === 'platform'"
           :class="
             loginMode === 'platform'
-              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/10 dark:text-[#f8fafc]'
+              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:text-[#f8fafc]'
               : 'border border-transparent bg-transparent text-[#64748b] hover:text-[#0f172a] dark:text-[#7c8ea8] dark:hover:text-[#cbd5e1]'
           "
           class="min-h-[34px] cursor-pointer rounded-[7px] text-[13px] font-medium leading-[32px] transition-all duration-150"
@@ -301,7 +301,7 @@ async function handleSubmit(values: Record<string, any>) {
           :aria-selected="loginMode === 'tenant'"
           :class="
             loginMode === 'tenant'
-              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/10 dark:text-[#f8fafc]'
+              ? 'is-active border border-[#e2e8f0] bg-white text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:text-[#f8fafc]'
               : 'border border-transparent bg-transparent text-[#64748b] hover:text-[#0f172a] dark:text-[#7c8ea8] dark:hover:text-[#cbd5e1]'
           "
           class="min-h-[34px] cursor-pointer rounded-[7px] text-[13px] font-medium leading-[32px] transition-all duration-150"
@@ -359,7 +359,7 @@ html.dark .login-auth-form form label {
   color: #e2e8f0;
 }
 html.dark .login-mode-switch .is-active {
-  background-color: #1b2940;
+  background-color: #1e2d45;
   box-shadow: none;
 }
 html.dark .login-auth-form input.border-input {

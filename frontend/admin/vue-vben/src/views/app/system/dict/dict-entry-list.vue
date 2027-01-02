@@ -35,6 +35,15 @@ const formOptions: VbenFormProps = {
   schema: [
     {
       component: 'Input',
+      fieldName: 'entry_label',
+      label: $t('page.dict.entryLabel'),
+      componentProps: {
+        placeholder: $t('ui.placeholder.input'),
+        allowClear: true,
+      },
+    },
+    {
+      component: 'Input',
       fieldName: 'entry_value',
       label: $t('page.dict.entryValue'),
       componentProps: {

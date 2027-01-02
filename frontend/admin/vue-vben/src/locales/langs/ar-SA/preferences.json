@@ -1,0 +1,169 @@
+{
+  "title": "التفضيلات",
+  "subtitle": "تخصيص التفضيلات والمعاينة في الوقت الفعلي",
+  "resetTip": "تغيرت البيانات، انقر لإعادة التعيين",
+  "resetTitle": "إعادة تعيين التفضيلات",
+  "resetSuccess": "تمت إعادة تعيين التفضيلات بنجاح",
+  "appearance": "المظهر",
+  "layout": "التخطيط",
+  "content": "المحتوى",
+  "other": "أخرى",
+  "wide": "عريض",
+  "compact": "ثابت",
+  "followSystem": "اتباع النظام",
+  "vertical": "عمودي",
+  "verticalTip": "وضع القائمة الجانبية العمودية",
+  "horizontal": "أفقي",
+  "horizontalTip": "وضع القائمة الأفقية، جميع القوائم في الأعلى",
+  "twoColumn": "عمودان",
+  "twoColumnTip": "وضع القائمة العمودية بعمودين",
+  "mixedMenu": "قائمة مختلطة",
+  "mixedMenuTip": "القائمة العمودية والأفقية معًا",
+  "fullContent": "محتوى كامل",
+  "fullContentTip": "عرض المحتوى فقط وإخفاء جميع القوائم",
+  "normal": "عادي",
+  "plain": "بسيط",
+  "rounded": "مستدير",
+  "copyPreferences": "نسخ التفضيلات",
+  "copyPreferencesSuccessTitle": "تم النسخ بنجاح",
+  "copyPreferencesSuccess": "تم النسخ بنجاح، يرجى التجاوز في `src/preferences.ts` ضمن التطبيق",
+  "clearAndLogout": "مسح الذاكرة المؤقتة والخروج",
+  "mode": "الوضع",
+  "general": "عام",
+  "language": "اللغة",
+  "dynamicTitle": "عنوان ديناميكي",
+  "watermark": "علامة مائية",
+  "checkUpdates": "فحص التحديثات دوريًا",
+  "position": {
+    "title": "موضع التفضيلات",
+    "header": "الترويسة",
+    "auto": "تلقائي",
+    "fixed": "ثابت"
+  },
+  "sidebar": {
+    "title": "الشريط الجانبي",
+    "width": "العرض",
+    "visible": "إظهار الشريط الجانبي",
+    "collapsed": "طي القائمة",
+    "collapsedShowTitle": "إظهار عنوان القائمة"
+  },
+  "tabbar": {
+    "title": "شريط التبويبات",
+    "enable": "تفعيل شريط التبويبات",
+    "icon": "إظهار أيقونة التبويب",
+    "showMore": "إظهار زر المزيد",
+    "showMaximize": "إظهار زر التكبير",
+    "persist": "الاحتفاظ بالتبويبات",
+    "draggable": "تفعيل الترتيب بالسحب",
+    "styleType": {
+      "title": "نمط التبويبات",
+      "chrome": "Chrome",
+      "card": "بطاقة",
+      "plain": "بسيط",
+      "brisk": "سلس"
+    },
+    "contextMenu": {
+      "reload": "إعادة تحميل",
+      "close": "إغلاق",
+      "pin": "تثبيت",
+      "unpin": "إلغاء التثبيت",
+      "closeLeft": "إغلاق التبويبات على اليسار",
+      "closeRight": "إغلاق التبويبات على اليمين",
+      "closeOther": "إغلاق التبويبات الأخرى",
+      "closeAll": "إغلاق جميع التبويبات",
+      "openInNewWindow": "فتح في نافذة جديدة",
+      "maximize": "تكبير",
+      "restoreMaximize": "استعادة"
+    }
+  },
+  "navigationMenu": {
+    "title": "قائمة التنقل",
+    "style": "نمط قائمة التنقل",
+    "accordion": "قائمة أكورديون جانبية",
+    "split": "فصل قائمة التنقل",
+    "splitTip": "عند التفعيل، يعرض الشريط الجانبي القائمة الفرعية للشريط العلوي"
+  },
+  "breadcrumb": {
+    "title": "مسار التنقل",
+    "home": "إظهار زر الرئيسية",
+    "enable": "تفعيل مسار التنقل",
+    "icon": "إظهار أيقونة مسار التنقل",
+    "background": "خلفية",
+    "style": "نمط مسار التنقل",
+    "hideOnlyOne": "إخفاء عند وجود عنصر واحد فقط"
+  },
+  "animation": {
+    "title": "الحركات",
+    "loading": "تحميل الصفحة",
+    "transition": "انتقال الصفحة",
+    "progress": "شريط تقدم الصفحة"
+  },
+  "theme": {
+    "title": "السمة",
+    "radius": "استدارة الحواف",
+    "light": "فاتح",
+    "dark": "داكن",
+    "darkSidebar": "شريط جانبي شبه داكن",
+    "darkHeader": "ترويسة شبه داكنة",
+    "weakMode": "وضع ضعف الألوان",
+    "grayMode": "وضع التدرج الرمادي",
+    "builtin": {
+      "title": "مدمجة",
+      "default": "افتراضي",
+      "violet": "بنفسجي",
+      "pink": "وردي",
+      "rose": "وردي غامق",
+      "skyBlue": "أزرق سماوي",
+      "deepBlue": "أزرق داكن",
+      "green": "أخضر",
+      "deepGreen": "أخضر داكن",
+      "orange": "برتقالي",
+      "yellow": "أصفر",
+      "zinc": "زنك",
+      "neutral": "محايد",
+      "slate": "رمادي أردوازي",
+      "gray": "رمادي",
+      "custom": "مخصص"
+    }
+  },
+  "header": {
+    "title": "الترويسة",
+    "visible": "إظهار الترويسة",
+    "modeStatic": "ثابت",
+    "modeFixed": "مثبت",
+    "modeAuto": "إخفاء وإظهار تلقائي",
+    "modeAutoScroll": "إخفاء وإظهار عند التمرير"
+  },
+  "footer": {
+    "title": "التذييل",
+    "visible": "إظهار التذييل",
+    "fixed": "مثبت في الأسفل"
+  },
+  "copyright": {
+    "title": "حقوق النشر",
+    "enable": "تفعيل حقوق النشر",
+    "companyName": "اسم الشركة",
+    "companySiteLink": "رابط موقع الشركة",
+    "date": "التاريخ",
+    "icp": "رقم ترخيص ICP",
+    "icpLink": "رابط ترخيص ICP"
+  },
+  "shortcutKeys": {
+    "title": "اختصارات لوحة المفاتيح",
+    "global": "عام",
+    "search": "بحث عام",
+    "logout": "تسجيل الخروج",
+    "preferences": "التفضيلات"
+  },
+  "widget": {
+    "title": "الأدوات",
+    "globalSearch": "تفعيل البحث العام",
+    "fullscreen": "تفعيل ملء الشاشة",
+    "themeToggle": "تفعيل تبديل السمة",
+    "languageToggle": "تفعيل تبديل اللغة",
+    "notification": "تفعيل الإشعارات",
+    "sidebarToggle": "تفعيل طي الشريط الجانبي",
+    "lockScreen": "تفعيل قفل الشاشة",
+    "refresh": "تفعيل التحديث"
+  }
+}

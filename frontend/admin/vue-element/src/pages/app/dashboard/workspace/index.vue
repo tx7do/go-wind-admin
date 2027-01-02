@@ -5,12 +5,7 @@
       <div class="welcome-glow" />
       <div class="welcome-body">
         <div class="welcome-left">
-          <el-avatar
-            :size="52"
-            :src="userStore.userInfo?.avatar || preferences.app.defaultAvatar"
-          >
-            {{ (userStore.userInfo?.nickname || userStore.userInfo?.username || "?").slice(0, 1) }}
-          </el-avatar>
+          <UserAvatar :user="userStore.userInfo" :size="52" />
           <div class="welcome-text">
             <div class="welcome-greeting">{{ greetingText }}</div>
             <div class="welcome-date">{{ todayText }}</div>
@@ -267,7 +262,8 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { useQuery } from "@tanstack/vue-query";
 import { Icon } from "@iconify/vue";
-import { $t, i18n, preferences, useAppUserStore } from "@go-wind/admin-element";
+import { $t, i18n, useAppUserStore } from "@go-wind/admin-element";
+import UserAvatar from "@/components/UserAvatar/index.vue";
 import { formatDateTime, PaginationQuery } from "@go-wind/admin-core";
 import { apiClient } from "@/api/client";
 import { useListMyOnlineSessions } from "@/api/composables/online-session";

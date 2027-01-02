@@ -1156,4 +1156,57 @@ html.dark {
     background-color: #111827 !important;
     border-color: #263349 !important;
   }
+
+  // Empty 空状态：替换 EP 默认偏暖纯炭黑盒为冷蓝灰渐变，融入 #111827 卡片
+  .el-empty {
+    --el-empty-fill-color-0: #162033;
+    --el-empty-fill-color-1: #182338;
+    --el-empty-fill-color-2: #1b2840;
+    --el-empty-fill-color-3: #1f2e49;
+    --el-empty-fill-color-4: #243552;
+    --el-empty-fill-color-5: #293c5b;
+    --el-empty-fill-color-6: #2f4364;
+    --el-empty-fill-color-7: #354a6d;
+    --el-empty-fill-color-8: #3c5377;
+    --el-empty-fill-color-9: #455f87;
+  }
+
+  .el-empty__image svg {
+    filter: drop-shadow(0 6px 14px rgba(0, 107, 230, 0.12));
+  }
+
+  .el-empty__description p {
+    color: #8b949e !important;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  // 卡片内次级容器/可选项暗色语义变量（替代硬编码偏黑 #0d1424）
+  --gowind-surface-subtle: rgba(255, 255, 255, 0.04);
+  --gowind-surface-subtle-hover: rgba(255, 255, 255, 0.07);
+  --gowind-border-subtle: rgba(255, 255, 255, 0.08);
+
+  // Segmented 分段选择器：全局统一轻柔半透明轨道，融入卡片底色
+  .el-segmented {
+    --el-segmented-color: #94a3b8;
+    --el-segmented-bg-color: rgba(255, 255, 255, 0.04);
+    --el-segmented-item-selected-color: #f8fafc;
+    --el-segmented-item-selected-bg-color: #1e2d45;
+    --el-segmented-item-hover-color: #e2e8f0;
+    --el-segmented-item-hover-bg-color: rgba(255, 255, 255, 0.06);
+    --el-segmented-item-active-bg-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 2px;
+    box-shadow: none;
+
+    .el-segmented__item,
+    .el-segmented__item-selected {
+      border-radius: 6px;
+    }
+
+    .el-segmented__item-selected {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+  }
 }

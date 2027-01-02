@@ -279,9 +279,9 @@ onMounted(() => {
       // 导致文字在 span 内顶部对齐而非居中。改用 normal 让 flex 的 align-items: center 负责垂直居中
       line-height: normal !important;
       padding: 0 16px !important;
-      margin: 4px 12px !important;
+      margin: 4px 8px !important;
       border-radius: 8px !important;
-      font-size: 14px !important; // 从 13px 增大到 14px
+      font-size: 13px !important;
       font-weight: 400 !important;
       transition:
         background-color 0.2s ease,
@@ -297,13 +297,17 @@ onMounted(() => {
     // 多级菜单层级视觉（三级及以上分组菜单不再与一级菜单视觉混淆）
     // ============================================
     &:not(.el-menu--collapse) {
-      // 缩进交给 Element Plus 的 --el-menu-level 计算（每级 +20px）。
-      // 不能写死 padding-left，否则所有层级顶格平铺，分组菜单与一级菜单无法区分
+      // 适当收紧缩进与右侧留白，避免英文等较长菜单名（如 Knowledge Bases）在 224px 侧栏内被省略
+      --el-menu-base-level-padding: 14px;
+      --el-menu-level-padding: 16px;
+
+      // 缩进交给 Element Plus 的 --el-menu-level 计算
       .el-menu-item,
       .el-sub-menu__title {
         padding-left: calc(
           var(--el-menu-base-level-padding) + var(--el-menu-level, 0) * var(--el-menu-level-padding)
         ) !important;
+        padding-right: 12px !important;
       }
 
       // 二级及更深：图标缩小一档，强化从属关系

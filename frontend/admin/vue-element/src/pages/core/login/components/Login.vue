@@ -378,10 +378,12 @@ async function goForgotPassword() {
   padding: 3px;
   border-radius: 10px;
   margin-bottom: 24px;
-  background-color: #0b0f19;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
 
   html:not(.dark) & {
+    border-color: transparent;
     background-color: #eef2f7;
     box-shadow: none;
   }
@@ -405,11 +407,9 @@ async function goForgotPassword() {
   }
 
   &.is-active {
-    background-color: #1e293b;
+    background-color: #1e2d45;
     color: #f8fafc;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
     html:not(.dark) & {
       background-color: #ffffff;

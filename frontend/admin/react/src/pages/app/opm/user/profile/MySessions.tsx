@@ -72,7 +72,7 @@ const MySessions = () => {
           revokeMutation.mutateAsync({ clientType: s.clientType, jti: s.jti! }),
         ),
       );
-      message.success(t('revokeOthersSuccess'));
+      message.success(t('revokeOthersSuccess', { ns: 'profile' }));
     } catch (error: any) {
       console.error('Failed to revoke other sessions:', error);
       message.error(error?.message || t('revokeFailed'));
@@ -165,11 +165,11 @@ const MySessions = () => {
 
         {otherSessions.length > 0 && (
           <Popconfirm
-            title={t('revokeOthersConfirm', { count: otherSessions.length })}
+            title={t('revokeOthersConfirm', { ns: 'profile', count: otherSessions.length })}
             onConfirm={handleRevokeAllOthers}
           >
             <Button danger size="small" icon={<LogoutOutlined />} loading={revokingAll}>
-              {t('revokeOthersBtn')}
+              {t('revokeOthersBtn', { ns: 'profile' })}
             </Button>
           </Popconfirm>
         )}

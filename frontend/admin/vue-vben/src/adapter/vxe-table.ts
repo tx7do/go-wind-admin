@@ -75,5 +75,6 @@ setupVbenVxeTable({
 });
 
 export { useVbenVxeGrid };
+export { VxeColumn, VxeTable } from '@vben/plugins/vxe-table';
 
 export type * from '@vben/plugins/vxe-table';

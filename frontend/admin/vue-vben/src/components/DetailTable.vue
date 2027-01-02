@@ -9,7 +9,7 @@
  * - 不带工具栏/分页，高度随内容增长，超过 maxHeight 再内部滚动。
  */
 import { $t } from '@vben/locales';
-import { VxeColumn, VxeTable } from '@vben/plugins/vxe-table';
+import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 
 export interface DetailTableColumn {
   align?: string;

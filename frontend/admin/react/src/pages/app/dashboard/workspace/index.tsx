@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Avatar,
   Button,
   Card,
   Col,
@@ -35,6 +34,7 @@ import { apiClient } from '@/api/client';
 import { useListMyOnlineSessions } from '@/api/hooks/online-session';
 import { fetchListUserInbox } from '@/api/hooks/internal-message';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import UserAvatar from '@/components/common/UserAvatar';
 
 const { Text, Title } = Typography;
 
@@ -113,7 +113,6 @@ const Workspace = () => {
 
   const userInfo = useUserStore((s) => s.userInfo);
   const locale = usePreferencesStore((s) => s.preferences.app.locale);
-  const defaultAvatar = usePreferencesStore((s) => s.preferences.app.defaultAvatar);
   const isDark = usePreferencesStore((s) => s.preferences.theme.mode === 'dark');
 
   const greetingKey = useMemo(() => greetingKeyByHour(new Date().getHours()), []);
@@ -207,11 +206,7 @@ const Workspace = () => {
         />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-[1_1_260px] items-center gap-4">
-            <Avatar
-              size={52}
-              src={userInfo?.avatar || defaultAvatar || undefined}
-              icon={<UserOutlined />}
-            />
+            <UserAvatar user={userInfo} size={52} />
             <div className="min-w-0 flex-1">
               <Title level={4} style={{ margin: '0 0 4px' }}>
                 {greetingText}

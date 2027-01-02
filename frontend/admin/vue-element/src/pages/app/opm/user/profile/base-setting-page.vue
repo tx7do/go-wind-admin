@@ -57,7 +57,7 @@
 
           <ElFormItem :label="$t('pages.user.profile.field.gender')">
             <div
-              class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#243247] dark:bg-[#0d1424]"
+              class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/80 p-0.5 dark:border-white/[0.06] dark:bg-white/[0.04]"
             >
               <button
                 v-for="item in genderOptions"
@@ -66,7 +66,7 @@
                 class="cursor-pointer rounded px-3.5 py-1 text-xs font-medium transition-all"
                 :class="
                   formData.gender === item.value
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1e293b] dark:text-slate-100'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1e2d45] dark:text-[#f8fafc] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 "
                 @click="formData.gender = item.value"

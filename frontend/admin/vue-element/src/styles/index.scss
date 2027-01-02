@@ -226,3 +226,21 @@ input:-webkit-autofill:active {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+// Element Plus 默认用物理属性 left/right 控制标签与前缀/后缀图标间距，
+// RTL 模式下会导致文字紧贴复选框/单选框及输入框图标，统一镜像为逻辑方向间距。
+[dir="rtl"] .el-checkbox__label,
+[dir="rtl"] .el-radio__label {
+  padding-left: 0;
+  padding-right: 8px;
+}
+
+[dir="rtl"] .el-input__prefix-inner > :last-child {
+  margin-right: 0;
+  margin-left: 8px;
+}
+
+[dir="rtl"] .el-input__suffix-inner > :first-child {
+  margin-left: 0;
+  margin-right: 8px;
+}

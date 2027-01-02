@@ -89,6 +89,12 @@ const pageConfig = computed<ProPageConfig>(() => ({
     fields: [
       {
         type: "input",
+        label: $t("pages.dict.entryLabel"),
+        field: "entry_label",
+        attrs: { placeholder: $t("common.placeholder.input"), clearable: true },
+      },
+      {
+        type: "input",
         label: $t("pages.dict.entryValue"),
         field: "entry_value",
         attrs: { placeholder: $t("common.placeholder.input"), clearable: true },

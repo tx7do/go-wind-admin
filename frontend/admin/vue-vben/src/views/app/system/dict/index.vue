@@ -15,7 +15,7 @@ const props = reactive({
   rightWidth: 55,
   resizable: true,
   splitHandle: true,
-  splitLine: true,
+  splitLine: false,
 });
 </script>
 

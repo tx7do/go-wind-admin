@@ -7,6 +7,7 @@ import type {
 import { type VNode } from 'vue';
 import { RouterView } from 'vue-router';
 
+import { i18n } from '@vben/locales';
 import { preferences, usePreferences } from '@vben/preferences';
 import { storeToRefs, useTabbarStore } from '@vben/stores';
 
@@ -111,13 +112,13 @@ function transformComponent(
             :is="transformComponent(Component, route)"
             v-if="renderRouteView"
             v-show="!route.meta.iframeSrc"
-            :key="route.fullPath"
+            :key="`${route.fullPath}:${i18n.global.locale.value}`"
           />
         </KeepAlive>
         <component
           :is="Component"
           v-else-if="renderRouteView"
-          :key="route.fullPath"
+          :key="`${route.fullPath}:${i18n.global.locale.value}`"
         />
       </Transition>
     </RouterView>

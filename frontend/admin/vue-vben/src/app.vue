@@ -213,13 +213,18 @@ html.dark .ant-modal .ant-table-placeholder {
   background-color: #111827 !important;
 }
 
-/* 暗黑模式：Segmented 层次与选中态优化（对齐冷海蓝输入控件材质） */
+/* 暗黑模式：Segmented 层次与选中态优化（轻柔半透明轨道，融入卡片底色） */
+html.dark {
+  --gowind-surface-subtle: rgba(255, 255, 255, 0.04);
+  --gowind-surface-subtle-hover: rgba(255, 255, 255, 0.07);
+  --gowind-border-subtle: rgba(255, 255, 255, 0.08);
+}
 html.dark .ant-segmented {
-  background-color: #131c2e !important;
-  border: 1px solid #263349 !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
   border-radius: 8px !important;
   padding: 2px !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: none !important;
 }
 html.dark .ant-segmented .ant-segmented-item,
 html.dark .ant-segmented .ant-segmented-thumb {
@@ -233,11 +238,9 @@ html.dark .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selec
 }
 html.dark .ant-segmented .ant-segmented-item-selected,
 html.dark .ant-segmented .ant-segmented-thumb {
-  background-color: #24344d !important;
+  background-color: #1e2d45 !important;
   color: #f8fafc !important;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }
 
 /* §2.3 / §4 表头权威档：暗色 #1F2937 / #F8FAFC；浅色清透冷白 #F4F7FB。 */
@@ -249,13 +252,27 @@ html:not(.dark) .ant-table-thead > tr > th {
   background-color: #f4f7fb;
 }
 
-/* 暗黑模式空态降噪：避免 antdv 默认实心灰插画在深蓝卡面上发白刺眼 */
+/* 暗黑模式空态：统一冷蓝灰描边与微浮起面色，消除默认暗灰插画与卡片糊成一片 */
 html.dark .ant-empty-description {
   color: #8b949e;
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }
 html.dark .ant-empty-image {
-  opacity: 0.48;
-  filter: saturate(0.6) brightness(0.82);
+  opacity: 0.95;
+  margin-bottom: 8px;
+}
+html.dark .ant-empty-image svg {
+  filter: drop-shadow(0 6px 14px rgba(0, 107, 230, 0.12));
+}
+html.dark .ant-empty-image svg ellipse {
+  fill: rgba(148, 163, 184, 0.1) !important;
+}
+html.dark .ant-empty-image svg g {
+  stroke: #4b5e7a !important;
+}
+html.dark .ant-empty-image svg g path:last-child {
+  fill: #1a263a !important;
 }
 
 /* ========== §2.3 输入控件微浮起（2026-12-26 晚，三端同步） ==========
@@ -506,6 +523,24 @@ html.dark .ant-message .ant-message-notice-content {
 [dir='rtl'] input[type='email'] {
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+/* @go-wind/admin-vben 的密码框眼睛按钮和复选框标签使用了物理方向类（right-0/pr-3、ml-2），
+   RTL 下会导致眼睛图标盖住文字、复选框标签贴边；在宿主层镜像修正，无需改 node_modules。 */
+[dir='rtl'] .relative > input ~ .absolute.right-0.pr-3 {
+  right: auto;
+  left: 0;
+  padding-right: 0;
+  padding-left: 0.75rem;
+}
+
+[dir='rtl'] .relative:has(> .absolute.right-0.pr-3) > input {
+  padding-left: 2.25rem;
+}
+
+[dir='rtl'] .flex.items-center > button[role='checkbox'] + label.ml-2 {
+  margin-left: 0;
+  margin-right: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

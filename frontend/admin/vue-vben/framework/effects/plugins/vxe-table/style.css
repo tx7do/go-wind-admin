@@ -1,4 +1,5 @@
-:root .vxe-grid {
+:root .vxe-grid,
+:root .vxe-table {
   --vxe-ui-font-color: hsl(var(--foreground));
   --vxe-ui-font-primary-color: hsl(var(--primary));
 
@@ -69,14 +70,16 @@
 }
 
 /* 浅色表格去灰去斑马纹：纯白底 + 极淡水平发丝线 + 6% 主色 hover */
-html:not(.dark) .vxe-grid {
+html:not(.dark) .vxe-grid,
+html:not(.dark) .vxe-table {
   --vxe-ui-table-row-striped-background-color: #ffffff;
   --vxe-ui-table-row-hover-background-color: color-mix(in srgb, hsl(var(--primary)) 6%, #ffffff);
   --vxe-ui-table-row-hover-striped-background-color: color-mix(in srgb, hsl(var(--primary)) 6%, #ffffff);
 }
 
 /* 暗色表格配色：轻盈冷蓝灰表头 #161F30 + 次级表头文字 #94A3B8 + 去生硬斑马纹 + 主色 11% hover */
-.dark .vxe-grid {
+.dark .vxe-grid,
+.dark .vxe-table {
   --vxe-ui-table-header-background-color: #161f30;
   --vxe-ui-table-header-font-color: #94a3b8;
   --vxe-ui-table-border-color: rgba(255, 255, 255, 0.05);
@@ -96,13 +99,15 @@ html:not(.dark) .vxe-grid {
 }
 
 /* 表头文字 12px 克制字重，数据行柔和护眼 */
-.vxe-grid .vxe-header--column {
+.vxe-grid .vxe-header--column,
+.vxe-table .vxe-header--column {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-.dark .vxe-grid .vxe-body--column {
+.dark .vxe-grid .vxe-body--column,
+.dark .vxe-table .vxe-body--column {
   color: #e2e8f0;
 }
 

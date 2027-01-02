@@ -213,12 +213,112 @@ html[data-theme='light'] .bi-studio .bi-designer__card:hover {
   color: var(--gowind-secondary-text) !important;
 }
 
-/* 表单输入项在 Studio 内同步暗色凹槽质感 */
+/* 表单输入项在 Studio 内同步 §2.3 暗色微浮起质感 */
+html[data-theme='dark'] .bi-studio {
+  --el-bg-color: #111827;
+  --el-bg-color-overlay: #161f30;
+  --el-fill-color-blank: #161f30;
+  --el-fill-color-light: rgba(255, 255, 255, 0.05);
+  --el-fill-color-lighter: #0b0f19;
+  --el-border-color: #263349;
+  --el-border-color-light: rgba(255, 255, 255, 0.1);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.08);
+  --el-text-color-primary: #f8fafc;
+  --el-text-color-regular: #cbd5e1;
+  --el-text-color-secondary: #94a3b8;
+  --el-text-color-placeholder: #6e7681;
+  --el-color-primary: #006be6;
+  --el-color-primary-light-3: #3b82f6;
+  --el-color-primary-light-5: rgba(0, 107, 230, 0.55);
+  --el-color-primary-light-7: rgba(0, 107, 230, 0.3);
+  --el-color-primary-light-9: rgba(0, 107, 230, 0.18);
+  --el-color-success: #57d188;
+  --el-color-success-light-9: rgba(87, 209, 136, 0.14);
+  --el-color-warning: #efbd48;
+  --el-color-warning-light-9: rgba(239, 189, 72, 0.14);
+  --el-color-danger: #ff3860;
+  --el-color-danger-light-5: rgba(255, 56, 96, 0.45);
+  --el-color-danger-light-9: rgba(255, 56, 96, 0.14);
+  --el-button-bg-color: rgba(255, 255, 255, 0.04);
+  --el-button-text-color: #e2e8f0;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tabs {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tab {
+  color: #94a3b8 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tab:hover {
+  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tab--active {
+  color: #60a5fa !important;
+  background: rgba(0, 107, 230, 0.18) !important;
+  border-color: rgba(0, 107, 230, 0.35) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__type-btn {
+  color: #cbd5e1 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__type-btn:hover {
+  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(0, 107, 230, 0.45) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__type-btn--active {
+  color: #60a5fa !important;
+  background: rgba(0, 107, 230, 0.18) !important;
+  border-color: #006be6 !important;
+}
+
+html[data-theme='dark'] .bi-studio .bd-btn {
+  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bd-btn:hover:not(:disabled) {
+  color: #60a5fa !important;
+  background: rgba(0, 107, 230, 0.14) !important;
+  border-color: rgba(0, 107, 230, 0.45) !important;
+}
+
 html[data-theme='dark'] .bi-studio .bi-designer__panel input,
 html[data-theme='dark'] .bi-studio .bi-designer__panel select,
 html[data-theme='dark'] .bi-studio .bi-designer__panel textarea {
-  background-color: #0b0f19 !important;
-  border-color: #1e293b !important;
+  background-color: #161f30 !important;
+  border-color: #263349 !important;
   color: #f8fafc !important;
   border-radius: 8px !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__panel input:hover,
+html[data-theme='dark'] .bi-studio .bi-designer__panel select:hover,
+html[data-theme='dark'] .bi-studio .bi-designer__panel textarea:hover {
+  border-color: #3b4c66 !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tpl-menu {
+  background: #161f30 !important;
+  border-color: #263349 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tpl-item {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme='dark'] .bi-studio .bi-designer__tpl-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
 }

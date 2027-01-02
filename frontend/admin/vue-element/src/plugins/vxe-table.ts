@@ -4,8 +4,11 @@
  */
 
 import VXETable from "vxe-table";
+import { VxeLoading, VxeUI } from "vxe-pc-ui";
 
 export function configureVxeTable() {
+  VxeUI.component(VxeLoading);
+
   VXETable.setConfig({
     size: "medium",
     zIndex: 9999,

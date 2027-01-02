@@ -2,6 +2,7 @@ import {
   configureAdminRuntime,
   configureQueryClient,
   connectSSEServer,
+  coreLocaleLoaders,
   coreResources,
   initI18n,
   setAuthGateway,
@@ -100,11 +101,18 @@ async function _initI18n() {
   };
   if (initialLocale && initialLocale !== 'zh-CN') {
     // preferences.app.locale 的类型面是包内两语联合，运行时实际承载 14 语值
-    // （语言种子/宿主 localeOptions 口径），以运行时值为准
-    const bundle = await ensureLocaleResources(initialLocale as SupportedLocale);
+    // （语言种子/宿主 localeOptions 口径），以运行时值为准；
+    // 包内置框架命名空间（除 zh-CN / en-US 外）需经 coreLocaleLoaders 懒加载。
+    const coreLoader = coreLocaleLoaders[initialLocale];
+    const [bundle, loadedCore] = await Promise.all([
+      ensureLocaleResources(initialLocale as SupportedLocale),
+      coreLoader
+        ? coreLoader().then((res) => res as Record<string, Record<string, unknown>>)
+        : Promise.resolve(undefined),
+    ]);
     mergedResources[initialLocale] = {
       ...coreByLocale['en-US'],
-      ...coreByLocale[initialLocale],
+      ...(loadedCore ?? coreByLocale[initialLocale]),
       ...bundle,
     };
   }

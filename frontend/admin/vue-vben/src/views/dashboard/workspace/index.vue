@@ -15,7 +15,8 @@ import { useUserStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
 
 import { Icon as IconifyIcon } from '@iconify/vue';
-import { Avatar, Card, Col, Empty, Row, Tag } from 'ant-design-vue';
+import { Card, Col, Empty, Row, Tag } from 'ant-design-vue';
+import UserAvatar from '#/components/UserAvatar/index.vue';
 
 import {
   PaginationQuery,
@@ -30,7 +31,7 @@ const QUICK_LINKS = [
   { path: '/opm/users', labelKey: 'menu.opm.user', icon: 'lucide:user', tone: 'blue' },
   { path: '/permission/roles', labelKey: 'menu.permission.role', icon: 'lucide:users', tone: 'blue' },
   { path: '/permission/menus', labelKey: 'menu.permission.menu', icon: 'lucide:menu', tone: 'blue' },
-  { path: '/workflow/approval-center', labelKey: 'menu.workflow.approvalCenter', icon: 'lucide:check-circle-2', tone: 'emerald' },
+  { path: '/workflow/approval-center', labelKey: 'page.workflow.approvalCenter', icon: 'lucide:check-circle-2', tone: 'emerald' },
   { path: '/system/dict', labelKey: 'menu.system.dict', icon: 'lucide:book-open', tone: 'cyan' },
   { path: '/system/tasks', labelKey: 'menu.system.task', icon: 'lucide:clock', tone: 'cyan' },
   { path: '/monitor/online-sessions', labelKey: 'menu.system.onlineSessions', icon: 'lucide:globe', tone: 'violet' },
@@ -160,14 +161,7 @@ function badgeClass(tone: string): string {
         ></div>
         <div class="relative flex flex-wrap items-center justify-between gap-4">
           <div class="flex min-w-[260px] flex-1 items-center gap-4">
-            <Avatar
-              :size="52"
-              :src="userStore.userInfo?.avatar || preferences.app.defaultAvatar"
-            >
-              {{
-                (userStore.userInfo?.nickname || userStore.userInfo?.username || '?').slice(0, 1)
-              }}
-            </Avatar>
+            <UserAvatar :user="userStore.userInfo" :size="52" />
             <div class="min-w-0 flex-1">
               <div class="text-foreground text-lg font-semibold">{{ greetingText }}</div>
               <div class="text-muted-foreground mt-1 text-xs">{{ todayText }}</div>

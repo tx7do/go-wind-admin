@@ -59,7 +59,7 @@ const props = withDefaults(
     rightWidth: 70,
     resizable: true,
     splitHandle: true,
-    splitLine: true,
+    splitLine: false,
     stackBelowPaneWidth: RIGHT_PANE_MIN_WIDTH,
   },
 );
@@ -149,6 +149,15 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped lang="scss">
+/* 左右分栏之间留出 16px 呼吸间距（对齐 react / vue-element），避免两张卡片边框紧贴 */
+:deep([data-panel]:first-of-type) {
+  padding-inline-end: 8px;
+}
+
+:deep([data-panel]:last-of-type) {
+  padding-inline-start: 8px;
+}
+
 /* ===== 分割条视觉重制（2026-12-05）=====
    基座默认：1px 实线（--border）+ 同色圆角把手块常驻悬在半空——与两卡自身
    描边同色，读成三道平行线，把手块像渲染残渣。改为「平时隐形、悬停浮现」：
