@@ -699,7 +699,7 @@ func recordUserLastLogin(ctx context.Context, log *bLogger.Helper, userRepo data
 // GetIsPlatformAdmin 判定（MFA 重置、用户管理越权校验等）形同虚设。
 func fillAdminFlags(tokenPayload *authenticationV1.UserTokenPayload, roleCodes []string) {
 	for _, rc := range roleCodes {
-		if rc == constants.PlatformAdminRoleCode {
+		if rc == constants.PlatformAdminRoleCode && tokenPayload.GetTenantId() == 0 {
 			tokenPayload.IsPlatformAdmin = trans.Ptr(true)
 		}
 		if rc == constants.TenantAdminRoleCode {
